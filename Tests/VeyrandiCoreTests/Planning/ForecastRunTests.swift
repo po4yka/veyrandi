@@ -7,7 +7,8 @@ struct ForecastRunTests {
         let basis = try executionBasis()
         var records = ForecastRecords()
         let assumption = try ForecastAssumption(
-            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), money: nil, date: nil)
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), money: nil,
+            date: nil)
         records.assumptions = [assumption]
         let read = try ForecastRead(
             basis: basis, cutoff: executionDay(),
@@ -46,7 +47,8 @@ func coveredForecastRead(paymentDay: Int = 5, end: Int = 7) throws -> ForecastRe
     let movement = try AccountMovement(
         metadata: metadata, component: actual, unit: unit, amount: Money("-300", currency: .eur))
     let event = try LedgerEvent(
-        metadata: metadata, dates: DateRoles(financialDate: executionDay(paymentDay), recordedAt: Date(timeIntervalSince1970: 0)),
+        metadata: metadata,
+        dates: DateRoles(financialDate: executionDay(paymentDay), recordedAt: Date(timeIntervalSince1970: 0)),
         content: LedgerEventContent(components: [component], movements: [movement]))
     funding.events = [event]
     let obligation = try Obligation(

@@ -66,7 +66,7 @@ struct ReadRecordsAPIIntent: AppIntent {
             }
             do {
                 rows = try NativeSpreadsheetDelivery.exportRows(
-                    in: book.ledger, from: start, through: end, access: book.access)
+                    in: book.ledger, from: start, through: end, access: book.access, at: Date())
             } catch is NativeSpaceAccessError {
                 return .result(
                     value: "",
@@ -104,7 +104,7 @@ struct ReadRecordsAPIIntent: AppIntent {
         try access.require(.read, spaceID: book.spaceID, at: Date())
         let repository = try SwiftDataLedgerRepository(
             storeURL: selected.activeURL, spaceID: book.spaceID, localOwner: base.localOwner,
-            allowsWrites: false, storageAllowsSave: false)
+            allowsWrites: false, storageAllowsSave: false, clock: Date.init)
         return (try await repository.read(spaceID: book.spaceID).ledger, access)
     }
 }
@@ -172,7 +172,7 @@ struct ExportRecordsIntent: AppIntent {
         do {
             let book = try await ReadRecordsAPIIntent.openBook()
             rows = try NativeSpreadsheetDelivery.exportRows(
-                in: book.ledger, from: start, through: end, access: book.access)
+                in: book.ledger, from: start, through: end, access: book.access, at: Date())
         } catch is NativeSpaceAccessError {
             return .result(
                 value: empty,

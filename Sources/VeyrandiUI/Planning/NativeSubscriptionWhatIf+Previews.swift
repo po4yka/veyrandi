@@ -32,12 +32,15 @@
                 if let result {
                     List {
                         Section {
-                            NativeSubscriptionWhatIfResult(result: result)
+                            NativeSubscriptionWhatIfResult(
+                                result: result, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24))
                         } header: {
                             Text.shell("What if")
                         }
                         Section {
-                            NativeSubscriptionWhatIfToggles(rows: plan.rows, excluded: $excluded)
+                            NativeSubscriptionWhatIfToggles(
+                                rows: plan.rows, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24),
+                                excluded: $excluded)
                         } header: {
                             Text.shell("Turn a subscription off to see the plan without it.").textCase(nil)
                         }

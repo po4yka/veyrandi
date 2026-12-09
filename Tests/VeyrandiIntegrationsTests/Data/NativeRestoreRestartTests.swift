@@ -47,7 +47,8 @@ struct NativeRestoreRestartTests {
         #expect(try await reopened.pendingRestores().isEmpty)
         #expect(try await registry().restoreResults() == [.accepted(accepted.receipt)])
         let originalRepository = try SwiftDataLedgerRepository(
-            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: source.basis.spaceID, localOwner: owner, clock: Date.init)
+            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: source.basis.spaceID, localOwner: owner,
+            clock: Date.init)
         #expect(try await originalRepository.read(spaceID: source.basis.spaceID) == source)
     }
 }

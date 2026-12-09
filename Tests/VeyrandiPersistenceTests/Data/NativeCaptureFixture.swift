@@ -87,7 +87,8 @@ struct NativeCaptureFixture {
         let owner = try LocalIdentity(id: registryRead.basis.principal, displayName: "Synthetic capture owner")
         let folder = descriptor.directoryURL(in: disk.directory)
         let repository = try SwiftDataLedgerRepository(
-            storeURL: descriptor.ledgerURL(in: disk.directory), spaceID: descriptor.spaceID, localOwner: owner, clock: Date.init)
+            storeURL: descriptor.ledgerURL(in: disk.directory), spaceID: descriptor.spaceID, localOwner: owner,
+            clock: Date.init)
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: descriptor.spaceID)
         return .init(

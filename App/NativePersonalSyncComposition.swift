@@ -20,7 +20,7 @@ enum NativePersonalSyncComposition {
                 related: repository.map { NativeRelatedSyncDisk(ledger: $0, transport: transport) }, access: sharing,
                 device: .init(
                     id: deviceID, name: name, participant: { try await sharing.currentParticipantID(spaceID: spaceID) }
-                )))
+                )), now: Date.init)
     }
 
     static func attachmentSource(spaceID: SpaceID, root: URL) throws -> NativeRelatedAttachmentSource {

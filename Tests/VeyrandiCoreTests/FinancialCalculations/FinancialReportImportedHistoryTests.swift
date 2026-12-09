@@ -35,7 +35,8 @@ struct FinancialReportImportedHistoryTests {
                     category: .init(spaceID: space, id: category.id))
             ] : []
         return try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day.adding(days: days), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: base.metadata,
+            dates: .init(financialDate: base.day.adding(days: days), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement], classifications: splits),
             origin: imported ? origin : nil)
     }

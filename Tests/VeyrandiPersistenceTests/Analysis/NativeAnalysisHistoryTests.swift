@@ -124,11 +124,13 @@ struct NativeAnalysisHistoryTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID),
             model = HistoryReadinessModel()
-        let first = NativeAnalysisService(repository: fixture.repository, model: model, history: history, now: Date.init)
+        let first = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: history, now: Date.init)
         let prepared = try await first.prepare(fixture.request)
         _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
-        let resumed = NativeAnalysisService(repository: fixture.repository, model: model, history: reopened, now: Date.init)
+        let resumed = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: reopened, now: Date.init)
         #expect(try await resumed.perform(prepared) == .withheld(prepared.request.run.id, .unknownOutcome))
         #expect(await model.calls == 0)
         #expect(try await resumed.records(spaceID: prepared.source.spaceID).first?.state == .unknown)

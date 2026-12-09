@@ -87,6 +87,38 @@
   "overview-install-owner": {},
   "pasteboard-local-only": {},
   "quantized-public-init": {},
+  "real-clock": {
+    "Sources/VeyrandiUI/AI": 4,
+    "Sources/VeyrandiUI/Analysis": 8,
+    "Sources/VeyrandiUI/Analytics": 7,
+    "Sources/VeyrandiUI/Attachments": 4,
+    "Sources/VeyrandiUI/Automation": 6,
+    "Sources/VeyrandiUI/Calendar": 2,
+    "Sources/VeyrandiUI/Capital": 71,
+    "Sources/VeyrandiUI/Capture": 8,
+    "Sources/VeyrandiUI/Catalog": 4,
+    "Sources/VeyrandiUI/Charts": 1,
+    "Sources/VeyrandiUI/Converter": 2,
+    "Sources/VeyrandiUI/Data": 15,
+    "Sources/VeyrandiUI/Destinations": 25,
+    "Sources/VeyrandiUI/Entry": 9,
+    "Sources/VeyrandiUI/Finance": 35,
+    "Sources/VeyrandiUI/Import": 6,
+    "Sources/VeyrandiUI/Life": 42,
+    "Sources/VeyrandiUI/Longevity": 12,
+    "Sources/VeyrandiUI/Overview": 5,
+    "Sources/VeyrandiUI/OverviewContent": 18,
+    "Sources/VeyrandiUI/Plans": 50,
+    "Sources/VeyrandiUI/Preferences": 10,
+    "Sources/VeyrandiUI/Privacy": 1,
+    "Sources/VeyrandiUI/Purchases": 50,
+    "Sources/VeyrandiUI/Sheets": 1,
+    "Sources/VeyrandiUI/Shell": 6,
+    "Sources/VeyrandiUI/Story": 3,
+    "Sources/VeyrandiUI/Subscriptions": 16,
+    "Sources/VeyrandiUI/Sync": 11,
+    "Sources/VeyrandiUI/SystemSurfaces": 1
+  },
   "runtime-type-name": {},
   "screen-blur": {
     "Sources/VeyrandiUI": 1
@@ -98,7 +130,6 @@
     "Widgets": 17
   },
   "static-shared": {
-    "Sources/VeyrandiApplication": 1,
     "Sources/VeyrandiIntegrations": 1,
     "Sources/VeyrandiUI": 2
   },

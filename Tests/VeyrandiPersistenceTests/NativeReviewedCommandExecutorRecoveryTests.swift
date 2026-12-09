@@ -225,10 +225,12 @@ extension NativeReviewExecutorRecoveryTests {
             operationID: review.operationID, payloadDigest: digest, expectedBasis: review.basis, at: base.instant)
         #expect(cancelled.disposition == .discarded)
         let other = try SwiftDataLedgerRepository(
-            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner, clock: Date.init)
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner,
+            clock: Date.init)
         _ = try await other.commit(
             review.command, expectedBasis: other.read(spaceID: space).basis, at: base.instant)
-        let ledger = try SwiftDataLedgerRepository(storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner, clock: Date.init)
+        let ledger = try SwiftDataLedgerRepository(
+            storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner, clock: Date.init)
         _ = try await ledger.merge(other.syncCommands(spaceID: space).map(\.command), held: [], spaceID: space)
         let current = try await ledger.read(spaceID: space)
         #expect(current.ledger.journal.map(\.command.identity.operationID) == [review.operationID])

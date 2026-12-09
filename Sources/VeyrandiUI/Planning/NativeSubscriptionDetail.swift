@@ -30,11 +30,11 @@
                         chip: .init(
                             kind: .subscription(color: hidden ? nil : categoryColor(owner)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
-                    if let today = NativeFinancialDay.current(referenceDate) {
+                    if let today = ledger.financialDay(referenceDate) {
                         NativeSubscriptionPageSections(plan: owner, today: today)
                     }
                     NativeSubscriptionFacts(plan: owner, scope: "native.subscription", calculation: calculation(owner))
-                    if let day = NativeFinancialDay.from(referenceDate ?? Date()) {
+                    if let day = ledger.financialDay(referenceDate) {
                         NativeSubscriptionPriceHistorySection(plan: owner, today: day)
                     }
                     NativeSubscriptionDetailsSection(plan: owner)
@@ -72,7 +72,7 @@
                 if let owner, owner.subscription.metadata.state.isActive {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            if let day = NativeFinancialDay.current(referenceDate) {
+                            if let day = ledger.financialDay(referenceDate) {
                                 editor = .init(original: owner, spaceID: ledger.spaceID, day: day)
                             }
                         } label: {
@@ -91,7 +91,7 @@
             }
         }
         private func endedDay(_ owner: SubscriptionPlan) -> FinancialDate? {
-            guard let day = NativeFinancialDay.current(referenceDate), owner.subscription.metadata.state.isActive,
+            guard let day = ledger.financialDay(referenceDate), owner.subscription.metadata.state.isActive,
                 !owner.isLive(on: day)
             else { return nil }
             return day
@@ -99,7 +99,7 @@
 
         private func action(_ choice: SubscriptionLifecycleChoice, owner: SubscriptionPlan) -> some View {
             Button {
-                if let day = NativeFinancialDay.current(referenceDate) {
+                if let day = ledger.financialDay(referenceDate) {
                     lifecycle = .init(original: owner, choice: choice, day: day)
                 }
             } label: {
@@ -109,7 +109,7 @@
             .accessibilityIdentifier("native.subscription.lifecycle.\(String(describing: choice))")
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeSubscriptionPreparation.calculationIfAvailable(plan, read: read, cutoff: cutoff)

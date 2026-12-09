@@ -101,7 +101,9 @@ extension FinancialReportBoundaryTests {
         let expense = try base.expense("20")
         let dated = try LedgerEvent(
             id: expense.id, metadata: expense.metadata,
-            dates: .init(financialDate: base.day, bank: .init(booking: base.day), recordedAt: Date(timeIntervalSince1970: 0)), content: expense.content)
+            dates: .init(
+                financialDate: base.day, bank: .init(booking: base.day), recordedAt: Date(timeIntervalSince1970: 0)),
+            content: expense.content)
         let accounts = fixture.read.funding.records.accounts
         let units = fixture.read.funding.records.units
         let unrelated = try #require(fixture.read.funding.records.events.first)
@@ -156,7 +158,8 @@ extension FinancialReportBoundaryTests {
             id: expense.id, metadata: expense.metadata,
             dates: .init(
                 financialDate: base.day, event: .init(date: base.day.adding(days: 1)),
-                bank: .init(booking: base.day.adding(days: 2), value: base.day.adding(days: 3)), recordedAt: Date(timeIntervalSince1970: 0)),
+                bank: .init(booking: base.day.adding(days: 2), value: base.day.adding(days: 3)),
+                recordedAt: Date(timeIntervalSince1970: 0)),
             content: expense.content)
         for offset in 0...3 {
             let rows = try report([event], base: base, period: offset...offset, dateBasis: basis).value?.rows.count

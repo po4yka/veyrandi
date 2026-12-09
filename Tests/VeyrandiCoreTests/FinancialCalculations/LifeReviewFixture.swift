@@ -82,7 +82,8 @@ struct LifeReviewFixture {
             metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: base.unit,
             amount: money)
         return try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: base.metadata,
+            dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
     }
 
@@ -102,7 +103,8 @@ struct LifeReviewFixture {
                 metadata: base.metadata, component: ref, unit: positionUnit, amount: positionMoney.negated()),
         ]
         return try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: base.metadata,
+            dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: movements))
     }
 
@@ -128,7 +130,8 @@ struct LifeReviewFixture {
         let movement = try AccountMovement(
             metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: unit, amount: money)
         return try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: base.metadata,
+            dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement], annotations: .init(conversionRates: rates)))
     }
 

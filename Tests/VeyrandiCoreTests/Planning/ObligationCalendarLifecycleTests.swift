@@ -94,7 +94,8 @@ struct ObligationCalendarLifecycleTests {
             slot: slot, terms: try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate),
             metadata: metadata ?? rule.metadata,
             candidate: DraftCandidate(
-                purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0))),
+                purpose: .expense, amount: due,
+                dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0))),
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()),
             expectedOccurrenceRevision: expectedOccurrenceRevision)
     }

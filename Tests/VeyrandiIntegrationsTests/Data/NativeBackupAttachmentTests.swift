@@ -23,7 +23,8 @@ struct NativeBackupAttachmentTests {
         let space = original.source.basis.spaceID
         let owner = try LocalIdentity(id: original.source.basis.principal, displayName: "Synthetic restore owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
+            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init
+        )
         let unit = try #require(original.source.ledger.units.first)
         let instant = Date(timeIntervalSince1970: 200)
         let metadata = try RecordMetadata(spaceID: space, createdAt: instant)

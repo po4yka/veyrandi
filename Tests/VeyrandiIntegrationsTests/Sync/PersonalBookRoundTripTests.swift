@@ -49,7 +49,8 @@ struct PersonalBookRoundTripTests {
             let read = try await device.ledger.read(spaceID: device.space)
             let store = try SwiftDataLedgerRepository(
                 storeURL: device.directory.appending(path: "ledger.sqlite"), spaceID: device.space,
-                localOwner: LocalIdentity(id: read.basis.principal, displayName: "Synthetic device owner"), clock: Date.init)
+                localOwner: LocalIdentity(id: read.basis.principal, displayName: "Synthetic device owner"),
+                clock: Date.init)
             let reopened = NativeSyncEngine(
                 spaceID: device.space,
                 services: .init(
@@ -116,10 +117,10 @@ struct PersonalBookRoundTripTests {
         }
         let invalid = try CryptoKitSyncCrypto().newRecoveryKit(spaceID: records.space)
         await #expect(throws: NativeSyncError.wrongRecoveryKit) {
-            _ = try await registry.joinSyncedBook(invalid, using: engine(nil), at: Date())
+            _ = try await registry.joinSyncedBook(invalid, using: engine(nil), now: Date.init)
         }
         #expect(try await registry.read() == before)
-        let joined = try await registry.joinSyncedBook(kit, using: engine(nil), at: Date())
+        let joined = try await registry.joinSyncedBook(kit, using: engine(nil), now: Date.init)
         #expect(joined.selectedSpaceID == records.space)
         #expect(joined.books.count == 2)
         let restored = try #require(joined.books.first { $0.spaceID == records.space })

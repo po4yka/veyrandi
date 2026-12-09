@@ -11,14 +11,16 @@ struct NativeSubscriptionOwnerTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("subscription-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         let before = try await repository.read(spaceID: fixture.space)
         let original = try annual(fixture)
         let command = try ownerCommand(original, original: nil, read: before, fixture: fixture)
         let accepted = try await repository.commit(command, expectedBasis: before.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let after = try await reopened.read(spaceID: fixture.space)
         #expect(after == accepted.read)
         #expect(after.ledger.planning.subscriptions.count == 1)

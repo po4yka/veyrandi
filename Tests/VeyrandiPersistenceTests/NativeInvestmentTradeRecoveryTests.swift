@@ -46,11 +46,13 @@ struct NativeInvestmentTradeRecoveryTests {
         let original = try command(review, fixture: fixture)
         let interrupted = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } }, clock: Date.init)
+            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } },
+            clock: Date.init)
         await #expect(throws: DomainValidationError.conflict) {
             try await interrupted.commit(original, expectedBasis: before.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let result = try await reopened.commit(
             original, expectedBasis: before.basis, at: fixture.instant.addingTimeInterval(86400))
         #expect(result.application.replayed)
@@ -76,7 +78,8 @@ struct NativeInvestmentTradeRecoveryTests {
             fixture, read: before, side: .sell, quantity: "3", gross: "45", fee: "1")
         _ = try await repository.commit(
             command(review, fixture: fixture), expectedBasis: before.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         let holding = read.ledger.capital.holdings[0]
         let value = try InvestmentEngine.evaluate(holding, read: read, cutoff: fixture.day, at: fixture.instant)
@@ -99,7 +102,8 @@ struct NativeInvestmentTradeRecoveryTests {
     private func seeded(
         _ fixture: NativeLedgerFixture, url: URL, knownCost: Bool = true
     ) async throws -> SwiftDataLedgerRepository {
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         let source = try InvestmentTradeFixture.read(fixture, knownCost: knownCost)

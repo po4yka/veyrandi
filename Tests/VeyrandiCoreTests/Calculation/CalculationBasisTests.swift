@@ -60,7 +60,8 @@ struct CalculationBasisTests {
                 CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: .strict))
             ], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         guard case .unavailable(let reason) = evaluation.result.coverage else {
             Issue.record("strict sum with gaps was not unavailable")
             return

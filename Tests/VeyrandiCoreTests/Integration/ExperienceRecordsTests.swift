@@ -105,7 +105,8 @@ struct ExperienceRecordsTests {
             .cashFlow, .accounts, .upcomingPayments, .categories, .context, .insights,
         ]
         let layout = try DashboardLayout(
-            metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), owner: EntityID<LocalIdentity>(),
+            metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)),
+            owner: EntityID<LocalIdentity>(),
             blocks: kinds.map { DashboardBlock(kind: $0) })
         #expect(layout.blocks.map(\.kind) == kinds)
     }

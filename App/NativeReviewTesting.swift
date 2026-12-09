@@ -24,7 +24,7 @@
             let source = try await writable.read(spaceID: spaceID)
             if !source.ledger.accounts.isEmpty {
                 let readOnly = try SwiftDataLedgerRepository(
-                    storeURL: url, spaceID: spaceID, localOwner: owner, storageAllowsSave: false)
+                    storeURL: url, spaceID: spaceID, localOwner: owner, storageAllowsSave: false, clock: Date.init)
                 return try await SwiftDataReviewedCommandExecutor(ledger: readOnly, reviews: reviews).execute(
                     review, at: instant)
             }

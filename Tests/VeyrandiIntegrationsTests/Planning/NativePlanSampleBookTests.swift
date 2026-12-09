@@ -20,7 +20,8 @@ struct NativePlanSampleBookTests {
             device = UUID()
             owner = try LocalIdentity(id: .init(), displayName: "Synthetic owner")
             let url = root.appending(path: "ledger.sqlite")
-            repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner, clock: Date.init)
+            repository = try SwiftDataLedgerRepository(
+                storeURL: url, spaceID: space, localOwner: owner, clock: Date.init)
             let overview = try SwiftDataOverviewStore(storeURL: root.appending(path: "overview.sqlite"))
             sample = try NativeOverviewSampleDataset(
                 scope: .init(ownerID: owner.id, spaceID: space), deviceID: device)

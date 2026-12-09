@@ -74,7 +74,8 @@ extension NativeTemplateRepositoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("currency.store")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let usd = try AccountUnit(
             metadata: metadata,
@@ -99,7 +100,8 @@ extension NativeTemplateRepositoryTests {
             NativeTemplatePreparation.prepare(
                 blank, read: first.read, deviceID: fixture.device,
                 at: fixture.instant, operationID: UUID()), expectedBasis: first.read.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read.ledger.catalog.templates.last?.currency == .usd)
         var draft = try NativeTemplateUse.draft(

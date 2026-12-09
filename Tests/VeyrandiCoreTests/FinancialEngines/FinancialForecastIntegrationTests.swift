@@ -106,7 +106,8 @@ struct ForecastOpeningTests {
                 metadata: fixture.metadata, component: .init(spaceID: space, id: part.id), unit: unit, amount: money)
         }
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: transferDay, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.metadata,
+            dates: .init(financialDate: transferDay, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [part], movements: [movement(fixture.unit, amount.negated()), movement(unit, amount)]))
         let book = try LedgerBook(

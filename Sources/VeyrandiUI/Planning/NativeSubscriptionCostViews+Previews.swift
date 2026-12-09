@@ -10,7 +10,8 @@
         @State var excluded: Set<EntityID<Subscription>> = []
 
         private func makeFixture() throws -> NativeSubscriptionCostsData {
-            try NativeSubscriptionCostsData(plan: plan(), share: share?())
+            try NativeSubscriptionCostsData(
+                plan: plan(), share: share?(), today: NativeSubscriptionCostPreviewFixture.today())
         }
 
         var body: some View {

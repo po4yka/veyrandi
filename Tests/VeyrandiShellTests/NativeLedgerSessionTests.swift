@@ -78,7 +78,7 @@ private struct SessionFixture {
             reviewStore: reviews,
             planningDraftStore: NativeTestPlanningDraftStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: device)
+            spaceID: space, deviceID: device, now: Date.init)
     }
 }
 

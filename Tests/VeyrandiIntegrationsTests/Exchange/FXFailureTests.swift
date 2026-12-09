@@ -27,7 +27,8 @@ struct FXFailureTests {
     @Test func foreignCredentialErrorIsSanitized() async throws {
         let client = FXProviderClient(
             source: .currencyAPI,
-            dependencies: FXDependencies(transport: FXFailedTransport(), credentials: FXFailedCredential(), now: Date.init),
+            dependencies: FXDependencies(
+                transport: FXFailedTransport(), credentials: FXFailedCredential(), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.credentialStoreUnavailable) {
             try await client.fetch(FXQuery(source: .currencyAPI))

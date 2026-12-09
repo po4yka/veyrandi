@@ -11,7 +11,8 @@ struct NativeSubscriptionIntentTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("subscription-intent.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await repository.read(spaceID: fixture.space)
         let instant = fixture.instant.addingTimeInterval(21 * 3600)
         let nextUTCDateSameCapturedDay = fixture.instant.addingTimeInterval(25 * 3600)
@@ -25,7 +26,8 @@ struct NativeSubscriptionIntentTests {
         #expect(review.review.basis == before.basis)
         let accepted = try await repository.commit(
             review.command, expectedBasis: review.expectedBasis, at: nextUTCDateSameCapturedDay)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let stored = try await reopened.read(spaceID: fixture.space)
         #expect(stored.ledger.journal[0].command == review.command)
         let later = nextUTCDateSameCapturedDay.addingTimeInterval(2 * 86400)

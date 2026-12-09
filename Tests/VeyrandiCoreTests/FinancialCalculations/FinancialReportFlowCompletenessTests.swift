@@ -29,7 +29,8 @@ import VeyrandiCore
                 metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
                 unit: base.unit, amount: purpose == .income ? money : money.negated())
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [movement]))
         }
 
@@ -40,7 +41,8 @@ import VeyrandiCore
                 metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
                 unit: eurUnit, amount: money.negated())
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [movement]))
         }
 
@@ -53,7 +55,8 @@ import VeyrandiCore
             let incoming = try AccountMovement(
                 metadata: base.metadata, component: ref, unit: savingsUnit, amount: money)
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [outgoing, incoming]))
         }
 
@@ -69,7 +72,8 @@ import VeyrandiCore
                 pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.8"),
                 provenance: .init(source: "Synthetic accepted conversion", date: base.day))
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day.adding(days: day), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component], movements: [outgoing, incoming],
                     annotations: .init(conversionRates: [accepted])))

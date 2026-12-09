@@ -6,13 +6,13 @@
 
     struct NativeSubscriptionWhatIfResult: View {
         let result: NativeSubscriptionWhatIf
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var text: NativeSubscriptionCostText {
-            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+            .init(locale: locale, figures: figures, today: today)
         }
 
         var body: some View {
@@ -23,11 +23,12 @@
                 }
                 NativeWhatIfBar(
                     title: Text.shell("Current plan"), money: result.current,
-                    fraction: result.current.isPositive ? 1 : 0, outlined: false
+                    fraction: result.current.isPositive ? 1 : 0, outlined: false, today: today
                 )
                 .accessibilityIdentifier("native.chart.whatIf.current")
                 NativeWhatIfBar(
-                    title: Text.shell("What if"), money: result.remaining, fraction: fraction, outlined: true
+                    title: Text.shell("What if"), money: result.remaining, fraction: fraction, outlined: true,
+                    today: today
                 )
                 .accessibilityIdentifier("native.chart.whatIf.remaining")
             }
@@ -49,9 +50,9 @@
         let money: Money
         let fraction: Double
         let outlined: Bool
+        let today: FinancialDate?
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private static let height: CGFloat = 12
@@ -66,7 +67,7 @@
                     Spacer(minLength: 8)
                     OverviewAmount(
                         money: money,
-                        time: figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .cost))
+                        time: figures.text(money, on: today, as: .cost))
                 }
                 track
             }
@@ -95,13 +96,13 @@
 
     struct NativeSubscriptionWhatIfToggles: View {
         let rows: [NativeSubscriptionPlanRow]
+        let today: FinancialDate?
         @Binding var excluded: Set<EntityID<Subscription>>
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var text: NativeSubscriptionCostText {
-            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+            .init(locale: locale, figures: figures, today: today)
         }
 
         var body: some View {

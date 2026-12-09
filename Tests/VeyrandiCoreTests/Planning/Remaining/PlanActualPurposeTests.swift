@@ -88,7 +88,8 @@ struct PlanActualPurposeTests {
             metadata: fixture.finance.metadata, component: .init(spaceID: space, id: refundPart.id),
             unit: fixture.finance.unit, amount: refundPart.amount)
         let refunded = try LedgerEvent(
-            metadata: fixture.finance.metadata, dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.finance.metadata,
+            dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [refundPart], movements: [movement]))
         events.append(refunded)
         records.links.append(try link(refunded, refund))

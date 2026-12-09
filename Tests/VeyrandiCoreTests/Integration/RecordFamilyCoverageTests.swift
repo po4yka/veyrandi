@@ -67,7 +67,8 @@ struct RecordFamilyCoverageTests {
             payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])),
             createdAt: Date())
         let review = try RestoreReview(
-            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace,
+            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .newSpace,
             selection: .init(sourceToDestination: [source: destination], references: [reference]))
         return { try review.validate(archive: archive) }
     }

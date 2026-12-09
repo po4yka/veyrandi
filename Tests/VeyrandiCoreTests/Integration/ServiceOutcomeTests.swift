@@ -19,14 +19,16 @@ struct ServiceOutcomeTests {
         let payer = ServicePayer.userAccount(.init())
         let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
         let run = try AnalysisRun(
-            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)), conversation: .init(spaceID: spaceID, id: .init()),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            conversation: .init(spaceID: spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: payer))
         let amounts = try UsageAmounts(
             inputTokens: 10, outputTokens: 20, estimatedCost: Money("0.02", currency: .usd),
             settledCost: Money("0.018", currency: .eur))
         func record(run runID: EntityID<AnalysisRun>, funding: ServicePayer) throws -> UsageRecord {
             try UsageRecord(
-                metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)), run: .init(spaceID: spaceID, id: runID),
+                metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                run: .init(spaceID: spaceID, id: runID),
                 funding: funding, amounts: amounts)
         }
         try record(run: run.id, funding: payer).validate(run: run)
@@ -57,7 +59,8 @@ struct ServiceOutcomeTests {
             kind: .reviewedWrite
         )
         let profile = AutomationProfile(
-            metadata: try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), definition: definition.id,
+            metadata: try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)),
+            definition: definition.id,
             postingPolicy: .completeDeterministic
         )
         #expect(throws: DomainValidationError.self) { try profile.validate(action: definition) }
@@ -106,7 +109,8 @@ struct ServiceOutcomeTests {
         let spaceID = SpaceID()
         let expected = AccessRevision(spaceID: spaceID, generation: Revision(2))
         let invocation = try ActionInvocation(
-            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)), binding: .init(spaceID: spaceID, id: .init()),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            binding: .init(spaceID: spaceID, id: .init()),
             operationID: UUID(), expectedAccess: expected)
         try invocation.requireCurrent(access: AccessRevision(spaceID: spaceID, generation: Revision(2)))
         #expect(throws: DomainValidationError.conflict) {
@@ -240,7 +244,8 @@ struct ServiceOutcomeTests {
         let destinationSpace = SpaceID()
         let reference = EntityPointer(ScopedReference<LocalIdentity>(spaceID: sourceSpace, id: .init()))
         let review = try RestoreReview(
-            metadata: .init(spaceID: destinationSpace, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(), mode: .newSpace,
+            metadata: .init(spaceID: destinationSpace, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(),
+            mode: .newSpace,
             selection: .init(sourceToDestination: [sourceSpace: destinationSpace], references: [reference])
         )
         #expect(review.selection.references.contains(reference))
@@ -255,7 +260,8 @@ struct ServiceOutcomeTests {
             payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         let destination = SpaceID()
         let review = try RestoreReview(
-            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace,
+            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .newSpace,
             selection: .init(sourceToDestination: [source: destination], references: [ref]))
         #expect(throws: DomainValidationError.scopeMismatch) { try review.validate(archive: archive) }
     }
@@ -273,7 +279,8 @@ struct ServiceOutcomeTests {
         let destination = SpaceID()
         for rejected in [wrongFamily, draft, attachment] {
             let review = try RestoreReview(
-                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace,
+                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+                mode: .newSpace,
                 selection: .init(sourceToDestination: [source: destination], references: [rejected]))
             #expect(throws: DomainValidationError.scopeMismatch) { try review.validate(archive: archive) }
         }
@@ -282,12 +289,14 @@ struct ServiceOutcomeTests {
             payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         for accepted in [draft, attachment] {
             try RestoreReview(
-                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: withAttachments.id, mode: .newSpace,
+                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)),
+                archive: withAttachments.id, mode: .newSpace,
                 selection: .init(sourceToDestination: [source: destination], references: [accepted])
             ).validate(archive: withAttachments)
         }
         let valid = try RestoreReview(
-            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace,
+            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .newSpace,
             selection: .init(sourceToDestination: [source: destination], references: [event]))
         try valid.validate(archive: archive)
     }

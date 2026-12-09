@@ -87,7 +87,9 @@ struct ChatGPTPlanStoredCredentialTests {
         await #expect(throws: DecodingError.self) { try await corrupt.token(expected: nil, now: Date.init) }
         let locked = ChatGPTPlanSession(transport: network, vault: ReadOnlyPlanStorage(locked: true))
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await locked.account() }
-        await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await locked.token(expected: nil, now: Date.init) }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) {
+            try await locked.token(expected: nil, now: Date.init)
+        }
         #expect(await network.recorded().isEmpty)
     }
 

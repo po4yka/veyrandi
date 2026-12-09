@@ -78,7 +78,8 @@ struct ConnectorFixture {
         folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         ledger = try .init(
-            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner, clock: Date.init)
+            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner,
+            clock: Date.init)
         let initial = try await ledger.read(spaceID: base.space)
         source = try await ledger.commit(
             base.command("setup", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),

@@ -97,7 +97,8 @@ struct NativeLocalBookLabelTests {
 
     private func read(_ book: NativeLocalBook, fixture: RestoreRestartFixture) async throws -> FinancialEngineRead {
         try await SwiftDataLedgerRepository(
-            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner, clock: Date.init
+            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner,
+            clock: Date.init
         ).read(spaceID: book.spaceID)
     }
 }

@@ -49,7 +49,7 @@
                     if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                     if let failure = submission?.failure {
                         NativeOccurrenceFailure(failure: failure) {
-                            Task { await submission?.retry(at: Date()) }
+                            Task { await submission?.retry(at: ledger.now()) }
                         } discard: {
                             Task { await submission?.clear() }
                         }
@@ -69,13 +69,13 @@
             do {
                 prepared = try NativeOccurrenceCommands.unlink(
                     link.payment, of: link.occurrence, read: read,
-                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now()))
             } catch {
                 notPrepared = true
                 return
             }
             notPrepared = false
-            await model.submit(prepared, at: Date())
+            await model.submit(prepared, at: ledger.now())
         }
     }
 #endif

@@ -11,7 +11,8 @@ struct NativeCashBudgetMoveRepositoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("cash-move.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let setup = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
         let initial = try await writer.read(spaceID: fixture.space).basis
@@ -41,7 +42,8 @@ struct NativeCashBudgetMoveRepositoryTests {
             move, amount: Money("40", currency: .eur), read: funded.read, deviceID: fixture.device, at: fixture.instant)
         let accepted = try await writer.commit(moved.command, expectedBasis: moved.expectedBasis, at: fixture.instant)
 
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let retained = try await reopened.read(spaceID: fixture.space)
         #expect(retained == accepted.read)
         #expect(retained.ledger.planning.targets.first?.definition.policy == .topUp)

@@ -33,7 +33,9 @@ struct LifeBoundaryTests {
             storeGeneration: .initial, accessRevision: AccessRevision(spaceID: metadata.spaceID, generation: .initial))
         let resolved = try ResolvedCalculationInput(
             record: input,
-            metadata: RecordMetadata(spaceID: metadata.spaceID, revision: input.revision, createdAt: Date(timeIntervalSince1970: 0)), readBasis: read,
+            metadata: RecordMetadata(
+                spaceID: metadata.spaceID, revision: input.revision, createdAt: Date(timeIntervalSince1970: 0)),
+            readBasis: read,
             details: CalculationInputDetails(
                 dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
                 disclosure: CalculationDisclosure(domains: [.accounts])))

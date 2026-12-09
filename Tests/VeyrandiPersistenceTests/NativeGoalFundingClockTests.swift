@@ -27,7 +27,8 @@ struct NativeGoalFundingClockTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
-            storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+            storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner,
+            clock: Date.init)
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let cash = try await writer.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let target = try FundingTarget(

@@ -13,7 +13,8 @@ struct NativeBudgetRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("ledger.store")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await repository.read(spaceID: fixture.space).basis
         let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let activity = try fixture.command(
@@ -37,7 +38,8 @@ struct NativeBudgetRepositoryTests {
         let saved = try await repository.commit(
             command, expectedBasis: accepted.read.basis,
             at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == saved.read)
         #expect(read.ledger.planning.budgets == [plan])

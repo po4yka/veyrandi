@@ -118,6 +118,6 @@ extension NativeInvestmentPriceSubmissionTests {
             planningDraftStore: SwiftDataPlanningDraftStore(
                 storeURL: fixture.root.appending(path: "planning.sqlite"), spaceID: fixture.session.spaceID),
             executor: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: actualReviews),
-            spaceID: fixture.session.spaceID, deviceID: fixture.device)
+            spaceID: fixture.session.spaceID, deviceID: fixture.device, now: Date.init)
     }
 }

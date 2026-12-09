@@ -11,7 +11,8 @@ struct NativeBudgetEnvelopeDraftTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: folder.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+            storeURL: folder.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner,
+            clock: Date.init)
         let source = try await ledger.read(spaceID: fixture.space)
         var budget = NativeBudgetInput(spaceID: fixture.space, anchor: fixture.day, horizonEnd: fixture.day)
         budget.name = "Household"

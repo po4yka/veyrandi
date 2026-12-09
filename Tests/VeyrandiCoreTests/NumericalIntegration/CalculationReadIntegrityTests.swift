@@ -27,7 +27,8 @@ struct CalculationReadIntegrityTests {
             try RecordMetadata.fixture(
                 spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
                 state: .trashed(removedAt: fixture.metadata.createdAt)),
-            try RecordMetadata(spaceID: fixture.metadata.spaceID, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0)),
+            try RecordMetadata(
+                spaceID: fixture.metadata.spaceID, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0)),
             try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)),
         ] {
             #expect(throws: DomainValidationError.self) { try fixture.input(metadata: metadata) }
@@ -51,16 +52,22 @@ struct CalculationReadIntegrityTests {
         let program = try CalculationProgram(
             formula: "read-integrity", instructions: [],
             output: .input(CalculationFieldKey(reference: fixture.reference, name: "amount")))
-        let execution = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.read, calculatedAt: Date(timeIntervalSince1970: 0))
+        let execution = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.read, calculatedAt: Date(timeIntervalSince1970: 0)
+        )
         let snapshot = try execution.makeSnapshot(metadata: fixture.metadata, currentReadBasis: fixture.read)
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try execution.makeSnapshot(metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), currentReadBasis: fixture.read)
+            try execution.makeSnapshot(
+                metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)),
+                currentReadBasis: fixture.read)
         }
         let wrongCurrency = try CalculationProgram(
             formula: "wrong-currency", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("12", currency: .usd)))))
         #expect(throws: DomainValidationError.currencyMismatch) {
-            try CalculationEvaluator.execute(program: wrongCurrency, basis: basis, currentReadBasis: fixture.read, calculatedAt: Date(timeIntervalSince1970: 0))
+            try CalculationEvaluator.execute(
+                program: wrongCurrency, basis: basis, currentReadBasis: fixture.read,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
         let laterReads = try [
             CalculationReadBasis(
@@ -113,6 +120,7 @@ struct ReadIntegrityFixture {
                 values: [.money(name: "amount", value: Money("12", currency: .eur))]), metadata: supplied ?? metadata,
             readBasis: suppliedRead ?? read,
             details: .init(
-                dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)), disclosure: CalculationDisclosure(domains: [.activity])))
+                dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
+                disclosure: CalculationDisclosure(domains: [.activity])))
     }
 }

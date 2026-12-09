@@ -36,7 +36,8 @@ import VeyrandiCore
             binding: fixture.request.binding, allocation: fixture.request.allocation, actual: reference,
             adjustment: try .init(amount: Money("30", currency: .usd), action: .purchase))
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
-            try CardFundingEngine.accept(request, read: read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
+            try CardFundingEngine.accept(
+                request, read: read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -44,7 +45,8 @@ import VeyrandiCore
     func purchaseLinkMustMatchReviewedFundingUse(_ mismatch: String) throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         let original = try #require(accepted.funding.records.uses.first)
         let destination = try #require(accepted.funding.records.reassignments.first)
         var records = accepted.funding.records
@@ -91,7 +93,8 @@ import VeyrandiCore
         let fixture = try CardFundingFixture()
         let prepared = try cardBoundaryRepayment(fixture)
         let accepted = try CardFundingEngine.accept(
-            prepared.1, read: prepared.0, currentReadBasis: prepared.0.funding.basis, at: Date(timeIntervalSince1970: 0))
+            prepared.1, read: prepared.0, currentReadBasis: prepared.0.funding.basis, at: Date(timeIntervalSince1970: 0)
+        )
         let link = try #require(accepted.links.last)
         let original = try #require(accepted.funding.records.uses.first { $0.id == link.use })
         let kind: FundingUseKind =
@@ -114,7 +117,8 @@ import VeyrandiCore
     func refundAndCreditReturnBackedReserve(_ credit: Bool) throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         let allocation = try #require(accepted.funding.records.allocations.first { $0.target.id == fixture.reserve.id })
         let destination = try #require(accepted.funding.records.targets.first { $0.definition.purpose == .envelope })
         let component = try EventComponent(
@@ -125,7 +129,8 @@ import VeyrandiCore
             metadata: fixture.base.metadata, component: ref,
             unit: fixture.cardUnit, amount: component.amount)
         let event = try LedgerEvent(
-            metadata: fixture.base.metadata, dates: .init(financialDate: fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.base.metadata,
+            dates: .init(financialDate: fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         var records = accepted.funding.records
         records.events.append(event)
@@ -138,7 +143,8 @@ import VeyrandiCore
             allocation: .init(spaceID: fixture.base.metadata.spaceID, id: allocation.id), actual: ref,
             adjustment: try .init(
                 amount: component.amount, action: credit ? .credit(returnTo: target) : .refund(returnTo: target)))
-        let result = try CardFundingEngine.accept(request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+        let result = try CardFundingEngine.accept(
+            request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
         let run = try FundingEngine.evaluate(read: result.funding, currentReadBasis: result.funding.basis)
         let summary = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: result, currentReadBasis: result.funding.basis)
@@ -194,7 +200,8 @@ import VeyrandiCore
                 action: .purchase, confirmedProtectedRelease: confirmation != "none",
                 confirmedReserveReductions: confirmation == "both" ? [original.target] : []))
         if confirmation == "both" {
-            let result = try CardFundingEngine.accept(request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+            let result = try CardFundingEngine.accept(
+                request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
             let summary = try CardFundingEngine.summary(
                 binding: fixture.request.binding, read: result, currentReadBasis: result.funding.basis)
             #expect(summary.value?.reserve.value == (try ExactRational(ExactDecimal("40"))))
@@ -205,7 +212,8 @@ import VeyrandiCore
                     confirmation == "none"
                         ? "protected release requires confirmation" : "minimum reserve release requires confirmation")
             ) {
-                try CardFundingEngine.accept(request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+                try CardFundingEngine.accept(
+                    request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
             }
         }
     }
@@ -225,7 +233,8 @@ private func cardBoundaryRead(
 
 private func cardBoundaryRepayment(_ fixture: CardFundingFixture) throws -> (CardFundingRead, CardFundingRequest) {
     let base = fixture.base
-    let accepted = try CardFundingEngine.accept(fixture.request, read: fixture.read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
+    let accepted = try CardFundingEngine.accept(
+        fixture.request, read: fixture.read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
     let allocation = try #require(accepted.funding.records.allocations.first { $0.target.id == fixture.reserve.id })
     let component = try EventComponent(
         metadata: base.metadata, purpose: .debtPrincipal, amount: Money("40", currency: .usd))

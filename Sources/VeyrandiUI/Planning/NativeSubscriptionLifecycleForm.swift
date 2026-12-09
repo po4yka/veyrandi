@@ -180,14 +180,14 @@
         }
         private func act() {
             if let submission, submission.pending != nil {
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 Task { await submission.submit(at: instant) }; return
             }
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 invalid = true; return
             }
             do {
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 let action = try lifecycleAction()
                 let plan = try NativeSubscriptionEditing.lifecycle(original, action: action, at: instant)
                 let review = try NativeSubscriptionPreparation.prepare(
@@ -233,7 +233,7 @@
         private var cancelDay: FinancialDate {
             switch cancelEnd {
             case .periodEnd: periodEnd ?? start
-            case .today: NativeFinancialDay.current(referenceDate) ?? start
+            case .today: ledger.financialDay(referenceDate) ?? start
             case .date: start
             }
         }
@@ -250,10 +250,10 @@
         }
 
         private func undo(_ accepted: SubscriptionPlan) {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 return
             }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             if let model = undoing, model.pending != nil {
                 undoFailed = false
                 Task {
@@ -285,11 +285,11 @@
 
         private func date(_ value: Binding<FinancialDate>) -> Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(value.wrappedValue) ?? Date() },
+                get: { NativeFinancialDay.display(value.wrappedValue) ?? ledger.now() },
                 set: { if let day = NativeFinancialDay.from($0) { value.wrappedValue = day } })
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeSubscriptionPreparation.calculationIfAvailable(plan, read: read, cutoff: cutoff)

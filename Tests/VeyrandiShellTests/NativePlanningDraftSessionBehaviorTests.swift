@@ -332,7 +332,7 @@ private struct DraftBehaviorFixture {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: store,
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         let day = try FinancialDate(year: 2026, month: 9, day: 24)
         var input = NativeBudgetInput(spaceID: space, anchor: day, horizonEnd: day)

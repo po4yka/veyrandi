@@ -16,7 +16,9 @@ struct CalculationScopeTests {
             formula: "foreign sum",
             instructions: [CalculationInstruction(id: step, operation: operation)], output: .step(step))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -29,7 +31,9 @@ struct CalculationScopeTests {
             formula: "foreign gap", instructions: [],
             output: .literal(.missing([.missingDependency(owner: local, dependency: foreign)])))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -43,7 +47,8 @@ struct CalculationScopeTests {
             let program = try CalculationProgram(
                 formula: "missing literal", instructions: [], output: .literal(.missing([gap])))
             return try CalculationEvaluator.execute(
-                program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
         #expect(throws: DomainValidationError.invalidValue("calculation gap outside basis")) {
             try run(.missingRecord(unrecorded))

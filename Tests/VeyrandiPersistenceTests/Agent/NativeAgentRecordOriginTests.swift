@@ -10,7 +10,8 @@ struct NativeAgentRecordOriginTests {
         let owner = try await LocalIdentity(
             id: fixture.repository.read(spaceID: fixture.space).basis.principal, displayName: "Local owner")
         let handle = try SwiftDataLedgerRepository(
-            storeURL: fixture.folder.appending(path: "ledger.sqlite"), spaceID: fixture.space, localOwner: owner, clock: Date.init)
+            storeURL: fixture.folder.appending(path: "ledger.sqlite"), spaceID: fixture.space, localOwner: owner,
+            clock: Date.init)
         return try await handle.read(spaceID: fixture.space).ledger
     }
 

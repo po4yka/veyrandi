@@ -11,7 +11,8 @@ struct NativePlanningDraftTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: folder.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+            storeURL: folder.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner,
+            clock: Date.init)
         let source = try await ledger.read(spaceID: fixture.space)
         let horizon = try fixture.day.adding(days: 27)
         var budget = NativeBudgetInput(

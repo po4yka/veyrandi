@@ -26,7 +26,8 @@ struct ReminderTopicTests {
         topic: ReminderTopic, target: EntityPointer, in space: SpaceID
     ) throws -> ReminderDefinition {
         try ReminderDefinition(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), topic: topic, target: target,
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), topic: topic,
+            target: target,
             schedule: .day(
                 FinancialDate(year: 2026, month: 10, day: 3), time: ReminderTimeOfDay(hour: 9, minute: 0),
                 timeZoneID: "UTC"))
@@ -218,7 +219,8 @@ struct ReminderOccurrenceTests {
             schedule: .day(day, time: nine, timeZoneID: "Europe/Berlin"))
         func delivery(_ occurrence: ReminderOccurrence) throws -> ReminderDelivery {
             try ReminderDelivery(
-                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), reminder: .init(spaceID: space, id: reminder.id),
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+                reminder: .init(spaceID: space, id: reminder.id),
                 occurrence: occurrence, state: .scheduled)
         }
         try delivery(.init(date: day, time: nine)).validate(definition: reminder)

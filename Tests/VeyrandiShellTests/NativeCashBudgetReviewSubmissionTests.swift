@@ -26,7 +26,7 @@ struct NativeCashBudgetReviewSubmissionTests {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: NativeTestPlanningDraftStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: device)
+            spaceID: space, deviceID: device, now: Date.init)
         await ledger.load()
         let terms = NativeAccountTerms(
             name: "Synthetic", type: .cash, opening: try Money("1000", currency: .eur),

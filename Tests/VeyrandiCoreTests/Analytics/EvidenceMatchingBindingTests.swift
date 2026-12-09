@@ -20,7 +20,9 @@ struct EvidenceMatchingBindingTests {
         ) throws -> ExternalAccountBinding {
             let owner = space ?? spaceID
             return try ExternalAccountBinding(
-                id: id, metadata: RecordMetadata(spaceID: owner, createdAt: Date(timeIntervalSince1970: 0), state: state), source: identity ?? self.identity,
+                id: id,
+                metadata: RecordMetadata(spaceID: owner, createdAt: Date(timeIntervalSince1970: 0), state: state),
+                source: identity ?? self.identity,
                 account: .init(spaceID: owner, id: EntityID()))
         }
 

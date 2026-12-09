@@ -212,7 +212,8 @@ private struct ActivitySetup {
     func dates(_ base: FinancialDate, local: Int? = nil, booking: Int? = nil, value: Int? = nil) throws -> DateRoles {
         let captured = try local.map { try CapturedLocalEvent(date: day($0), timeZoneIdentifier: "UTC") }
         return try DateRoles(
-            financialDate: base, event: captured, bank: BankDateRoles(booking: booking.map(day), value: value.map(day)), recordedAt: Date(timeIntervalSince1970: 0))
+            financialDate: base, event: captured, bank: BankDateRoles(booking: booking.map(day), value: value.map(day)),
+            recordedAt: Date(timeIntervalSince1970: 0))
     }
 
     func event(

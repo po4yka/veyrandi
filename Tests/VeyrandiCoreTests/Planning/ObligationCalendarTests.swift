@@ -160,7 +160,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let identities = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate, identities: identities)
@@ -188,7 +189,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let ids = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let pending = try Occurrence(metadata: rule.metadata, key: slot.key)
         let request = CalendarPreparationRequest(
@@ -272,7 +274,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))

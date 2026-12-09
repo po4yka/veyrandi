@@ -33,7 +33,8 @@ import VeyrandiCore
                     category: .init(spaceID: space, id: .init($0)))
             }
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component], movements: [movement], classifications: split.map { [$0] } ?? []))
         }

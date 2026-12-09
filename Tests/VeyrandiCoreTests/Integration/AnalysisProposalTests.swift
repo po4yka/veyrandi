@@ -107,7 +107,8 @@ struct AnalysisProposalTests {
         evidence: [ScopedReference<SourceEvidence>]? = nil
     ) throws -> AnalysisProposal {
         try AnalysisProposal(
-            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)), run: .init(spaceID: spaceID, id: run),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            run: .init(spaceID: spaceID, id: run),
             target: target ?? .event(.init(spaceID: spaceID, id: .init())),
             terms: .init(
                 expectedRevision: .initial, change: change,

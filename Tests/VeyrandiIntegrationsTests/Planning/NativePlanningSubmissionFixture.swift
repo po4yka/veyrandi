@@ -51,7 +51,7 @@ struct NativePlanningSubmissionFixture {
             planningDraftStore: SwiftDataPlanningDraftStore(
                 storeURL: root.appending(path: "planning.sqlite"), spaceID: space),
             executor: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews),
-            spaceID: space, deviceID: device)
+            spaceID: space, deviceID: device, now: Date.init)
         await session.load()
         return .init(
             root: root, repository: repository, session: session, fault: fault,

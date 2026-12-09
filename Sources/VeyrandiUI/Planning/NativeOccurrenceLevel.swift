@@ -14,14 +14,22 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
         @State private var amountText = ""
-        @State private var date = Date()
+        @State private var date: Date
         @State private var chosenRecord: EntityID<LedgerEvent>?
         @State private var savedEarlier = false
         @State private var invalid = false
         @State private var typedFields: Set<String> = []
         @FocusState private var focus: String?
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        init(
+            level: NativeOccurrenceSheet.Level, occurrence: NativeOccurrence, submission: NativeOccurrenceSubmission,
+            now: Date
+        ) {
+            self.level = level; self.occurrence = occurrence; self.submission = submission
+            _date = State(initialValue: now)
+        }
+
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var candidates: [NativeOccurrenceLinkCandidate] {
             guard let book = ledger.book else { return [] }
@@ -41,7 +49,7 @@
                     if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
                     if let failure = submission.failure {
                         NativeOccurrenceFailure(failure: failure) {
-                            Task { if await submission.retry(at: Date()) { dismiss() } }
+                            Task { if await submission.retry(at: ledger.now()) { dismiss() } }
                         } discard: {
                             Task { if await submission.clear() == .saved { dismiss() } }
                         }
@@ -162,19 +170,19 @@
             switch level {
             case .postpone:
                 let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
-                date = base.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display) ?? Date()
+                date = base.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display) ?? ledger.now()
             case .record:
                 amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.unlinked, locale: locale)
-                date = referenceDate ?? Date()
+                date = ledger.instant(referenceDate)
             case .change:
                 amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.amount, locale: locale)
-                date = NativeFinancialDay.display(occurrence.dueDate) ?? Date()
+                date = NativeFinancialDay.display(occurrence.dueDate) ?? ledger.now()
             case .link: break
             }
         }
 
         private func stamp() -> NativeOccurrenceStamp {
-            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
+            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now())
         }
 
         private func moveBy(days: Int) async {
@@ -212,7 +220,7 @@
                 return
             }
             invalid = false
-            if await submission.submit(prepared, at: Date()) { dismiss() }
+            if await submission.submit(prepared, at: ledger.now()) { dismiss() }
         }
 
         private func save() async {
@@ -229,7 +237,7 @@
                 return
             }
             invalid = false
-            if await submission.submit(command, at: Date()) { dismiss() }
+            if await submission.submit(command, at: ledger.now()) { dismiss() }
         }
 
         private func prepared(amount: Money, read: FinancialEngineRead) throws -> NativeOccurrencePrepared {

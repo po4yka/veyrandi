@@ -54,7 +54,9 @@ struct NativeAIClientTransportTests {
     ])
     func transportErrorBecomesAProviderFailure(error: SecureHTTPError, expected: NativeAIFailure) async {
         let transport = FailingTransport(error)
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init) { _ in
+        let client = NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init
+        ) { _ in
         }
         await #expect(throws: expected) { try await client.generate(request, provider: .anthropic) }
         #expect(await transport.sends == 1)
@@ -62,7 +64,9 @@ struct NativeAIClientTransportTests {
 
     @Test func cancellationInTheTransportIsReportedAsCancelled() async {
         let transport = FailingTransport(CancellationError())
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.openAI: "sk-test-1234"]), now: Date.init) { _ in }
+        let client = NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.openAI: "sk-test-1234"]), now: Date.init
+        ) { _ in }
         await #expect(throws: NativeAIFailure.cancelled) { try await client.account(.openAI) }
     }
 
@@ -82,7 +86,8 @@ struct NativeAIClientTransportTests {
             withUnsafeCurrentTask { $0?.cancel() }
             return queue.next()
         }
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init)
+        let client = NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init)
         let task = Task { try await client.generate(request, provider: .anthropic) }
         await #expect(throws: NativeAIFailure.cancelled) { try await task.value }
         #expect(await transport.recorded().count == 1)
@@ -95,7 +100,9 @@ struct NativeAIClientTransportTests {
             json(["stop_reason": "end_turn", "content": [["type": "text", "text": "{}"]]]),
         ])
         let transport = FXScriptedTransport { _ in queue.next() }
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init) {
+        let client = NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init
+        ) {
             await waits.add($0)
         }
         _ = try await client.generate(request, provider: .anthropic)
@@ -118,7 +125,10 @@ private actor WaitLog {
 struct NativeAIClientKeyTests {
     @Test func unreadableKeyStoreIsUnavailableAndSendsNothing() async {
         let (_, transport, _) = scripted([json([:])])
-        let client = NativeAIClient(transport: transport, keys: LockedKeys(error: KeychainLocked()), now: Date.init) { _ in }
+        let client = NativeAIClient(
+            transport: transport, keys: LockedKeys(error: KeychainLocked()), now: Date.init
+        ) { _ in
+        }
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) {
             try await client.generate(request, provider: .openAI)
         }
@@ -128,7 +138,9 @@ struct NativeAIClientKeyTests {
 
     @Test func keyStoreFailureThatIsAProviderFailureIsKept() async {
         let (_, transport, _) = scripted([json([:])])
-        let client = NativeAIClient(transport: transport, keys: LockedKeys(error: NativeAIFailure.keyRejected), now: Date.init) { _ in }
+        let client = NativeAIClient(
+            transport: transport, keys: LockedKeys(error: NativeAIFailure.keyRejected), now: Date.init
+        ) { _ in }
         await #expect(throws: NativeAIFailure.keyRejected) {
             try await client.catalog(.anthropic, handle: testAIKeyHandle, at: Date())
         }
@@ -276,7 +288,8 @@ struct NativeAIClientCatalogPagingTests {
                 "has_more": page < NativeAIClient.catalogPageLimit || hasMore, "last_id": "model-\(page)",
             ])
         }
-        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "test-only"]), now: Date.init)
+        let client = NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.anthropic: "test-only"]), now: Date.init)
         let instant = Date(timeIntervalSince1970: 0)
         if hasMore {
             await #expect(throws: NativeAIFailure.incompleteCatalog) {

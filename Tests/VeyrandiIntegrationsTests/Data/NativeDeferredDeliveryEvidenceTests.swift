@@ -242,7 +242,8 @@ import VeyrandiPersistence
         let root = fixture.actual.root
         let folder = descriptor.directoryURL(in: root)
         let repository = try SwiftDataLedgerRepository(
-            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: fixture.owner, clock: Date.init)
+            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: fixture.owner,
+            clock: Date.init)
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: descriptor.spaceID)
         return .init(

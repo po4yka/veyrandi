@@ -109,15 +109,18 @@ extension TransferRecordsTests {
             references: [pointer(in: first), pointer(in: second)])
         #expect(throws: DomainValidationError.invalidState("replace restore needs one source space")) {
             try RestoreReview(
-                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(), mode: .replaceReviewedSpace,
+                metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(),
+                mode: .replaceReviewedSpace,
                 selection: both)
         }
         _ = try RestoreReview(
-            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(), mode: .reviewedMerge, selection: both)
+            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(),
+            mode: .reviewedMerge, selection: both)
         let single = try RestoreSelection(
             sourceToDestination: [first: destination], references: [pointer(in: first)])
         _ = try RestoreReview(
-            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(), mode: .replaceReviewedSpace,
+            metadata: .init(spaceID: destination, createdAt: Date(timeIntervalSince1970: 0)), archive: .init(),
+            mode: .replaceReviewedSpace,
             selection: single)
     }
 
@@ -140,18 +143,21 @@ extension TransferRecordsTests {
         let selection = try RestoreSelection(
             sourceToDestination: [first: second], references: [pointer(in: first)])
         let review = try RestoreReview(
-            metadata: .init(spaceID: second, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace, selection: selection)
+            metadata: .init(spaceID: second, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .newSpace, selection: selection)
         #expect(throws: DomainValidationError.invalidState("new-space restore targets archive space")) {
             try review.validate(archive: archive)
         }
         let merge = try RestoreReview(
-            metadata: .init(spaceID: second, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .reviewedMerge, selection: selection)
+            metadata: .init(spaceID: second, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .reviewedMerge, selection: selection)
         try merge.validate(archive: archive)
         let freshDestination = SpaceID()
         let fresh = try RestoreSelection(
             sourceToDestination: [first: freshDestination], references: [pointer(in: first)])
         try RestoreReview(
-            metadata: .init(spaceID: freshDestination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id, mode: .newSpace, selection: fresh
+            metadata: .init(spaceID: freshDestination, createdAt: Date(timeIntervalSince1970: 0)), archive: archive.id,
+            mode: .newSpace, selection: fresh
         ).validate(archive: archive)
     }
 }

@@ -129,7 +129,7 @@ final class MacLedger {
             if kit.spaceID == engine.spaceID {
                 try await engine.join(kit)
             } else if let remote = try store.engine(for: kit.spaceID, repository: nil) {
-                let registry = try await store.registry.joinSyncedBook(kit, using: remote)
+                let registry = try await store.registry.joinSyncedBook(kit, using: remote, now: Date.init)
                 try await load(registry, from: store)
             }
             syncFailure = nil

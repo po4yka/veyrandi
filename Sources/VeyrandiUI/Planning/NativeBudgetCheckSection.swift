@@ -30,7 +30,7 @@
         private var key: Key {
             .init(
                 input: input, amounts: amounts, basis: ledger.financialRead?.basis,
-                today: NativeFinancialDay.current(referenceDate), rates: currency?.value?.activeRates ?? [])
+                today: ledger.financialDay(referenceDate), rates: currency?.value?.activeRates ?? [])
         }
 
         func body(content: Content) -> some View {

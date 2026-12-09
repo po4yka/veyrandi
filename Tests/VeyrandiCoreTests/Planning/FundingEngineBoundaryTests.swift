@@ -190,7 +190,8 @@ struct FundingEngineBoundaryTests {
     @Test func archivedAccountsAndUnitsDoNotSupplyCash() throws {
         let basis = try executionBasis()
         let active = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
-        let archived = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         var records = FundingRecords()
         var references: [String: ScopedReference<AccountUnit>] = [:]
         for (name, accountMetadata, unitMetadata) in [
@@ -358,7 +359,8 @@ extension FundingEngineBoundaryTests {
         let dollars = try FundingAllocation(
             metadata: metadata, target: targetReference,
             assignment: FundingAssignment(money: Money("40", currency: .usd)))
-        let archived = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let account = try Account(metadata: archived, name: "Old bank", type: .bank)
         let unit = try AccountUnit(
             metadata: archived, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
@@ -387,7 +389,8 @@ extension FundingEngineBoundaryTests {
         var records = try fundedRecords(basis: basis)
         let target = try #require(records.targets.first)
         let targetReference = ScopedReference(spaceID: basis.spaceID, id: target.id)
-        let archived = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let oldAccount = try Account(metadata: archived, name: "Old bank", type: .bank)
         let oldUnit = try AccountUnit(
             metadata: archived, account: ScopedReference(spaceID: basis.spaceID, id: oldAccount.id), currency: .eur)

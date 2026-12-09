@@ -14,7 +14,8 @@ struct NativeBudgetRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await writer.read(spaceID: fixture.space)
         let readonlyStorage = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space,
@@ -33,7 +34,8 @@ struct NativeBudgetRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await writer.read(spaceID: fixture.space)
         let budget = try plan(fixture)
         let command = try fixture.command("budget", [.budget(budget)], detailed: true)
@@ -46,7 +48,8 @@ struct NativeBudgetRecoveryTests {
         await #expect(throws: BudgetSaveInterruption.self) {
             try await interrupted.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let receipt = try await reopened.commit(
             command, expectedBasis: before.basis,
             at: fixture.instant.addingTimeInterval(1))

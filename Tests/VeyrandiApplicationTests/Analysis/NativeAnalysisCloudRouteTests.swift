@@ -63,7 +63,8 @@ private struct CloudRouteFixture {
 
     func service(reporting info: NativeAnalysisModelInfo, prices: NativeAIPricing? = nil) -> NativeAnalysisService {
         NativeAnalysisService(
-            repository: CloudRepository(read), model: CloudModel(info: info, prices: prices), history: CloudHistory(), now: Date.init)
+            repository: CloudRepository(read), model: CloudModel(info: info, prices: prices), history: CloudHistory(),
+            now: Date.init)
     }
 }
 

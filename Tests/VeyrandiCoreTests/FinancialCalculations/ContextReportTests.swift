@@ -147,7 +147,8 @@ import VeyrandiCore
                     amount: Money("-10", currency: .eur)),
             ]
             event = try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [expense, fee], movements: movements))
             context = try Context(metadata: base.metadata, definition: .init(name: "Trip", kind: .trip))
         }

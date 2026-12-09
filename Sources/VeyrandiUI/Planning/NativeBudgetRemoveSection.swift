@@ -126,7 +126,7 @@
                 do {
                     let prepared = try NativeBudgetRemoval.prepareRemove(
                         budgetID: budgetID, original: original, read: read, deviceID: ledger.deviceID,
-                        operationID: UUID(), at: Date())
+                        operationID: UUID(), at: ledger.now())
                     model = NativeBudgetSubmission(ledger: ledger)
                     model.prepare(prepared.prepared)
                     submission = model; receipt = prepared.undo
@@ -141,7 +141,7 @@
                     return
                 }
             }
-            await model.submit(at: Date())
+            await model.submit(at: ledger.now())
             if !model.saved, model.failure == .conflict, await model.reviewAgain() { submission = nil }
             finish(model)
         }

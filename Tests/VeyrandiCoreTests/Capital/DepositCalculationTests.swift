@@ -142,7 +142,8 @@ extension DepositCalculationTests {
             accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
         let terms = try [(1, 20, 1), (10, 28, 2)].map { start, end, endMonth in
             try DepositTerms(
-                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), agreement: ScopedReference(spaceID: space, id: agreement.id),
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+                agreement: ScopedReference(spaceID: space, id: agreement.id),
                 effective: FinancialDateRange(
                     start: CapitalCalculationFixture.date(start),
                     end: CapitalCalculationFixture.date(end, month: endMonth)),
@@ -162,7 +163,8 @@ extension DepositCalculationTests {
     @Test func eachInactiveDepositNamesItsOwnGap() throws {
         let space = SpaceID()
         let context = try CapitalCalculationFixture.context(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), cutoff: CapitalCalculationFixture.date(30))
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+            cutoff: CapitalCalculationFixture.date(30))
         var gaps: Set<String> = []
         var ids: [EntityID<DepositAgreement>] = []
         for _ in 0..<2 {
@@ -189,7 +191,8 @@ extension DepositCalculationTests {
                 spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
             accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
         let foreign = try DepositTerms(
-            metadata: RecordMetadata(spaceID: other, createdAt: Date(timeIntervalSince1970: 0)), agreement: ScopedReference(spaceID: other, id: agreement.id),
+            metadata: RecordMetadata(spaceID: other, createdAt: Date(timeIntervalSince1970: 0)),
+            agreement: ScopedReference(spaceID: other, id: agreement.id),
             effective: FinancialDateRange(
                 start: CapitalCalculationFixture.date(), end: CapitalCalculationFixture.date(20)),
             policy: DepositPolicy(annualRate: ExactDecimal("0.10")))
@@ -197,7 +200,8 @@ extension DepositCalculationTests {
             agreement: agreement, opened: CapitalCalculationFixture.date(),
             maturity: CapitalCalculationFixture.date(1, month: 6), terms: [foreign])
         let context = try CapitalCalculationFixture.context(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), cutoff: CapitalCalculationFixture.date(30))
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+            cutoff: CapitalCalculationFixture.date(30))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try DepositEngine.evaluate(input, context: context, currentBasis: context.basis)
         }

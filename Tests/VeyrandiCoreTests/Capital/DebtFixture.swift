@@ -69,7 +69,8 @@ struct DebtFixture {
                 amount: $0.amount.negated())
         }
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: day(offset), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: DateRoles(financialDate: day(offset), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: components, movements: movements))
         let total = try components.reduce(Money("0", currency: .usd)) { try $0.adding($1.amount) }
         let settlement = try DebtSettlement(

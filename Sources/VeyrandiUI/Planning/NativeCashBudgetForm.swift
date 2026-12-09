@@ -33,11 +33,11 @@
         var prepared: NativeCashBudgetPrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
 
-        init(input: NativeCashBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
+        init(input: NativeCashBudgetInput, locale: Locale, draft: NativePlanningDraft?, now: Date) {
             inputLocale = locale; restoring = draft
-            _anchorDate = State(initialValue: NativeFinancialDay.display(input.anchor) ?? Date())
-            _horizonDate = State(initialValue: NativeFinancialDay.display(input.horizonEnd) ?? Date())
-            _dueDate = State(initialValue: input.rule.dueDate.flatMap(NativeFinancialDay.display) ?? Date())
+            _anchorDate = State(initialValue: NativeFinancialDay.display(input.anchor) ?? now)
+            _horizonDate = State(initialValue: NativeFinancialDay.display(input.horizonEnd) ?? now)
+            _dueDate = State(initialValue: input.rule.dueDate.flatMap(NativeFinancialDay.display) ?? now)
             let cycle = BudgetCycleUnit.split(input.cycle)
             _cycleUnit = State(initialValue: cycle.0); _interval = State(initialValue: cycle.1)
             if case .existing(let category) = input.category {
@@ -314,17 +314,18 @@
                     else { invalid = true; return }
                     input = value
                     let review = try NativeCashBudgetPreparation.prepare(
-                        input, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, read: read, deviceID: ledger.deviceID, at: ledger.now())
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = nil; invalid = false
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: ledger.now())
+                    else {
                         invalid = true; return
                     }
-                    await model.submit(at: Date())
+                    await model.submit(at: ledger.now())
                     if model.saved { await recovery.finishAccepted() }
                 }
             } catch { invalid = true }

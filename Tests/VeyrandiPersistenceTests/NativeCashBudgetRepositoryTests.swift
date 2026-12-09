@@ -11,7 +11,8 @@ struct NativeCashBudgetRepositoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("cash-budget.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let setup = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
@@ -26,7 +27,8 @@ struct NativeCashBudgetRepositoryTests {
             input, read: cash.read, deviceID: fixture.device, at: fixture.instant)
         let saved = try await writer.commit(
             prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let retained = try await reopened.read(spaceID: fixture.space)
         #expect(retained == saved.read)
         #expect(retained.ledger.planning.budgets == [prepared.source.plan])
@@ -67,7 +69,8 @@ struct NativeCashBudgetRepositoryTests {
         #expect(categoryReview.source.category.id != prepared.source.category.id)
         #expect(categoryReview.source.category.metadata.createdAt == nextInstant)
         #expect(categoryReview.source.plan.fundingTarget == prepared.source.plan.fundingTarget)
-        let final = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let final = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await final.read(spaceID: fixture.space) == categorySaved.read)
     }
 }

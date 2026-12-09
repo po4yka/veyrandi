@@ -10,7 +10,9 @@ struct LedgerRecoveryTests {
         let candidate = DraftCandidate(
             purpose: .expense, accountUnit: .init(spaceID: fixture.metadata.spaceID, id: fixture.unit.id),
             amount: try Money("-10", currency: .eur),
-            dates: try DateRoles(financialDate: try FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0))
+            dates: try DateRoles(
+                financialDate: try FinancialDate(year: 2026, month: 10, day: 3),
+                recordedAt: Date(timeIntervalSince1970: 0))
         )
         let draft = try Draft(metadata: fixture.metadata, candidate: candidate)
         #expect(throws: DomainValidationError.invalidValue("positive money required")) { try draft.requireComplete() }
@@ -97,7 +99,9 @@ extension LedgerRecoveryTests {
         let candidate = DraftCandidate(
             purpose: .expense, accountUnit: .init(spaceID: fixture.metadata.spaceID, id: fixture.unit.id),
             amount: try Money("10", currency: .eur),
-            dates: try DateRoles(financialDate: try FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0))
+            dates: try DateRoles(
+                financialDate: try FinancialDate(year: 2026, month: 10, day: 3),
+                recordedAt: Date(timeIntervalSince1970: 0))
         )
         let valid = try ImportRow(metadata: fixture.metadata, stableSourceRowID: "row1", candidate: candidate)
         let failed = try ImportRow(

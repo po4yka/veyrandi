@@ -20,7 +20,7 @@ enum NativeStatisticsComposition {
             if arguments.contains("-native-test-store") { return NativeStatisticsTestReader() }
         #endif
         do {
-            return try NativeStatisticsOffices.live()
+            return try NativeStatisticsOffices.live(now: Date.init)
         } catch {
             NativeFailureLog.record("statistics offices", error)
             return nil

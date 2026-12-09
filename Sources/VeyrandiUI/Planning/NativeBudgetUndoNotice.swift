@@ -81,7 +81,8 @@ public final class NativeBudgetUndoNotice {
         dropSubmission(); undo = nil; message = nil
     }
 
-    public func runUndo(ledger: NativeLedgerSession, at instant: Date = Date()) async {
+    public func runUndo(ledger: NativeLedgerSession, at instant: Date? = nil) async {
+        let instant = ledger.instant(instant)
         guard !isUndoing, let undo else { return }
         isUndoing = true
         defer { isUndoing = false }

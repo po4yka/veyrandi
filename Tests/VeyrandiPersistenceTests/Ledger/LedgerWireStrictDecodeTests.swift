@@ -16,7 +16,8 @@ struct LedgerWireStrictDecodeTests {
                 source: "Manual", date: try FinancialDate(year: 2026, month: 11, day: 1),
                 observedAt: Date(timeIntervalSince1970: 1_790_000_000), manualOverride: true))
         let coverage = try PaidCoverage(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), obligation: .init(spaceID: space, id: .init()),
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+            obligation: .init(spaceID: space, id: .init()),
             actualComponent: .init(spaceID: space, id: .init()),
             amounts: .init(
                 obligationMoney: Money("10", currency: .eur), actualMoney: Money("20", currency: .usd),
@@ -40,7 +41,8 @@ struct LedgerWireStrictDecodeTests {
     @Test("A place with half a location is refused")
     func halfPlaceLocationIsRefused() throws {
         let place = try Place(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), name: "Synthetic market",
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+            name: "Synthetic market",
             location: GeoLocation(latitude: 41.7, longitude: 44.8, accuracyMeters: 12), address: nil)
         let wire = LedgerWirePlace(place)
         #expect(try WireArchiveJSON.roundTrip(wire).value() == place)

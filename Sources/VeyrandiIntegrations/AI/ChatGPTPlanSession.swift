@@ -33,8 +33,7 @@ actor ChatGPTPlanSession {
 
     func authorize(
         switchAccount: Bool, now: @escaping @Sendable () -> Date, open: @escaping @MainActor @Sendable (URL) -> Void
-    ) async throws -> ChatGPTPlanAccount
-    {
+    ) async throws -> ChatGPTPlanAccount {
         let attempt = UUID()
         pending = attempt
         defer { if pending == attempt { pending = nil } }
@@ -62,12 +61,13 @@ actor ChatGPTPlanSession {
             url.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
             if let url = url.url { await open(url) }
         }
-        return try await finish(callback, attempt: attempt, saved: saved, nonce: nonce, verifier: verifier, now: now)
+        return try await finish(
+            callback, attempt: attempt, saved: saved, pkce: (nonce: nonce, verifier: verifier), now: now)
     }
 
     private func finish(
-        _ callback: URL, attempt: UUID, saved: ChatGPTPlanRecord?, nonce: String,
-        verifier: String, now: @Sendable () -> Date
+        _ callback: URL, attempt: UUID, saved: ChatGPTPlanRecord?, pkce: (nonce: String, verifier: String),
+        now: @Sendable () -> Date
     ) async throws -> ChatGPTPlanAccount {
         try Task.checkCancellation()
         guard var redirect = URLComponents(url: callback, resolvingAgainstBaseURL: false),
@@ -85,7 +85,7 @@ actor ChatGPTPlanSession {
         guard let uri = redirect.url else { throw NativeAIFailure.signInFailed }
         let reply = try await tokens([
             "grant_type": "authorization_code", "client_id": client,
-            "code": code, "redirect_uri": uri.absoluteString, "code_verifier": verifier,
+            "code": code, "redirect_uri": uri.absoluteString, "code_verifier": pkce.verifier,
         ])
         guard let id = reply.idToken, let scopes = reply.scope
         else { throw NativeAIFailure.signInFailed }
@@ -94,7 +94,7 @@ actor ChatGPTPlanSession {
         }
         let jwks = try await transport.send(.init(url: keysURL))
         guard jwks.status == 200 else { throw NativeAIFailure.signInFailed }
-        let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: nonce, keys: jwks.data, now: now())
+        let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: pkce.nonce, keys: jwks.data, now: now())
         guard saved == nil || saved?.subject == claims.sub, attempt == pending else {
             throw NativeAIFailure.routeChanged
         }

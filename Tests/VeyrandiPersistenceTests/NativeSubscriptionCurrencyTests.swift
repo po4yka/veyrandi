@@ -19,7 +19,8 @@ struct NativeSubscriptionCurrencyTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("subscription-original-currency.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await repository.read(spaceID: fixture.space)
         let prepared = try NativeSubscriptionPreparation.prepare(
             .init(
@@ -27,7 +28,8 @@ struct NativeSubscriptionCurrencyTests {
                 operationID: UUID(), cutoff: fixture.day, timeZoneIdentifier: "UTC"), read: before,
             deviceID: fixture.device, at: fixture.instant)
         _ = try await repository.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         let restored = try LedgerRestore.rebuild(read.ledger, destination: .init())
         #expect(read.ledger.planning.subscriptions[0].terms[0].currency == .usd)

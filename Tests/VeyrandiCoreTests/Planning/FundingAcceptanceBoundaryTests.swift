@@ -13,7 +13,8 @@ struct FundingAcceptanceBoundaryTests {
 
         var unrated = FundingMutation()
         let unratedAllocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), target: reference,
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            target: reference,
             assignment: FundingAssignment(money: Money("10", currency: .usd)))
         unrated.allocations = [unratedAllocation]
         #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
@@ -22,7 +23,8 @@ struct FundingAcceptanceBoundaryTests {
 
         var oversized = FundingMutation()
         let oversizedAllocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), target: reference,
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            target: reference,
             assignment: FundingAssignment(money: Money("250", currency: .eur)))
         oversized.allocations = [oversizedAllocation]
         #expect(throws: DomainValidationError.outOfRange("funding shortage")) {

@@ -76,14 +76,16 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $editor) { route in
+                NativeGoalForm(input: route.input, locale: locale, draft: nil, now: ledger.now())
+            }
             .sheet(item: $assignment) { route in
                 NativeGoalAssignmentForm(input: route.input, locale: locale, draft: nil, amount: route.amount)
             }
         }
 
         private func open(_ source: NativeGoalSource, amount: Money? = nil, month: FinancialDateRange? = nil) {
-            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let day = ledger.financialDay(referenceDate) else { return }
             var input = NativeGoalAssignmentInput(
                 goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
             input.source = source.goal.account.map { .accountUnit($0) }
@@ -149,7 +151,7 @@
             }
         }
 
-        private var cutoff: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+        private var cutoff: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var evaluation: NativeGoalEvaluation? {
             guard let read = ledger.financialRead, let cutoff else { return nil }

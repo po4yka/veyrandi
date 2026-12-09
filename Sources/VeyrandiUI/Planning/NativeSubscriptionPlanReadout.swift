@@ -115,14 +115,14 @@
         let mode: NativeSubscriptionPlanMode
         let month: String?
         let subscription: String?
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale, converted: time) }
 
         private func time(_ money: Money) -> (shown: String, spoken: String)? {
-            NativeFinancialDay.current(referenceDate).flatMap { figures.text(money, on: $0, as: .cost) }
+            today.flatMap { figures.text(money, on: $0, as: .cost) }
         }
 
         var body: some View {

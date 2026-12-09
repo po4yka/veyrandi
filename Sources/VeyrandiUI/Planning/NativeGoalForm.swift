@@ -31,7 +31,7 @@
         var prepared: NativeGoalPrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
 
-        init(input: NativeGoalInput, locale: Locale, draft: NativePlanningDraft?) {
+        init(input: NativeGoalInput, locale: Locale, draft: NativePlanningDraft?, now: Date) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
             let amount = input.original?.target.definition.target
             _amountText = State(initialValue: Self.text(amount, locale: locale))
@@ -39,10 +39,10 @@
             _showMonthly = State(initialValue: input.monthlyContribution != nil)
             _reserveText = State(initialValue: Self.text(input.minimumReserve, locale: locale))
             _monthlyText = State(initialValue: Self.text(input.monthlyContribution, locale: locale))
-            _deadlineDate = State(initialValue: input.deadline.flatMap(NativeFinancialDay.display) ?? Date())
+            _deadlineDate = State(initialValue: input.deadline.flatMap(NativeFinancialDay.display) ?? now)
             if case .goal(_, let text, let enabled, let day, let extras) = draft?.content {
                 _amountText = State(initialValue: text); _showDeadline = State(initialValue: enabled)
-                _deadlineDate = State(initialValue: NativeFinancialDay.display(day) ?? Date())
+                _deadlineDate = State(initialValue: NativeFinancialDay.display(day) ?? now)
                 _reserveText = State(initialValue: extras.reserveText)
                 _monthlyText = State(initialValue: extras.monthlyText)
                 _showMonthly = State(initialValue: extras.monthlyEnabled)
@@ -269,17 +269,18 @@
                 if prepared == nil {
                     guard let read = ledger.financialRead, let amount else { invalid = true; return }
                     let review = try NativeGoalPreparation.prepare(
-                        completeInput, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
+                        completeInput, amount: amount, read: read, deviceID: ledger.deviceID, at: ledger.now())
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = nil; invalid = false
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: ledger.now())
+                    else {
                         invalid = true; return
                     }
-                    await model.submit(at: Date())
+                    await model.submit(at: ledger.now())
                     if model.saved { await recovery.finishAccepted() }
                 }
             } catch { invalid = true }

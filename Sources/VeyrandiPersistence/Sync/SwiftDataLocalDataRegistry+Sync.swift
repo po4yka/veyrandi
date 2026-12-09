@@ -3,7 +3,7 @@ public import VeyrandiApplication
 
 public extension SwiftDataLocalDataRegistry {
     func joinSyncedBook(
-        _ kit: NativeSyncRecoveryKit, using engine: NativeSyncEngine, at instant: Date
+        _ kit: NativeSyncRecoveryKit, using engine: NativeSyncEngine, now: @Sendable () -> Date
     ) async throws -> NativeLocalRegistryRead {
         guard try await !read().books.contains(where: { $0.spaceID == kit.spaceID }) else {
             throw NativeSyncError.bookOnThisDevice
@@ -11,7 +11,7 @@ public extension SwiftDataLocalDataRegistry {
         try await engine.join(kit, newBook: true)
         do {
             let review = try await prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")
-            return try await create(review, at: instant).registry
+            return try await create(review, at: now()).registry
         } catch {
             let current: NativeLocalRegistryRead
             do {

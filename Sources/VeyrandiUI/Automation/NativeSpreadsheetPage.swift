@@ -128,7 +128,7 @@
             do {
                 guard let spreadsheetAccess else { throw NativeSpaceAccessError.accessUnknown }
                 let rows = try NativeSpreadsheetDelivery.exportRows(
-                    in: book, from: start, through: today, access: spreadsheetAccess)
+                    in: book, from: start, through: today, access: spreadsheetAccess, at: ledger.now())
                 let delivered = try NativeSpreadsheetDelivery.deliver(
                     rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
                     at: Date())

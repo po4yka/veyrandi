@@ -147,7 +147,7 @@ enum NativeSyncComposition {
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
         do {
             let engine = try engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
-            return .success(try await registry.joinSyncedBook(kit, using: engine))
+            return .success(try await registry.joinSyncedBook(kit, using: engine, now: Date.init))
         } catch {
             return .failure(error as? NativeSyncError ?? .transport)
         }
@@ -277,7 +277,7 @@ enum NativeLedgerComposition {
             planningDraftStore: NativePlanningDraftWriteComposition.store(
                 repository.planningDrafts, configuration: configuration),
             executor: repository.executor,
-            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID)
+            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID, now: Date.init)
     }
 
     static func exportServices(deliveries: SwiftDataDeferredDeliveryStore) -> NativeDataExportServices {

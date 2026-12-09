@@ -60,14 +60,17 @@ struct NativeStatisticsOfficesTests {
     @Test("Geostat: the latest year with a value; a missing latest value falls back to the year before")
     func geostatTable() async throws {
         let transport = StatisticsTransport(Self.geostat())
-        let table = try await NativeStatisticsOffices(transport: transport, now: Date.init).latest(.geostat, geography: "GE")
+        let table = try await NativeStatisticsOffices(transport: transport, now: Date.init).latest(
+            .geostat, geography: "GE")
         let latest = NativeStatisticalTable.Values.monthlyAverage(try ExactDecimal("630.7"))
         #expect(table.year == 2025 && table.values == latest)
         #expect(table.release == "2025|630.7")
         let request = try #require(await transport.requests.first)
         #expect(request.method == SecureHTTPRequest.Method.post && request.url.host == "pc-axis.geostat.ge")
-        let gap = try await NativeStatisticsOffices(transport: StatisticsTransport(Self.geostat("485.5,562.4,null")), now: Date.init)
-            .latest(.geostat, geography: "GE")
+        let gap = try await NativeStatisticsOffices(
+            transport: StatisticsTransport(Self.geostat("485.5,562.4,null")), now: Date.init
+        )
+        .latest(.geostat, geography: "GE")
         let before = NativeStatisticalTable.Values.monthlyAverage(try ExactDecimal("562.4"))
         #expect(gap.year == 2024 && gap.values == before)
     }
@@ -84,7 +87,8 @@ struct NativeStatisticsOfficesTests {
                 .latest(.eurostat, geography: "DE")
         }
         await #expect(throws: NativeStatisticsError.invalidResponse) {
-            try await NativeStatisticsOffices(transport: StatisticsTransport("{}"), now: Date.init).latest(.geostat, geography: "GE")
+            try await NativeStatisticsOffices(transport: StatisticsTransport("{}"), now: Date.init).latest(
+                .geostat, geography: "GE")
         }
     }
 }

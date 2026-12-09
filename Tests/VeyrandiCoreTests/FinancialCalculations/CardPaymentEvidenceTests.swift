@@ -76,7 +76,8 @@ import VeyrandiCore
 
     private func event(_ setup: Setup, _ parts: [(EventComponent, [AccountMovement])]) throws -> LedgerEvent {
         try LedgerEvent(
-            metadata: setup.fixture.base.metadata, dates: .init(financialDate: setup.fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: setup.fixture.base.metadata,
+            dates: .init(financialDate: setup.fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: parts.map(\.0), movements: parts.flatMap(\.1)))
     }
 
@@ -87,7 +88,8 @@ import VeyrandiCore
         let read = try setup.read(events: [event(setup, [first, second])])
         #expect(throws: DomainValidationError.invalidValue("card payment credit part")) {
             try CardFundingEngine.accept(
-                setup.request(actual: first.0, card: 2), read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+                setup.request(actual: first.0, card: 2), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -97,10 +99,12 @@ import VeyrandiCore
         let second = try payment(setup, card: setup.secondCard)
         let read = try setup.read(events: [event(setup, [first, second])])
         let accepted = try CardFundingEngine.accept(
-            setup.request(actual: first.0, card: 1), read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+            setup.request(actual: first.0, card: 1), read: read, currentReadBasis: read.funding.basis,
+            at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == 1)
         let both = try CardFundingEngine.accept(
-            setup.request(actual: second.0, card: 2), read: accepted, currentReadBasis: accepted.funding.basis, at: Date(timeIntervalSince1970: 0))
+            setup.request(actual: second.0, card: 2), read: accepted, currentReadBasis: accepted.funding.basis,
+            at: Date(timeIntervalSince1970: 0))
         #expect(both.links.count == 2)
     }
 
@@ -139,7 +143,8 @@ import VeyrandiCore
         let read = try setup.read(events: [combined])
         #expect(throws: DomainValidationError.invalidValue("card payment credit part")) {
             try CardFundingEngine.accept(
-                setup.request(actual: paid[0].0, card: 1), read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
+                setup.request(actual: paid[0].0, card: 1), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 }

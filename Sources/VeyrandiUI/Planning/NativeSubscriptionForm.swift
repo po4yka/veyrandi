@@ -133,7 +133,7 @@
                     }
                 }
             } else {
-                NativeSubscriptionEditorFields(fields: $fields, focus: $focus)
+                NativeSubscriptionEditorFields(fields: $fields, focus: $focus, now: ledger.now())
                 NativeSubscriptionProfileFields(fields: $fields)
                 if invalid {
                     Text.shell(
@@ -168,15 +168,15 @@
         }
         private func act() {
             if let submission, submission.pending != nil {
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 Task { await submission.submit(at: instant) }; return
             }
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 invalid = true; return
             }
             do {
                 focus = nil
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 let plan = try fields.plan(locale: inputLocale, at: instant)
                 let review = try NativeSubscriptionPreparation.prepare(
                     .init(
@@ -189,7 +189,7 @@
             } catch { invalid = true }
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeSubscriptionPreparation.calculationIfAvailable(plan, read: read, cutoff: cutoff)

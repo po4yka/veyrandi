@@ -188,7 +188,10 @@ struct LedgerClassificationTests {
             transferTopology: scenario.purpose == .transferPrincipal
                 ? .bilateralSide(correlation: .init(), direction: .outgoing) : .local)
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.metadata,
+            dates: .init(
+                financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement], classifications: [split], annotations: annotations))
         let build = {
@@ -214,7 +217,10 @@ struct LedgerClassificationTests {
         let split = try ClassificationSplit(
             metadata: fixture.metadata, component: reference, amount: Money("10", currency: .eur))
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.metadata,
+            dates: .init(
+                financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement], classifications: [split],
                 annotations: .init(transferTopology: .bilateralSide(correlation: .init(), direction: .outgoing))))

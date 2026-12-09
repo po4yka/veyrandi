@@ -39,7 +39,8 @@ struct RemainingCoverageTests {
             component: .init(spaceID: fixture.finance.metadata.spaceID, id: part.id), unit: foreignUnit,
             amount: part.amount.negated())
         let event = try LedgerEvent(
-            metadata: fixture.finance.metadata, dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.finance.metadata,
+            dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [part], movements: [movement]))
         let ledger = try LedgerBook(
             spaceID: fixture.finance.metadata.spaceID, accounts: [fixture.finance.account],

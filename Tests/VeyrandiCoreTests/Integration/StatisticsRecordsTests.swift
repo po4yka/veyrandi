@@ -67,9 +67,12 @@ struct StatisticsRecordsTests {
         let program = try CalculationProgram(
             formula: "saved-fact-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
-        let evaluation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read, calculatedAt: Date(timeIntervalSince1970: 0))
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read, calculatedAt: Date(timeIntervalSince1970: 0))
         return CalculationSnapshot(
-            id: id, metadata: try RecordMetadata(spaceID: space, revision: revision, createdAt: Date(timeIntervalSince1970: 0)), evaluation: evaluation)
+            id: id,
+            metadata: try RecordMetadata(spaceID: space, revision: revision, createdAt: Date(timeIntervalSince1970: 0)),
+            evaluation: evaluation)
     }
 
     @Test("A saved fact is checked against its profile, its pinned snapshot revision and the profile currency")

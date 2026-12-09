@@ -28,6 +28,14 @@ SCOPE = ("Sources", "App", "Mac", "Widgets", "Share")
 TESTS = ("Tests", "UITests", "E2ETests", "SnapshotTests", "MacUITests")
 UI = ("App", "Mac", "Share", "Sources/VeyrandiUI", "Widgets")
 DESIGN_SYSTEM = ("Sources/VeyrandiUI/DesignSystem",)
+CLOCK_OWNERS = (
+    "Sources/VeyrandiCLI/VeyrandiCLIClock.swift",
+    "Sources/VeyrandiUI/DesignSystem",
+    "Sources/VeyrandiUI/Shaders",
+    "Sources/VeyrandiUI/ThinkingOrbs",
+    "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
+    "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
+)
 IMPORT = re.compile(
     r"(?:^|;)[ \t]*(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
     r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(\w+)",
@@ -219,6 +227,7 @@ class Rule:
     strings: bool = False
     hard: bool = False
     permitted: tuple[tuple[str, re.Pattern[str]], ...] = ()
+    folders: bool = False
 
     def applies(self, path: str) -> bool:
         def under(prefixes: tuple[str, ...]) -> bool:
@@ -388,6 +397,18 @@ RULES: dict[str, Rule] = {
         "Pass the calendar, time zone, and locale in; Core never reads the device settings "
         "(docs/business-models.md).",
         ("Sources/VeyrandiCore",),
+    ),
+    "real-clock": Rule(
+        re.compile(
+            r"\bDate\s*\(\s*\)|\bDate\s*\.\s*now\b|\bDate\s*\.\s*init\b(?!\s*\(\s*[^\s)])|\bDate\s*\.\s*timeIntervalSinceReferenceDate\b|(?<![\w)\].?!])\.now\b(?!\s*\()"
+            r"|\btimeIntervalSinceNow\b|\bisDateIn(?:Today|Yesterday|Tomorrow)\b|\bCFAbsoluteTimeGetCurrent\b"
+            r"|\bNativeFinancialDay\s*\.\s*(?:current|instant)\s*\("
+        ),
+        "Take the time from the now closure of the session or service that the composition root passed in; only "
+        "App, Mac, Widgets, Share and VeyrandiCLIClock name the system clock (docs/adr/0070-clock.md).",
+        ("Sources",),
+        exclude=CLOCK_OWNERS,
+        folders=True,
     ),
     "core-codable": Rule(
         re.compile(r"^[ \t]*(?:@\w+\s+)*(?:(?:public|package|internal|indirect)\s+)*(?:struct|enum|extension)\s+[\w.]+"
@@ -663,9 +684,11 @@ def sources(keep_strings: bool = False) -> dict[str, str]:
     return both_sources()[1 if keep_strings else 0]
 
 
-def area(path: str) -> str:
+def area(path: str, folders: bool = False) -> str:
     parts = path.split("/")
-    return "/".join(parts[:2]) if parts[0] == "Sources" else parts[0]
+    if parts[0] != "Sources":
+        return parts[0]
+    return "/".join(parts[:3] if folders and len(parts) > 3 else parts[:2])
 
 
 def line_of(text: str, index: int) -> int:
@@ -735,7 +758,7 @@ def counts(code_by_path: dict[str, str], text_by_path: dict[str, str] | None = N
     for rule in RULES:
         per_area: dict[str, int] = defaultdict(int)
         for path, _ in occurrences(code_by_path, rule, text_by_path):
-            per_area[area(path)] += 1
+            per_area[area(path, RULES[rule].folders)] += 1
         result[rule] = dict(sorted(per_area.items()))
     return result
 

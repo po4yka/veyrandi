@@ -169,7 +169,8 @@ struct SecurityRecordsTests {
         _ generation: UInt64, _ state: KeyEpochState, in space: SpaceID, id: EntityID<SpaceKeyEpoch> = .init()
     ) throws -> SpaceKeyEpoch {
         SpaceKeyEpoch(
-            id: id, metadata: try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), generation: Revision(generation), epochState: state)
+            id: id, metadata: try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
+            generation: Revision(generation), epochState: state)
     }
 
     @Test("A valid set of epochs has one current, one pending above it and retired below it")

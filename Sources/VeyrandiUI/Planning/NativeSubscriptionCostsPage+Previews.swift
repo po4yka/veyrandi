@@ -75,7 +75,11 @@
 
         private func makeFixture() throws -> (plan: NativeSubscriptionPlan, data: NativeSubscriptionCostsData) {
             let built = try plan()
-            return (plan: built, data: try NativeSubscriptionCostsData(plan: built, share: nil))
+            return (
+                plan: built,
+                data: try NativeSubscriptionCostsData(
+                    plan: built, share: nil, today: NativeSubscriptionCostPreviewFixture.today())
+            )
         }
 
         var body: some View {

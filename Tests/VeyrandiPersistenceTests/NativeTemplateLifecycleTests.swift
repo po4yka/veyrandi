@@ -11,7 +11,8 @@ struct NativeTemplateLifecycleTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("templates.store")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initial = try await store.read(spaceID: fixture.space)
         let value = try EntryTemplate(
             metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), name: "Blank EUR",
@@ -27,7 +28,8 @@ struct NativeTemplateLifecycleTests {
         await #expect(throws: (any Error).self) {
             try await store.commit(stale, expectedBasis: created.read.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == archived.read)
         let retained = try #require(archived.read.ledger.catalog.templates.first)
         #expect(retained.id == value.id)

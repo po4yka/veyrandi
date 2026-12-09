@@ -10,7 +10,8 @@ struct NativeConnectorRetentionTests {
         connectorID: "one", region: "GE", scopes: [.accounts, .balances])
 
     private func host(_ store: SwiftDataConnectorStore) throws -> NativeConnectorHost {
-        NativeConnectorHost(registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: store, clock: Date.init)
+        NativeConnectorHost(
+            registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: store, clock: Date.init)
     }
 
     @Test("After a sync rebuild the connections stay readable as evidence, and a grant does not continue")

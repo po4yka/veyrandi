@@ -8,10 +8,10 @@
 
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
@@ -19,7 +19,7 @@
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var hours: NativeBudgetPaceHours? {
-            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: NativeFinancialDay.current(referenceDate))
+            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: today)
         }
         private var domain: ClosedRange<Double> { hidden ? 0...1 : hours?.domain ?? pace.yDomain }
         private var limitValue: Double { hours?.limit ?? pace.limit?.plotted ?? 0 }

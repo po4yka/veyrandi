@@ -131,7 +131,8 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.self) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: wrongID, disclosure: scope)])
         }
-        let revised = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1), createdAt: metadata.createdAt)
+        let revised = try RecordMetadata(
+            spaceID: metadata.spaceID, revision: Revision(1), createdAt: metadata.createdAt)
         let trashed = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
         let evaluation = try CalculationEvaluator.execute(
@@ -397,9 +398,12 @@ struct AnalysisRecordsTests {
         let inputs = try records.map { record in
             try ResolvedCalculationInput(
                 record: record,
-                metadata: RecordMetadata(spaceID: metadata.spaceID, revision: record.revision, createdAt: metadata.createdAt), readBasis: read,
+                metadata: RecordMetadata(
+                    spaceID: metadata.spaceID, revision: record.revision, createdAt: metadata.createdAt),
+                readBasis: read,
                 details: CalculationInputDetails(
-                    dates: dated ? DateRoles(financialDate: inputDay ?? day, recordedAt: Date(timeIntervalSince1970: 0)) : nil,
+                    dates: dated
+                        ? DateRoles(financialDate: inputDay ?? day, recordedAt: Date(timeIntervalSince1970: 0)) : nil,
                     disclosure: disclosure ?? CalculationDisclosure(domains: [.activity])))
         }
         let query = try CalculationQuery(

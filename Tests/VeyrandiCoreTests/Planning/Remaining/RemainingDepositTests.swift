@@ -23,7 +23,8 @@ struct RemainingDepositTests {
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
             provenance: .init(source: "Later observation", date: finance.day.adding(days: 1)))
         let returned = try LedgerEvent(
-            metadata: finance.metadata, dates: .init(financialDate: finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: finance.metadata,
+            dates: .init(financialDate: finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [refund], movements: [movement],
                 annotations: .init(conversionRates: [accepted])))
@@ -104,7 +105,8 @@ struct RemainingDepositTests {
             component: .init(spaceID: fixture.finance.metadata.spaceID, id: part.id), unit: fixture.finance.unit,
             amount: part.amount.negated())
         let event = try LedgerEvent(
-            metadata: fixture.finance.metadata, dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: fixture.finance.metadata,
+            dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [part], movements: [movement]))
         let ledger = try LedgerBook(
             spaceID: fixture.finance.metadata.spaceID, accounts: [fixture.finance.account],

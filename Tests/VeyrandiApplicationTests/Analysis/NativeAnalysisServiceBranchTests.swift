@@ -44,7 +44,8 @@ struct NativeAnalysisServiceBranchTests {
     @Test func aSavedRunOpensCurrentAndAnUnknownRunIsWithheld() async throws {
         let fixture = try AnalysisPreparationFixture()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(), now: Date.init)
+            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(),
+            now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         guard case .saved(let record, .current) = try await service.perform(prepared) else {
             Issue.record("Run not saved"); return
@@ -80,7 +81,8 @@ struct NativeAnalysisServiceBranchTests {
     @Test func trashAndRestoreRefuseAnUnknownRun() async throws {
         let fixture = try AnalysisPreparationFixture()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(), now: Date.init)
+            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(),
+            now: Date.init)
         let spaceID = fixture.read.basis.spaceID, instant = Date(timeIntervalSince1970: 1_700_000_000)
         await #expect(throws: NativeAnalysisFailure.accessChanged) {
             try await service.trash(runID: EntityID(), spaceID: spaceID, at: instant)

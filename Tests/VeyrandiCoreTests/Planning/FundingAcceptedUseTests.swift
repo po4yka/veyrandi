@@ -52,7 +52,8 @@ struct FundingAcceptedUseTests {
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-100", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: DateRoles(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [movement]))
         records.events = [event]
         let use = try FundingUse(
@@ -73,7 +74,8 @@ struct FundingAcceptedUseTests {
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "400")
         let first = try #require(records.targets.first)
         let priority = try FundingTarget(
-            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), name: "Priority",
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            name: "Priority",
             definition: FundingDefinition(purpose: .protectedReserve, priority: 10))
         records.targets.append(priority)
         let firstRequest = try FundingRequest(

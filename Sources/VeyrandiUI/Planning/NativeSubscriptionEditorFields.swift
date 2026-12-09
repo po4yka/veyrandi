@@ -9,6 +9,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         let focus: FocusState<String?>.Binding
+        let now: Date
         @State private var typed: Set<String> = []
 
         var body: some View {
@@ -164,7 +165,7 @@
         ) -> some View {
             DatePicker(
                 selection: Binding(
-                    get: { NativeFinancialDay.display(fields[keyPath: path]) ?? Date() },
+                    get: { NativeFinancialDay.display(fields[keyPath: path]) ?? now },
                     set: {
                         if let day = NativeFinancialDay.from($0) { fields[keyPath: path] = day }
                     }), displayedComponents: .date

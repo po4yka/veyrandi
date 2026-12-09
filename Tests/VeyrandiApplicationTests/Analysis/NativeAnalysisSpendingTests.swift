@@ -96,7 +96,8 @@ struct SpendingFixture {
     }
 
     func service(_ model: SpendingModel = SpendingModel()) throws -> NativeAnalysisService {
-        NativeAnalysisService(repository: SpendingRepository(try read), model: model, history: SpendingHistory(), now: Date.init)
+        NativeAnalysisService(
+            repository: SpendingRepository(try read), model: model, history: SpendingHistory(), now: Date.init)
     }
 }
 

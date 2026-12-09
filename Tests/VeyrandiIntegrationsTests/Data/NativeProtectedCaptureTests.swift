@@ -52,13 +52,15 @@ struct NativeProtectedCaptureTests {
     ) throws -> NativeDataSnapshotBookSource {
         let folder = book.directoryURL(in: fixture.disk.root)
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner, clock: Date.init)
+            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner,
+            clock: Date.init)
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: book.spaceID)
         return .init(
             spaceID: book.spaceID, repository: ledger,
             connectors: try SwiftDataConnectorStore(
-                storeURL: folder.appending(path: "connections.sqlite"), ledger: ledger, spaceID: book.spaceID, options: .init(clock: Date.init)),
+                storeURL: folder.appending(path: "connections.sqlite"), ledger: ledger, spaceID: book.spaceID,
+                options: .init(clock: Date.init)),
             inputs: .init(
                 entry: try SwiftDataEntryDraftStore(
                     storeURL: folder.appending(path: "basis-entry-drafts.sqlite"), spaceID: book.spaceID),

@@ -214,7 +214,7 @@
         }
 
         private func reviewAgain() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 var fresh = NativeCashBudgetProposalInput.ifAvailable(
                     currency: input.currency, read: read, cutoff: today,
                     timeZoneIdentifier: TimeZone.current.identifier)
@@ -228,7 +228,7 @@
             await model.start(content: .cashProposal(fresh), locale: inputLocale)
         }
 
-        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        private var clock: Date { ledger.instant(referenceDate) }
 
         private func save() {
             guard !busy else { return }

@@ -81,7 +81,7 @@ enum MacAgentMode {
         let root = try MacBookStore.location().root
         let access = NativeAgentAccess(
             store: MacAgentFiles.grants(root: root),
-            token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable])
+            token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable], now: Date.init)
         let grant: NativePersonalAPIGrant
         do throws(NativeAgentRefusal) {
             grant = try access.grant()
@@ -101,7 +101,7 @@ enum MacAgentMode {
                     throw DomainValidationError.invalidValue("financial date")
                 }
                 return day
-            }, changed: { MacAgentSignal.post() })
+            }, now: Date.init, changed: { MacAgentSignal.post() })
         return NativeAgentServer(
             version: version, instructions: NativeAgentGuidance.instructions,
             skills: [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport],

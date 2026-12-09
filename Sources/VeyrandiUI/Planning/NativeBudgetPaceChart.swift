@@ -5,14 +5,14 @@
 
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var hours: NativeBudgetPaceHours? {
-            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: NativeFinancialDay.current(referenceDate))
+            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: today)
         }
 
         var body: some View {
@@ -20,7 +20,7 @@
                 switch pace.state {
                 case .ready:
                     readout
-                    NativeBudgetPacePlot(pace: pace)
+                    NativeBudgetPacePlot(pace: pace, today: today)
                 case .incomplete:
                     Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                 case .unavailable:

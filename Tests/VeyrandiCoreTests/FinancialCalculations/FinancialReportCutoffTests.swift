@@ -8,7 +8,9 @@ import VeyrandiCore
         let original = try base.expense("20", on: base.day.adding(days: 10))
         let event = try LedgerEvent(
             id: original.id, metadata: original.metadata,
-            dates: .init(financialDate: original.dates.financialDate, bank: .init(booking: base.day), recordedAt: Date(timeIntervalSince1970: 0)),
+            dates: .init(
+                financialDate: original.dates.financialDate, bank: .init(booking: base.day),
+                recordedAt: Date(timeIntervalSince1970: 0)),
             content: original.content)
         let result = try report(base, event: event)
         #expect(result.coverage == .complete)

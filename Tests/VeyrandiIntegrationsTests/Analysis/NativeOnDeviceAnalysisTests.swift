@@ -19,7 +19,8 @@ struct NativeOnDeviceAnalysisTests {
         }
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
-        let service = NativeAnalysisService(repository: fixture.repository, model: model, history: history, now: Date.init)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: history, now: Date.init)
         let before = try await fixture.repository.read(spaceID: fixture.request.run.metadata.spaceID)
         let prepared = try await service.prepare(fixture.request)
         let delivery = try await service.perform(prepared)

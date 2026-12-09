@@ -17,7 +17,10 @@ private func client(_ responses: [SecureHTTPResponse]) -> (NativeAIClient, FXScr
     let queue = ResponseQueue(responses)
     let transport = FXScriptedTransport { _ in queue.next() }
     return (
-        NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init) { _ in }, transport
+        NativeAIClient(
+            transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init
+        ) { _ in
+        }, transport
     )
 }
 

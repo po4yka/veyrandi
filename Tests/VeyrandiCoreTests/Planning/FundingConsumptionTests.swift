@@ -15,7 +15,8 @@ struct FundingConsumptionTests {
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-400", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         records.events = [event]
         let use = try FundingUse(
@@ -49,7 +50,8 @@ struct FundingConsumptionTests {
                 metadata: metadata, component: reference, unit: unit, amount: Money("-200", currency: .eur))
             records.events = [
                 try LedgerEvent(
-                    metadata: metadata, dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
+                    metadata: metadata,
+                    dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [component], movements: [movement]))
             ]
             return try fundingRun(basis: basis, records: records)
@@ -99,7 +101,8 @@ struct FundingConsumptionTests {
                 amount: Money(recordAmount, currency: .eur).negated())
             records.events = [
                 try LedgerEvent(
-                    metadata: metadata, dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
+                    metadata: metadata,
+                    dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [component], movements: [movement]))
             ]
             return try fundingRun(basis: basis, records: records)
@@ -141,7 +144,8 @@ struct FundingConsumptionTests {
         let incoming = try AccountMovement(
             metadata: metadata, component: reference, unit: second, amount: Money("100", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: DateRoles(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [outgoing, incoming]))
         records.events = [event]
         let allocation = try #require(records.allocations.first)
@@ -181,7 +185,8 @@ struct FundingConsumptionTests {
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-120", currency: .usd))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(actualDay), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(actualDay), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         let use = try FundingUse(
             metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
@@ -221,7 +226,8 @@ struct FundingDepositRetentionTests {
         let moved = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money(movement, currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [moved]))
         let use = try FundingUse(
             metadata: metadata, allocation: .init(spaceID: basis.spaceID, id: allocation.id),

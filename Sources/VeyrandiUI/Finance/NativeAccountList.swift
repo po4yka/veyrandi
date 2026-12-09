@@ -195,4 +195,8 @@
             return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
         }
     }
+
+    extension NativeLedgerSession {
+        func financialDay(_ reference: Date?) -> FinancialDate? { NativeFinancialDay.from(instant(reference)) }
+    }
 #endif

@@ -292,7 +292,7 @@ struct NativeSyncSessionDevice {
             planningDraftStore: try SwiftDataPlanningDraftStore(
                 storeURL: root.appending(path: "planning.sqlite"), spaceID: space),
             executor: SwiftDataReviewedCommandExecutor(ledger: device.ledger, reviews: reviews),
-            spaceID: space, deviceID: device.deviceID)
+            spaceID: space, deviceID: device.deviceID, now: Date.init)
     }
 
     func remove() { device.remove() }

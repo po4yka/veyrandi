@@ -133,7 +133,8 @@ private struct NativeFundingUseFixture {
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         url = folder.appendingPathComponent("funding-use.store")
-        store = try SwiftDataLedgerRepository(storeURL: url, spaceID: base.space, localOwner: base.owner, clock: Date.init)
+        store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: base.space, localOwner: base.owner, clock: Date.init)
         let initialBasis = try await store.read(spaceID: base.space).basis
         let cash = try await store.commit(
             base.command("cash", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),

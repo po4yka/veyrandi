@@ -78,7 +78,8 @@ import VeyrandiCore
             formula: "constant", instructions: [],
             output: .literal(.quantity(ExactQuantity(value: .one, unit: .scalar))))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         let initial = try RecordMetadata(spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0))
         _ = try evaluation.makeSnapshot(metadata: initial, currentReadBasis: fixture.readBasis)
         let changed =

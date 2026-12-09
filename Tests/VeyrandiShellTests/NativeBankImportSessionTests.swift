@@ -73,7 +73,7 @@ struct NativeBankImportSessionTests {
             entryDefaultsStore: EntryTestDefaultsStore(try .init(defaultUnits: [])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: base),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-import-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

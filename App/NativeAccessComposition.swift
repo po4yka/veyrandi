@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
@@ -8,6 +9,6 @@ enum NativeAccessComposition {
         #if DEBUG
             if let fixture = NativeAccessTestComposition.session(owner: owner) { return fixture }
         #endif
-        return NativeAccessSession(store: StoreKitAccessStore(), catalog: .release, owner: owner)
+        return NativeAccessSession(store: StoreKitAccessStore(), catalog: .release, owner: owner, now: Date.init)
     }
 }

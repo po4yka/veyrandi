@@ -214,7 +214,8 @@ private func acceptAll(_ plan: FundingPlan, run: FundingRun, basis: CalculationR
         guard let assignment = proposal.assignment else { continue }
         mutation.allocations.append(
             try FundingAllocation(
-                metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), target: proposal.request.target,
+                metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                target: proposal.request.target,
                 assignment: assignment))
     }
     return try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)

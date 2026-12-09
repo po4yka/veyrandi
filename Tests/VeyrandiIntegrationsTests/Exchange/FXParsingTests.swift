@@ -37,7 +37,8 @@ struct FXParsingTests {
     func clientRejectsResponsesOverTheSourceLimit(_ source: FXSource, _ size: Int) async throws {
         let client = FXProviderClient(
             source: source,
-            dependencies: FXDependencies(transport: FXFixtureTransport(String(repeating: " ", count: size)), now: Date.init),
+            dependencies: FXDependencies(
+                transport: FXFixtureTransport(String(repeating: " ", count: size)), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.responseTooLarge) { try await client.fetch(FXQuery(source: source)) }
     }
@@ -45,7 +46,8 @@ struct FXParsingTests {
     @Test func clientAcceptsAnEcbResponseOverTheStandardLimit() async throws {
         let client = FXProviderClient(
             source: .ecb,
-            dependencies: FXDependencies(transport: FXFixtureTransport(String(repeating: " ", count: 4_000_001)), now: Date.init),
+            dependencies: FXDependencies(
+                transport: FXFixtureTransport(String(repeating: " ", count: 4_000_001)), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.invalidResponse) { try await client.fetch(FXQuery(source: .ecb)) }
     }

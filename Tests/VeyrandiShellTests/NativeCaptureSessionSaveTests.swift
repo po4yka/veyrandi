@@ -58,7 +58,7 @@ struct NativeCaptureSessionSaveTests {
                 try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         await ledger.load()
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-capture-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

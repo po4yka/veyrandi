@@ -81,7 +81,7 @@ struct NativeLedgerSessionBusyTests {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: device)
+            spaceID: space, deviceID: device, now: Date.init)
     }
 
     @Test("A save that starts during a refresh waits for it and is then accepted")

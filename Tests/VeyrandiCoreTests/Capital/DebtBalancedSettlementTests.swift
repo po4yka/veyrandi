@@ -103,7 +103,9 @@ struct DebtBalancedSettlementTests {
                 amount: positive ? money : money.negated())
         }
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: CapitalCalculationFixture.date(2), recordedAt: Date(timeIntervalSince1970: 0)),
+            metadata: metadata,
+            dates: DateRoles(
+                financialDate: CapitalCalculationFixture.date(2), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: movements))
         let settlement = try DebtSettlement(
             metadata: metadata, debt: ScopedReference(spaceID: metadata.spaceID, id: debt.id),
