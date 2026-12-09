@@ -126,7 +126,7 @@ def workflow_runner(root: Path) -> Finding:
     findings = []
     for path, body in workflows(root).items():
         for name, block in workflow_job_blocks(body).items():
-            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "finalize"}
+            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "finalize", "gate"}
             expected = "ubuntu-latest" if linux else "xcode-27"
             runner = re.search(r"^    runs-on: (.+)$", block, re.MULTILINE)
             if not runner or runner[1] != expected:
@@ -474,10 +474,15 @@ def workflow_jobs(root: Path) -> Finding:
     ci = files.get(".github/workflows/ci.yml", "")
     findings = []
     route = workflow_job_blocks(ci).get("route", "")
-    for part in ("pull_request.draft", "head.repo.full_name == github.repository", "dependabot[bot]", "renovate[bot]"):
+    for part in ("pull_request.draft", "head.repo.full_name == github.repository"):
         if part not in route:
-            findings.append(f".github/workflows/ci.yml: the route job must skip a draft, fork, or bot pull request "
+            findings.append(f".github/workflows/ci.yml: the route job must skip a draft or fork pull request "
                             f"({part}) (docs/ci.md).")
+    gate = workflow_job_blocks(ci).get("gate", "")
+    for part in ("name: Merge gate", "always()", "toJSON(needs)"):
+        if ci and part not in gate:
+            findings.append(f".github/workflows/ci.yml: the gate job must report each pull request with {part} "
+                            "(docs/ci.md).")
     lfs = tomllib.loads(text(root, ".mise.toml") or "").get("tools", {}).get("git-lfs")
     for version in re.findall(r'git-lfs = "([^"]+)"', ci):
         if version != lfs:
@@ -596,10 +601,12 @@ GOOD_PACKAGE = ('platforms: [.iOS(.v26), .macOS(.v26)],\n    targets: [\n'
                 '        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore", "VeyrandiApplication"]),\n'
                 '    ],\n')
 GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  route:\n    if: ${{ !github.event."
-                 "pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && "
-                 "a != 'dependabot[bot]' && b != 'renovate[bot]' }}\n"
+                 "pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}\n"
                  "    runs-on: ubuntu-latest\n    steps:\n"
-                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n")
+                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n"
+                 "  gate:\n    name: Merge gate\n    needs: [route]\n    if: ${{ always() }}\n"
+                 "    runs-on: ubuntu-latest\n    steps:\n      - env:\n          RESULTS: ${{ toJSON(needs) }}\n"
+                 "        run: jq -e . <<< \"$RESULTS\"\n")
 GOOD_CI_DOC = "| Action | Release | Full commit |\n| --- | --- | --- |\n| `actions/checkout` | v1.0.0 | `" + "a" * 40 + "` |\n"
 GOOD = {
     "README.md": WARNING, "AGENTS.md": WARNING + "The deployment targets are iOS 26.0 and macOS 26.0.\n",

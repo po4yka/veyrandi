@@ -48,17 +48,24 @@ def event_range():
         return None
 
 
-def mac_build_changed(revisions):
+MAC_BUILD_INPUTS = (
+    "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+    "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
+    "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiCoin.icon",
+    "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
+    ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
+    "tools/verify-test-results.py",
+)
+IOS_BUILD_INPUTS = (
+    "App", "Widgets", "Share", "Sources", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+    "config", ".mise.toml", ".gitattributes", ".github/workflows/ci.yml", ".github/actions/apple-setup",
+    "tools/ci-source.py", "tools/build.sh", "tools/verify-project.py",
+)
+
+
+def inputs_changed(revisions, paths):
     if not revisions:
         return True
-    paths = (
-        "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
-        "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
-        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiCoin.icon",
-        "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
-        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
-        "tools/verify-test-results.py",
-    )
     return bool(git("diff", "--name-only", "--no-renames", "-z", *revisions, "--", *paths))
 
 
@@ -192,7 +199,9 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["scope"]:
         print(source_scope(event_range()))
     elif sys.argv[1:] == ["mac-build"]:
-        print("yes" if mac_build_changed(event_range()) else "no")
+        print("yes" if inputs_changed(event_range(), MAC_BUILD_INPUTS) else "no")
+    elif sys.argv[1:] == ["ios-build"]:
+        print("yes" if inputs_changed(event_range(), IOS_BUILD_INPUTS) else "no")
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
     elif sys.argv[1:] == ["host-key"]:
@@ -212,4 +221,4 @@ if __name__ == "__main__":
         align_source_times()
     else:
         sys.exit("Usage: python3 tools/ci-source.py "
-                 "{scope|mac-build|secrets|host-key|reuse-host KEY|package-key|align-source-times}")
+                 "{scope|mac-build|ios-build|secrets|host-key|reuse-host KEY|package-key|align-source-times}")

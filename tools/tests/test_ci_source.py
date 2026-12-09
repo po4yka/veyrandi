@@ -15,31 +15,45 @@ spec.loader.exec_module(ci)
 
 
 class SourceRangeTests(unittest.TestCase):
-    def test_mac_build_tracks_shared_files_and_both_sides_of_a_move(self):
-        def commit_file(name):
-            file = Path(name)
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text("input")
-            subprocess.run(["git", "add", "--", name], check=True)
-            subprocess.run(["git", "commit", "-qm", "input"], check=True)
-            return ci.git("rev-parse", "HEAD").decode().strip()
+    def commit_file(self, name):
+        file = Path(name)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("input")
+        return self.commit("input " + name)
 
-        self.assertTrue(ci.mac_build_changed(None))
-        first = commit_file("guide.md")
-        docs = commit_file("docs/guide.md")
-        self.assertFalse(ci.mac_build_changed((first, docs)))
-        shared = commit_file("Sources/VeyrandiApplication/entry.swift")
-        self.assertTrue(ci.mac_build_changed((docs, shared)))
+    def test_mac_build_tracks_shared_files_and_both_sides_of_a_move(self):
+        changed = lambda revisions: ci.inputs_changed(revisions, ci.MAC_BUILD_INPUTS)
+        self.assertTrue(changed(None))
+        first = self.commit_file("guide.md")
+        docs = self.commit_file("docs/guide.md")
+        self.assertFalse(changed((first, docs)))
+        shared = self.commit_file("Sources/VeyrandiApplication/entry.swift")
+        self.assertTrue(changed((docs, shared)))
         Path("docs/entry.swift").write_bytes(Path("Sources/VeyrandiApplication/entry.swift").read_bytes())
         Path("Sources/VeyrandiApplication/entry.swift").unlink()
-        subprocess.run(["git", "add", "-A"], check=True)
-        subprocess.run(["git", "commit", "-qm", "move"], check=True)
-        self.assertTrue(ci.mac_build_changed((shared, "HEAD")))
-        before = self.git("rev-parse", "HEAD")
-        unit = commit_file("Tests/VeyrandiMacTests/EntryTests.swift")
-        self.assertTrue(ci.mac_build_changed((before, unit)))
-        probe = commit_file("tools/test-mac.py")
-        self.assertTrue(ci.mac_build_changed((unit, probe)))
+        moved = self.commit("move")
+        self.assertTrue(changed((shared, moved)))
+        unit = self.commit_file("Tests/VeyrandiMacTests/EntryTests.swift")
+        self.assertTrue(changed((moved, unit)))
+        probe = self.commit_file("tools/test-mac.py")
+        self.assertTrue(changed((unit, probe)))
+
+    def test_ios_build_tracks_app_targets_modules_and_the_project_graph(self):
+        changed = lambda revisions: ci.inputs_changed(revisions, ci.IOS_BUILD_INPUTS)
+        self.assertTrue(changed(None))
+        previous = self.commit_file("docs/guide.md")
+        for name in ("App/Previews/EntryPreview.swift", "Widgets/Entry.swift", "Share/Entry.swift",
+                     "Sources/VeyrandiUI/Entry.swift", "project.yml", "Package.swift", "tools/build.sh"):
+            with self.subTest(path=name):
+                current = self.commit_file(name)
+                self.assertTrue(changed((previous, current)))
+                previous = current
+        for name in ("Mac/Entry.swift", "Tests/VeyrandiCoreTests/EntryTests.swift", "UITests/EntryTests.swift",
+                     "openspec/specs/example/spec.md"):
+            with self.subTest(path=name):
+                current = self.commit_file(name)
+                self.assertFalse(changed((previous, current)))
+                previous = current
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

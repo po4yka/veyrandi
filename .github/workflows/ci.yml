@@ -19,8 +19,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording.
-  group: apple-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
+  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording. A pull request groups by its
+  # number. Each push to main has its own group, so a later merge never cancels it.
+  group: apple-ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.sha || github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
   cancel-in-progress: true
 
 env:
@@ -33,14 +34,13 @@ jobs:
     if: >-
       ${{ (github.event_name != 'pull_request' || (
         !github.event.pull_request.draft &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.user.login != 'dependabot[bot]' &&
-        github.event.pull_request.user.login != 'renovate[bot]')) }}
+        github.event.pull_request.head.repo.full_name == github.repository)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       scope: ${{ steps.route.outputs.scope }}
       mac_build: ${{ steps.route.outputs.mac_build }}
+      ios_build: ${{ steps.route.outputs.ios_build }}
     steps:
       - name: Check out both sides of the change
         timeout-minutes: 5
@@ -58,6 +58,9 @@ jobs:
           mac_build=$(python3 tools/ci-source.py mac-build)
           case "$mac_build" in yes|no) ;; *) exit 1 ;; esac
           echo "mac_build=$mac_build" >> "$GITHUB_OUTPUT"
+          ios_build=$(python3 tools/ci-source.py ios-build)
+          case "$ios_build" in yes|no) ;; *) exit 1 ;; esac
+          echo "ios_build=$ios_build" >> "$GITHUB_OUTPUT"
 
   portable:
     name: Check repository contracts
@@ -232,6 +235,75 @@ jobs:
         with:
           phase: full
           suffix: source
+
+  ios-build:
+    name: Build the iOS app
+    needs: route
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.route.outputs.scope == 'full' && needs.route.outputs.ios_build == 'yes' }}
+    runs-on: xcode-27
+    timeout-minutes: 50
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
+        with:
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen python
+      - name: Build the iOS app, its widgets and its share extension
+        timeout-minutes: 30
+        run: ./tools/build.sh
+      - name: Retain the iOS build log
+        if: failure()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-build-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/build.log
+          include-hidden-files: true
+          retention-days: 7
+
+  gate:
+    # The one required check. A skipped job counts as a pass for a required check, so this job runs with
+    # always() on each pull request and passes only when route and portable passed and each other job passed
+    # or was not selected.
+    name: Merge gate
+    needs: [route, portable, source, ios-build]
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each selected check to pass
+        timeout-minutes: 2
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        run: |
+          if [ "$DRAFT" = true ]; then
+            echo "::error::A draft pull request runs no checks. Mark it ready for review to check it."
+            exit 1
+          fi
+          if [ "$FORK" = true ]; then
+            echo "::error::A fork pull request runs no Apple CI. Push the reviewed branch to this repository to check it."
+            exit 1
+          fi
+          jq -r 'to_entries[] | "\(.key): \(.result)"' <<< "$RESULTS"
+          jq -e '
+            .route.result == "success" and .portable.result == "success" and
+            (if .route.outputs.scope == "full" then .source.result == "success" else .source.result == "skipped" end) and
+            (if .route.outputs.scope == "full" and .route.outputs.ios_build == "yes"
+             then ."ios-build".result == "success" else ."ios-build".result == "skipped" end)
+          ' <<< "$RESULTS" > /dev/null
 
   release:
     name: Check Release boundaries

@@ -1852,9 +1852,20 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_source_routing_and_finalization_use_the_trusted_jobs(self):
         jobs = self.jobs()
-        for predicate in ("!github.event.pull_request.draft", "head.repo.full_name == github.repository",
-                          "dependabot[bot]", "renovate[bot]"):
+        for predicate in ("!github.event.pull_request.draft",
+                          "head.repo.full_name == github.repository"):
             self.assertIn(predicate, jobs["route"])
+        self.assertNotIn("[bot]", jobs["route"])
+        self.assertIn("needs: route", jobs["ios-build"])
+        self.assertIn("needs.route.outputs.ios_build == 'yes'", jobs["ios-build"])
+        self.assertIn("./tools/build.sh", jobs["ios-build"])
+        gate = jobs["gate"]
+        self.assertIn("name: Merge gate", gate)
+        self.assertIn("needs: [route, portable, source, ios-build]", gate)
+        self.assertIn("always()", gate)
+        self.assertIn("if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}", gate)
+        self.assertNotIn("draft)", gate)
+        self.assertIn("permissions: {}", gate)
         self.assertIn("needs: route", jobs["portable"])
         self.assertIn("needs: route", jobs["source"])
         self.assertIn("needs.route.outputs.scope == 'full'", jobs["source"])
@@ -1872,7 +1883,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("python3 tools/finalize-hosted.py", final)
         self.assertIn('all(.[]; .result == "success")', final)
         self.assertNotIn("apple-setup", final)
-        self.assertTrue(all("persist-credentials: false" in job for job in jobs.values()))
+        self.assertTrue(all("persist-credentials: false" in job for name, job in jobs.items() if name != "gate"))
+        self.assertNotIn("actions/checkout", jobs["gate"])
 
     def test_recording_has_an_explicit_separate_candidate_route(self):
         jobs = self.jobs()
