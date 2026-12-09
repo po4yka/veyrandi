@@ -133,7 +133,7 @@ final class ShellSnapshotTests: XCTestCase {
 
     @MainActor
     private func shellState() -> ShellState {
-        ShellState(space: Self.personal)
+        ShellState(space: Self.personal, now: Date())
     }
 
     @MainActor

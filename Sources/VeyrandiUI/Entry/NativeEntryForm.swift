@@ -191,7 +191,7 @@
         private func openTemplateEditor(_ draft: NativeEntryDraft) {
             guard let book = entry.book,
                 let seed = NativeTemplateSeed.templateIfAvailable(
-                    from: draft, amount: parsedInputAmount, in: book, at: Date())
+                    from: draft, amount: parsedInputAmount, in: book, at: entry.instant(nil))
             else { return }
             templateEditor = .init(prefill: seed, locale: inputLocale)
         }
@@ -273,7 +273,7 @@
         @ViewBuilder private var dateRow: some View {
             if entry.draft?.planPayment != nil {
                 DatePicker(
-                    selection: dateBinding, in: ...NativeFinancialDay.instant(referenceDate),
+                    selection: dateBinding, in: ...entry.instant(referenceDate),
                     displayedComponents: .date
                 ) { Text.shell("Date") }
                 .accessibilityIdentifier("native.entry.date")

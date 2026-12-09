@@ -135,7 +135,7 @@
         private func save() async {
             guard !ledger.isSaving else { return }
             guard let read = ledger.financialRead else { failed = true; return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let command = try NativeAccountManagement.reorder(
                     order.map(\.id), book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)

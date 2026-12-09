@@ -31,12 +31,18 @@
         @State private var cost = ""
         @State private var earnings = ""
         @State private var hours = ""
-        @State private var start = Date()
-        @State private var end = Date()
+        @State private var start: Date
+        @State private var end: Date
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
         @FocusState private var focused: String?
+
+        init(original: NativeOverviewWorkInsight?, now: Date) {
+            self.original = original
+            _start = State(initialValue: now)
+            _end = State(initialValue: now)
+        }
 
         var body: some View { NavigationStack { editor } }
 
@@ -276,7 +282,7 @@
             guard !initialized else { return }
             initialized = true
             editRevision = content?.value?.revision
-            let today = NativeFinancialDay.from(referenceDate ?? Date())
+            let today = ledger.financialDay(referenceDate)
             let inputs =
                 original
                 ?? today.flatMap {

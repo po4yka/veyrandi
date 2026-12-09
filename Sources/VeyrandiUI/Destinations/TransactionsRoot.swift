@@ -45,7 +45,7 @@
             let rowEditing: Bool
         }
 
-        var today: FinancialDate? { NativeFinancialDay.current(referenceDate ?? shell.now) }
+        var today: FinancialDate? { ledger.financialDay(referenceDate ?? shell.now) }
 
         var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
@@ -88,7 +88,7 @@
                                 query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
                                 openCalendar: {
                                     shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
-                                })
+                                }, today: ledger.financialDay(referenceDate))
                         }
                     }
                     if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }

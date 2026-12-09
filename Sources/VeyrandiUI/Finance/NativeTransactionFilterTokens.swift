@@ -8,9 +8,9 @@
         let book: LedgerBook
         let openFilters: () -> Void
         let openCalendar: () -> Void
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             ScrollView(.horizontal) {
@@ -63,7 +63,7 @@
 
         private func token(_ filter: NativeTransactionQuery.Filter) -> some View {
             let text = NativeTransactionTokenText(
-                book: book, locale: locale, today: NativeFinancialDay.current(referenceDate))
+                book: book, locale: locale, today: today)
             let value = text.value(filter, in: query)
             let label = text.title(filter) + ": " + value
             return HStack(spacing: 0) {
@@ -92,7 +92,7 @@
     struct NativeTransactionTokenText {
         let book: LedgerBook
         let locale: Locale
-        var today: FinancialDate? = NativeFinancialDay.current()
+        let today: FinancialDate?
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func title(_ filter: NativeTransactionQuery.Filter) -> String {

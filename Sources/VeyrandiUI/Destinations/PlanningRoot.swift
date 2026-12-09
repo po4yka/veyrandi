@@ -84,10 +84,10 @@
                 leadPending = true
             }
             .task(id: ledger.spaceID) { await reloadDrafts() }
-            .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
+            .budgetBars($bars, today: ledger.financialDay(referenceDate))
             .task(
                 id: LeadKey(
-                    basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate),
+                    basis: ledger.financialRead?.basis, today: ledger.financialDay(referenceDate),
                     rates: currency?.value?.activeRates ?? [])
             ) {
                 await reloadLead()
@@ -124,7 +124,7 @@
                 canCreate: ledger.financialRead != nil,
                 budget: {
                     notice?.clear()
-                    guard let day = NativeFinancialDay.current(referenceDate) else { return }
+                    guard let day = ledger.financialDay(referenceDate) else { return }
                     do {
                         editor = .init(
                             input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 365)))
@@ -174,7 +174,7 @@
         }
 
         fileprivate func reloadLead() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 lead = nil
                 if ledger.financialRead != nil { leadPending = false }
                 return
@@ -221,7 +221,7 @@
 
         private func newCashBudget() {
             notice?.clear()
-            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let day = ledger.financialDay(referenceDate) else { return }
             do {
                 var input = NativeCashBudgetInput(
                     spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 13))
@@ -291,19 +291,19 @@
         }
 
         private var activeSubscriptions: [SubscriptionPlan] {
-            guard let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let today = ledger.financialDay(referenceDate) else { return [] }
             return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
                 .first { $0.group == .active }?.plans ?? []
         }
 
         private var otherSubscriptions: Int {
-            guard let today = NativeFinancialDay.current(referenceDate) else { return 0 }
+            guard let today = ledger.financialDay(referenceDate) else { return 0 }
             return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
                 .filter { $0.group == .pausedOrEnding || $0.group == .ended }.map(\.plans.count).reduce(0, +)
         }
 
         private var toReview: Int {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return 0 }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return 0 }
             let plans = book.planning.subscriptions.filter { $0.subscription.metadata.state.isActive }
             let decisions: [SubscriptionDecisionPoint]
             do {
@@ -316,7 +316,7 @@
         }
 
         private func openChosenSubscription() {
-            guard let start = subscriptionStart, let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let start = subscriptionStart, let day = ledger.financialDay(referenceDate) else { return }
             subscriptionStart = nil
             subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
         }

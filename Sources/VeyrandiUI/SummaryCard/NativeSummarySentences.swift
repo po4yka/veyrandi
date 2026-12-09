@@ -131,9 +131,9 @@
     struct NativeTripSentence: View {
         let trip: NativeOverviewTrip
         let projection: NativeOverviewTripProjection?
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
@@ -146,7 +146,7 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
-            if let time = figures.trip(trip, projection, referenceDate: referenceDate),
+            if let time = figures.trip(trip, projection, today: today),
                 let left = NativeLifeTime.difference(time.limit, time.spent)
             {
                 guard

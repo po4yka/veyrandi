@@ -130,7 +130,7 @@
         private func prepare() {
             guard let read = ledger.financialRead else { preparationFailed = true; return }
             let book = read.ledger
-            let instant = Date()
+            let instant = ledger.now()
             do {
                 let command: LedgerCommand =
                     switch action {

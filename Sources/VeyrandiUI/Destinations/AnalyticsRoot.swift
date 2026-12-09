@@ -7,6 +7,7 @@
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
@@ -34,7 +35,7 @@
                             NativeAnalyticsReportRows(report: analytics.report)
                             NativePlacesRootRow(session: analytics)
                             if shell.capturedSpace.isPersonal {
-                                NativeStoryRows()
+                                NativeStoryRows(today: ledger.financialDay(referenceDate))
                                 NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
                                     Text.shell("Trips and events")
                                 }

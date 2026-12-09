@@ -57,7 +57,7 @@
             }
             session.startNewThread()
             period = .since
-            periodStart = NativeFinancialDay.display(pending.period) ?? Date()
+            chosenStart = NativeFinancialDay.display(pending.period) ?? ledger.now()
             let question = Localizer(locale: locale)(
                 pending.monthly ? "Review my finances for this month." : "Review my finances for this week.")
             submit(question, retrying: false, review: mark)
@@ -85,7 +85,7 @@
             session?.startNewThread()
             chosenUnits = nil
             if let start = pending.start, let date = NativeFinancialDay.display(start) {
-                period = .since; periodStart = date
+                period = .since; chosenStart = date
             } else {
                 period = .month
             }
@@ -113,7 +113,8 @@
         func request(
             question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
+            guard let read = ledger.financialRead,
+                let cutoff = NativeAnalysisConsent.day(ledger.instant(referenceDate)),
                 let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value

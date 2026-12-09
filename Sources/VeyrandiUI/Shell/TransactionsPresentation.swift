@@ -5,7 +5,7 @@ public struct TransactionsPresentation: Hashable, Sendable {
     public var query = NativeTransactionQuery()
     var month: Date?
 
-    func monthDate(referenceDate: Date?) -> Date { month ?? referenceDate ?? Date() }
+    func monthDate(referenceDate: Date) -> Date { month ?? referenceDate }
     public var isSearchPresented = false
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []

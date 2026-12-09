@@ -238,7 +238,7 @@ struct NativeAnalysisAmbiguousAccountTests {
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: history, now: Date.init),
             now: Date.init)
-        let shell = ShellState(space: .personal(locale: .init(identifier: "en_US")))
+        let shell = ShellState(space: .personal(locale: .init(identifier: "en_US")), now: Date())
         shell.setAmountsHidden(true)
         let hidden = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: shell.amountsHidden)
         #expect(fixture.read.ledger.journal.count == 2)

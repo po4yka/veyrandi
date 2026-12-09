@@ -31,7 +31,7 @@
             let plans = life?.book?.plans ?? []
             let jobs = own?.book?.jobs ?? []
             guard let read = ledger.financialRead, content?.scope.accepts(read) != false,
-                let today = NativeFinancialDay.from(referenceDate ?? Date()),
+                let today = ledger.financialDay(referenceDate),
                 let inputs = NativeWorkComparison.inputs(saved: saved, plans: plans, jobs: jobs, today: today)
             else {
                 self.inputs = saved; outcome = nil; result = nil

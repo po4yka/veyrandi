@@ -5,7 +5,7 @@ import VeyrandiUI
 @MainActor
 struct NativeInterfaceShellTests {
     @Test func languageRefreshPreservesNavigationAndPrivacy() {
-        let shell = ShellState(space: .personal(locale: Locale(identifier: "en_US")))
+        let shell = ShellState(space: .personal(locale: Locale(identifier: "en_US")), now: Date())
         let route = ShellRoute.accountUnit(root: .transactions, spaceID: UUID(), unitID: UUID())
         shell.open(route)
         shell.present(.settings, from: "shell.toolbar.avatar")

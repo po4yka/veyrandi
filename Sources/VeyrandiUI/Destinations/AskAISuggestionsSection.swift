@@ -16,7 +16,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         private var suggestions: [NativeAskAISuggestion] {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
+            guard let read = ledger.financialRead,
+                let cutoff = NativeAnalysisConsent.day(ledger.instant(referenceDate)),
                 let period,
                 !units.isEmpty
             else { return [] }

@@ -60,7 +60,7 @@ extension NativeAppView {
         ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
         deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
-        let hidden = shell.amountsHidden; shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
+        let hidden = shell.amountsHidden; shell = .init(space: acceptedSpace, now: .now); shell.setAmountsHidden(hidden)
         NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
         emptyLocalRegistry = false
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)

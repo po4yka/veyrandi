@@ -34,6 +34,8 @@ public final class NativeEntrySession {
         self.attachments = attachments
     }
 
+    func instant(_ reference: Date?) -> Date { ledger.instant(reference) }
+
     @discardableResult
     public func loadDefaults() async -> Bool {
         do {
@@ -171,7 +173,7 @@ public final class NativeEntrySession {
             if value.prepared == nil {
                 guard let amounts else { failure = .invalidInput; return }
                 value.prepared = try NativeEntryPreparation.prepare(
-                    value, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
+                    value, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: ledger.instant(nil))
                 try await ledger.saveDraft(value)
                 draft = value
             }
@@ -185,7 +187,7 @@ public final class NativeEntrySession {
     }
 
     private func commit(_ prepared: NativeEntryPrepared, of value: NativeEntryDraft) async {
-        let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
+        let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: ledger.instant(nil))
         guard accepted else { failure = rejectedCommitFailure; return }
         saved = true
         failure = nil

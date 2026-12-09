@@ -35,7 +35,7 @@
             List {
                 Group {
                     if let trip {
-                        Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
+                        Section { NativeOverviewContextCover(trip: trip, today: today).listRowInsets(EdgeInsets()) }
                         facts(trip, projection: projection, loading: loading)
                         NativeTripCategoryPlanSection(trip: trip)
                         sources(trip, projection: projection)
@@ -63,7 +63,7 @@
                     }
                 }
             }
-            .sheet(isPresented: $editing) { NativeOverviewTripEditor(original: trip) }
+            .sheet(isPresented: $editing) { NativeOverviewTripEditor(original: trip, now: ledger.now()) }
             .sheet(item: $sheet) { $0 }
             .confirmationDialog(Text.shell("Remove this trip or event?"), isPresented: $removing) {
                 Button(role: .destructive) {
@@ -99,7 +99,7 @@
         ) -> some View {
             let (plannedTime, spentTime) = times(trip, projection: projection)
             return Section {
-                if !loading { NativeTripSentence(trip: trip, projection: projection) }
+                if !loading { NativeTripSentence(trip: trip, projection: projection, today: today) }
                 NativeOverviewDateRange(period: trip.definition.dates)
                 if !hidden {
                     planned(trip.definition.budget, time: plannedTime)
@@ -122,7 +122,7 @@
                             Text.shell("Recorded expense")
                         }
                         if projection?.isEstimated == true { Text.shell("Estimate") }
-                        NativeTripTravelTotal(spent: spent.money, travel: trip.extras.travelCurrency)
+                        NativeTripTravelTotal(spent: spent.money, travel: trip.extras.travelCurrency, today: clockDay)
                         if projection?.uncountedEventIDs.isEmpty == false {
                             Text.shell("Records dated after today or excluded from reports are not counted.")
                                 .accessibilityIdentifier("native.overview.trip.uncounted")
@@ -210,12 +210,15 @@
     }
 
     extension NativeOverviewTripDetail {
+        fileprivate var today: FinancialDate? { ledger.financialDay(referenceDate) }
+        fileprivate var clockDay: FinancialDate? { NativeFinancialDay.from(ledger.now()) }
+
         fileprivate typealias Shown = (shown: String, spoken: String)
 
         fileprivate func times(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?
         ) -> (planned: Shown?, spent: Shown?) {
-            let time = figures.trip(trip, projection, referenceDate: referenceDate)
+            let time = figures.trip(trip, projection, today: today)
             let planned = time.flatMap {
                 figures.text(
                     FigureEntry(hours: $0.limit, money: ExactRational(trip.definition.budget.amount), as: .cost))

@@ -67,7 +67,7 @@
                     .accessibilityIdentifier("native.overview.insight.edit")
                 }
             }
-            .sheet(isPresented: $editing) { NativeOverviewWorkInsightEditor(original: state.inputs) }
+            .sheet(isPresented: $editing) { NativeOverviewWorkInsightEditor(original: state.inputs, now: ledger.now()) }
             .confirmationDialog(Text.shell("Remove this insight?"), isPresented: $removing) {
                 Button(role: .destructive) {
                     Task {

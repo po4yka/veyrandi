@@ -21,7 +21,7 @@ struct NativeAppView: View {
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
     }
 
-    @State var shell = ShellState(space: .personal(locale: .current))
+    @State var shell = ShellState(space: .personal(locale: .current), now: Date())
     @State var ledger: NativeLedgerSession?
     @State var appearance: NativeAppearanceSession?
     @State var interface: NativeInterfaceSession?

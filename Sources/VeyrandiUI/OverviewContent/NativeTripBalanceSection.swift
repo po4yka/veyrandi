@@ -17,7 +17,7 @@
 
         private var sharing: NativeTripSharing { trip.extras.sharing }
         private var balances: [NativeTripCurrencyBalance]? {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return nil }
             return NativeTripBalance.balancesIfAvailable(trip, ledger: book, today: today)
         }
 
@@ -66,7 +66,8 @@
                     }
                 }
                 ForEach(balances.filter { $0.settledShare != nil }, id: \.currency) { balance in
-                    NativeTripSettledRow(balance: balance, inTime: balances.count == 1)
+                    NativeTripSettledRow(
+                        balance: balance, inTime: balances.count == 1, today: ledger.financialDay(referenceDate))
                 }
                 if balances.allSatisfy(\.isSettled) {
                     Text.shell("Everyone is settled up").accessibilityIdentifier("native.overview.trip.settled")
@@ -85,7 +86,7 @@
         }
 
         private func net(_ money: Money, inTime: Bool) -> some View {
-            let time = inTime ? figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .level) : nil
+            let time = inTime ? figures.text(money, on: ledger.financialDay(referenceDate), as: .level) : nil
             return Text(verbatim: time?.shown ?? Localizer(locale: locale).money(money)).monospacedDigit()
                 .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityLabel(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))
@@ -168,7 +169,7 @@
                 if hidden {
                     Text.shell("Hidden")
                 } else if let time = figures.text(
-                    transfer.amount, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                    transfer.amount, on: ledger.financialDay(referenceDate), as: .cost)
                 {
                     Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                 } else {
@@ -180,7 +181,7 @@
 
         private func confirm() async {
             let sharing = trip.extras.sharing
-            guard let day = NativeFinancialDay.from(Date()),
+            guard let day = NativeFinancialDay.from(ledger.now()),
                 let next = NativeTripSharing.ifValid(
                     members: sharing.members, payers: sharing.payers,
                     settlements: sharing.settlements + [.init(day: day, transfers: transfers)])
@@ -197,16 +198,16 @@
     struct NativeTripSettledRow: View {
         let balance: NativeTripCurrencyBalance
         let inTime: Bool
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var amounts: [(shown: String, spoken: String)] {
             let localizer = Localizer(locale: locale)
             let money = [balance.settled, balance.owed]
-            guard inTime, let today = NativeFinancialDay.current(referenceDate),
+            guard inTime, let today,
                 let times = figures.texts(money.map { FigureEntry($0, on: today, as: .cost) })
             else { return money.map { (localizer.money($0), localizer.money($0)) } }
             return times

@@ -16,7 +16,7 @@
             month: NativeStoryMonth, wholeMonth: Bool
         ) -> NativeMonthReportInput? {
             guard let read = ledger.financialRead, let currency, let reporting = currency.reportingCurrency,
-                let today = NativeFinancialDay.current(reference)
+                let today = ledger.financialDay(reference)
             else { return nil }
             let period = wholeMonth ? month.periodIfAvailable : month.coveredPeriodIfAvailable(today: today)
             guard let period else { return nil }

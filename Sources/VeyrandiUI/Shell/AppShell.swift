@@ -27,7 +27,7 @@
                 if ledger.book == nil {
                     startup
                 } else if ledger.book?.accounts.isEmpty == true {
-                    NativeSetupView(purpose: .firstAccount, onAccepted: {})
+                    NativeSetupView(purpose: .firstAccount, now: ledger.instant(nil), onAccepted: {})
                 } else {
                     tabs
                 }
@@ -41,7 +41,7 @@
             }
             .overlay { NativeUnitRing(state: state) }
             .shellEnvironment(state)
-            .modifier(ShellClockModifier(state: state))
+            .modifier(ShellClockModifier(state: state, ledger: ledger))
             .modifier(NativeWindowWidthReader())
             #if DEBUG
                 .preferredColorScheme(LumenLaunchArgument.string("overview-probe-scheme") == "dark" ? .dark : nil)
@@ -177,6 +177,7 @@
 
     private struct ShellClockModifier: ViewModifier {
         let state: ShellState
+        let ledger: NativeLedgerSession
         @Environment(\.scenePhase) private var scenePhase
         private static let timeChange = NotificationCenter.default.publisher(
             for: UIApplication.significantTimeChangeNotification)
@@ -184,9 +185,9 @@
         func body(content: Content) -> some View {
             content
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { state.setClock(Date()) }
+                    if phase == .active { state.setClock(ledger.instant(nil)) }
                 }
-                .onReceive(Self.timeChange) { _ in state.setClock(Date()) }
+                .onReceive(Self.timeChange) { _ in state.setClock(ledger.instant(nil)) }
         }
     }
 #endif

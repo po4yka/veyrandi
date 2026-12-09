@@ -8,6 +8,7 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeTripZoom) private var zoom
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
@@ -27,7 +28,7 @@
                 .accessibilityIdentifier("native.overview.trips.open")
                 if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
-                        NativeOverviewTripCard(trip: trip)
+                        NativeOverviewTripCard(trip: trip, today: ledger.financialDay(referenceDate))
                     }
                     .buttonStyle(.lumenTripPress)
                     .nativeTripZoomSource(trip.id, in: zoom)
@@ -48,16 +49,16 @@
                     .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
                 }
             }
-            .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }
+            .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil, now: ledger.now()) }
         }
     }
 
     struct NativeOverviewTripCard: View {
         let trip: NativeOverviewTrip
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.dynamicTypeSize) private var textSize
@@ -65,7 +66,7 @@
         var body: some View {
             NativeOverviewTripCostView(trip: trip) { projection, loading in
                 VStack(alignment: .leading, spacing: 0) {
-                    NativeOverviewContextCover(trip: trip, framed: false)
+                    NativeOverviewContextCover(trip: trip, today: today, framed: false)
                     NativeTripPerforation(color: Color.primary.opacity(contrast == .increased ? 0.5 : 0.22))
                     details(projection, loading: loading)
                 }
@@ -84,14 +85,14 @@
                 } else if loading {
                     ProgressView().frame(maxWidth: .infinity, alignment: .leading)
                 } else if let spent = projection?.spent {
-                    let time = figures.trip(trip, projection, referenceDate: referenceDate)
+                    let time = figures.trip(trip, projection, today: today)
                     let share = share(spent.money, time: time, scale: 6)
                     spentReadout(
                         spent, estimated: projection?.isEstimated == true,
                         share: self.share(spent.money, time: time, scale: 2), over: share.map { $0 > 1 } ?? false,
                         time: time)
                     if let share {
-                        LumenTripTrack(fraction: Self.fraction(share), today: today, over: share > 1)
+                        LumenTripTrack(fraction: Self.fraction(share), today: progress, over: share > 1)
                     }
                     if projection?.isEstimated == true {
                         Text.shell("Estimate").font(.caption).foregroundStyle(Lumen.secondaryInk)
@@ -169,10 +170,10 @@
             .accessibilityLabel(Text.shell("\(spokenSpent) spent of \(spokenPlanned) planned"))
         }
 
-        private var today: Double? {
+        private var progress: Double? {
             guard
                 case .inProgress(let day, let count) = NativeOverviewContextCover.phase(
-                    trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date())),
+                    trip.definition.dates, today: today),
                 count > 0
             else { return nil }
             return (Double(day) - 0.5) / Double(count)
@@ -265,18 +266,17 @@
                 .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
             }
             .navigationTitle(Text.shell("Trips and events"))
-            .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }
+            .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil, now: ledger.now()) }
         }
     }
 
     extension FigureRenderer {
         func trip(
-            _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, referenceDate: Date?
+            _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, today: FinancialDate?
         ) -> (limit: ExactRational, spent: ExactRational)? {
             let budget = trip.definition.budget
             guard let basis, let life = projection?.life, life.expenseComplete,
-                let spent = projection?.spent?.money, let money = budget.subtractingIfAvailable(spent),
-                let today = NativeFinancialDay.current(referenceDate)
+                let spent = projection?.spent?.money, let money = budget.subtractingIfAvailable(spent), let today
             else { return nil }
             let day = min(today, trip.definition.dates.end)
             let hours = basis.flow(life.parts).expense

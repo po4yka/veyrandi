@@ -18,7 +18,7 @@
                     NativeDepositSettlementForm(
                         kind: settlement.kind, deposit: settlement.deposit, replacing: event,
                         amount: hidden ? "" : NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date(),
+                        date: NativeFinancialDay.display(event.dates.financialDate) ?? ledger.now(),
                         ownsSheet: true
                     )
                 }
@@ -150,7 +150,7 @@
         }
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
-            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: Date()) }
+            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: ledger.now()) }
         }
     }
 

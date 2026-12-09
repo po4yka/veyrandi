@@ -6,12 +6,13 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeTripZoom) private var zoom
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
                 Section {
                     NavigationLink(value: ledger.spaceID.overviewRoute(.trip(tripID: trip.id))) {
-                        NativeOverviewTripCard(trip: trip)
+                        NativeOverviewTripCard(trip: trip, today: ledger.financialDay(referenceDate))
                     }
                     .buttonStyle(.plain)
                     .navigationLinkIndicatorVisibility(.hidden)

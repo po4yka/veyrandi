@@ -4,13 +4,13 @@
     import VeyrandiCore
 
     struct NativeOverviewDayCount: View {
+        let now: Date
         @Environment(\.nativeLongevity) private var longevity
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
 
         var body: some View {
             if let longevity, let count = longevity.model.count,
-                let days = longevity.model.remainingDays(now: NativeFinancialDay.instant(referenceDate))
+                let days = longevity.model.remainingDays(now: now)
             {
                 let text = Localizer(locale: locale)
                 let figure = text.dayCount(days)

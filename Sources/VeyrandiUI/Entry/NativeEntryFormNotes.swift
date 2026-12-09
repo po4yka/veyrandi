@@ -68,7 +68,7 @@
 
         var body: some View {
             if let book = entry.book, let draft = entry.draft, draft.purpose != .depositExposure,
-                let today = NativeFinancialDay.current(referenceDate)
+                let today = NativeFinancialDay.from(entry.instant(referenceDate))
             {
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
                 if !chips.isEmpty {

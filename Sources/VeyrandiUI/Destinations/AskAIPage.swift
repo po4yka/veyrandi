@@ -17,7 +17,7 @@
         @State var draft = ""
         @State var sentQuestion = ""
         @State var period = NativeSpendingPeriodChoice.month
-        @State var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
+        @State var chosenStart: Date?
         @State var chosenUnits: Set<EntityID<AccountUnit>>?
         @State var domains: Set<NativeConversationDomain> = []
         @State var invalid = false
@@ -58,6 +58,11 @@
         private var unitsBinding: Binding<Set<EntityID<AccountUnit>>> {
             Binding(get: { units }, set: { chosenUnits = $0 })
         }
+        var periodStart: Date {
+            let now = ledger.now()
+            return chosenStart ?? Calendar.current.date(byAdding: .day, value: -13, to: now) ?? now
+        }
+        private var startBinding: Binding<Date> { Binding(get: { periodStart }, set: { chosenStart = $0 }) }
         private var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
 
         var canSend: Bool {
@@ -115,7 +120,7 @@
             .sheet(isPresented: $routeSettings, onDismiss: reload) { NativeAIRouteSheet() }
             .sheet(isPresented: $scopeSheet) {
                 NativeConversationScopeSheet(
-                    units: unitsBinding, period: $period, start: $periodStart,
+                    units: unitsBinding, period: $period, start: startBinding,
                     domains: $domains, disclosure: disclosure)
             }
             .sheet(isPresented: $reviewSheet) { reviewContent }

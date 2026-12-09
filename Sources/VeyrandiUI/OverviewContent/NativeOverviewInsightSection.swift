@@ -46,7 +46,7 @@
                     .accessibilityIdentifier("native.overview.insight.new").nativeWriteControl()
                 }
             }
-            .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
+            .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil, now: ledger.now()) }
         }
 
         @Environment(\.nativeLifeSession) private var life

@@ -9,6 +9,7 @@
         let snapshot: NativeOverviewSnapshot
         @Environment(ShellState.self) var shell
         @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State var selectedDay: FinancialDate?
 
         private var rows: [NativeOverviewUpcoming] {
@@ -26,7 +27,9 @@
                         OverviewSectionTitle(key: "Upcoming")
                     }
                     if snapshot.upcoming.contains(where: { $0.kind != .recorded }) {
-                        NativeOverviewUpcomingSummary(items: snapshot.upcoming, size: .card, scope: "Next 14 days")
+                        NativeOverviewUpcomingSummary(
+                            items: snapshot.upcoming, today: ledger.financialDay(referenceDate), size: .card,
+                            scope: "Next 14 days")
                     } else {
                         Text.shell("Next 14 days").font(.caption).foregroundStyle(Lumen.secondaryInk)
                     }
@@ -59,10 +62,13 @@
 
     struct NativeOverviewUpcomingList: View {
         let snapshot: NativeOverviewSnapshot
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+
         var body: some View {
             LumenList {
                 Text.shell("Next 14 days")
-                NativeOverviewUpcomingSummary(items: snapshot.upcoming)
+                NativeOverviewUpcomingSummary(items: snapshot.upcoming, today: ledger.financialDay(referenceDate))
                 Text.shell("Schedule estimates do not confirm payment.")
                 Section {
                     ForEach(snapshot.upcoming.filter { $0.kind != .recorded }, id: \.id) {
@@ -150,7 +156,7 @@
         }
 
         private var lifeTime: (shown: String, spoken: String)? {
-            guard let amount = item.amount, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard let amount = item.amount, let today = ledger.financialDay(referenceDate) else { return nil }
             return figures.text(amount, on: min(item.date, today), as: item.recordPurpose == .income ? .income : .cost)
         }
 
@@ -184,7 +190,7 @@
         }
 
         @ViewBuilder private var when: some View {
-            let today = NativeFinancialDay.current(referenceDate)
+            let today = ledger.financialDay(referenceDate)
             if let relative = NativeUpcomingDay.relative(item.date, today: today, locale: locale) {
                 LumenDueChip(text: relative, near: today.map { (0...1).contains($0.days(to: item.date)) } ?? false)
             } else if let date = NativeFinancialDay.display(item.date) {
