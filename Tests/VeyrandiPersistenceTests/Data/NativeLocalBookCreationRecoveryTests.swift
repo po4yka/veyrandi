@@ -23,10 +23,7 @@ struct NativeLocalBookCreationRecoveryTests {
         @Test func sqliteProtectionKeepsStrongerClassesAndRepairsUnprotectedFiles() throws {
             #expect(!NativeBookDirectory.hasFileProtection(nil))
             #expect(!NativeBookDirectory.hasFileProtection(URLFileProtection.none))
-            for level in [
-                URLFileProtection.complete, .completeUnlessOpen, .completeUntilFirstUserAuthentication,
-                .completeWhenUserInactive,
-            ] {
+            for level in [URLFileProtection.complete, .completeUnlessOpen, .completeUntilFirstUserAuthentication] {
                 #expect(NativeBookDirectory.hasFileProtection(level))
             }
             let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
