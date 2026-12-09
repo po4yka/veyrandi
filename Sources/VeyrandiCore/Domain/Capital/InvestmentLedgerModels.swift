@@ -11,7 +11,7 @@ public struct InvestmentAsset: Hashable, Sendable {
         maximumAgeBySource: [String: Double] = [:], actions: [CorporateAction] = [],
         allocationTarget: ExactDecimal? = nil, manualFreshnessDays: Int = NoncashDefinition.defaultFreshnessDays
     ) throws {
-        if let allocationTarget { try PlanningValidation.fraction(allocationTarget) }
+        if let allocationTarget { try DomainValidation.fraction(allocationTarget) }
         guard NoncashDefinition.freshnessRange.contains(manualFreshnessDays) else {
             throw DomainValidationError.outOfRange("manual price freshness")
         }

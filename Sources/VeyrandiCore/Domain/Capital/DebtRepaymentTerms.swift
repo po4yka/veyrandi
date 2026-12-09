@@ -12,7 +12,7 @@ public struct DebtRepaymentTerms: Hashable, Sendable {
     public init(minimum: Money? = nil, priority: Int = defaultPriority, pause: FinancialDateRange? = nil) throws {
         guard (0...1_000_000).contains(priority) else { throw DomainValidationError.outOfRange("debt priority") }
         if let minimum {
-            try PlanningValidation.nonnegative(minimum)
+            try DomainValidation.nonnegative(minimum)
             try minimum.requireEntryPrecision()
         }
         self.minimum = minimum; self.priority = priority; self.pause = pause

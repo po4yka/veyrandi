@@ -10,7 +10,7 @@ public struct SplitBill: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         actual: ScopedReference<EventComponent>, total: Money
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         try actual.require(spaceID: metadata.spaceID)
         try total.requirePositive()
         try total.requireEntryPrecision()
@@ -22,14 +22,14 @@ public struct SplitBill: DomainEntity, Hashable, Sendable {
     }
 
     public func reconciledShares(_ shares: [BillShare]) throws -> Money {
-        try PlanningValidation.unique(shares.map(\.id))
+        try DomainValidation.unique(shares.map(\.id))
         for share in shares {
             try share.metadata.require(spaceID: metadata.spaceID)
             guard share.bill.id == id else { throw DomainValidationError.missingReference("split bill") }
         }
         let effective = shares.filter { $0.metadata.state.hasFinancialEffect }
-        try PlanningValidation.unique(effective.map(\.participant))
-        let sum = try PlanningValidation.total(effective.map(\.amount), currency: total.currency)
+        try DomainValidation.unique(effective.map(\.participant))
+        let sum = try DomainValidation.total(effective.map(\.amount), currency: total.currency)
         guard sum == total else { throw DomainValidationError.invalidValue("bill shares total") }
         return sum
     }
@@ -49,7 +49,7 @@ public struct BillParticipant: DomainEntity, Hashable, Sendable {
     ) throws {
         try bill.require(spaceID: metadata.spaceID)
         try counterparty?.require(spaceID: metadata.spaceID)
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.id = id
         self.metadata = metadata
         self.bill = bill
@@ -68,7 +68,7 @@ public struct BillShareDefinition: Hashable, Sendable {
         participant: ScopedReference<BillParticipant>, amount: Money, personal: Bool,
         receivable: ScopedReference<Debt>? = nil
     ) throws {
-        try PlanningValidation.nonnegative(amount)
+        try DomainValidation.nonnegative(amount)
         try amount.requireEntryPrecision()
         guard !personal || receivable == nil else {
             throw DomainValidationError.invalidValue("personal bill receivable")

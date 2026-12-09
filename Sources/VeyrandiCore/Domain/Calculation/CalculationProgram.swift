@@ -1,7 +1,7 @@
 public struct CalculationStepID: Hashable, Sendable, Comparable {
     public let rawValue: String
     public init(_ rawValue: String) throws {
-        try PlanningValidation.name(rawValue)
+        try DomainValidation.name(rawValue)
         self.rawValue = rawValue
     }
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
@@ -65,14 +65,14 @@ public struct CalculationProgram: Hashable, Sendable {
         formula: String, version: Revision = .initial, instructions: [CalculationInstruction],
         output: CalculationOperand, limits: CalculationProgramLimits = .default
     ) throws {
-        try PlanningValidation.name(formula)
+        try DomainValidation.name(formula)
         guard limits.steps > 0, limits.steps <= 1024, limits.operands > 0, limits.operands <= 16384,
             instructions.count <= limits.steps,
             instructions.reduce(1, { $0 + $1.operation.operands.count }) <= limits.operands
         else {
             throw DomainValidationError.outOfRange("calculation program")
         }
-        try PlanningValidation.unique(instructions.map(\.id))
+        try DomainValidation.unique(instructions.map(\.id))
         self.formula = formula
         self.version = version
         self.instructions = instructions.sorted { $0.id < $1.id }

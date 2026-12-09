@@ -12,7 +12,7 @@ public struct CostPricing: Hashable, Sendable {
         quantity: ExactDecimal? = nil, unitPrice: Money? = nil, estimate: EstimateRange, includedInParent: Bool = false
     ) throws {
         if let quantity, quantity.isNegative { throw DomainValidationError.outOfRange("cost quantity") }
-        if let unitPrice { try PlanningValidation.nonnegative(unitPrice) }
+        if let unitPrice { try DomainValidation.nonnegative(unitPrice) }
         if quantity != nil, unitPrice == nil {
             throw DomainValidationError.invalidValue("cost quantity without unit price")
         }
@@ -37,7 +37,7 @@ public struct CostDefinition: Hashable, Sendable {
         name: String, kind: CostKind, required: Bool = true, parent: ScopedReference<CostComponent>? = nil,
         pricing: CostPricing
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.name = name
         self.kind = kind
         self.required = required
@@ -67,7 +67,7 @@ public struct CostComponent: DomainEntity, Hashable, Sendable {
     }
 
     public static func validateHierarchy(_ components: [Self]) throws {
-        try PlanningValidation.unique(components.map(\.id))
+        try DomainValidation.unique(components.map(\.id))
         let byID = Dictionary(uniqueKeysWithValues: components.map { ($0.id, $0) })
         var verified: Set<EntityID<Self>> = []
         for root in components where root.metadata.state.hasFinancialEffect {
@@ -97,7 +97,7 @@ public struct EstimateBasis: Hashable, Sendable {
     public let source: String
 
     public init(observedAt: Date, expiresAt: Date? = nil, source: String) throws {
-        try PlanningValidation.name(source)
+        try DomainValidation.name(source)
         guard observedAt.timeIntervalSinceReferenceDate.isFinite,
             expiresAt.map({ $0.timeIntervalSinceReferenceDate.isFinite && $0 >= observedAt }) ?? true
         else {

@@ -12,7 +12,7 @@ public struct Subscription: DomainEntity, Hashable, Sendable {
         recurrence: ScopedReference<RecurrenceRule>, counterparty: ScopedReference<Counterparty>? = nil,
         profile: SubscriptionProfile = .empty
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         try recurrence.require(spaceID: metadata.spaceID)
         try counterparty?.require(spaceID: metadata.spaceID)
         try profile.paymentAccount?.require(spaceID: metadata.spaceID)

@@ -2,7 +2,7 @@ public struct TradeCashSelection: Hashable, Sendable {
     public let trade: ScopedReference<Trade>
     public let components: [ScopedReference<EventComponent>]
     public init(trade: ScopedReference<Trade>, components: [ScopedReference<EventComponent>]) throws {
-        try PlanningValidation.unique(components)
+        try DomainValidation.unique(components)
         for component in components { try component.require(spaceID: trade.spaceID) }
         self.trade = trade
         self.components = components

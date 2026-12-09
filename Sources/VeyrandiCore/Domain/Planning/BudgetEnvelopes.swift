@@ -81,7 +81,7 @@ extension BudgetPlan {
         guard rules.contains(where: { $0.limit != nil }) else {
             throw DomainValidationError.invalidValue("budget limit move without envelopes")
         }
-        try PlanningValidation.unique(moves.map(\.id))
+        try DomainValidation.unique(moves.map(\.id))
         let envelopes = Set(rules.map(\.id))
         for move in moves {
             try move.metadata.require(spaceID: owner.spaceID)

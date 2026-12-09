@@ -12,15 +12,15 @@ public struct PriceBasis: Hashable, Sendable {
     public init(
         unitPrice: Money, financialDate: FinancialDate, observedAt: Date, expiresAt: Date? = nil, origin: PriceOrigin
     ) throws {
-        try PlanningValidation.nonnegative(unitPrice)
+        try DomainValidation.nonnegative(unitPrice)
         guard observedAt.timeIntervalSinceReferenceDate.isFinite,
             expiresAt.map({ $0.timeIntervalSinceReferenceDate.isFinite && $0 >= observedAt }) ?? true
         else {
             throw DomainValidationError.outOfRange("quote time")
         }
         if case .provider(let identifier, let vintage) = origin {
-            try PlanningValidation.name(identifier)
-            try PlanningValidation.name(vintage)
+            try DomainValidation.name(identifier)
+            try DomainValidation.name(vintage)
         }
         self.unitPrice = unitPrice
         self.financialDate = financialDate

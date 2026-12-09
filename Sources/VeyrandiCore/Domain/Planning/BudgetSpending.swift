@@ -4,7 +4,7 @@ extension BudgetEngine {
         guard input.ledger.spaceID == context.basis.spaceID,
             input.ledger.generation == context.basis.storeGeneration
         else { throw DomainValidationError.conflict }
-        try PlanningValidation.unique(input.periods.map(\.id))
+        try DomainValidation.unique(input.periods.map(\.id))
         let effective = input.periods.filter { $0.metadata.state.hasFinancialEffect }
             .sorted { $0.definition.dates.start < $1.definition.dates.start }
         for pair in zip(effective, effective.dropFirst()) {
@@ -21,7 +21,7 @@ extension BudgetEngine {
         }
         try validateMode(input)
         try validateAssociations(input, context: context)
-        try PlanningValidation.unique(input.selection.rules.map(\.id))
+        try DomainValidation.unique(input.selection.rules.map(\.id))
         for rule in input.selection.rules {
             try rule.metadata.require(spaceID: context.basis.spaceID)
             guard rule.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget rule") }
@@ -74,7 +74,7 @@ extension BudgetEngine {
                 throw DomainValidationError.missingReference("budget tag target")
             }
         }
-        try PlanningValidation.unique(input.selection.contextLinks.map(\.id))
+        try DomainValidation.unique(input.selection.contextLinks.map(\.id))
         for link in input.selection.contextLinks {
             try link.metadata.require(spaceID: space)
             if case .event(let reference) = link.target {

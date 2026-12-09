@@ -92,12 +92,12 @@ struct PlanDepositState {
     }
     mutating func validate() throws {
         let records = input.records
-        try PlanningValidation.unique(records.exposures.map(\.id))
-        try PlanningValidation.unique(
+        try DomainValidation.unique(records.exposures.map(\.id))
+        try DomainValidation.unique(
             records.exposures.filter { $0.metadata.state.hasFinancialEffect }.map {
                 PlanDepositAllocation(cost: $0.cost, actual: $0.payment)
             })
-        try PlanningValidation.unique(records.depositSettlements.map(\.id))
+        try DomainValidation.unique(records.depositSettlements.map(\.id))
         let depositCosts = Set(
             records.costs.filter { $0.metadata.state.hasFinancialEffect && $0.definition.kind == .deposit }.map(\.id))
         for item in records.exposures where item.metadata.state.hasFinancialEffect {
@@ -109,7 +109,7 @@ struct PlanDepositState {
                 throw DomainValidationError.invalidValue("deposit actual basis")
             }
             let selected = linksByAllocation[PlanDepositAllocation(cost: item.cost, actual: item.payment)] ?? []
-            let paid = try PlanningValidation.total(selected.map(\.share), currency: part.amount.currency)
+            let paid = try DomainValidation.total(selected.map(\.share), currency: part.amount.currency)
             guard paid == item.amounts.paid else { throw DomainValidationError.invalidValue("deposit plan allocation") }
             try validateDeclared(item)
         }
