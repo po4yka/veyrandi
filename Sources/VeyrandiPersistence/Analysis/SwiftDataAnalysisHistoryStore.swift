@@ -31,7 +31,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
         let configuration = ModelConfiguration(
             "AnalysisHistory", schema: schema, url: storeURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             return try ModelContainer(for: schema, configurations: [configuration])
         }
@@ -39,7 +39,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     public func records(
         spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID
     ) throws -> [NativeAnalysisRecord] {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: self.spaceID)
             guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
             try Task.checkCancellation()
@@ -56,7 +56,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
         }
     }
     public func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) throws -> NativeAnalysisRecord {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             guard record.prepared.source.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
             try Task.checkCancellation(); try record.validate()
@@ -91,7 +91,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
         }
     }
     public func trash(runID: EntityID<AnalysisRun>, until: Date) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = context()
             let row = try self.row(runID, in: context)
@@ -102,7 +102,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     }
 
     public func restore(runID: EntityID<AnalysisRun>, at instant: Date) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = context()
             try purge(before: instant, in: context)
@@ -116,7 +116,7 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     public func trashed(
         spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID, at instant: Date
     ) async throws -> [NativeTrashedAnalysisRun] {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: self.spaceID)
             guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
             let context = context()

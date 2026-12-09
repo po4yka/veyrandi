@@ -23,11 +23,11 @@ public actor SwiftDataEntryDefaultsStore: NativeEntryDefaultsStore {
     }
 
     public func read() async throws -> NativeEntryDefaults {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.withLock { try load(makeContext()).value }
     }
 
     public func save(_ value: NativeEntryDefaults, expectedRevision: Revision) async throws -> NativeEntryDefaults {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext()
             let current = try load(context)

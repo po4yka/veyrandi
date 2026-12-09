@@ -105,7 +105,7 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         }
     }
     public func lookup(operationID: UUID) async throws -> NativeLocalRestoreLookup? {
-        try LedgerStoreGate.forStore(registryURL).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(registryURL).withLock {
             guard let value = try load(makeContext())?.value else { return nil }
             if let retired = value.retiredRestores.first(where: { $0.operationID == operationID }) {
                 return .deleted(retired)

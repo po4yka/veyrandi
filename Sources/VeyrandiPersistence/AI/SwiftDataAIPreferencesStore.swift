@@ -24,14 +24,14 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     }
 
     public func read() async throws -> NativeAIPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             guard let row = try row(Self.preferencesID, in: makeContext()) else { return NativeAIPreferences() }
             return try JSONDecoder().decode(AIWirePreferences.self, from: row.contents).value()
         }
     }
 
     public func save(_ value: NativeAIPreferences, expectedRevision: Revision) async throws -> NativeAIPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = try makeContext()
             let preferencesRow = try row(Self.preferencesID, in: context)
@@ -60,7 +60,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     }
 
     public func catalog(for provider: NativeAIProvider, matching handle: UUID?) async throws -> NativeAIModelCatalog? {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             guard let row = try row(Self.catalogID(provider), in: makeContext()) else { return nil }
             let catalog = try JSONDecoder().decode(NativeAIModelCatalog.self, from: row.contents)
             guard catalog.provider == provider else { throw LedgerPersistenceError.invalidArchive }
@@ -69,7 +69,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     }
 
     public func saveCatalog(_ catalog: NativeAIModelCatalog) async throws -> NativeAIModelCatalog {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             let context = try makeContext()
             let preferenceRow = try row(Self.preferencesID, in: context)
             let current = try preferenceRow.map {
@@ -107,7 +107,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func usageTotal(
         for provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws -> NativeAIUsageTotal? {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try row(Self.usageID(provider, month), in: makeContext()).map {
                 try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value()
             }
@@ -117,7 +117,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func recordUsage(
         _ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             let context = try makeContext()
             try change(provider, month, in: context) { $0.add(usage) }
             do { try context.save() } catch { context.rollback(); throw error }
@@ -127,7 +127,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func recordUnknownCharge(
         approximateUSD: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             let context = try makeContext()
             try change(provider, month, in: context) {
                 $0.unknownRequests += 1
@@ -140,7 +140,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func hold(
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
     ) async throws -> Bool {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             let context = try makeContext()
             var used: Decimal = 0
             for each in NativeAIProvider.allCases {
@@ -158,7 +158,7 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     public func release(
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth
     ) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             let context = try makeContext()
             try change(provider, month, in: context) { $0.heldUSD = max(0, $0.heldUSD - estimate) }
             do { try context.save() } catch { context.rollback(); throw error }

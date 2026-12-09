@@ -33,7 +33,7 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
     public func read(spaceID: SpaceID) throws -> NativeSyncState? {
         let url = file(spaceID)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+        return try LedgerStoreGate.forStore(url).withLock {
             try NativeSyncRows(url: url).load().state?.value()
         }
     }
@@ -41,7 +41,7 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
     public func save(_ state: NativeSyncState, spaceID: SpaceID) throws {
         try prepareDirectory()
         let url = file(spaceID)
-        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(url).withLock {
             let rows = try NativeSyncRows(url: url)
             let retired = try rows.markers()
             try rows.save(.init(retired: retired, state: NativeSyncStateWire(retired.filter(state, spaceID: spaceID))))
@@ -52,7 +52,7 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
         guard !book.execution.purgedEventIDs.isEmpty else { return }
         try prepareDirectory()
         let url = file(book.spaceID)
-        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(url).withLock {
             let rows = try NativeSyncRows(url: url)
             var stored = try rows.load()
             let retired = Retired(
@@ -76,7 +76,7 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
     public func remove(spaceID: SpaceID, deletingBook: Bool) throws {
         let url = file(spaceID)
         guard FileManager.default.fileExists(atPath: url.path) else { return }
-        try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(url).withLock {
             if !deletingBook {
                 let rows = try NativeSyncRows(url: url)
                 let retired = try rows.markers()

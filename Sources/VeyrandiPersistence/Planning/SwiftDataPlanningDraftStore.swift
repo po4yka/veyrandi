@@ -26,14 +26,14 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
         let configuration = ModelConfiguration(
             "NativePlanningDrafts", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             return try ModelContainer(for: schema, configurations: [configuration])
         }
     }
     public func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let scope = spaceID.rawValue
             let query = FetchDescriptor<StoredPlanningDraft>(predicate: #Predicate { $0.spaceID == scope })
@@ -43,7 +43,7 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
     public func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
         guard draft.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         guard draft.revision == expectedRevision else { throw DomainValidationError.conflict }
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = context()
             let row = try record(draft.id, context: context)
@@ -76,7 +76,7 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
     }
     public func discard(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
         guard draft.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = context()
             guard let row = try record(draft.id, context: context), try decode(row) == draft,

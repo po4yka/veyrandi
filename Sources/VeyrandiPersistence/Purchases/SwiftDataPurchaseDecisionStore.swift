@@ -28,7 +28,7 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
         let configuration = ModelConfiguration(
             "PurchaseDecisions", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
         let gate = gate
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let opened = try ModelContainer(for: schema, configurations: [configuration])
             if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
@@ -71,7 +71,7 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
 
     static func install(_ book: NativePurchaseBook, storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataPurchaseDecisionStore(storeURL: storeURL, spaceID: spaceID)
-        try store.gate.criticalSection.withLock { _ in
+        try store.gate.withLock {
             let context = store.makeContext()
             guard try context.fetch(FetchDescriptor<StoredPurchaseBook>()).isEmpty else {
                 throw DomainValidationError.conflict

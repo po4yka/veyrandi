@@ -48,7 +48,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         self.spaceID = spaceID
         let schema = Schema([StoredAttachment.self, RetiredAttachmentOwner.self])
         let gate = gate
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             if storageAllowsSave {
                 try NativeBookDirectory.create(storeURL, withParents: true)
@@ -67,7 +67,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     public func attachments(for owner: NativeAttachmentOwner) async throws -> [NativeAttachment] {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let id = owner.rawID, kind = owner.kind
             var descriptor = FetchDescriptor<StoredAttachment>(
@@ -85,7 +85,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         guard let downloader else { throw NativeAttachmentFailure.storeUnavailable }
         let body = try await downloader.download(metadata, spaceID: spaceID)
         _ = try NativeArchivedAttachment(attachment: metadata, content: body)
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
             guard let row = try row(attachment.rawValue, in: context), try value(row) == metadata else {
@@ -102,7 +102,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     private func stored(_ attachment: EntityID<Attachment>) throws -> (metadata: NativeAttachment, body: Data?) {
-        let (metadata, local) = try gate.criticalSection.withLock { _ in
+        let (metadata, local) = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             guard let row = try row(attachment.rawValue, in: makeContext()) else {
                 throw NativeAttachmentFailure.damaged
@@ -139,7 +139,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
 
     func retireEvents(_ events: Set<EntityID<LedgerEvent>>) throws {
         guard !events.isEmpty else { return }
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
             let retired = try Set(context.fetch(FetchDescriptor<RetiredAttachmentOwner>()).map(\.eventID))
@@ -154,7 +154,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     public func remove(_ attachment: EntityID<Attachment>) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = makeContext()
             guard let row = try row(attachment.rawValue, in: context) else { return }
@@ -179,7 +179,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             }
             return result
         }
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             var descriptor = FetchDescriptor<StoredAttachment>()
             descriptor.propertiesToFetch = Self.metadataProperties
@@ -194,7 +194,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
 
     static func install(_ attachments: [NativeArchivedAttachment], storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataAttachmentStore(storeURL: storeURL, spaceID: spaceID)
-        try store.gate.criticalSection.withLock { _ in
+        try store.gate.withLock {
             let context = store.makeContext()
             guard try context.fetchCount(FetchDescriptor<StoredAttachment>()) == 0 else {
                 throw DomainValidationError.conflict

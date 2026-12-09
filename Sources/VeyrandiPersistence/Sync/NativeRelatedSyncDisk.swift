@@ -37,7 +37,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
         let file = Self.personalOwnerFile(ledger.storeURL.deletingLastPathComponent(), space: ledger.spaceID)
         let expected = NativeRelatedCipher.digest(Data(account.utf8))
         let gate = LedgerStoreGate.forStore(file)
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: ledger.spaceID)
             if FileManager.default.fileExists(atPath: file.path) {
                 guard try Data(contentsOf: file) == expected else { throw NativeSyncError.accountUnavailable }

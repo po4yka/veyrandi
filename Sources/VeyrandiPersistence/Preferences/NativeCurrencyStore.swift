@@ -43,13 +43,13 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     }
 
     public func read() throws -> NativeCurrencyPreferences {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.withLock { try load(makeContext()).value }
     }
 
     public func chooseReportingCurrency(
         _ currency: Currency, expectedRevision: Revision
     ) throws -> NativeCurrencyPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext(), current = try load(context)
             guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }
@@ -65,7 +65,7 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     public func retainManualRate(
         _ fact: NativeManualRateFact, expectedRevision: Revision
     ) throws -> NativeCurrencyPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext(), current = try load(context)
             if let retained = current.value.facts.first(where: { $0.basis.id == fact.basis.id }) {
@@ -85,7 +85,7 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
     public func saveFeed(
         _ state: NativeRateFeedState?, expectedRevision: Revision
     ) throws -> NativeCurrencyPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext(), current = try load(context)
             guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }
