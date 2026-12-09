@@ -38,13 +38,7 @@ struct NativeRelatedLinks {
         Dictionary(uniqueKeysWithValues: book.events.flatMap { event in event.components.map { ($0.id, event.id) } })
     }
 
-    func link(_ value: NativeLifeRecordLink) -> NativeLifeRecordLink? {
-        guard let event = id(value.event), let component = id(value.component), componentOwners[component] == event
-        else {
-            return nil
-        }
-        return .init(event: event, component: component)
-    }
+    func owner(of component: EntityID<EventComponent>) -> EntityID<LedgerEvent>? { componentOwners[component] }
 
     func id<T: DomainEntity>(_ id: EntityID<T>) -> EntityID<T>? {
         let source = EntityPointer(ScopedReference<T>(spaceID: space, id: id))

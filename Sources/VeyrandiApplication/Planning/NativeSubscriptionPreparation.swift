@@ -168,3 +168,11 @@ public enum NativeSubscriptionPreparation {
         ]
     }
 }
+
+extension NativeSubscriptionPreparation {
+    public static func calculationIfAvailable(
+        _ plan: SubscriptionPlan, read: FinancialEngineRead, cutoff: FinancialDate
+    ) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
+        do { return try evaluate(plan, read: read, cutoff: cutoff) } catch { return nil }
+    }
+}

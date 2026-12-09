@@ -47,20 +47,6 @@ public struct NativeLifeTime: Hashable, Sendable {
     public let basis: LifeTimeBasis
     public let rates: [ExchangeRateBasis]
 
-    public init?(settings: NativePurchaseSettings, jobs: [NativeJob], rates: [ExchangeRateBasis]?) {
-        if let id = settings.payJob, let job = jobs.first(where: { $0.id == id && !$0.archived }) {
-            basis = .job(
-                job.terms.map {
-                    LifeTimePayTerms(starts: $0.starts, definition: $0.definition, referenceHours: $0.referenceHours)
-                })
-        } else if let rate = settings.payPerHour {
-            basis = .rate(rate)
-        } else {
-            return nil
-        }
-        self.rates = rates ?? []
-    }
-
     public func equivalent(
         of amount: Money, on date: FinancialDate
     ) throws -> Result<LifeTimeEquivalent, LifeTimeGap> {

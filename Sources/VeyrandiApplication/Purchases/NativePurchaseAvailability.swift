@@ -114,20 +114,6 @@ extension NativePurchasePatterns {
     }
 }
 
-extension NativePurchaseRefund {
-    public static func remainingIfAvailable(
-        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>], in book: LedgerBook
-    ) -> Money? {
-        do { return try remaining(of: expense, earlier: earlier, in: book) } catch { return nil }
-    }
-
-    public static func overRefundIfAvailable(
-        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>], in book: LedgerBook
-    ) -> Money? {
-        do { return try overRefund(of: expense, earlier: earlier, in: book) } catch { return nil }
-    }
-}
-
 extension NativePurchaseReminders {
     public static func requestsIfAvailable(
         ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
@@ -226,5 +212,17 @@ extension NativeWalletConfirmation {
         do {
             return try prepare(capture, unit: unit, category: category, read: read, stamp: stamp)
         } catch { return nil }
+    }
+}
+
+extension NativeWaitDecisions {
+    public static func matchesIfAvailable(
+        for event: EntityID<LedgerEvent>, book: NativePurchaseBook, ledger: LedgerBook
+    ) -> [NativePurchaseWait] {
+        do { return try matches(for: event, book: book, ledger: ledger) } catch { return [] }
+    }
+
+    public static func varianceIfAvailable(_ wait: NativePurchaseWait, actual: Money) -> Money? {
+        do { return try variance(wait, actual: actual) } catch { return nil }
     }
 }

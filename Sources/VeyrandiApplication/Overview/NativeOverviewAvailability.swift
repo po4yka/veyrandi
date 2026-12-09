@@ -37,3 +37,12 @@ extension NativeDebtPaymentTimeline {
         do { return try next(of: plans, read: read, cutoff: cutoff) } catch { return nil }
     }
 }
+
+extension NativeOverviewScope {
+    public func accepts(_ read: FinancialEngineRead) -> Bool {
+        do {
+            try require(read)
+            return true
+        } catch { return false }
+    }
+}

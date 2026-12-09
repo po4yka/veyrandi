@@ -30,6 +30,14 @@ extension NativeLifeBook {
 }
 
 extension NativeRelatedLinks {
+    func link(_ value: NativeLifeRecordLink) -> NativeLifeRecordLink? {
+        guard let event = id(value.event), let component = id(value.component), owner(of: component) == event
+        else {
+            return nil
+        }
+        return .init(event: event, component: component)
+    }
+
     func list(_ value: NativeShoppingList) -> NativeShoppingList {
         var copy = value
         copy.items = value.items.map { item in
