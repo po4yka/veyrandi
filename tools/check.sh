@@ -86,17 +86,6 @@ if [ "$mode" = all ] || [ "$mode" = host ]; then
   start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
   start lint ./tools/lint.sh
 fi
-# Concurrent cases must not lose increments in shared profile counters.
-package=(--jobs 4 --enable-code-coverage
-  -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors)
-cache_hit=no
-if [ "$mode" = host ] && [ "${GITHUB_ACTIONS:-}" = true ] && [ "${VEYRANDI_PACKAGE_CACHE_HIT:-}" = true ]; then
-  cache_hit=yes
-fi
-# The package build is the longest step, so it runs with the source checks. Only the tests wait for them.
-if { [ "$mode" = all ] || [ "$mode" = host ]; } && [ "$cache_hit" = no ]; then
-  start package-build swift build --build-tests "${package[@]}"
-fi
 failed=0
 for index in "${!pids[@]}"; do
   if ! wait "${pids[$index]}"; then
@@ -112,11 +101,14 @@ done
 test "$failed" = 0 || exit 1
 case "$mode" in specs|portable) exit 0 ;; esac
 
-if [ "$cache_hit" = yes ]; then
+# Concurrent cases must not lose increments in shared profile counters.
+set -- swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
+    -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors
+if [ "$mode" = host ] && [ "${GITHUB_ACTIONS:-}" = true ] && [ "${VEYRANDI_PACKAGE_CACHE_HIT:-}" = true ]; then
   # The exact-key cache holds only this toolchain's package products. Each test run owns its counters.
   rm -rf .build/out/Products/Debug/codecov
+  set -- "$@" --skip-build
 fi
-set -- swift test --experimental-maximum-parallelization-width 4 "${package[@]}" --skip-build
 if [ -n "${VEYRANDI_PACKAGE_EVENTS:-}" ]; then
   TMPDIR="$VEYRANDI_PACKAGE_EVENTS" "$@" --event-stream-version 0 --event-stream-output-path "$VEYRANDI_PACKAGE_EVENTS/merged.jsonl"
 else

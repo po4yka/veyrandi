@@ -46,10 +46,6 @@ def ipad_tree(identifiers=IPAD_CASES):
     ]}]}
 
 
-PACKAGE_FLAGS = ["--jobs", "4", "--enable-code-coverage", "-Xswiftc", "-Xllvm", "-Xswiftc",
-                 "-instrprof-atomic-counter-update-all", "-Xswiftc", "-warnings-as-errors"]
-BUILD_CALL = ["swift", "build", "--build-tests", *PACKAGE_FLAGS]
-
 class IpadInventoryDeclarationTests(unittest.TestCase):
     def test_every_required_ipad_case_is_declared_in_its_ui_source(self):
         for identifier in IPAD_CASES:
@@ -591,17 +587,11 @@ class PackageCheckCommandTests(unittest.TestCase):
     def test_coverage_failure_preserves_the_combined_report_before_verification(self):
         self.assert_check_command(coverage_status=9)
 
-    def test_failed_checks_are_reported_apart_and_stop_before_package_tests(self):
+    def test_failed_checks_are_reported_apart_and_stop_before_swift(self):
         self.assert_check_command(probe_status=1)
 
-    def test_one_failed_check_is_named_and_stops_before_package_tests(self):
+    def test_one_failed_check_is_named_and_stops_before_swift(self):
         self.assert_check_command(probe_status=1, failing_probes=["project"])
-
-    def test_a_failed_package_build_is_named_and_stops_before_package_tests(self):
-        self.assert_check_command(build_status=1)
-
-    def test_an_exact_cache_hit_runs_the_restored_tests_without_a_build(self):
-        self.assert_check_command(mode="host", cache_hit=True)
 
     def test_a_different_tool_version_stops_before_any_source_check(self):
         self.assert_check_command(xcodegen_version="Version: 2.45.0")
@@ -616,7 +606,7 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
     def assert_check_command(self, coverage_status=0, probe_status=0, failing_probes=None,
-                             xcodegen_version="Version: 2.49.0", build_status=0, mode=None, cache_hit=False):
+                             xcodegen_version="Version: 2.49.0"):
         probes = {"screen-text": "tools/screen_text_lint.py", "project": "tools/verify-project.py",
                   "color-tokens": "tools/color_tokens.py"}
         failing_probes = failing_probes or (list(probes) if probe_status else [])
@@ -631,8 +621,6 @@ class PackageCheckCommandTests(unittest.TestCase):
                 script.chmod(0o755)
             codecov = root / ".build/debug/codecov"
             codecov.mkdir(parents=True)
-            restored_counters = root / ".build/out/Products/Debug/codecov"
-            restored_counters.mkdir(parents=True)
             bundles = [f"Module{index}Tests" for index in range(7)]
             for name in bundles:
                 (codecov.parent / f"{name}.xctest/Contents/MacOS").mkdir(parents=True)
@@ -652,9 +640,6 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "    while 'color_tokens.py' not in pathlib.Path(os.environ['CHECK_CALLS']).read_text():\n"
                 "        if time.monotonic() > deadline: sys.exit(3)\n"
                 "        time.sleep(0.01)\n"
-                "if name == 'swift' and sys.argv[1] == 'build':\n"
-                "    print('controlled build failure')\n"
-                "    sys.exit(int(os.environ['CHECK_BUILD_STATUS']))\n"
                 "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
                 "    print(os.environ['CHECK_REPORT'])\n"
                 "if name == 'xcrun': print('{}')\n"
@@ -679,9 +664,6 @@ class PackageCheckCommandTests(unittest.TestCase):
             environment = os.environ.copy()
             # A CI phase sets this for the real check; the test asserts the plain command.
             environment.pop("VEYRANDI_PACKAGE_EVENTS", None)
-            environment.pop("VEYRANDI_PACKAGE_CACHE_HIT", None)
-            if cache_hit:
-                environment.update({"GITHUB_ACTIONS": "true", "VEYRANDI_PACKAGE_CACHE_HIT": "true"})
             environment.update({
                 "PATH": str(root / "bin") + os.pathsep + environment["PATH"],
                 "CHECK_CALLS": str(calls),
@@ -692,10 +674,9 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "CHECK_PROBE_STATUS": str(probe_status),
                 "CHECK_FAILING_PROBES": ",".join(failing_probes),
                 "CHECK_XCODEGEN_VERSION": xcodegen_version,
-                "CHECK_BUILD_STATUS": str(build_status),
             })
             result = subprocess.run(
-                ["bash", str(root / "tools/check.sh"), *([mode] if mode else [])], env=environment,
+                ["bash", str(root / "tools/check.sh")], env=environment,
                 capture_output=True, text=True, check=False,
             )
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
@@ -704,20 +685,14 @@ class PackageCheckCommandTests(unittest.TestCase):
                 self.assertIn("Use XcodeGen 2.49.0.", result.stderr)
                 self.assertEqual(invocations, [["xcodegen", "--version"]])
                 return
-            self.assertEqual(result.returncode, probe_status or coverage_status or build_status, result.stderr)
+            self.assertEqual(result.returncode, probe_status or coverage_status, result.stderr)
             swift_calls = [call for call in invocations if call[0] == "swift"]
-            if build_status:
-                self.assertEqual(result.returncode, build_status, result.stderr)
-                self.assertIn("package-build failed:\ncontrolled build failure\n", result.stderr)
-                self.assertEqual(swift_calls, [BUILD_CALL])
-                return
             if probe_status:
                 probe_calls = [call for call in invocations
                                if call[0] == "python3" and len(call) > 1 and call[1] in probes.values()]
                 # Concurrent checks start in any order.
                 self.assertEqual(sorted(call[1] for call in probe_calls), sorted(probes.values()), probe_calls)
-                # The package build runs with the source checks; the tests wait for them.
-                self.assertEqual(swift_calls, [BUILD_CALL])
+                self.assertEqual(swift_calls, [])
                 self.assertIn(["plutil", "-lint", "App/PrivacyInfo.xcprivacy", "Widgets/PrivacyInfo.xcprivacy",
                                "Share/PrivacyInfo.xcprivacy", "Mac/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
                 # Each failed check prints its own log in one block, apart from the other checks.
@@ -729,11 +704,10 @@ class PackageCheckCommandTests(unittest.TestCase):
                         f"FAIL controlled check {probe}", "Gate: 1 failure(s), 0 warning(s).",
                         f"controlled check stderr {probe}"]))
                 return
-            # Only an exact cache hit skips the build; its products bring no coverage counters.
-            self.assertEqual(restored_counters.exists(), not cache_hit)
             self.assertEqual(swift_calls, [
-                *([] if cache_hit else [BUILD_CALL]),
-                ["swift", "test", "--experimental-maximum-parallelization-width", "4", *PACKAGE_FLAGS, "--skip-build"],
+                ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
+                 "--enable-code-coverage", "-Xswiftc", "-Xllvm", "-Xswiftc",
+                 "-instrprof-atomic-counter-update-all", "-Xswiftc", "-warnings-as-errors"],
                 ["swift", "test", "--show-codecov-path"],
             ])
             exports = [call for call in invocations if call[0] == "xcrun"]

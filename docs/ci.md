@@ -28,8 +28,6 @@ Source validation keeps the host package build (`.build`) in the Actions cache. 
 
 A checkout gives each file a new modification time, and SwiftPM then compiles all products again. So `tools/ci-source.py align-source-times` sets the modification time of each tracked file from its blob ID. The same bytes always get the same modification time.
 
-In `tools/check.sh` the package build runs at the same time as the source checks. Only the tests wait for these checks.
-
 ## Hosted runners
 
 The workflow sets `DEVELOPER_DIR` to the Xcode 27.2 path. Apple setup checks build `27B52`, SDK 27.2 and arm64. Native tests require the exact iOS runtime and device type. Jobs install only the pinned tools they use.
