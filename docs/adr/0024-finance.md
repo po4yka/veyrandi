@@ -14,7 +14,7 @@ the decisions here. Each entry names the file that holds the code.
 - A scroll view is its own accessibility container, so the combine of the row would drop the amount. The row uses an explicit label. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)
 - Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
 - The stack under a sheet shows the same banner. claimAnnouncement is true one time per notice text, so only one banner speaks. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
-- A scroll view is its own accessibility container, so the combine of the row would drop the amount. The row uses an accessibility representation. (`Sources/VeyrandiUI/Finance/NativeTransactionRow.swift`)
+- A scroll view is its own accessibility container, so the combine of the row would drop the amount. The row uses an accessibility representation. (`Sources/VeyrandiUI/Records/NativeTransactionRow.swift`)
 
 ### VeyrandiUI: Amount filter
 
@@ -41,17 +41,17 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Command acceptance
 
-- A failed acknowledgement is not proof of a failed save. The session resolves the original receipt first. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
+- A failed acknowledgement is not proof of a failed save. The session resolves the original receipt first. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
 
 ### VeyrandiUI: Deposits
 
 - A return or a retention keeps its purpose, deposit, account and currency when it is corrected. (`Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift`)
-- A retained deposit has one movement of zero. No money moves, so the row shows no direction. (`Sources/VeyrandiUI/Finance/NativeTransactionRow.swift`)
+- A retained deposit has one movement of zero. No money moves, so the row shows no direction. (`Sources/VeyrandiUI/Records/NativeTransactionRow.swift`)
 
 ### VeyrandiUI: Example data
 
-- NativeFinancialDay.current uses the reference day of the example data when one is set. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)
-- A reviewed command must be saved on its cutoff day, and the example data has a fixed day. instant therefore always falls on the day that current returns. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)
+- NativeFinancialDay.current uses the reference day of the example data when one is set. (`Sources/VeyrandiUI/Ledger/NativeFinancialDay.swift`)
+- A reviewed command must be saved on its cutoff day, and the example data has a fixed day. instant therefore always falls on the day that current returns. (`Sources/VeyrandiUI/Ledger/NativeFinancialDay.swift`)
 
 ### VeyrandiUI: Export files
 
@@ -67,11 +67,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Ledger session
 
-- A view never publishes an optimistic ledger. The session shows only the durable book. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- Kept reviews of another store or another person can never run here. The person can only discard them. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- A cancelled read means that the view that asked is gone. It is not a failed open. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- A refresh in progress is not a refused save. The save waits for the refresh and then checks its own basis. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- A refusal while another save runs is a failed save with a visible cause. A caller that reads no failure as saved must never see a refused save with no failure. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
+- A view never publishes an optimistic ledger. The session shows only the durable book. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- Kept reviews of another store or another person can never run here. The person can only discard them. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- A cancelled read means that the view that asked is gone. It is not a failed open. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- A refresh in progress is not a refused save. The save waits for the refresh and then checks its own basis. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- A refusal while another save runs is a failed save with a visible cause. A caller that reads no failure as saved must never see a refused save with no failure. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
 
 ### VeyrandiUI: Money formatting
 
@@ -107,12 +107,12 @@ the decisions here. Each entry names the file that holds the code.
 - An unknown outcome can be a saved change, so the failure text does not say that nothing was saved. (`Sources/VeyrandiUI/Finance/NativeAccountPageActions.swift`)
 - An unknown outcome can be a saved change, so the failure text does not say that nothing was saved. (`Sources/VeyrandiUI/Finance/NativeAccountPageActions.swift`)
 - An unknown outcome can be a saved change, so the failure text does not say that nothing was saved. (`Sources/VeyrandiUI/Finance/NativeAccountPageSections.swift`)
-- The ledger waits for a load in progress. A save that it refuses is shown to the person, not dropped. (`Sources/VeyrandiUI/Finance/NativeCorrectionSubmission.swift`)
-- close removes a review that was not saved, so it does not stay in Unfinished changes. An unknown outcome keeps the review, because only the exact command can settle it. (`Sources/VeyrandiUI/Finance/NativeCorrectionSubmission.swift`)
-- Only a failed review store call sets reviewStorageUnavailable. A conflict does not mean that the saved reviews cannot be opened. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- releaseUnsaved removes the kept review of a command that was not saved. It checks the original receipt first, because saved means the command was accepted after all. An unknown outcome keeps the review. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- commitOnce sends a command once. A refused command leaves no kept review. An unknown outcome keeps the review for Unfinished changes. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
-- abandonReviewedCommand with lostReview is for a form that holds only the pointer of a command whose review is gone. The executor then cancels a command with no receipt, where it otherwise refuses. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
+- The ledger waits for a load in progress. A save that it refuses is shown to the person, not dropped. (`Sources/VeyrandiUI/Ledger/NativeCorrectionSubmission.swift`)
+- close removes a review that was not saved, so it does not stay in Unfinished changes. An unknown outcome keeps the review, because only the exact command can settle it. (`Sources/VeyrandiUI/Ledger/NativeCorrectionSubmission.swift`)
+- Only a failed review store call sets reviewStorageUnavailable. A conflict does not mean that the saved reviews cannot be opened. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- releaseUnsaved removes the kept review of a command that was not saved. It checks the original receipt first, because saved means the command was accepted after all. An unknown outcome keeps the review. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- commitOnce sends a command once. A refused command leaves no kept review. An unknown outcome keeps the review for Unfinished changes. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
+- abandonReviewedCommand with lostReview is for a form that holds only the pointer of a command whose review is gone. The executor then cancels a command with no receipt, where it otherwise refuses. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordAmountForm.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordBatchEditSheet.swift`)
 - A retry sends the exact prepared command, so it cannot add a second record. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
@@ -131,11 +131,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Row amount sign
 
-- An expense shows a minus sign. Income, a refund and a deposit return show a plus sign. Another record takes the sign of its one account movement. A component with more movements, such as a transfer, has no direction in a list. (`Sources/VeyrandiUI/Finance/NativeTransactionRow.swift`)
+- An expense shows a minus sign. Income, a refund and a deposit return show a plus sign. Another record takes the sign of its one account movement. A component with more movements, such as a transfer, has no direction in a list. (`Sources/VeyrandiUI/Records/NativeTransactionRow.swift`)
 
 ### VeyrandiUI: Save feedback
 
-- justSaved is true only right after a save by the person. A later rate change or sync does not count as that save. (`Sources/VeyrandiUI/Finance/NativeLedgerSession.swift`)
+- justSaved is true only right after a save by the person. A later rate change or sync does not count as that save. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
 
 ### VeyrandiUI: Split purchase
 
