@@ -21,7 +21,7 @@ runs:
   steps:
     - name: Set up the pinned installer and restore its tools
       id: setup
-      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.directory }}
@@ -37,7 +37,7 @@ runs:
       run: /usr/bin/python3 "$GITHUB_ACTION_PATH/install.py"
     - name: Save newly verified tools on the trusted branch
       if: ${{ inputs.save == 'true' && inputs.cache == 'true' && steps.setup.outputs.cache-hit != 'true' }}
-      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
         version: ${{ inputs.version }}
         working_directory: ${{ inputs.directory }}
