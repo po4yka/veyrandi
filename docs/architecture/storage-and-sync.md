@@ -265,6 +265,33 @@ and use fresh development/test stores. Do not add migrations, legacy decoders,
 or backward compatibility paths. This rule does not authorize deleting existing
 local records or another contributor's stores.
 
+## Source folders
+
+The folders of `Sources/VeyrandiPersistence` have this order. A folder uses
+only folders of an earlier item in this list. `Life` also uses the money wire
+of `Purchases`, and the three folders at the end of this section use each
+other.
+
+1. `Store`: the store foundation. It holds the persistence error, the book
+   directory and its file protection, the store gate, and the local book
+   registry record that the gate reads to refuse a deleted book.
+2. `Ledger`: the ledger wire format, the ledger store, and the related-ledger
+   access that the other book stores use.
+3. The stores of one feature each: `Attachments`, `Analysis`, `Connectors`,
+   `Entry`, `Life`, `Overview`, `Planning`, `Preferences`, `Purchases`, and
+   `Agent`.
+4. `Sync`: the sync state and the sync journal of one book.
+5. `RelatedSync`: the sync of the documents of a book other than the ledger.
+   It uses the feature stores.
+6. `Data`: the local data registry, export, restore, and deferred delivery.
+   It uses all the stores.
+
+Three folders still use each other: `Ledger`, `Attachments`, and `Sync`. When
+the ledger store purges an event, it retires the attachments and the sync
+payloads of that event. The ledger store also writes the sync snapshot in its
+book header. The attachment store and the sync state read the ledger store.
+Each of these ties needs a design decision before it can change.
+
 ## Checks
 
 [Rules and their checks](../rules.md) maps the rules of this document to these checks:

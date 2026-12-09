@@ -3,13 +3,6 @@ import SwiftData
 public import VeyrandiApplication
 public import VeyrandiCore
 
-@Model
-final class StoredNativeLocalRegistry {
-    @Attribute(.unique) var key: String
-    var contents: Data
-    init(contents: Data) { key = "registry"; self.contents = contents }
-}
-
 public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     let root: URL
     let initialURL: URL

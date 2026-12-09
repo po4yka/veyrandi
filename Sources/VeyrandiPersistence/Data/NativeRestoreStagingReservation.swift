@@ -3,13 +3,6 @@ import SwiftData
 import VeyrandiApplication
 import VeyrandiCore
 
-@Model
-final class StoredNativeRestoreStaging {
-    @Attribute(.unique) var operationKey: String
-    var binding: Data
-    init(operationID: UUID, binding: Data) { operationKey = operationID.uuidString; self.binding = binding }
-}
-
 struct NativeRestoreStagingBinding: Codable, Equatable {
     let format: String
     let operationID: UUID

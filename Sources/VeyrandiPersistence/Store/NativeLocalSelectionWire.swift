@@ -1,22 +1,6 @@
-import CryptoKit
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
-
-struct NativeLocalSelectionReviewWire: Encodable {
-    let operationID: UUID
-    let registry: NativeLocalRegistryReadWire
-    let source: LedgerWireCalculationBasis
-    let target: LedgerWireCalculationBasis
-    init(_ value: NativeReviewedLocalBookSelection) {
-        operationID = value.operationID; registry = .init(value.registry)
-        source = .init(value.source); target = .init(value.target)
-    }
-    func digest() throws -> Data {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        return Data(SHA256.hash(data: try encoder.encode(self)))
-    }
-}
 
 struct NativeLocalSelectionReceiptWire: Codable {
     let operationID: UUID

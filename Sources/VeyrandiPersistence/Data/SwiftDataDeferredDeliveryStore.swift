@@ -92,7 +92,7 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
     }
     public func pendingKeyCleanup() async throws -> [UUID] {
         try locked { current in
-            let contents = try NativeDeferredDeliveryDisk.registryContents(root: root)
+            let contents = try NativeLocalRegistryDisk.contents(root: root)
             let context = try NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave)
             var operations: Set<UUID> = []
             for row in try NativeDeferredDeliveryDisk.rows(context) {
@@ -139,7 +139,7 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
         operationID: UUID, expected: NativeLocalRegistryBasis
     ) throws -> [NativeDeferredKeyRetirement] {
         try locked { current in
-            let contents = try NativeDeferredDeliveryDisk.registryContents(root: root)
+            let contents = try NativeLocalRegistryDisk.contents(root: root)
             guard current.basis == expected,
                 let receipt = contents.deletions.first(where: { $0.receipt.operationID == operationID })?.receipt,
                 !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID })
