@@ -192,7 +192,8 @@ jobs:
             -configuration Release -destination 'platform=macOS' \
             -derivedDataPath .local-output/mac-pr \
             -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
-            VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
+            VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone SWIFT_COMPILATION_MODE=incremental build
           python3 tools/test-mac.py --verify-stores .local-output/mac-pr/Build/Products
       - name: Write the verified host identity
         id: proof
@@ -259,6 +260,14 @@ jobs:
       - name: Verify that Release excludes development galleries
         timeout-minutes: 65
         run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
+      - name: Build the optimized Mac Release app
+        timeout-minutes: 35
+        run: |
+          xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+            -configuration Release -destination 'platform=macOS' \
+            -derivedDataPath .local-output/mac-release \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
       - name: Retain Release build log
         if: always()
         timeout-minutes: 5
