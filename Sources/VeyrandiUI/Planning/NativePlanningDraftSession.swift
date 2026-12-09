@@ -21,7 +21,7 @@ public final class NativePlanningDraftSession {
 
     public func loadDrafts() async {
         do {
-            retained = try await ledger.planningDraftStore.read(spaceID: ledger.spaceID)
+            retained = try await ledger.planningDrafts()
             if draft == nil { failure = nil }
         } catch {
             if draft == nil { failure = .storage }
@@ -37,7 +37,7 @@ public final class NativePlanningDraftSession {
             let value = try NativePlanningDraft(
                 content: content, source: source, inputLocaleIdentifier: locale.identifier)
             draft = value
-            draft = try await ledger.planningDraftStore.save(value, expectedRevision: .initial)
+            draft = try await ledger.savePlanningDraft(value, expectedRevision: .initial)
             stored = draft
             failure = nil
             return true
@@ -55,7 +55,7 @@ public final class NativePlanningDraftSession {
         guard ledger.failure == nil, let source = ledger.financialRead else { failure = .unresolved; return }
         do {
             try value.requireSameOrigin(source)
-            guard try await ledger.planningDraftStore.read(spaceID: ledger.spaceID).contains(value) else {
+            guard try await ledger.planningDrafts().contains(value) else {
                 throw DomainValidationError.conflict
             }
             let receipt = source.ledger.journal.first {
@@ -100,7 +100,7 @@ public final class NativePlanningDraftSession {
         do {
             if let review, draft?.preparedReference == nil { try await retainPointer(review) }
             if failure != nil, let value = draft {
-                draft = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+                draft = try await ledger.savePlanningDraft(value, expectedRevision: value.revision)
                 stored = draft
             }
             guard failure != .unresolved, failure != .changedSource else { return false }
@@ -141,7 +141,7 @@ public final class NativePlanningDraftSession {
         guard await abandonPreparedCommand(of: value) else { return false }
         do {
             guard let actual = stored ?? draft else { return false }
-            try await ledger.planningDraftStore.discard(actual, expectedRevision: actual.revision)
+            try await ledger.discardPlanningDraft(actual, expectedRevision: actual.revision)
             draft = nil; stored = nil; failure = nil
             await loadDrafts()
             return failure == nil
@@ -180,7 +180,7 @@ public final class NativePlanningDraftSession {
         saved = true
         do {
             let actual = stored ?? value
-            try await ledger.planningDraftStore.discard(actual, expectedRevision: actual.revision)
+            try await ledger.discardPlanningDraft(actual, expectedRevision: actual.revision)
             draft = nil; stored = nil; failure = nil
             retained.removeAll { $0.id == value.id }
         } catch { failure = .storage }
@@ -200,7 +200,7 @@ extension NativePlanningDraftSession {
         try value.content.requireMatchingReview(review.command)
         value.preparedReference = try .init(
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest)
-        draft = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+        draft = try await ledger.savePlanningDraft(value, expectedRevision: value.revision)
         stored = draft
     }
     private func flushInput() async {
@@ -212,7 +212,7 @@ extension NativePlanningDraftSession {
             guard var value = draft else { break }
             value.content = content
             do {
-                var accepted = try await ledger.planningDraftStore.save(value, expectedRevision: value.revision)
+                var accepted = try await ledger.savePlanningDraft(value, expectedRevision: value.revision)
                 stored = accepted
                 if let pendingInput { accepted.content = pendingInput }
                 draft = accepted; failure = nil

@@ -189,7 +189,7 @@
         }
 
         private func openTemplateEditor(_ draft: NativeEntryDraft) {
-            guard let book = entry.ledger.book,
+            guard let book = entry.book,
                 let seed = NativeTemplateSeed.templateIfAvailable(
                     from: draft, amount: parsedInputAmount, in: book, at: Date())
             else { return }

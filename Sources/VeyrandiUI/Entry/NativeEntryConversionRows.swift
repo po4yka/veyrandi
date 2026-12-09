@@ -12,7 +12,7 @@
         @Environment(\.locale) private var locale
 
         private var unit: AccountUnit? {
-            entry.ledger.book?.units.first { $0.id == entry.draft?.source?.id }
+            entry.book?.units.first { $0.id == entry.draft?.source?.id }
         }
 
         private func moved(_ draft: NativeEntryDraft, foreign: Currency, basis: ExchangeRateBasis?) -> Money? {
@@ -125,7 +125,7 @@
         }
 
         private func choose(_ code: String) {
-            guard let currency = Currency(supportedCode: code), let book = entry.ledger.book else { return }
+            guard let currency = Currency(supportedCode: code), let book = entry.book else { return }
             entry.updateInput { draft in
                 if let value = draft.selectingCurrencyIfAvailable(currency, in: book) { draft = value }
             }

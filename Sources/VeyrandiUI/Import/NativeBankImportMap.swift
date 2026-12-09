@@ -28,7 +28,7 @@
                     NativeBankImportCatalog(preview: preview)
                     Section {
                         Button {
-                            session.step = .review
+                            session.showReview()
                         } label: {
                             Text.shell("Review \(preview.readyRows.count) records")
                         }

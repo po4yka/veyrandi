@@ -139,15 +139,13 @@
         private var money: Money? { NativeCaptureReview.money(card, unit: session.unit) }
         private var issues: [NativeCaptureIssue] { NativeCaptureReview.issues(card, unit: session.unit) }
         private var categories: [VeyrandiCore.Category] {
-            session.ledger.book.map { NativeCaptureReview.categories(for: card.item.kind, in: $0) } ?? []
+            session.book.map { NativeCaptureReview.categories(for: card.item.kind, in: $0) } ?? []
         }
 
         private var checked: Binding<Bool> {
             .init(
-                get: { session.selected.contains(card.id) },
-                set: { value in
-                    if value { session.selected.insert(card.id) } else { session.selected.remove(card.id) }
-                })
+                get: { session.isSelected(card.id) },
+                set: { session.select(card.id, $0) })
         }
 
         private var categoryBinding: Binding<EntityID<VeyrandiCore.Category>?> {

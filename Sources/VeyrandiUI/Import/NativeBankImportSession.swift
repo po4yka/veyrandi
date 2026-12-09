@@ -8,7 +8,7 @@ final class NativeBankImportSession {
     enum Step: Hashable { case file, map, review, done }
 
     let ledger: NativeLedgerSession
-    var step = Step.file
+    private(set) var step = Step.file
     private(set) var file: NativeImportFile?
     private(set) var readFailure: NativeBankFileError?
     private(set) var isReading = false
@@ -170,6 +170,10 @@ final class NativeBankImportSession {
         evaluate()
         return true
     }
+
+    func showReview() { step = .review }
+
+    func backToMap() async { if await reviewAgain() { step = .map } }
 
     var balanceLines: [NativeImportBalanceLine] {
         guard let preview, let book = ledger.book, let balanceDate else { return [] }

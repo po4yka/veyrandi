@@ -43,7 +43,7 @@
             locale: Locale
         ) async {
             await entry.start(date: today, kind: cover == nil ? .expense : .transfer, locale: locale)
-            let book = entry.ledger.book
+            let book = entry.book
             entry.updateInput { input in
                 guard let cover else {
                     input.source = unit

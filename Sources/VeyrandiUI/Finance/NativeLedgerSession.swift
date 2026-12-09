@@ -14,12 +14,12 @@ public final class NativeLedgerSession {
     public let spaceID: SpaceID
     public let deviceID: UUID
     public let draftStore: any NativeEntryDraftStore
-    public let planningDraftStore: any NativePlanningDraftStore
+    private let planningDraftStore: any NativePlanningDraftStore
     public let entryDefaultsStore: any NativeEntryDefaultsStore
     public private(set) var financialRead: FinancialEngineRead? {
         didSet { lifeTimeRefunds = NativeLifeTimeRefunds(events: financialRead?.ledger.events ?? []) }
     }
-    private(set) var lifeTimeRefunds = NativeLifeTimeRefunds(events: [])
+    private(set) var lifeTimeRefunds: NativeLifeTimeRefunds = NativeLifeTimeRefunds(events: [])
     public var book: LedgerBook? { financialRead?.ledger }
     public private(set) var isLoading = false
     public private(set) var isSaving = false
@@ -274,4 +274,30 @@ extension NativeLedgerSession {
         }
     }
 
+}
+
+extension NativeLedgerSession {
+    public func entryDefaults() async throws -> NativeEntryDefaults { try await entryDefaultsStore.read() }
+
+    public func entryDrafts() async throws -> [NativeEntryDraft] { try await draftStore.read(spaceID: spaceID) }
+
+    public func saveDraft(_ draft: NativeEntryDraft) async throws { try await draftStore.save(draft) }
+
+    public func removeDraft(_ draft: NativeEntryDraft) async throws {
+        try await draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+    }
+
+    public func planningDrafts() async throws -> [NativePlanningDraft] {
+        try await planningDraftStore.read(spaceID: spaceID)
+    }
+
+    public func savePlanningDraft(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws
+        -> NativePlanningDraft
+    {
+        try await planningDraftStore.save(draft, expectedRevision: expectedRevision)
+    }
+
+    public func discardPlanningDraft(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
+        try await planningDraftStore.discard(draft, expectedRevision: expectedRevision)
+    }
 }

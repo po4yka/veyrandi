@@ -15,7 +15,7 @@
                 } label: {
                     Text.shell("Payee and tags")
                 }
-            } else if let book = entry.ledger.book {
+            } else if let book = entry.book {
                 if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
                 if unavailablePayee(book) {
                     Text.shell(

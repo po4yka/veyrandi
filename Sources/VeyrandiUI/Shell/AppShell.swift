@@ -52,14 +52,14 @@
         private var addRequested: Binding<Bool> {
             Binding(
                 get: { state.sheet == .add && writable && !settingsPresentationActive },
-                set: { if !$0, state.sheet == .add { state.sheet = nil } }
+                set: { if !$0 { state.dismiss(.add) } }
             )
         }
 
         private var settingsRequested: Binding<Bool> {
             Binding(
                 get: { state.sheet == .settings && !addPresentationActive },
-                set: { if !$0, state.sheet == .settings { state.sheet = nil } }
+                set: { if !$0 { state.dismiss(.settings) } }
             )
         }
 

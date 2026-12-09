@@ -55,9 +55,7 @@
                 }
                 .onChange(of: animated, initial: true) { loop.set(running: animated, at: .now) }
                 .onChange(of: [isActive && animated, preferences.tiltAndTouchEffects], initial: true) { _, now in
-                    responses.motion = motion
-                    responses.isOn = now[1]
-                    if now[0] { responses.start() } else { responses.stop() }
+                    responses.update(motion: motion, isOn: now[1], running: now[0])
                     #if DEBUG
                         if now == [true, true], let tilt = LumenLaunchArgument.double("overview-probe-tilt") {
                             responses.hold(SIMD2(tilt, 0))

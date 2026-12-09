@@ -13,7 +13,7 @@
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         private var result: Result<[NativeEntryRecentOperation], any Error> {
-            guard let book = entry.ledger.book else { return .success([]) }
+            guard let book = entry.book else { return .success([]) }
             return Result { try NativeEntryRecentOperation.recent(in: book, asOf: date) }
         }
 
@@ -85,13 +85,13 @@
                 let principal = operation.event.components.first(where: { $0.purpose == .refund })
             else { return nil }
             return Result {
-                try entry.ledger.lifeTimeRefunds.parts(
+                try entry.lifeTimeRefunds.parts(
                     component: principal.id, original: operation.amount, date: operation.event.dates.financialDate)
             }
         }
 
         @ViewBuilder private func source(_ operation: NativeEntryRecentOperation) -> some View {
-            if let book = entry.ledger.book {
+            if let book = entry.book {
                 Text(
                     verbatim: (NativeAccountUnitLabel.textIfInBook(
                         for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),

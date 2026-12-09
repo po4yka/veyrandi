@@ -5,6 +5,7 @@
 
     struct NativeEntryLocationRow: View {
         let entry: NativeEntrySession
+        @Environment(NativeLedgerSession.self) private var ledger
         @State private var open = false
 
         private var earlier: ScopedReference<Place>? {
@@ -16,7 +17,7 @@
         private var name: String {
             if let choice = entry.draft?.place { return choice.name }
             return earlier.flatMap { reference in
-                entry.ledger.book?.catalog.places.first { $0.id == reference.id }?.name
+                entry.book?.catalog.places.first { $0.id == reference.id }?.name
             } ?? ""
         }
 
@@ -45,7 +46,7 @@
                             },
                             status: { EmptyView() })
                     }
-                    .environment(entry.ledger)
+                    .environment(ledger)
                 }
             }
         }

@@ -8,7 +8,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         private var archived: Account? {
-            guard let book = entry.ledger.book, let source = entry.draft?.source,
+            guard let book = entry.book, let source = entry.draft?.source,
                 let unit = book.units.first(where: { $0.id == source.id }),
                 let account = book.accounts.first(where: { $0.id == unit.account.id }),
                 account.metadata.state == .archived
@@ -45,7 +45,7 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            if let draft = entry.draft, draft.prepared == nil, let book = entry.ledger.book,
+            if let draft = entry.draft, draft.prepared == nil, let book = entry.book,
                 let match = NativeEntryDuplicate.match(
                     draft, book: book, arithmetic: entry.defaults?.arithmetic == true)
             {
@@ -67,7 +67,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
-            if let book = entry.ledger.book, let draft = entry.draft, draft.purpose != .depositExposure,
+            if let book = entry.book, let draft = entry.draft, draft.purpose != .depositExposure,
                 let today = NativeFinancialDay.current(referenceDate)
             {
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
@@ -107,11 +107,11 @@
 
         private var event: LedgerEvent? {
             guard let id = entry.draft?.eventID else { return nil }
-            return entry.ledger.book?.events.first { $0.id == id }
+            return entry.book?.events.first { $0.id == id }
         }
 
         var body: some View {
-            if let event, let book = entry.ledger.book {
+            if let event, let book = entry.book {
                 let payee = event.components.compactMap(\.counterparty).first.flatMap { reference in
                     book.catalog.counterparties.first { $0.id == reference.id }?.name
                 }
