@@ -167,7 +167,7 @@ sample.
 | `doc-links` | Each relative link in a guide or document has a target | [rules](rules.md) |
 | `privacy-reasons` | A shipped file that uses a required-reason API has its category in the privacy manifest | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `motion-tokens` | The motion token table equals `Motion.swift` | [10-motion-and-feedback](design/spec/10-motion-and-feedback.md) |
-| `workflow-jobs` | CI skips draft, fork and bot pull requests, hydrates LFS only in Apple jobs, uses no `build-gate` and keeps diagnostics under `always()` | [ci](ci.md) |
+| `workflow-jobs` | CI runs no check job for a draft or fork pull request and fails its `Merge gate`, reports each pull request in `Merge gate`, hydrates LFS only in Apple jobs, uses no `build-gate` and keeps diagnostics under `always()` | [ci](ci.md) |
 | `app-packages` | The app targets link only the local `Veyrandi` package | [ci](ci.md) |
 | `catalog-russian` | Each translatable catalog key has a Russian value with its plural forms | [11-iphone-ipad-accessibility-and-localization](design/spec/11-iphone-ipad-accessibility-and-localization.md) |
 | `lumen-names` | Each Lumen name in the design documents is a type, member or file | [overview-visual-foundation](design/overview-visual-foundation.md) |
