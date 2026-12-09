@@ -35,7 +35,7 @@ public struct Milestone: DomainEntity, Hashable, Sendable {
         name: String, status: MilestoneStatus = .pending
     ) throws {
         try plan.require(spaceID: metadata.spaceID)
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.id = id
         self.metadata = metadata
         self.plan = plan
@@ -67,11 +67,11 @@ public struct PlanActualLink: DomainEntity, Hashable, Sendable {
     }
 
     public static func validate(_ links: [Self], actual: ScopedReference<EventComponent>, available: Money) throws {
-        try PlanningValidation.unique(links.map(\.id))
+        try DomainValidation.unique(links.map(\.id))
         for link in links {
             guard link.actual == actual else { throw DomainValidationError.missingReference("plan actual") }
         }
-        let sum = try PlanningValidation.total(
+        let sum = try DomainValidation.total(
             links.filter { $0.metadata.state.hasFinancialEffect }.map(\.share), currency: available.currency)
         guard sum.amount <= available.amount else { throw DomainValidationError.outOfRange("plan actual allocation") }
     }
@@ -84,7 +84,7 @@ public struct DepositExposureAmounts: Hashable, Sendable {
     public let disputed: Money
 
     public init(paid: Money, returned: Money, retained: Money, disputed: Money) throws {
-        for money in [paid, returned, retained, disputed] { try PlanningValidation.nonnegative(money) }
+        for money in [paid, returned, retained, disputed] { try DomainValidation.nonnegative(money) }
         guard disputed.currency == paid.currency else { throw DomainValidationError.currencyMismatch }
         let settled = try returned.adding(retained)
         let outstanding = try paid.subtracting(settled)
@@ -141,7 +141,7 @@ public struct Scenario: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         assumptions: [ScenarioAssumption], snapshot: ScopedReference<CalculationSnapshot>? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         try snapshot?.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata

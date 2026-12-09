@@ -20,7 +20,7 @@ extension ObligationCalendar {
     public static func summarize(
         items: [ObligationCalendarItem], within window: FinancialDateRange
     ) throws -> [ObligationCalendarDay] {
-        try PlanningValidation.unique(items.map(\.obligation))
+        try DomainValidation.unique(items.map(\.obligation))
         if let space = items.first?.obligation.spaceID {
             for item in items { try item.obligation.require(spaceID: space) }
         }
@@ -44,12 +44,12 @@ extension ObligationCalendar {
         let receivable = matching.filter { $0.direction == .receivable }
         return CalendarCurrencyTotal(
             currency: currency,
-            payable: try PlanningValidation.total(payable.map(\.remaining), currency: currency),
-            receivable: try PlanningValidation.total(receivable.map(\.remaining), currency: currency),
-            overduePayable: try PlanningValidation.total(payable.map(\.overdue), currency: currency),
-            overdueReceivable: try PlanningValidation.total(receivable.map(\.overdue), currency: currency),
-            disputedPayable: try PlanningValidation.total(payable.map(\.disputed), currency: currency),
-            disputedReceivable: try PlanningValidation.total(receivable.map(\.disputed), currency: currency))
+            payable: try DomainValidation.total(payable.map(\.remaining), currency: currency),
+            receivable: try DomainValidation.total(receivable.map(\.remaining), currency: currency),
+            overduePayable: try DomainValidation.total(payable.map(\.overdue), currency: currency),
+            overdueReceivable: try DomainValidation.total(receivable.map(\.overdue), currency: currency),
+            disputedPayable: try DomainValidation.total(payable.map(\.disputed), currency: currency),
+            disputedReceivable: try DomainValidation.total(receivable.map(\.disputed), currency: currency))
     }
 
 }

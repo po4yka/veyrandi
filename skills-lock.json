@@ -531,7 +531,7 @@
     },
     "ios-mapkit": {
       "files_sha256": {
-        "SKILL.md": "340c46775bf39cf73337621712c5ca700c14bf4e8c6439d50bed903713694192",
+        "SKILL.md": "67cac8559f783f2c25db2686a13872ec495590dc458d594c95a36081818ef874",
         "references/checks.md": "91f9e263eb230746146526d660a69d3cf895e22cba5b186fcd2ac549f9396fcb",
         "references/places-report.md": "2c7f1841fa061b4e090bdf11f9a41deaf7b13802ce7a4eb6e241d0ca8f69e1b3",
         "references/swiftui-map.md": "4493f82da64a656c5aaca058821faa667f1d9db1f0673c070e26ac8df1b22697"
@@ -541,7 +541,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "eace3a99824bf184a6b3588fb85c16c77eb3096b17485fd3bc632ff719d30845"
+      "tree_sha256": "8f7e0ff3cd7459f431c8aab20bb7f20d0d68f492698a22ce9f507fd262927cbd"
     },
     "ios-speech": {
       "files_sha256": {

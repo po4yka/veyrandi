@@ -9,7 +9,7 @@ struct FundingProposalState {
         self.run = run
         let reserve = reserve ?? Money(.zero, currency: run.read.reportingCurrency)
         try reserve.require(currency: run.read.reportingCurrency)
-        try PlanningValidation.nonnegative(reserve)
+        try DomainValidation.nonnegative(reserve)
         available =
             run.exactShortage.value.isZero
             ? FundingArithmetic.positive(try run.exactUnassigned.subtracting(ExactRational(reserve.amount))) : .zero

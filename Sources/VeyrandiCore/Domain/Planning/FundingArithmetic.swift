@@ -2,8 +2,8 @@ import Foundation
 
 enum FundingArithmetic {
     static func validateRates(_ rates: [ExchangeRateBasis]) throws {
-        try PlanningValidation.unique(rates.map(\.id))
-        try PlanningValidation.unique(rates.map(\.pair))
+        try DomainValidation.unique(rates.map(\.id))
+        try DomainValidation.unique(rates.map(\.pair))
         let currencies = rates.flatMap { [$0.pair.source, $0.pair.destination] }
         try validateCurrencies(currencies)
     }

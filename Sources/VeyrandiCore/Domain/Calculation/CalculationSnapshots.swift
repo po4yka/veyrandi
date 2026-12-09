@@ -29,7 +29,7 @@ public struct CalculationQuery: Hashable, Sendable {
     public init(
         kind: CalculationKind, dates: CalculationDateScope, reportingCurrency: Currency, selection: [EntityPointer] = []
     ) throws {
-        try PlanningValidation.unique(selection)
+        try DomainValidation.unique(selection)
         self.kind = kind
         self.dates = dates
         self.reportingCurrency = reportingCurrency
@@ -52,7 +52,7 @@ public struct CalculationDefinition: Hashable, Sendable {
         formula: String, formulaVersion: Revision, query: CalculationQuery, calculatedAt: Date,
         sourceVintages: [String] = []
     ) throws {
-        try PlanningValidation.name(formula)
+        try DomainValidation.name(formula)
         guard calculatedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("calculation time")
         }
@@ -60,7 +60,7 @@ public struct CalculationDefinition: Hashable, Sendable {
         self.formulaVersion = formulaVersion
         self.query = query
         self.calculatedAt = calculatedAt
-        for vintage in sourceVintages { try PlanningValidation.name(vintage) }
+        for vintage in sourceVintages { try DomainValidation.name(vintage) }
         self.sourceVintages = Array(Set(sourceVintages)).sorted()
     }
 }
@@ -111,11 +111,11 @@ public struct CalculationResult: Hashable, Sendable {
             guard !missing.isEmpty else { throw DomainValidationError.invalidValue("empty partial coverage") }
         }
         if case .unavailable(let reason) = value {
-            try PlanningValidation.name(reason)
+            try DomainValidation.name(reason)
             guard case .unavailable(let coverageReason) = coverage else {
                 throw DomainValidationError.invalidValue("unavailable calculation coverage")
             }
-            try PlanningValidation.name(coverageReason)
+            try DomainValidation.name(coverageReason)
             guard coverageReason == reason else {
                 throw DomainValidationError.invalidValue("unavailable calculation coverage")
             }

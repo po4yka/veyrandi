@@ -14,7 +14,7 @@ public struct ObligationSettlement: Hashable, Sendable {
     func requireDisputeFits(due: Money) throws {
         guard let disputed else { return }
         try disputed.require(currency: due.currency)
-        try PlanningValidation.nonnegative(disputed)
+        try DomainValidation.nonnegative(disputed)
         let claim = try due.subtracting(waived ?? Money(.zero, currency: due.currency))
             .subtracting(cancelled ?? Money(.zero, currency: due.currency))
         guard disputed.amount <= claim.amount else { throw DomainValidationError.outOfRange("disputed obligation") }
@@ -68,7 +68,7 @@ extension ObligationCalendar {
         for item in coverage { try item.metadata.require(spaceID: obligation.metadata.spaceID) }
         for (reference, amount) in actuals.available {
             try reference.require(spaceID: obligation.metadata.spaceID)
-            try PlanningValidation.nonnegative(amount)
+            try DomainValidation.nonnegative(amount)
         }
         let inactive = try CoverageValidation.inactiveCoverage(coverage, actuals: actuals)
         let coverage = coverage.filter { !inactive.contains($0.id) }
@@ -84,7 +84,7 @@ extension ObligationCalendar {
         let cancelled = settlement.cancelled ?? zero
         let disputed = settlement.disputed ?? zero
         for value in [waived, cancelled, disputed] {
-            try PlanningValidation.nonnegative(value)
+            try DomainValidation.nonnegative(value)
             guard value.currency == zero.currency else { throw DomainValidationError.currencyMismatch }
         }
         if !obligation.metadata.state.hasFinancialEffect {

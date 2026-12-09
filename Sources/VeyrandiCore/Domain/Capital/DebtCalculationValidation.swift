@@ -6,7 +6,7 @@ enum DebtCalculationValidation {
     }
 
     static func validateRecords(_ input: DebtCalculationInput) throws {
-        try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
+        try DomainValidation.unique(input.events.flatMap { $0.components.map(\.id) })
         try validateTerms(input)
         try validateFees(input)
         try validateSettlements(input)
@@ -62,14 +62,14 @@ enum DebtCalculationValidation {
         else {
             throw DomainValidationError.missingReference("debt payment root actual")
         }
-        try PlanningValidation.unique(parts.map(\.component))
+        try DomainValidation.unique(parts.map(\.component))
         var amounts: [DebtSettlementPortion: Money] = [:]
         for part in parts {
             let purpose = try validatePart(part, date: dated.date, input: input, index: index, used: &used)
             amounts[purpose] = try (amounts[purpose] ?? Money(.zero, currency: actual.currency)).adding(
                 part.actualMoney)
         }
-        let total = try PlanningValidation.total(parts.map(\.actualMoney), currency: actual.currency)
+        let total = try DomainValidation.total(parts.map(\.actualMoney), currency: actual.currency)
         guard total == actual else { throw DomainValidationError.invalidValue("debt actual part total") }
         let targets: [(DebtSettlementPortion, Money)] = [
             (.principal, dated.settlement.amounts.principal),
@@ -79,7 +79,7 @@ enum DebtCalculationValidation {
         if actual.currency == input.debt.definition.principal.currency {
             for (purpose, target) in targets {
                 let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
-                try PlanningValidation.conversion(source: source, target: target, rate: rate)
+                try DomainValidation.conversion(source: source, target: target, rate: rate)
             }
             return
         }

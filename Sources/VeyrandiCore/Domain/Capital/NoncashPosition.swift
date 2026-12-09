@@ -10,8 +10,8 @@ public struct NoncashValuation: Hashable, Sendable, Identifiable {
     public let recordedAt: Date
 
     public init(id: UUID = UUID(), date: FinancialDate, value: Money, source: String, recordedAt: Date) throws {
-        try PlanningValidation.nonnegative(value)
-        try PlanningValidation.name(source)
+        try DomainValidation.nonnegative(value)
+        try DomainValidation.name(source)
         guard recordedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.outOfRange("valuation time")
         }
@@ -35,12 +35,12 @@ public struct NoncashDefinition: Hashable, Sendable {
         freshnessDays: Int = defaultFreshnessDays,
         includedInNetWorth: Bool = true, economicIdentity: String? = nil, note: String? = nil
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.fraction(ownership)
+        try DomainValidation.name(name)
+        try DomainValidation.fraction(ownership)
         guard ownership.isPositive, Self.freshnessRange.contains(freshnessDays) else {
             throw DomainValidationError.outOfRange("noncash position")
         }
-        if let economicIdentity { try PlanningValidation.name(economicIdentity) }
+        if let economicIdentity { try DomainValidation.name(economicIdentity) }
         self.name = name; self.direction = direction; self.ownership = ownership
         self.freshnessDays = freshnessDays; self.includedInNetWorth = includedInNetWorth
         self.economicIdentity = economicIdentity; self.note = note

@@ -26,8 +26,8 @@ public struct CalculationProvenance: Hashable, Sendable {
     public let observedAt: Date?
 
     public init(source: String, vintage: String, observedAt: Date? = nil) throws {
-        try PlanningValidation.name(source)
-        try PlanningValidation.name(vintage)
+        try DomainValidation.name(source)
+        try DomainValidation.name(vintage)
         guard observedAt?.timeIntervalSinceReferenceDate.isFinite ?? true else {
             throw DomainValidationError.invalidValue("calculation provenance time")
         }

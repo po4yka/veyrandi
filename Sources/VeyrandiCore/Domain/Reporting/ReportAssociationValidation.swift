@@ -3,8 +3,8 @@ enum ReportAssociationValidation {
         let space = read.source.context.basis.spaceID
         let selection = read.query.selection
         let ledger = read.source.ledger
-        try PlanningValidation.unique(read.associations.tags.map(\.id))
-        try PlanningValidation.unique(read.associations.contexts.map(\.id))
+        try DomainValidation.unique(read.associations.tags.map(\.id))
+        try DomainValidation.unique(read.associations.contexts.map(\.id))
         for tag in read.associations.tags { try tag.metadata.require(spaceID: space) }
         for context in read.associations.contexts { try context.metadata.require(spaceID: space) }
         let accounts = Set(ledger.accounts.map(\.id))

@@ -98,8 +98,8 @@ public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         terms: [ScopedReference<RecurrenceTerms>]
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.unique(terms)
+        try DomainValidation.name(name)
+        try DomainValidation.unique(terms)
         for reference in terms { try reference.require(spaceID: metadata.spaceID) }
         self.id = id
         self.metadata = metadata
@@ -151,7 +151,7 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
         case .prepared(let obligation, let draft):
             try obligation.require(spaceID: metadata.spaceID)
             try draft.require(spaceID: metadata.spaceID)
-        case .failed(let reason): try PlanningValidation.name(reason)
+        case .failed(let reason): try DomainValidation.name(reason)
         }
         self.id = id
         self.metadata = metadata
@@ -160,8 +160,8 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
     }
 
     public static func validateUniqueKeys(_ occurrences: [Self]) throws {
-        try PlanningValidation.unique(occurrences.map(\.id))
-        try PlanningValidation.unique(occurrences.map(\.key))
+        try DomainValidation.unique(occurrences.map(\.id))
+        try DomainValidation.unique(occurrences.map(\.key))
     }
 
     public static func validateUniqueSlots(_ occurrences: [Self]) throws {
@@ -170,7 +170,7 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
             let slot: FinancialDate
         }
         let effective = occurrences.filter { $0.metadata.state.hasFinancialEffect }
-        try PlanningValidation.unique(effective.map { Slot(rule: $0.key.rule, slot: $0.key.slot) })
+        try DomainValidation.unique(effective.map { Slot(rule: $0.key.rule, slot: $0.key.slot) })
     }
 
 }
