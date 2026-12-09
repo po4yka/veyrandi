@@ -91,7 +91,8 @@
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {
                 if let opened = ledger.financialDay(referenceDate) {
-                    NativeDebtForm(input: .init(spaceID: ledger.spaceID, opened: opened), locale: locale)
+                    NativeDebtForm(
+                        input: .init(spaceID: ledger.spaceID, opened: opened), locale: locale, now: ledger.now())
                 } else {
                     Text.shell("Unavailable")
                 }

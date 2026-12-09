@@ -11,7 +11,7 @@
             if pending == nil {
                 guard let read = ledger.financialRead, sameAuthority(read.basis) else { failed = true; return }
                 do {
-                    let instant = Date()
+                    let instant = ledger.now()
                     pending = try NativeInvestmentMetadataPreparation.prepare(
                         input, read: read, deviceID: ledger.deviceID, at: instant)
                     preparedAt = instant; failed = false; incompatiblePrecision = false; focused = nil
@@ -27,7 +27,7 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         func discard(close: Bool) async {

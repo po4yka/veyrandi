@@ -11,31 +11,35 @@ public final class NativeLongevitySession {
     public private(set) var sleepRequested = false
     private let retrieve: (@Sendable () async throws -> Data)?
     private let sleep: (any NativeSleepSource)?
+    private let now: @Sendable () -> Date
 
     public init(
         model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil,
-        sleep: (any NativeSleepSource)? = nil
+        sleep: (any NativeSleepSource)? = nil, now: @escaping @Sendable () -> Date
     ) {
         self.model = model
         self.retrieve = retrieve
         self.sleep = sleep
+        self.now = now
     }
+
+    func instant(_ reference: Date?) -> Date { reference ?? now() }
 
     public var canReadSleep: Bool { sleep?.isAvailable == true }
 
     public func setBase(_ base: LifeTimeBase) { model.setBase(base) }
 
-    public func requestSleep(now: @Sendable () -> Date = Date.init) async {
+    public func requestSleep() async {
         guard let sleep, model.base == .wakingHours else { return }
         do {
             try await sleep.requestAccess()
         } catch {
             NativeFailureLog.record("sleep access", error)
         }
-        await loadSleep(now: now)
+        await loadSleep()
     }
 
-    public func loadSleep(now: @Sendable () -> Date = Date.init) async {
+    public func loadSleep() async {
         guard let sleep, model.base == .wakingHours else { return }
         sleepRequested = await sleep.accessRequested()
         personalSleepMinutes = await NativePersonalSleep.meanMinutes(from: sleep, now: now())
@@ -52,7 +56,7 @@ public final class NativeLongevitySession {
 
     public func canCheck(_ table: LifeTable) -> Bool { retrieve != nil && table.source == .eurostat }
 
-    public func checkForNewerTables(now: @Sendable () -> Date = Date.init, zone: TimeZone = .current) async {
+    public func checkForNewerTables(zone: TimeZone = .current) async {
         guard let retrieve, check != .checking else { return }
         check = .checking
         do {
@@ -126,3 +130,9 @@ extension View {
         environment(\.nativeLongevity, session)
     }
 }
+
+#if os(iOS)
+    extension NativeLongevitySession {
+        func financialDay(_ reference: Date?) -> FinancialDate? { NativeFinancialDay.from(instant(reference)) }
+    }
+#endif

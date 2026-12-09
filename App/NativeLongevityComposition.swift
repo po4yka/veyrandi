@@ -12,7 +12,7 @@ enum NativeLongevityComposition {
                 model: NativeLongevityModel(
                     store: NativeLongevityStore.standard(namespace: namespace), tables: try NativeLifeTables.bundled(),
                     healthy: healthyYears(), timeUse: timeUse()),
-                retrieve: retrieval(namespace: namespace), sleep: sleep(namespace: namespace))
+                retrieve: retrieval(namespace: namespace), sleep: sleep(namespace: namespace), now: Date.init)
             #if DEBUG
                 seed(session, namespace: namespace)
             #endif

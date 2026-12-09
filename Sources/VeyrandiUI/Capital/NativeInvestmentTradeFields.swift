@@ -90,7 +90,7 @@
         }
         private var tradeDate: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: { if let date = NativeFinancialDay.from($0) { input.date = date } })
         }
     }

@@ -6,12 +6,11 @@
 
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        let today: FinancialDate?
         @Figures private var figures
 
         var body: some View {
             let estimate = NativeShoppingEstimate.ifAvailable(list)
-            let today = NativeFinancialDay.current(referenceDate)
             Section {
                 NativeLifeMoneyRow(
                     title: "Basket estimate", value: estimate?.total, missing: "Estimate incomplete",

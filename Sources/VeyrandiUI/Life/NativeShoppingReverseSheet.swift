@@ -101,7 +101,7 @@
                 guard await trash() else { return }
             }
             let reversed = await session.update {
-                try $0.reverseCheckout(checkout.id, listID: list.id, reason: text, at: Date())
+                try $0.reverseCheckout(checkout.id, listID: list.id, reason: text, at: ledger.now())
             }
             if reversed { dismiss() } else { error = "Could not save" }
         }
@@ -111,7 +111,7 @@
                 guard let read = ledger.financialRead,
                     let command = NativeRecordActions.trashEventsIfAvailable(
                         [.init(spaceID: ledger.spaceID, id: checkout.eventID)], book: read.ledger,
-                        deviceID: ledger.deviceID, operationID: operationID, at: Date())
+                        deviceID: ledger.deviceID, operationID: operationID, at: ledger.now())
                 else {
                     error = "Checkout is unavailable."
                     return false
@@ -119,7 +119,7 @@
                 prepared = (command, read.basis)
             }
             guard let prepared else { return false }
-            if await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
+            if await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: ledger.now()) {
                 unknown = false
                 return true
             }

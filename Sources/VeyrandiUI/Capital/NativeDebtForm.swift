@@ -23,9 +23,9 @@
         @State private var typed = false
         @FocusState private var focused: String?
 
-        init(input: NativeDebtInput, locale: Locale) {
+        init(input: NativeDebtInput, locale: Locale, now: Date) {
             _input = State(initialValue: input); self.locale = locale
-            _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale))
+            _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale, now: now))
             _principalText = State(
                 initialValue: input.originalPrincipal?.amount.decimalValue.formatted(
                     .number.locale(locale).grouping(.never)
@@ -223,7 +223,7 @@
         }
         private var opened: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.opened) ?? Date() },
+                get: { NativeFinancialDay.display(input.opened) ?? ledger.now() },
                 set: {
                     if let day = NativeFinancialDay.from($0) { input.opened = day }
                 })
@@ -251,10 +251,10 @@
                 if pending == nil {
                     guard let principal, let composed else { return }
                     pending = try NativeDebtPreparation.prepare(
-                        composed, principal: principal, read: read, deviceID: ledger.deviceID, at: Date())
+                        composed, principal: principal, read: read, deviceID: ledger.deviceID, at: ledger.now())
                 }
                 guard let pending else { return }
-                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
                 failed = !saved; unknown = ledger.failure == .unknownOutcome && !saved
             } catch { failed = true }
         }

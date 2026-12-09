@@ -162,7 +162,7 @@
         }
         private var dated: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: { if let date = NativeFinancialDay.from($0) { input.date = date } })
         }
         private var completion: some View {
@@ -183,19 +183,19 @@
             guard !busy, let price, let read = ledger.financialRead else { return }
             do {
                 pending = try NativeInvestmentPricePreparation.prepare(
-                    input, price: price, read: read, deviceID: ledger.deviceID, at: Date())
+                    input, price: price, read: read, deviceID: ledger.deviceID, at: ledger.now())
                 failed = false; focused = false
             } catch { failed = true }
         }
         private func save(_ pending: NativeInvestmentPricePrepared) async {
             guard !busy else { return }
             busy = true; defer { busy = false }
-            saved = await NativeInvestmentPriceSubmission.submit(pending, ledger: ledger, at: Date())
+            saved = await NativeInvestmentPriceSubmission.submit(pending, ledger: ledger, at: ledger.now())
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         private func rebuildReview() {
             guard let source = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.asset.id }),
-                let cutoff = NativeFinancialDay.current(referenceDate),
+                let cutoff = ledger.financialDay(referenceDate),
                 var fresh = NativeInvestmentPriceInput.value(
                     source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
             else { failed = true; return }

@@ -14,7 +14,7 @@
         @Environment(\.dismiss) var dismiss
         @State private var amount = ""
         @State private var unitID: EntityID<AccountUnit>?
-        @State private var date = Date()
+        @State private var date: Date
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State var prepared: NativeShoppingCheckoutPrepared?
         @State var retained = false
@@ -24,6 +24,12 @@
         @State var error: LocalizedStringKey?
         @State private var loaded = false
         @AccessibilityFocusState private var outcomeFocused: Bool
+
+        init(session: NativeLifeSession, list: NativeShoppingList, now: Date) {
+            self.session = session
+            self.list = list
+            _date = State(initialValue: now)
+        }
 
         var body: some View {
             NavigationStack {
@@ -65,7 +71,7 @@
         private var estimate: Money? { NativeShoppingEstimate.ifAvailable(list)?.total }
         private var units: [(unit: AccountUnit, name: String)] { NativeLifeFormat.units(ledger.book) }
         private var unit: AccountUnit? { units.first { $0.unit.id == unitID }?.unit }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         @ViewBuilder private var fields: some View {
             Section {
@@ -79,7 +85,7 @@
                 }
                 .accessibilityIdentifier("native.life.checkout.account")
                 DatePicker(
-                    selection: $date, in: ...(today.flatMap(NativeFinancialDay.display) ?? Date()),
+                    selection: $date, in: ...(today.flatMap(NativeFinancialDay.display) ?? ledger.now()),
                     displayedComponents: .date
                 ) {
                     Text.shell("Purchase date")
@@ -176,7 +182,7 @@
             do {
                 try NativeShoppingCheckoutFlow.check(input, list: list, book: read.ledger, today: today)
                 let checkout = NativeShoppingCheckout(
-                    amount: money, unit: unit.id, date: day, estimate: estimate, createdAt: Date())
+                    amount: money, unit: unit.id, date: day, estimate: estimate, createdAt: ledger.now())
                 let command = try NativeShoppingCheckoutFlow.command(
                     for: checkout, list: list, category: category, book: read.ledger, stamp: (ledger.deviceID, today))
                 let account = units.first { $0.unit.id == unit.id }?.name ?? ""

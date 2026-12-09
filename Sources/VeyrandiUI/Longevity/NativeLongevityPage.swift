@@ -11,8 +11,8 @@
         @State private var invalid: NativeLongevityInvalid?
         @State private var deleting = false
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
-        private var now: Date { NativeFinancialDay.instant(referenceDate) }
+        private var today: FinancialDate? { session.financialDay(referenceDate) }
+        private var now: Date { session.instant(referenceDate) }
         private var profile: LongevityProfile? { session.model.profile }
 
         private var fields: Binding<NativeLongevityDraft> {

@@ -184,7 +184,7 @@
                     .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("native.noncash.currency")
                     DatePicker(
-                        selection: date, in: ...(NativeFinancialDay.display(input.cutoff) ?? Date()),
+                        selection: date, in: ...(NativeFinancialDay.display(input.cutoff) ?? ledger.now()),
                         displayedComponents: .date
                     ) {
                         Text.shell("Date")
@@ -205,7 +205,7 @@
 
         private var date: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: { if let day = NativeFinancialDay.from($0) { input.date = day } })
         }
 
@@ -241,7 +241,7 @@
                 do {
                     pending = try NativeNoncashPreparation.prepare(
                         reviewed, value: route.addsValue ? value : nil, read: read, deviceID: ledger.deviceID,
-                        at: Date())
+                        at: ledger.now())
                     failed = false; focused = false
                 } catch {
                     failed = true; return
@@ -255,7 +255,7 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
             if !saved, !unknown,
                 case .discarded = await ledger.abandonReviewedCommand(

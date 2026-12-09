@@ -139,7 +139,7 @@
             }
             let pending = command(prepared)
             let accepted = await ledger.commit(
-                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                pending.command, expectedBasis: pending.expectedBasis, at: ledger.instant(referenceDate))
             done = accepted; failed = !accepted; unknown = !accepted && ledger.failure == .unknownOutcome
         }
 
