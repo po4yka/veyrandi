@@ -6,7 +6,7 @@ import VeyrandiCore
 
 final class LedgerStoreGate: Sendable {
     private static let registry = Mutex<[URL: LedgerStoreGate]>([:])
-    let criticalSection: StoreCriticalSection
+    private let criticalSection: StoreCriticalSection
 
     private let registryRoot: URL
 
@@ -19,6 +19,10 @@ final class LedgerStoreGate: Sendable {
             ? parent.deletingLastPathComponent() : directory
     }
     private let retiredSpaces = Mutex<Set<SpaceID>>([])
+
+    func withLock<Value>(_ body: () throws -> Value) throws -> Value {
+        try criticalSection.withLock(body)
+    }
 
     func retire(spaceID: SpaceID) {
         retiredSpaces.withLock { _ = $0.insert(spaceID) }
@@ -54,7 +58,7 @@ final class LedgerStoreGate: Sendable {
         let urls = Set(sourceURLs.map(canonicalURL)).sorted { $0.path < $1.path }
         func locked(_ index: Int) throws -> Result {
             guard index < urls.count else { return try body() }
-            return try forStore(urls[index]).criticalSection.withLock { _ in try locked(index + 1) }
+            return try forStore(urls[index]).withLock { try locked(index + 1) }
         }
         return try locked(0)
     }
@@ -74,21 +78,21 @@ final class LedgerStoreGate: Sendable {
     }
 }
 
-final class StoreCriticalSection: Sendable {
+private final class StoreCriticalSection: Sendable {
     let url: URL
     private let mutex = NSLock()
 
     init(url: URL) { self.url = url }
 
-    func withLock<Value>(_ body: (()) throws -> Value) throws -> Value {
+    func withLock<Value>(_ body: () throws -> Value) throws -> Value {
         try mutex.withLock { try coordinate(body) }
     }
 
-    private func coordinate<Value>(_ body: (()) throws -> Value) throws -> Value {
+    private func coordinate<Value>(_ body: () throws -> Value) throws -> Value {
         var failure: NSError?
         var result: Result<Value, any Error>?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &failure) { _ in
-            result = Result { try body(()) }
+            result = Result { try body() }
         }
         if let failure { throw failure }
         guard let result else { throw LedgerPersistenceError.invalidArchive }

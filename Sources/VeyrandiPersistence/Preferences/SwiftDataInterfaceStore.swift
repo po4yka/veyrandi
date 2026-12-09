@@ -24,13 +24,13 @@ public actor SwiftDataInterfaceStore: NativeInterfaceStore {
     }
 
     public func read() async throws -> NativeInterfacePreferences {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.withLock { try load(makeContext()).value }
     }
 
     public func save(
         _ value: NativeInterfacePreferences, expectedRevision: Revision
     ) async throws -> NativeInterfacePreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext()
             let current = try load(context)

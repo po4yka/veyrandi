@@ -9,7 +9,7 @@ struct NativeRelatedLedger: Sendable {
         _ space: SpaceID, _ work: (LedgerBook?) throws -> Result
     ) throws -> Result {
         guard let ledger else {
-            return try LedgerStoreGate.forStore(store).criticalSection.withLock { _ in try work(nil) }
+            return try LedgerStoreGate.forStore(store).withLock { try work(nil) }
         }
         return try LedgerStoreGate.withOrderedStores([store, ledger.storeURL]) {
             let read = try ledger.readLocked(spaceID: space)

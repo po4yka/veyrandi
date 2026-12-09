@@ -43,7 +43,6 @@ field-leak VeyrandiCore/Domain/Planning/FundingBackingState::net
 field-leak VeyrandiCore/Domain/Reporting/FinancialLedgerRead::context
 field-leak VeyrandiCore/Domain/Reporting/FinancialLedgerRead::ledger
 field-leak VeyrandiPersistence/Agent/NativeAgentProposalStore::folder
-field-leak VeyrandiPersistence/Ledger/LedgerStoreGate::criticalSection
 field-leak VeyrandiPersistence/Ledger/SwiftDataLedgerRepository::storeURL
 field-leak VeyrandiUI/AI/NativeAISettingsSession::accounts
 field-leak VeyrandiUI/AI/NativeAISettingsSession::catalogs

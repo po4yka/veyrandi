@@ -45,7 +45,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let opened = try ModelContainer(for: schema, configurations: [configuration])
             if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
@@ -54,7 +54,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     }
 
     public func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
-        let result = try gate.criticalSection.withLock { _ in try readLocked(spaceID: spaceID) }
+        let result = try gate.withLock { try readLocked(spaceID: spaceID) }
         try await retirePayloads(in: result.ledger)
         return result
     }
@@ -89,7 +89,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     public func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             return try applyLocked(command, expectedBasis: expectedBasis, at: instant)
         }

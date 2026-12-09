@@ -30,14 +30,14 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
         let configuration = ModelConfiguration(
             "NativeLedgerCommandReviews", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             return try ModelContainer(for: schema, configurations: [configuration])
         }
     }
 
     public func read(spaceID: SpaceID) async throws -> [NativeReviewedLedgerCommand] {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try require(spaceID)
             let context = makeContext(), scope = spaceID.rawValue
             let rows = try context.fetch(
@@ -48,7 +48,7 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
     }
 
     public func lookup(operationID: UUID, spaceID: SpaceID) async throws -> NativeReviewedLedgerCommand? {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try require(spaceID)
             return try row(operationID, context: makeContext()).map(decode)
         }
@@ -82,7 +82,7 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
     }
 
     public func acknowledge(_ review: NativeReviewedLedgerCommand, accepted: FinancialEngineRead) async throws {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try require(review.basis.spaceID)
             guard review.hasAcceptedReceipt(in: accepted) else { throw DomainValidationError.conflict }
             let context = makeContext()

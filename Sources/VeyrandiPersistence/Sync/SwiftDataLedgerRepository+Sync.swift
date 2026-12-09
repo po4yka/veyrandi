@@ -8,7 +8,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         -> [(command: NativeSyncCommand, events: Set<UUID>)]
     {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        let (book, stored, snapshot) = try gate.criticalSection.withLock { _ in
+        let (book, stored, snapshot) = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
             return (current.book, current.record?.orders, current.record?.syncSnapshot)
@@ -23,7 +23,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 
     nonisolated private func orderedJournal(spaceID: SpaceID) throws -> (LedgerBook, [NativeSyncCommand], Data?) {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
             let commands = try Self.syncCommands(current.book, orders: current.record?.orders)
@@ -33,7 +33,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
 
     public func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)] {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        let (book, snapshot) = try gate.criticalSection.withLock { _ in
+        let (book, snapshot) = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let current = try load(makeContext())
             return (current.book, current.record?.syncSnapshot)
@@ -47,7 +47,7 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         _ incoming: [NativeSyncCommand], held: [NativeSyncCommand], spaceID: SpaceID
     ) async throws -> NativeSyncMerge {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        return try gate.criticalSection.withLock { _ in try mergeLocked(incoming, held: held) }
+        return try gate.withLock { try mergeLocked(incoming, held: held) }
     }
 
     public func requireRebuildable(spaceID: SpaceID) async throws {
