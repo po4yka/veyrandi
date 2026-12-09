@@ -11,7 +11,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Accessibility
 
-- The readout is a SwiftUI view and not a chart annotation. It is the first thing VoiceOver reads for the chart. (`Sources/VeyrandiUI/Charts/NativeChartReadout.swift`)
+- The readout is a SwiftUI view and not a chart annotation. It is the first thing VoiceOver reads for the chart. (`Sources/VeyrandiUI/Overview/NativeChartReadout.swift`)
 
 ### VeyrandiUI: Chart accessibility
 
@@ -33,7 +33,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Chart performance
 
-- The stripe paint renders in the chart appearance, because an asset color resolves per appearance. It is cached per color, scheme, and display scale, so a chart body does not render the tile again. (`Sources/VeyrandiUI/Charts/NativeChartStyle.swift`)
+- The stripe paint renders in the chart appearance, because an asset color resolves per appearance. It is cached per color, scheme, and display scale, so a chart body does not render the tile again. (`Sources/VeyrandiUI/Charts/NativeShareTrack.swift`)
 
 ### VeyrandiUI: Chart selection
 
@@ -41,7 +41,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hidden mode
 
-- Hidden amounts draw the empty share track. A missing value draws a dashed empty track, and a valid zero draws the plain track. A fill shorter than its round cap stays hidden. (`Sources/VeyrandiUI/Charts/NativeChartStyle.swift`)
+- Hidden amounts draw the empty share track. A missing value draws a dashed empty track, and a valid zero draws the plain track. A fill shorter than its round cap stays hidden. (`Sources/VeyrandiUI/Charts/NativeShareTrack.swift`)
 
 ### VeyrandiUI: Previews
 
