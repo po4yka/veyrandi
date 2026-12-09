@@ -14,7 +14,7 @@
         @Environment(\.locale) private var locale
 
         private var completion: NativePlanCompletion? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativePlanLifecycle.completionResult(plan, read: read, cutoff: today)
@@ -94,10 +94,10 @@
         }
 
         private func complete() async {
-            guard let life, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard let life, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
             else { return }
             let id = plan.id
-            let now = Date()
+            let now = ledger.now()
             retry = await life.write { book in
                 guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
                     throw DomainValidationError.missingReference("plan")
@@ -126,7 +126,7 @@
         private func change(_ edit: @escaping @Sendable (inout NativePlan) -> Void) {
             guard let life else { return }
             let id = plan.id
-            let now = Date()
+            let now = ledger.now()
             Task {
                 retry = await life.write { book in
                     guard let index = book.plans.firstIndex(where: { $0.id == id }) else {

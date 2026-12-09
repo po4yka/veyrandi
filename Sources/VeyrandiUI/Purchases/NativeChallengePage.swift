@@ -18,7 +18,7 @@
         var body: some View {
             LumenList {
                 if let challenge, let read = ledger.financialRead,
-                    let today = NativeFinancialDay.current(referenceDate)
+                    let today = ledger.financialDay(referenceDate)
                 {
                     let book = read.ledger
                     Section {
@@ -52,7 +52,7 @@
                 }
             }
             .sheet(isPresented: $editing) {
-                if let challenge { NativeChallengeForm(session: session, original: challenge) }
+                if let challenge { NativeChallengeForm(session: session, original: challenge, now: ledger.now()) }
             }
             .accessibilityIdentifier("native.purchases.challenge.page")
         }

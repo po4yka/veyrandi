@@ -6,12 +6,12 @@
     struct NativePartsFields: Equatable {
         var count = 4
         var every = NativePartsInterval.month
-        var first = Date()
+        var first: Date?
         var fees = ""
         var interest = ""
 
-        func terms(currency: Currency, locale: Locale) -> NativePayInParts? {
-            guard let day = NativeFinancialDay.from(first) else { return nil }
+        func terms(currency: Currency, locale: Locale, now: Date) -> NativePayInParts? {
+            guard let day = NativeFinancialDay.from(first ?? now) else { return nil }
             func money(_ text: String) -> Money? {
                 text.trimmingCharacters(in: .whitespaces).isEmpty
                     ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
@@ -24,6 +24,7 @@
     struct NativePartsSection: View {
         @Binding var enabled: Bool
         @Binding var fields: NativePartsFields
+        let now: Date
 
         var body: some View {
             Section {
@@ -42,7 +43,10 @@
                         Text.shell("Repeats")
                     }
                     .accessibilityIdentifier("native.purchases.check.partsEvery")
-                    DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
+                    DatePicker(
+                        selection: Binding(get: { fields.first ?? now }, set: { fields.first = $0 }),
+                        displayedComponents: .date
+                    ) { Text.shell("First payment") }
                     TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.check.fees")

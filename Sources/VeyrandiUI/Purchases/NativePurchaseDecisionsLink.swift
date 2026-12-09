@@ -94,7 +94,7 @@
         }
 
         private func status(_ wait: NativePurchaseWait) -> Text {
-            let now = Date()
+            let now = ledger.now()
             if wait.status(at: now) == .readyToDecide { return Text.shell("Ready to decide") }
             return Text.shell("\(wait.daysLeft(at: now)) days left")
         }

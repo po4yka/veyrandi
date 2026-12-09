@@ -35,12 +35,12 @@
         var dated: Binding<Bool> {
             Binding(
                 get: { target != nil },
-                set: { target = $0 ? NativeFinancialDay.current(referenceDate) : nil })
+                set: { target = $0 ? ledger.financialDay(referenceDate) : nil })
         }
 
         var targetDay: Binding<Date> {
             Binding(
-                get: { target.flatMap(NativeFinancialDay.display) ?? Date() },
+                get: { target.flatMap(NativeFinancialDay.display) ?? ledger.now() },
                 set: { target = NativeFinancialDay.from($0) })
         }
 
@@ -107,7 +107,7 @@
                 error = "Enter a name of up to 80 characters."
                 return
             }
-            let now = Date()
+            let now = ledger.now()
             let base =
                 editable
                 ?? NativePlan(
