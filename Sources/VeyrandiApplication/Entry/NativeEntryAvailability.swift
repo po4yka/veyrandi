@@ -50,6 +50,12 @@ extension NativeTemplateSeed {
     ) -> EntryTemplate? {
         do { return try template(from: draft, amount: amount, in: book, at: instant) } catch { return nil }
     }
+
+    public static func templateIfAvailable(
+        from event: LedgerEvent, in book: LedgerBook, at instant: Date
+    ) -> EntryTemplate? {
+        do { return try template(from: event, in: book, at: instant) } catch { return nil }
+    }
 }
 
 extension NativeEntryDraft {

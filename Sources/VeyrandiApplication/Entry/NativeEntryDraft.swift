@@ -1,6 +1,8 @@
 public import Foundation
 public import VeyrandiCore
 
+public enum NativeCaptureSource: String, CaseIterable, Hashable, Sendable { case text, voice, receipt, document }
+
 public enum NativeEntryKind: String, CaseIterable, Hashable, Sendable {
     case expense, income, transfer, refund
 

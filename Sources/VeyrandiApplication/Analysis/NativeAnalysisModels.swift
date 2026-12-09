@@ -225,3 +225,14 @@ public enum NativeAnalysisDelivery: Hashable, Sendable {
     case historyUnsaved(NativeAnalysisRecord, NativeAnalysisFreshness)
     case withheld(EntityID<AnalysisRun>, NativeAnalysisFailure)
 }
+
+extension NativeAIReviewPolicy {
+    public func completedRun(
+        for period: NativeAIReviewPeriod, in history: [NativeAnalysisRecord]
+    ) -> NativeAnalysisRecord? {
+        history.first {
+            $0.prepared.request.review == mark(period) && $0.state == .validated
+                && $0.prepared.source.spaceID == spaceID
+        }
+    }
+}
