@@ -9,5 +9,12 @@ gitleaks = "8.30.1"
 ruff = "0.17.6"
 shellcheck = "0.11.0"
 git-lfs = "3.8.1"
+# deslop-please: the structure check of tools/check.sh (docs/code-quality.md#structure).
+# No release reads Swift yet, so mise builds the pinned commit with the pinned Rust.
+rust = "1.100.0"
+deslop-please = { version = "rev:18337978d886e819c96e540740fe81cf1ec11c1f", crate = "deslop-please", locked = true }
 # AXe: agent Simulator inspection and input; never part of a test gate (docs/testing.md).
 "github:cameroncooke/AXe" = { version = "2.2.0", asset_pattern = "AXe-macOS-v*-universal.tar.gz" }
+
+[tool_alias]
+deslop-please = "cargo:https://github.com/deterministic-machines/deslop-please"
