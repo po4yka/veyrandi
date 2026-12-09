@@ -21,6 +21,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     private let container: ModelContainer
     let gate: LedgerStoreGate
     nonisolated let storeURL: URL
+    nonisolated var bookDirectory: URL { storeURL.deletingLastPathComponent() }
 
     public init(
         storeURL: URL, spaceID: SpaceID, localOwner: LocalIdentity, allowsWrites: Bool = true,

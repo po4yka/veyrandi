@@ -170,12 +170,12 @@ the source is the full inventory. Small embedded values do not require separate 
 | [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata` |
 | [Space.swift](../Sources/VeyrandiCore/Domain/Primitives/Space.swift) | `SpaceMode`, `Space`, `LocalIdentity`, `AccessRevision`, `SpacePermission` |
 | [TypedIdentity.swift](../Sources/VeyrandiCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
-| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
+| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Primitives/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
 | [ExchangeRateModels.swift](../Sources/VeyrandiCore/Domain/Numerics/ExchangeRateModels.swift) | `ExchangeRateBasis`, `CurrencyPair`, `RateProvenance` |
 | [ExactQuantity.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
 | [ExactRational.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
 | [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations`, `QuantizedMoney` |
-| [NumericUnits.swift](../Sources/VeyrandiCore/Domain/Numerics/NumericUnits.swift) | `DurationUnit`, `CountUnit`, `NumericUnit` |
+| [NumericUnits.swift](../Sources/VeyrandiCore/Domain/Numerics/NumericUnits.swift) | `DurationUnit`, `CountUnit`, `AssetUnit`, `NumericUnit` |
 | [QuantityInterval.swift](../Sources/VeyrandiCore/Domain/Numerics/QuantityInterval.swift) | `QuantityInterval`, `QuantizedQuantityInterval` |
 | [QuantizedDecimal.swift](../Sources/VeyrandiCore/Domain/Numerics/QuantizedDecimal.swift) | `QuantizedDecimal` |
 | [RationalInterval.swift](../Sources/VeyrandiCore/Domain/Numerics/RationalInterval.swift) | `RationalInterval`, `QuantizedInterval` |

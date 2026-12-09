@@ -208,7 +208,7 @@ struct CalculationFailureTests {
             try CalculationEvaluator.execute(program: cyclic, basis: basis, currentReadBasis: fixture.readBasis)
         }
         let foreign = ExactQuantity(
-            value: .one, unit: .asset(ScopedReference<Asset>(spaceID: SpaceID(), id: EntityID())))
+            value: .one, unit: .asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: EntityID())))
         let program = try CalculationProgram(formula: "foreign", instructions: [], output: .literal(.quantity(foreign)))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)

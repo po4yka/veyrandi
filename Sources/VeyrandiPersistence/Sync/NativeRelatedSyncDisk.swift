@@ -21,7 +21,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
     public init(ledger: SwiftDataLedgerRepository, transport: any NativeRelatedTransport) {
         self.ledger = ledger
         self.transport = transport
-        directory = Self.directory(ledger.storeURL.deletingLastPathComponent(), space: ledger.spaceID)
+        directory = Self.directory(ledger.bookDirectory, space: ledger.spaceID)
     }
 
     nonisolated static func directory(_ root: URL, space: SpaceID) -> URL {
@@ -34,7 +34,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
 
     private func requirePersonalAccount(_ account: String) throws {
         guard !account.isEmpty else { throw NativeSyncError.accountUnavailable }
-        let file = Self.personalOwnerFile(ledger.storeURL.deletingLastPathComponent(), space: ledger.spaceID)
+        let file = Self.personalOwnerFile(ledger.bookDirectory, space: ledger.spaceID)
         let expected = NativeRelatedCipher.digest(Data(account.utf8))
         let gate = LedgerStoreGate.forStore(file)
         try gate.withLock {
