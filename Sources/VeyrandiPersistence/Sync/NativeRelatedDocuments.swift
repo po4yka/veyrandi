@@ -47,7 +47,7 @@ struct NativeRelatedDocuments {
 
     init(ledger: SwiftDataLedgerRepository, read: FinancialEngineRead) throws {
         self.read = read
-        let directory = ledger.storeURL.deletingLastPathComponent()
+        let directory = ledger.bookDirectory
         func url(_ store: NativeLocalBookStore) -> URL { directory.appending(path: store.rawValue) }
         let space = read.ledger.spaceID
         life = try .init(storeURL: url(.life), spaceID: space, ledger: ledger)
