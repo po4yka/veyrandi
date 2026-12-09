@@ -112,17 +112,17 @@ the source is the full inventory. Small embedded values do not require separate 
 | [DebtSettlements.swift](../Sources/VeyrandiCore/Domain/Capital/DebtSettlements.swift) | `DebtSettlementKind`, `DebtSettlementAmounts`, `DebtSettlement`, `StatementBasis`, `CardStatement` |
 | [Deposits.swift](../Sources/VeyrandiCore/Domain/Capital/Deposits.swift) | `DepositDayCount`, `DepositInterest`, `EarlyWithdrawal`, `DepositPolicy`, `DepositAgreement`, `DepositTerms` |
 | [Installments.swift](../Sources/VeyrandiCore/Domain/Capital/Installments.swift) | `InstallmentAgreement` |
-| [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceOrigin`, `PriceBasis`, `PriceObservation` |
+| [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceObservation` |
 | [NoncashPosition.swift](../Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift) | `NoncashDirection`, `NoncashValuation`, `NoncashDefinition`, `NoncashPosition` |
 | [CapitalSnapshot.swift](../Sources/VeyrandiCore/Domain/Capital/CapitalSnapshot.swift) | `CapitalSnapshotOrigin`, `CapitalSnapshot` |
 | [ReviewedInvestmentAction.swift](../Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift) | `ReviewedInvestmentAction`, `InvestmentActionProjection` |
 | [AccountBinding.swift](../Sources/VeyrandiCore/Domain/Integration/AccountBinding.swift) | `ExternalAccountBinding` |
 | [AnalysisRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift) | `AIConversation`, `AnalysisRunState`, `AnalysisRun`, `SnapshotReference`, `ContextManifest`, `ProposalTarget`, `ProposedChange`, `AnalysisProposal`, `ProposalTerms`, `UsageAmounts`, `UsageRecord` |
-| [AnalysisScope.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift) | `FinancialDomain`, `ServicePayer`, `AnalysisScope`, `ConsentTerms`, `ConsentScope`, `AnalysisRequest`, `AIProfile`, `ModelCapability` |
+| [AnalysisScope.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift) | `ServicePayer`, `AnalysisScope`, `ConsentTerms`, `ConsentScope`, `AnalysisRequest`, `AIProfile`, `ModelCapability` |
 | [AutomationRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AutomationRecords.swift) | `LocalizedLabel`, `AutomationActionKind`, `ActionDefinition`, `AutomationPostingPolicy`, `AutomationProfile`, `ActionBinding`, `ActionInvocation`, `ReviewState`, `ReviewCheckpoint`, `AutomationOutcomeState`, `AutomationOutcome` |
 | [ConnectionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ConnectionRecords.swift) | `ServiceAuthentication`, `ServiceRoute`, `CredentialReference`, `ProviderProfile`, `SourceDataset`, `SourceAvailability`, `SourceEligibility`, `SourceCapability`, `ExternalAccountIdentity`, `FeedScope`, `FeedAcceptance`, `FeedProgress`, `FeedCheckpoint` |
 | [ExperienceRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ExperienceRecords.swift) | `AppLanguage`, `CalendarPreferences`, `AppSettings`, `PrivacyPreferences`, `AppearancePreference`, `PresentationPreferences`, `PersonSettings`, `DashboardBlockKind`, `DashboardBlock`, `DashboardLayout`, `EntitlementState`, `EntitlementEvidence` |
-| [IdentityAccess.swift](../Sources/VeyrandiCore/Domain/Integration/IdentityAccess.swift) | `LocalIdentity`, `SpacePermission`, `MembershipState`, `SpaceMember`, `GrantValidity`, `AccessRevision`, `AccessPolicy`, `RoleGrant`, `InvitationState`, `InvitationTerms`, `SpaceInvitation` |
+| [IdentityAccess.swift](../Sources/VeyrandiCore/Domain/Integration/IdentityAccess.swift) | `MembershipState`, `SpaceMember`, `GrantValidity`, `AccessPolicy`, `RoleGrant`, `InvitationState`, `InvitationTerms`, `SpaceInvitation` |
 | [ProviderActionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ProviderActionRecords.swift) | `ProviderActionKind`, `ExternalActionState`, `ProviderActionTerms`, `ActionIntent`, `AuthorizationResult`, `ActionOutcomeEvidence` |
 | [ReminderRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ReminderRecords.swift) | `ReminderTimeOfDay`, `ReminderSchedule`, `ReminderTopic`, `ReminderDefinition`, `ReminderDeliveryState`, `ReminderOccurrence`, `ReminderOccurrenceKey`, `ReminderDelivery` |
 | [ResolvedContextInput.swift](../Sources/VeyrandiCore/Domain/Integration/ResolvedContextInput.swift) | `ResolvedContextInput` |
@@ -136,7 +136,6 @@ the source is the full inventory. Small embedded values do not require separate 
 | [CrossSpaceTransfer.swift](../Sources/VeyrandiCore/Domain/Ledger/CrossSpaceTransfer.swift) | `CrossSpaceTransferState`, `TransferSide`, `CrossSpaceDisclosure`, `CrossSpaceTransferTerms`, `CrossSpaceTransfer` |
 | [DraftReviewDetails.swift](../Sources/VeyrandiCore/Domain/Ledger/DraftReviewDetails.swift) | `DraftAssociations`, `DraftReviewDetails`, `DraftReview` |
 | [EvidenceModels.swift](../Sources/VeyrandiCore/Domain/Ledger/EvidenceModels.swift) | `EvidenceSourceKind`, `EvidenceStatus`, `ExternalEvidenceIdentity`, `EvidenceDateRoles`, `EvidenceObservation`, `SourceEvidence`, `EvidenceRelation`, `EvidenceLink`, `AttachmentRetention`, `AttachmentDescriptor`, `Attachment`, `AttachmentLink` |
-| [ExchangeRateModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ExchangeRateModels.swift) | `ExchangeRateBasis`, `CurrencyPair`, `RateProvenance` |
 | [LedgerEvent.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift) | `ComponentPurpose`, `EventComponent`, `AccountMovement`, `TransferDirection`, `TransferTopology`, `LedgerEventAnnotations`, `LedgerEventContent`, `LedgerEvent` |
 | [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
 | [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
@@ -168,23 +167,25 @@ the source is the full inventory. Small embedded values do not require separate 
 | [FinancialDate.swift](../Sources/VeyrandiCore/Domain/Primitives/FinancialDate.swift) | `FinancialDate`, `FinancialDateRange` |
 | [Money.swift](../Sources/VeyrandiCore/Domain/Primitives/Money.swift) | `Money` |
 | [MoneyAllocation.swift](../Sources/VeyrandiCore/Domain/Primitives/MoneyAllocation.swift) | `WeightedShare`, `AllocatedShare`, `MoneyAllocator` |
-| [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata`, `SpaceMode`, `Space` |
+| [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata` |
+| [Space.swift](../Sources/VeyrandiCore/Domain/Primitives/Space.swift) | `SpaceMode`, `Space`, `LocalIdentity`, `AccessRevision`, `SpacePermission` |
 | [TypedIdentity.swift](../Sources/VeyrandiCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
 | [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
+| [ExchangeRateModels.swift](../Sources/VeyrandiCore/Domain/Numerics/ExchangeRateModels.swift) | `ExchangeRateBasis`, `CurrencyPair`, `RateProvenance` |
 | [ExactQuantity.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
 | [ExactRational.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
-| [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations` |
+| [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations`, `QuantizedMoney` |
 | [NumericUnits.swift](../Sources/VeyrandiCore/Domain/Numerics/NumericUnits.swift) | `DurationUnit`, `CountUnit`, `NumericUnit` |
 | [QuantityInterval.swift](../Sources/VeyrandiCore/Domain/Numerics/QuantityInterval.swift) | `QuantityInterval`, `QuantizedQuantityInterval` |
 | [QuantizedDecimal.swift](../Sources/VeyrandiCore/Domain/Numerics/QuantizedDecimal.swift) | `QuantizedDecimal` |
-| [QuantizedMoney.swift](../Sources/VeyrandiCore/Domain/Numerics/QuantizedMoney.swift) | `QuantizedMoney` |
 | [RationalInterval.swift](../Sources/VeyrandiCore/Domain/Numerics/RationalInterval.swift) | `RationalInterval`, `QuantizedInterval` |
 | [CalculationBasis.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationBasis.swift) | `CalculationDateEligibility`, `CalculationBasis` |
 | [CalculationDatum.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationDatum.swift) | `CalculationDatum` |
 | [CalculationEvaluation.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationEvaluation.swift) | `CalculationEvaluation` |
 | [CalculationEvaluator.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationEvaluator.swift) | `CalculationTraceStep`, `CalculationEvaluator` |
 | [CalculationProgram.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationProgram.swift) | `CalculationStepID`, `CalculationOperand`, `CalculationSumPolicy`, `CalculationOperation`, `CalculationInstruction`, `CalculationProgramLimits`, `CalculationProgram` |
-| [CalculationReadBasis.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationReadBasis.swift) | `CalculationReadBasis`, `CalculationProvenance`, `CalculationDisclosure` |
+| [PriceBasis.swift](../Sources/VeyrandiCore/Domain/Calculation/PriceBasis.swift) | `PriceOrigin`, `PriceBasis` |
+| [CalculationReadBasis.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationReadBasis.swift) | `CalculationReadBasis`, `CalculationProvenance`, `FinancialDomain`, `CalculationDisclosure` |
 | [ResolvedCalculationInput.swift](../Sources/VeyrandiCore/Domain/Calculation/ResolvedCalculationInput.swift) | `CalculationFieldKey`, `CalculationGap`, `ResolvedCalculationInput`, `CalculationInputDetails` |
 | [AnalyticScalar.swift](../Sources/VeyrandiCore/Domain/Analytics/AnalyticScalar.swift) | `AnalyticError`, `AnalyticScalar` |
 | [BracketedRootSolver.swift](../Sources/VeyrandiCore/Domain/Analytics/BracketedRootSolver.swift) | `BracketedRootSolver` |

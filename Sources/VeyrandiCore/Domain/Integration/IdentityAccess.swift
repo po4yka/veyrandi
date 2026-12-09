@@ -1,23 +1,5 @@
 public import Foundation
 
-public struct LocalIdentity: Hashable, DomainEntity {
-    public static let stableTag = "LocalIdentity"
-    public let id: EntityID<Self>
-    public let displayName: String
-
-    public init(id: EntityID<Self> = .init(), displayName: String) throws {
-        guard !displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw DomainValidationError.invalidValue("identity name")
-        }
-        self.id = id
-        self.displayName = displayName
-    }
-}
-
-public enum SpacePermission: String, Hashable, Sendable, CaseIterable {
-    case read, create, edit, delete, restoreEvent, invite, export, restore
-}
-
 public enum MembershipState: Hashable, Sendable {
     case active, suspended, revoked
 }
@@ -58,16 +40,6 @@ public struct GrantValidity: Hashable, Sendable {
         try IntegrationValidation.requireFinite(instant, field: "grant check instant")
         guard instant >= issuedAt else { throw DomainValidationError.invalidState("grant not issued") }
         if let expiresAt, instant >= expiresAt { throw DomainValidationError.expired }
-    }
-}
-
-public struct AccessRevision: Hashable, Sendable {
-    public let spaceID: SpaceID
-    public let generation: Revision
-
-    public init(spaceID: SpaceID, generation: Revision) {
-        self.spaceID = spaceID
-        self.generation = generation
     }
 }
 
