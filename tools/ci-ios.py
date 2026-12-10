@@ -30,7 +30,7 @@ BATCH_COUNT = 8
 NATIVE_LANES = (*(f"ui-{index}" for index in range(BATCH_COUNT)), "unit", "e2e", "snapshot", "ipad")
 PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "NativeSectionSheetTests"}
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
-    "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
+    "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "App", "Widget")}
 ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
 UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
 XCODE_BUILD = "27B52"
@@ -243,7 +243,7 @@ def decode_discovery(raw):
         entries.append({"bundle": bundle, "identifier": identifier})
     load_verifier().expected_cases(entries)
     if {item["bundle"] for item in entries} != ALL_BUNDLES:
-        raise ValueError("SDK discovery must include all eleven compiled test bundles.")
+        raise ValueError("SDK discovery must include every compiled test bundle of the Veyrandi scheme.")
     canonical_inventory([item for item in entries if item["bundle"] == UI_BUNDLE])
     return sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
 
@@ -280,7 +280,7 @@ def coverage_plan(entries):
     verifier = load_verifier()
     verifier.expected_cases(entries)
     if {entry["bundle"] for entry in entries} != ALL_BUNDLES:
-        raise ValueError("Compiled discovery must contain all eleven exact test bundles.")
+        raise ValueError("Compiled discovery must contain exactly the test bundles of the Veyrandi scheme.")
     entries = sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
     ui_entries = [entry for entry in entries if entry["bundle"] == UI_BUNDLE]
     plan = partition(ui_entries)
@@ -856,7 +856,7 @@ def signed_master(products):
         if metadata.get("ContainerInfo", {}).get("SchemeName") == "Veyrandi" and set(configuration) == ALL_BUNDLES | {"__xctestrun_metadata__"}:
             candidates.append(path)
     if len(candidates) != 1:
-        raise ValueError("Expected one signed Veyrandi Simulator configuration with all eleven test bundles.")
+        raise ValueError("Expected one signed Veyrandi Simulator configuration with exactly the test bundles of the Veyrandi scheme.")
     return candidates[0]
 
 

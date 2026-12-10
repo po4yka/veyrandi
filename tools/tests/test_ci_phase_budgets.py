@@ -18,7 +18,7 @@ class CIPhaseBudgetTests(unittest.TestCase):
             ("release", "Verify that Release excludes development galleries", 60),
             ("prepare", "Build all test targets and run Swift semantic analysis", 240),
             ("ios-semantic", "Build and analyze one part of the iOS compiler inputs", 240),
-            ("prepare", "Sign and discover all eleven test targets", 50),
+            ("prepare", "Sign and discover all test targets", 50),
             ("native", "Build signed products for this group", 75),
             ("native", "Run exact compiled native inventory", 50),
             ("native", "Run second compiled native inventory", 50),
