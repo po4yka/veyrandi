@@ -301,7 +301,7 @@ jobs:
             echo "::error::A fork pull request runs no Apple CI. Push the reviewed branch to this repository to check it."
             exit 1
           fi
-          jq -r 'to_entries[] | "\(.key): \(.result)"' <<< "$RESULTS"
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
           jq -e '
             .route.result == "success" and .portable.result == "success" and
             (if .route.outputs.scope == "full" then .source.result == "success" else .source.result == "skipped" end) and
