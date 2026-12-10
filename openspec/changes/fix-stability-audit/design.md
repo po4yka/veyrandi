@@ -12,4 +12,4 @@ A change of the sync key creates a separate copy. A local book also has a store 
 
 ## Risks and verification
 
-Use an injected transport and independent local stores to verify partial copy failures and retries. The live iCloud check remains in the device removal change. Verify platform behavior with the affected native tests and use package tests for parsing, accounting and calculation boundaries.
+Use an injected transport and independent local stores to verify partial copy failures and retries. Use Simulator for iOS acceptance and an interactive macOS session for Mac acceptance. The live iCloud check remains in the device removal change and uses signed test clients with independent stores and device identities. Use package tests for parsing, accounting and calculation boundaries.
