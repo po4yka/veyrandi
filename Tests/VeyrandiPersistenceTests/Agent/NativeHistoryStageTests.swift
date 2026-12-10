@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
@@ -275,8 +276,11 @@ import VeyrandiPersistence
         #expect(reused["code"] == "conflict")
         let id = try #require(first["importId"]?.text)
         let today = fixture.today
+        let otherGrant = try fixture.grants.issue(
+            name: "Other agent", scope: .readAndPropose, lifetime: .days(1), book: fixture.space.rawValue,
+            at: NativeAgentFixture.instant)
         let other = NativeAgentBook(
-            repository: fixture.repository, space: fixture.space, grant: UUID(), agent: "Other agent",
+            repository: fixture.repository, space: fixture.space, grant: otherGrant.grant.id, agent: "Other agent",
             device: NativeAgentFixture.device, proposals: fixture.proposals, today: { today },
             now: { NativeAgentFixture.instant })
         let stranger = fixture.server(

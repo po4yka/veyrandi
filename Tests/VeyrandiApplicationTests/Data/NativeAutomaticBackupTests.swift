@@ -23,6 +23,19 @@ struct NativeAutomaticBackupTests {
         #expect(NativeAutomaticBackupSchedule.nextRun(after: date(11, 2), calendar: calendar) == date(11, 3))
     }
 
+    @Test func aSkippedThreeAMUsesOneBoundary() throws {
+        var helsinki = calendar
+        helsinki.timeZone = try #require(TimeZone(identifier: "Europe/Helsinki"))
+        let last = try #require(helsinki.date(from: DateComponents(year: 2026, month: 3, day: 28, hour: 3, minute: 30)))
+        let before = try #require(
+            helsinki.date(from: DateComponents(year: 2026, month: 3, day: 29, hour: 2, minute: 30)))
+        let after = try #require(helsinki.date(from: DateComponents(year: 2026, month: 3, day: 29, hour: 4)))
+        #expect(!NativeAutomaticBackupSchedule.isDue(at: before, last: last, calendar: helsinki))
+        #expect(NativeAutomaticBackupSchedule.nextRun(after: before, calendar: helsinki) == after)
+        #expect(NativeAutomaticBackupSchedule.isDue(at: after, last: last, calendar: helsinki))
+        #expect(!NativeAutomaticBackupSchedule.isDue(at: after, last: after, calendar: helsinki))
+    }
+
     @Test("Off by default: a due run makes no backup")
     func offByDefault() async throws {
         let store = AutomaticBackupTestStore()
@@ -88,7 +101,7 @@ actor AutomaticBackupTestStore: NativeAutomaticBackupStore {
     private var value = NativeAutomaticBackupSettings()
     private var kept: [(NativeAutomaticBackup, NativeBackupRecoveryCode)] = []
     func settings() -> NativeAutomaticBackupSettings { value }
-    func save(_ settings: NativeAutomaticBackupSettings) { value = settings }
+    func updateSettings(_ update: @Sendable (inout NativeAutomaticBackupSettings) -> Void) { update(&value) }
     func backups() -> [NativeAutomaticBackup] { kept.map(\.0).sorted { $0.createdAt > $1.createdAt } }
     func keep(_ backup: NativeProtectedBackup, at instant: Date) -> NativeAutomaticBackup {
         let entry = NativeAutomaticBackup(

@@ -3,10 +3,11 @@ import Foundation
 import UniformTypeIdentifiers
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 
 enum NativePersonalAPILocation {
-    static var store: NativePersonalAPIStore? { NativePersonalAPIStore.standard }
+    static var store: NativePersonalAPIStore? { NativePersonalAPIStore.standard(seal: NativeAutomationKeychain.seal) }
 
     static func dialog(_ error: any Error) -> IntentDialog {
         switch error as? NativePersonalAPIError {
@@ -65,8 +66,7 @@ struct ReadRecordsAPIIntent: AppIntent {
                 return .result(value: "", dialog: NativePersonalAPILocation.dialog(NativePersonalAPIError.book))
             }
             do {
-                rows = try NativeSpreadsheetDelivery.exportRows(
-                    in: book.ledger, from: start, through: end, access: book.access, at: Date())
+                rows = try await Self.rows(book, from: start, through: end)
             } catch is NativeSpaceAccessError {
                 return .result(
                     value: "",
@@ -79,18 +79,36 @@ struct ReadRecordsAPIIntent: AppIntent {
         }
         let json: String
         do {
-            let data: Data = try NativePersonalAPIRecords.json(rows)
-            guard let text = String(bytes: data, encoding: .utf8) else { throw DomainValidationError.scopeMismatch }
-            json = text
+            json = try await Self.json(rows)
         } catch {
             NativeFailureLog.record("personal API records encoding", error)
             return .result(value: "", dialog: unavailable)
+        }
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(value: "", dialog: NativePersonalAPILocation.lockedDialog)
         }
         return .result(
             value: json,
             dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
     }
 
+    @concurrent
+    private static func json(_ rows: [NativePersonalAPIRecord]) async throws -> String {
+        let data = try NativePersonalAPIRecords.json(rows)
+        guard let text = String(bytes: data, encoding: .utf8) else { throw DomainValidationError.scopeMismatch }
+        return text
+    }
+
+    @concurrent
+    static func rows(
+        _ book: (ledger: LedgerBook, access: NativeSpaceAccessDisk), from start: FinancialDate,
+        through end: FinancialDate
+    ) async throws -> [NativePersonalAPIRecord] {
+        try NativeSpreadsheetDelivery.exportRows(
+            in: book.ledger, from: start, through: end, access: book.access, at: Date())
+    }
+
+    @concurrent
     static func openBook() async throws -> (ledger: LedgerBook, access: NativeSpaceAccessDisk) {
         let base = try NativeStoreConfiguration.current(readOnly: true)
         guard base.isolatedNamespace == nil else { throw DomainValidationError.scopeMismatch }
@@ -171,8 +189,7 @@ struct ExportRecordsIntent: AppIntent {
         let rows: [NativePersonalAPIRecord]
         do {
             let book = try await ReadRecordsAPIIntent.openBook()
-            rows = try NativeSpreadsheetDelivery.exportRows(
-                in: book.ledger, from: start, through: end, access: book.access, at: Date())
+            rows = try await ReadRecordsAPIIntent.rows(book, from: start, through: end)
         } catch is NativeSpaceAccessError {
             return .result(
                 value: empty,
@@ -183,8 +200,16 @@ struct ExportRecordsIntent: AppIntent {
             return .result(value: empty, dialog: unavailable)
         }
         let name = "Veyrandi \(NativePersonalAPIRecords.dateText(start)) \(NativePersonalAPIRecords.dateText(end)).csv"
+        let csv = await Self.csv(rows)
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(value: empty, dialog: NativePersonalAPILocation.lockedDialog)
+        }
         return .result(
-            value: IntentFile(data: NativeSpreadsheetDelivery.csv(rows), filename: name, type: .commaSeparatedText),
+            value: IntentFile(data: csv, filename: name, type: .commaSeparatedText),
             dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
+    }
+    @concurrent
+    private static func csv(_ rows: [NativePersonalAPIRecord]) async -> Data {
+        NativeSpreadsheetDelivery.csv(rows)
     }
 }

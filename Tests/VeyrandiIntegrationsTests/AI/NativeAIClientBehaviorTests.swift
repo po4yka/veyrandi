@@ -76,7 +76,7 @@ struct NativeAIClientTransportTests {
             withUnsafeCurrentTask { $0?.cancel() }
             return try await client.generate(request, provider: .anthropic)
         }
-        await #expect(throws: NativeAIFailure.cancelled) { try await task.value }
+        await #expect(throws: NativeAIFailure.cancelledBeforeSend) { try await task.value }
         #expect(await transport.recorded().isEmpty)
     }
 
@@ -89,7 +89,7 @@ struct NativeAIClientTransportTests {
         let client = NativeAIClient(
             transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init)
         let task = Task { try await client.generate(request, provider: .anthropic) }
-        await #expect(throws: NativeAIFailure.cancelled) { try await task.value }
+        await #expect(throws: NativeAIFailure.cancelledBeforeSend) { try await task.value }
         #expect(await transport.recorded().count == 1)
     }
 

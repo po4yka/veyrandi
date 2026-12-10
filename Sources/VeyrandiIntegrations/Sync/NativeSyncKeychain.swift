@@ -4,6 +4,7 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 public actor NativeSyncKeychain: NativeSyncKeyStore {
+    private static let vaultLock = NSLock()
     private let service: String
     private let keychainQuery: [CFString: Any]
 
@@ -20,19 +21,25 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
     #endif
 
     public func vault(spaceID: SpaceID) throws -> NativeSyncVault? {
-        try slots(spaceID).max { $0.vault.isOlder(than: $1.vault) }?.vault
+        try Self.vaultLock.withLock {
+            try readSlots(spaceID).max { $0.vault.isOlder(than: $1.vault) }?.vault
+        }
     }
 
     public func write(_ vault: NativeSyncVault) throws {
-        let current = try slots(vault.spaceID).max { $0.vault.isOlder(than: $1.vault) }
-        let next = try vault.written(over: current?.vault)
-        let target = current?.slot == 0 ? 1 : 0
-        try write(try JSONEncoder().encode(next), account: account(vault.spaceID, "item.\(target)"))
-        try delete(account(vault.spaceID, "item.\(1 - target)"))
+        try Self.vaultLock.withLock {
+            let current = try readSlots(vault.spaceID).max { $0.vault.isOlder(than: $1.vault) }
+            let next = try vault.written(over: current?.vault)
+            let target = current?.slot == 0 ? 1 : 0
+            try write(try JSONEncoder().encode(next), account: account(vault.spaceID, "item.\(target)"))
+            try delete(account(vault.spaceID, "item.\(1 - target)"))
+        }
     }
 
     public func removeVault(spaceID: SpaceID) throws {
-        for slot in 0...1 { try delete(account(spaceID, "item.\(slot)")) }
+        try Self.vaultLock.withLock {
+            for slot in 0...1 { try delete(account(spaceID, "item.\(slot)")) }
+        }
     }
 
     public func grantKey(spaceID: SpaceID) throws -> NativeSyncGrantKey? {
@@ -59,17 +66,29 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
     public func removePendingRemoval(spaceID: SpaceID) throws { try delete(account(spaceID, "removal")) }
 
     func slots(_ spaceID: SpaceID) throws -> [(slot: Int, vault: NativeSyncVault)] {
-        try (0...1).compactMap { slot in
-            guard let data = try read(account(spaceID, "item.\(slot)")) else { return nil }
+        try Self.vaultLock.withLock { try readSlots(spaceID) }
+    }
+
+    private func readSlots(_ spaceID: SpaceID) throws -> [(slot: Int, vault: NativeSyncVault)] {
+        var unreadable = false
+        var slots: [(slot: Int, vault: NativeSyncVault)] = []
+        for slot in 0...1 {
+            guard let data = try read(account(spaceID, "item.\(slot)")) else { continue }
             let vault: NativeSyncVault
-            do { vault = try JSONDecoder().decode(NativeSyncVault.self, from: data) } catch {
-                throw NativeSyncError.missingKey
+            do {
+                vault = try JSONDecoder().decode(NativeSyncVault.self, from: data)
+            } catch {
+                unreadable = true
+                continue
             }
             guard vault.format == NativeSyncVault.format, vault.spaceID == spaceID else {
-                throw NativeSyncError.missingKey
+                unreadable = true
+                continue
             }
-            return (slot, vault)
+            slots.append((slot, vault))
         }
+        if slots.isEmpty && unreadable { throw NativeSyncError.missingKey }
+        return slots
     }
 
     func writeSlot(_ vault: NativeSyncVault, slot: Int) throws {

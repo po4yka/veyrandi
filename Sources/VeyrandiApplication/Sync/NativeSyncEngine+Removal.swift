@@ -111,14 +111,14 @@ extension NativeSyncEngine {
     }
 
     private func madeRemoval(removing devices: Set<UUID>, grants: Bool) async throws -> NativeSyncRemovalKit {
-        guard var pending = try await services.keys.pendingRemoval(spaceID: spaceID), !pending.confirmed else {
+        guard var pending = try await services.keys.pendingRemoval(spaceID: spaceID) else {
             throw NativeSyncError.removalNotDone
         }
         if let made = pending.made {
             let kit = try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit)
             return .init(kit: kit, kitCode: try services.crypto.kitCode(of: kit))
         }
-        guard !devices.isEmpty || !pending.joined.isEmpty else {
+        guard !pending.confirmed, !devices.isEmpty || !pending.joined.isEmpty else {
             throw DomainValidationError.invalidState("removal without a device")
         }
         let key = try services.crypto.newKey()
@@ -129,7 +129,8 @@ extension NativeSyncEngine {
             joined: pending.joined)
         let remaining = pending.listed.filter { !devices.contains($0.id) }
         pending.made = .init(
-            key: key.bytes, kit: kit.code, account: account, zone: zone,
+            key: key.bytes, kit: kit.code, sourceKeys: try await keyRing().mapValues(\.bytes),
+            account: account, zone: zone,
             removed: pending.listed.filter { devices.contains($0.id) }.map(\.syncID),
             granted: grants ? remaining : [], remaining: remaining)
         try await services.keys.savePendingRemoval(pending, spaceID: spaceID)

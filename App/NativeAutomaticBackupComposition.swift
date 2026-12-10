@@ -31,6 +31,7 @@ enum NativeAutomaticBackupComposition {
         }
     }
 
+    @concurrent
     private static func seal(_ configuration: NativeStoreConfiguration, at instant: Date) async throws
         -> NativeProtectedBackup
     {
@@ -50,14 +51,7 @@ enum NativeAutomaticBackupComposition {
         let codeID = UUID(uuid: (0x6F, 0x1B, 0x3C, 0x2A, 0, 0, 0x40, 0, 0x80, 0, 0xF1, 0x1E, 0x5C, 0x0D, 0xE0, 0x01))
         return NativeFileSyncSession(
             services: .init(
-                seal: { code in
-                    let archive = try await ownArchive(configuration, at: Date())
-                    let bytes = try NativeDataArchiveEncoder().encode(archive)
-                    let sealed = try CryptoKitNativeBackupProtection().seal(bytes, recoveryCode: code)
-                    let opened = try CryptoKitNativeBackupProtection().open(sealed.bytes, recoveryCode: code)
-                    guard opened.plaintext == bytes else { throw NativeBackupProtectionError.failedAuthentication }
-                    return sealed.bytes
-                },
+                seal: { code in try await sealFile(configuration, code: code) },
                 code: {
                     if let code = try await vault.code(id: codeID) { return code }
                     let code = try NativeBackupRecoveryCode(
@@ -66,6 +60,19 @@ enum NativeAutomaticBackupComposition {
                     return code
                 }),
             preferences: NativeDevicePreferenceComposition.shared.store, now: Date.init)
+    }
+
+    @concurrent
+    private static func sealFile(_ configuration: NativeStoreConfiguration, code: NativeBackupRecoveryCode) async throws
+        -> Data
+    {
+        let archive = try await ownArchive(configuration, at: Date())
+        let bytes = try NativeDataArchiveEncoder().encode(archive)
+        let protection = CryptoKitNativeBackupProtection()
+        let sealed = try protection.seal(bytes, recoveryCode: code)
+        let opened = try protection.open(sealed.bytes, recoveryCode: code)
+        guard opened.plaintext == bytes else { throw NativeBackupProtectionError.failedAuthentication }
+        return sealed.bytes
     }
 
     private static func ownArchive(_ configuration: NativeStoreConfiguration, at instant: Date) async throws

@@ -42,6 +42,9 @@ extension NativeSyncEngine {
         -> (written: Set<UUID>, contested: Set<UUID>)
     {
         let result = try await services.transport.upload(batch, salt: salt, spaceID: spaceID)
+        guard result.written.union(result.changed).isSuperset(of: batch.map(\.header.objectID)) else {
+            throw NativeSyncError.transport
+        }
         var written = result.written
         var contested: Set<UUID> = []
         for envelope in batch where result.changed.contains(envelope.header.objectID) {

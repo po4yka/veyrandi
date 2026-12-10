@@ -99,6 +99,17 @@ struct VeyrandiCLIAgentTests {
         #expect(own.first?["result"]?["tools"]?.items?.count == 6)
     }
 
+    @Test func aMissingOrUnknownTokenDoesNotCreateABook() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let list = #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{\#(Self.meta)}}"#
+        for (token, reason) in [(nil, "token-absent"), ("synthetic-unrecognized", "token-unknown")] {
+            let responses = try await Self.replies(folder, token: token, [list])
+            #expect(responses.first?["error"]?["data"]?["reason"]?.text == reason)
+            #expect(!FileManager.default.fileExists(atPath: folder.path))
+        }
+    }
+
     @Test func invalidGrantOptionsFail() async throws {
         let (folder, _) = try await Self.book()
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -95,6 +95,7 @@ public enum NativeChallenges {
                 state = .avoided
             }
             result.append((day, state))
+            if day == challenge.period.end { break }
             day = try day.adding(days: 1)
         }
         return result

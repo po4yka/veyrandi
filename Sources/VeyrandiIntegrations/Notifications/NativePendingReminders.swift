@@ -16,7 +16,7 @@ enum NativePendingReminders {
         let upcoming = planned.compactMap { request in
             (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate().map { (request: request, date: $0) }
         }
-        let held = NativeNotificationBudget.held(pending.map(\.identifier), dueNamespace: nil)
+        let held = NativeNotificationBudget.held(pending.map(\.identifier))
         let desired = NativeNotificationBudget.kept(upcoming, for: owner, pending: held, fireDate: \.date)
         return await reconcile(desired.map(\.request), owned: owned, remove: center.removePendingNotificationRequests) {
             try await center.add($0)

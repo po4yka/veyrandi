@@ -110,7 +110,7 @@ struct NativeLifeTimeReminderTests {
         let space = UUID()
         #expect(Center.prefix(namespace: space).hasPrefix(Center.base))
         #expect(Center.prefix(namespace: nil) == Center.base)
-        #expect(NativeNotificationBudget.held([Center.base + "2026-12-07"], dueNamespace: nil)[.lifeTime] == 1)
+        #expect(NativeNotificationBudget.held([Center.base + "2026-12-07"])[.lifeTime] == 1)
         #expect(NativeNotificationBudget.Center.lifeTime.share == Center.weeks)
     }
 

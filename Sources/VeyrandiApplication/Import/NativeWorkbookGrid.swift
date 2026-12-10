@@ -57,9 +57,8 @@ enum NativeWorkbookCell: Hashable, Sendable {
             }
         }
         let lower = plain.lowercased()
-        return lower.contains("y") || lower.contains("d")
-            || (lower.contains("m") && !lower.contains("h"))
-                && !lower.contains("0")
+        return !lower.contains(where: { "0#?".contains($0) })
+            && (lower.contains("y") || lower.contains("d") || (lower.contains("m") && !lower.contains("h")))
     }
 }
 

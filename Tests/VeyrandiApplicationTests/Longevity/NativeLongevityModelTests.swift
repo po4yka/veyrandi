@@ -53,6 +53,14 @@ struct NativeLongevityModelTests {
         #expect(!relaunched.saveFailed)
     }
 
+    @Test func lifestyleLevelsSurviveReopening() throws {
+        var model = try model()
+        let profile = LongevityProfile(
+            country: "AA", birthYear: 1990, choice: .combined, levels: [.smoking: "current"])
+        #expect(model.save(profile, now: firstOfJuly(), zone: utc) == nil)
+        #expect(try self.model().profile?.levels == profile.levels)
+    }
+
     @Test func changedProfileReplacesTheSavedOne() throws {
         var model = try saved()
         #expect(

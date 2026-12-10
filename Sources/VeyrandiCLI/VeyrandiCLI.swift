@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
@@ -25,27 +26,36 @@ struct VeyrandiCLI {
     }
 
     static func main() async {
+        _ = signal(SIGPIPE, SIG_IGN)
         do {
             var arguments = Array(CommandLine.arguments.dropFirst())
-            if arguments.first == "mcp" {
-                let book = try folder(&arguments)
-                guard arguments == ["mcp"] else { throw Failure(description: usage) }
+            let book = try folder(&arguments)
+            if arguments == ["mcp"] {
                 return try await serve(
                     book: book, token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable],
-                    lines: FileHandle.standardInput.bytes.lines, write: FileHandle.standardOutput.write)
+                    lines: FileHandle.standardInput.bytes.lines,
+                    write: { try FileHandle.standardOutput.write(contentsOf: $0) })
             }
-            let output = try await run(arguments, input: { FileHandle.standardInput.readDataToEndOfFile() })
-            if let note = output.note { FileHandle.standardError.write(Data("\(note)\n".utf8)) }
-            print(output.text)
+            let output = try await run(arguments, book: book) {
+                try FileHandle.standardInput.readToEnd() ?? Data()
+            }
+            if let note = output.note { try FileHandle.standardError.write(contentsOf: Data("\(note)\n".utf8)) }
+            try FileHandle.standardOutput.write(contentsOf: Data("\(output.text)\n".utf8))
         } catch {
-            FileHandle.standardError.write(Data("error: \(error)\n".utf8))
+            do { try FileHandle.standardError.write(contentsOf: Data("error: \(error)\n".utf8)) } catch {
+                NativeFailureLog.record("CLI diagnostic write", error)
+            }
             exit(1)
         }
     }
 
-    static func run(_ arguments: [String], input: () -> Data) async throws -> Output {
+    static func run(_ arguments: [String], input: () throws -> Data) async throws -> Output {
         var rest = arguments
         let book = try folder(&rest)
+        return try await run(rest, book: book, input: input)
+    }
+
+    private static func run(_ rest: [String], book: URL, input: () throws -> Data) async throws -> Output {
         if let verb = rest.first, verb == "read" || verb == "commit", rest.count > 1 {
             throw Failure(description: usage)
         }
@@ -67,11 +77,8 @@ struct VeyrandiCLI {
         case "grant":
             return try grant(Array(rest.dropFirst()), book: book)
         case "capture":
-            let components = Calendar.current.dateComponents([.year, .month, .day], from: VeyrandiCLIClock.now())
-            let today = try FinancialDate(
-                year: components.year ?? 0, month: components.month ?? 0, day: components.day ?? 0)
             let input = try NativeCaptureInput(
-                source: .text, text: rest.dropFirst().joined(separator: " "), today: today,
+                source: .text, text: rest.dropFirst().joined(separator: " "), today: today(),
                 localeIdentifier: Locale.current.identifier)
             return try Output(text: json(Capture(NativeCaptureParser.parse(input))))
         default:
@@ -81,12 +88,23 @@ struct VeyrandiCLI {
 
     static func folder(_ rest: inout [String]) throws -> URL {
         var folder = ProcessInfo.processInfo.environment["VEYRANDI_BOOK"] ?? ".local-output/veyrandi-book"
-        if let index = rest.firstIndex(of: "--book") {
+        let index = rest.first == "--book" ? 0 : (rest.dropFirst().first == "--book" ? 1 : nil)
+        if let index {
             guard rest.indices.contains(index + 1) else { throw Failure(description: usage) }
             folder = rest[index + 1]
             rest.removeSubrange(index...index + 1)
         }
+        guard !folder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw Failure(description: usage)
+        }
         return URL(filePath: folder, directoryHint: .isDirectory)
+    }
+
+    static func today() throws -> FinancialDate {
+        guard let day = try DomainTimeZone.day(of: VeyrandiCLIClock.now(), in: .current) else {
+            throw DomainValidationError.invalidValue("financial date")
+        }
+        return day
     }
 
     private static func json(_ bytes: Data) throws -> String {
@@ -106,7 +124,15 @@ struct Book: Codable {
     let owner: UUID
     var spaceID: SpaceID { SpaceID(space) }
 
-    static func open(_ folder: URL) throws -> (SwiftDataLedgerRepository, Book) {
+    static func open(_ folder: URL, serving space: UUID? = nil) throws -> (SwiftDataLedgerRepository, Book) {
+        if let space {
+            let identity = try JSONDecoder().decode(
+                Book.self, from: Data(contentsOf: folder.appending(path: "identity.json")))
+            guard identity.space == space,
+                FileManager.default.fileExists(atPath: folder.appending(path: "ledger.sqlite").path)
+            else { throw NativeAgentRefusal(reason: "book-absent") }
+            return try (repository(folder, book: identity), identity)
+        }
         try FileManager.default.createDirectory(
             at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let identityURL = folder.appending(path: "identity.json")
@@ -129,10 +155,13 @@ struct Book: Codable {
         if let failure { throw failure }
         guard let identity else { throw LedgerPersistenceError.invalidArchive }
         let book = try identity.get()
-        let repository = try SwiftDataLedgerRepository(
+        return try (repository(folder, book: book), book)
+    }
+
+    private static func repository(_ folder: URL, book: Book) throws -> SwiftDataLedgerRepository {
+        try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: book.spaceID,
             localOwner: LocalIdentity(id: .init(book.owner), displayName: "Local owner"), clock: VeyrandiCLIClock.now)
-        return (repository, book)
     }
 }
 

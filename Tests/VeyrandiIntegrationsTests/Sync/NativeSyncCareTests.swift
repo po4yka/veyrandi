@@ -147,6 +147,28 @@ struct NativeSyncCareTests {
         #expect(care.otherCopies.isEmpty)
     }
 
+    @Test func aConfirmedRemovalCanCancelAfterAnInterruptedCopy() async throws {
+        let (all, _) = try await scene.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        _ = try await engine.startRemoval(at: scene.at(200))
+        let kit = try await engine.makeRemoval(removing: [try await all[1].recordID()], grants: true)
+        await scene.cloud.setFailMakeZone(true)
+        await #expect(throws: NativeSyncError.transport) { _ = try await engine.completeRemoval() }
+        let reopened = NativeSyncCare(engine: engine) {}
+        await reopened.load(try await engine.status())
+        await reopened.continueRemoval()
+        guard case .kit(let displayed) = reopened.removal else {
+            Issue.record("No cancellation surface after interrupted copy")
+            return
+        }
+        #expect(displayed.kit == kit.kit)
+        #expect(reopened.pending?.stepSixStarted == false)
+        await reopened.cancelRemoval()
+        #expect(reopened.pending == nil)
+        #expect(try await engine.status().enabled)
+    }
+
     @Test func aPendingRemovalWithoutAKitContinuesAtTheList() async throws {
         let (all, _) = try await scene.devices(2)
         defer { all.forEach { $0.remove() } }

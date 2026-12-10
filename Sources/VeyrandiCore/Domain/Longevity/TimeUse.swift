@@ -87,7 +87,10 @@ public struct LifeTimeDenominator: Hashable, Sendable {
             tables.first { $0.country == profile.country && $0.choice == profile.choice }
             ?? tables.first { $0.isEstimate && $0.choice == profile.choice }
         guard let table else { return .failure(.noTable) }
-        let sleep = base == .wakingHours ? personalSleepMinutes : nil
+        let sleep =
+            base == .wakingHours
+            ? personalSleepMinutes.flatMap { (0...TimeUseTable.minutesPerDay).contains($0) ? $0 : nil }
+            : nil
         return .success(LifeTimeDenominator(base: base, table: table, personalSleepMinutes: sleep))
     }
 
@@ -102,16 +105,25 @@ public struct LifeTimeDenominator: Hashable, Sendable {
     }
 
     public func hours(from age: Int, years: ExactDecimal) throws -> ExactRational {
-        guard !years.isNegative else { throw DomainValidationError.invalidValue("non-negative years required") }
-        var value = years.decimalValue
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &value, 0, .down)
-        let whole = NSDecimalNumber(decimal: rounded).intValue
-        let minutes = (0..<whole).reduce(Int64(0)) { $0 + Int64(minutesPerDay(at: age + $1)) }
-        let part = try ExactRational(years).subtracting(ExactRational(ExactDecimal(integer: Int64(whole))))
-        let total = try ExactRational(ExactDecimal(integer: minutes)).adding(
-            part.multiplied(by: ExactRational(ExactDecimal(integer: Int64(minutesPerDay(at: age + whole))))))
+        guard age >= 0, !years.isNegative else {
+            throw DomainValidationError.invalidValue("non-negative age and years required")
+        }
+        var remaining = ExactRational(years)
+        var total = ExactRational.zero
+        var start = age
+        for band in table?.bands ?? [] where band.from > start {
+            let span = ExactRational(ExactDecimal(integer: Int64(band.from - start)))
+            guard try span.compared(to: remaining) == .orderedAscending else { break }
+            total = try total.adding(span.multiplied(by: minutes(at: start)))
+            remaining = try remaining.subtracting(span)
+            start = band.from
+        }
+        total = try total.adding(remaining.multiplied(by: minutes(at: start)))
         return try total.multiplied(by: ExactRational(ExactDecimal("6.0875")))
+    }
+
+    private func minutes(at age: Int) -> ExactRational {
+        ExactRational(ExactDecimal(integer: Int64(minutesPerDay(at: age))))
     }
 }
 

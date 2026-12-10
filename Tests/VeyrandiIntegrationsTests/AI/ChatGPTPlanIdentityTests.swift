@@ -83,8 +83,10 @@ struct ChatGPTPlanStoredCredentialTests {
     @Test func damagedOrInaccessibleSessionPreventsAuthentication() async {
         let network = FXScriptedTransport { _ in .init(status: 500, data: Data()) }
         let corrupt = ChatGPTPlanSession(transport: network, vault: ReadOnlyPlanStorage(session: Data([0xFF])))
-        await #expect(throws: DecodingError.self) { try await corrupt.account() }
-        await #expect(throws: DecodingError.self) { try await corrupt.token(expected: nil, now: Date.init) }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await corrupt.account() }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) {
+            try await corrupt.token(expected: nil, now: Date.init)
+        }
         let locked = ChatGPTPlanSession(transport: network, vault: ReadOnlyPlanStorage(locked: true))
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await locked.account() }
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) {

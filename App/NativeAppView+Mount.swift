@@ -16,7 +16,6 @@ extension NativeAppView {
     ) async throws {
         let preferences = try await configuration.personServices()
         await configure(preferences, namespace: configuration.isolatedNamespace)
-        access = NativeAccessComposition.session(owner: configuration.localOwner.id)
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
         let deliveries = try await NativeStoreLog.step("deferred deliveries") { try configuration.deliveryStore() }

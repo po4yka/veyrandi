@@ -112,7 +112,9 @@ struct NativePersonalAPIRecordsTests {
 
     @Test("The standard store lives in a device-only Automation folder")
     func standardLocation() {
-        #expect(NativePersonalAPIStore.standard?.url.lastPathComponent == "api-grants.json")
-        #expect(NativePersonalAPIStore.standard?.url.deletingLastPathComponent().lastPathComponent == "Automation")
+        let store = NativePersonalAPIStore.standard(seal: NativeAutomationSeal { Data(repeating: 7, count: 32) })
+        #expect(store?.url.lastPathComponent == "api-grants.json")
+        #expect(store?.url.deletingLastPathComponent().lastPathComponent == "Automation")
+        #expect(store?.seal != nil)
     }
 }

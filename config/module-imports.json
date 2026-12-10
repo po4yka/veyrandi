@@ -8,7 +8,7 @@
     ],
     "VeyrandiIntegrations": [
       "AVFAudio", "CloudKit", "CryptoKit", "Dispatch", "Foundation", "FoundationModels", "HealthKit",
-      "ImageIO", "LocalAuthentication", "Network", "PDFKit", "Security", "Speech", "StoreKit", "Synchronization", "UIKit",
+      "ImageIO", "LocalAuthentication", "Network", "PDFKit", "Security", "Speech", "StoreKit", "Synchronization",
       "UniformTypeIdentifiers", "UserNotifications", "VeyrandiApplication", "VeyrandiCore", "Vision"
     ],
     "VeyrandiUI": [
@@ -23,6 +23,7 @@
     "Sources/VeyrandiApplication/Access/NativeAccessSession.swift": ["Observation"],
     "Sources/VeyrandiApplication/Automation/NativePersonalAPI.swift": ["Security"],
     "Sources/VeyrandiApplication/Sync/NativeSyncCare.swift": ["Observation"],
+    "Sources/VeyrandiCLI/VeyrandiCLI.swift": ["Darwin"],
     "Sources/VeyrandiIntegrations/Sync/CryptoKitSyncCrypto.swift": ["CommonCrypto"]
   }
 }

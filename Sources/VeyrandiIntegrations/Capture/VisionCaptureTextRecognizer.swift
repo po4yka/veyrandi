@@ -2,7 +2,6 @@
     public import Foundation
     import ImageIO
     import PDFKit
-    import UIKit
     import UniformTypeIdentifiers
     public import VeyrandiApplication
     import Vision
@@ -66,10 +65,16 @@
             var pages: [String] = []
             for index in 0..<document.pageCount {
                 try Task.checkCancellation()
-                guard let page = document.page(at: index) else { continue }
-                if let text = page.string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let (text, image) = autoreleasepool { () -> (String?, CGImage?) in
+                    guard let page = document.page(at: index) else { return (nil, nil) }
+                    if let text = page.string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        return (text, nil)
+                    }
+                    return (nil, page.pageRef.flatMap { rasterize($0) })
+                }
+                if let text {
                     pages.append(text)
-                } else if let image = page.thumbnail(of: CGSize(width: 1_600, height: 2_200), for: .mediaBox).cgImage {
+                } else if let image {
                     pages.append(try await Self.text(in: image))
                 }
             }
@@ -77,6 +82,22 @@
             guard !text.isEmpty else { throw NativeCaptureFailure.unreadable }
             guard text.count <= NativeCaptureInput.documentLimit else { throw NativeCaptureFailure.tooLong }
             return .init(text: text, pageCount: document.pageCount)
+        }
+
+        private static func rasterize(_ page: CGPDFPage) -> CGImage? {
+            let width = 1_600
+            let height = 2_200
+            guard
+                let context = CGContext(
+                    data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+            else { return nil }
+            let frame = CGRect(x: 0, y: 0, width: width, height: height)
+            context.setFillColor(gray: 1, alpha: 1)
+            context.fill(frame)
+            context.concatenate(page.getDrawingTransform(.mediaBox, rect: frame, rotate: 0, preserveAspectRatio: true))
+            context.drawPDFPage(page)
+            return context.makeImage()
         }
 
         @concurrent

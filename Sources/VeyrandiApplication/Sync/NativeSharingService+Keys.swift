@@ -18,6 +18,7 @@ extension NativeSharingService {
     }
 
     func rotate(spaceID: SpaceID, removing removed: Set<UUID>) async throws {
+        let generation = try services.access.read(spaceID: spaceID)?.generation
         let kit = try await ownerKit(spaceID)
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         var rotated: (key: NativeSyncKey, epoch: Int)?
@@ -44,7 +45,7 @@ extension NativeSharingService {
             rotated = (key, epoch)
         }
         if let rotated { try await services.keys.saveEpochKey(rotated.key, epoch: rotated.epoch, spaceID: spaceID) }
-        if var record = try services.access.read(spaceID: spaceID) {
+        if var record = try services.access.read(spaceID: spaceID), record.generation == generation {
             record.rotationPending = false
             try services.access.save(record)
         }

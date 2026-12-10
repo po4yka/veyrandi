@@ -33,11 +33,12 @@ final class NativeDeviceServices {
 
 extension View {
     func nativeDeviceServices(
-        _ services: NativeDeviceServices, ledger: NativeLedgerSession?, shell: ShellState
+        _ services: NativeDeviceServices, ledger: NativeLedgerSession?, shell: ShellState, lock: AppLockSession
     ) -> some View {
         nativeAutomaticBackup(services.automaticBackup, files: services.exportedBackups)
             .environment(\.nativeSpreadsheetAccess, services.spreadsheetAccess)
             .nativeFileSync(services.fileSync)
-            .modifier(NativeMessageCaptureHost(ledger: ledger, shell: shell, enabled: services.readsMessages))
+            .modifier(
+                NativeMessageCaptureHost(ledger: ledger, shell: shell, lock: lock, enabled: services.readsMessages))
     }
 }

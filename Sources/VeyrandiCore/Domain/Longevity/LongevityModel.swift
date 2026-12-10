@@ -26,7 +26,9 @@ public struct LongevityProfile: Hashable, Sendable {
     }
 
     public func age(on date: FinancialDate) -> Int {
-        date.year - birthYear - (date.month < 7 ? 1 : 0)
+        let referenceYear = date.year - (date.month < 7 ? 1 : 0)
+        let (age, overflow) = referenceYear.subtractingReportingOverflow(birthYear)
+        return overflow ? Int.max : age
     }
 }
 
@@ -70,6 +72,9 @@ public struct LongevityModel: Hashable, Sendable {
         }
         guard !levels.isEmpty, multiplier.isFinite, multiplier > 0 else {
             throw DomainValidationError.invalidValue("stated levels and a finite positive multiplier required")
+        }
+        guard ages.lowerBound >= 0, ages.upperBound <= 9999 else {
+            throw DomainValidationError.outOfRange("longevity model ages")
         }
         self.citation = citation
         self.population = population

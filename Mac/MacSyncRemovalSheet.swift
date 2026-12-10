@@ -33,7 +33,7 @@ struct MacSyncRemovalSheet: View {
                 Spacer()
                 Button("Done") { care.closeRemoval() }.keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("mac.sync.removal.done")
-            } else if care.pending?.confirmed == true {
+            } else if care.pending?.stepSixStarted == true {
                 Button("Close") { care.closeRemoval() }.keyboardShortcut(.cancelAction)
             } else {
                 Button("Cancel") { Task { await care.cancelRemoval() } }.keyboardShortcut(.cancelAction)
@@ -46,7 +46,10 @@ struct MacSyncRemovalSheet: View {
                         .accessibilityIdentifier("mac.sync.removal.next")
                 case .kit(let made):
                     Button("Remove") { Task { await care.completeRemoval() } }
-                        .disabled(check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6)))
+                        .disabled(
+                            care.pending?.confirmed != true
+                                && check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6))
+                        )
                         .keyboardShortcut(.defaultAction)
                         .accessibilityIdentifier("mac.sync.removal.confirm")
                 default: EmptyView()

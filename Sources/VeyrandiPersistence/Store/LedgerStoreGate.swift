@@ -9,14 +9,14 @@ final class LedgerStoreGate: Sendable {
     private let criticalSection: StoreCriticalSection
 
     private let registryRoot: URL
+    private let bookDirectoryID: UUID?
 
     private init(url: URL) {
         criticalSection = StoreCriticalSection(url: url)
         let directory = url.deletingLastPathComponent()
         let parent = directory.deletingLastPathComponent()
-        registryRoot =
-            parent.lastPathComponent == "books" && UUID(uuidString: directory.lastPathComponent) != nil
-            ? parent.deletingLastPathComponent() : directory
+        bookDirectoryID = parent.lastPathComponent == "books" ? UUID(uuidString: directory.lastPathComponent) : nil
+        registryRoot = bookDirectoryID == nil ? directory : parent.deletingLastPathComponent()
     }
     private let retiredSpaces = Mutex<Set<SpaceID>>([])
 
@@ -38,7 +38,9 @@ final class LedgerStoreGate: Sendable {
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
         let registry = try NativeLocalRegistryDisk.contents(root: registryRoot)
-        if registry.deletions.contains(where: { $0.receipt.deletedSpaceID == spaceID }) {
+        if registry.deletions.contains(where: {
+            $0.receipt.deletedSpaceID == spaceID && $0.receipt.deletedDirectoryID == bookDirectoryID
+        }) {
             retire(spaceID: spaceID)
             throw retired
         }

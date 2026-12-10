@@ -183,6 +183,9 @@ actor NativeSyncTestCloud: NativeSyncTransport {
             buckets[salt] = nil
         }
     }
+    private var omitCommand = false
+    func omitNextCommandAcknowledgement() { omitCommand = true }
+
     func upload(_ values: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
         await onUpload?()
         guard holds(salt) else { throw NativeSyncError.cloudCopyRemoved }
@@ -190,6 +193,10 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         var changed: Set<UUID> = []
         for value in values {
             let id = value.header.objectID
+            if omitCommand, value.header.format == NativeSyncHeader.format {
+                omitCommand = false
+                continue
+            }
             if value.header.format == NativeSyncHeader.format, buckets[bucket(salt)]?[id] != nil {
                 changed.insert(id)
                 continue
@@ -429,12 +436,15 @@ actor NativeRelatedTestStorage {
         let object: NativeRelatedObject
         let space: SpaceID
         let account: String?
+        var salt: Data?
     }
 
     private var objects: [RecordID: (NativeRelatedVersion, Data)] = [:]
     private var downloads: [RecordID: Int] = [:]
     private var stopDeletion = false
+    private var nextFailedObject: NativeRelatedObject?
     func interruptNextBlobRemoval() { stopDeletion = true }
+    func refuseNextWrite(_ object: NativeRelatedObject) { nextFailedObject = object }
 
     func ciphertext(_ id: RecordID) -> Data? { objects[id]?.1 }
     func downloadCount(_ id: RecordID) -> Int { downloads[id, default: 0] }
@@ -460,6 +470,10 @@ actor NativeRelatedTestStorage {
     }
 
     func save(_ data: Data, id: RecordID, epoch: Int, replacing tag: String?) throws -> NativeRelatedVersion {
+        if nextFailedObject == id.object {
+            nextFailedObject = nil
+            throw NativeSyncError.transport
+        }
         guard objects[id]?.0.tag == tag else { throw NativeSyncError.operationConflict }
         let version = NativeRelatedVersion(tag: UUID().uuidString, epoch: epoch)
         objects[id] = (version, data)
@@ -470,9 +484,15 @@ actor NativeRelatedTestStorage {
 struct NativeRelatedTestTransport: NativeRelatedTransport {
     let storage: NativeRelatedTestStorage
     let account: String
+    var separatesCopies = false
+    var salt: Data?
+
+    func scoped(to salt: Data?) -> any NativeRelatedTransport {
+        Self(storage: storage, account: account, separatesCopies: separatesCopies, salt: separatesCopies ? salt : nil)
+    }
 
     func id(_ object: NativeRelatedObject, _ space: SpaceID) -> NativeRelatedTestStorage.RecordID {
-        .init(object: object, space: space, account: object.personal ? account : nil)
+        .init(object: object, space: space, account: object.personal ? account : nil, salt: salt)
     }
 
     func version(_ object: NativeRelatedObject, in space: SpaceID) async throws -> NativeRelatedVersion? {

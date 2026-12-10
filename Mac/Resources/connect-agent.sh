@@ -8,8 +8,12 @@ case "${1:-}" in
     *) exit 2 ;;
 esac
 
-executable="${BASH_SOURCE[0]%/*}/../MacOS/Veyrandi"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+executable="$(cd -- "$script_dir/../MacOS" && pwd -P)/Veyrandi"
 IFS= read -r -s -p 'Veyrandi token: ' token
 printf '\n' >&2
 [[ -n "$token" ]] || exit 1
-exec "${client[@]}" --env "VEYRANDI_AGENT_TOKEN=$token" -- "$executable" mcp
+grant="$(printf '%s' "$token" | "$executable" register-agent)"
+unset token
+[[ "$grant" =~ ^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$ ]] || exit 1
+exec "${client[@]}" -- "$executable" mcp --grant "$grant"

@@ -27,11 +27,15 @@ public actor NativeAIClient: NativeAIService {
         self.transport = transport; self.keys = keys; self.now = now; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore, now: @escaping @Sendable () -> Date) throws -> NativeAIClient {
-        NativeAIClient(
-            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
-            plan: try livePlan.get(), now: now
-        ) { try await Task.sleep(for: $0) }
+    public static func live(
+        keys: any NativeAIKeyStore, namespace: UUID? = nil, now: @escaping @Sendable () -> Date
+    ) throws -> NativeAIClient {
+        let transport = SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60))
+        let plan =
+            try namespace.map {
+                ChatGPTPlanSession(transport: transport, vault: ChatGPTPlanVault(namespace: $0))
+            } ?? livePlan.get()
+        return NativeAIClient(transport: transport, keys: keys, plan: plan, now: now) { try await Task.sleep(for: $0) }
     }
 
     static func adapter(_ provider: NativeAIProvider, model: String? = nil) -> any NativeAIAdapter {
@@ -217,7 +221,7 @@ extension NativeAIClient {
         guard let credential, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
             throw failure
         }
-        do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
+        do { try await sleep(wait) } catch is CancellationError { throw NativeAIFailure.cancelledBeforeSend }
         let active = try await storedKey(adapter.provider, matching: credential.handle)
         let retryRequest: SecureHTTPRequest
         if active.secret == credential.secret {
@@ -236,8 +240,8 @@ extension NativeAIClient {
     private func transmit(
         _ request: SecureHTTPRequest, received: (@Sendable (Data) -> Void)? = nil
     ) async throws -> SecureHTTPResponse {
+        guard !Task.isCancelled else { throw NativeAIFailure.cancelledBeforeSend }
         do {
-            try Task.checkCancellation()
             if let received { return try await transport.send(request, received: received) }
             return try await transport.send(request)
         } catch is CancellationError {

@@ -38,7 +38,7 @@ public enum NativeSubscriptionDiscoveryReview {
             guard let last = charges.last else { return nil }
             return .init(
                 candidate: candidate, name: payee.name, dates: charges.map(\.0), latest: last.1,
-                schedule: schedule(candidate.pattern.cadence, last: last.0))
+                schedule: schedule(candidate.pattern.cadence, dates: charges.map(\.0), last: last.0))
         }
     }
 
@@ -68,11 +68,18 @@ public enum NativeSubscriptionDiscoveryReview {
             terms: [terms], access: [], reportingCurrency: found.latest.currency, horizon: dates)
     }
 
-    static func schedule(_ cadence: SubscriptionCadence, last: FinancialDate) -> RecurrenceSchedule {
+    static func schedule(_ cadence: SubscriptionCadence, dates: [FinancialDate], last: FinancialDate)
+        -> RecurrenceSchedule
+    {
+        let lastDay = dates.allSatisfy { $0.day == $0.daysInMonth }
         switch cadence {
-        case .days(let days): .interval(days: days)
-        case .months(let months): .monthly(every: months, day: last.day)
-        case .years(let years): .yearly(every: years, month: last.month, day: last.day)
+        case .days(let days): return .interval(days: days)
+        case .months(let months):
+            let day = lastDay ? 31 : (last.day == last.daysInMonth ? dates.map(\.day).max() ?? last.day : last.day)
+            return .monthly(every: months, day: day)
+        case .years(let years):
+            let day = dates.filter { $0.month == last.month }.map(\.day).max() ?? last.day
+            return .yearly(every: years, month: last.month, day: day)
         }
     }
 }

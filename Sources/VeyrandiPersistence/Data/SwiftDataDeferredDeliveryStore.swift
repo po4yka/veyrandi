@@ -46,6 +46,11 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
             else { return nil as NativeDeliveryProtectedRow? }
             let value = try NativeDeferredDeliveryDisk.value(row)
             try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
+            guard value.sealed != nil else { return nil }
+            let deletions = try NativeLocalRegistryDisk.contents(root: root).deletions
+            guard !deletions.contains(where: { $0.retires(value.context) }) else {
+                throw DomainValidationError.scopeMismatch
+            }
             return value
         }
         guard let stored, let sealed = stored.sealed else { return nil }
@@ -73,13 +78,15 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
     public func pending() async throws -> [NativeDeferredDataDelivery] {
         let identities = try locked { current in
             let books = Set(current.books.map(\.spaceID))
+            let deletions = try NativeLocalRegistryDisk.contents(root: root).deletions
             return try NativeDeferredDeliveryDisk.rows(
                 NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave)
             )
             .compactMap { row -> UUID? in
                 let value = try NativeDeferredDeliveryDisk.value(row)
                 try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
-                guard value.sealed != nil, !row.completed, books.isSuperset(of: value.context.sourceSpaceIDs)
+                guard value.sealed != nil, !row.completed, books.isSuperset(of: value.context.sourceSpaceIDs),
+                    !deletions.contains(where: { $0.retires(value.context) })
                 else { return nil }
                 return value.context.artifactID
             }
@@ -100,8 +107,7 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
                 try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
                 if row.keyCleanupPending, let original = row.retirementOperationID { operations.insert(original) }
                 if value.sealed != nil || row.keyCleanupPending || row.retirementOperationID == nil {
-                    for deletion in contents.deletions
-                    where value.context.sourceSpaceIDs.contains(deletion.receipt.deletedSpaceID) {
+                    for deletion in contents.deletions where deletion.retires(value.context) {
                         operations.insert(deletion.receipt.operationID)
                     }
                 }
@@ -141,8 +147,8 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
         try locked { current in
             let contents = try NativeLocalRegistryDisk.contents(root: root)
             guard current.basis == expected,
-                let receipt = contents.deletions.first(where: { $0.receipt.operationID == operationID })?.receipt,
-                !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID })
+                let deletion = contents.deletions.first(where: { $0.receipt.operationID == operationID }),
+                !current.books.contains(where: { $0.storeID == deletion.receipt.deletedStoreID })
             else { throw DomainValidationError.conflict }
             let context = try NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave)
             var pending: [NativeDeferredKeyRetirement] = []
@@ -150,10 +156,10 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
                 let value = try NativeDeferredDeliveryDisk.value(row)
                 try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
                 let originalOrReserved = value.sealed != nil || row.retirementOperationID == nil
-                if originalOrReserved, value.context.sourceSpaceIDs.contains(receipt.deletedSpaceID) {
+                if originalOrReserved, deletion.retires(value.context) {
                     row.sealedBytes = nil; row.retirementOperationID = operationID; row.keyCleanupPending = true
                 }
-                guard row.keyCleanupPending, value.context.sourceSpaceIDs.contains(receipt.deletedSpaceID),
+                guard row.keyCleanupPending, deletion.retires(value.context),
                     let original = row.retirementOperationID
                 else { continue }
                 pending.append(.init(context: value.context, operationID: original))

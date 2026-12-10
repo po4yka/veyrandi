@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Combine
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -168,7 +169,10 @@
                     \.animatesUnitRing,
                     !reduceMotion && !lowPower && !state.amountsHidden && shaderAvailable
                 )
-                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                .onReceive(
+                    NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(
+                        on: DispatchQueue.main)
+                ) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
                 }
                 .tint(ShellTint.color(for: palette))

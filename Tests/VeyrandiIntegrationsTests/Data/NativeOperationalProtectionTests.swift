@@ -183,9 +183,16 @@ import VeyrandiPersistence
             await #expect(throws: DomainValidationError.self) {
                 try await fixture.store.read(artifactID: fixture.prepared.id)
             }
+            let fresh = try await fixture.registry.prepareSyncedCreation(
+                spaceID: source.basis.spaceID, name: "Rejoined book")
+            let rejoined = try await fixture.registry.createSyncedBook(fresh, at: Date(timeIntervalSince1970: 210))
+            #expect(try await fixture.store.pending().isEmpty)
+            await #expect(throws: DomainValidationError.self) {
+                try await fixture.store.read(artifactID: fixture.prepared.id)
+            }
             #expect(
                 try await fixture.store.retire(
-                    operationID: accepted.receipt.operationID, expected: accepted.registry.basis) == .complete)
+                    operationID: accepted.receipt.operationID, expected: rejoined.registry.basis) == .complete)
             #expect(try await fixture.store.read(artifactID: fixture.prepared.id) == nil)
             await #expect(throws: DomainValidationError.self) {
                 try await fixture.store.save(.init(prepared: fixture.prepared, registry: basis), expectedRevision: nil)

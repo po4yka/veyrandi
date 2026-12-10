@@ -53,7 +53,7 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         var times = recorded
         let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: recorded, timeZone: timeZone, now: now)
-        let pending = NativeNotificationBudget.held(requests.map(\.identifier), dueNamespace: namespace)
+        let pending = NativeNotificationBudget.held(requests.map(\.identifier))
         let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue, pending: pending) { $0.fire.date }
         let limit = NativeNotificationBudget.allowance(for: .upcomingDue, pending: pending)
         let desired = Set(kept.map { NativeUpcomingDueNotificationCodec.identifier($0.reminder, namespace: namespace) })

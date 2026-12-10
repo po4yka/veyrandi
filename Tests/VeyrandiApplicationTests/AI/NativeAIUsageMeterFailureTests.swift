@@ -101,6 +101,24 @@ struct NativeAIUsageMeterFailureTests {
         #expect(await store.releases == 1)
     }
 
+    @Test func cancellationBeforeASendReleasesTheReservation() async {
+        let store = FailingStore()
+        let service = NativeAIMeteredService(ScriptedService(failure: .cancelledBeforeSend), store: store) { instant }
+        await #expect(throws: NativeAIFailure.cancelledBeforeSend) {
+            try await service.generate(request, provider: .openAI)
+        }
+        #expect(await store.releases == 1)
+        #expect(await store.unknowns.isEmpty)
+    }
+
+    @Test func cancellationAfterASendRetainsTheUnknownCharge() async {
+        let store = FailingStore()
+        let service = NativeAIMeteredService(ScriptedService(failure: .cancelled), store: store) { instant }
+        await #expect(throws: NativeAIFailure.cancelled) { try await service.generate(request, provider: .openAI) }
+        #expect(await store.releases == 0)
+        #expect(await store.unknowns == [nil])
+    }
+
     @Test func aStoreWithoutHoldingStillCompletesAPricedSend() async throws {
         let service = NativeAIMeteredService(ScriptedService(), store: PlainStore()) { instant }
         let response = try await service.generate(request, provider: .openAI)

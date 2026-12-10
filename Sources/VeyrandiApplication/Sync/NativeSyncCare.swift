@@ -84,6 +84,9 @@ public final class NativeSyncCare {
 
     public func completeRemoval() async {
         await run {
+            if removal == nil, pending?.confirmed == true, pending?.stepSixStarted == false {
+                removal = .kit(try await engine.makeRemoval(removing: [], grants: false))
+            }
             removal = .done(try await engine.completeRemoval())
             joining = []
             otherCopies = []

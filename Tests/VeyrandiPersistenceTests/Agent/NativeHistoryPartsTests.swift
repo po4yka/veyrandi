@@ -1,7 +1,9 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
+
+@testable import VeyrandiPersistence
 
 @Suite struct NativeHistoryPartsTests {
     @Test func anAdditionThatStopsIsPartlyAddedThenContinuesAndIsRemoved() async throws {
@@ -31,8 +33,8 @@ import VeyrandiPersistence
         #expect(try await fixture.ledger().events.count == 500)
 
         let read = try await fixture.repository.read(spaceID: fixture.space)
-        let url = fixture.folder.appending(path: "Imports/\(id)/parts/1.json")
-        let part = try NativeLedgerJSON.decodeCommand(try Data(contentsOf: url), units: read.ledger.units)
+        let part = try NativeLedgerJSON.decodeCommand(
+            #require(try store.part(1, in: uuid)), units: read.ledger.units)
         _ = try await fixture.repository.commit(part, expectedBasis: read.basis, at: NativeAgentFixture.instant)
         #expect(try await store.find(uuid)?.state == .partlyAdded)
 
@@ -124,6 +126,47 @@ import VeyrandiPersistence
         #expect(summaries.map(\.header.id) == [uuid])
         #expect(summaries.map(\.state) == [.submitted])
         #expect(try await store.summaries(book: UUID()).isEmpty)
+    }
+
+    @Test func revocationRejectsWaitingHistoryAndPreservesAlreadyApprovedHistory() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let waiting = try await Self.submitted(fixture, rows: NativeAgentFixture.lines(2, account: cash))
+        let approved = try await Self.submitted(
+            fixture, rows: [NativeAgentFixture.line("other", account: cash)])
+        let store = fixture.book.imports
+        let decision = NativeHistoryDecision(state: .approved, resolvedAt: NativeAgentFixture.instant)
+        try await store.approve(
+            approved, decision: decision, repository: fixture.repository, device: NativeAgentFixture.device)
+        let grant = try fixture.grants.grant(id: fixture.grant)
+        try await store.revoke(grant, proposals: fixture.proposals, at: NativeAgentFixture.instant)
+        #expect(try await store.find(waiting)?.state == .rejected)
+        await #expect(throws: NativeAgentToolError.self) {
+            try await store.approve(
+                waiting, decision: decision, repository: fixture.repository, device: NativeAgentFixture.device)
+        }
+        #expect(try await fixture.ledger().events.isEmpty)
+        try await store.add(approved, repository: fixture.repository)
+        #expect(try await store.find(approved)?.state == .added)
+        #expect(try await fixture.ledger().events.count == 1)
+    }
+
+    @Test func approvalRefusesExpiredHistoryAndLeavesTheBookUntouched() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let waiting = try await Self.submitted(fixture, rows: NativeAgentFixture.lines(2, account: cash))
+        let expiry = try fixture.grants.grant(id: fixture.grant).expiresAt
+        let store = fixture.book(at: expiry).imports
+        let rejection = await #expect(throws: NativeAgentToolError.self) {
+            try await store.approve(
+                waiting, decision: .init(state: .approved, resolvedAt: expiry),
+                repository: fixture.repository, device: NativeAgentFixture.device)
+        }
+        #expect(rejection?.code == .conflict)
+        #expect(try await store.find(waiting)?.state == .rejected)
+        #expect(try await fixture.ledger().events.isEmpty)
     }
 
     private static func submitted(_ fixture: NativeAgentFixture, rows: [NativeAgentJSON]) async throws -> UUID {

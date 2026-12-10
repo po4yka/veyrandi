@@ -150,8 +150,9 @@ public enum CapitalGrowthEngine {
         let fees = try gross.multiplied(by: period.costs.feeRate).adding(ExactRational(period.costs.fixedFee.amount))
         let taxable = try gross.subtracting(opening).subtracting(fees)
         let tax = try (taxable.isPositive ? taxable : .zero).multiplied(by: period.costs.taxRateOnPositiveGain)
-        let closing = try gross.subtracting(fees).subtracting(tax).adding(ExactRational(period.flows.ending.amount))
-        guard !closing.isNegative else { return .depleted(.costs) }
+        let net = try gross.subtracting(fees).subtracting(tax)
+        let closing = try net.adding(ExactRational(period.flows.ending.amount))
+        guard !closing.isNegative else { return .depleted(net.isNegative ? .costs : .withdrawal) }
         return .funded((closing, fees, tax))
     }
 

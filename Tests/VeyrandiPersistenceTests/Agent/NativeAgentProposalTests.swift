@@ -116,7 +116,14 @@ struct NativeAgentProposalTests {
             .replacingOccurrences(of: "readAndEdit", with: "readAndAdd")
         try (signed.prefix(32) + Data(renamed.utf8)).write(to: grants)
         #expect(throws: NativeAutomationSealError.invalid) { try fixture.grants.grant(id: fixture.grant) }
-        let next = try fixture.grants.issue(
+        let unreadable = try Data(contentsOf: grants)
+        #expect(throws: NativeAutomationSealError.invalid) {
+            try fixture.grants.issue(
+                name: "Next agent", scope: .read, lifetime: .days(1), book: fixture.space.rawValue,
+                at: NativeAgentFixture.instant)
+        }
+        #expect(try Data(contentsOf: grants) == unreadable)
+        let next = try fixture.grants.replaceUnreadable(
             name: "Next agent", scope: .read, lifetime: .days(1), book: fixture.space.rawValue,
             at: NativeAgentFixture.instant)
         #expect(fixture.grants.grants().map(\.id) == [next.grant.id])

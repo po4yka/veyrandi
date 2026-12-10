@@ -1,7 +1,9 @@
 #if os(iOS)
+    import CoreTransferable
     import PhotosUI
     import SwiftUI
     import UIKit
+    import UniformTypeIdentifiers
     import VeyrandiApplication
     import VeyrandiCore
     import VisionKit
@@ -11,16 +13,21 @@
         let today: FinancialDate
         @Environment(\.locale) private var locale
         @State private var item: PhotosPickerItem?
-        @State private var imageData: Data?
+        @State private var photo: Photo?
         @State private var crop = CGRect(x: 0, y: 0, width: 1, height: 1)
         @State private var camera = false
         @State private var inputFailure: NativeCaptureFailure?
         @State private var processing: Task<Void, Never>?
 
+        private struct Photo {
+            let data: Data
+            let preview: UIImage
+        }
+
         var body: some View {
             LumenForm {
-                if let imageData, let image = UIImage(data: imageData) {
-                    cropSection(image)
+                if let photo {
+                    cropSection(photo.preview)
                 } else {
                     sourceSection
                 }
@@ -54,7 +61,7 @@
                 }
                 .disabled(session.busy)
                 Button {
-                    self.imageData = nil; item = nil
+                    photo = nil; item = nil
                 } label: {
                     Text.shell("Choose another image")
                 }
@@ -102,13 +109,13 @@
         }
 
         @ViewBuilder private var dock: some View {
-            if imageData != nil {
+            if let photo {
                 NativeCaptureDock(enabled: !session.busy, identifier: "native.capture.image.use") {
-                    guard let imageData,
+                    guard
                         let area = NativeCaptureCrop(
                             area: crop.minX, top: crop.minY, width: crop.width, height: crop.height)
                     else { return }
-                    session.readImage(imageData, crop: area, today: today, locale: locale)
+                    session.readImage(photo.data, crop: area, today: today, locale: locale)
                 } label: {
                     Text.shell("Use this area")
                 }
@@ -118,20 +125,24 @@
         private func load(_ item: PhotosPickerItem?) {
             guard let item else { return }
             inputFailure = nil
-            Task {
+            processing?.cancel()
+            processing = Task {
+                defer { if !Task.isCancelled { processing = nil } }
                 do {
-                    let data = try await item.loadTransferable(type: Data.self)
-                    guard self.item == item else { return }
-                    if let data {
-                        imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)
-                    } else {
-                        self.item = nil
-                        inputFailure = .unreadable
+                    guard let file = try await item.loadTransferable(type: NativeCapturePhotoFile.self) else {
+                        throw NativeCaptureFailure.unreadable
                     }
+                    try Task.checkCancellation()
+                    guard let image = await NativeAttachmentImage.thumbnail(file.data, pixels: 1_600) else {
+                        throw NativeCaptureFailure.unreadable
+                    }
+                    guard !Task.isCancelled, self.item == item else { return }
+                    photo = Photo(data: file.data, preview: UIImage(cgImage: image))
+                    crop = CGRect(x: 0, y: 0, width: 1, height: 1)
                 } catch {
-                    guard self.item == item else { return }
+                    guard !Task.isCancelled, self.item == item else { return }
                     self.item = nil
-                    inputFailure = .unreadable
+                    inputFailure = error as? NativeCaptureFailure ?? .unreadable
                 }
             }
         }
@@ -172,6 +183,23 @@
         @concurrent
         private static func encode(_ image: UIImage) async -> Data? {
             image.jpegData(compressionQuality: 0.9)
+        }
+    }
+
+    private struct NativeCapturePhotoFile: Transferable {
+        let data: Data
+
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(importedContentType: .image) { received in
+                let source = try FileHandle(forReadingFrom: received.file)
+                defer {
+                    do { try source.close() } catch { NativeFailureLog.record("close capture photo", error) }
+                }
+                let limit = NativeAttachmentImage.readLimit
+                guard let data = try source.read(upToCount: limit + 1) else { throw NativeCaptureFailure.unreadable }
+                guard data.count <= limit else { throw NativeCaptureFailure.tooLarge }
+                return Self(data: data)
+            }
         }
     }
 

@@ -140,8 +140,8 @@
         }
 
         public func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws {
-            let id = try await CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: nil))
             try await mapped {
+                let id = try await CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: nil))
                 let record =
                     try directory.serverVersion.map(Self.record(version:))
                     ?? CKRecord(recordType: Self.directoryType, recordID: id)

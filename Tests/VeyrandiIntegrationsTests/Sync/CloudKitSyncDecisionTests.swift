@@ -62,24 +62,23 @@
         @Test func aRecordThatChangedOnTheServerIsReportedAndNotAcknowledged() throws {
             let saved = record()
             let known = record()
-            let refused = record()
             let acknowledged = try Transport.acknowledged([
                 saved.recordID: .success(saved),
                 known.recordID: .failure(CKError(.serverRecordChanged)),
-                refused.recordID: .failure(CKError(.networkFailure)),
             ])
             #expect(acknowledged.written == [try #require(UUID(uuidString: saved.recordID.recordName))])
             #expect(acknowledged.changed == [try #require(UUID(uuidString: known.recordID.recordName))])
         }
 
-        @Test func aRecordThatFailedStaysOutSoTheEngineSendsItAgain() throws {
-            let first = record()
-            let second = record()
-            let acknowledged = try Transport.acknowledged([
-                first.recordID: .failure(CKError(.zoneBusy)),
-                second.recordID: .failure(CKError(.requestRateLimited)),
-            ])
-            #expect(acknowledged.written.isEmpty && acknowledged.changed.isEmpty)
+        @Test(arguments: [CKError.Code.zoneBusy, .requestRateLimited, .permissionFailure, .networkFailure])
+        func aRecordFailureStopsTheUpload(code: CKError.Code) {
+            let saved = record()
+            let refused = record()
+            #expect(throws: NativeSyncError.transport) {
+                try Transport.acknowledged([
+                    saved.recordID: .success(saved), refused.recordID: .failure(CKError(code)),
+                ])
+            }
         }
 
         @Test func oneRecordOverTheQuotaMakesTheWholeUploadStorageFull() {

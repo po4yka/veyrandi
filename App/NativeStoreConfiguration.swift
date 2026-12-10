@@ -235,6 +235,19 @@ extension NativeStoreConfiguration {
         )
     }
 
+    @concurrent
+    func openOverview() async throws -> (ledger: SwiftDataLedgerRepository, overview: SwiftDataOverviewStore) {
+        guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
+            throw DomainValidationError.conflict
+        }
+        let ledger = try await openLedger(for: book)
+        let url = book.storeURL(.overview, in: rootURL)
+        let overview = try await NativeStoreLog.step("overview.sqlite") {
+            try SwiftDataOverviewStore(storeURL: url, ledger: ledger)
+        }
+        return (ledger, overview)
+    }
+
     private func openLedger(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
         try await NativeStoreLog.step(activeURL.lastPathComponent) {
             let ledger = try SwiftDataLedgerRepository(

@@ -113,7 +113,9 @@ struct NativeBIFFReader {
                 wide = flag & 0x01 != 0
             }
             if wide {
-                guard let unit = u16() else { return nil }
+                guard segment < segments.count, segments[segment].count - offset >= 2,
+                    let unit = u16()
+                else { return nil }
                 units.append(UInt16(unit))
             } else {
                 guard let unit = byte() else { return nil }

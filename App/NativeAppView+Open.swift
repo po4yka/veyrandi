@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiUI
 
@@ -10,6 +11,7 @@ extension NativeAppView {
         failed = false
         do {
             let configuration = try configurationOverride ?? NativeStoreConfiguration.current()
+            if access == nil { access = NativeAccessComposition.session(owner: configuration.localOwner.id) }
             let registry = try await configuration.registry()
             let accepted = try await NativeStoreLog.step("local-registry.sqlite read") { try await registry.read() }
             try await mount(accepted, registry: registry, configuration: configuration)

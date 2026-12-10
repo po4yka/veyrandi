@@ -331,6 +331,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgettests
         GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: ""
   # Hosted by the app because StoreKitTest refuses the plain xctest process. It has its own scheme, not a lane of the
   # Veyrandi scheme, and tools/test-storekit.sh runs it.
   VeyrandiStoreKitTests:

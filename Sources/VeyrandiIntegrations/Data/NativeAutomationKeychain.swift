@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 import Security
 public import VeyrandiApplication
 
@@ -8,6 +8,23 @@ public enum NativeAutomationKeychain {
         generation: .init(
             read: { try read("grants-generation").map(number) ?? 0 },
             write: { try write(withUnsafeBytes(of: $0.bigEndian) { Data($0) }, to: "grants-generation") }))
+
+    public static func saveRegistration(_ token: String, for grant: UUID) throws {
+        try write(Data(token.utf8), to: registration(grant))
+    }
+
+    public static func registeredToken(for grant: UUID) throws -> String? {
+        try read(registration(grant)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    public static func removeRegistration(for grant: UUID) throws {
+        let status = SecItemDelete(identity(registration(grant)) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw NativeAutomationSealError.unavailable
+        }
+    }
+
+    private static func registration(_ grant: UUID) -> String { "agent-registration." + grant.uuidString }
 
     private static func identity(_ account: String) -> [CFString: Any] {
         [
@@ -41,7 +58,12 @@ public enum NativeAutomationKeychain {
 
     private static func write(_ data: Data, to account: String) throws {
         var status = SecItemUpdate(identity(account) as CFDictionary, [kSecValueData: data] as CFDictionary)
-        if status == errSecItemNotFound { status = add(data, to: account) }
+        if status == errSecItemNotFound {
+            status = add(data, to: account)
+            if status == errSecDuplicateItem {
+                status = SecItemUpdate(identity(account) as CFDictionary, [kSecValueData: data] as CFDictionary)
+            }
+        }
         guard status == errSecSuccess else { throw NativeAutomationSealError.unavailable }
     }
 

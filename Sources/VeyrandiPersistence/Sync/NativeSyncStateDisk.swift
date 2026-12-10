@@ -11,18 +11,27 @@ public actor NativeSyncStateDisk: NativeSyncStateStore {
 
     public func copyTarget(spaceID: SpaceID) throws -> NativeCloudCopyTarget? {
         let url = binding(spaceID)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try JSONDecoder().decode(NativeCloudCopyTarget.self, from: Data(contentsOf: url))
+        guard FileManager.default.fileExists(atPath: directory.path) else { return nil }
+        return try LedgerStoreGate.forStore(url).withLock {
+            do {
+                return try JSONDecoder().decode(NativeCloudCopyTarget.self, from: Data(contentsOf: url))
+            } catch CocoaError.fileReadNoSuchFile {
+                return nil
+            }
+        }
     }
 
     public func setCopyTarget(_ target: NativeCloudCopyTarget?, spaceID: SpaceID) throws {
         let url = binding(spaceID)
-        if let target {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try JSONEncoder().encode(target).write(
-                to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        } else if FileManager.default.fileExists(atPath: url.path) {
-            try FileManager.default.removeItem(at: url)
+        if target != nil { try prepareDirectory() }
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        try LedgerStoreGate.forStore(url).withLock {
+            if let target {
+                try JSONEncoder().encode(target).write(
+                    to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            } else if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+            }
         }
     }
 
