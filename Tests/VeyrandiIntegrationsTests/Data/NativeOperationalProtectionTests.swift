@@ -7,6 +7,53 @@ import VeyrandiPersistence
 
 #if os(macOS)
     struct NativeOperationalProtectionTests {
+        @Test func agentRegistrationUsesOneKeychainEntryPerGrantAcrossReopening() async throws {
+            let keychain = try DeferredTestKeychain()
+            defer { keychain.remove() }
+            let first = keychain.automation(), second = keychain.automation()
+            let grant = UUID(), other = UUID()
+            let initial = "Synthetic first registration", renewed = "Synthetic revised registration"
+            #expect(try first.registeredToken(for: grant) == nil)
+            async let firstWrite: Void = first.saveRegistration(initial, for: grant)
+            async let secondWrite: Void = second.saveRegistration(renewed, for: grant)
+            _ = try await (firstWrite, secondWrite)
+            let stored = try #require(try keychain.automation().registeredToken(for: grant))
+            #expect([initial, renewed].contains(stored))
+            try second.saveRegistration(renewed, for: grant)
+            try first.saveRegistration(initial, for: other)
+            #expect(try first.registeredToken(for: grant) == renewed)
+            try second.removeRegistration(for: grant)
+            try first.removeRegistration(for: grant)
+            #expect(try first.registeredToken(for: grant) == nil)
+            #expect(try second.registeredToken(for: other) == initial)
+        }
+
+        @Test func automationSealUsesOneKeyAndRejectsAnEarlierGrantFileAcrossReopening() async throws {
+            let keychain = try DeferredTestKeychain()
+            defer { keychain.remove() }
+            let first = keychain.automation().seal, second = keychain.automation().seal
+            let bytes = Data("Synthetic review".utf8)
+            async let one = first.seal(bytes, as: "test-review")
+            async let two = second.seal(bytes, as: "test-review")
+            let documents = try await (one, two)
+            #expect(try second.open(documents.0, as: "test-review") == bytes)
+            #expect(try first.open(documents.1, as: "test-review") == bytes)
+
+            let file = keychain.folder.appending(path: "test-grants.json")
+            let grants = NativePersonalAPIStore(url: file, seal: first)
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            let original = try grants.issue(name: "Synthetic agent", scope: .read, lifetime: .days(1), at: now)
+            let earlier = try Data(contentsOf: file)
+            let reopened = NativePersonalAPIStore(url: file, seal: keychain.automation().seal)
+            #expect(try reopened.authorize(original.token, for: .read, at: now).id == original.grant.id)
+            try reopened.revoke(original.grant.id, at: now)
+            try earlier.write(to: file)
+            #expect(throws: NativeAutomationSealError.invalid) { try reopened.readGrants() }
+            #expect(throws: NativePersonalAPIError.unknown) {
+                try reopened.authorize(original.token, for: .read, at: now)
+            }
+        }
+
         @Test func realDeviceKeyAndCipherRemainScopedAcrossReopen() async throws {
             let keychain = try DeferredTestKeychain()
             defer { keychain.remove() }

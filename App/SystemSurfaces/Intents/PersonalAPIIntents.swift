@@ -7,7 +7,9 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 
 enum NativePersonalAPILocation {
-    static var store: NativePersonalAPIStore? { NativePersonalAPIStore.standard(seal: NativeAutomationKeychain.seal) }
+    static var store: NativePersonalAPIStore? {
+        NativePersonalAPIStore.standard(seal: NativeAutomationKeychain.device.seal)
+    }
 
     static func dialog(_ error: any Error) -> IntentDialog {
         switch error as? NativePersonalAPIError {

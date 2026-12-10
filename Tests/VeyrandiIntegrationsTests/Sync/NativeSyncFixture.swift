@@ -443,13 +443,21 @@ actor NativeRelatedTestStorage {
     private var downloads: [RecordID: Int] = [:]
     private var stopDeletion = false
     private var nextFailedObject: NativeRelatedObject?
+    private var missingVersion: RecordID?
     func interruptNextBlobRemoval() { stopDeletion = true }
     func refuseNextWrite(_ object: NativeRelatedObject) { nextFailedObject = object }
+    func loseNextLookup(of record: RecordID) { missingVersion = record }
 
     func ciphertext(_ id: RecordID) -> Data? { objects[id]?.1 }
     func downloadCount(_ id: RecordID) -> Int { downloads[id, default: 0] }
 
-    func version(_ id: RecordID) -> NativeRelatedVersion? { objects[id]?.0 }
+    func version(_ id: RecordID) throws -> NativeRelatedVersion? {
+        if missingVersion == id {
+            missingVersion = nil
+            throw NativeSyncError.cloudCopyRemoved
+        }
+        return objects[id]?.0
+    }
 
     func fetch(_ id: RecordID, version: NativeRelatedVersion) throws -> Data {
         guard let record = objects[id], record.0 == version else { throw NativeSyncError.operationConflict }
@@ -496,7 +504,7 @@ struct NativeRelatedTestTransport: NativeRelatedTransport {
     }
 
     func version(_ object: NativeRelatedObject, in space: SpaceID) async throws -> NativeRelatedVersion? {
-        await storage.version(id(object, space))
+        try await storage.version(id(object, space))
     }
 
     func content(_ object: NativeRelatedObject, in space: SpaceID, version: NativeRelatedVersion) async throws -> Data {

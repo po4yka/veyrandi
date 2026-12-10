@@ -18,4 +18,4 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run the selected repository and native checks on the integrated changes and record the actual results and gaps.
+- [x] 4.1 Run the selected repository and native checks on the integrated changes and record the actual results and gaps.

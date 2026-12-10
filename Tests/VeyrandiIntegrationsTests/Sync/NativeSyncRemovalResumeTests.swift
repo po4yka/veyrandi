@@ -67,6 +67,26 @@ struct NativeSyncRemovalResumeTests {
         #expect(try await all[0].engine.sync(at: base.at(300)).enabled)
     }
 
+    @Test func disablingBeforePublicationAbandonsTheCopyButPreservesTheCloudBook() async throws {
+        let (all, oldKit) = try await base.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        let oldKey = await cloud.key
+        let review = try await engine.startRemoval()
+        #expect(try await engine.startRemoval().devices == review.devices)
+        let discarded = try await engine.makeRemoval(removing: [try await all[1].recordID()], grants: false)
+        let newSalt = try #require(try await engine.pendingRemoval()?.newSalt)
+        try await cloud.makeZone(salt: newSalt, spaceID: space)
+        await #expect(throws: NativeSyncError.removalNotDone) { try await engine.disable() }
+        #expect(try await engine.status() == .off)
+        #expect(try await engine.pendingRemoval() == nil)
+        #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: space) == .noZone)
+        #expect(await cloud.key == oldKey)
+        await #expect(throws: NativeSyncError.wrongRecoveryKit) { try await engine.join(discarded.kit) }
+        try await engine.join(oldKit)
+        #expect(try await engine.sync().enabled)
+    }
+
     @Test func noCancelAfterStepSixStarted() async throws {
         let (all, _, _) = try await interrupted()
         defer { all.forEach { $0.remove() } }

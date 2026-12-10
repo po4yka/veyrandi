@@ -11,7 +11,7 @@ private final class RecordingSystem: NativeNotificationSystem, @unchecked Sendab
     private var requests: [UNNotificationRequest] = []
     private var status: NativeNotificationAuthorization
     private var failAt: Int?
-    private let pending: [String]
+    private var pending: [String]
 
     init(_ status: NativeNotificationAuthorization = .authorized, failAt: Int? = nil, pending: [String] = []) {
         self.status = status
@@ -22,7 +22,8 @@ private final class RecordingSystem: NativeNotificationSystem, @unchecked Sendab
     var added: [UNNotificationRequest] { lock.withLock { requests } }
     func allow() { lock.withLock { status = .authorized } }
     func authorization() -> NativeNotificationAuthorization { lock.withLock { status } }
-    func pendingIdentifiers() -> [String] { pending }
+    func pendingIdentifiers() -> [String] { lock.withLock { pending } }
+    func clearPending() { lock.withLock { pending.removeAll() } }
     func add(_ request: UNNotificationRequest) throws {
         try lock.withLock {
             if requests.count == failAt {
@@ -150,6 +151,33 @@ struct UserNotificationsBudgetCenterTests {
         let system = RecordingSystem(pending: warnings)
         try await send(3, to: center(system))
         #expect(system.added.count == 1)
+    }
+
+    @Test func aPendingWarningIsKeptAndRememberedWithoutAddingADuplicate() async throws {
+        defer { clear() }
+        let system = RecordingSystem(pending: [NativeBudgetWarningNotificationCodec.base + "warn.0"])
+        let center = try center(system)
+        try await send(1, to: center)
+        #expect(system.added.isEmpty)
+        system.clearPending()
+        try await send(1, to: center)
+        #expect(system.added.isEmpty)
+    }
+
+    @Test func aCancelledWarningDoesNotReachTheSystemOrClearHistory() async throws {
+        defer { clear() }
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let sent = NativeSentBudgetWarnings(namespace: nil, spaceID: spaceID, defaults: defaults)
+        sent.insert("warn.0")
+        let schedulerDefaults = try #require(UserDefaults(suiteName: suite))
+        let center = UserNotificationsBudgetWarningCenter(defaults: schedulerDefaults)
+        await #expect(throws: CancellationError.self) {
+            try await Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                try await center.send([], spaceID: spaceID, activeIDs: [], locale: locale)
+            }.value
+        }
+        #expect(sent.contains("warn.0"))
     }
 
     @Test func eachWarningIsSentOnce() async throws {

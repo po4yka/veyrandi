@@ -195,7 +195,7 @@ extension MacAgentAccessView {
         #if DEBUG
             if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil { return }
         #endif
-        try NativeAutomationKeychain.removeRegistration(for: grant)
+        try NativeAutomationKeychain.device.removeRegistration(for: grant)
     }
 }
 

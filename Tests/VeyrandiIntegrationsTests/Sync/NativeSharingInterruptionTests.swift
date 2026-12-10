@@ -171,6 +171,28 @@ struct NativeSharingInterruptionTests {
         owner.remove(); first.remove(); second.remove()
     }
 
+    @Test(arguments: [false, true])
+    func aFailedLocalMountDiscardsOnlyTheJoinThatItMade(preexistingMembership: Bool) async throws {
+        _ = try await ownerBook()
+        let (link, first) = try await invited(.editor)
+        let mounting = try SharingDevice(space: records.space, cloud: cloud, contact: Self.person)
+        defer { owner.remove(); first.remove(); mounting.remove() }
+        if preexistingMembership { try await first.service.join(link, at: now) }
+
+        let accepted = try await mounting.service.join(link, localBook: false, at: now)
+        #expect(accepted == !preexistingMembership)
+        #expect(try await mounting.keys.key(spaceID: records.space) != nil)
+        #expect(try await mounting.state.read(spaceID: records.space) != nil)
+        try await mounting.service.discardJoin(link, leaveCloud: accepted)
+        #expect(try await mounting.keys.key(spaceID: records.space) == nil)
+        #expect(try await mounting.state.read(spaceID: records.space) == nil)
+        #expect(try mounting.access.read(spaceID: records.space) == nil)
+        #expect(await cloud.hasAccess(contact: Self.person) == preexistingMembership)
+        await #expect(throws: NativeSharingError.notAllowed) {
+            try await mounting.service.discardJoin(link, leaveCloud: true)
+        }
+    }
+
     @Test("Moved key records do not open, and the next rotation replaces them without reusing an epoch")
     func movedEpochRecords() async throws {
         _ = try await ownerBook()

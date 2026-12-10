@@ -132,11 +132,11 @@ struct VeyrandiCLIAgentTests {
             let errors: Pipe
         }
 
-        private static func process(_ folder: URL, token: String) throws -> Running {
+        private static func process(_ folder: URL, token: String, bookFirst: Bool = false) throws -> Running {
             let process = Process(), input = Pipe(), output = Pipe(), errors = Pipe()
             let products = Bundle(for: CLIAgentProductLocator.self).bundleURL.deletingLastPathComponent()
             process.executableURL = products.appending(path: "veyrandi")
-            process.arguments = ["mcp", "--book", folder.path]
+            process.arguments = bookFirst ? ["--book", folder.path, "mcp"] : ["mcp", "--book", folder.path]
             process.environment = ProcessInfo.processInfo.environment.merging(
                 ["VEYRANDI_AGENT_TOKEN": token]) { _, new in new }
             process.standardInput = input
@@ -150,7 +150,7 @@ struct VeyrandiCLIAgentTests {
             let (folder, account) = try await Self.book()
             defer { try? FileManager.default.removeItem(at: folder) }
             let token = try await Self.token(folder, level: "edit")
-            let running = try Self.process(folder, token: token)
+            let running = try Self.process(folder, token: token, bookFirst: true)
             let (process, input, output, errors) = (running.process, running.input, running.output, running.errors)
             defer { if process.isRunning { process.terminate() } }
             let lines = [
@@ -173,6 +173,20 @@ struct VeyrandiCLIAgentTests {
             for secret in [token, "77.25", "Synthetic secret note", "Synthetic cash", "12,5O"] {
                 #expect(!diagnostics.contains(secret))
             }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func aClosedOutputPipeExitsWithoutASignal() async throws {
+            let (folder, _) = try await Self.book()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let token = try await Self.token(folder, level: "read")
+            let running = try Self.process(folder, token: token)
+            defer { if running.process.isRunning { running.process.terminate() } }
+            try running.output.fileHandleForReading.close()
+            try running.input.fileHandleForWriting.write(contentsOf: Data((Self.search(id: 1) + "\n").utf8))
+            try running.input.fileHandleForWriting.close()
+            running.process.waitUntilExit()
+            #expect(running.process.terminationReason == .exit)
+            #expect(running.process.terminationStatus == 1)
         }
 
         @Test func twoAgentProcessesBothAddTheirRecords() async throws {

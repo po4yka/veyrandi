@@ -59,6 +59,24 @@
             }
         }
 
+        @Test func explicitCopySaltsDoNotChangeTheBookOrTheShareIdentity() async throws {
+            let transport = Transport()
+            let oldSalt = Data(repeating: 1, count: 32)
+            let newSalt = Data(repeating: 2, count: 32)
+            let oldCopy = try #require(transport.scoped(to: oldSalt) as? Transport)
+            let newCopy = try #require(transport.scoped(to: newSalt) as? Transport)
+            let old = try await oldCopy.dataZone(space, salt: oldCopy.relatedSalt)
+            let next = try await newCopy.dataZone(space, salt: newCopy.relatedSalt)
+            #expect(old.ownerName == CKCurrentUserDefaultName)
+            #expect(next.ownerName == old.ownerName)
+            #expect(next != old)
+            #expect(try await oldCopy.dataZone(space, salt: oldCopy.relatedSalt) == old)
+            let share = NativeSharedZone(owner: "synthetic-owner", name: "synthetic-book")
+            let member = Transport(sharedZone: share)
+            let sharedZone = try await member.dataZone(space, salt: newSalt)
+            #expect(sharedZone == CKRecordZone.ID(zoneName: share.name, ownerName: share.owner))
+        }
+
         @Test func aRecordThatChangedOnTheServerIsReportedAndNotAcknowledged() throws {
             let saved = record()
             let known = record()

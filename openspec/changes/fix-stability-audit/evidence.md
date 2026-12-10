@@ -13,6 +13,15 @@
 
 - The iOS and Mac test builds passed. The built app manifests declare file-metadata reason C617.1. The built widget test bundle has its test identifier and no extension declaration.
 - The Add and Settings dismissal and focus test passed on the configured iPhone 17 Simulator. The Settings lock and record split tests stopped before the behavior under review because the software keyboard was below the window. The [previous UI run](../archive/2026-11-15-complete-native-ui-inventory/evidence.md) records the same Simulator state.
+- The two blocked UI tests also failed before their lock and split assertions after a Simulator restart.
+- The targeted iOS unit lane passed 14 tests for late voice callbacks, location access and timeout, and notification capacity and cleanup. The Mac test build and three Mac unit tests passed. One Mac UI test verified that agent refresh resumes after a book operation. The Mac multiwindow and grant UI runs were interrupted by accessibility query timeouts.
+- The local StoreKit suite loaded the offers. The first purchase opened the Simulator Apple Account dialog. Cancelling the dialog stopped the purchase before it returned a transaction, and the run was stopped when the next purchase requested sign-in again.
+
+## Additional regression coverage
+
+- The first complete repository check passed all package tests. Production line coverage was 95.65% against the 95.75% floor. Additional tests cover copy and enrollment failures, malformed Keychain slots, a closed CLI output pipe, concurrent token registration, grant rollback, notification capacity and revocation, invalid AI token replies, and cancellation of a refresh waiter.
+- `build-gate -- mise exec -- ./tools/check.sh` then passed. It ran 6,646 package tests and measured 95.81% production line coverage (93,625 of 97,719 lines) against the 95.75% floor.
+- Scoped semantic analysis found two unnecessary imports in the Mac agent and CLI. The follow-up removes the imports and the CLI import-rule exception.
 
 ## Remaining release verification
 

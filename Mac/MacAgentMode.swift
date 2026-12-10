@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import notify
 import VeyrandiApplication
@@ -33,7 +32,7 @@ enum MacAgentFiles {
                 return NativeAutomationSeal { Data(repeating: 7, count: 32) }
             }
         #endif
-        return NativeAutomationKeychain.seal
+        return NativeAutomationKeychain.device.seal
     }
 
     static func imports(root: URL) -> NativeHistoryImportStore {
@@ -68,7 +67,7 @@ enum MacAgentMode {
             let access = NativeAgentAccess(store: MacAgentFiles.grants(root: root), token: token, now: Date.init)
             let grant = try access.grant()
             guard grant.book != nil else { return 1 }
-            try NativeAutomationKeychain.saveRegistration(token, for: grant.id)
+            try NativeAutomationKeychain.device.saveRegistration(token, for: grant.id)
             try FileHandle.standardOutput.write(contentsOf: Data("\(grant.id.uuidString)\n".utf8))
             return 0
         } catch {
@@ -117,7 +116,7 @@ enum MacAgentMode {
                 let grant = try grants.grant(id: id)
                 if grant.revokedAt != nil { return refusing("token-revoked") }
                 if grant.expiresAt <= Date() { return refusing("token-expired") }
-                token = try NativeAutomationKeychain.registeredToken(for: id)
+                token = try NativeAutomationKeychain.device.registeredToken(for: id)
             } catch {
                 return refusing("token-unknown")
             }
