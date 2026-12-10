@@ -37,7 +37,7 @@
                     }
                     .accessibilityIdentifier("native.sync.removal.done")
                 }
-            } else if care.pending?.confirmed == true {
+            } else if care.pending?.stepSixStarted == true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         care.closeRemoval()
@@ -87,7 +87,10 @@
                 } label: {
                     Text.shell("sync.removal.confirm")
                 }
-                .disabled(check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6)))
+                .disabled(
+                    care.pending?.confirmed != true
+                        && check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6))
+                )
                 .accessibilityIdentifier("native.sync.removal.confirm")
             default: EmptyView()
             }

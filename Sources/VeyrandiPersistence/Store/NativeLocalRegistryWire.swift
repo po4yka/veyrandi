@@ -104,11 +104,14 @@ struct NativeLocalRegistryWire: Codable {
             decoded.map(\.operationID) + selected.map(\.operationID)
             + retired.map(\.operationID) + deleted.map { $0.receipt.operationID }
             + created.map(\.operationID) + retiredCreated.map(\.operationID)
-        guard Set(operations).count == operations.count else {
+        let snapshot = try read.value()
+        guard Set(operations).count == operations.count,
+            deleted.allSatisfy({ $0.acceptedRevision <= snapshot.basis.revision })
+        else {
             throw LedgerPersistenceError.invalidArchive
         }
-        return try .init(
-            read: read.value(), receipts: decoded, selections: selected, retiredRestores: retired, deletions: deleted,
+        return .init(
+            read: snapshot, receipts: decoded, selections: selected, retiredRestores: retired, deletions: deleted,
             creations: created, retiredCreations: retiredCreated)
     }
 }

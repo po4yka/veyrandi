@@ -26,6 +26,7 @@ public struct LifeTimeShare: Hashable, Sendable {
 
     private init(hours: ExactRational, longest: ExactRational, shortest: ExactRational) throws {
         self.hours = hours
+        guard longest.isPositive, shortest.isPositive else { percent = nil; return }
         let hundred = ExactRational(ExactDecimal(integer: 100))
         let low = try hours.multiplied(by: hundred).divided(by: longest)
         let high = try hours.multiplied(by: hundred).divided(by: shortest)

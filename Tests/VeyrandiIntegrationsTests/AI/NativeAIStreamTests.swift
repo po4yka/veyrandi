@@ -117,6 +117,17 @@ struct NativeAIStreamTests {
         #expect(answer.requestID == "gen-1")
     }
 
+    @Test func openRouterNullFieldsDoNotShadowTheResultOrUsage() throws {
+        let adapter = OpenRouterChatAdapter()
+        let events: [[String: Any]] = [
+            ["choices": [["finish_reason": "stop"]], "usage": ["prompt_tokens": 3, "completion_tokens": 2]],
+            ["usage": NSNull(), "error": NSNull()],
+        ]
+        let body = try adapter.streamResponse(events, text: "{}")
+        #expect(body["error"] == nil)
+        #expect(body["usage"] as? [String: Int] == ["prompt_tokens": 3, "completion_tokens": 2])
+    }
+
     @Test func anOpenRouterErrorInsideTheStreamIsAFailure() async {
         await #expect(throws: NativeAIFailure.self) {
             try await stream(

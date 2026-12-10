@@ -4,7 +4,8 @@ public import VeyrandiApplication
 actor ChatGPTPlanSession {
     private let transport: any SecureHTTPTransport
     private let vault: any ChatGPTPlanStorage
-    private var refreshTask: Task<ChatGPTPlanRecord, any Error>?
+    private var refreshTask: Task<Void, Never>?
+    private var refreshWaiters: [UUID: CheckedContinuation<ChatGPTPlanRecord, any Error>] = [:]
     private var pending: UUID?
     private static let issuer = "https://auth.openai.com"
     private static let resource = "https://api.openai.com/v1"
@@ -16,7 +17,12 @@ actor ChatGPTPlanSession {
     }
 
     private func record() throws -> ChatGPTPlanRecord? {
-        try vault.read("session").map { try JSONDecoder().decode(ChatGPTPlanRecord.self, from: $0) }
+        guard let data = try vault.read("session") else { return nil }
+        do {
+            return try JSONDecoder().decode(ChatGPTPlanRecord.self, from: data)
+        } catch {
+            throw NativeAIFailure.keyStoreUnavailable
+        }
     }
 
     func account() throws -> ChatGPTPlanAccount? {
@@ -92,7 +98,7 @@ actor ChatGPTPlanSession {
         guard let keysURL = URL(string: Self.issuer + "/.well-known/jwks.json") else {
             throw NativeAIFailure.signInFailed
         }
-        let jwks = try await transport.send(.init(url: keysURL))
+        let jwks = try await send(.init(url: keysURL))
         guard jwks.status == 200 else { throw NativeAIFailure.signInFailed }
         let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: pkce.nonce, keys: jwks.data, now: now())
         guard saved == nil || saved?.subject == claims.sub, attempt == pending else {
@@ -112,14 +118,7 @@ actor ChatGPTPlanSession {
         guard let current = try record(), current.account.permitsUsage else { throw NativeAIFailure.permissionDenied }
         guard expected == nil || expected == current.handle else { throw NativeAIFailure.routeChanged }
         if current.expiry.timeIntervalSince(now()) > 90 { return (current.handle, current.access) }
-        let task: Task<ChatGPTPlanRecord, any Error>
-        if let refreshTask {
-            task = refreshTask
-        } else {
-            task = Task { try await self.renew(current, now: now) }
-            refreshTask = task
-        }
-        let renewed = try await task.value
+        let renewed = try await refreshed { try await self.renew(current, now: now) }
         guard try record()?.handle == current.handle, renewed.handle == current.handle,
             renewed.account.permitsUsage
         else { throw NativeAIFailure.routeChanged }
@@ -127,7 +126,6 @@ actor ChatGPTPlanSession {
     }
 
     private func renew(_ current: ChatGPTPlanRecord, now: @Sendable () -> Date) async throws -> ChatGPTPlanRecord {
-        defer { refreshTask = nil }
         guard !current.refresh.isEmpty else { throw NativeAIFailure.keyRejected }
         let reply: TokenReply
         do {
@@ -150,9 +148,9 @@ actor ChatGPTPlanSession {
 
     func disconnect() async throws -> Bool {
         pending = nil
-        if let refreshTask {
+        if refreshTask != nil {
             do {
-                _ = try await refreshTask.value
+                _ = try await refreshed()
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
@@ -181,6 +179,45 @@ actor ChatGPTPlanSession {
 }
 
 extension ChatGPTPlanSession {
+    private func refreshed(starting: (@Sendable () async throws -> ChatGPTPlanRecord)? = nil) async throws
+        -> ChatGPTPlanRecord
+    {
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard !Task.isCancelled else {
+                    continuation.resume(throwing: CancellationError())
+                    return
+                }
+                if refreshTask == nil {
+                    guard let starting else {
+                        continuation.resume(
+                            with: Result {
+                                guard let value = try record() else { throw NativeAIFailure.keyRejected }
+                                return value
+                            })
+                        return
+                    }
+                    refreshTask = Task {
+                        let result: Result<ChatGPTPlanRecord, any Error>
+                        do { result = .success(try await starting()) } catch { result = .failure(error) }
+                        refreshTask = nil
+                        let waiters = refreshWaiters
+                        refreshWaiters.removeAll()
+                        for waiter in waiters.values { waiter.resume(with: result) }
+                    }
+                }
+                refreshWaiters[id] = continuation
+            }
+        } onCancel: {
+            Task { await self.cancelRefreshWaiter(id) }
+        }
+    }
+
+    private func cancelRefreshWaiter(_ id: UUID) {
+        refreshWaiters.removeValue(forKey: id)?.resume(throwing: CancellationError())
+    }
+
     private struct TokenReply: Decodable {
         let tokenType: String
         let accessToken: String
@@ -204,7 +241,12 @@ extension ChatGPTPlanSession {
         }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let reply = try decoder.decode(TokenReply.self, from: response.data)
+        let reply: TokenReply
+        do {
+            reply = try decoder.decode(TokenReply.self, from: response.data)
+        } catch {
+            throw NativeAIFailure.signInFailed
+        }
         guard reply.tokenType.lowercased() == "bearer", !reply.accessToken.isEmpty, reply.expiresIn > 0
         else { throw NativeAIFailure.signInFailed }
         return reply
@@ -217,10 +259,25 @@ extension ChatGPTPlanSession {
         guard let body, let url = URL(string: Self.issuer + "/api/accounts/oauth/" + endpoint) else {
             throw NativeAIFailure.signInFailed
         }
-        return try await transport.send(
+        return try await send(
             .init(
                 method: .post, url: url, headers: ["Content-Type": "application/x-www-form-urlencoded"],
                 body: Data(body.utf8)))
+    }
+}
+
+extension ChatGPTPlanSession {
+    private func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
+        do {
+            return try await transport.send(request)
+        } catch let error as SecureHTTPError {
+            switch error {
+            case .offline: throw NativeAIFailure.offline
+            case .timedOut: throw NativeAIFailure.timedOut
+            case .transport: throw NativeAIFailure.connectionLost
+            case .invalidRequest, .invalidResponse, .responseTooLarge: throw NativeAIFailure.signInFailed
+            }
+        }
     }
 }
 

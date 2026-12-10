@@ -24,7 +24,7 @@ struct NativePersonalAPITests {
         #expect(store.grants().first?.expiresAt == now.addingTimeInterval(30 * 86_400))
     }
 
-    @Test("An earlier signed grant file is refused after a newer one, and the next token replaces it")
+    @Test("An earlier signed grant file is refused and requires confirmation before replacement")
     func rollback() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }
@@ -42,7 +42,14 @@ struct NativePersonalAPITests {
         #expect(store.grants().isEmpty)
         #expect(throws: NativePersonalAPIError.unknown) { try store.authorize(issued.token, for: .read, at: now) }
         #expect(throws: NativeAutomationSealError.invalid) { try store.grant(id: issued.grant.id) }
-        let next = try store.issue(name: "Next script", scope: .read, lifetime: .days(30), at: now)
+        #expect(throws: NativeAutomationSealError.invalid) {
+            try store.revoke(issued.grant.id, at: now)
+        }
+        #expect(throws: NativeAutomationSealError.invalid) {
+            try store.issue(name: "Next script", scope: .read, lifetime: .days(30), at: now)
+        }
+        #expect(try Data(contentsOf: url) == earlier)
+        let next = try store.replaceUnreadable(name: "Next script", scope: .read, lifetime: .days(30), at: now)
         #expect(store.grants().map(\.id) == [next.grant.id])
         counter.withLock { $0 -= 1 }
         #expect(store.grants().map(\.id) == [next.grant.id])

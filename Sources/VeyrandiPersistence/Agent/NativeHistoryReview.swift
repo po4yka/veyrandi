@@ -11,6 +11,7 @@ extension NativeHistoryImportStore {
     ) async throws -> LedgerCommand? {
         try await access { () throws -> LedgerCommand? in
             let content = try submitted(id)
+            try requireGrant(content.header)
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
             let evaluation = try NativeHistoryEvaluation(
                 header: content.header, rows: content.rows, decision: decision, book: read.ledger)
@@ -28,6 +29,7 @@ extension NativeHistoryImportStore {
             let capital = try Self.capital(content, book: book, device: device, at: instant)
             if let capital { _ = try book.applying(capital, at: instant) }
             let parts = try (rows.map { try NativeImportCommand.parts($0) } ?? []) + [capital].compactMap(\.self)
+            try requireGrant(content.header)
             try save(parts: parts, in: id)
             var approved = decision
             approved.state = .approved
@@ -38,16 +40,19 @@ extension NativeHistoryImportStore {
     }
 
     public func add(_ id: UUID, repository: any LedgerRepository, limit: Int? = nil) async throws {
-        guard let content = try await access({ try content(id, resolvedRows: false) }),
+        try await access { try await addLocked(id, repository: repository, limit: limit) }
+    }
+
+    private func addLocked(_ id: UUID, repository: any LedgerRepository, limit: Int?) async throws {
+        guard let content = try content(id, resolvedRows: false),
             var decision = content.decision, [.approved, .partlyAdded].contains(decision.state)
         else { throw NativeAgentToolError(.conflict, "The import is not approved.") }
         var read = try await repository.read(spaceID: SpaceID(content.header.book))
         let done = Set(read.ledger.journal.map(\.command.identity.operationID))
             .union(read.ledger.execution.purgedOperationIDs)
-        let count = decision.parts
         var sent = 0
-        for index in 0..<count {
-            guard let bytes = try await access({ try part(index, in: id) }) else {
+        for index in 0..<decision.parts {
+            guard let bytes = try part(index, in: id) else {
                 throw NativeAgentToolError(.unavailable, "A part of the import is missing.")
             }
             let command = try NativeLedgerJSON.decodeCommand(bytes, units: read.ledger.units)
@@ -60,14 +65,12 @@ extension NativeHistoryImportStore {
                 read = accepted.read
                 sent += 1
             }
-            decision.state = index + 1 == count ? .added : .partlyAdded
-            let state = decision
-            try await access { try save(state, in: id) }
+            decision.state = index + 1 == decision.parts ? .added : .partlyAdded
+            try save(decision, in: id)
         }
-        if count == 0 {
+        if decision.parts == 0 {
             decision.state = .added
-            let state = decision
-            try await access { try save(state, in: id) }
+            try save(decision, in: id)
         }
     }
 
@@ -91,6 +94,16 @@ extension NativeHistoryImportStore {
         try await access {
             _ = try submitted(id)
             try save(NativeHistoryDecision(state: .rejected, resolvedAt: instant), in: id)
+        }
+    }
+
+    private func requireGrant(_ header: NativeHistoryImport) throws {
+        let grant = try historyGrant(header.grant, for: header.book)
+        guard grant.revokedAt == nil, now() < grant.expiresAt else {
+            try save(
+                NativeHistoryDecision(state: .rejected, resolvedAt: grant.revokedAt ?? grant.expiresAt),
+                in: header.id)
+            throw NativeAgentToolError(.conflict, "The grant ended before review.")
         }
     }
 

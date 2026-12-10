@@ -22,7 +22,7 @@
         private var audioActive = false
         private var analyzerStarted = false
         private var interrupted = false
-        private var inputs: AsyncStream<AnalyzerInput>.Continuation?
+        private var inputs: AsyncThrowingStream<AnalyzerInput, any Error>.Continuation?
         private var analyzer: SpeechAnalyzer?
         private var running = false
         private var stopRequested = false
@@ -57,13 +57,15 @@
             let (module, format) = try await requirements(localeIdentifier: localeIdentifier)
             try Task.checkCancellation()
             guard !stopRequested else { return }
-            let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
+            let (stream, continuation) = AsyncThrowingStream<AnalyzerInput, any Error>.makeStream(
+                bufferingPolicy: .bufferingOldest(32))
             let analyzer = SpeechAnalyzer(modules: [module.module])
             let engine = AVAudioEngine()
             self.analyzer = analyzer; self.engine = engine; inputs = continuation
             defer { stopCapture() }
-            let observation = Task { await observeInterruptions() }
-            defer { observation.cancel() }
+            let center = NotificationCenter.default
+            let observers = observeInterruptions(center, engine: engine, analyzer: analyzer)
+            defer { observers.forEach { center.removeObserver($0) } }
             guard
                 try await start(
                     analyzer, engine: engine, format: format, stream: stream, continuation: continuation
@@ -91,7 +93,8 @@
 
         private func start(
             _ analyzer: SpeechAnalyzer, engine: AVAudioEngine, format: AVAudioFormat,
-            stream: AsyncStream<AnalyzerInput>, continuation: AsyncStream<AnalyzerInput>.Continuation
+            stream: AsyncThrowingStream<AnalyzerInput, any Error>,
+            continuation: AsyncThrowingStream<AnalyzerInput, any Error>.Continuation
         ) async throws -> Bool {
             do {
                 try await analyzer.prepareToAnalyze(in: format)
@@ -119,21 +122,6 @@
             } catch {
                 await analyzer.cancelAndFinishNow()
                 throw NativeCaptureFailure.audio
-            }
-        }
-
-        private func observeInterruptions() async {
-            for await notification in NotificationCenter.default.notifications(
-                named: AVAudioSession.didBecomeInactiveNotification
-            ) {
-                guard
-                    let context = notification.userInfo?[AVAudioSession.deactivationContextKey]
-                        as? AVAudioSession.DeactivationContext,
-                    context.source == .system
-                else { continue }
-                interrupted = true
-                await finish()
-                return
             }
         }
 
@@ -213,8 +201,52 @@
         }
     }
     extension SpeechCaptureTranscriber {
+        private func observeInterruptions(
+            _ center: NotificationCenter, engine: AVAudioEngine, analyzer: SpeechAnalyzer
+        ) -> [any NSObjectProtocol] {
+            let names: [Notification.Name] = [
+                AVAudioSession.didBecomeInactiveNotification, AVAudioSession.routeChangeNotification,
+                AVAudioSession.mediaServicesWereResetNotification, .AVAudioEngineConfigurationChange,
+            ]
+            return names.map { name in
+                center.addObserver(
+                    forName: name, object: name == .AVAudioEngineConfigurationChange ? engine : nil, queue: nil
+                ) { [weak self] notification in
+                    guard Self.interruptsCapture(notification) else { return }
+                    Task { await self?.interrupt(analyzer) }
+                }
+            }
+        }
+
+        private nonisolated static func interruptsCapture(_ notification: Notification) -> Bool {
+            switch notification.name {
+            case AVAudioSession.didBecomeInactiveNotification:
+                let context =
+                    notification.userInfo?[AVAudioSession.deactivationContextKey]
+                    as? AVAudioSession.DeactivationContext
+                return context?.source == .system
+            case AVAudioSession.routeChangeNotification:
+                let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                return reason == AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue
+                    || reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+                    || reason == AVAudioSession.RouteChangeReason.noSuitableRouteForCategory.rawValue
+                    || reason == AVAudioSession.RouteChangeReason.routeConfigurationChange.rawValue
+            default:
+                return true
+            }
+        }
+
+        private func interrupt(_ analyzer: SpeechAnalyzer) async {
+            guard self.analyzer === analyzer, !stopRequested else { return }
+            interrupted = true
+            stopRequested = true
+            stopInput()
+            await analyzer.cancelAndFinishNow()
+        }
+
         private nonisolated static func installTap(
-            on node: AVAudioInputNode, format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation
+            on node: AVAudioInputNode, format: AVAudioFormat,
+            continuation: AsyncThrowingStream<AnalyzerInput, any Error>.Continuation
         ) throws {
             let hardware = node.inputFormat(forBus: 0)
             let input = node.outputFormat(forBus: 0)
@@ -226,7 +258,9 @@
             do {
                 try node.__installTap(onBus: 0, bufferSize: 4096, format: input, error: ()) { buffer, _ in
                     if let converted = convert(buffer, to: format, with: converter) {
-                        continuation.yield(AnalyzerInput(buffer: converted))
+                        if case .dropped = continuation.yield(AnalyzerInput(buffer: converted)) {
+                            continuation.finish(throwing: NativeCaptureFailure.audio)
+                        }
                     }
                 }
             } catch {

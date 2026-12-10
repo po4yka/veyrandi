@@ -12,22 +12,20 @@
         static func resolve() async throws -> NativeRecordPlaceResult {
             let session = CLServiceSession(authorization: .whenInUse)
             defer { session.invalidate() }
-            try await awaitConsent()
+            try await NativePlaceTimeLimit.result(within: .seconds(30)) { try await awaitConsent() }
             try Task.checkCancellation()
-            guard let location = await NativePlaceTimeLimit.value({ try await position() }) else {
-                throw Failure.unavailable
-            }
+            let location = try await NativePlaceTimeLimit.result { try await position() }
             let accuracy = location.horizontalAccuracy >= 0 ? location.horizontalAccuracy : nil
             let geo = try GeoLocation(
                 latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
                 accuracyMeters: accuracy)
             try Task.checkCancellation()
-            let named = await NativePlaceTimeLimit.value { () -> (name: String?, address: String?) in
+            let named = try await NativePlaceTimeLimit.result { () -> (name: String?, address: String?) in
                 guard let lookup = ReverseLookup(location: location) else { return (nil, nil) }
                 return try await lookup.result()
             }
-            guard let name = named?.name else { throw Failure.unavailable }
-            return .init(name: name, location: geo, address: named?.address)
+            guard let name = named.name else { throw Failure.unavailable }
+            return .init(name: name, location: geo, address: named.address)
         }
 
         @MainActor
@@ -59,11 +57,17 @@
         @MainActor
         private static func awaitConsent() async throws {
             let manager = CLLocationManager()
+            if NativeLocationAccess(manager.authorizationStatus) == .denied { throw Failure.denied }
             guard manager.authorizationStatus == .notDetermined else { return }
             for try await update in CLLocationUpdate.liveUpdates() {
                 try check(update)
-                if manager.authorizationStatus != .notDetermined { return }
+                switch NativeLocationAccess(manager.authorizationStatus) {
+                case .allowed: return
+                case .denied: throw Failure.denied
+                case .notAsked: break
+                }
             }
+            throw Failure.unavailable
         }
 
         @MainActor
@@ -86,49 +90,50 @@
     enum NativePlaceTimeLimit {
         @MainActor
         private final class Waiter<Value: Sendable> {
-            private var continuation: CheckedContinuation<Value?, Never>?
+            var continuation: CheckedContinuation<Value, any Error>?
+            var work: Task<Void, Never>?
+            var timer: Task<Void, Never>?
 
-            init(_ continuation: CheckedContinuation<Value?, Never>) { self.continuation = continuation }
-
-            func finish(_ value: Value?) {
-                continuation?.resume(returning: value)
-                continuation = nil
+            func finish(_ result: Result<Value, any Error>) {
+                guard let continuation else { return }
+                self.continuation = nil
+                work?.cancel()
+                timer?.cancel()
+                work = nil
+                timer = nil
+                continuation.resume(with: result)
             }
         }
 
         @MainActor
-        private final class Stop {
-            var run: (() -> Void)?
+        static func result<Value: Sendable>(
+            within limit: Duration = .seconds(10),
+            wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+            _ work: @escaping @MainActor () async throws -> Value
+        ) async throws -> Value {
+            try Task.checkCancellation()
+            let waiter = Waiter<Value>()
+            return try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    waiter.continuation = continuation
+                    waiter.work = Task {
+                        do { waiter.finish(.success(try await work())) } catch { waiter.finish(.failure(error)) }
+                    }
+                    waiter.timer = Task {
+                        do { try await wait(limit) } catch { return }
+                        waiter.finish(.failure(NativeCurrentPlace.Failure.unavailable))
+                    }
+                }
+            } onCancel: {
+                Task { @MainActor in waiter.finish(.failure(CancellationError())) }
+            }
         }
 
         @MainActor
         static func value<Value: Sendable>(
             within limit: Duration = .seconds(10), _ work: @escaping @MainActor () async throws -> Value
         ) async -> Value? {
-            guard !Task.isCancelled else { return nil }
-            let stop = Stop()
-            return await withTaskCancellationHandler {
-                await withCheckedContinuation { continuation in
-                    let waiter = Waiter(continuation)
-                    let task = Task { @MainActor in
-                        do {
-                            waiter.finish(try await work())
-                        } catch {
-                            waiter.finish(nil)
-                        }
-                    }
-                    stop.run = {
-                        task.cancel()
-                        waiter.finish(nil)
-                    }
-                    Task { @MainActor in
-                        try? await Task.sleep(for: limit)
-                        stop.run?()
-                    }
-                }
-            } onCancel: {
-                Task { @MainActor in stop.run?() }
-            }
+            do { return try await result(within: limit, work) } catch { return nil }
         }
     }
 #endif

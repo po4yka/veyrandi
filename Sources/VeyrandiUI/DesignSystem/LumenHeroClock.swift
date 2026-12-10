@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Combine
     import SwiftUI
 
     @MainActor
@@ -10,6 +11,7 @@
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenCover) private var cover
+        @Environment(\.applicationLockSession) private var lock
 
         var moves: Bool { !reduceMotion }
 
@@ -18,7 +20,8 @@
                 if LumenLaunchArgument.stopped.contains("hero") { return false }
             #endif
             return LumenLoop.Conditions(
-                onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
+                onScreen: appeared && visible, sceneActive: scenePhase == .active,
+                covered: cover?.isCovered == true || lock?.shouldCover == true,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs
         }
@@ -34,11 +37,15 @@
                 }
                 .onDisappear { appeared = false }
                 .onScrollVisibilityChange(threshold: 0.05) { visible = $0 }
-                .onReceive(center.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-                    Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+                .onReceive(
+                    center.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+                ) { _ in
+                    lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
                 }
-                .onReceive(center.publisher(for: ProcessInfo.thermalStateDidChangeNotification)) { _ in
-                    Task { @MainActor in hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState) }
+                .onReceive(
+                    center.publisher(for: ProcessInfo.thermalStateDidChangeNotification).receive(on: DispatchQueue.main)
+                ) { _ in
+                    hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
                 }
         }
     }

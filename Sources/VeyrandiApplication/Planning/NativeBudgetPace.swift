@@ -134,7 +134,8 @@ public struct NativeBudgetPace: Hashable, Sendable {
         var total = ExactQuantity(value: .zero, unit: capacity.unit)
         var days: [Day] = []
         var day = dates.start
-        while day <= min(dates.end, today) {
+        let through = min(dates.end, today)
+        while day <= through {
             let spent = spending[day] ?? ExactQuantity(value: .zero, unit: capacity.unit)
             total = try total.adding(spent)
             guard let figure = NativeBudgetFigure(total) else {
@@ -142,6 +143,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
             }
             let isOver = try total.value.compared(to: capacity.value) == .orderedDescending
             days.append(Day(day: day, spending: spent, cumulative: total, cumulativeFigure: figure, isOver: isOver))
+            if day == through { break }
             day = try day.adding(days: 1)
         }
         return days
@@ -212,6 +214,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
         for value in try pace.line() {
             guard let figure = NativeBudgetFigure(value) else { return nil }
             line.append(.init(day: day, value: figure.plotted))
+            if day == dates.end { break }
             day = try day.adding(days: 1)
         }
         let inside = dates.contains(today)

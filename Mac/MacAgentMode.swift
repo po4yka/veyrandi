@@ -32,11 +32,13 @@ enum MacAgentFiles {
                 return NativeAutomationSeal { Data(repeating: 7, count: 32) }
             }
         #endif
-        return NativeAutomationKeychain.seal
+        return NativeAutomationKeychain.device.seal
     }
 
     static func imports(root: URL) -> NativeHistoryImportStore {
-        NativeHistoryImportStore(folder: root.appending(path: "Automation").appending(path: "Imports"))
+        NativeHistoryImportStore(
+            folder: root.appending(path: "Automation").appending(path: "Imports"),
+            grants: grants(root: root), now: Date.init)
     }
 
     static func proposals(root: URL) -> NativeAgentProposalStore {
@@ -55,21 +57,44 @@ enum MacAgentFiles {
 }
 
 enum MacAgentMode {
-    static func run() async {
+    static func register() -> Int32 {
+        _ = signal(SIGPIPE, SIG_IGN)
+        do {
+            guard let data = try FileHandle.standardInput.read(upToCount: 96), data.count < 96,
+                let token = String(data: data, encoding: .utf8)
+            else { return 1 }
+            let root = try MacBookStore.location().root
+            let access = NativeAgentAccess(store: MacAgentFiles.grants(root: root), token: token, now: Date.init)
+            let grant = try access.grant()
+            guard grant.book != nil else { return 1 }
+            try NativeAutomationKeychain.device.saveRegistration(token, for: grant.id)
+            try FileHandle.standardOutput.write(contentsOf: Data("\(grant.id.uuidString)\n".utf8))
+            return 0
+        } catch {
+            return 1
+        }
+    }
+
+    static func run(arguments: [String]) async {
+        _ = signal(SIGPIPE, SIG_IGN)
         let server: NativeAgentServer
         do {
-            server = try await makeServer()
+            server = try await makeServer(arguments: arguments)
         } catch {
             server = refusing("book-store")
         }
         do {
             for try await line in FileHandle.standardInput.bytes.lines where !line.isEmpty {
                 if let reply = await server.handle(Data(line.utf8)) {
-                    FileHandle.standardOutput.write(reply + Data("\n".utf8))
+                    do { try FileHandle.standardOutput.write(contentsOf: reply + Data("\n".utf8)) } catch { return }
                 }
             }
         } catch {
-            FileHandle.standardError.write(Data("veyrandi agent: input failed\n".utf8))
+            do {
+                try FileHandle.standardError.write(contentsOf: Data("veyrandi agent: input failed\n".utf8))
+            } catch {
+                NativeFailureLog.record("Mac agent diagnostic write", error)
+            }
         }
     }
 
@@ -77,11 +102,26 @@ enum MacAgentMode {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
     }
 
-    private static func makeServer() async throws -> NativeAgentServer {
+    private static func makeServer(arguments: [String]) async throws -> NativeAgentServer {
         let root = try MacBookStore.location().root
-        let access = NativeAgentAccess(
-            store: MacAgentFiles.grants(root: root),
-            token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable], now: Date.init)
+        let grants = MacAgentFiles.grants(root: root)
+        let token: String?
+        if arguments.isEmpty {
+            token = ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable]
+        } else {
+            guard arguments.count == 2, arguments[0] == "--grant", let id = UUID(uuidString: arguments[1]) else {
+                return refusing("token-unknown")
+            }
+            do {
+                let grant = try grants.grant(id: id)
+                if grant.revokedAt != nil { return refusing("token-revoked") }
+                if grant.expiresAt <= Date() { return refusing("token-expired") }
+                token = try NativeAutomationKeychain.device.registeredToken(for: id)
+            } catch {
+                return refusing("token-unknown")
+            }
+        }
+        let access = NativeAgentAccess(store: grants, token: token, now: Date.init)
         let grant: NativePersonalAPIGrant
         do throws(NativeAgentRefusal) {
             grant = try access.grant()
@@ -113,6 +153,51 @@ enum MacAgentMode {
     private static func refusing(_ reason: String) -> NativeAgentServer {
         NativeAgentServer(version: version, instructions: NativeAgentGuidance.instructions, tools: []) {
             () throws(NativeAgentRefusal) in throw NativeAgentRefusal(reason: reason)
+        }
+    }
+}
+
+@MainActor
+final class MacLedgerMonitoring {
+    private var windows: Set<UUID> = []
+    private var monitor: Task<Void, Never>?
+    private var polling: Task<Void, Never>?
+    private var schedule = NativeSyncSchedule.Foreground.inactive
+
+    func openWindow(_ id: UUID, ledger: MacLedger) {
+        windows.insert(id)
+        guard monitor == nil else { return }
+        monitor = Task { [weak ledger] in
+            let changes = MacAgentSignal.changes()
+            if ledger?.read == nil {
+                await ledger?.open()
+            } else {
+                await ledger?.reload()
+            }
+            for await _ in changes { await ledger?.reload() }
+        }
+    }
+
+    func closeWindow(_ id: UUID, ledger: MacLedger) {
+        windows.remove(id)
+        if ledger.syncPanel == id { ledger.syncPanel = nil }
+        guard windows.isEmpty else { return }
+        monitor?.cancel()
+        monitor = nil
+        scheduleSync(.inactive, lowPower: false, ledger: ledger)
+    }
+
+    func scheduleSync(_ next: NativeSyncSchedule.Foreground, lowPower: Bool, ledger: MacLedger) {
+        guard schedule != next else { return }
+        schedule = next
+        polling?.cancel()
+        guard next != .inactive else { polling = nil; return }
+        polling = Task { [weak ledger] in
+            while !Task.isCancelled {
+                await ledger?.sync()
+                guard let interval = NativeSyncSchedule.pollInterval(lowPower: lowPower) else { return }
+                do { try await Task.sleep(for: interval) } catch { return }
+            }
         }
     }
 }

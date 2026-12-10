@@ -1,8 +1,10 @@
 import Foundation
+import SwiftData
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
+
+@testable import VeyrandiPersistence
 
 @Suite("Native registry restore recovery")
 struct NativeLocalRegistryRecoveryTests {
@@ -154,6 +156,7 @@ struct NativePairedTransferTests {
         }
         let unaccepted = try await fixture.registry().transferBooks(at: Date())
         #expect(unaccepted.map { $0.read.basis } == books.map { $0.read.basis })
+        try await verifyAbandonedStage(oneBook, original: first.read)
         let access = NativeSpaceAccessDisk(root: fixture.disk.directory)
         try access.save(.init(spaceID: second.book.spaceID, role: .viewer, issuedAt: Date()))
         await #expect(throws: NativeSpaceAccessError.notAllowed) {
@@ -179,6 +182,15 @@ struct NativePairedTransferTests {
         try await verifyDeletion(reopened, transfer: transfer, fixture: fixture)
     }
 
+    private func verifyAbandonedStage(
+        _ repository: SwiftDataLedgerRepository, original: FinancialEngineRead
+    ) async throws {
+        let head = FetchDescriptor<StoredLedgerHead>()
+        #expect(try repository.makeContext().fetch(head).first?.preparedTransfer != nil)
+        #expect(try await repository.read(spaceID: original.basis.spaceID) == original)
+        #expect(try repository.makeContext().fetch(head).first?.preparedTransfer == nil)
+    }
+
     private func verifyDeletion(
         _ books: [NativeTransferBook], transfer: NativeBookTransfer, fixture: RegistryRecoveryFixture
     ) async throws {
@@ -188,7 +200,11 @@ struct NativePairedTransferTests {
         let other = try #require(books.first { $0.book.spaceID != selected })
         let review = try await registry.prepareDeletion(
             source: removed.read.basis, replacementSpaceID: other.book.spaceID)
+        let stray = fixture.disk.directory.appending(path: "book-transfers").appending(path: ".DS_Store")
+        let unrelated = Data("Synthetic unrelated file".utf8)
+        try unrelated.write(to: stray)
         #expect(try await registry.delete(review, at: Date()).cleanup == .complete)
+        #expect(try Data(contentsOf: stray) == unrelated)
         let url = fixture.disk.directory.appending(path: "book-transfers").appending(
             path: transfer.correlation.id.rawValue.uuidString)
         let receipt = try String(contentsOf: url, encoding: .utf8)

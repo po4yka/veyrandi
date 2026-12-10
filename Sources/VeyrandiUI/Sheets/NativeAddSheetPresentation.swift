@@ -117,7 +117,11 @@
         private func reconcile() {
             guard mounted, !presenting, !dismissing else { return }
             if let host {
-                if !desired { dismiss(host) }
+                if host.presentingViewController == nil {
+                    finish(token)
+                } else if !desired {
+                    dismiss(host)
+                }
             } else if desired, canPresent {
                 presentAdd()
             }
@@ -165,6 +169,7 @@
                 presenting = false
                 schedule()
             }
+            if controller.presentingViewController == nil { finish(currentToken) }
         }
 
         private func configure(_ next: NativeAddSheetOptions) {
@@ -230,7 +235,10 @@
             let controller = host
             host = nil
             controller?.presentationController?.delegate = nil
-            controller?.dismiss(animated: false)
+            guard let controller else { return }
+            if controller.presentingViewController != nil { controller.dismiss(animated: false) }
+            let change = onPresentationChange
+            Task { change(false) }
         }
     }
 
@@ -251,6 +259,7 @@
         let attachments: (any NativeAttachmentStore)?
         let attachmentsUnavailable: Bool
         let writable: Bool
+        let lock: AppLockSession?
 
         init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState) {
             self.ledger = ledger
@@ -268,6 +277,7 @@
             attachments = values.nativeAttachmentStore
             attachmentsUnavailable = values.nativeAttachmentsUnavailable
             writable = values.nativeBookWritable
+            lock = values.applicationLockSession
         }
 
         func content(_ sheet: AddSheet) -> AnyView {
@@ -286,6 +296,7 @@
                     .environment(\.nativeAttachmentStore, attachments)
                     .environment(\.nativeAttachmentsUnavailable, attachmentsUnavailable)
                     .environment(\.nativeBookWritable, writable)
+                    .environment(\.applicationLockSession, lock)
                     .tint(ShellTint.color(for: palette))
             )
         }

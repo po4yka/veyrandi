@@ -118,7 +118,8 @@ public struct NativeLongevityModel: Sendable {
         if let invalid = invalid(profile, on: today) { return invalid }
         let stored = NativeLongevityRecord.Profile(
             country: profile.country, birthYear: profile.birthYear, choice: profile.choice, source: profile.source,
-            basis: profile.basis)
+            basis: profile.basis,
+            levels: Dictionary(uniqueKeysWithValues: profile.levels.map { ($0.key.rawValue, $0.value) }))
         var next = record
         if next.profile != stored { next.count = nil }
         next.profile = stored

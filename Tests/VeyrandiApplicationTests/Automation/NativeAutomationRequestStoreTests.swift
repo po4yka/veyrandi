@@ -36,6 +36,24 @@ struct NativeAutomationRequestStoreTests {
         #expect(store.pending() == [two])
     }
 
+    @Test func concurrentUpdatesPreserveBothTheRemovalAndEachNewRequest() async throws {
+        let original = try request()
+        let requests = try (1...8).map { try request(String($0)) }
+        let file = url
+        let store = NativeAutomationRequestStore(url: file)
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        try store.add(original)
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try NativeAutomationRequestStore(url: file).remove([original]) }
+            for one in requests {
+                group.addTask { try NativeAutomationRequestStore(url: file).add(one) }
+            }
+            try await group.waitForAll()
+        }
+        #expect(Set(store.pending().map(\.id)) == Set(requests.map(\.id)))
+        #expect(store.pending().count == requests.count)
+    }
+
     @Test func anUnreadableFileGivesNoRequest() throws {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

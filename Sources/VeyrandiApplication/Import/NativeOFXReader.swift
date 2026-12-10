@@ -24,7 +24,9 @@ public enum NativeOFXReader {
             let account = "\(statement.kind) \(index + 1)"
             for (position, item) in statement.transactions.enumerated() {
                 rows.append([
-                    date(item["DTPOSTED"] ?? ""), item["TRNAMT"] ?? "", item["CURSYM"] ?? statement.currency,
+                    date(item["DTPOSTED"] ?? ""),
+                    item["TRNAMT"]?.replacingOccurrences(of: ",", with: ".") ?? "",
+                    item["CURSYM"] ?? statement.currency,
                     item["NAME"] ?? item["PAYEE"] ?? "", item["MEMO"] ?? "", item["TRNTYPE"] ?? "",
                     many ? account : "", many ? statement.accountType : "",
                 ])

@@ -162,10 +162,12 @@
                     case .off, .sweep: responses.stop()
                     }
                 }
-                .onDisappear { responses.stop() }
+                .onDisappear {
+                    responses.stop(); meter.cancel()
+                }
                 .task {
                     guard let seconds = LumenLabLaunch.measure else { return }
-                    try? await Task.sleep(for: .seconds(3))
+                    do { try await Task.sleep(for: .seconds(3)) } catch { return }
                     meter.start(name: run, seconds: seconds)
                 }
             }

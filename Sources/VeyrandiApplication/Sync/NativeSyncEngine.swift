@@ -109,8 +109,11 @@ public actor NativeSyncEngine {
     }
 
     public func disable() async throws {
-        guard try await services.keys.pendingRemoval(spaceID: spaceID) != nil else { return try await stopped() }
-        try await queue.run { try await self.stoppedDuringRemoval() }
+        if try await services.keys.pendingRemoval(spaceID: spaceID) != nil {
+            try await queue.run { try await self.stoppedDuringRemoval() }
+        } else {
+            try await queue.stop { try await self.stoppedDuringRemoval() }
+        }
     }
 
     func stopped() async throws {
@@ -159,7 +162,9 @@ public actor NativeSyncEngine {
     public func sync(at instant: Date? = nil, relatedChoice: NativeRelatedChoice? = nil) async throws
         -> NativeSyncStatus
     {
-        try await queue.run { try await self.synced(at: instant ?? self.now(), choice: relatedChoice) }
+        try await queue.run(allowingStop: true) {
+            try await self.synced(at: instant ?? self.now(), choice: relatedChoice)
+        }
     }
 
     func synced(at instant: Date, choice: NativeRelatedChoice?) async throws -> NativeSyncStatus {
@@ -179,7 +184,7 @@ public actor NativeSyncEngine {
         try await Task { [state] in try await self.saveWhileEnabled(state) }.value
         let ring = try await keyRing()
         if canUpload { state = try await upload(state, ring: ring) }
-        try await exchangeRelated(ring: ring, canWriteBook: canUpload, choice: choice)
+        try await exchangeRelated(ring: ring, salt: state.salt, canWriteBook: canUpload, choice: choice)
         state.lastSync = instant
         if canUpload {
             try await requireEnabled()
@@ -218,14 +223,14 @@ extension NativeSyncEngine {
     }
 
     private func exchangeRelated(
-        ring: [Int: NativeSyncKey], canWriteBook: Bool, choice: NativeRelatedChoice?
+        ring: [Int: NativeSyncKey], salt: Data?, canWriteBook: Bool, choice: NativeRelatedChoice?
     ) async throws {
         guard let related = services.related else { return }
         guard let account = try await services.transport.accountIdentity() else {
             throw NativeSyncError.accountUnavailable
         }
         try await requireEnabled()
-        try await related.exchange(keys: ring, account: account, canWriteBook: canWriteBook, choice: choice)
+        try await related.exchange(keys: ring, salt: salt, account: account, canWriteBook: canWriteBook, choice: choice)
     }
 
     fileprivate func restore(_ previous: NativeSyncVault?, grantMade: Bool) async {

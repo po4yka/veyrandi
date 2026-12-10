@@ -46,8 +46,11 @@ public struct NativeRelatedAttachmentSource: NativeAttachmentDownloading {
 
     public func download(_ attachment: NativeAttachment, spaceID: SpaceID) async throws -> Data {
         guard attachment.attachment.metadata.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
-        guard let first = try await keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        let ring = try await keys.epochKeys(spaceID: spaceID).merging([1: first]) { current, _ in current }
+        guard let vault = try await keys.vault(spaceID: spaceID), let first = try vault.key() else {
+            throw NativeSyncError.missingKey
+        }
+        let ring = try vault.epochKeys().merging([1: first]) { current, _ in current }
+        let transport = transport.scoped(to: vault.lastCopy?.salt)
         let object = NativeRelatedObject.blob(attachment.id.rawValue)
         guard let version = try await transport.version(object, in: spaceID) else {
             throw NativeAttachmentFailure.damaged

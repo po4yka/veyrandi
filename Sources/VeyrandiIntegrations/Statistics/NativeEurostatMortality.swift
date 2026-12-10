@@ -20,6 +20,8 @@ public struct NativeEurostatMortality: Sendable {
         let response: SecureHTTPResponse
         do {
             response = try await transport.send(SecureHTTPRequest(url: url, headers: ["Accept": "application/json"]))
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw NativeStatisticsError.unavailable
         }

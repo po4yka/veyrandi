@@ -647,6 +647,40 @@
         }
       }
     },
+    "Replace the token file?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace the token file?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить файл токенов?"
+          }
+        }
+      }
+    },
+    "Replace tokens" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace tokens"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить токены"
+          }
+        }
+      }
+    },
     "Scan or paste the kit from the device that turned on sync." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -745,6 +779,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
+          }
+        }
+      }
+    },
+    "The token file cannot be read. Continue to make a new token and revoke the earlier tokens." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The token file cannot be read. Continue to make a new token and revoke the earlier tokens."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать файл токенов. Если продолжить, приложение создаст новый токен и отзовёт прежние."
           }
         }
       }

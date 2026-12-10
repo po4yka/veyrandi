@@ -7,6 +7,8 @@ import VeyrandiPersistence
 @testable import VeyrandiIntegrations
 
 #if os(macOS)
+    import Security
+
     struct NativeSyncKeychainRoundTripTests {
         private let service = "dev.po4yka.veyrandi.tests.sync.\(UUID().uuidString.lowercased())"
         private let crypto = CryptoKitSyncCrypto()
@@ -113,6 +115,36 @@ import VeyrandiPersistence
             try await store.write(new)
             #expect(try await store.slots(book).count == 1)
             #expect(try await store.key(spaceID: book) == newKey)
+        }
+
+        @Test(arguments: [false, true])
+        func anUnreadableAlternateSlotDoesNotHideTheReadableVault(wrongBook: Bool) async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            let key = try crypto.newKey()
+            try await store.write(try entered(book, key: key, kit: try crypto.newRecoveryKit(spaceID: book)))
+            let malformed =
+                wrongBook ? try JSONEncoder().encode(NativeSyncVault(spaceID: SpaceID())) : Data("truncated".utf8)
+            try insertSlot(malformed, book: book, in: keychain)
+            #expect(try await store.vault(spaceID: book)?.key() == key)
+
+            try await store.removeVault(spaceID: book)
+            try insertSlot(malformed, book: book, in: keychain)
+            await #expect(throws: NativeSyncError.missingKey) { try await store.vault(spaceID: book) }
+        }
+
+        private func insertSlot(_ bytes: Data, book: SpaceID, in keychain: TemporaryKeychain) throws {
+            let attributes: [CFString: Any] = [
+                kSecClass: kSecClassGenericPassword,
+                kSecAttrService: service,
+                kSecAttrAccount: book.rawValue.uuidString + ".item.1",
+                kSecAttrSynchronizable: false,
+                kSecUseKeychain: try keychain.open(),
+                kSecValueData: bytes,
+            ]
+            try #require(SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess)
         }
 
         @Test func theItemsAreNotSynchronizable() async throws {

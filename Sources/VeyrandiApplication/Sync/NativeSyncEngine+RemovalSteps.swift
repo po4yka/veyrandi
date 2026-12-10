@@ -1,3 +1,5 @@
+import Foundation
+
 extension NativeSyncEngine {
     func continuedRemoval(_ start: NativeSyncPendingRemoval) async throws -> NativeSyncRemovalResult {
         var pending = start
@@ -33,8 +35,9 @@ extension NativeSyncEngine {
             break
         case let read:
             if read == .noZone {
-                try await services.transport.makeZone(salt: salt, spaceID: spaceID)
                 pending.uploaded = []
+                try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
+                try await services.transport.makeZone(salt: salt, spaceID: spaceID)
             }
             pending = try await fill(pending, made: made, key: key, kit: kit)
             pending.stepSixStarted = true
@@ -57,15 +60,16 @@ extension NativeSyncEngine {
             .sorted(by: NativeSyncCommand.precedes)
         var batch: [NativeSyncEnvelope] = []
         for command in waiting {
-            batch.append(try seal(command, key: key, epoch: 1))
-            if batch.count >= Self.batchSize {
-                pending.uploaded.formUnion(try await put(batch, salt: salt, ring: ring).written)
-                try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
+            let envelope = try seal(command, key: key, epoch: 1)
+            if isFull(batch, adding: envelope) {
+                pending = try await writeRemovalBatch(batch, pending: pending, salt: salt, ring: ring)
                 batch = []
             }
+            batch.append(envelope)
         }
-        if !batch.isEmpty { pending.uploaded.formUnion(try await put(batch, salt: salt, ring: ring).written) }
-        try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
+        if !batch.isEmpty {
+            pending = try await writeRemovalBatch(batch, pending: pending, salt: salt, ring: ring)
+        }
         guard let deviceID = try await services.state.read(spaceID: spaceID)?.deviceID ?? services.device.id else {
             throw NativeSyncError.notEnabled
         }
@@ -74,11 +78,31 @@ extension NativeSyncEngine {
             try [deviceEnvelope(own.device, entered: own.device.entered, key: key, epoch: 1)]
             + made.remaining.map { try deviceEnvelope($0, entered: nil, key: key, epoch: 1) }
         let written = try await services.transport.upload(records, salt: salt, spaceID: spaceID).written
-        guard written.contains(own.device.id) else { throw NativeSyncError.transport }
+        guard written.isSuperset(of: records.map(\.header.objectID)) else { throw NativeSyncError.transport }
         for device in made.granted {
             try await services.transport.writeGrant(
                 try services.crypto.sealGrant(kit, to: device.publicKey, salt: salt), for: device.syncID, salt: salt,
                 spaceID: spaceID)
+        }
+        if let related = services.related {
+            let source = try NativeRelatedCopy(
+                salt: pending.oldSalt, keys: made.sourceKeys.mapValues(NativeSyncKey.init(bytes:)))
+            try await related.copy(
+                from: source, to: .init(salt: salt, keys: ring), uploaded: pending.uploaded,
+                account: try await ownerAccount())
+        }
+        return pending
+    }
+
+    private func writeRemovalBatch(
+        _ batch: [NativeSyncEnvelope], pending start: NativeSyncPendingRemoval, salt: Data, ring: [Int: NativeSyncKey]
+    ) async throws -> NativeSyncPendingRemoval {
+        let result = try await put(batch, salt: salt, ring: ring)
+        var pending = start
+        pending.uploaded.formUnion(result.written)
+        try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
+        guard result.written.isSuperset(of: batch.map(\.header.objectID)) else {
+            throw result.contested.isEmpty ? NativeSyncError.transport : NativeSyncError.operationConflict
         }
         return pending
     }

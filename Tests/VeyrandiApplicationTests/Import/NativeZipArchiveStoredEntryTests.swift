@@ -37,6 +37,16 @@ struct NativeZipArchiveStoredEntryTests {
         #expect(try zip.stream("missing") == nil)
     }
 
+    @Test func reachingTheDeclaredSizeWithoutTheFinalBlockIsAnError() {
+        let packed = Data([0, 3, 0, 252, 255, 97, 98, 99])
+        let stream = NativeZipEntryStream(packed: packed, size: 3, deflated: true)
+        stream.open()
+        defer { stream.close() }
+        var buffer = [UInt8](repeating: 0, count: 3)
+        #expect(stream.read(&buffer, maxLength: buffer.count) == -1)
+        #expect(stream.streamError as? NativeBankFileError == .unreadable)
+    }
+
     @Test func theStreamKeepsNoBufferPropertiesOrRunLoop() throws {
         let zip = try NativeZipArchive(archive(name: "a.txt", content: "abc"))
         let stream = try #require(try zip.stream("a.txt"))

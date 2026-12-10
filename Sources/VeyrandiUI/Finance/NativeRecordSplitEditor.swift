@@ -65,15 +65,16 @@
                 : Localizer(locale: locale).money(money)
         }
 
-        private func amountBinding(_ index: Int) -> Binding<String> {
-            let id = parts[index].id
-            return Binding(
+        private func partIndex(_ id: UUID) -> Int? { parts.firstIndex { $0.id == id } }
+
+        private func amountBinding(_ id: UUID) -> Binding<String> {
+            Binding(
                 get: {
-                    guard parts.indices.contains(index), parts[index].id == id else { return "" }
+                    guard let index = partIndex(id) else { return "" }
                     return !hidden || (focused == .amount(id) && typed.contains(id)) ? parts[index].amount : ""
                 },
                 set: { value in
-                    guard parts.indices.contains(index), parts[index].id == id else { return }
+                    guard let index = partIndex(id) else { return }
                     guard !hidden || focused == .amount(id) else { return }
                     typed.insert(id)
                     parts[index].amount = value
@@ -88,7 +89,9 @@
                 } header: {
                     Text.shell("Original")
                 }
-                ForEach(Array(parts.enumerated()), id: \.element.id) { index, _ in partSection(index) }
+                ForEach(Array(parts.enumerated()), id: \.element.id) { index, part in
+                    partSection(part, index: index)
+                }
                 Section {
                     if parts.count < NativeRecordSplit.maximumParts {
                         Button {
@@ -159,7 +162,8 @@
             .accessibilityIdentifier("native.record.split.remainder")
         }
 
-        private func useRemainder(_ index: Int) {
+        private func useRemainder(_ id: UUID) {
+            guard let index = partIndex(id) else { return }
             let others = amounts.enumerated().filter { $0.offset != index }.compactMap(\.element)
             guard let left = NativeRecordSplit.remainderIfAvailable(of: event, amounts: others), left.isPositive else {
                 parts[index].amount = ""
@@ -194,25 +198,27 @@
     }
 
     extension NativeRecordSplitEditor {
-        private func partSection(_ index: Int) -> some View {
+        private func partSection(_ part: Part, index: Int) -> some View {
             Section {
-                TextField(text: amountBinding(index)) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
+                TextField(text: amountBinding(part.id)) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
-                    .focused($focused, equals: .amount(parts[index].id))
+                    .focused($focused, equals: .amount(part.id))
                     .monospacedDigit()
                     .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))
                     .accessibilityIdentifier("native.record.split.amount.\(index)")
                 Button {
-                    useRemainder(index)
+                    useRemainder(part.id)
                 } label: {
                     Text.shell("Use remainder")
                 }
                 .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.remainder.\(index)")
-                categoryRow(index)
-                noteRow(index)
+                categoryRow(part, index: index)
+                noteRow(part.id, index: index)
                 if parts.count > 2 {
                     Button(role: .destructive) {
+                        guard parts.count > 2, let index = partIndex(part.id) else { return }
+                        if focused == .amount(part.id) || focused == .note(part.id) { focused = nil }
                         parts.remove(at: index)
                     } label: {
                         Text.shell("Remove part")
@@ -224,8 +230,8 @@
             }
         }
 
-        @ViewBuilder private func categoryRow(_ index: Int) -> some View {
-            let picker = Picker(selection: use(index)) {
+        @ViewBuilder private func categoryRow(_ part: Part, index: Int) -> some View {
+            let picker = Picker(selection: use(part.id)) {
                 Text.shell("Uncategorized").tag(Use.category(nil))
                 ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
                     Text(verbatim: value.name).tag(Use.category(value.id))
@@ -241,7 +247,7 @@
                 Text.shell("Category")
             }
             if textSize.isAccessibilitySize {
-                let name = useName(parts[index])
+                let name = useName(part)
                 Menu {
                     picker.pickerStyle(.inline)
                 } label: {
@@ -267,14 +273,14 @@
             }
         }
 
-        private func use(_ index: Int) -> Binding<Use> {
+        private func use(_ id: UUID) -> Binding<Use> {
             Binding(
                 get: {
-                    guard parts.indices.contains(index) else { return .category(nil) }
+                    guard let index = partIndex(id) else { return .category(nil) }
                     return parts[index].transfer.map(Use.transfer) ?? .category(parts[index].category)
                 },
                 set: { value in
-                    guard parts.indices.contains(index) else { return }
+                    guard let index = partIndex(id) else { return }
                     switch value {
                     case .category(let id): parts[index].category = id; parts[index].transfer = nil
                     case .transfer(let id): parts[index].transfer = id; parts[index].category = nil
@@ -298,7 +304,7 @@
             }
         }
 
-        @ViewBuilder private func noteRow(_ index: Int) -> some View {
+        @ViewBuilder private func noteRow(_ id: UUID, index: Int) -> some View {
             if hidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
@@ -308,11 +314,11 @@
             } else {
                 TextField(
                     text: Binding(
-                        get: { parts.indices.contains(index) ? parts[index].note : "" },
-                        set: { if parts.indices.contains(index) { parts[index].note = $0 } }),
+                        get: { partIndex(id).map { parts[$0].note } ?? "" },
+                        set: { if let index = partIndex(id) { parts[index].note = $0 } }),
                     axis: .vertical
                 ) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
-                .focused($focused, equals: .note(parts[index].id))
+                .focused($focused, equals: .note(id))
                 .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.note.\(index)")
             }

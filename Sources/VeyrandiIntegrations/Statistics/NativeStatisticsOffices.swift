@@ -27,7 +27,13 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
         guard source.hasChannel, source.geographies.contains(geography) else { throw NativeStatisticsError.noChannel }
         let request = try Self.request(source, geography: geography)
         let response: SecureHTTPResponse
-        do { response = try await transport.send(request) } catch { throw NativeStatisticsError.unavailable }
+        do {
+            response = try await transport.send(request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw NativeStatisticsError.unavailable
+        }
         guard response.status == 200 else { throw NativeStatisticsError.unavailable }
         do {
             switch source {

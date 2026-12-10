@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -16,7 +17,8 @@ struct MacLedgerWindow: View {
     @State private var enteringExpense = false
 
     @State private var entryInput = MacEntryInput()
-    @State private var showingSync = false
+    @State private var windowID = UUID()
+    private var showingSync: Bool { ledger.syncPanel == windowID }
     @State private var showingAgents = false
     @State private var showingHistory = false
     @State private var selectedUnit: EntityID<AccountUnit>?
@@ -29,7 +31,7 @@ struct MacLedgerWindow: View {
                     .accessibilityHidden(covered)
                     .disabled(covered)
             }
-            if showingSync { panel(MacBookSyncView(ledger: ledger) { showingSync = false }) }
+            if showingSync { panel(MacBookSyncView(ledger: ledger, covered: covered) { ledger.syncPanel = nil }) }
             if showingAgents { panel(MacAgentAccessView(ledger: ledger) { showingAgents = false }) }
             if showingHistory { panel(MacHistoryImportView(ledger: ledger) { showingHistory = false }) }
             if covered {
@@ -55,7 +57,7 @@ struct MacLedgerWindow: View {
                         .disabled(!canEnterExpense)
                 }
                 if ledger.read != nil && !showingPanel && !enteringExpense {
-                    Button("iCloud sync", systemImage: "icloud") { showingSync = true }
+                    Button("iCloud sync", systemImage: "icloud") { ledger.syncPanel = windowID }
                         .accessibilityIdentifier("mac.sync.open")
                     Button("Agent access", systemImage: "terminal") { showingAgents = true }
                     if page == .review {
@@ -70,7 +72,10 @@ struct MacLedgerWindow: View {
             \.macExpenseEntry,
             canEnterExpense ? Binding(get: { enteringExpense }, set: { if $0 { beginExpense() } }) : nil
         )
-        .onAppear { active = NSApp.isActive }
+        .onAppear {
+            active = NSApp.isActive
+            ledger.monitoring.openWindow(windowID, ledger: ledger)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             active = true
         }
@@ -82,25 +87,14 @@ struct MacLedgerWindow: View {
             selectedUnit = nil
             entryInput = MacEntryInput()
         }
-        .task {
-            let changes = MacAgentSignal.changes()
-            if ledger.read == nil {
-                await ledger.open()
-            } else {
-                await ledger.reload()
-            }
-            for await _ in changes { await ledger.reload() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+        .onDisappear { ledger.monitoring.closeWindow(windowID, ledger: ledger) }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+        ) { _ in
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
-        .task(id: syncSchedule) {
-            guard syncSchedule != .inactive else { return }
-            while !Task.isCancelled {
-                await ledger.sync()
-                guard let interval = NativeSyncSchedule.pollInterval(lowPower: lowPower) else { return }
-                do { try await Task.sleep(for: interval) } catch { return }
-            }
+        .onChange(of: syncSchedule, initial: true) { _, next in
+            ledger.monitoring.scheduleSync(next, lowPower: lowPower, ledger: ledger)
         }
     }
 

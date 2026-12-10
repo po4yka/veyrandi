@@ -55,10 +55,10 @@ enum NativeNotificationBudget {
         return nearest.prefix(allowance(for: center, pending: pending)).map(\.element)
     }
 
-    static func held(_ identifiers: [String], dueNamespace: UUID?) -> [Center: Int] {
+    static func held(_ identifiers: [String]) -> [Center: Int] {
         var held: [Center: Int] = [:]
         for identifier in identifiers {
-            if NativeUpcomingDueNotificationCodec.owns(identifier, namespace: dueNamespace) {
+            if identifier.hasPrefix(NativeUpcomingDueNotificationCodec.base) {
                 held[.upcomingDue, default: 0] += 1
             } else if identifier.hasPrefix(UserNotificationsPurchaseReminderCenter.prefix) {
                 held[.purchase, default: 0] += 1

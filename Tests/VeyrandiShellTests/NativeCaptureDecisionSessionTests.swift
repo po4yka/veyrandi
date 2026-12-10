@@ -208,3 +208,55 @@ struct NativeCaptureDecisionSessionTests {
         }
     }
 }
+
+#if os(iOS)
+    extension NativeCaptureDecisionSessionTests {
+        @Test(.timeLimit(.minutes(1))) func oldVoiceEventsDoNotReachTheReplacementRecording() async {
+            let recorder = NativeCaptureVoiceRecorder()
+            let source = VoiceRestartTranscriber()
+            recorder.start(source, locale: locale)
+            await source.waitForFirst()
+            recorder.start(source, locale: locale)
+            await source.releaseFirst()
+            await until { recorder.state == .stopped }
+
+            #expect(recorder.transcript == "current")
+            #expect(recorder.failure == nil)
+        }
+    }
+
+    private actor VoiceRestartTranscriber: NativeCaptureTranscriber {
+        private let signal = AsyncStream<Void>.makeStream()
+        private var first = true
+        private var release: CheckedContinuation<Void, Never>?
+
+        func readiness(localeIdentifier: String) -> NativeCaptureVoiceReadiness { .ready }
+        func install(localeIdentifier: String) {}
+        func finish() {}
+
+        func waitForFirst() async {
+            var iterator = signal.stream.makeAsyncIterator()
+            _ = await iterator.next()
+        }
+
+        func releaseFirst() {
+            release?.resume()
+            release = nil
+        }
+
+        func transcribe(
+            localeIdentifier: String, onEvent: @escaping @Sendable (NativeCaptureTranscriptEvent) async -> Void
+        ) async throws {
+            if first {
+                first = false
+                await withCheckedContinuation { continuation in
+                    release = continuation
+                    signal.continuation.yield()
+                }
+                await onEvent(.final("previous"))
+                throw CancellationError()
+            }
+            await onEvent(.final("current"))
+        }
+    }
+#endif

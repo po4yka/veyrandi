@@ -29,6 +29,18 @@ struct TimeUseTests {
         #expect(try all.hours(from: 30, years: ExactDecimal("0.5")) == (try hours("4383")))
     }
 
+    @Test func largeYearCountsDoNotConvertToAnIntegerOrIterateByYear() throws {
+        let count = try ExactDecimal("9223372036854775808")
+        let expected = try hours("80852079275068964732928")
+        #expect(try LifeTimeDenominator.allHours.hours(from: 30, years: count) == expected)
+    }
+
+    @Test func zeroFreeTimeLeavesTheShareUnavailable() throws {
+        let free = try denominator(.freeHours, tables: [try table(bands: [(15, 480, 0)])])
+        let share = try LifeTimeShare(hours: hours("24"), estimate: LongevityFixture.rangeEstimate(), denominator: free)
+        #expect(share.percent == nil)
+    }
+
     @Test func shareInWakingHours() throws {
         let waking = try denominator(.wakingHours, tables: [try table(bands: [(15, 480, 300)])])
         let share = try LifeTimeShare(

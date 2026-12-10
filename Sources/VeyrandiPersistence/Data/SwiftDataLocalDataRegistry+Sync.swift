@@ -8,10 +8,10 @@ public extension SwiftDataLocalDataRegistry {
         guard try await !read().books.contains(where: { $0.spaceID == kit.spaceID }) else {
             throw NativeSyncError.bookOnThisDevice
         }
+        let review = try await prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")
         try await engine.join(kit, newBook: true)
         do {
-            let review = try await prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")
-            return try await create(review, at: now()).registry
+            return try await createSyncedBook(review, at: now()).registry
         } catch {
             let current: NativeLocalRegistryRead
             do {

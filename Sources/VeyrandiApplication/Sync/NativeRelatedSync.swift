@@ -28,6 +28,7 @@ public struct NativeRelatedVersion: Hashable, Sendable {
 }
 
 public protocol NativeRelatedTransport: Sendable {
+    func scoped(to salt: Data?) -> any NativeRelatedTransport
     func version(_ object: NativeRelatedObject, in space: SpaceID) async throws -> NativeRelatedVersion?
     func content(_ object: NativeRelatedObject, in space: SpaceID, version: NativeRelatedVersion) async throws -> Data
     func retireBlobs(_ ids: [UUID], in space: SpaceID, manifest: NativeRelatedVersion) async throws
@@ -58,10 +59,24 @@ public struct NativeRelatedChoice: Sendable {
     }
 }
 
+public struct NativeRelatedCopy: Sendable {
+    public let salt: Data
+    public let keys: [Int: NativeSyncKey]
+
+    public init(salt: Data, keys: [Int: NativeSyncKey]) {
+        self.salt = salt
+        self.keys = keys
+    }
+}
+
 public protocol NativeRelatedSync: Sendable {
     func clearAnchors() async throws
-    func exchange(keys: [Int: NativeSyncKey], account: String, canWriteBook: Bool, choice: NativeRelatedChoice?)
-        async throws
+    func exchange(
+        keys: [Int: NativeSyncKey], salt: Data?, account: String, canWriteBook: Bool, choice: NativeRelatedChoice?
+    ) async throws
+    func copy(
+        from source: NativeRelatedCopy, to destination: NativeRelatedCopy, uploaded: Set<UUID>, account: String
+    ) async throws
 }
 
 public protocol NativeAttachmentDownloading: Sendable {

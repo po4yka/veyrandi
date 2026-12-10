@@ -105,9 +105,6 @@
                     guard let outcome = result.deleteResults[zone] else { throw NativeSyncError.transport }
                     do { _ = try outcome.get() } catch let error where Self.isAbsent(error) {}
                 }
-                verified.values.withLock { verified in
-                    if let zone = verified[spaceID], zones.contains(zone) { verified[spaceID] = nil }
-                }
             } catch let error as NativeSyncError {
                 throw error
             } catch { throw NativeSyncError.transport }
@@ -224,6 +221,9 @@
                 let result = try await database.modifyRecords(
                     saving: records, deleting: [], savePolicy: immutable ? .ifServerRecordUnchanged : .allKeys,
                     atomically: false)
+                guard records.allSatisfy({ result.saveResults[$0.recordID] != nil }) else {
+                    throw NativeSyncError.transport
+                }
                 return try Self.acknowledged(result.saveResults)
             } catch { throw Self.uploadError(error) }
         }
@@ -260,7 +260,10 @@
             do {
                 let result = try await database.modifyRecords(
                     saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: false)
-                return try Self.acknowledged(result.saveResults).written.contains(envelope.header.objectID)
+                guard let saved = result.saveResults[record.recordID] else { throw NativeSyncError.transport }
+                if saved.failureCode == .serverRecordChanged { return false }
+                _ = try saved.get()
+                return true
             } catch { throw Self.uploadError(error) }
         }
 
@@ -303,9 +306,7 @@
 
         func dataZone(_ spaceID: SpaceID, salt: Data?) async throws -> CKRecordZone.ID {
             guard sharedZone == nil, let salt else { return try await activeZone(spaceID) }
-            let zone = Self.zone(spaceID, salt: salt)
-            verified.values.withLock { $0[spaceID] = zone }
-            return zone
+            return Self.zone(spaceID, salt: salt)
         }
     }
 #endif

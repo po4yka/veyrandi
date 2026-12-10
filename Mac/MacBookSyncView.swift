@@ -5,6 +5,7 @@ import VeyrandiCore
 
 struct MacBookSyncView: View {
     let ledger: MacLedger
+    let covered: Bool
     let close: () -> Void
     @State private var input = ""
     @State private var revealed: NativeSyncRecoveryKit?
@@ -54,7 +55,7 @@ struct MacBookSyncView: View {
             await care.load(ledger.status)
         }
         .sheet(isPresented: removalShown) {
-            if let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }
+            if !covered, let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }
         }
         .task(id: revealed) {
             code = revealed?.qrCode
@@ -70,7 +71,7 @@ struct MacBookSyncView: View {
     }
 
     private var removalShown: Binding<Bool> {
-        Binding(get: { ledger.care?.removal != nil }, set: { _ in })
+        Binding(get: { !covered && ledger.care?.removal != nil }, set: { _ in })
     }
 
     @ViewBuilder private var enrollment: some View {
@@ -140,6 +141,7 @@ struct MacBookSyncView: View {
     }
 
     private static var copied: Int?
+    private static var copyTimer: Task<Void, Never>?
     private static var quitting: (any NSObjectProtocol)?
 
     private static func copy(_ text: String) {
@@ -153,16 +155,18 @@ struct MacBookSyncView: View {
                 forName: NSApplication.willTerminateNotification, object: nil, queue: .main
             ) { _ in MainActor.assumeIsolated { clearCopy() } }
         }
-        Task {
-            try? await Task.sleep(for: .seconds(120))
+        copyTimer?.cancel()
+        copyTimer = Task {
+            do { try await Task.sleep(for: .seconds(120)) } catch { return }
             clearCopy()
         }
     }
 
     private static func clearCopy() {
-        guard let copied, NSPasteboard.general.changeCount == copied else { return }
-        NSPasteboard.general.clearContents()
-        Self.copied = nil
+        copyTimer?.cancel()
+        copyTimer = nil
+        if let copied, NSPasteboard.general.changeCount == copied { NSPasteboard.general.clearContents() }
+        copied = nil
     }
 
     private func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {

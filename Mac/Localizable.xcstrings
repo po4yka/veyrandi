@@ -1173,6 +1173,26 @@
         }
       }
     },
+    "Replace the token file?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить файл токенов?"
+          }
+        }
+      }
+    },
+    "Replace tokens": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить токены"
+          }
+        }
+      }
+    },
     "Request for the agent": {
       "localizations": {
         "ru": {
@@ -1339,6 +1359,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать комплект восстановления"
+          }
+        }
+      }
+    },
+    "The token file cannot be read. Continue to make a new token and revoke the earlier tokens.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл токенов. Если продолжить, приложение создаст новый токен и отзовёт прежние."
           }
         }
       }

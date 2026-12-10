@@ -254,12 +254,82 @@ struct ChatGPTPlanTests {
     }
 }
 
+private struct RefreshResponse: SecureHTTPTransport {
+    let respond: @Sendable () async throws -> SecureHTTPResponse
+
+    func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse { try await respond() }
+}
+
 extension ChatGPTPlanTests {
     private var expiredSession: ChatGPTPlanRecord {
         ChatGPTPlanRecord(
             handle: UUID(), client: "synthetic-client", subject: "example", label: "Example",
             access: "expired", refresh: "test+refresh", idToken: "example-id",
             scopes: ["chatgpt.tokens.use.direct"], expiry: .distantPast)
+    }
+
+    @Test(arguments: [SecureHTTPError.offline, .timedOut, .transport, .invalidResponse])
+    func aTransportFailureLeavesTheGrantAvailableForRetry(_ failure: SecureHTTPError) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        let original = try JSONEncoder().encode(record)
+        storage.save(original, as: "session")
+        let session = ChatGPTPlanSession(
+            transport: RefreshResponse { throw failure }, vault: storage)
+        let expected: NativeAIFailure =
+            switch failure {
+            case .offline: .offline
+            case .timedOut: .timedOut
+            case .transport: .connectionLost
+            default: .signInFailed
+            }
+        await #expect(throws: expected) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
+        #expect(storage.read("session") == original)
+        #expect(try await session.account()?.handle == record.handle)
+    }
+
+    @Test(arguments: ["{}", #"{"token_type":"Basic","access_token":"replacement","expires_in":3600}"#])
+    func anInvalidTokenReplyPreservesTheCurrentGrant(_ response: String) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        let original = try JSONEncoder().encode(record)
+        storage.save(original, as: "session")
+        let session = ChatGPTPlanSession(
+            transport: FXScriptedTransport { _ in .init(status: 200, data: Data(response.utf8)) }, vault: storage)
+        await #expect(throws: NativeAIFailure.signInFailed) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
+        #expect(storage.read("session") == original)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func cancellingAWaiterDoesNotDropTheRefreshResult() async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let (started, sendStarted) = AsyncStream<Void>.makeStream()
+        let (release, sendRelease) = AsyncStream<Void>.makeStream()
+        let requests = Mutex(0)
+        let session = ChatGPTPlanSession(
+            transport: RefreshResponse {
+                requests.withLock { $0 += 1 }
+                sendStarted.yield()
+                var released = release.makeAsyncIterator()
+                _ = await released.next()
+                let reply = #"{"token_type":"Bearer","access_token":"renewed","expires_in":3600}"#
+                return .init(status: 200, data: Data(reply.utf8))
+            }, vault: storage)
+        defer { sendStarted.finish(); sendRelease.finish() }
+        let waiting = Task { try await session.token(expected: record.handle, now: Date.init) }
+        var network = started.makeAsyncIterator()
+        try #require(await network.next() != nil)
+        waiting.cancel()
+        await #expect(throws: CancellationError.self) { try await waiting.value }
+        sendRelease.finish()
+        let next = try await session.token(expected: record.handle, now: Date.init)
+        #expect(next.handle == record.handle && next.secret == "renewed")
+        #expect(requests.withLock { $0 } == 1)
     }
 
     @Test(arguments: [#"{"error":"invalid_grant"}"#, #"{"error":{"code":"refresh_token_expired"}}"#])

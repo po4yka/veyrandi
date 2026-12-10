@@ -69,6 +69,14 @@ struct VeyrandiCLITests {
         #expect(!FileManager.default.fileExists(atPath: folder.path))
     }
 
+    @Test func anEmptyBookPathIsRefusedAndCaptureTextKeepsItsWords() throws {
+        var empty = ["mcp", "--book", ""]
+        #expect(throws: VeyrandiCLI.Failure.self) { try VeyrandiCLI.folder(&empty) }
+        var capture = ["capture", "synthetic", "--book", "note"]
+        _ = try VeyrandiCLI.folder(&capture)
+        #expect(capture == ["capture", "synthetic", "--book", "note"])
+    }
+
     @Test func captureParsesTextWithoutAStore() async throws {
         let output = try await VeyrandiCLI.run(["capture", "coffee", "4.50"], input: { Data() })
         let items = try object(output.text, "items")

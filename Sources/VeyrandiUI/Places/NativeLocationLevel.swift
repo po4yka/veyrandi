@@ -219,6 +219,9 @@
                 let value: NativeRecordPlaceResult?
                 do {
                     value = try await NativeCurrentPlace.resolve()
+                } catch NativeCurrentPlace.Failure.denied {
+                    if !Task.isCancelled { locating = false }
+                    return
                 } catch {
                     value = nil
                 }

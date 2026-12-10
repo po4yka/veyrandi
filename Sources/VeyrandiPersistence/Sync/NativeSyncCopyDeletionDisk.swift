@@ -11,24 +11,37 @@ public actor NativeSyncCopyDeletionDisk: NativeSyncCopyDeletionStore {
     }
 
     public func all() throws -> [NativeSyncCopyDeletion] {
-        guard FileManager.default.fileExists(atPath: file.path) else { return [] }
-        return try JSONDecoder().decode([Wire].self, from: Data(contentsOf: file)).map { try $0.value() }
+        guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
+        return try LedgerStoreGate.forStore(file).withLock { try load() }
     }
 
     public func save(_ deletion: NativeSyncCopyDeletion) throws {
-        var current = try all().filter { $0.operationID != deletion.operationID }
-        current.append(deletion)
-        try write(current)
-    }
-
-    public func remove(operationID: UUID) throws {
-        try write(try all().filter { $0.operationID != operationID })
-    }
-
-    private func write(_ deletions: [NativeSyncCopyDeletion]) throws {
         try FileManager.default.createDirectory(
             at: directory, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        try LedgerStoreGate.forStore(file).withLock {
+            var current = try load().filter { $0.operationID != deletion.operationID }
+            current.append(deletion)
+            try write(current)
+        }
+    }
+
+    public func remove(operationID: UUID) throws {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        try LedgerStoreGate.forStore(file).withLock {
+            try write(try load().filter { $0.operationID != operationID })
+        }
+    }
+
+    private func load() throws -> [NativeSyncCopyDeletion] {
+        do {
+            return try JSONDecoder().decode([Wire].self, from: Data(contentsOf: file)).map { try $0.value() }
+        } catch CocoaError.fileReadNoSuchFile {
+            return []
+        }
+    }
+
+    private func write(_ deletions: [NativeSyncCopyDeletion]) throws {
         let sorted = deletions.sorted { $0.operationID.uuidString < $1.operationID.uuidString }
         try JSONEncoder().encode(sorted.map(Wire.init)).write(
             to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

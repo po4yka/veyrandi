@@ -70,17 +70,15 @@ public enum HealthyYearsEngine: Sendable {
     }
 
     public static func sullivan(life: LifeTable, healthy: HealthyYearsTable, age: Int) -> Double {
-        var survivors = 1.0
-        var atAge = 1.0
-        var healthyYears = 0.0
-        for current in 0..<life.openAge {
-            if current == age { atAge = survivors }
-            let next = survivors * (1 - life.probability(at: current))
-            if current >= age { healthyYears += (survivors + next) / 2 * (1 - healthy.prevalence(at: current)) }
-            survivors = next
-        }
         let openYears = 1 / life.openRate
         guard age < life.openAge else { return openYears * (1 - healthy.prevalence(at: age)) }
-        return (healthyYears + survivors * openYears * (1 - healthy.prevalence(at: life.openAge))) / atAge
+        var survivors = 1.0
+        var healthyYears = 0.0
+        for current in max(0, age)..<life.openAge {
+            let next = survivors * (1 - life.probability(at: current))
+            healthyYears += (survivors + next) / 2 * (1 - healthy.prevalence(at: current))
+            survivors = next
+        }
+        return healthyYears + survivors * openYears * (1 - healthy.prevalence(at: life.openAge))
     }
 }

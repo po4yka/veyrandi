@@ -83,14 +83,33 @@ extension OrbGeometry {
             visibility: envelope * envelope * (3 - 2 * envelope))
     }
 
-    private static func surfacePoint(_ start: OrbPoint, _ end: OrbPoint, amount: Double) -> OrbPoint {
+    static func surfacePoint(_ start: OrbPoint, _ end: OrbPoint, amount: Double) -> OrbPoint {
         let product = start.horizontal * end.horizontal + start.vertical * end.vertical + start.depth * end.depth
         let angle = Darwin.acos(min(1, max(-1, product)))
         guard angle > 0.000_001 else { return start }
-        let first = Darwin.sin((1 - amount) * angle) / Darwin.sin(angle)
-        let second = Darwin.sin(amount * angle) / Darwin.sin(angle)
+        let arc = Darwin.sin(angle)
+        if arc <= 0.000_001 {
+            let origin = SIMD3(start.horizontal, start.vertical, start.depth)
+            let destination = SIMD3(end.horizontal, end.vertical, end.depth)
+            let perpendicular = destination - origin * product
+            let length = magnitude(perpendicular)
+            let fallback =
+                abs(start.horizontal) < 0.9
+                ? SIMD3(0, origin.z, -origin.y)
+                : SIMD3(-origin.z, 0, origin.x)
+            let tangent = length > 0.000_000_01 ? perpendicular / length : fallback / magnitude(fallback)
+            let extent = Darwin.atan2(length, product) * amount
+            let point = origin * Darwin.cos(extent) + tangent * Darwin.sin(extent)
+            return OrbPoint(horizontal: point.x, vertical: point.y, depth: point.z)
+        }
+        let first = Darwin.sin((1 - amount) * angle) / arc
+        let second = Darwin.sin(amount * angle) / arc
         return OrbPoint(
             horizontal: start.horizontal * first + end.horizontal * second,
             vertical: start.vertical * first + end.vertical * second, depth: start.depth * first + end.depth * second)
+    }
+
+    private static func magnitude(_ vector: SIMD3<Double>) -> Double {
+        Darwin.sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z)
     }
 }

@@ -94,9 +94,16 @@ enum NativeSyncComposition {
         _ link: NativeSharingInvitationLink, service: NativeSharingService, registry: SwiftDataLocalDataRegistry,
         open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) async -> NativeSharingError? {
+        let creation: NativeReviewedLocalBookCreation?
+        let joinedCloud: Bool
         do {
             let held = try await registry.read().books.contains { $0.spaceID == link.spaceID }
-            try await service.join(link, localBook: held, at: Date())
+            creation =
+                held
+                ? nil
+                : try await registry.prepareSyncedCreation(
+                    spaceID: link.spaceID, name: link.bookName)
+            joinedCloud = try await service.join(link, localBook: held, at: Date())
         } catch {
             return error as? NativeSharingError ?? .transport
         }
@@ -104,14 +111,20 @@ enum NativeSyncComposition {
             let books = try await registry.read()
             if books.books.contains(where: { $0.spaceID == link.spaceID }) {
                 await open(books)
+            } else if let creation {
+                await open(try await registry.createSyncedBook(creation, at: Date()).registry)
             } else {
-                let review = try await registry.prepareSyncedCreation(spaceID: link.spaceID, name: link.bookName)
-                await open(try await registry.create(review, at: Date()).registry)
+                throw DomainValidationError.conflict
             }
             return nil
         } catch {
             do {
-                try await service.leave(spaceID: link.spaceID, at: Date())
+                let current = try await registry.read()
+                if current.books.contains(where: { $0.spaceID == link.spaceID }) {
+                    await open(current)
+                    return nil
+                }
+                try await service.discardJoin(link, leaveCloud: joinedCloud)
             } catch {
                 NativeFailureLog.record("leave after failed join", error)
             }

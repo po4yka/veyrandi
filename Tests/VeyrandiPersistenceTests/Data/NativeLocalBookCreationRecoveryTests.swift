@@ -261,11 +261,15 @@ struct NativeLocalBookCreationRecoveryTests {
         let reused = try await registry.prepareSyncedCreation(spaceID: firstBook.spaceID, name: "Synthetic reused")
         await #expect(throws: DomainValidationError.conflict) { try await registry.create(reused, at: Date()) }
         #expect(try await registry.read() == deleted.registry)
-        let fresh = try await registry.prepareSyncedCreation(spaceID: SpaceID(), name: "Synthetic synced book")
-        let accepted = try await registry.create(fresh, at: Date())
-        #expect(accepted.registry.books == deleted.registry.books + [fresh.book])
+        let accepted = try await registry.createSyncedBook(reused, at: Date())
+        #expect(accepted.registry.books == deleted.registry.books + [reused.book])
         #expect(Set(accepted.registry.books.map(\.spaceID)).count == accepted.registry.books.count)
-        #expect(try await registry.creationReceipt(operationID: fresh.operationID) == .accepted(accepted.receipt))
+        #expect(try await registry.creationReceipt(operationID: reused.operationID) == .accepted(accepted.receipt))
+        #expect(try await basis(of: reused.book, fixture: fixture).storeID == reused.book.storeID)
+        #expect(reused.book.storeID != firstBook.storeID)
+        await #expect(throws: DomainValidationError.invalidState("retired local book")) {
+            try await basis(of: firstBook, fixture: fixture)
+        }
     }
 
     private func emptied(

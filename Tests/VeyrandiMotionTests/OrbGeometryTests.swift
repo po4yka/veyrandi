@@ -3,6 +3,14 @@ import Testing
 
 @Suite("Orb frame contract")
 struct OrbGeometryTests {
+    @Test func anAntipodalPacketStaysOnTheSphere() {
+        let start = OrbPoint(horizontal: 1, vertical: 0, depth: 0)
+        let end = OrbPoint(horizontal: -1, vertical: 0, depth: 0)
+        let middle = OrbGeometry.surfacePoint(start, end, amount: 0.5)
+        #expect(abs(middle.horizontal) < 0.000_001)
+        #expect(abs(middle.vertical * middle.vertical + middle.depth * middle.depth - 1) < 0.000_001)
+    }
+
     @Test("Each state has distinct deterministic geometry", arguments: ThinkingOrbSize.allCases)
     func distinct(size: ThinkingOrbSize) {
         let frames = ThinkingOrbState.allCases.map { OrbGeometry.frame(state: $0, size: size, time: 0.6) }

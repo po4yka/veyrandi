@@ -3,31 +3,57 @@ import UserNotifications
 public import VeyrandiApplication
 
 public protocol NativeBudgetWarningCenter: Sendable {
-    func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws
+    func send(_ warnings: [SystemSurfaceBudgetWarning], spaceID: UUID, activeIDs: Set<String>, locale: Locale)
+        async throws
 }
 
 public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
     private let namespace: UUID?
-    private let sent: NativeSentBudgetWarnings
+    private let defaults: UserDefaults
     private let system: any NativeNotificationSystem
 
     public init(isolatedTestNamespace: UUID? = nil, defaults: UserDefaults = .standard) {
         namespace = isolatedTestNamespace
-        sent = NativeSentBudgetWarnings(namespace: isolatedTestNamespace, defaults: defaults)
+        self.defaults = defaults
         system = UserNotificationsSystem()
     }
 
     init(namespace: UUID?, defaults: UserDefaults, system: any NativeNotificationSystem) {
         self.namespace = namespace
-        sent = NativeSentBudgetWarnings(namespace: namespace, defaults: defaults)
+        self.defaults = defaults
         self.system = system
     }
 
-    public func send(_ warnings: [SystemSurfaceBudgetWarning], locale: Locale) async throws {
-        let new = warnings.filter { !sent.contains($0.id) }
+    public func send(
+        _ warnings: [SystemSurfaceBudgetWarning], spaceID: UUID, activeIDs: Set<String>, locale: Locale
+    ) async throws {
+        try await NativeNotificationGate.shared.run {
+            try await self.sendNow(warnings, spaceID: spaceID, activeIDs: activeIDs, locale: locale)
+        }
+    }
+
+    private func sendNow(
+        _ warnings: [SystemSurfaceBudgetWarning], spaceID: UUID, activeIDs: Set<String>, locale: Locale
+    ) async throws {
+        try Task.checkCancellation()
+        let sent = NativeSentBudgetWarnings(namespace: namespace, spaceID: spaceID, defaults: defaults)
+        sent.retain(activeIDs)
+        let new = warnings.filter { activeIDs.contains($0.id) && !sent.contains($0.id) }
         guard !new.isEmpty else { return }
         guard try await system.authorization().permitsScheduling else { return }
-        for warning in new.prefix(NativeNotificationBudget.Center.budgetWarning.share) {
+        let pending = Set(try await system.pendingIdentifiers())
+        let warningCount = pending.filter { $0.hasPrefix(NativeBudgetWarningNotificationCodec.base) }.count
+        let open = min(
+            NativeNotificationBudget.systemLimit - pending.count,
+            NativeNotificationBudget.Center.budgetWarning.share - warningCount)
+        var available = max(0, open)
+        for warning in new {
+            let identifier = NativeBudgetWarningNotificationCodec.identifier(warning, namespace: namespace)
+            if pending.contains(identifier) {
+                sent.insert(warning.id)
+                continue
+            }
+            guard available > 0 else { continue }
             let content = UNMutableNotificationContent()
             content.title = NativeBudgetWarningNotificationCodec.title(.generic, locale: locale)
             content.body = NativeBudgetWarningNotificationCodec.body(.generic, locale: locale)
@@ -35,11 +61,12 @@ public actor UserNotificationsBudgetWarningCenter: NativeBudgetWarningCenter {
             content.userInfo[NativeFinancialNotificationPrivacy.detailKey] = false
             if let link = warning.link { content.userInfo["link"] = link.url.absoluteString }
             let request = UNNotificationRequest(
-                identifier: NativeBudgetWarningNotificationCodec.identifier(warning, namespace: namespace),
+                identifier: identifier,
                 content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false))
             try Task.checkCancellation()
             try await system.add(request)
             sent.insert(warning.id)
+            available -= 1
         }
     }
 }

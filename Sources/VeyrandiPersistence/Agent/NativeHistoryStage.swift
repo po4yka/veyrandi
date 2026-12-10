@@ -28,6 +28,7 @@ struct NativeHistoryStage {
     private func stage(_ request: Request, context: Context, store: NativeHistoryImportStore) throws
         -> NativeAgentJSON
     {
+        try store.requireActiveGrant(book.grant, for: book.space.rawValue)
         let id = request.target ?? request.operation
         let all = try store.entries(book: book.space.rawValue)
         if let owner = all.first(where: { $0.header.id == id }), owner.header.grant != book.grant {

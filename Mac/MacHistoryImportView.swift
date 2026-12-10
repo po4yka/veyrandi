@@ -8,6 +8,7 @@ struct MacHistoryImportView: View {
     let close: () -> Void
     @State private var issued: NativePersonalAPIIssued?
     @State private var failed = false
+    @State private var grantRequest: MacAgentGrantRequest?
 
     var body: some View {
         Form {
@@ -21,9 +22,13 @@ struct MacHistoryImportView: View {
                         .accessibilityIdentifier("historyDisclosure")
                     if failed { Text("Agent access could not be updated.") }
                     Button("Make token") {
-                        Task { if await MacOwnerCheck.passes(String(localized: "make an agent token")) { issue() } }
+                        if let book = ledger.read?.ledger.spaceID.rawValue {
+                            grantRequest = MacAgentGrantRequest(
+                                book: book, name: String(localized: "History import"),
+                                scope: .readAndPropose, days: 30, replacingUnreadable: false)
+                        }
                     }
-                    .disabled(ledger.read == nil || ledger.agentRoot == nil)
+                    .disabled(ledger.read == nil || ledger.agentRoot == nil || grantRequest != nil)
                     .accessibilityIdentifier("historyMakeToken")
                 }
             } header: {
@@ -32,6 +37,9 @@ struct MacHistoryImportView: View {
             Button("Done", action: close).keyboardShortcut(issued == nil ? .cancelAction : .defaultAction)
         }
         .formStyle(.grouped)
+        .task(id: grantRequest) {
+            if let grantRequest { await issue(grantRequest) }
+        }
     }
 
     private static let intro: LocalizedStringKey =
@@ -53,15 +61,14 @@ struct MacHistoryImportView: View {
         }
     }
 
-    private func issue() {
-        guard let root = ledger.agentRoot, let book = ledger.read?.ledger.spaceID.rawValue else { return }
+    private func issue(_ request: MacAgentGrantRequest) async {
+        defer { grantRequest = nil }
         do {
-            issued = try MacAgentFiles.grants(root: root).issue(
-                name: String(localized: "History import"), scope: .readAndPropose, lifetime: .days(30), book: book,
-                at: Date())
+            guard let next = try await request.confirmed(for: ledger) else { return }
+            issued = next
             failed = false
         } catch {
-            failed = true
+            if !Task.isCancelled { failed = true }
         }
     }
 }

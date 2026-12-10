@@ -79,11 +79,12 @@ extension SwiftDataLocalDataRegistry {
             receipt: .init(
                 operationID: review.operationID, canonicalDigest: digest, deletedSpaceID: book.spaceID,
                 deletedStoreID: book.storeID, deletedDirectoryID: book.restoredDirectoryID,
-                replacementSpaceID: replacement?.spaceID, acceptedAt: instant), cleanupBook: book)
+                replacementSpaceID: replacement?.spaceID, acceptedAt: instant),
+            acceptedRevision: retained.value.read.basis.revision.advanced(), cleanupBook: book)
         var next = retained.value
         next.read = try .init(
             basis: .init(
-                storeID: next.read.basis.storeID, principal: owner.id, revision: next.read.basis.revision.advanced()),
+                storeID: next.read.basis.storeID, principal: owner.id, revision: state.acceptedRevision),
             books: next.read.books.filter { $0.spaceID != book.spaceID }, selectedSpaceID: replacement?.spaceID)
         try retireCreationAndRestoreReceipts(book, contents: &next, at: instant)
         next.deletions.append(state)

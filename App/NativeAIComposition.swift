@@ -29,10 +29,10 @@ enum NativeAIComposition {
             {
                 service = controlled
             } else {
-                service = try NativeAIClient.live(keys: keys, now: Date.init)
+                service = try NativeAIClient.live(keys: keys, namespace: keyNamespace, now: Date.init)
             }
         #else
-            service = try NativeAIClient.live(keys: keys, now: Date.init)
+            service = try NativeAIClient.live(keys: keys, namespace: keyNamespace, now: Date.init)
         #endif
         let metered = NativeAIMeteredService(service, store: preferences, now: Date.init)
         let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice, now: Date.init)

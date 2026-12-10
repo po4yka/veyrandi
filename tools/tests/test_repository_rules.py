@@ -416,7 +416,8 @@ def doc_links(root: Path) -> Finding:
 REASON_APIS = {
     "NSPrivacyAccessedAPICategoryUserDefaults": r"\bUserDefaults\b|@AppStorage\b",
     "NSPrivacyAccessedAPICategoryFileTimestamp": r"\b(?:creationDate|modificationDate|contentModificationDate\w*|"
-                                                 r"creationDateKey|attributesOfItem|fileModificationDate)\b",
+                                                 r"creationDateKey|attributesOfItem|fileModificationDate)\b|"
+                                                 r"\b(?:stat|lstat|fstat|fstatat)\s*\(",
     "NSPrivacyAccessedAPICategorySystemBootTime": r"\bsystemUptime\b|\bmach_absolute_time\b",
     "NSPrivacyAccessedAPICategoryDiskSpace": r"\bvolumeAvailableCapacity\w*|\bsystemFreeSize\b",
     "NSPrivacyAccessedAPICategoryActiveKeyboards": r"\bactiveInputModes\b",

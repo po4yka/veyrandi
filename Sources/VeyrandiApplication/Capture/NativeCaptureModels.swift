@@ -100,7 +100,7 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
         case .timedOut: self = .cloudTimedOut
         case .offline, .connectionLost: self = .cloudOffline
         case .refused, .truncated, .invalidOutput: self = .cloudRefused
-        case .cancelled: self = .cancelled
+        case .cancelled, .cancelledBeforeSend: self = .cancelled
         case .overLimit: self = .cloudOverLimit
         case .limitUnchecked: self = .cloudLimitUnchecked
         case .modelUnavailable, .incompleteCatalog, .noPermittedEndpoint, .requestRejected, .serverError, .routeChanged:

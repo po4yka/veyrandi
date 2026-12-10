@@ -333,6 +333,115 @@ struct NativeSyncRelatedTests {
 }
 
 extension NativeSyncRelatedTests {
+    @Test func interruptedRotationCarriesRemoteAttachmentAndPrivateDocuments() async throws {
+        let source = NativeRelatedTestTransport(storage: storage, account: "owner", separatesCopies: true)
+        let writer = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: source)
+        let rotating = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: source)
+        let restored = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: source)
+        defer { writer.remove(); rotating.remove(); restored.remove() }
+        let event = try records.expense("5")
+        try await writer.commit(records.setup + [.event(event)], at: records.start)
+        let attachment = try await populate(writer, event: event)
+        let original = try await writer.engine.enable()
+        _ = try await writer.engine.sync()
+        try await rotating.engine.join(original)
+        _ = try await rotating.engine.sync()
+        let rotatingDocs = try await documents(rotating)
+        #expect(try await rotatingDocs.attachments.localContent(of: attachment.id) == nil)
+        _ = try await rotating.engine.startRemoval()
+        let next = try await rotating.engine.makeRemoval(removing: [try await writer.recordID()], grants: false)
+        let pending = try #require(try await rotating.engine.pendingRemoval())
+        let newSalt = try #require(pending.newSalt)
+        let old = NativeRelatedTestTransport(
+            storage: storage, account: "owner", separatesCopies: true, salt: pending.oldSalt)
+        let originalBlob = old.id(.blob(attachment.id.rawValue), records.space)
+        await storage.loseNextLookup(of: originalBlob)
+        await storage.refuseNextWrite(.overview)
+        await cloud.omitNextCommandAcknowledgement()
+        await #expect(throws: NativeSyncError.transport) { _ = try await rotating.engine.completeRemoval() }
+        #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: records.space) == .noRecord)
+        #expect(await cloud.zoneKeyRecord(salt: pending.oldSalt, spaceID: records.space) != .noZone)
+        await #expect(throws: NativeAttachmentFailure.storeUnavailable) {
+            _ = try await rotating.engine.completeRemoval()
+        }
+        #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: records.space) == .noRecord)
+        #expect(await cloud.zoneKeyRecord(salt: pending.oldSalt, spaceID: records.space) != .noZone)
+        await #expect(throws: NativeSyncError.transport) { _ = try await rotating.engine.completeRemoval() }
+        #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: records.space) == .noRecord)
+        #expect(await cloud.zoneKeyRecord(salt: pending.oldSalt, spaceID: records.space) != .noZone)
+        _ = try await rotating.engine.completeRemoval()
+        #expect(await cloud.zoneKeyRecord(salt: pending.oldSalt, spaceID: records.space) == .noZone)
+
+        try await restored.engine.join(next.kit)
+        _ = try await restored.engine.sync()
+        let restoredDocs = try await documents(restored)
+        #expect(try await restoredDocs.life.read().shoppingLists.map(\.name) == ["Synthetic supplies"])
+        #expect(try await restoredDocs.purchases.read().reviews.map(\.event) == [event.id])
+        #expect(try await restoredDocs.overview.read(scope: restoredDocs.scope).cashFlowMode == .flow)
+        let reader = NativeRelatedAttachmentSource(transport: source, keys: restored.keys)
+        #expect(try await reader.download(attachment, spaceID: records.space) == bytes)
+    }
+
+    enum CopyEdits: CaseIterable {
+        case local, remote, both
+    }
+
+    @Test(arguments: CopyEdits.allCases)
+    func rotationUsesTheChangedSideOrKeepsBothConflictingVersions(edits: CopyEdits) async throws {
+        let transport = NativeRelatedTestTransport(storage: storage, account: "owner", separatesCopies: true)
+        let rotating = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport)
+        let writer = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport)
+        let restored = try NativeSyncTestDevice(space: records.space, cloud: cloud, relatedTransport: transport)
+        defer { rotating.remove(); writer.remove(); restored.remove() }
+        let event = try records.expense("5")
+        try await rotating.commit(records.setup + [.event(event)], at: records.start)
+        let attachment = try await populate(rotating, event: event)
+        let original = try await rotating.engine.enable()
+        _ = try await rotating.engine.sync()
+        try await writer.engine.join(original)
+        _ = try await writer.engine.sync()
+        _ = try await rotating.engine.startRemoval()
+        let next = try await rotating.engine.makeRemoval(removing: [try await writer.recordID()], grants: false)
+        let pending = try #require(try await rotating.engine.pendingRemoval())
+        let newSalt = try #require(pending.newSalt)
+        if edits != .remote { try await renameList(on: rotating, to: "Local supplies") }
+        if edits != .local {
+            try await renameList(on: writer, to: "Remote supplies")
+            _ = try await writer.engine.sync()
+        }
+
+        if edits == .both {
+            do {
+                _ = try await rotating.engine.completeRemoval()
+                Issue.record("Removal silently chose one of the conflicting lists")
+            } catch NativeSyncError.relatedConflict(let conflict) {
+                #expect(conflict.object == .life && conflict.canPublish)
+            }
+            #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: records.space) == .noRecord)
+            try await rotating.engine.cancelRemoval()
+            #expect(await cloud.zoneKeyRecord(salt: pending.oldSalt, spaceID: records.space) != .noZone)
+            #expect(try await documents(rotating).life.read().shoppingLists.first?.name == "Local supplies")
+            #expect(try await documents(writer).life.read().shoppingLists.first?.name == "Remote supplies")
+        } else {
+            _ = try await rotating.engine.completeRemoval()
+            try await restored.engine.join(next.kit)
+            _ = try await restored.engine.sync()
+            let restoredName = try await documents(restored).life.read().shoppingLists.first?.name
+            #expect(restoredName == (edits == .local ? "Local supplies" : "Remote supplies"))
+            let reader = NativeRelatedAttachmentSource(transport: transport, keys: restored.keys)
+            #expect(try await reader.download(attachment, spaceID: records.space) == bytes)
+        }
+    }
+
+    private func renameList(on device: NativeSyncTestDevice, to name: String) async throws {
+        let store = try await documents(device).life
+        var data = try await store.read()
+        let id = try #require(data.shoppingLists.first?.id)
+        let index = try #require(data.shoppingLists.firstIndex { $0.id == id })
+        data.shoppingLists[index].name = name
+        _ = try await store.save(data, expectedRevision: data.revision)
+    }
+
     @Test func sideStoreRecordOfAnotherDevice() async throws {
         let first = try device("owner"), second = try device("owner")
         defer { first.remove(); second.remove() }

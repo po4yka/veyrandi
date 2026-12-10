@@ -120,6 +120,7 @@ extension NativeAnalysisFailure {
         .offline: .offline,
         .refused: .refused, .modelUnavailable: .modelUnavailable, .noPermittedEndpoint: .modelUnavailable,
         .truncated: .invalidOutput, .invalidOutput: .invalidOutput, .cancelled: .cancelled,
+        .cancelledBeforeSend: .cancelled,
         .routeChanged: .answeredByAnotherModel, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
     ]
 

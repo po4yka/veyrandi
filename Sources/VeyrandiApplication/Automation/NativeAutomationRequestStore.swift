@@ -7,7 +7,7 @@ public struct NativeAutomationRequestStore: Sendable {
 
     public func pending() -> [NativeAutomationEntryRequest] {
         do {
-            return try stored()
+            return try stored(at: url)
         } catch {
             NativeFailureLog.record("automation request read", error)
             return []
@@ -15,27 +15,38 @@ public struct NativeAutomationRequestStore: Sendable {
     }
 
     public func add(_ request: NativeAutomationEntryRequest) throws {
-        try write(stored() + [request])
+        try change { $0 + [request] }
     }
 
     public func remove(_ done: [NativeAutomationEntryRequest]) throws {
         let saved = Set(done.map(\.id))
-        try write(stored().filter { !saved.contains($0.id) })
+        try change { $0.filter { !saved.contains($0.id) } }
     }
 
-    private func stored() throws -> [NativeAutomationEntryRequest] {
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        let data = try Data(contentsOf: url)
+    private func stored(at url: URL) throws -> [NativeAutomationEntryRequest] {
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { return [] }
         return try JSONDecoder().decode([NativeAutomationEntryRequest].self, from: data)
     }
 
-    private func write(_ requests: [NativeAutomationEntryRequest]) throws {
+    private func change(_ edit: ([NativeAutomationEntryRequest]) -> [NativeAutomationEntryRequest]) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var coordinationError: NSError?
+        var outcome: Result<Void, any Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { file in
+            outcome = Result { try write(edit(stored(at: file)), to: file) }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let outcome else { throw CocoaError(.fileWriteUnknown) }
+        try outcome.get()
+    }
+
+    private func write(_ requests: [NativeAutomationEntryRequest], to url: URL) throws {
         let files = FileManager.default
         guard !requests.isEmpty else {
             if files.fileExists(atPath: url.path) { try files.removeItem(at: url) }
             return
         }
-        try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(requests).write(to: url, options: [.atomic, .completeFileProtection])
     }
 }
