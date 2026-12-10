@@ -385,7 +385,7 @@ class SDKDiscoveryTests(unittest.TestCase):
 
     def setUp(self):
         self.identifiers = ["Veyrandi" + name + "Tests/Rules/syntheticCase(value:)" for name in (
-            "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")]
+            "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "App", "Widget")]
         self.identifiers += ["VeyrandiCardTests/catalogHasBothLanguages()",
                              "VeyrandiE2ETests/Journey/testDurableAccount()",
                              "VeyrandiSnapshotTests/Reference/testComparison()"]
@@ -615,7 +615,7 @@ class AggregateTests(unittest.TestCase):
         self.root = pathlib.Path(self.temporary.name)
         self.entries = inventory(*(f"Class{n}/testMethod()" for n in range(8)))
         self.unit_bundles = ["Veyrandi" + name + "Tests" for name in [
-            "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence"]]
+            "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "App", "Widget"]]
         self.entries += [{"bundle": name, "identifier": "Rules/testRule()"} for name in self.unit_bundles]
         for name in ["VeyrandiE2ETests", "VeyrandiSnapshotTests"]:
             self.entries.append({"bundle": name, "identifier": "Content/testOriginal()"})
@@ -702,7 +702,7 @@ class AggregateTests(unittest.TestCase):
         self.path.write_text(json.dumps([entry for entry in self.entries if entry["bundle"] != "VeyrandiPersistenceTests"]))
         bad = self.invoke("plan", self.path, self.root / "bad")
         self.assertNotEqual(bad.returncode, 0)
-        self.assertIn("eleven", bad.stderr)
+        self.assertIn("exactly the test bundles", bad.stderr)
 
     def test_duplicate_result_cannot_replace_or_add_an_execution(self):
         results = self.make_results()
@@ -725,7 +725,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
         self.artifacts = self.child / "snapshot-diffs"
         self.master = self.products / "master.xctestrun"
         self.configuration = {"__xctestrun_metadata__": {"FormatVersion": 1, "ContainerInfo": {"SchemeName": "Veyrandi"}}}
-        for name in ["Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "UI", "E2E", "Snapshot"]:
+        for name in ["Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "App", "Widget", "UI", "E2E", "Snapshot"]:
             bundle = "Veyrandi" + name + "Tests"
             self.configuration[bundle] = {
                 "EnvironmentVariables": {"SNAPSHOT_ARTIFACTS": "", "VEYRANDI_RECORD_SNAPSHOTS": "",

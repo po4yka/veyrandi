@@ -4,7 +4,7 @@ Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change, including
 its merge; release validation uses the full Simulator gate.
 The local full Simulator gate is `./tools/test-ios.sh --full all` on a
-dedicated supported Simulator: all eleven test targets with snapshot comparison.
+dedicated supported Simulator: all thirteen test targets with snapshot comparison.
 The nightly and manual CI runs compile the same complete target inventory and run the
 complete unit and snapshot lanes. The XCUITest lanes (the eight class-atomic UI
 batches, e2e and the sixteen-case iPad lane) run only on the owner's Mac, because a
@@ -63,7 +63,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and fourteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
-| `all` | All eleven targets | The full Simulator gate across the four layers; the default |
+| `all` | All thirteen targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
 
