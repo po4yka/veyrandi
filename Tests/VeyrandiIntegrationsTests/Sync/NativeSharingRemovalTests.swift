@@ -4,8 +4,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-@testable import VeyrandiIntegrations
-
 struct NativeSharingRemovalTests {
     private let records: NativeSyncRecords
     private let zone = NativeSyncTestCloud()

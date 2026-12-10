@@ -89,7 +89,11 @@ merge. Fix what the nightly run reports. A control-flow or diagnostic change to 
 command-boundary regression tests without compiling unrelated application code.
 Select semantic analysis when changed semantic rules, concurrency/lifetime
 behavior, compiler diagnostics, or module/build graph changes need compiler-log
-evidence; see [code quality](code-quality.md#semantic-analysis).
+evidence; see [code quality](code-quality.md#semantic-analysis). For a change that
+removes, moves or renames Swift code or changes an import, run
+`./tools/analyze.sh --changed-since origin/main` before the push: no pull request
+check finds an unused import ([CI decision 7](ci.md#merge-gate)). It takes about
+9 minutes on the owner's Mac.
 
 Reuse a successful check while its relevant source, tests, configuration,
 dependencies, toolchain, and environment remain unchanged. An unrelated document
