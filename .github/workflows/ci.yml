@@ -7,7 +7,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "37 1 * * *"
+    # The Sunday run analyzes all Swift files; the other nights analyze the changed files (docs/ci.md).
+    - cron: "37 1 * * 1-6"
+    - cron: "37 1 * * 0"
   workflow_dispatch:
     inputs:
       record_snapshots:
@@ -356,7 +358,9 @@ jobs:
 
   semantic:
     name: Analyze macOS compiler inputs
-    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    # Release and this job run one after the other: a full run may start only five macOS jobs at a time (docs/ci.md).
+    needs: release
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     env:
       VEYRANDI_SHARED_PROJECT_CHECK: '1'
     runs-on: xcode-27
@@ -389,10 +393,38 @@ jobs:
           phase: full
           suffix: host-analysis
 
+  analysis-plan:
+    name: Select the iOS analysis scope
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      revision: ${{ steps.plan.outputs.revision }}
+      parts: ${{ steps.plan.outputs.parts }}
+      total: ${{ steps.plan.outputs.total }}
+    steps:
+      - name: Check out source and its history
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select all files or the files changed since the last passed analysis
+        id: plan
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 tools/ci-analysis-plan.py
+
   ios-semantic:
-    # One job analyzes about 9 files a minute, so the whole iOS inventory does not fit one job.
-    # Preparation analyzes part 1; these jobs analyze parts 2 to 4 of the same file order.
-    name: Analyze iOS compiler inputs ${{ matrix.shard }} of 4
+    # One job analyzes about 8 files a minute, so the whole iOS inventory needs four jobs; a changed scope needs fewer.
+    # Each part takes every n-th file of the same sorted list.
+    name: Analyze iOS compiler inputs ${{ matrix.shard }} of ${{ needs.analysis-plan.outputs.total }}
+    needs: analysis-plan
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     env:
       VEYRANDI_SHARED_PROJECT_CHECK: '1'
@@ -401,7 +433,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [2, 3, 4]
+        shard: ${{ fromJSON(needs.analysis-plan.outputs.parts) }}
     steps:
       - name: Check out source
         timeout-minutes: 5
@@ -411,7 +443,8 @@ jobs:
           GIT_CONFIG_KEY_0: lfs.fetchexclude
           GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
-          fetch-depth: 2
+          # A changed scope needs the history back to its base revision.
+          fetch-depth: ${{ needs.analysis-plan.outputs.revision && '0' || '2' }}
           persist-credentials: false
           lfs: true
       - name: Set up pinned Apple tools
@@ -419,11 +452,23 @@ jobs:
         uses: ./.github/actions/apple-setup
         with:
           tools: swiftlint python
+      - name: Report the runner processors and memory
+        timeout-minutes: 1
+        run: sysctl hw.ncpu hw.memsize
       - name: Build and analyze one part of the iOS compiler inputs
         timeout-minutes: 245
         env:
           SHARD: ${{ matrix.shard }}
-        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard "$SHARD/4"
+          TOTAL: ${{ needs.analysis-plan.outputs.total }}
+          REVISION: ${{ needs.analysis-plan.outputs.revision }}
+          # Measurement: in a full run part 1 uses two analyzer processes and the other parts four (docs/ci.md).
+          VEYRANDI_ANALYSIS_JOBS: ${{ !needs.analysis-plan.outputs.revision && matrix.shard == 1 && '2' || '4' }}
+        run: |
+          scope=(--platform ios --shard "$SHARD/$TOTAL")
+          if [ -n "$REVISION" ]; then
+            scope+=(--changed-since "$REVISION")
+          fi
+          python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh "${scope[@]}"
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
@@ -432,92 +477,15 @@ jobs:
           phase: full
           suffix: ios-analysis-${{ matrix.shard }}
 
-  prepare:
-    name: Analyze iOS and prepare signed native inventory
-    # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
-    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-    env:
-      VEYRANDI_SHARED_PROJECT_CHECK: '1'
-    runs-on: xcode-27
-    timeout-minutes: 350
-    outputs:
-      discovery-id: ${{ steps.discovery.outputs.artifact-id }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out source
-        timeout-minutes: 5
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        env:
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: lfs.fetchexclude
-          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-          lfs: true
-      - name: Set up pinned Apple tools
-        timeout-minutes: 10
-        uses: ./.github/actions/apple-setup
-        with:
-          tools: swiftlint python
-      - name: Bind current source and host
-        timeout-minutes: 2
-        run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
-      - name: Create private current-attempt cache
-        timeout-minutes: 2
-        run: python3 tools/ci-ios.py initialize --identity .local-output/ci-identity.json
-      - name: Build all test targets and run Swift semantic analysis
-        # Keep admitted analysis at 240 minutes; allow the phase cleanup.
-        timeout-minutes: 245
-        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard 1/4
-      - name: Sign and discover all test targets
-        timeout-minutes: 55
-        run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
-      - name: Recover only this job's owned Simulator
-        if: always()
-        timeout-minutes: 5
-        run: python3 tools/ci-ios.py cleanup-device --identity .local-output/ci-identity.json
-      - name: Copy analysis diagnostics outside the cache
-        if: always()
-        timeout-minutes: 3
-        run: python3 tools/ci-ios.py retain-analysis --identity .local-output/ci-identity.json
-      - name: Publish the compiled discovery for the native lanes
-        id: discovery
-        timeout-minutes: 5
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .local-output/ci-facts/discovery.json
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 7
-      - name: Retain compact test diagnostics
-        if: always()
-        timeout-minutes: 3
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: compact
-          suffix: prepare
-      - name: Retain test results and diagnostics
-        if: always()
-        timeout-minutes: 10
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: full
-          suffix: prepare
-
   native:
     name: Native ${{ matrix.group }}
-    needs: prepare
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
+    # The group builds and discovers its own signed products, so it does not wait for the semantic analysis.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-    permissions:
-      contents: read
-      actions: read
     runs-on: xcode-27
     timeout-minutes: 300
+    outputs:
+      discovery-id: ${{ steps.discovery.outputs.artifact-id }}
     defaults:
       run:
         shell: bash
@@ -550,22 +518,23 @@ jobs:
       - name: Create private current-attempt cache
         timeout-minutes: 2
         run: python3 tools/ci-ios.py initialize --identity .local-output/ci-identity.json
-      - name: Receive the compiled discovery
-        timeout-minutes: 5
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ github.run_id }}
-          artifact-ids: ${{ needs.prepare.outputs.discovery-id }}
-          merge-multiple: true
-          path: .local-output/ci-inputs
       - name: Measure space before build and test
         timeout-minutes: 1
         run: df -h .
-      - name: Build signed products for this group
+      - name: Build, sign and discover all test targets
         id: build
         timeout-minutes: 80
-        run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json --plan-from .local-output/ci-inputs
+        run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
+      - name: Publish the compiled discovery for the final check
+        id: discovery
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/ci-facts/discovery.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Measure space after the group build
         timeout-minutes: 1
         run: df -h .
@@ -636,7 +605,7 @@ jobs:
 
   finalize:
     name: Verify test inventory
-    needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]
+    needs: [route, portable, source, release, semantic, analysis-plan, ios-semantic, native]
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -659,7 +628,7 @@ jobs:
         timeout-minutes: 15
         env:
           GH_TOKEN: ${{ github.token }}
-          DISCOVERY_ARTIFACT_ID: ${{ needs.prepare.outputs.discovery-id }}
+          DISCOVERY_ARTIFACT_ID: ${{ needs.native.outputs.discovery-id }}
         run: python3 tools/finalize-hosted.py
 
   record:

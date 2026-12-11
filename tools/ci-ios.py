@@ -38,8 +38,8 @@ SDK_VERSION = "27.2"
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
-                 "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
+PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
+                 "native": 3000, "finalize": 600, "record": 1200}
 _active_deadline = None
 
 
@@ -860,23 +860,13 @@ def signed_master(products):
     return candidates[0]
 
 
-def prepare(base, identity, plan_from=None):
+def prepare(base, identity):
     require_gate()
     cache, owner = check_cache(base, identity, products=False)
     if "products" in owner:
         raise ValueError("Preserve the existing signed products; re-run all jobs for a new attempt.")
-    if plan_from is None:
-        analysis = list(cache.glob("static-analysis.*"))
-        if len(analysis) != 1:
-            raise ValueError("Preparation requires this attempt's single fresh semantic analysis directory.")
-        derived = analysis[0] / "DerivedData"
-        reject_symlink_ancestors(derived)
-        if not derived.is_dir():
-            raise ValueError("The fresh analysis DerivedData is missing.")
-    else:
-        stage_discovery(cache, plan_from)
-        derived = cache / "DerivedData"
-        derived.mkdir(mode=0o700)
+    derived = cache / "DerivedData"
+    derived.mkdir(mode=0o700)
     try:
         common = ["xcodebuild", "-jobs", "4", "-parallel-testing-enabled", "NO"]
         build = common + ["-destination", "generic/platform=iOS Simulator",
@@ -894,20 +884,17 @@ def prepare(base, identity, plan_from=None):
         configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
         before = product_state(products)
         raw_path = cache / "discovery.json"
-        if plan_from is None:
-            with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
-                command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
-                                    "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
-                                    "-enumerate-tests", "-test-enumeration-style", "flat",
-                                    "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
-                                    "test-without-building"]
-                if logged(command, ROOT / ".local-output/ci-enumeration.log"):
-                    raise ValueError("The current compiled SDK discovery failed.")
-            if product_state(products) != before:
-                raise ValueError("SDK discovery changed the immutable signed products.")
-            entries = decode_discovery(json.loads(raw_path.read_text()))
-            plan = coverage_plan(entries)
-            write_plan(plan, cache / "plan")
+        with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
+            command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
+                                "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
+                                "-enumerate-tests", "-test-enumeration-style", "flat",
+                                "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
+                                "test-without-building"]
+            if logged(command, ROOT / ".local-output/ci-enumeration.log"):
+                raise ValueError("The current compiled SDK discovery failed.")
+        if product_state(products) != before:
+            raise ValueError("SDK discovery changed the immutable signed products.")
+        write_plan(coverage_plan(decode_discovery(json.loads(raw_path.read_text()))), cache / "plan")
         check_cache(base, identity, products=False)
         owner.update(products={"path": str(products.relative_to(cache)), "files": before},
                      master=str(master.relative_to(cache)))
@@ -916,13 +903,11 @@ def prepare(base, identity, plan_from=None):
         check_cache(base, identity)
     except BaseException as error:
         try:
-            retain_analysis(base, identity)
             retain_facts(cache)
         except Exception as retention_error:
             error.add_note("Diagnostic retention also failed: " + str(retention_error))
         raise
     else:
-        retain_analysis(base, identity)
         retain_facts(cache)
 
 
@@ -1391,9 +1376,6 @@ def main():
                            default=pathlib.Path.home() / "Library/Caches/dev.po4yka.veyrandi/ci")
         if name == "cache-seal":
             cache.add_argument("--products", type=pathlib.Path, required=True)
-        if name == "prepare":
-            cache.add_argument("--plan-from", type=pathlib.Path,
-                               help="Build this lane's own products and take the compiled discovery from this directory.")
         if name == "finalize":
             cache.add_argument("--inputs", type=pathlib.Path,
                                help="Directory with the received discovery.json and results/*.json receipts.")
@@ -1432,7 +1414,7 @@ def main():
             signal.signal(signal.SIGTERM, cancel)
             return collect_diagnostics(arguments.phase, os.environ["VEYRANDI_DIAGNOSTIC_JOB"])
         elif arguments.command in ("prepare", "execute", "finalize", "record", "cleanup-device"):
-            phase = {"prepare": "build" if getattr(arguments, "plan_from", None) else "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
+            phase = {"prepare": "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
             if phase is not None:
                 signal.signal(signal.SIGINT, cancel)
                 signal.signal(signal.SIGTERM, cancel)
@@ -1441,7 +1423,7 @@ def main():
                 if identity != current_identity():
                     raise ValueError("This job's source, host or SDK context differs from its saved identity.")
                 if arguments.command == "prepare":
-                    prepare(arguments.cache_base, identity, arguments.plan_from)
+                    prepare(arguments.cache_base, identity)
                 elif arguments.command == "execute":
                     execute(arguments.cache_base, identity, arguments.lane)
                 elif arguments.command == "finalize":

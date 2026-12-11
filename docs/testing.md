@@ -434,9 +434,9 @@ selects the artifact directory for raw results, logs, native exit evidence, SDK
 exports and snapshot differences. Its default is `.local-output`; an external
 directory can keep a long full run off the system volume. The native exit
 sidecar is written before SDK export, so an unreadable bundle does not erase
-the actual xcodebuild exit. CI preparation uses fresh
-analysis data for one incremental signed build. Native children then reuse its
-immutable signed products with `test-without-building`; the local script is unchanged.
+the actual xcodebuild exit. The CI native group makes one fresh signed build.
+Native children then reuse its immutable signed products with
+`test-without-building`; the local script is unchanged.
 
 `VEYRANDI_TEST_OUTPUT_ROOT` selects the local test artifact directory. It defaults
 to `.local-output` in the repository. Result bundles, summaries, test trees,

@@ -242,11 +242,12 @@ and untracked files. A change to a `.swiftlint.yml` file,
 This scope cannot find an import that becomes unused in an unchanged file;
 the full analysis finds it. For bounded local analysis, use this scope when the
 changed inputs permit it. Shared inputs select all files automatically; broad
-acceptance and the full CI runs retain full analysis.
+acceptance, the Sunday CI run and each manual CI run retain full analysis.
 
 In CI, only the nightly and manual runs analyze. The Sunday run and each manual
-run analyze all files; the other nights analyze the files changed since the last
-analysis that passed ([CI](ci.md#validation-and-candidates)).
+run analyze all files; the other nights analyze the iOS files changed since the
+commit of the last full run whose iOS analysis passed. The Mac analysis always
+reads all of its files ([CI](ci.md)).
 Pull requests and pushes to `main` do not run semantic analysis.
 
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the

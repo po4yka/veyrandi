@@ -126,7 +126,7 @@ def workflow_runner(root: Path) -> Finding:
     findings = []
     for path, body in workflows(root).items():
         for name, block in workflow_job_blocks(body).items():
-            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "finalize", "gate"}
+            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "analysis-plan", "finalize", "gate"}
             expected = "ubuntu-latest" if linux else "xcode-27"
             runner = re.search(r"^    runs-on: (.+)$", block, re.MULTILINE)
             if not runner or runner[1] != expected:
@@ -492,7 +492,7 @@ def workflow_jobs(root: Path) -> Finding:
         for name, job in workflow_job_blocks(body).items():
             for step in re.split(r"\n\s+- (?=name:|uses:|run:)", job):
                 if "actions/checkout@" in step:
-                    if path != ".github/workflows/ci.yml" or name in {"route", "finalize"}:
+                    if path != ".github/workflows/ci.yml" or name in {"route", "analysis-plan", "finalize"}:
                         if "lfs:" in step:
                             findings.append(f"{path}: omit LFS from {name} (docs/ci.md).")
                     elif name == "portable":
