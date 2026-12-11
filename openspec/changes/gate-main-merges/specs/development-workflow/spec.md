@@ -105,9 +105,10 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access, 
 
 #### Scenario: Native lanes run in parallel
 
-- **WHEN** the nightly run reaches the native lanes
-- **THEN** groups run in parallel and reuse one signed build for their assigned lanes
-- **AND** each lane receives the compiled discovery of `prepare` as an artifact and publishes its result receipt as an artifact
+- **WHEN** a full run starts
+- **THEN** the native group starts without a dependency on a semantic analysis job
+- **AND** it makes one signed build, discovers the test targets and reuses that build for its assigned lanes
+- **AND** it publishes the compiled discovery and its result receipts as artifacts
 - **AND** `finalize` verifies the receipts of the two hosted lanes against the plan derived from that discovery
 
 #### Scenario: The XCUITest lanes stay off hosted runners

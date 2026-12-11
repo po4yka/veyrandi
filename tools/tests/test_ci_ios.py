@@ -1686,8 +1686,8 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
             signal.signal(signal.SIGALRM, previous)
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
-        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
-                    "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
+        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
+                    "native": 3000, "finalize": 600, "record": 1200}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
             identity = pathlib.Path(directory) / "identity.json"; identity.write_text("{}")
@@ -1786,29 +1786,45 @@ class WorkflowContractTests(unittest.TestCase):
         # The XCUITest lanes run only on the owner's Mac; the hosted group runs unit and snapshot.
         self.assertEqual(len({group for group, _, _ in groups}), 1)
         self.assertCountEqual([lane for _, *pair in groups for lane in pair], ["unit", "snapshot"])
-        self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
+        self.assertEqual(native.count("tools/ci-ios.py prepare --identity .local-output/ci-identity.json\n"), 1)
         self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
-        self.assertIn("artifact-ids: ${{ needs.prepare.outputs.discovery-id }}", native)
+        # The group builds and discovers its own products; it waits for no analysis job.
+        self.assertNotIn("    needs:", native)
+        self.assertNotIn("download-artifact", native)
+        self.assertIn("discovery-id: ${{ steps.discovery.outputs.artifact-id }}", native)
+        self.assertIn("name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}", native)
         self.assertIn('name: ci-group-${{ matrix.group }}-', native)
         self.assertIn('path: .local-output/ci-facts/results/*.json', native)
         self.assertIn("matrix.group == 'unit-snapshot'", native)
 
-    def test_release_and_both_compiler_platforms_are_independent(self):
+    def test_release_and_both_compiler_platforms_do_not_wait_for_native_work(self):
         jobs = self.jobs()
-        for name, command in (("release", "./tools/verify-release.sh"),
-                              ("prepare", "./tools/analyze.sh --platform ios --shard 1/4\n"),
-                              ("ios-semantic", './tools/analyze.sh --platform ios --shard "$SHARD/4"\n'),
-                              ("semantic", "./tools/analyze.sh --platform host")):
-            self.assertIn(command, jobs[name])
-            self.assertNotIn("    needs:", jobs[name])
-            self.assertNotIn("--changed-since", jobs[name])
-        self.assertIn("needs: prepare", jobs["native"])
-        self.assertIn("outputs.artifact-id", jobs["prepare"])
-        # Preparation takes part 1; the matrix takes each other part once.
-        self.assertIn("        shard: [2, 3, 4]\n", jobs["ios-semantic"])
-        self.assertIn("          SHARD: ${{ matrix.shard }}\n", jobs["ios-semantic"])
-        self.assertIn("fail-fast: false", jobs["ios-semantic"])
+        self.assertIn("./tools/verify-release.sh", jobs["release"])
+        self.assertNotIn("    needs:", jobs["release"])
+        # The macOS analysis follows Release on one runner and runs when Release fails.
+        self.assertIn("./tools/analyze.sh --platform host\n", jobs["semantic"])
+        self.assertIn("    needs: release\n", jobs["semantic"])
+        self.assertIn("if: ${{ !cancelled() && ", jobs["semantic"])
+        self.assertNotIn("--changed-since", jobs["semantic"])
+        ios = jobs["ios-semantic"]
+        self.assertIn("    needs: analysis-plan\n", ios)
+        self.assertIn("        shard: ${{ fromJSON(needs.analysis-plan.outputs.parts) }}\n", ios)
+        self.assertIn("          SHARD: ${{ matrix.shard }}\n", ios)
+        self.assertIn('scope=(--platform ios --shard "$SHARD/$TOTAL")', ios)
+        self.assertIn('scope+=(--changed-since "$REVISION")', ios)
+        self.assertIn('./tools/analyze.sh "${scope[@]}"', ios)
+        self.assertIn("fetch-depth: ${{ needs.analysis-plan.outputs.revision && '0' || '2' }}", ios)
+        self.assertIn("fail-fast: false", ios)
+
+    def test_sunday_and_manual_runs_analyze_all_files(self):
+        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
+        self.assertIn('    - cron: "37 1 * * 1-6"\n    - cron: "37 1 * * 0"\n', header)
+        plan = self.jobs()["analysis-plan"]
+        self.assertIn("python3 tools/ci-analysis-plan.py", plan)
+        self.assertIn("SCHEDULE: ${{ github.event.schedule }}", plan)
+        self.assertIn("fetch-depth: 0", plan)
+        self.assertIn("actions: read", plan)
 
     def test_install_retries_only_an_expired_release_redirect_and_keeps_the_lock(self):
         script = ROOT / ".github/actions/install-tools/install.py"
@@ -1874,12 +1890,13 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])
         self.assertIn("steps.reuse.outputs.hit != 'yes'", jobs["source"])
         self.assertIn("Publish verified host identity", jobs["source"])
-        for name in ("release", "prepare", "semantic", "ios-semantic", "native", "finalize"):
+        for name in ("release", "semantic", "analysis-plan", "ios-semantic", "native", "finalize"):
             self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
             self.assertIn("!inputs.record_snapshots", jobs[name])
         final = jobs["finalize"]
         self.assertIn("always()", final)
-        self.assertIn("needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]", final)
+        self.assertIn("needs: [route, portable, source, release, semantic, analysis-plan, ios-semantic, native]", final)
+        self.assertIn("DISCOVERY_ARTIFACT_ID: ${{ needs.native.outputs.discovery-id }}", final)
         self.assertIn("python3 tools/finalize-hosted.py", final)
         self.assertIn('all(.[]; .result == "success")', final)
         self.assertNotIn("apple-setup", final)
