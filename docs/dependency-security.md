@@ -53,9 +53,11 @@ An advisory exception requires an explicit owner decision. No exception is activ
 ## Security workflows
 
 The repository is public. Secret scanning, push protection, and private
-vulnerability reporting are on. The repository does not use GitHub code scanning
-or the dependency review action. Dependabot alerts, security updates, and
-version updates remain available.
+vulnerability reporting are on. Dependabot alerts are on (2026-12-11).
+Dependabot security updates are off. CodeQL default setup scans Actions,
+JavaScript/TypeScript, and Python with the default query suite; GitHub owns
+that analysis, and no workflow file in the repository defines it. The
+repository does not use the dependency review action.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
@@ -82,10 +84,11 @@ local CI lanes for every push. The history scan does not inspect uncommitted
 files. CI scans incoming commits when it can establish the complete range. Unknown ranges use the full history. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
-No Swift or Actions code scanning runs. zizmor covers workflow security. ruff and
+CodeQL does not scan Swift. zizmor also covers workflow security. ruff and
 shellcheck lint the Python and shell tools ([code quality](code-quality.md#python-and-shell-tools)).
-CodeQL needs GitHub Code Security on private repositories, and the Xcode 27
-tracer was unsupported upstream on 2026-10-06
+CodeQL needs GitHub Code Security on private repositories. Add Swift to the
+default setup only after CodeQL supports Xcode 27: its tracer was unsupported
+upstream on 2026-10-06
 ([issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)).
 
 Check jobs use `contents: read`. Checkout does not retain credentials.
@@ -111,8 +114,9 @@ optional native RE2 package is absent; verify extraction before bot activation.
 ## Activation and evidence
 
 Files must reach `main` before scheduled scans and version updates run.
-Publishing follows normal Git authorization. Enable Dependabot alerts and
-security updates in repository Settings. They remain available after the
+Publishing follows normal Git authorization. Dependabot alerts and CodeQL
+default setup are on. Enable Dependabot security updates in repository Settings.
+These features remain available after the
 repository becomes private. [SECURITY.md](../.github/SECURITY.md) directs reports
 to a private maintainer channel.
 
