@@ -8,9 +8,11 @@ import Vision
 @Suite("Life-time widget render")
 struct LifeTimeWidgetRenderTests {
     private let day: FinancialDate
+    private let moment: Date
 
     init() throws {
         day = try FinancialDate(year: 2026, month: 12, day: 3)
+        moment = try Date("2026-12-03T12:00:00Z", strategy: .iso8601)
     }
 
     private func values() throws -> SystemSurfaceLifeTime {
@@ -28,12 +30,12 @@ struct LifeTimeWidgetRenderTests {
         amountsHidden: Bool = false, locked: Bool = false, lifeTime: SystemSurfaceLifeTime?
     ) -> SystemSurfaceSnapshot {
         SystemSurfaceSnapshot(
-            generatedAt: .now, day: day, timeZoneID: "GMT", localeIdentifier: "en", amountsHidden: amountsHidden,
+            generatedAt: moment, day: day, timeZoneID: "GMT", localeIdentifier: "en", amountsHidden: amountsHidden,
             state: locked ? .locked : .unavailable(.noSpace), lifeTime: lifeTime)
     }
 
     private func renderedText(_ snapshot: SystemSurfaceSnapshot?) throws -> String {
-        let entry = LifeTimeEntry(date: .now, isPlaceholder: false, previewSnapshot: snapshot)
+        let entry = LifeTimeEntry(date: moment, isPlaceholder: false, previewSnapshot: snapshot)
         let renderer = ImageRenderer(
             content: LifeTimeWidgetView(entry: entry)
                 .frame(width: 170, height: 170)
