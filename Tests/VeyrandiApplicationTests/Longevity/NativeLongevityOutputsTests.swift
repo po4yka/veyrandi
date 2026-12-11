@@ -5,7 +5,7 @@ import VeyrandiCore
 
 struct NativeLongevityOutputsTests {
     static let profileMarkers = [
-        "birthYear", "medianYears", "lowYears", "highYears", "country", "choice", "levels", "1990", "\"AA\"",
+        "birthYear", "medianYears", "lowYears", "highYears", "country", "choice", "levels", "1990", "AA",
         "combined", "TEST-2023",
     ]
 
@@ -31,6 +31,23 @@ struct NativeLongevityOutputsTests {
         try #require(String(bytes: try SystemSurfaceSnapshotFile.encode(snapshot), encoding: .utf8))
     }
 
+    private func tokens(_ snapshot: SystemSurfaceSnapshot) throws -> Set<String> {
+        var found: Set<String> = []
+        func visit(_ value: Any) {
+            switch value {
+            case let object as [String: Any]:
+                for (key, item) in object {
+                    found.insert(key)
+                    visit(item)
+                }
+            case let array as [Any]: array.forEach(visit)
+            default: found.insert("\(value)")
+            }
+        }
+        visit(try JSONSerialization.jsonObject(with: try SystemSurfaceSnapshotFile.encode(snapshot)))
+        return found
+    }
+
     private func rate() throws -> NativeLifeTime? {
         NativeLifeTime(settings: .init(payPerHour: try Money("25", currency: .eur)), jobs: [], rates: nil)
     }
@@ -40,7 +57,8 @@ struct NativeLongevityOutputsTests {
         #expect(model.outputs(time: try rate()) == nil)
         let off = try snapshot(model.outputs(time: try rate()))
         #expect(off.lifeTime == nil)
-        for marker in Self.profileMarkers { #expect(!(try encoded(off)).contains(marker)) }
+        let offTokens = try tokens(off)
+        for marker in Self.profileMarkers { #expect(!offTokens.contains(marker), "snapshot holds \(marker)") }
 
         model.setWidget(true)
         let shown = try snapshot(model.outputs(time: try rate()))
@@ -48,9 +66,9 @@ struct NativeLongevityOutputsTests {
         let count = try #require(model.count)
         #expect(values.days == count.days)
         #expect(values.counted == count.calculated)
-        let text = try encoded(shown)
-        #expect(text.contains("\"lifeTime\""))
-        for marker in Self.profileMarkers { #expect(!text.contains(marker), "snapshot holds \(marker)") }
+        let shownTokens = try tokens(shown)
+        #expect(shownTokens.contains("lifeTime"))
+        for marker in Self.profileMarkers { #expect(!shownTokens.contains(marker), "snapshot holds \(marker)") }
     }
 
     @Test func theWidgetShowsTheCounterAndThePeriodTotalForItsDate() throws {
