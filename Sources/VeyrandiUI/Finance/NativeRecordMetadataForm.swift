@@ -11,9 +11,13 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var input: NativeRecordMetadataInput
         @State private var source: FinancialEngineRead
+        private var showsPayer: Bool {
+            !hidden && input.original.components.first { $0.id == input.component.id }?.purpose == .income
+        }
         @State private var payeeChoice = "keep"
         @State private var payeeName = ""
-        @State private var role = CounterpartyRole.merchant
+        @State private var chosenRole: CounterpartyRole?
+        private var role: CounterpartyRole { chosenRole ?? (showsPayer ? .person : .merchant) }
         @State private var submission: NativeCorrectionSubmission?
         private var pending: NativeReviewedLedgerCommand? { submission?.pending }
         private var busy: Bool { submission?.isSubmitting == true }
@@ -37,7 +41,7 @@
                     if saved { completion } else if pending != nil { review } else { fields }
                     if invalid || failure != nil { recovery }
                 }
-                .navigationTitle(Text.shell("Payee and note"))
+                .navigationTitle(Text.shell(showsPayer ? "Payer and note" : "Payee and note"))
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
@@ -64,14 +68,17 @@
                     componentPicker
                     payeePicker
                     if payeeChoice == "new" {
-                        TextField(text: $payeeName) { Text.shell("Payee name").foregroundStyle(Lumen.secondaryInk) }
-                            .focused($focused, equals: "payee").accessibilityIdentifier("native.recordMetadata.payee")
-                        Picker(selection: $role) {
+                        TextField(text: $payeeName) {
+                            Text.shell(showsPayer ? "Payer name" : "Payee name").foregroundStyle(
+                                Lumen.secondaryInk)
+                        }
+                        .focused($focused, equals: "payee").accessibilityIdentifier("native.recordMetadata.payee")
+                        Picker(selection: Binding(get: { role }, set: { chosenRole = $0 })) {
                             ForEach(CounterpartyRole.allCases, id: \.self) { value in
                                 Text.shell(LocalizedStringKey(value.rawValue.capitalized)).tag(value)
                             }
                         } label: {
-                            Text.shell("Payee role")
+                            Text.shell(showsPayer ? "Payer role" : "Payee role")
                         }
                     }
                     if hidden {
@@ -110,20 +117,20 @@
                 Text.shell("Component")
             }
             .onChange(of: input.component) { _, _ in
-                payeeChoice = "keep"; payeeName = ""
+                payeeChoice = "keep"; payeeName = ""; chosenRole = nil
             }
         }
 
         private var payeePicker: some View {
             Picker(selection: $payeeChoice) {
-                Text.shell("Keep current payee").tag("keep")
-                Text.shell("No payee").tag("none")
-                Text.shell("New payee").tag("new")
+                Text.shell(showsPayer ? "Keep current payer" : "Keep current payee").tag("keep")
+                Text.shell(showsPayer ? "No payer" : "No payee").tag("none")
+                Text.shell(showsPayer ? "New payer" : "New payee").tag("new")
                 ForEach(source.ledger.catalog.counterparties.filter { $0.metadata.state.isActive }, id: \.id) { value in
                     Text(verbatim: value.name).tag(value.id.rawValue.uuidString)
                 }
             } label: {
-                Text.shell("Payee")
+                Text.shell(showsPayer ? "Payer" : "Payee")
             }
             .accessibilityIdentifier("native.recordMetadata.payeeChoice")
             .onChange(of: payeeChoice) { _, _ in focused = nil }
@@ -165,13 +172,13 @@
 
         private var reviewedPayee: String {
             switch input.payee {
-            case .none: Localizer(locale: locale)("No payee")
+            case .none: Localizer(locale: locale)(showsPayer ? "No payer" : "No payee")
             case .new(let name, _): name
             case .existing(let ref): source.ledger.catalog.counterparties.first { $0.id == ref.id }?.name ?? ""
             case .unchanged:
                 input.original.components.first { $0.id == input.component.id }?.counterparty.flatMap { ref in
                     source.ledger.catalog.counterparties.first { $0.id == ref.id }?.name
-                } ?? Localizer(locale: locale)("No payee")
+                } ?? Localizer(locale: locale)(showsPayer ? "No payer" : "No payee")
             }
         }
 
@@ -193,7 +200,9 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The outcome is unknown. Retry the original operation to check its receipt."
-                        : "Check the current record and payee. Your entries are kept.")
+                        : (showsPayer
+                            ? "Check the current record and payer. Your entries are kept."
+                            : "Check the current record and payee. Your entries are kept."))
                 if failure != .unknownOutcome {
                     Button {
                         Task { await reviewCurrentSource() }

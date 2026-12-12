@@ -9,6 +9,7 @@
         var onlyDetails = false
         @Environment(\.amountsHidden) private var amountsHidden
         @State private var failed = false
+        private var income: Bool { entry.draft?.kind == .income }
         var body: some View {
             if onlyDetails {
                 if !amountsHidden, let book = entry.book { details(book) }
@@ -22,7 +23,9 @@
                 if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
                 if unavailablePayee(book) {
                     Text.shell(
-                        "This payee is archived or unavailable. Choose an active payee for a new record."
+                        income
+                            ? "This payer is archived or unavailable. Choose an active payer for a new record."
+                            : "This payee is archived or unavailable. Choose an active payee for a new record."
                     )
                 }
                 if entry.inputMode != .amountFirst { details(book) }
@@ -53,33 +56,29 @@
             guard let selected = entry.draft?.counterparty else { return false }
             return book.catalog.counterparties.first { $0.id == selected.id }?.metadata.state.isActive != true
         }
-        private func missingPayee(_ book: LedgerBook) -> ScopedReference<Counterparty>? {
-            guard let selected = entry.draft?.counterparty,
-                !book.catalog.counterparties.contains(where: { $0.id == selected.id })
-            else { return nil }
-            return selected
-        }
         private var tags: Binding<Set<ScopedReference<Tag>>> {
             .init(get: { entry.draft?.tags ?? [] }, set: { value in entry.updateInput { $0.tags = value } })
         }
         private func payee(_ book: LedgerBook) -> some View {
-            Picker(
-                selection: Binding(
-                    get: { entry.draft?.counterparty }, set: { value in entry.updateInput { $0.counterparty = value } })
-            ) {
-                Text.shell("Not set").tag(Optional<ScopedReference<Counterparty>>.none)
-                ForEach(
-                    book.catalog.counterparties.filter {
-                        $0.metadata.state.isActive || $0.id == entry.draft?.counterparty?.id
-                    }, id: \.id
-                ) { value in
-                    Text(verbatim: value.name).tag(Optional(ScopedReference(spaceID: book.spaceID, id: value.id)))
-                }
-                if let reference = missingPayee(book) {
-                    Text.shell("Unavailable payee").tag(Optional(reference)).disabled(true)
-                }
+            let selected = book.catalog.counterparties.first { $0.id == entry.draft?.counterparty?.id }
+            return NavigationLink {
+                NativeEntryPartyList(entry: entry, income: income)
             } label: {
-                Text.shell("Payee")
+                LabeledContent {
+                    Group {
+                        if let selected {
+                            Text(verbatim: selected.name)
+                        } else if entry.draft?.counterparty != nil {
+                            Text.shell(income ? "Unavailable payer" : "Unavailable payee")
+                        } else {
+                            Text.shell("Not set")
+                        }
+                    }
+                    .foregroundStyle(Lumen.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                } label: {
+                    Text.shell(income ? "Payer" : "Payee")
+                }
+                .font(entry.inputMode == .amountFirst ? .subheadline : .body)
             }
             .accessibilityIdentifier("native.entry.payee")
         }

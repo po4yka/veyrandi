@@ -2,7 +2,7 @@
 
 This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 
-The default Add flow opens an input-method chooser. Manual, voice, receipt/image,
+The default Add flow opens an input-method chooser. Amount first, Full form, voice, receipt/image,
 and supported file routes lead to a clear entry or review surface. Availability
 and permissions determine which routes can run. A declined permission leaves
 other input routes available.
@@ -35,12 +35,14 @@ Income, expense, transfer, and planning records retain distinct semantics.
 - The command that imports a file from a bank is "Import a bank file" (RU
   "Импортировать файл банка") in every place: the More menu, Settings, the Add
   chooser, and the sheet title.
-- The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
+- The chooser puts the methods first. Repeat recent follows Drafts and shows up to three
   distinct recent operations of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
+  Hidden mode offers Show amounts in place of the repeats. A filled, hidden amount
+  has a mask and a spoken label. The confirmation title hides the direction.
 - Expense and Income forms in Amount first and the full form use one optional
   category chip field. It shows six categories of the space and the record
-  type, then All, which opens the native picker with search. **Owner decision
+  type when they fit, then All, which opens the native picker with search. **Owner decision
   (2026-11-22):** the order is by frequency: the categories that the person chose
   most often recently come first. The app computes the order from the records, so
   the data needs no new field. **Owner
@@ -65,6 +67,12 @@ truncates, and it opens the payee or payer choice.
 
 **Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
 with Done and Add another. After Done, the new row enters the list at its place.
+
+For a correction, Save changes updates the open record. The confirmation offers
+Done to return to that record. Cancel closes a clean form. A change, attachment,
+repeat or resumed draft needs a decision before dismissal. A category that does
+not apply to the new type stays visible until the person clears or replaces it,
+or switches back. The form cannot save with an incompatible category.
 
 **Owner decision (2026-11-29):** the Transactions list shows the day line below the
 period row while Search is off: one thread for the period, a strand below it for the

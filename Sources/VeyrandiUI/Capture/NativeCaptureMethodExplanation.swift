@@ -28,9 +28,9 @@
 
         var body: some View {
             Section {
-                row(.text, symbol: "text.bubble")
-                row(.voice, symbol: "mic")
                 row(.receipt, symbol: "doc.text.viewfinder")
+                row(.voice, symbol: "mic")
+                row(.text, symbol: "text.bubble")
                 row(.document, symbol: "doc")
             } header: {
                 Text.shell("With AI")

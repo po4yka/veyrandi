@@ -38,7 +38,7 @@ final class ShellAccessibilityTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(ShellLaunch.english)
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)
         let chooser = app.collectionViews["native.entry.chooser"]
@@ -61,8 +61,8 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertEqual(
             Set(recent.allElementsBoundByIndex.map(\.label)),
             Set([
-                "Expense, Everyday · EUR, €30.80", "Expense, Everyday · EUR, €12.47",
-                "Expense, Everyday · EUR, €16.42",
+                "Groceries, Everyday · EUR, Sep 24, −€30.80", "Subscriptions, Everyday · EUR, Sep 24, −€12.47",
+                "Eating out, Everyday · EUR, Sep 23, −€16.42",
             ]), "Keep the original complete account descriptions and exact amounts accessible.")
         for row in recent.allElementsBoundByIndex + [chooser.buttons["native.entry.manual"]] {
             XCTAssertTrue(

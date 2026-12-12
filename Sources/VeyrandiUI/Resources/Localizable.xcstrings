@@ -103,6 +103,40 @@
         }
       }
     },
+    "Check the current record and payer. Your entries are kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the current record and payer. Your entries are kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте операцию и плательщика. Введённые данные сохранены."
+          }
+        }
+      }
+    },
+    "Choose another category for this record type or clear the category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another category for this record type or clear the category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория не подходит для этого типа операции. Выберите другую или уберите категорию."
+          }
+        }
+      }
+    },
     "Corner Cafe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,6 +218,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еда вне дома"
+          }
+        }
+      }
+    },
+    "Edit expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить расход"
+          }
+        }
+      }
+    },
+    "Edit income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить доход"
           }
         }
       }
@@ -341,6 +409,23 @@
         }
       }
     },
+    "Keep current payer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep current payer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить текущего плательщика"
+          }
+        }
+      }
+    },
     "Laptop plan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -388,6 +473,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет на месяц"
+          }
+        }
+      }
+    },
+    "New expense category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New expense category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать категорию расхода"
+          }
+        }
+      }
+    },
+    "New income category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New income category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать категорию дохода"
+          }
+        }
+      }
+    },
+    "New payer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New payer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить плательщика"
           }
         }
       }
@@ -443,6 +579,23 @@
         }
       }
     },
+    "No payer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без плательщика"
+          }
+        }
+      }
+    },
     "No savings goals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -490,6 +643,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другие валюты"
+          }
+        }
+      }
+    },
+    "Payer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плательщик"
+          }
+        }
+      }
+    },
+    "Payer and note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer and note"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плательщик и заметка"
+          }
+        }
+      }
+    },
+    "Payer name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя плательщика"
+          }
+        }
+      }
+    },
+    "Payer role" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer role"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Роль плательщика"
           }
         }
       }
@@ -562,6 +783,40 @@
         }
       }
     },
+    "Save changes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save changes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изменения"
+          }
+        }
+      }
+    },
+    "Save draft and choose method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save draft and choose method"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить черновик и выбрать способ"
+          }
+        }
+      }
+    },
     "Station Square 1" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -596,6 +851,23 @@
         }
       }
     },
+    "This payer is archived or unavailable. Choose an active payer for a new record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This payer is archived or unavailable. Choose an active payer for a new record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плательщик в архиве или недоступен. Для новой операции выберите активного плательщика."
+          }
+        }
+      }
+    },
     "Ticket Kiosk" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -626,6 +898,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попробовать английский"
+          }
+        }
+      }
+    },
+    "Unavailable payer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable payer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плательщик недоступен"
           }
         }
       }
