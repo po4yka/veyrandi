@@ -238,3 +238,42 @@ Application SHALL accept a year of four digits inside the years of the dates of 
 #### Scenario: Year outside the context
 - **WHEN** the dates of the context are in 2026 and a reply writes "It rose in 1999.", "You spent 2026 on food." or "There were 2026 charges."
 - **THEN** the run state is refused with the failure `unverifiedAmount`
+
+### Requirement: Analysis retains the originating selection
+An analysis opened from a card SHALL keep its period, eligible accounts and data basis. Opening it SHALL send nothing.
+
+#### Scenario: Two completed weeks
+- **WHEN** the person asks about November 2–8 and November 9–15 on November 18
+- **THEN** the prepared comparison uses those two weeks with the card's import selection
+
+#### Scenario: Annual subscriptions
+- **WHEN** the person asks about the next twelve months of subscriptions
+- **THEN** the scope describes the future charges for that interval
+
+### Requirement: Match the selected card facts
+An analysis SHALL retain the meaning of the figures on the source card and require a new review when its source changes.
+
+#### Scenario: Work equivalent
+- **WHEN** the person asks about a work comparison
+- **THEN** the prepared request uses that comparison and excludes unrelated spending
+- **AND** the person confirms its cost and hours on the device or cloud route before the model runs
+
+#### Scenario: Historical accounts
+- **WHEN** a completed week contains expenses on a subsequently archived account
+- **THEN** the analysis keeps the comparison consistent with the card or reports a scope change before sending
+
+#### Scenario: Repeat an old question
+- **WHEN** the same person asks again after another transaction
+- **THEN** the app offers a fresh review with the selected period or a return to the source card and sends nothing automatically
+
+#### Scenario: Converted comparison
+- **WHEN** conversion leaves fractions of a minor unit across several categories
+- **THEN** the prepared comparison uses the exact report totals before rounding and discloses conversion
+
+#### Scenario: Repeat a saved work comparison
+- **WHEN** the person reopens a work question from history with the same ledger generation
+- **THEN** the app requires review of the saved cost and hours before another submission, even with a previous approval
+
+#### Scenario: Review a converted comparison
+- **WHEN** the app displays a weekly comparison in a reporting currency after conversion
+- **THEN** the person can identify estimates during consent and in the answer, including with VoiceOver, without revealing hidden amounts

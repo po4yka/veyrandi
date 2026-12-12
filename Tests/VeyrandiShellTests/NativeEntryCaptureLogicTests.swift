@@ -161,6 +161,17 @@ struct NativeEntryCaptureLogicTests {
         #expect(entry.retained.isEmpty)
     }
 
+    @Test func aPendingAttachmentPreventsAutomaticDiscardBeforeStorageFinishes() async throws {
+        let book = try await book()
+        let entry = NativeEntrySession(ledger: book.ledger)
+        await entry.loadDrafts()
+        await entry.start(date: today, locale: locale)
+        #expect(await entry.canCloseWithoutConfirmation())
+        entry.attachmentsWillChange()
+        #expect(await entry.canCloseWithoutConfirmation() == false)
+        #expect(await entry.discard())
+    }
+
     @Test("Discarding a new record removes the files that were added to it")
     func discardRemovesTheAttachmentsOfANewRecord() async throws {
         let book = try await book()

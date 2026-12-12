@@ -7,40 +7,25 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    enum NativeExportFile {
-        static func url(_ name: String, extension type: String) -> URL {
-            let safe = String(
-                name.unicodeScalars.map { scalar in
-                    "/:\\".unicodeScalars.contains(scalar) || scalar.properties.generalCategory == .control
-                        ? "-" : Character(scalar)
-                }
-            ).trimmingCharacters(in: .whitespaces)
-            let short = String(safe.prefix(80))
-            return FileManager.default.temporaryDirectory.appending(
-                path: (short.isEmpty ? "Export" : short) + "." + type)
-        }
-    }
-
     struct NativePDFDocument: Transferable {
         struct Row: Hashable, Sendable {
             let label: String
             let value: String
         }
 
-        let fileName: String
         let title: String
-        let content: @Sendable () throws -> (subtitle: String, rows: [Row])
+        let request: NativeRecordExport
+        let content: @Sendable (LedgerBook) throws -> (title: String, subtitle: String, rows: [Row])
 
         static var transferRepresentation: some TransferRepresentation {
-            FileRepresentation(exportedContentType: .pdf) { document in
-                let url = NativeExportFile.url(document.fileName, extension: "pdf")
-                try document.data().write(to: url, options: .atomic)
-                return SentTransferredFile(url)
+            DataRepresentation(exportedContentType: .pdf) { (document: Self) in
+                try await document.request.prepare { try document.data(book: $0) }
             }
+            .suggestedFileName { $0.title + ".pdf" }
         }
 
-        func data() throws -> Data {
-            let (subtitle, rows) = try content()
+        private func data(book: LedgerBook) throws -> Data {
+            let (title, subtitle, rows) = try content(book)
             let page = CGRect(x: 0, y: 0, width: 595, height: 842)
             let margin: CGFloat = 48
             let width = page.width - margin * 2
@@ -86,17 +71,22 @@
 
     extension NativePDFDocument {
         static func statement(
-            _ unit: AccountUnit, book: LedgerBook, accountName: String, through: FinancialDate, locale: Locale
+            _ id: EntityID<AccountUnit>, request: NativeRecordExport, through: FinancialDate, locale: Locale
         ) -> Self {
-            .init(fileName: accountName + " " + unit.currency.code, title: accountName + " · " + unit.currency.code) {
+            .init(title: Localizer(locale: locale)("Statement PDF"), request: request) { book in
                 let statement = try NativeRecordListing.statement(
-                    .init(spaceID: book.spaceID, id: unit.id), book: book, through: through)
-                return statementContent(statement, through: through, locale: locale)
+                    .init(spaceID: book.spaceID, id: id), book: book, through: through)
+                guard let account = book.accounts.first(where: { $0.id == statement.unit.account.id }) else {
+                    throw DomainValidationError.conflict
+                }
+                let title = account.name + " · " + statement.unit.currency.code
+                let content = statementContent(statement, book: book, through: through, locale: locale)
+                return (title, content.subtitle, content.rows)
             }
         }
 
         private static func statementContent(
-            _ statement: NativeRecordListing.Statement, through: FinancialDate, locale: Locale
+            _ statement: NativeRecordListing.Statement, book: LedgerBook, through: FinancialDate, locale: Locale
         ) -> (subtitle: String, rows: [Row]) {
             let text = Localizer(locale: locale)
             func day(_ date: FinancialDate) -> String {
@@ -108,10 +98,19 @@
                     label: text("Opening balance") + " · " + day(statement.openingDate),
                     value: text.money(statement.opening))
             ]
-            rows += statement.lines.map { line in
-                Row(
-                    label: day(line.event.dates.financialDate) + " · " + (line.event.content.note ?? text("Record")),
-                    value: text.money(line.amount) + "\n" + text.money(line.balance))
+            for line in statement.lines {
+                let event = line.event
+                rows.append(
+                    Row(
+                        label: day(event.dates.financialDate) + " · " + (event.content.note ?? text("Record")),
+                        value: text.money(line.amount) + "\n" + text.money(line.balance)))
+                if line.movements.count > 1 {
+                    for movement in line.movements {
+                        let purpose = event.components.first { $0.id == movement.component.id }?.purpose
+                        rows.append(.init(label: label(purpose, text: text), value: text.money(movement.amount)))
+                    }
+                }
+                rows += classifications(line.classifications, book: book, text: text)
             }
             rows.append(Row(label: text("Balance"), value: text.money(statement.closing)))
             return (day(statement.openingDate) + " – " + day(through), rows)
@@ -119,7 +118,38 @@
     }
 
     extension NativePDFDocument {
-        static func record(_ event: LedgerEvent, book: LedgerBook, locale: Locale) -> Self {
+        static func record(_ id: EntityID<LedgerEvent>, request: NativeRecordExport, locale: Locale) -> Self {
+            .init(title: Localizer(locale: locale)("Record"), request: request) { book in
+                guard let event = book.event(id: id), event.metadata.state.isActive else {
+                    throw DomainValidationError.conflict
+                }
+                return recordContent(event, book: book, locale: locale)
+            }
+        }
+
+        private static func label(_ purpose: ComponentPurpose?, text: Localizer) -> String {
+            switch purpose {
+            case .fee: text("Fee")
+            case .transferPrincipal: text("Transfer")
+            default: text("Record")
+            }
+        }
+
+        private static func classifications(
+            _ parts: [ClassificationSplit], book: LedgerBook, text: Localizer
+        ) -> [Row] {
+            parts.map { part in
+                let category = part.category.flatMap { reference in
+                    book.catalog.categories.first { $0.id == reference.id }?.name
+                }
+                let name = category ?? text("Uncategorized")
+                return .init(label: name + (part.note.map { " · " + $0 } ?? ""), value: text.money(part.amount))
+            }
+        }
+
+        private static func recordContent(_ event: LedgerEvent, book: LedgerBook, locale: Locale)
+            -> (title: String, subtitle: String, rows: [Row])
+        {
             let text = Localizer(locale: locale)
             let day =
                 NativeFinancialDay.display(event.dates.financialDate)
@@ -128,42 +158,38 @@
             for movement in event.movements {
                 let unit = book.units.first { $0.id == movement.accountUnit.id }
                 let account = unit.flatMap { unit in book.accounts.first { $0.id == unit.account.id } }
-                rows.append(.init(label: account?.name ?? text("Account"), value: text.money(movement.amount)))
+                let purpose = event.components.first { $0.id == movement.component.id }?.purpose
+                let name = account?.name ?? text("Account")
+                let caption =
+                    purpose == .fee || purpose == .transferPrincipal ? name + " · " + label(purpose, text: text) : name
+                rows.append(.init(label: caption, value: text.money(movement.amount)))
             }
             if let payee = event.components.compactMap(\.counterparty).first.flatMap({ reference in
                 book.catalog.counterparties.first { $0.id == reference.id }?.name
             }) {
                 rows.append(.init(label: text("Payee"), value: payee))
             }
-            let categories = event.content.classifications.compactMap(\.category).compactMap { reference in
-                book.catalog.categories.first { $0.id == reference.id }?.name
-            }
-            if !categories.isEmpty {
-                rows.append(.init(label: text("Category"), value: categories.joined(separator: ", ")))
-            }
+            rows += classifications(event.content.classifications, book: book, text: text)
             let tags = event.content.tagLinks.compactMap { link in
                 book.catalog.tags.first { $0.id == link.tag.id }?.name
             }
             if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.joined(separator: ", "))) }
             if let note = event.content.note, !note.isEmpty { rows.append(.init(label: text("Note"), value: note)) }
             let title = event.content.note.flatMap { $0.isEmpty ? nil : $0 } ?? text("Record")
-            let lines = rows
-            return .init(fileName: title + " " + day, title: title) { (day, lines) }
+            return (title, day, rows)
         }
     }
 
     struct NativeCSVDocument: Transferable {
         let fileName: String
-        let records: [LedgerEvent]
-        let book: LedgerBook
+        let records: [EntityID<LedgerEvent>]
+        let request: NativeRecordExport
 
         static var transferRepresentation: some TransferRepresentation {
-            FileRepresentation(exportedContentType: .commaSeparatedText) { document in
-                let url = NativeExportFile.url(document.fileName, extension: "csv")
-                let text = try NativeRecordListing.csv(document.records, book: document.book)
-                try Data(text.utf8).write(to: url, options: .atomic)
-                return SentTransferredFile(url)
+            DataRepresentation(exportedContentType: .commaSeparatedText) { (document: Self) in
+                try await document.request.prepare { try NativeRecordCSV.encode(document.records, book: $0).data }
             }
+            .suggestedFileName { $0.fileName + ".csv" }
         }
     }
 #endif

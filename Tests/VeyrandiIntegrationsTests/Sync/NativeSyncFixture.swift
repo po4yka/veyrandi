@@ -333,6 +333,7 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
 }
 
 struct NativeSyncTestDevice {
+    let owner: LocalIdentity
     let ledger: SwiftDataLedgerRepository
     let engine: NativeSyncEngine
     let space: SpaceID
@@ -348,7 +349,7 @@ struct NativeSyncTestDevice {
         self.space = space
         directory = FileManager.default.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let owner = try LocalIdentity(displayName: "Synthetic device owner")
+        owner = try LocalIdentity(displayName: "Synthetic device owner")
         if let restoration {
             let descriptor = try NativeLocalBook(
                 spaceID: space, storeID: UUID(), name: name, location: .current(ledgerFilename: "ledger.sqlite"))

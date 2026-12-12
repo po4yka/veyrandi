@@ -23,6 +23,9 @@ struct NativeLedgerConflictTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await restarted.read(spaceID: fixture.space).ledger
         let changed = try fixture.command("same", [.event(fixture.transfer())], identity: command.identity)
+        #expect(before.accepted(command))
+        #expect(!before.accepted(changed))
+        #expect(before.receipt(for: command.identity.operationID) == before.journal.first)
         await #expect(throws: DomainValidationError.conflict) {
             try await restarted.commit(
                 changed, expectedBasis: originalBasis,

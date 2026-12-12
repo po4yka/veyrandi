@@ -9,6 +9,7 @@ public struct LedgerBook: Hashable, Sendable {
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
     public let capital: LedgerCapitalCatalog
+    let index: LedgerBookIndex
     var amountBounds = LedgerAmountBounds()
     public let execution: LedgerExecutionState
     public var journal: [LedgerCommandRecord] { execution.journal }
@@ -33,6 +34,7 @@ public struct LedgerBook: Hashable, Sendable {
         self.planning = planning
         self.capital = capital
         self.execution = execution
+        index = Self.makeIndex(events: events, execution: execution)
         for account in accounts { try account.metadata.require(spaceID: spaceID) }
         let accountIDs = Set(accounts.map(\.id))
         for unit in units {

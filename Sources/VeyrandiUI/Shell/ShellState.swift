@@ -19,11 +19,6 @@ public struct ShellAIReviewRequest: Hashable, Sendable {
     }
 }
 
-public struct ShellAIScopeRequest: Hashable, Sendable {
-    public let start: FinancialDate?
-    public init(start: FinancialDate?) { self.start = start }
-}
-
 @MainActor @Observable
 public final class ShellState {
     public var selection: RootDestination {
@@ -43,14 +38,18 @@ public final class ShellState {
 
     public var pendingAIQuestion: String?
 
-    public func askAgain(_ question: String) {
+    public func askAgain(_ question: String, card: ShellAIScopeRequest? = nil) {
+        pendingAIReview = nil
+        pendingAIScope = card
         pendingAIQuestion = question
         sheet = nil
         open(.analytics(.askAI))
     }
 
-    public func askAbout(start: FinancialDate?) {
-        pendingAIScope = .init(start: start)
+    public func askAbout(_ scope: ShellAIScopeRequest) {
+        pendingAIReview = nil
+        pendingAIQuestion = nil
+        pendingAIScope = scope
         open(.analytics(.askAI))
     }
     public private(set) var now: Date

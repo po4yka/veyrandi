@@ -74,13 +74,19 @@ struct NativeConversationAmountCheck {
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
-    init(values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow) {
+    init(
+        values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow,
+        forecast: NativeSubscriptionForecast?
+    ) {
         let records = context.records
-        self.values = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
+        let workValue = values.first { $0.work != nil }
+        var byID = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
+        if let workValue { byID["workHours"] = workValue }
+        self.values = byID
         self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
         currencies = Set(values.map(\.money.currency.code) + records.map(\.amount.currency.code))
         let dates =
-            [window.previous.start, window.previous.end, window.current.start, window.current.end]
+            [window.previous?.start ?? window.current.start, window.current.end]
             + records.map(\.date) + context.budgets.flatMap { [$0.period.start, $0.period.end] }
             + (context.subscriptions + context.planned).map(\.date)
         let first = dates.min() ?? window.current.start, last = dates.max() ?? window.current.end
@@ -90,12 +96,13 @@ struct NativeConversationAmountCheck {
         }
         years = first.year...last.year
         limits = [
-            .day: days, .week: (days + 6) / 7, .month: (days + 27) / 28, .year: (days + 364) / 365, .hour: days * 24,
+            .day: days, .week: (days + 6) / 7, .month: forecast != nil ? 12 : (days + 27) / 28,
+            .year: forecast != nil ? 1 : (days + 364) / 365, .hour: workValue == nil ? days * 24 : -1,
             .record: records.count + context.subscriptions.count + context.planned.count,
             .category: max(
                 context.categories.count, named([.spendingCurrent, .spendingPrevious, .spendingChange])),
             .account: max(context.accounts.count, named([.balance])),
-            .subscription: context.subscriptions.count, .budget: context.budgets.count,
+            .subscription: forecast?.subscriptions ?? context.subscriptions.count, .budget: context.budgets.count,
             .plan: context.planned.count,
         ]
     }
@@ -113,10 +120,14 @@ struct NativeConversationAmountCheck {
             guard let close = tail.firstIndex(of: "}") else { throw NativeAnalysisFailure.unverifiedAmount }
             let id = String(tail[..<close])
             if let value = values[id] {
-                parts.append(.amount(value.money))
+                if id == "workHours", let work = value.work {
+                    parts.append(.workHours(work))
+                } else {
+                    parts.append(.amount(value.money, estimated: value.estimated))
+                }
                 evidence.append(.value(value))
             } else if let record = records[id] {
-                parts.append(.amount(record.amount))
+                parts.append(.amount(record.amount, estimated: false))
                 evidence.append(.record(record))
             } else {
                 throw NativeAnalysisFailure.unverifiedAmount
@@ -195,6 +206,9 @@ struct NativeConversationAmountCheck {
         return false
     }
 
+}
+
+extension NativeConversationAmountCheck {
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
         guard unit == "of" || unit == "из" else { return false }
         let tail = rest.drop(while: { $0 == " " })
@@ -205,9 +219,6 @@ struct NativeConversationAmountCheck {
         return whole <= limits[kind, default: 0]
     }
 
-}
-
-extension NativeConversationAmountCheck {
     private static func kind(of unit: String, count: Int) -> Counted? {
         if let entry = units[unit] { return count == 1 ? entry.kind : nil }
         if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }

@@ -71,8 +71,19 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
         self.cutoff = cutoff; self.language = language; self.spending = spending
     }
 
-    public static func scope(spaceID: SpaceID, domains: Set<NativeConversationDomain> = []) throws -> AnalysisScope {
-        try AnalysisScope(spaces: [spaceID], domains: Set(domains.map(\.financial)).union([.accounts, .activity]))
+    public static func scope(
+        spaceID: SpaceID, domains: Set<NativeConversationDomain> = [], period: NativeSpendingRequest.Period = .month
+    ) throws -> AnalysisScope {
+        if let range = try period.cardRange {
+            guard domains == (period.isForecast ? [.subscriptions] : []) else {
+                throw NativeAnalysisFailure.invalidScope
+            }
+            let domain: FinancialDomain =
+                if period.workComparison != nil { .lifeTools } else { period.isForecast ? .subscriptions : .activity }
+            return try AnalysisScope(spaces: [spaceID], domains: [domain], period: range)
+        }
+        return try AnalysisScope(
+            spaces: [spaceID], domains: Set(domains.map(\.financial)).union([.accounts, .activity]))
     }
 
     public var domains: Set<NativeConversationDomain> {
@@ -94,7 +105,7 @@ public enum NativeConversationDomain: String, CaseIterable, Hashable, Sendable {
     public var kinds: Set<NativeConversationValueKind> {
         switch self {
         case .budgets: [.budgetLimit, .budgetSpent]
-        case .subscriptions: [.subscriptionCharge]
+        case .subscriptions: [.subscriptionCharge, .subscriptionYear, .subscriptionMonth]
         case .planned: [.plannedPayment]
         }
     }

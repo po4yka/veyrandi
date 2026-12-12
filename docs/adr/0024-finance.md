@@ -55,7 +55,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Export files
 
-- A note or an account name can hold slash or colon characters, or be too long for a file name. NativeExportFile.url keeps only safe characters. (`Sources/VeyrandiUI/Finance/NativePDFDocument.swift`)
+- CSV and PDF shares use generic, localized file names. Account names and record notes stay out of share previews and file names. The system receives the bytes directly, so concurrent shares have no common temporary path. (`Sources/VeyrandiUI/Finance/NativePDFDocument.swift`)
 
 ### VeyrandiUI: Hidden amounts
 

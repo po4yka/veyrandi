@@ -40,7 +40,9 @@
         }
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
-            if let report = session.report {
+            if let report = session.report, let published = session.input, published.scope == scope,
+                published.today == today
+            {
                 let block = NativeAnalyticsHours.of(report, figures.basis)?
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
@@ -53,12 +55,12 @@
                     .font(.subheadline).foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.analytics.caption")
                     LumenMoneyText(
-                        money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
+                        money: OverviewPresentation.money(report.expense), currency: published.reportingCurrency,
                         size: .hero, estimated: report.estimate.expense,
                         time: block?.total
                     )
                     .accessibilityIdentifier("native.analytics.expense")
-                    if session.holdsImportedHistory, session.input?.includesImported == false {
+                    if session.holdsImportedHistory, !published.includesImported {
                         Text.shell("Without imported history")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")

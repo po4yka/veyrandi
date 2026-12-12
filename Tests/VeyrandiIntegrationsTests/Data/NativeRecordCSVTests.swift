@@ -13,28 +13,55 @@ struct NativeRecordCSVTests {
         defer { owner.remove() }
         try await owner.commit(records.setup, at: records.start)
         try await owner.commit([.event(try records.expense("10"))], at: records.start.addingTimeInterval(60))
-        let book = try await owner.book()
-        func rows() throws -> [NativePersonalAPIRecord] {
-            try NativeSpreadsheetDelivery.exportRows(
-                in: book, from: records.day, through: records.day, access: owner.access, at: Date())
+        let spaceID = records.space, day = records.day
+        let read = try await owner.ledger.read(spaceID: spaceID)
+        let request = NativeRecordExport(
+            basis: read.basis, access: owner.access, now: { NativeSyncRecords.clock }, current: { read })
+        func rows() async throws -> [NativePersonalAPIRecord] {
+            try await request.prepare { NativePersonalAPIRecords.rows(in: $0, from: day, through: day) }
         }
-        #expect(try rows().map(\.amount) == ["-10"])
+        #expect(try await rows().map(\.amount) == ["-10"])
         for role in [NativeSpaceRole.owner, .editor, .viewer] {
-            try owner.access.save(.init(spaceID: records.space, role: role, issuedAt: records.start))
+            try owner.access.save(.init(spaceID: spaceID, role: role, issuedAt: records.start))
             if role == .owner {
-                #expect(try rows().map(\.amount) == ["-10"])
+                #expect(try await rows().map(\.amount) == ["-10"])
             } else {
-                #expect(throws: NativeSpaceAccessError.notAllowed) { try rows() }
+                await #expect(throws: NativeSpaceAccessError.notAllowed) { try await rows() }
             }
         }
         let file = owner.directory.appending(path: "space-access/\(records.space.rawValue.uuidString).json")
         let directory = file.deletingLastPathComponent().path
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory) }
-        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+        await #expect(throws: NativeSpaceAccessError.accessUnknown) { try await rows() }
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory)
         try Data("invalid".utf8).write(to: file)
-        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+        await #expect(throws: NativeSpaceAccessError.accessUnknown) { try await rows() }
+    }
+
+    @Test func changingRightsDuringRenderingOrSwitchingBooksCannotReleaseBytes() async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let read = try #require(fixture.archive.books.first?.source)
+        let access = NativeSpaceAccessDisk(root: fixture.root)
+        let spaceID = read.basis.spaceID
+        let request = NativeRecordExport(basis: read.basis, access: access, now: Date.init) { read }
+        try access.save(.init(spaceID: spaceID, role: .owner, issuedAt: Date()))
+        await #expect(throws: NativeSpaceAccessError.notAllowed) {
+            try await request.prepare { book in
+                let csv = try NativeRecordCSV.encode(book.events.map(\.id), book: book)
+                try access.save(.init(spaceID: spaceID, role: .viewer, issuedAt: Date()))
+                return csv.data
+            }
+        }
+        try access.save(.init(spaceID: spaceID, role: .owner, issuedAt: Date()))
+        let another = try await DataDeliveryFixture.make()
+        defer { another.dispose() }
+        let other = try #require(another.archive.books.first?.source)
+        let changed = NativeRecordExport(basis: read.basis, access: access, now: Date.init) { other }
+        await #expect(throws: DomainValidationError.conflict) {
+            try await changed.prepare { book in try NativeRecordCSV.encode(book.events.map(\.id), book: book).data }
+        }
     }
 
     @Test func actualRecordProjectionKeepsExactMoneyAndNeutralizesAdverseText() async throws {
@@ -83,7 +110,7 @@ struct NativeRecordCSVTests {
             preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
         let text = try #require(String(data: NativeRecordCSVEncoder().encode(archive), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
-        #expect(rows.count == 4 && rows.allSatisfy { $0.count == 19 })
+        #expect(rows.count == 4 && rows.allSatisfy { $0.count == 25 })
         let eventRow = try #require(rows.first { $0[2] == event.id.rawValue.uuidString })
         #expect(eventRow[8] == "12.5" && eventRow[14] == "-12.5")
         #expect(eventRow[9] == "EUR" && eventRow[15] == "EUR" && eventRow[4] == "2026-10-14")
@@ -93,6 +120,66 @@ struct NativeRecordCSVTests {
         #expect(openingRow[13] == "[text] " + account.name)
         #expect(eventRow[10] == movement.id.rawValue.uuidString)
         #expect(try await repository.read(spaceID: initial.basis.spaceID) == actual)
+    }
+
+    @Test func settingsCSVKeepsTwoAllocationsAndOneCashMovement() async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let initial = try #require(fixture.archive.books.first?.source)
+        let space = initial.basis.spaceID
+        let owner = try LocalIdentity(id: initial.basis.principal, displayName: "Synthetic delivery owner")
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init
+        )
+        let opening = try #require(initial.ledger.openings.first)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 200))
+        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food", applicability: .expense, color: .eating)
+        let home = try VeyrandiCore.Category(metadata: metadata, name: "Home", applicability: .expense, color: .housing)
+        let expense = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
+        let component = ScopedReference<EventComponent>(spaceID: space, id: expense.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: component, unit: #require(initial.ledger.units.first),
+            amount: Money("-100", currency: .eur))
+        let parts = [
+            try ClassificationSplit(
+                metadata: metadata, component: component, amount: Money("60", currency: .eur),
+                category: .init(spaceID: space, id: food.id), note: "=SUM(A1)"),
+            try ClassificationSplit(
+                metadata: metadata, component: component, amount: Money("40", currency: .eur),
+                category: .init(spaceID: space, id: home.id)),
+        ]
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: opening.date, recordedAt: metadata.createdAt),
+            content: .init(components: [expense], movements: [movement], classifications: parts))
+        let command = try LedgerCommand(
+            identity: .init(payloadDigest: "synthetic split expense"),
+            operations: [.category(food), .category(home), .event(event)], authorDeviceID: UUID())
+        let read = try await repository.commit(command, expectedBasis: initial.basis, at: metadata.createdAt).read
+        let snapshot = try NativeDataBookSnapshot(
+            source: read, connectors: .init(basis: read.basis, connections: [], receipts: []),
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
+        let archive = try NativeDataArchive(
+            capturedAt: metadata.createdAt, books: [snapshot], preferences: fixture.archive.preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
+        let prepared = try fixture.preparation.prepare(archive, format: .recordCSV)
+        let text = try #require(String(data: prepared.payload.bytes, encoding: .utf8))
+        let rows = try CSVProjectionRows.read(text).dropFirst()
+        try #require(rows.count == 4 && rows.allSatisfy { $0.count == 25 })
+        #expect(rows.map { $0[3] } == ["opening", "movement", "classification", "classification"])
+        #expect(rows.map { $0[14] } == ["100.25", "-100", "", ""])
+        #expect(
+            rows.dropFirst().allSatisfy {
+                $0[2] == event.id.rawValue.uuidString && $0[6] == expense.id.rawValue.uuidString
+            })
+        let allocations = rows.suffix(2)
+        #expect(allocations.map { $0[19] } == parts.map { $0.id.rawValue.uuidString })
+        #expect(allocations.map { $0[20] } == [food.id.rawValue.uuidString, home.id.rawValue.uuidString])
+        #expect(allocations.map { $0[21] } == ["[text] Food", "[text] Home"])
+        #expect(allocations.map { $0[22] } == ["60", "40"])
+        #expect(allocations.map { $0[23] } == ["EUR", "EUR"])
+        #expect(allocations.map { $0[24] } == ["[text] =SUM(A1)", ""])
     }
 
     @Test func emptyAcceptedBookHasAnExplicitHeaderWithoutInventedRecords() async throws {
@@ -116,8 +203,13 @@ struct NativeRecordCSVTests {
         #expect(bytes.starts(with: [0xEF, 0xBB, 0xBF]))
         let text = try #require(String(data: bytes.dropFirst(3), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
-        #expect(rows.count == 1 && rows[0].count == 19)
+        #expect(rows.count == 1 && rows[0].count == 25)
         #expect(rows[0][0] == "space_id" && rows[0][18] == "note")
+        #expect(
+            Array(rows[0].suffix(6)) == [
+                "allocation_id", "category_id", "category_name", "allocation_amount", "allocation_currency",
+                "allocation_note",
+            ])
     }
 }
 

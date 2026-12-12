@@ -39,7 +39,7 @@ public enum NativeAskAISuggestions {
         let named = facts.categories.filter { $0.category != nil && !$0.name.isEmpty }
         if try !facts.previous.isZero {
             guard let top = named.first else { return nil }
-            let change = try top.change
+            let change = top.change
             guard !change.isZero else { return nil }
             guard change.isNegative else { return .rose(category: top.name, change: change) }
             return .fell(category: top.name, change: change.negated())

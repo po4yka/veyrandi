@@ -58,10 +58,7 @@ public final class NativePlanningDraftSession {
             guard try await ledger.planningDrafts().contains(value) else {
                 throw DomainValidationError.conflict
             }
-            let receipt = source.ledger.journal.first {
-                $0.command.identity.operationID == value.preparedReference?.operationID
-            }
-            if let pointer = value.preparedReference, let receipt {
+            if let pointer = value.preparedReference, let receipt = source.ledger.receipt(for: pointer.operationID) {
                 try value.content.requireMatchingReview(receipt.command)
                 guard receipt.command.identity.payloadDigest == pointer.payloadDigest else {
                     throw DomainValidationError.conflict
@@ -172,10 +169,7 @@ public final class NativePlanningDraftSession {
     public func finishAccepted() async {
         guard let value = draft, let pointer = value.preparedReference, let read = ledger.financialRead,
             sameOrigin(value.sourceBasis, read.basis),
-            read.ledger.journal.contains(where: {
-                $0.command.identity.operationID == pointer.operationID
-                    && $0.command.identity.payloadDigest == pointer.payloadDigest
-            })
+            read.ledger.receipt(for: pointer.operationID)?.command.identity.payloadDigest == pointer.payloadDigest
         else { failure = .unresolved; return }
         saved = true
         do {

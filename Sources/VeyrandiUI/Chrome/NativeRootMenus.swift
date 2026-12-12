@@ -7,7 +7,7 @@
         let select: () -> Void
         let filters: () -> Void
         let importStatement: () -> Void
-        let export: (records: [LedgerEvent], book: LedgerBook)?
+        let export: NativeCSVDocument?
     }
 
     struct NativeCapitalMenu {
@@ -46,8 +46,7 @@
             .nativeWriteControl()
             if let export = menu.export {
                 ShareLink(
-                    item: NativeCSVDocument(
-                        fileName: Localizer(locale: locale)("Records"), records: export.records, book: export.book),
+                    item: export,
                     preview: SharePreview(Localizer(locale: locale)("Records"))
                 ) {
                     Label {

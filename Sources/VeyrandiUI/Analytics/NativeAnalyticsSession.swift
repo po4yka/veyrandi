@@ -1,69 +1,68 @@
-#if os(iOS)
-    import Foundation
-    import Observation
-    import SwiftUI
-    import VeyrandiApplication
-    import VeyrandiCore
+import Foundation
+import Observation
+import VeyrandiApplication
+import VeyrandiCore
 
-    @MainActor @Observable
-    final class NativeAnalyticsSession {
-        var range = NativeAnalyticsRange.month
-        var anchor: FinancialDate?
-        var filter = NativeAnalyticsFilter()
-        private(set) var report: NativeAnalyticsReport?
-        private(set) var filtered: NativeAnalyticsReport?
-        private var filteredBy: NativeAnalyticsFilter?
-        private(set) var failed = false
-        private(set) var input: NativeAnalyticsInput?
-        private(set) var placesSummary: NativePlacesReport?
-        private(set) var holdsImportedHistory = false
+@MainActor @Observable
+final class NativeAnalyticsSession {
+    var range = NativeAnalyticsRange.month
+    var anchor: FinancialDate?
+    var filter = NativeAnalyticsFilter()
+    private var result: NativeAnalyticsResult?
+    private var filtered: NativeAnalyticsReport?
+    private var filteredBy: NativeAnalyticsFilter?
+    private(set) var failed = false
+    var report: NativeAnalyticsReport? { result?.report }
+    var input: NativeAnalyticsInput? { result?.input }
+    var placesSummary: NativePlacesReport? { result?.places }
+    var holdsImportedHistory: Bool { result?.holdsImportedHistory == true }
+    @ObservationIgnored private var request: UUID?
+    #if os(iOS)
         @ObservationIgnored let places = NativePlacesSession()
-        @ObservationIgnored let snapshots = NativeOverviewSnapshotSession()
+    #endif
+    @ObservationIgnored let snapshots = NativeOverviewSnapshotSession()
 
-        var categoriesReport: NativeAnalyticsReport? {
-            filter.isEmpty ? report : (filteredBy == filter ? filtered : nil)
+    var categoriesReport: NativeAnalyticsReport? {
+        filter.isEmpty ? report : (filteredBy == filter ? filtered : nil)
+    }
+
+    func reload(
+        _ selection: NativeAnalyticsInput?,
+        calculate: @Sendable (NativeAnalyticsInput) async throws -> NativeAnalyticsResult
+    ) async {
+        guard !Task.isCancelled else { return }
+        let id = UUID()
+        request = id
+        failed = false
+        if selection != input {
+            result = nil
+            snapshots.publish(nil)
         }
-
-        func reload(_ input: NativeAnalyticsInput?, keeping: Bool, now: (@Sendable () -> Date)?) async {
-            failed = false
-            self.input = input
-            if !keeping {
-                report = nil; filtered = nil; placesSummary = nil; holdsImportedHistory = false
-                snapshots.publish(nil)
+        filtered = nil
+        filteredBy = nil
+        guard let selection else { return }
+        let filter = filter
+        do {
+            if result == nil {
+                let answer = try await calculate(selection)
+                guard request == id, !Task.isCancelled else { return }
+                guard answer.input == selection else { throw DomainValidationError.conflict }
+                result = answer
+                snapshots.publish(answer.snapshot)
             }
-            guard let input, let now else { return }
-            let filter = filter
-            let filteredInput = NativeAnalyticsInput(
-                read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
-                rates: input.rates, filter: filter, includesImported: input.includesImported)
-            do {
-                let (lead, narrowed, snapshot, places, history) = try await offMainActor {
-                    try Task.checkCancellation()
-                    let lead = try NativeAnalyticsProjection.calculate(input)
-                    let narrowed = filter.isEmpty ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
-                    let query = try NativeOverviewQuery(
-                        period: input.scope.chartPeriod(today: input.today), today: input.today,
-                        firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
-                        rates: input.rates, valuationInstant: now(), timeZone: .current,
-                        includesImported: input.includesImported)
-                    let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
-                    let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
-                    let history = input.read.ledger.events.contains {
-                        $0.metadata.state.isActive && $0.origin?.imported != nil
-                    }
-                    return (lead, narrowed, snapshot, places, history)
-                }
-                try Task.checkCancellation()
-                report = lead; filtered = narrowed; filteredBy = filter; snapshots.publish(snapshot)
-                placesSummary = places; holdsImportedHistory = history
-            } catch {
-                if !Task.isCancelled {
-                    failed = true; report = nil; filtered = nil; placesSummary = nil; holdsImportedHistory = false
-                    snapshots.publish(nil)
-                }
-            }
+            guard let result, !filter.isEmpty else { return }
+            let narrowed = try await offMainActor { try result.filtered(by: filter) }
+            guard request == id, !Task.isCancelled, filter == self.filter else { return }
+            filteredBy = filter
+            filtered = narrowed
+        } catch {
+            if request == id, !Task.isCancelled { failed = true }
         }
     }
+}
+
+#if os(iOS)
+    import SwiftUI
 
     extension EnvironmentValues {
         @Entry var nativeAnalytics: NativeAnalyticsSession?
@@ -78,7 +77,6 @@
         @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.nativeDevicePreferences) private var devicePreferences
         @State private var session = NativeAnalyticsSession()
-        @State private var loaded: NativeAnalyticsInput?
 
         private var today: FinancialDate? {
             ledger?.financialDay(referenceDate ?? shell?.now)
@@ -109,10 +107,11 @@
                 .environment(\.nativeOverviewRouteRoot, .analytics)
                 .nativeOverviewSnapshots(session.snapshots)
                 .task(id: Key(input: input, filter: session.filter)) {
-                    let keeping =
-                        loaded?.scope == input?.scope && loaded?.reportingCurrency == input?.reportingCurrency
-                    loaded = input
-                    await session.reload(input, keeping: keeping, now: ledger?.now)
+                    let now = ledger?.now
+                    await session.reload(now == nil ? nil : input) { value in
+                        guard let now else { throw DomainValidationError.missingReference("ledger clock") }
+                        return try await offMainActor { try NativeAnalyticsResult(input: value, instant: now()) }
+                    }
                 }
         }
     }

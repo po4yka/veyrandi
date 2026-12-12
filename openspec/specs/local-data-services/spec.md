@@ -521,3 +521,52 @@ Both CSV delivery paths SHALL check the export permission of the selected book b
 #### Scenario: Distinct monthly files
 - **WHEN** two books with the same display name and UUID prefix deliver a CSV for the same month to one folder
 - **THEN** each book keeps its own file. Another delivery from the same book updates that book's file.
+
+### Requirement: Review-bound conflict decisions
+A decision SHALL cover the reviewed book, access and affected versions. A difference outside the event list SHALL never be reported as equality. Repeated acceptance SHALL create at most one resolution.
+
+#### Scenario: Two opening corrections
+- **WHEN** the same opening is changed to 100 and 200 offline
+- **THEN** review shows both amounts and the person can select either
+
+#### Scenario: Stale or interrupted choice
+- **WHEN** another correction follows the comparison
+- **THEN** choosing the rejected version requires fresh review and retrying an already accepted decision after interruption leaves its revision unchanged
+
+### Requirement: Scoped record delivery
+The app SHALL require export permission in the selected book for record CSV and PDF delivery, isolate concurrent files and retain the meaning of classifications and fees.
+
+#### Scenario: Shared book
+- **WHEN** the person requests a record export
+- **THEN** an owner can receive the selected output and an editor or viewer cannot
+
+#### Scenario: Mixed spending
+- **WHEN** the person exports a 60 and 40 split or a transfer with a fee
+- **THEN** each part is identifiable and the principal is distinct from the fee
+
+### Requirement: Verify the final decision and delivery
+A conflict choice SHALL match the accepted decision. A record export SHALL keep the selected book, current export authority and separate cash and allocation amounts until handoff.
+
+#### Scenario: Two open reviews
+- **WHEN** the first review completes and a second submits the opposite choice
+- **THEN** the app rejects that choice without changing the accepted version
+
+#### Scenario: Related record edits
+- **WHEN** a conflicting edit creates a related payee or place
+- **THEN** the person can review and apply the complete supported edit together
+
+#### Scenario: Permission changes during delivery
+- **WHEN** a book loses export permission while the delivery job starts
+- **THEN** the app withholds the bytes and leaves no successful delivery
+
+#### Scenario: Settings CSV
+- **WHEN** Settings exports a split expense
+- **THEN** the file identifies the allocations separately and counts the movement once
+
+#### Scenario: Single foreign movement
+- **WHEN** two versions have equal original amounts but different debits
+- **THEN** review identifies both account effects and respects amount hiding
+
+#### Scenario: Account statement PDF
+- **WHEN** a transfer has a fee on the source account
+- **THEN** the destination statement excludes the source fee allocation

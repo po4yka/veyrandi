@@ -191,7 +191,7 @@
         private var completion: some View {
             LumenForm {
                 Text.shell("Saved").accessibilityIdentifier("native.investment.action.saved")
-                if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
+                if let pending, ledger.book?.accepted(pending.command) == true {
                     NativeInvestmentActionFacts(value: pending, locale: locale)
                 }
                 Button {

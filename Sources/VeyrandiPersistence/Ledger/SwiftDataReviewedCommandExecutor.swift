@@ -15,7 +15,7 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
     public func execute(
         _ review: NativeReviewedLedgerCommand, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
-        try LedgerStoreGate.withOrderedStores([ledger.storeURL, reviews.storeURL, reviews.cancellationURL]) {
+        try LedgerStoreGate.withOrderedStores(ledger.writeStores + [reviews.storeURL, reviews.cancellationURL]) {
             let current = try ledger.readLocked(spaceID: review.basis.spaceID)
             try requireIdentity(current.basis, expected: review.basis)
             guard try cancellationDisk.lookup(review.operationID, spaceID: review.basis.spaceID) == nil else {
@@ -44,7 +44,7 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
         _ operationID: UUID, _ payloadDigest: String, _ expectedBasis: CalculationReadBasis, lostReview: Bool,
         at instant: Date
     ) throws -> NativeReviewedCommandAbandonment {
-        try LedgerStoreGate.withOrderedStores([ledger.storeURL, reviews.storeURL, reviews.cancellationURL]) {
+        try LedgerStoreGate.withOrderedStores(ledger.writeStores + [reviews.storeURL, reviews.cancellationURL]) {
             try settleLocked(operationID, payloadDigest, expectedBasis, lostReview: lostReview, at: instant)
         }
     }
@@ -59,7 +59,12 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             throw DomainValidationError.conflict
         }
         let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
-        if let receipt = current.ledger.journal.first(where: { $0.command.identity.operationID == operationID }) {
+        if foreign {
+            guard let retained else { throw DomainValidationError.conflict }
+            try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            return .init(read: current, disposition: .discarded)
+        }
+        if let receipt = current.ledger.receipt(for: operationID) {
             guard receipt.command.identity.payloadDigest == payloadDigest else {
                 throw DomainValidationError.conflict
             }
@@ -69,19 +74,15 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
         if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
             guard prior.payloadDigest == payloadDigest,
                 lostReview
-                    ? !foreign && prior.basis.isSameStoreNotNewer(than: current.basis)
+                    ? prior.basis.isSameStoreNotNewer(than: current.basis)
                     : prior.basis == expectedBasis
             else { throw DomainValidationError.conflict }
             try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
             return .init(read: current, disposition: .discarded)
         }
-        guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }
+        guard retained != nil || lostReview else { throw DomainValidationError.conflict }
         if let retained {
             try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
-        }
-        if foreign {
-            try removeRetained(retained)
-            return .init(read: current, disposition: .discarded)
         }
         let cancellation = try NativeCancelledLedgerCommand(
             operationID: operationID, payloadDigest: payloadDigest, basis: expectedBasis, cancelledAt: instant)

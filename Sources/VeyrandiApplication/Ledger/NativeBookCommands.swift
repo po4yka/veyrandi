@@ -1,0 +1,74 @@
+public import Foundation
+public import VeyrandiCore
+
+public struct NativeBookCommands: Sendable {
+    public enum Outcome: Sendable {
+        case accepted(FinancialEngineRead)
+        case rejected(FinancialEngineRead, any Error)
+        case changedAuthority
+        case unknown
+    }
+
+    private let repository: any LedgerRepository
+    private let reviews: any NativeLedgerCommandReviewStore
+    private let executor: any NativeReviewedCommandExecutor
+
+    public init(
+        repository: any LedgerRepository, reviews: any NativeLedgerCommandReviewStore,
+        executor: any NativeReviewedCommandExecutor
+    ) {
+        self.repository = repository
+        self.reviews = reviews
+        self.executor = executor
+    }
+
+    public func source(for basis: CalculationReadBasis, in spaceID: SpaceID) async throws -> FinancialEngineRead {
+        let current = try await repository.read(spaceID: spaceID)
+        guard matches(current.basis, basis) else { throw DomainValidationError.conflict }
+        return current
+    }
+
+    private func matches(_ current: CalculationReadBasis, _ reviewed: CalculationReadBasis) -> Bool {
+        current.spaceID == reviewed.spaceID && current.storeID == reviewed.storeID
+            && current.principal == reviewed.principal && current.accessRevision == reviewed.accessRevision
+    }
+
+    public func prepare(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, source: FinancialEngineRead, at instant: Date
+    ) async throws -> NativeReviewedLedgerCommand {
+        guard source.basis == expectedBasis else { throw DomainValidationError.conflict }
+        let operation = command.identity.operationID
+        let space = expectedBasis.spaceID
+        if let retained = try await reviews.lookup(operationID: operation, spaceID: space) {
+            guard retained.command == command, retained.basis == expectedBasis else {
+                throw DomainValidationError.conflict
+            }
+            return retained
+        }
+        let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
+        do { try await reviews.retain(review) } catch {
+            guard try await reviews.lookup(operationID: operation, spaceID: space) == review else { throw error }
+            return review
+        }
+        guard try await reviews.lookup(operationID: operation, spaceID: space) == review else {
+            throw DomainValidationError.conflict
+        }
+        return review
+    }
+
+    public func commit(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Outcome {
+        do {
+            let accepted = try await executor.execute(review, at: instant)
+            return .accepted(accepted.read)
+        } catch {
+            do {
+                let current = try await repository.read(spaceID: review.basis.spaceID)
+                guard matches(current.basis, review.basis) else { return .changedAuthority }
+                if review.hasAcceptedReceipt(in: current) { return .accepted(current) }
+                return .rejected(current, error)
+            } catch {
+                return .unknown
+            }
+        }
+    }
+}

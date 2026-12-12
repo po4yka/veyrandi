@@ -38,7 +38,7 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
     public func hasAcceptedReceipt(in read: FinancialEngineRead) -> Bool {
         read.basis.spaceID == basis.spaceID && read.basis.storeID == basis.storeID
             && read.basis.principal == basis.principal
-            && read.ledger.journal.contains { $0.command == command }
+            && read.ledger.accepted(command)
     }
 
     private static func requireBasis(_ actual: CalculationReadBasis, _ expected: CalculationReadBasis) throws {

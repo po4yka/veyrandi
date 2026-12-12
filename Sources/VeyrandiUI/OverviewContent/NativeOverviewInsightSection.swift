@@ -87,7 +87,7 @@
                 .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.overview.insight.open")
                 Divider().padding(.top, 16)
-                askButton
+                askButton(state)
             }
         }
 
@@ -110,9 +110,10 @@
                 ? AnyShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous)) : AnyShape(Capsule())
         }
 
-        private var askButton: some View {
-            Button {
-                shell.askAbout(start: nil)
+        private func askButton(_ state: NativeWorkComparisonState) -> some View {
+            let scope = workScope(state)
+            return Button {
+                if let scope { shell.askAbout(scope) }
             } label: {
                 Text.shell("Ask about this")
                     .font(.body.weight(.medium))
@@ -121,8 +122,17 @@
                     .contentShape(.rect)
             }
             .buttonStyle(.borderless)
+            .disabled(scope == nil)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
+        }
+
+        private func workScope(_ state: NativeWorkComparisonState) -> ShellAIScopeRequest? {
+            guard let resolved = state.resolved, let result = state.result,
+                let work = NativeWorkAnalysis(resolved: resolved, result: result),
+                let basis = ledger.financialRead?.basis, let today = ledger.financialDay(referenceDate)
+            else { return nil }
+            return .init(work: work, period: resolved.inputs.period, basis: basis, cutoff: today)
         }
     }
 

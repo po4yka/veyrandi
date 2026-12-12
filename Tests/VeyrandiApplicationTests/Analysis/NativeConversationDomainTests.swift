@@ -98,7 +98,7 @@ struct NativeConversationDomainTests {
             return
         }
         let sentence = try #require(record.answer?.sentences.first)
-        #expect(sentence.parts.contains(.amount(budget.limit)))
+        #expect(sentence.parts.contains(.amount(budget.limit, estimated: false)))
     }
 
     @Test func aDomainChangeStartsANewThread() async throws {

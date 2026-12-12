@@ -20,6 +20,10 @@ observed acceptance, replay, rollback and two-instance serialization checks are
 recorded in `openspec/changes/archive/2026-11-15-complete-native-ui-inventory/evidence.md`.
 Each commit saves changed ledger rows, the command receipt and the book header in
 one transaction. A repository checks the header token before it reuses a read.
+The event ID and operation ID identify event and receipt rows within the
+book. Position specifies their order. A read checks each key against its
+payload. A cold read still loads the complete book. The in-memory index
+locates commands, events and the identities used to validate expense appends.
 Receipt and revision rows can use lossless compression. Their full logical
 contents remain available for replay and history. Manual exchange rates retain
 individual rows in correction order. The sync store updates individual receipt

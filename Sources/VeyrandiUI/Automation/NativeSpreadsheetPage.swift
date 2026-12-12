@@ -1,18 +1,43 @@
 #if os(iOS)
-    public import SwiftUI
+    import SwiftUI
     import UniformTypeIdentifiers
-    public import VeyrandiApplication
+    import VeyrandiApplication
     import VeyrandiCore
 
-    extension EnvironmentValues {
-        @Entry public var nativeSpreadsheetAccess: (any NativeSpaceAccessStore)?
+    @MainActor
+    struct NativeRecordExportScope: DynamicProperty {
+        @Environment(\.nativeDataExportSession) private var session
+        @Environment(\.nativeSharingSession) private var sharing
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+
+        var request: NativeRecordExport? {
+            guard let session, let basis = ledger.financialRead?.basis, !shell.amountsHidden,
+                sharing?.access?.allows(.export, at: ledger.now()) != false
+            else { return nil }
+            let ledger = ledger, shell = shell
+            typealias CurrentRead = @MainActor @Sendable () async throws -> FinancialEngineRead
+            let current: CurrentRead = { [weak session, weak ledger, weak shell] in
+                guard let session, let ledger, let shell, session.canDisclose, !shell.amountsHidden else {
+                    throw NativeSpaceAccessError.accessUnknown
+                }
+                let read = try await ledger.exportRead()
+                let current = try await session.registry.read()
+                guard current.selectedSpaceID == basis.spaceID, current.basis.principal == basis.principal,
+                    current.books.contains(where: { $0.spaceID == basis.spaceID && $0.storeID == basis.storeID }),
+                    session.canDisclose, !shell.amountsHidden
+                else { throw NativeSpaceAccessError.accessUnknown }
+                return read
+            }
+            return NativeRecordExport(basis: basis, access: session.access, now: ledger.now, current: current)
+        }
     }
 
     struct NativeSpreadsheetPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var state
         @Environment(\.nativeDevicePreferences) private var preferences
-        @Environment(\.nativeSpreadsheetAccess) private var spreadsheetAccess
+        private var exportScope = NativeRecordExportScope()
         @State private var choosing = false
         @State private var failure: Failure?
         @State private var busy = false
@@ -111,7 +136,7 @@
         }
 
         private func deliver() async {
-            guard let folder, let book = ledger.book,
+            guard !busy, let folder, let book = ledger.book,
                 let today = SystemSurfaceDisplay.financialDay(ledger.now(), timeZone: .current)
             else { failure = .file; return }
             let start: FinancialDate
@@ -124,14 +149,10 @@
             defer { busy = false }
             let access = folder.startAccessingSecurityScopedResource()
             defer { if access { folder.stopAccessingSecurityScopedResource() } }
-            let period = NativePersonalAPIRecords.dateText(start).prefix(7)
             do {
-                guard let spreadsheetAccess else { throw NativeSpaceAccessError.accessUnknown }
-                let rows = try NativeSpreadsheetDelivery.exportRows(
-                    in: book, from: start, through: today, access: spreadsheetAccess, at: ledger.now())
-                let delivered = try NativeSpreadsheetDelivery.deliver(
-                    rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
-                    at: ledger.now())
+                guard let request = exportScope.request else { throw NativeSpaceAccessError.accessUnknown }
+                let delivered = try await NativeSpreadsheetDelivery.deliver(
+                    request, from: start, through: today, name: state.space.name, to: folder)
                 preferences.set(
                     NativeSpreadsheetLastDelivery(
                         fileName: delivered.fileName, deliveredAt: delivered.deliveredAt, spaceID: book.spaceID.rawValue

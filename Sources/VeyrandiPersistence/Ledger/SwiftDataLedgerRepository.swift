@@ -11,7 +11,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     let allowsWrites: Bool
     let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
-    private let access: (any NativeSpaceAccessStore)?
+    let access: (any NativeSpaceAccessStore)?
     private let clock: @Sendable () -> Date
     private let attachmentsURL: URL?
     private let syncRoot: URL?
@@ -21,6 +21,10 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     private let container: ModelContainer
     let gate: LedgerStoreGate
     nonisolated let storeURL: URL
+    nonisolated var writeStores: [URL] {
+        guard let disk = access as? NativeSpaceAccessDisk else { return [storeURL] }
+        return [storeURL, disk.file(spaceID)]
+    }
     nonisolated var bookDirectory: URL { storeURL.deletingLastPathComponent() }
 
     public init(
@@ -90,7 +94,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     public func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
-        try gate.withLock {
+        try LedgerStoreGate.withOrderedStores(writeStores) {
             try gate.requireActive(spaceID: spaceID)
             return try applyLocked(command, expectedBasis: expectedBasis, at: instant)
         }
@@ -111,7 +115,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             expectedBasis.storeID == currentBasis.storeID, expectedBasis.principal == currentBasis.principal,
             expectedBasis.accessRevision == currentBasis.accessRevision
         else { throw DomainValidationError.conflict }
-        if current.book.journal.contains(where: { $0.command.identity.operationID == command.identity.operationID }) {
+        if current.book.receipt(for: command.identity.operationID) != nil {
             let application = try current.book.applying(command, at: instant)
             return try .init(application: application, read: engineRead(application.book, identity: identity))
         }

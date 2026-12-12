@@ -105,7 +105,8 @@
         }
 
         private func ask(_ record: NativeAnalysisRecord) {
-            shell.askAgain(record.prepared.request.conversation.question)
+            shell.askAgain(
+                record.prepared.request.conversation.question, card: ShellAIScopeRequest(restoring: record.prepared))
         }
 
         @ViewBuilder private func actions(_ record: NativeAnalysisRecord) -> some View {
@@ -220,13 +221,58 @@
     }
 
     enum NativeAnalysisExport {
+        private static func scope(_ prepared: NativeAnalysisPrepared, hidden: Bool, locale: Locale) -> [String] {
+            let say = Localizer(locale: locale)
+            let period = prepared.request.spending.period
+            if let work = period.workComparison {
+                return [say("Work equivalent"), work.pay == .gross ? say("Gross pay") : say("Net pay")]
+            }
+            if period.isForecast { return [say("Subscriptions a year")] }
+            if period.isCard {
+                var lines = [say("Accounts: \(prepared.request.selectedUnits.count)")]
+                if case .weeks(_, false, _) = period { lines.append(say("Without imported history")) }
+                return lines
+            }
+            let accounts = prepared.facts.map {
+                NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
+            }
+            return [say("Accounts") + ": " + accounts.joined(separator: ", ")]
+        }
+
+        private static func categoryPeriod(_ kind: NativeConversationValueKind, say: Localizer) -> String {
+            switch kind {
+            case .spendingCurrent: say("Spending in this period")
+            case .spendingPrevious: say("Spending in the previous period")
+            default: say("Change in spending")
+            }
+        }
+
+        private static func evidenceLines(_ value: NativeConversationValue, locale: Locale) -> [String] {
+            let say = Localizer(locale: locale)
+            let title: String =
+                switch value.kind {
+                case .workCost: say("Cost")
+                case .totalCurrent: say("Spending in this period")
+                case .totalPrevious: say("Spending in the previous period")
+                case .totalChange: say("Change in spending")
+                case .subscriptionYear: say("Subscriptions a year")
+                default: value.name.isEmpty ? say("Total") : value.name
+                }
+            let name = value.name.isEmpty ? say("Uncategorized") : value.name
+            let label = value.kind.isCategory ? name + " · " + categoryPeriod(value.kind, say: say) : title
+            let text = NativeAnalysisMoneyText(value.money, estimated: value.estimated, hidden: false, locale: locale)
+            var lines = ["  · " + label + ": " + text.shown]
+            if let work = value.work {
+                let hours = work.hoursText(hidden: false, locale: locale)
+                lines.append("  · " + say("Work hours") + ": " + hours)
+            }
+            return lines
+        }
+
         static func text(_ record: NativeAnalysisRecord, hidden: Bool, locale: Locale) -> String? {
             guard let answer = record.answer else { return nil }
             let say = Localizer(locale: locale)
             let prepared = record.prepared
-            let accounts = prepared.facts.map {
-                NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
-            }
             let window = prepared.spending.window.current
             func day(_ value: FinancialDate) -> String {
                 NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
@@ -234,25 +280,30 @@
             var lines = [
                 say("Veyrandi analysis run"),
                 say("Question") + ": " + (hidden ? say("Question hidden") : prepared.request.conversation.question),
-                say("Accounts") + ": " + accounts.joined(separator: ", "),
-                say("Period") + ": " + day(window.start) + " – " + day(window.end),
-                say("Model") + ": " + (prepared.model.provider.map { $0.name + " · " } ?? "") + prepared.model.modelID,
-                "",
             ]
+            lines.append(contentsOf: scope(prepared, hidden: hidden, locale: locale))
+            lines.append(say("Period") + ": " + day(window.start) + " – " + day(window.end))
+            if prepared.request.spending.period.isCard, let previous = prepared.spending.window.previous {
+                lines.append(say("Compared with") + ": " + day(previous.start) + " – " + day(previous.end))
+            }
+            let provider = prepared.model.provider.map { $0.name + " · " } ?? ""
+            lines.append(say("Model") + ": " + provider + prepared.model.modelID)
+            lines.append("")
             guard !hidden else { return (lines + [say("Amounts are hidden")]).joined(separator: "\n") }
             for sentence in answer.sentences {
                 lines.append(
                     sentence.parts.map {
                         switch $0 {
                         case .text(let text): text
-                        case .amount(let money): say.money(money)
+                        case .amount(let money, let estimated):
+                            NativeAnalysisMoneyText(money, estimated: estimated, hidden: false, locale: locale).shown
+                        case .workHours(let work): work.hoursText(hidden: false, locale: locale)
                         }
                     }.joined())
                 for evidence in sentence.evidence {
                     switch evidence {
                     case .value(let value):
-                        lines.append(
-                            "  · " + (value.name.isEmpty ? say("Total") : value.name) + ": " + say.money(value.money))
+                        lines.append(contentsOf: evidenceLines(value, locale: locale))
                     case .record(let item):
                         lines.append(
                             "  · " + day(item.date) + " " + (item.counterparty ?? "") + ": " + say.money(item.amount))

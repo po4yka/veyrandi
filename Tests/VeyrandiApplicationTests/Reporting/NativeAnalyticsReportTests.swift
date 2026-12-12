@@ -182,6 +182,28 @@ struct NativeAnalyticsReportTests {
         let food = try NativeAnalyticsProjection.calculate(
             history.input(.month, today: today, filter: filter, includesImported: false))
         #expect(food.expense?.value == (try rational("124")))
+        let input = try history.input(.month, today: today, includesImported: false)
+        let answer = try NativeAnalyticsResult(input: input, instant: history.fixture.instant)
+        #expect(answer.holdsImportedHistory)
+        #expect(!answer.input.includesImported)
+        #expect(answer.report == expected)
+        #expect(try answer.filtered(by: filter) == food)
+    }
+
+    @Test func aPlacesFailureDoesNotReplaceSpendingOrSwallowCancellation() throws {
+        let ledger = try twoWeeks()
+        let input = try ledger.input(.month, today: day(9, 22))
+        let answer = try NativeAnalyticsResult(input: input, instant: ledger.fixture.instant) { _, _ in
+            throw DomainValidationError.invalidState("places report")
+        }
+        #expect(answer.input == input)
+        #expect(answer.places == nil)
+        #expect(answer.report.expense?.value == (try rational("204")))
+        #expect(throws: CancellationError.self) {
+            try NativeAnalyticsResult(input: input, instant: ledger.fixture.instant) { _, _ in
+                throw CancellationError()
+            }
+        }
     }
 
     @Test func chartWithoutImportedHistoryEqualsTheChartOfTheBookWithoutTheImport() throws {

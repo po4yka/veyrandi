@@ -11,7 +11,7 @@ extension LedgerBook {
         guard !execution.purgedOperationIDs.contains(command.identity.operationID) else {
             throw DomainValidationError.conflict
         }
-        if let prior = journal.first(where: { $0.command.identity.operationID == command.identity.operationID }) {
+        if let prior = receipt(for: command.identity.operationID) {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }

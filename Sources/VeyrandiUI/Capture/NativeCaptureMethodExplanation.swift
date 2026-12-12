@@ -25,6 +25,21 @@
         }
     }
 
+    struct NativeEntryMethodPair<Content: View>: View {
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
+        var joined = false
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            let layout =
+                textSize >= .xxLarge && (height != .compact || joined)
+                ? AnyLayout(VStackLayout(spacing: joined ? 0 : 8))
+                : AnyLayout(HStackLayout(spacing: joined ? 0 : 12))
+            layout { content }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     struct NativeCaptureMethodList: View {
         let services: NativeCaptureServices
         let disabled: Bool

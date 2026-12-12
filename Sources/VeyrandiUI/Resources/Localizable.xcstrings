@@ -18756,19 +18756,19 @@
         }
       }
     },
-    "CSV contains current opening and account-movement rows." : {
+    "CSV contains opening balances, account movements and category allocations." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CSV contains current opening and account-movement rows."
+            "value" : "CSV contains opening balances, account movements and category allocations."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CSV содержит строки текущих начальных остатков и движений по счетам."
+            "value" : "В CSV входят начальные остатки, движения по счетам и распределение сумм по категориям."
           }
         }
       }
@@ -24418,6 +24418,23 @@
         }
       }
     },
+    "Fee included" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fee included"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В том числе комиссия"
+          }
+        }
+      }
+    },
     "Fees" : {
       "comment" : "Stored name of the fee cost of an installment plan.",
       "extractionState" : "manual",
@@ -28782,6 +28799,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оставить другое изменение"
+          }
+        }
+      }
+    },
+    "Keep the current version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить текущую версию"
           }
         }
       }
@@ -57523,6 +57557,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Будут созданы личные локальные пространства. Существующие записи и файлы резервных копий сохраняются."
+          }
+        }
+      }
+    },
+    "This change cannot be compared here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change cannot be compared here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить это изменение здесь нельзя."
           }
         }
       }

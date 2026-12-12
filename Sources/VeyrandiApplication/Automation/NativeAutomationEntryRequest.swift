@@ -55,6 +55,7 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
         draft.amountCurrency = money.currency
         draft.source = .init(spaceID: space, id: .init(sourceUnitID))
         draft.destination = destinationUnitID.map { .init(spaceID: space, id: .init($0)) }
+        draft.checkDestination(in: book)
         draft.category = categoryID.map { .init(spaceID: space, id: .init($0)) }
         draft.note = note
         return draft

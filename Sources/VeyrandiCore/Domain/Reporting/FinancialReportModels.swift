@@ -2,6 +2,7 @@ public struct FinancialReportSelection: Hashable, Sendable {
     public var categories: Set<ScopedReference<Category>> = []
     public var includeDescendants = true
     public var accounts: Set<ScopedReference<Account>> = []
+    public var units: Set<ScopedReference<AccountUnit>> = []
     public var tags: Set<ScopedReference<Tag>> = []
     public var counterparties: Set<ScopedReference<Counterparty>> = []
     public var contexts: Set<ScopedReference<Context>> = []

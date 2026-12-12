@@ -112,7 +112,7 @@ public struct NativeAgentProposalStore: Sendable {
                 return nil
             }
             proposal.approvalStarted = false
-            if let record = book.journal.first(where: { $0.command.identity.operationID == id }),
+            if let record = book.receipt(for: id),
                 case .committed = record.result.outcome,
                 try NativeLedgerJSON.encode(record.command) == proposal.command
             {

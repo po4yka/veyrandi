@@ -7,37 +7,58 @@ public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
     public let deliveredAt: Date
 }
 
+public struct NativeRecordExport: Sendable {
+    let basis: CalculationReadBasis
+    private let now: @Sendable () -> Date
+    private let access: any NativeSpaceAccessStore
+    private let current: @Sendable () async throws -> FinancialEngineRead
+
+    public init(
+        basis: CalculationReadBasis, access: any NativeSpaceAccessStore, now: @escaping @Sendable () -> Date,
+        current: @escaping @Sendable () async throws -> FinancialEngineRead
+    ) {
+        self.basis = basis
+        self.access = access
+        self.now = now
+        self.current = current
+    }
+
+    @concurrent
+    public func prepare<Value: Sendable>(_ render: @Sendable (LedgerBook) throws -> Value) async throws -> Value {
+        let book = try await checkedBook()
+        let output = try render(book)
+        _ = try await checkedBook()
+        return output
+    }
+
+    func delivered(fileName: String, rows: Int) -> NativeSpreadsheetDelivered {
+        .init(fileName: fileName, rows: rows, deliveredAt: now())
+    }
+
+    private func checkedBook() async throws -> LedgerBook {
+        try Task.checkCancellation()
+        let read = try await current()
+        guard read.basis == basis else { throw DomainValidationError.conflict }
+        try access.require(.export, spaceID: basis.spaceID, at: now())
+        try Task.checkCancellation()
+        return read.ledger
+    }
+}
+
 public enum NativeSpreadsheetDelivery {
-    public static func exportRows(
-        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore,
-        at instant: Date
-    ) throws -> [NativePersonalAPIRecord] {
-        try access.require(.export, spaceID: book.spaceID, at: instant)
-        return NativePersonalAPIRecords.rows(in: book, from: start, through: end)
-    }
-
-    public static func csv(_ rows: [NativePersonalAPIRecord]) -> Data {
-        let titles = ["Date", "Kind", "Amount", "Currency", "Account", "Category", "Note"]
-        let header = NativeCSVCell.row(titles.map { .scalar($0) })
-        let lines = rows.map { row in
-            NativeCSVCell.row([
-                .scalar(row.date), .scalar(row.kind), .scalar(row.amount), .scalar(row.currency), .text(row.account),
-                .text(row.category ?? ""), .text(row.note ?? ""),
-            ])
-        }
-        return NativeCSVCell.byteOrderMark + Data(([header] + lines).joined(separator: "\n").appending("\n").utf8)
-    }
-
+    @concurrent
     public static func deliver(
-        _ rows: [NativePersonalAPIRecord], book: (name: String, id: UUID), period: String, to folder: URL,
-        at instant: Date
-    ) throws -> NativeSpreadsheetDelivered {
-        let name = fileName(space: book.name, book: book.id, period: period)
-        let url = folder.appending(path: name)
-        let bytes = csv(rows)
-        try bytes.write(to: url, options: .atomic)
-        guard try Data(contentsOf: url) == bytes else { throw CocoaError(.fileWriteUnknown) }
-        return .init(fileName: name, rows: rows.count, deliveredAt: instant)
+        _ request: NativeRecordExport, from start: FinancialDate, through end: FinancialDate,
+        name: String, to folder: URL
+    ) async throws -> NativeSpreadsheetDelivered {
+        let period = String(NativePersonalAPIRecords.dateText(start).prefix(7))
+        let file = fileName(space: name, book: request.basis.spaceID.rawValue, period: period)
+        let url = folder.appending(path: file)
+        let csv = try await request.prepare { try NativeRecordCSV.encode(from: start, through: end, book: $0) }
+        try Task.checkCancellation()
+        try csv.data.write(to: url, options: .atomic)
+        guard try Data(contentsOf: url) == csv.data else { throw CocoaError(.fileWriteUnknown) }
+        return request.delivered(fileName: file, rows: csv.rows)
     }
 
     static func fileName(space: String, book: UUID, period: String) -> String {

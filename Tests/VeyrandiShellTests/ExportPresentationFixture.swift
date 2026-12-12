@@ -1,9 +1,12 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 struct ExportPresentationFixture {
+    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    var access: NativeSpaceAccessDisk { .init(root: root) }
     let book: NativeLocalBook
     let registry: ExportPresentationRegistry
     let repository: ExportPresentationRepository
@@ -46,7 +49,7 @@ struct ExportPresentationFixture {
                 entry: stores, planning: stores, analysis: stores, reviews: stores,
                 local: .init(cancellations: stores, overview: ExportEmptyOverviewStore())))
         return .init(
-            registry: registry, source: { _ in source },
+            registry: registry, access: access, source: { _ in source },
             services: .init(
                 preparation: .init(
                     encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),
