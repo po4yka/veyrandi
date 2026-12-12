@@ -4,6 +4,8 @@ public import VeyrandiCore
 public enum NativeRecordListing {
     public struct Line: Hashable, Sendable {
         public let event: LedgerEvent
+        public let movements: [AccountMovement]
+        public let classifications: [ClassificationSplit]
         public let amount: Money
         public let balance: Money
     }
@@ -34,10 +36,15 @@ public enum NativeRecordListing {
         var balance = opening.amount
         var lines: [Line] = []
         for event in events {
-            let amount = try event.movements.filter { $0.accountUnit.id == unit.id }
-                .reduce(Money("0", currency: record.currency)) { try $0.adding($1.amount) }
+            let movements = event.movements.filter { $0.accountUnit.id == unit.id }
+            let components = Set(movements.map(\.component.id))
+            let classifications = event.content.classifications.filter { components.contains($0.component.id) }
+            let amount = try movements.reduce(Money("0", currency: record.currency)) { try $0.adding($1.amount) }
             balance = try balance.adding(amount)
-            lines.append(.init(event: event, amount: amount, balance: balance))
+            lines.append(
+                .init(
+                    event: event, movements: movements, classifications: classifications,
+                    amount: amount, balance: balance))
         }
         return .init(unit: record, openingDate: opening.date, opening: opening.amount, lines: lines, closing: balance)
     }

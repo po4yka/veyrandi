@@ -43,6 +43,28 @@ struct NativeRecordListingTests {
         #expect(balances.first { $0.unit == unit }?.basis == .anchored(statement.closing))
     }
 
+    @Test func onlyTheDebitedUnitShowsTheTransferFeeAllocation() throws {
+        let transfer = try fixture.transfer()
+        let fee = try #require(transfer.components.first { $0.purpose == .fee })
+        let part = try ClassificationSplit(
+            metadata: fee.metadata, component: .init(spaceID: fixture.space, id: fee.id),
+            amount: fee.amount, note: "Source bank fee")
+        let event = try LedgerEvent(
+            metadata: transfer.metadata, dates: transfer.dates,
+            content: .init(components: transfer.components, movements: transfer.movements, classifications: [part]))
+        let classified = try LedgerBook(
+            spaceID: fixture.space, accounts: book.accounts, units: book.units, openings: book.openings, events: [event]
+        )
+        let debit = try NativeRecordListing.statement(
+            fixture.sourceOpening.accountUnit, book: classified, through: fixture.day)
+        let credit = try NativeRecordListing.statement(
+            fixture.destinationOpening.accountUnit, book: classified, through: fixture.day)
+        #expect(debit.lines.first?.classifications == [part])
+        #expect(credit.lines.first?.classifications == [])
+        #expect(debit.lines.first?.movements.count == 2)
+        #expect(credit.lines.first?.movements.count == 1)
+    }
+
     @Test func aStatementBeforeTheOpeningIsRefused() throws {
         let unit = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
         let opening = try #require(book.openings.first { $0.accountUnit.id == unit.id })

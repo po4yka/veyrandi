@@ -39,9 +39,16 @@ struct NativeSpreadsheetDeliveryTests {
                 components: original.components, movements: original.movements, annotations: .init(note: "=SUM(A1)")))
         let book = try fixture.book([event])
         let csv = try NativeRecordCSV.encode([event.id], book: book)
-        let text = try #require(String(bytes: csv.data, encoding: .utf8))
-        #expect(text.contains(#""Date","Kind","Amount","Currency","Account","Category","Note","Payee""#))
-        #expect(text.contains(#""2026-09-24","expense","-12.5","EUR","[text] Source","","[text] =SUM(A1)""#))
+        let component = try #require(event.components.first)
+        let movement = try #require(event.movements.first)
+        let header =
+            #""Date","Kind","Amount","Currency","Account","Category","Note","Payee","EventID","ComponentID","#
+            + #""MovementID","AllocationID","AllocationAmount","AllocationCurrency","AllocationNote""#
+        let row =
+            #""2026-09-24","expense","-12.5","EUR","[text] Source","","[text] =SUM(A1)","","#
+            + #""\#(event.id.rawValue.uuidString)","\#(component.id.rawValue.uuidString)","#
+            + #""\#(movement.id.rawValue.uuidString)","","","","""#
+        #expect(csv.data == Data("\u{FEFF}\(header)\n\(row)\n".utf8))
     }
 
     @Test("A second delivery of the same period replaces one stable file and checks what it wrote")

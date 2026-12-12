@@ -110,7 +110,7 @@ struct NativeRecordCSVTests {
             preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
         let text = try #require(String(data: NativeRecordCSVEncoder().encode(archive), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
-        #expect(rows.count == 4 && rows.allSatisfy { $0.count == 19 })
+        #expect(rows.count == 4 && rows.allSatisfy { $0.count == 25 })
         let eventRow = try #require(rows.first { $0[2] == event.id.rawValue.uuidString })
         #expect(eventRow[8] == "12.5" && eventRow[14] == "-12.5")
         #expect(eventRow[9] == "EUR" && eventRow[15] == "EUR" && eventRow[4] == "2026-10-14")
@@ -120,6 +120,66 @@ struct NativeRecordCSVTests {
         #expect(openingRow[13] == "[text] " + account.name)
         #expect(eventRow[10] == movement.id.rawValue.uuidString)
         #expect(try await repository.read(spaceID: initial.basis.spaceID) == actual)
+    }
+
+    @Test func settingsCSVKeepsTwoAllocationsAndOneCashMovement() async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let initial = try #require(fixture.archive.books.first?.source)
+        let space = initial.basis.spaceID
+        let owner = try LocalIdentity(id: initial.basis.principal, displayName: "Synthetic delivery owner")
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init
+        )
+        let opening = try #require(initial.ledger.openings.first)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 200))
+        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food", applicability: .expense, color: .eating)
+        let home = try VeyrandiCore.Category(metadata: metadata, name: "Home", applicability: .expense, color: .housing)
+        let expense = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
+        let component = ScopedReference<EventComponent>(spaceID: space, id: expense.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: component, unit: #require(initial.ledger.units.first),
+            amount: Money("-100", currency: .eur))
+        let parts = [
+            try ClassificationSplit(
+                metadata: metadata, component: component, amount: Money("60", currency: .eur),
+                category: .init(spaceID: space, id: food.id), note: "=SUM(A1)"),
+            try ClassificationSplit(
+                metadata: metadata, component: component, amount: Money("40", currency: .eur),
+                category: .init(spaceID: space, id: home.id)),
+        ]
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: opening.date, recordedAt: metadata.createdAt),
+            content: .init(components: [expense], movements: [movement], classifications: parts))
+        let command = try LedgerCommand(
+            identity: .init(payloadDigest: "synthetic split expense"),
+            operations: [.category(food), .category(home), .event(event)], authorDeviceID: UUID())
+        let read = try await repository.commit(command, expectedBasis: initial.basis, at: metadata.createdAt).read
+        let snapshot = try NativeDataBookSnapshot(
+            source: read, connectors: .init(basis: read.basis, connections: [], receipts: []),
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
+        let archive = try NativeDataArchive(
+            capturedAt: metadata.createdAt, books: [snapshot], preferences: fixture.archive.preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
+        let prepared = try fixture.preparation.prepare(archive, format: .recordCSV)
+        let text = try #require(String(data: prepared.payload.bytes, encoding: .utf8))
+        let rows = try CSVProjectionRows.read(text).dropFirst()
+        try #require(rows.count == 4 && rows.allSatisfy { $0.count == 25 })
+        #expect(rows.map { $0[3] } == ["opening", "movement", "classification", "classification"])
+        #expect(rows.map { $0[14] } == ["100.25", "-100", "", ""])
+        #expect(
+            rows.dropFirst().allSatisfy {
+                $0[2] == event.id.rawValue.uuidString && $0[6] == expense.id.rawValue.uuidString
+            })
+        let allocations = rows.suffix(2)
+        #expect(allocations.map { $0[19] } == parts.map { $0.id.rawValue.uuidString })
+        #expect(allocations.map { $0[20] } == [food.id.rawValue.uuidString, home.id.rawValue.uuidString])
+        #expect(allocations.map { $0[21] } == ["[text] Food", "[text] Home"])
+        #expect(allocations.map { $0[22] } == ["60", "40"])
+        #expect(allocations.map { $0[23] } == ["EUR", "EUR"])
+        #expect(allocations.map { $0[24] } == ["[text] =SUM(A1)", ""])
     }
 
     @Test func emptyAcceptedBookHasAnExplicitHeaderWithoutInventedRecords() async throws {
@@ -143,8 +203,13 @@ struct NativeRecordCSVTests {
         #expect(bytes.starts(with: [0xEF, 0xBB, 0xBF]))
         let text = try #require(String(data: bytes.dropFirst(3), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
-        #expect(rows.count == 1 && rows[0].count == 19)
+        #expect(rows.count == 1 && rows[0].count == 25)
         #expect(rows[0][0] == "space_id" && rows[0][18] == "note")
+        #expect(
+            Array(rows[0].suffix(6)) == [
+                "allocation_id", "category_id", "category_name", "allocation_amount", "allocation_currency",
+                "allocation_note",
+            ])
     }
 }
 

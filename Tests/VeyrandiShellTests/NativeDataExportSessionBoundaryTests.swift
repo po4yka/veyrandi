@@ -3,6 +3,7 @@ import Synchronization
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 @MainActor
@@ -186,6 +187,27 @@ extension NativeDataExportSessionBoundaryTests {
         #expect(session.delivery?.state == .ready)
     }
 
+    @Test func revokingExportDuringDeliveryWithholdsTheFileAndCancelsTheAttempt() async throws {
+        let fixture = try ExportPresentationFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        let access = fixture.access, space = fixture.book.spaceID
+        try access.save(.init(spaceID: space, role: .owner, issuedAt: Date()))
+        let deliveries = ExportBoundaryDeliveries(base: fixture.deliveryStore)
+        let session = exportSession(fixture, deliveries: deliveries)
+        await session.prepare(format: .recordCSV, spaceIDs: [space])
+        let original = try #require(session.delivery?.prepared)
+        await session.approveJSON()
+        await deliveries.onNextSave {
+            try access.save(.init(spaceID: space, role: .editor, issuedAt: Date()))
+        }
+        #expect(await session.begin() == nil)
+        #expect(session.failed && session.delivery?.state == .cancelled)
+        #expect(try await fixture.deliveryStore.read(artifactID: original.id)?.state == .cancelled)
+        try access.save(.init(spaceID: space, role: .owner, issuedAt: Date()))
+        let retry = try #require(await session.begin())
+        #expect(retry.artifactID == original.id && retry.bytes == original.payload.bytes)
+    }
+
     @Test func aLockWhileTheAttemptStartsRecordsItAsCancelled() async throws {
         let fixture = try ExportPresentationFixture()
         let gate = ExportBoundaryGate()
@@ -297,10 +319,10 @@ private struct ExportBoundaryLockingVerification: NativeDataDeliveryVerifying {
 private actor ExportBoundaryDeliveries: NativeDeferredDataDeliveryStore {
     private let base: ExportPresentationDeliveryStore
     private var beforePending: (@MainActor @Sendable () -> Void)?
-    private var afterSave: (@MainActor @Sendable () -> Void)?
+    private var afterSave: (@MainActor @Sendable () throws -> Void)?
     init(base: ExportPresentationDeliveryStore) { self.base = base }
     func onNextPending(_ action: @escaping @MainActor @Sendable () -> Void) { beforePending = action }
-    func onNextSave(_ action: @escaping @MainActor @Sendable () -> Void) { afterSave = action }
+    func onNextSave(_ action: @escaping @MainActor @Sendable () throws -> Void) { afterSave = action }
     func read(artifactID: UUID) async throws -> NativeDeferredDataDelivery? {
         try await base.read(artifactID: artifactID)
     }
@@ -312,7 +334,7 @@ private actor ExportBoundaryDeliveries: NativeDeferredDataDeliveryStore {
         _ value: NativeDeferredDataDelivery, expectedRevision: Revision?
     ) async throws -> NativeDeferredDataDelivery {
         let saved = try await base.save(value, expectedRevision: expectedRevision)
-        if let action = afterSave { afterSave = nil; await action() }
+        if let action = afterSave { afterSave = nil; try await action() }
         return saved
     }
 }

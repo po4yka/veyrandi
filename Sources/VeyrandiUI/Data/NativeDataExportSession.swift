@@ -148,12 +148,17 @@ public final class NativeDataExportSession {
             }
             guard mayDisclose() else { throw CancellationError() }
             let attempt = try await job.begin(operationID: delivery.prepared.id)
-            guard mayDisclose(), ticket == generation else {
+            do {
+                self.delivery = try await job.snapshot()
+                try await requireDisclosure(delivery.prepared, registry: registryReview)
+                guard ticket == generation else { throw CancellationError() }
+                try Task.checkCancellation()
+            } catch {
                 try await job.record(.cancelled, operationID: attempt.artifactID, attemptID: attempt.id)
                 self.delivery = try await job.snapshot()
-                return nil
+                throw error
             }
-            self.delivery = try await job.snapshot(); failed = false
+            failed = false
             platformSaveReported = false; byteVerification = nil
             return attempt
         } catch { failed = true; return nil }

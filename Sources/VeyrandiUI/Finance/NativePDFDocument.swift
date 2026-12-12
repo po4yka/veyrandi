@@ -104,14 +104,13 @@
                     Row(
                         label: day(event.dates.financialDate) + " · " + (event.content.note ?? text("Record")),
                         value: text.money(line.amount) + "\n" + text.money(line.balance)))
-                let movements = event.movements.filter { $0.accountUnit.id == statement.unit.id }
-                if movements.count > 1 {
-                    for movement in movements {
+                if line.movements.count > 1 {
+                    for movement in line.movements {
                         let purpose = event.components.first { $0.id == movement.component.id }?.purpose
                         rows.append(.init(label: label(purpose, text: text), value: text.money(movement.amount)))
                     }
                 }
-                rows += classifications(event, book: book, text: text)
+                rows += classifications(line.classifications, book: book, text: text)
             }
             rows.append(Row(label: text("Balance"), value: text.money(statement.closing)))
             return (day(statement.openingDate) + " – " + day(through), rows)
@@ -136,8 +135,10 @@
             }
         }
 
-        private static func classifications(_ event: LedgerEvent, book: LedgerBook, text: Localizer) -> [Row] {
-            event.content.classifications.map { part in
+        private static func classifications(
+            _ parts: [ClassificationSplit], book: LedgerBook, text: Localizer
+        ) -> [Row] {
+            parts.map { part in
                 let category = part.category.flatMap { reference in
                     book.catalog.categories.first { $0.id == reference.id }?.name
                 }
@@ -168,7 +169,7 @@
             }) {
                 rows.append(.init(label: text("Payee"), value: payee))
             }
-            rows += classifications(event, book: book, text: text)
+            rows += classifications(event.content.classifications, book: book, text: text)
             let tags = event.content.tagLinks.compactMap { link in
                 book.catalog.tags.first { $0.id == link.tag.id }?.name
             }
