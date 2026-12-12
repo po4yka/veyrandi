@@ -19,6 +19,7 @@
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        NativeAnalyticsReportNotice(report: report, showsShares: true)
                         if report.holdsImported { NativeImportedHistoryLine() }
                         if figures.basis != nil { lifeTotal(life, report: report) }
                         NativeOverviewCategoryBreakdown(

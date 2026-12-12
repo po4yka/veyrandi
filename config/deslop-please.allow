@@ -68,7 +68,6 @@ field-leak VeyrandiUI/Purchases/NativePurchaseSession::book
 field-leak VeyrandiUI/Shell/ShellState::lifeTimeUnit
 field-leak VeyrandiUI/Shell/ShellState::unitRingFrame
 field-leak VeyrandiUI/Shell/TransactionsPresentation::isSearchPresented
-field-leak VeyrandiUI/Shell/TransactionsPresentation::query
 field-leak VeyrandiUI/Sync/NativeSharingSession::overview
 field-leak VeyrandiUI/Sync/NativeSyncSession::care
 field-leak VeyrandiUI/Sync/NativeSyncSession::status

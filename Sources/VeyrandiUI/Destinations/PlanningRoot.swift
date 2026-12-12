@@ -49,24 +49,35 @@
             .planningAgendaSheets($agenda)
         }
 
+        private var upcoming: NativePlannedAgenda? {
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return nil }
+            return NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
+        }
+
         private var planningList: some View {
-            List {
+            let payments = upcoming
+            let calendar = NativePlanningAgendaSection(agenda: payments, routes: $agenda)
+            let empty = payments?.groups.isEmpty == true
+            return List {
                 NativeRootHeader()
                 Group {
-                    NativePlanningAgendaSection(routes: $agenda)
+                    if !empty { calendar }
                     goalsSection
                     NativePlanningContextCard()
                     budgetsSection
                     subscriptionsSection
                     NativeRepeatingPaymentsSection(selected: $repeatingPayment)
+                    if empty { calendar }
                     if isEmptySharedSpace {
                         NativePlanningEmptyDecisions()
                     } else {
                         NativePurchaseDecisionsLink()
-                        NativeWorkComparisonLink()
                     }
-                    NativePlansLink()
-                    NativeLifeToolsLink(root: .planning)
+                    Section {
+                        if !isEmptySharedSpace { NativeWorkComparisonLink() }
+                        NativePlansLink()
+                        NativeLifeToolsLink(root: .planning)
+                    }
                     NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
                 }
                 .lumenListRows()

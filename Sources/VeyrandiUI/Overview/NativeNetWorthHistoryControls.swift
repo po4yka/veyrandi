@@ -2,6 +2,7 @@
     import Foundation
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeNetWorthRangeControl: View {
         @Binding var range: NativeNetWorthHistory.Range
@@ -70,7 +71,7 @@
                         ForEach(history.comparison) { row in figure(row) }
                     }
                 }
-                Text.shell("Fewer than three snapshots. The chart starts at the third month end.")
+                Text.shell("The chart needs three calculated net worth values.")
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
             }
             .accessibilityIdentifier("native.chart.netWorthHistory.comparison")
@@ -80,7 +81,7 @@
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale))
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                OverviewAmount(money: row.netWorth, estimated: row.isEstimated)
+                OverviewAmount(money: row.netWorth, estimated: row.estimates.netWorth)
             }
             .accessibilityElement(children: .combine)
         }

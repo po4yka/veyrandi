@@ -10,7 +10,16 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         private var saved: [CapitalSnapshot] {
-            (ledger.book?.capital.snapshots ?? []).sorted {
+            guard let book = ledger.book else { return [] }
+            let capital = book.capital
+            let accountsOnly = capital.debts.isEmpty && capital.holdings.isEmpty && capital.noncash.isEmpty
+            let firstOpening = book.openings.filter { $0.metadata.state.hasFinancialEffect }.map(\.date).min()
+            return capital.snapshots.filter { value in
+                guard accountsOnly, value.origin == .monthEnd, value.netWorth == nil, let firstOpening else {
+                    return true
+                }
+                return value.date >= firstOpening
+            }.sorted {
                 $0.date == $1.date ? $0.metadata.createdAt > $1.metadata.createdAt : $0.date > $1.date
             }
         }
@@ -104,7 +113,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
                 LabeledContent {
-                    OverviewAmount(money: snapshot.netWorth)
+                    OverviewAmount(money: snapshot.netWorth, estimated: snapshot.estimates.netWorth)
                 } label: {
                     if let date = NativeFinancialDay.display(snapshot.date) {
                         Text(date, format: .dateTime.day().month().year())

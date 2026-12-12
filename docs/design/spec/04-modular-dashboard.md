@@ -88,15 +88,22 @@ exact accessible value of the decision of 2026-10-12.
   test records the string that the platform formatter gives for Russian. Where the
   formatter gives another space, one shared function sets U+202F.
 
-**Design default:** keep the saved arrangement in all modes. For the initial
-arrangement with zero or one record in the current month and a complete report,
-put Accounts after Cash flow. Keep the summary and its detail action. Link the single record below the summary when amounts are visible. Show the
-chart modes in detail. Omit empty comparisons and duplicate breakdowns. Keep
+**Design default:** keep the saved arrangement in all modes. In the default
+arrangement for the current month, show a trend only with two or more complete
+days of nonzero net spending. Otherwise put Accounts after Cash flow. Keep the
+summary and its detail action. With amounts visible, link up to three records
+below the summary or open longer lists with one action. Keep the chart modes
+in detail. Compare weeks only when the earlier period has spending or a refund.
+Show a category breakdown only for multiple categories. Keep the reason and
+next action for incomplete data. Hide groups that disclose the sign of a balance. Keep
 the goal action and populated context, payment and capital blocks. A person with
 write access can start a first goal directly from this action. A change to the
 block order or visibility takes precedence over this default.
 
-For other periods and custom arrangements, use these rules.
+For a future month, keep the path to capital history and explain that the
+month has not started. Omit the daily average and trend from the default view.
+
+For past periods and custom arrangements, use these rules.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in
 every mode. In hidden mode the tiles keep their column tracks and the threads of the

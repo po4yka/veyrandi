@@ -103,13 +103,15 @@ public struct NativeTransactionQuery: Hashable, Sendable {
                     $0.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil
                 }
             }
-        }.sorted {
-            if $0.dates.financialDate != $1.dates.financialDate {
-                return $0.dates.financialDate > $1.dates.financialDate
-            }
-            if $0.dates.recordedAt != $1.dates.recordedAt { return $0.dates.recordedAt > $1.dates.recordedAt }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+        }.sorted(by: Self.newestFirst)
+    }
+
+    static func newestFirst(_ lhs: LedgerEvent, _ rhs: LedgerEvent) -> Bool {
+        if lhs.dates.financialDate != rhs.dates.financialDate {
+            return lhs.dates.financialDate > rhs.dates.financialDate
         }
+        if lhs.dates.recordedAt != rhs.dates.recordedAt { return lhs.dates.recordedAt > rhs.dates.recordedAt }
+        return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
     }
 
     private func validate(in book: LedgerBook) throws {

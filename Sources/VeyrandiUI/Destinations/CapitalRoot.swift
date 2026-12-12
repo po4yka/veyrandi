@@ -60,7 +60,7 @@
                 debtSection
                 noncashSection(.liability)
                 NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
-                NativeLifeToolsLink(root: .capital)
+                Section { NativeLifeToolsLink(root: .capital) }
             }
             .modifier(
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)

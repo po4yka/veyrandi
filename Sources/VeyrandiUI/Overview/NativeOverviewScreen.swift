@@ -233,27 +233,31 @@
         }
 
         fileprivate var compactHistory: Bool {
-            guard let current, current.usesSimpleOverview(blocks: content?.value?.blocks) else { return false }
-            return amountsHidden || current.capital.monthChange?.isZero != false
+            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks) else { return false }
+            if current.query.period.start > current.query.today { return false }
+            return current.capital.monthChange == nil
+                || (current.usesSimpleOverview(blocks: content?.value?.blocks)
+                    && (amountsHidden || current.capital.monthChange?.isZero == true))
         }
 
         fileprivate var visibleBlocks: [DashboardBlock] {
-            guard let current, current.usesSimpleOverview(blocks: content?.value?.blocks)
-            else {
-                return blocks.filter { !$0.hidden }
+            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks)
+            else { return blocks.filter { !$0.hidden } }
+            let simple = current.usesSimpleOverview(blocks: content?.value?.blocks)
+            var kinds: [DashboardBlockKind] = [.cashFlow]
+            if simple { kinds.append(.accounts) }
+            if current.hasWeeklyContext {
+                kinds.append(.week)
+                if current.week.categories.count > 1 { kinds.append(.topSpending) }
             }
-            var kinds: [DashboardBlockKind] = [.cashFlow, .accounts]
-            if !current.upcoming.isEmpty { kinds.append(.upcomingPayments) }
             if !compactHistory { kinds.append(.netWorth) }
-            if !current.capital.liabilities.isEmpty { kinds.append(.liabilities) }
-            let assets = current.capital.assets
-            let hasOtherAssets = assets.contains { $0.kind != .account }
-            if assets.count > 1 || hasOtherAssets || current.capital.assetTotal == nil {
-                kinds.append(.assets)
-            }
+            kinds.append(contentsOf: current.capitalBlocks(hidden: amountsHidden))
             kinds.append(.goals)
-            if content?.value?.trips.isEmpty == false { kinds.append(.context) }
-            if content?.value?.workInsight != nil { kinds.append(.insights) }
+            if !simple { kinds.append(.accounts) }
+            if !current.upcoming.isEmpty { kinds.append(.upcomingPayments) }
+            if current.categories.count > 1 { kinds.append(.categories) }
+            if !simple || content?.value?.trips.isEmpty == false { kinds.append(.context) }
+            if !simple || content?.value?.workInsight != nil { kinds.append(.insights) }
             return kinds.map { DashboardBlock(kind: $0) }
         }
 

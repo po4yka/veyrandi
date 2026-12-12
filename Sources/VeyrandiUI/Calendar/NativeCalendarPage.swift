@@ -93,14 +93,21 @@
             }
         }
 
-        private var modeControl: some View {
+        @ViewBuilder private var modeControl: some View {
+            if textSize.isAccessibilitySize {
+                modePicker.pickerStyle(.menu).frame(minHeight: 44)
+            } else {
+                modePicker.pickerStyle(.segmented)
+            }
+        }
+
+        private var modePicker: some View {
             Picker(selection: $mode) {
                 Text.shell("Planned").tag(NativeCalendarMode.planned)
                 Text.shell("Recorded").tag(NativeCalendarMode.recorded)
             } label: {
                 Text.shell("View")
             }
-            .pickerStyle(.segmented)
             .accessibilityIdentifier("native.calendar.mode")
         }
 

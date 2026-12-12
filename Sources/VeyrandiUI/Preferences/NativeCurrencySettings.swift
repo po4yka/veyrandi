@@ -115,11 +115,23 @@
     struct NativeManualRateEditorSelection: Identifiable {
         let id = UUID()
         let previous: ExchangeRateBasis?
-        var missing: NativeMissingRate?
+        let source: String?
+        let destination: String?
+        let day: FinancialDate?
 
-        var source: String? { (previous?.pair.source ?? missing?.sources.first)?.code }
-        var destination: String? { (previous?.pair.destination ?? missing?.target)?.code }
-        var day: FinancialDate? { previous?.provenance.date ?? missing?.asOf }
+        init(previous: ExchangeRateBasis?, missing: NativeMissingRate? = nil) {
+            self.previous = previous
+            source = (previous?.pair.source ?? missing?.sources.first)?.code
+            destination = (previous?.pair.destination ?? missing?.target)?.code
+            day = previous?.provenance.date ?? missing?.asOf
+        }
+
+        init(sources: [String], target: String?) {
+            previous = nil
+            source = sources.count == 1 ? sources.first : nil
+            destination = target
+            day = nil
+        }
     }
 
     struct NativeManualRateSummary: View {

@@ -44,12 +44,10 @@
 
         var body: some View {
             if life != nil {
-                Section {
-                    NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
-                        Text.shell("Life tools")
-                    }
-                    .accessibilityIdentifier("native.life.open")
+                NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
+                    Text.shell("Life tools")
                 }
+                .accessibilityIdentifier("native.life.open")
             }
         }
     }

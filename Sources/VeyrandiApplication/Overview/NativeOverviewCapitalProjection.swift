@@ -18,6 +18,10 @@ enum NativeOverviewCapitalProjection {
             try stableCapital && cash != nil
             && cashBridgeIsComplete(read: read, query: query, report: report, selected: selected, baseline: baseline)
         let valuation = try attributionComplete ? difference(change, cash) : nil
+        let changeEstimated = try NativeOverviewCapitalRead.estimated(
+            change, converted: selected.netWorthEstimated || baseline.netWorthEstimated)
+        let cashEstimated = try NativeOverviewCapitalRead.estimated(
+            cash, converted: NativeOverviewQualification.usesConversion(report.rows, currency: query.reportingCurrency))
         var gaps = current.gaps
         if change == nil { gaps.append("overview month opening basis unavailable") }
         if !attributionComplete { gaps.append("overview valuation attribution unavailable") }
@@ -31,9 +35,20 @@ enum NativeOverviewCapitalProjection {
             monthChange: change.map(NativeOverviewCapitalRead.money),
             cashFlow: cash.map(NativeOverviewCapitalRead.money),
             valuationChange: valuation.map(NativeOverviewCapitalRead.money), gaps: Array(Set(gaps)).sorted(),
-            isEstimated: current.isEstimated || selected.isEstimated || baseline.isEstimated
-                || NativeOverviewQualification.usesConversion(report.rows, currency: query.reportingCurrency)
-                || [change, cash, valuation].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded))
+            estimates: current.estimates, changeEstimated: changeEstimated, cashFlowEstimated: cashEstimated,
+            valuationEstimated: NativeOverviewCapitalRead.estimated(
+                valuation, converted: changeEstimated || cashEstimated),
+            comparisonGap: comparisonGap(query: query, selected: selected, baseline: baseline))
+    }
+
+    private static func comparisonGap(
+        query: NativeOverviewQuery, selected: NativeOverviewCapitalRead, baseline: NativeOverviewCapitalRead
+    ) -> NativeOverviewCapital.ComparisonGap? {
+        guard query.period.start <= query.today else { return .future }
+        guard selected.netWorth != nil else { return .incomplete }
+        guard baseline.netWorth == nil else { return nil }
+        let missing = baseline.rows.filter { $0.signed == nil }
+        return !missing.isEmpty && missing.allSatisfy { $0.gap == .notOpened } ? .noEarlierSnapshot : .incomplete
     }
 
     private static func cashBridgeIsComplete(
@@ -86,7 +101,10 @@ enum NativeOverviewCapitalProjection {
             if first > query.today {
                 if month >= firstShown {
                     result.append(
-                        .init(date: end, assets: nil, liabilities: nil, netWorth: nil, change: nil, isEstimated: false))
+                        .init(
+                            date: end, assets: nil, liabilities: nil, netWorth: nil, exactNetWorth: nil, change: nil,
+                            estimates: .exact,
+                            changeEstimated: false))
                 }
                 previous = nil
                 previousEstimated = false
@@ -95,16 +113,20 @@ enum NativeOverviewCapitalProjection {
             let cutoff = min(end, query.today)
             let captured = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: cutoff)
             if month >= firstShown {
+                let change = try difference(captured.netWorth, previous)
+                let estimated = try NativeOverviewCapitalRead.estimated(
+                    change, converted: captured.netWorthEstimated || previousEstimated)
                 result.append(
                     try .init(
                         date: cutoff, assets: captured.assets.map(NativeOverviewCapitalRead.money),
                         liabilities: captured.liabilities.map(NativeOverviewCapitalRead.money),
                         netWorth: captured.netWorth.map(NativeOverviewCapitalRead.money),
-                        change: difference(captured.netWorth, previous).map(NativeOverviewCapitalRead.money),
-                        isEstimated: captured.isEstimated || previousEstimated))
+                        exactNetWorth: captured.netWorth,
+                        change: change.map(NativeOverviewCapitalRead.money),
+                        estimates: captured.estimates, changeEstimated: estimated))
             }
             previous = captured.netWorth
-            previousEstimated = try captured.isEstimated
+            previousEstimated = try captured.netWorthEstimated
         }
         return result
     }

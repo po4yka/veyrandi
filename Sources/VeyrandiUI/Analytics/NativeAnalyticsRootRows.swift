@@ -74,34 +74,34 @@
         var body: some View {
             Section {
                 NativeOverviewInsightSection(showsTitle: false, marksNew: true)
-                NavigationLink(
-                    value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
-                ) {
-                    LabeledContent {
-                        let total = yearly.flatMap { $0.isComplete ? $0.total : nil }
-                        OverviewAmount(
-                            money: total,
-                            time: total.flatMap { figures.text($0, on: today, as: .cost) })
-                    } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text.shell("Subscriptions a year")
-                            NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
-                        }
-                        Text.shell("Next 12 months").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    }
+                if let plan = yearly, plan.hasPlottedCharges || !plan.otherCurrency.isEmpty || !plan.isComplete {
+                    subscriptions(plan)
                 }
-                .accessibilityIdentifier("native.analytics.subscriptions")
-                Button {
-                    shell.askAbout(start: nil)
-                } label: {
-                    Text.shell("Ask about this")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityHint(Text.shell("Subscriptions a year"))
-                .accessibilityIdentifier("native.analytics.subscriptions.ask")
             } header: {
                 Text.shell("Insights").foregroundStyle(Lumen.secondaryInk)
             }
+        }
+
+        private func subscriptions(_ plan: NativeSubscriptionPlan) -> some View {
+            NavigationLink(
+                value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
+            ) {
+                LabeledContent {
+                    if plan.isComplete, plan.otherCurrency.isEmpty, let total = plan.total {
+                        OverviewAmount(money: total, time: figures.text(total, on: today, as: .cost))
+                    } else {
+                        Text.shell(plan.isComplete ? "Other currencies" : "Incomplete")
+                            .foregroundStyle(OverviewColors.secondaryLabel)
+                    }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text.shell("Subscriptions a year")
+                        NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
+                    }
+                    Text.shell("Next 12 months").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                }
+            }
+            .accessibilityIdentifier("native.analytics.subscriptions")
         }
     }
 
@@ -110,10 +110,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
-
-        private var caption: String? {
-            report.map { OverviewPresentation.period($0.covered, locale: locale) }
-        }
 
         private var difference: String? {
             guard !hidden, let report else { return nil }
@@ -128,7 +124,8 @@
         }
 
         private var leader: String? {
-            guard !hidden, let report, let first = report.categories.first, first.complete,
+            guard !hidden, let report, report.expense != nil, report.categories.count > 1,
+                let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
             let text = Localizer(locale: locale)
@@ -148,18 +145,19 @@
         }
 
         var body: some View {
-            row("Cash flow", detail: [caption, difference], route: .cashFlow, id: "cashFlow")
-            row("Categories", detail: [caption, leader], route: .categories, id: "categories")
+            row("Cash flow", detail: difference, route: .cashFlow, id: "cashFlow")
+            row("Categories", detail: leader, route: .categories, id: "categories")
         }
 
         private func row(
-            _ title: LocalizedStringKey, detail: [String?], route: AnalyticsRoute, id: String
+            _ title: LocalizedStringKey, detail: String?, route: AnalyticsRoute, id: String
         ) -> some View {
             NavigationLink(value: ShellRoute.analytics(route)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell(title)
-                    Text(verbatim: detail.compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    if let detail {
+                        Text(verbatim: detail).font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    }
                 }
             }
             .accessibilityIdentifier("native.analytics.report.\(id)")

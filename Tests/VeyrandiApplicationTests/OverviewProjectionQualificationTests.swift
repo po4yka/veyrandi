@@ -170,8 +170,9 @@ extension NativeOverviewProjectionRegressionTests {
         let snapshot = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query)
         #expect(snapshot.capital.assetTotal == (try Money("92", currency: .eur)))
         #expect(snapshot.capital.assets.first?.isEstimated == true)
-        #expect(snapshot.capital.isEstimated)
-        #expect(snapshot.capital.monthly.last?.isEstimated == true)
+        #expect(snapshot.capital.assets.first?.isConverted == true)
+        #expect(snapshot.capital.estimates.netWorth)
+        #expect(snapshot.capital.monthly.last?.estimates.netWorth == true)
         #expect(snapshot.reportUsesConversion)
         #expect(snapshot.days.first { $0.date == fixture.today }?.expenseEstimated == true)
         #expect(snapshot.categories.first?.isEstimated == true)
@@ -214,8 +215,10 @@ extension NativeOverviewProjectionRegressionTests {
         #expect(snapshot.capital.assets.first?.isEstimated == true)
         #expect(snapshot.capital.liabilities.first?.amount == (try Money("1", currency: .eur)))
         #expect(snapshot.capital.liabilities.first?.isEstimated == true)
-        #expect(snapshot.capital.isEstimated)
-        #expect(snapshot.capital.monthly.last?.isEstimated == true)
+        #expect(snapshot.capital.assets.first?.isConverted == false)
+        #expect(snapshot.capital.liabilities.first?.isConverted == false)
+        #expect(snapshot.capital.estimates.netWorth)
+        #expect(snapshot.capital.monthly.last?.estimates.netWorth == true)
     }
 
     @Test func overpaidForeignDebtKeepsAssetSideWithoutRate() throws {
@@ -251,5 +254,65 @@ extension NativeOverviewProjectionRegressionTests {
         #expect(snapshot.capital.assets.contains { $0.debtID == debt.id && $0.amount == nil })
         #expect(!snapshot.capital.liabilities.contains { $0.debtID == debt.id })
         #expect(snapshot.capital.assetTotal == nil)
+    }
+}
+
+struct NativeCapitalEstimateTests {
+    @Test(arguments: [true, false])
+    func conversionOnlyQualifiesTheAffectedSideAndNetWorth(foreignDebt: Bool) throws {
+        let fixture = try OverviewProjectionFixture()
+        let openingDate = try fixture.period.start.adding(days: -1)
+        let foreign = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let localOpening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit,
+            amount: Money(foreignDebt ? "200" : "-200", currency: .eur), date: openingDate)
+        let foreignOpening = try AccountOpening(
+            metadata: fixture.metadata, unit: foreign,
+            amount: Money(foreignDebt ? "-100" : "100", currency: .usd), date: openingDate)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit, foreign],
+            openings: [localOpening, foreignOpening])
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(source: "Manual", date: openingDate, observedAt: fixture.instant, manualOverride: true))
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
+            valuationInstant: fixture.instant, timeZone: .gmt)
+        let capital = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query).capital
+        #expect(capital.assetTotal == (try Money(foreignDebt ? "200" : "92", currency: .eur)))
+        #expect(capital.liabilityTotal == (try Money(foreignDebt ? "92" : "200", currency: .eur)))
+        #expect(capital.estimates.assets == !foreignDebt)
+        #expect(capital.estimates.liabilities == foreignDebt)
+        #expect(capital.estimates.netWorth)
+        #expect(capital.changeEstimated)
+        #expect(capital.liabilityChange?.isEstimated == foreignDebt)
+        #expect(!capital.cashFlowEstimated)
+        #expect(capital.valuationEstimated)
+        #expect(capital.comparisonGap == nil)
+        let history = NativeNetWorthHistory(points: capital.monthly, today: query.today)
+        #expect(history.rows.last?.estimates == capital.estimates)
+        #expect(history.rows.dropLast().last?.changeEstimated == false)
+        #expect(history.rows.dropLast().last?.estimates.netWorth == true)
+    }
+
+    @Test func firstMonthHasNoBaselineButAMissingRateIsIncomplete() throws {
+        let fixture = try OverviewProjectionFixture()
+        let query = try overviewQuery(day: fixture.today, instant: fixture.instant)
+        let initial = try fixture.read(expenses: ["10"])
+        let capital = try NativeOverviewProjection.calculate(read: initial, query: query).capital
+        #expect(capital.comparisonGap == .noEarlierSnapshot)
+        #expect(capital.cashFlow == (try Money("-10", currency: .eur)))
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("10", currency: .usd), date: fixture.period.start)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening])
+        let incomplete = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query).capital
+        #expect(incomplete.comparisonGap == .incomplete)
+        #expect(incomplete.assets.first?.gap == .rate)
+        #expect(!incomplete.estimates.netWorth)
+        #expect(!incomplete.changeEstimated)
     }
 }

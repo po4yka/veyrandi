@@ -4,24 +4,39 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeOverviewFirstRecord: View {
+    struct NativeOverviewRecentRecords: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            if !hidden, let id = snapshot.report.value?.rows.first?.event.id,
-                let event = ledger.book?.events.first(where: { $0.id == id })
-            {
-                NavigationLink(
-                    value: ShellRoute.transactionEvent(
-                        root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
-                ) {
-                    NativeTransactionRow(event: event).contentShape(.rect)
+            if !hidden {
+                let ids = OverviewRouteResolution.period(in: snapshot)
+                if ids.count > 3 {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
+                        Text.shell("\(ids.count) records").frame(minHeight: 44)
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.overview.periodRecords")
+                } else if !ids.isEmpty, let book = ledger.book {
+                    let events = book.events.filter { ids.contains($0.id) }
+                        .sorted(by: NativeTransactionQuery.newestFirst)
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(events, id: \.id) { event in
+                            NavigationLink(
+                                value: ShellRoute.transactionEvent(
+                                    root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
+                            ) {
+                                NativeTransactionRow(event: event).frame(minHeight: 44).contentShape(.rect)
+                            }
+                            .buttonStyle(.lumenRowPress)
+                            .accessibilityIdentifier(
+                                ids.count == 1
+                                    ? "native.overview.firstRecord" : "native.overview.record.\(event.id.rawValue)")
+                        }
+                    }
                 }
-                .buttonStyle(.lumenRowPress)
-                .accessibilityIdentifier("native.overview.firstRecord")
             }
         }
     }
@@ -52,7 +67,7 @@
         }
         var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }
-                .sorted { $0.dates.financialDate > $1.dates.financialDate }
+                .sorted(by: NativeTransactionQuery.newestFirst)
         }
 
         var body: some View {
@@ -63,6 +78,7 @@
                     VStack(alignment: .leading, spacing: 8) {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale)).font(.subheadline)
                         if !amountsHidden {
+                            NativeAnalyticsReportNotice(report: report, category: reportCategory)
                             LumenMoneyText(
                                 money: reportCategory.complete
                                     ? OverviewPresentation.money(reportCategory.amount) : nil,
@@ -76,6 +92,7 @@
                         }
                     }
                     .lumenOpenRows()
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("native.analytics.categorySummary")
                 }
                 if events.isEmpty {

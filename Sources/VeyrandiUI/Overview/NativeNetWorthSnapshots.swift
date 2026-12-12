@@ -67,7 +67,7 @@
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                OverviewAmount(money: row.netWorth, estimated: row.isEstimated)
+                OverviewAmount(money: row.netWorth, estimated: row.estimates.netWorth)
             }
         }
     }
@@ -78,24 +78,26 @@
         let liabilities: Money?
         let netWorth: Money?
         let change: Money?
-        let isEstimated: Bool
+        let estimates: CapitalSnapshot.Estimates
+        let changeEstimated: Bool
 
         init(
             date: FinancialDate, assets: Money?, liabilities: Money?, netWorth: Money?, change: Money?,
-            isEstimated: Bool
+            estimates: CapitalSnapshot.Estimates, changeEstimated: Bool
         ) {
             self.date = date
             self.assets = assets
             self.liabilities = liabilities
             self.netWorth = netWorth
             self.change = change
-            self.isEstimated = isEstimated
+            self.estimates = estimates
+            self.changeEstimated = change != nil && changeEstimated
         }
 
         init(_ point: NativeOverviewCapitalPoint, change: Money?) {
             self.init(
                 date: point.date, assets: point.assets, liabilities: point.liabilities, netWorth: point.netWorth,
-                change: change, isEstimated: point.isEstimated)
+                change: change, estimates: point.estimates, changeEstimated: point.changeEstimated)
         }
     }
 
@@ -107,10 +109,10 @@
         var body: some View {
             List {
                 Section {
-                    figure("Assets", money: figures.assets)
-                    figure("Liabilities", money: figures.liabilities)
-                    figure("Net worth", money: figures.netWorth)
-                    figure("Change", money: figures.change, signed: true)
+                    figure("Assets", money: figures.assets, estimated: figures.estimates.assets)
+                    figure("Liabilities", money: figures.liabilities, estimated: figures.estimates.liabilities)
+                    figure("Net worth", money: figures.netWorth, estimated: figures.estimates.netWorth)
+                    figure("Change", money: figures.change, estimated: figures.changeEstimated, signed: true)
                 } header: {
                     Text(verbatim: NativeNetWorthHistoryText.status(isCurrent: isCurrent, locale: locale))
                         .foregroundStyle(OverviewColors.secondaryLabel)
@@ -123,9 +125,11 @@
             .lumenPage()
         }
 
-        private func figure(_ key: LocalizedStringKey, money: Money?, signed: Bool = false) -> some View {
+        private func figure(_ key: LocalizedStringKey, money: Money?, estimated: Bool, signed: Bool = false)
+            -> some View
+        {
             LabeledContent {
-                OverviewAmount(money: money, signed: signed, estimated: figures.isEstimated)
+                OverviewAmount(money: money, signed: signed, estimated: estimated)
             } label: {
                 Text.shell(key)
             }

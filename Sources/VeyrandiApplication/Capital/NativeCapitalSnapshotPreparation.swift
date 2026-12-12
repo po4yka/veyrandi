@@ -16,7 +16,7 @@ public enum NativeCapitalSnapshotPreparation {
         let snapshot = try CapitalSnapshot(
             metadata: .init(spaceID: read.basis.spaceID, createdAt: instant), date: today, origin: .saved,
             currency: currency, assets: capital.assetTotal, liabilities: capital.liabilityTotal,
-            netWorth: capital.netWorth)
+            netWorth: capital.netWorth, estimates: capital.estimates)
         return try prepared([snapshot], read: read, deviceID: deviceID, operationID: operationID, at: instant)
     }
 
@@ -41,14 +41,15 @@ public enum NativeCapitalSnapshotPreparation {
                     metadata: metadata, date: date, origin: .monthEnd, currency: query.reportingCurrency,
                     assets: totals.assets.map(NativeOverviewCapitalRead.money),
                     liabilities: totals.liabilities.map(NativeOverviewCapitalRead.money),
-                    netWorth: totals.netWorth.map(NativeOverviewCapitalRead.money)))
+                    netWorth: totals.netWorth.map(NativeOverviewCapitalRead.money), estimates: totals.estimates))
         }
         guard !snapshots.isEmpty else { return nil }
         return try prepared(snapshots, read: read, deviceID: deviceID, operationID: UUID(), at: instant)
     }
 
     public static func isStale(_ snapshot: CapitalSnapshot, current: Money?) -> Bool {
-        snapshot.netWorth != current
+        guard let retained = snapshot.netWorth, let current else { return false }
+        return retained != current
     }
 
     private static func monthIndex(_ date: FinancialDate) -> Int { date.year * 12 + date.month - 1 }

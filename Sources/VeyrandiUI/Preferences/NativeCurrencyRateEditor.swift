@@ -65,9 +65,7 @@
                         date = today
                         originalDate = today
                     }
-                    .navigationTitle(
-                        Text.shell(selection.previous == nil ? "Add a manual rate" : "Edit the manual rate")
-                    )
+                    .navigationTitle(Text.shell("Rate"))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar { toolbarItems }
                     .interactiveDismissDisabled(dirty || session.isSaving)

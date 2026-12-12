@@ -143,7 +143,7 @@ extension NativeHistoryImportStore {
                     id: EntityID(uuid(base + [value.date])),
                     metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: date,
                     origin: .imported, currency: currency, assets: try money(value.assets),
-                    liabilities: try money(value.liabilities), netWorth: try money(value.netWorth)))
+                    liabilities: try money(value.liabilities), netWorth: try money(value.netWorth), estimates: .exact))
         }
         let figures = pending.flatMap { value in
             [value.date, value.currency, value.assets ?? "", value.liabilities ?? "", value.netWorth ?? ""]

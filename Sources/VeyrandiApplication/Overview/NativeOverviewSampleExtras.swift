@@ -86,7 +86,7 @@ extension NativeOverviewSampleLedger {
             return try CapitalSnapshot(
                 id: .init(id(430 + index)), metadata: metadata, date: date(row.month + 1, 1).adding(days: -1),
                 origin: .monthEnd, currency: .eur, assets: assets, liabilities: liabilities,
-                netWorth: assets.subtracting(liabilities))
+                netWorth: assets.subtracting(liabilities), estimates: .exact)
         }
     }
 }

@@ -69,7 +69,7 @@
                 if !hidden, emptySentence == nil {
                     summary
                 }
-                if emptySentence == nil {
+                if emptySentence == nil, kind != .topSpending || snapshot.week.categories.count > 1 {
                     Spacer(minLength: 4)
                     chartRow
                     if !hidden { legend }
@@ -119,16 +119,24 @@
 
         @ViewBuilder private var summary: some View {
             switch kind {
-            case .week:
+            case .week where snapshot.week.change != nil:
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
                     estimated: snapshot.week.estimates.change, upIsGood: false, time: weekChangeTime)
+            case .topSpending where snapshot.week.categories.count == 1:
+                if let category = topSpending?.category {
+                    Text(
+                        verbatim: category.name
+                            ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
+                    )
+                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
-                    delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.isEstimated)
+                    delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.cashFlowEstimated)
                     delta(
                         "Valuation change", money: snapshot.capital.valuationChange,
-                        estimated: snapshot.capital.isEstimated)
+                        estimated: snapshot.capital.valuationEstimated)
                 }
             case .liabilities:
                 if let change = snapshot.capital.liabilityChange {
@@ -211,7 +219,9 @@
             case .topSpending: topSpendingTime
             case .goals: goalTimes?[0]
             case .liabilities:
-                snapshot.capital.liabilityTotal.flatMap { figures.text($0, on: snapshot.capital.asOf, as: .level) }
+                snapshot.capital.liabilityTotal.flatMap {
+                    figures.text($0, on: snapshot.capital.asOf, as: .level, estimated: estimated)
+                }
             default: nil
             }
         }
@@ -238,8 +248,7 @@
 
         private var emptySentence: LocalizedStringKey? {
             switch kind {
-            case .netWorth where snapshot.capital.monthChange == nil && snapshot.capital.netWorth != nil:
-                "No earlier snapshot"
+            case .netWorth: snapshot.capital.comparisonGap?.message
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
             case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
             default: nil
@@ -285,7 +294,9 @@
             switch kind {
             case .week: snapshot.week.estimates.current
             case .topSpending: topSpending?.category.isEstimated == true
-            case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
+            case .netWorth: snapshot.capital.changeEstimated
+            case .assets: snapshot.capital.estimates.assets
+            case .liabilities: snapshot.capital.estimates.liabilities
             case .goals: goal?.isEstimated == true
             default: false
             }
@@ -305,8 +316,7 @@
             VStack(alignment: .leading, spacing: 2) {
                 if let time {
                     LumenTileDelta(
-                        value: (estimated ? "≈\u{00A0}" : "") + time.shown,
-                        spoken: estimated ? Localizer(locale: locale)("About \(time.spoken)") : time.spoken,
+                        value: time.shown, spoken: time.spoken,
                         change: .init(negative: time.hours.isNegative, zero: time.hours.isZero, upIsGood: upIsGood))
                 } else if let money {
                     LumenTileDelta(

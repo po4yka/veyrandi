@@ -4,13 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct LumenCardIf: ViewModifier {
-        let active: Bool
-        func body(content: Content) -> some View {
-            if active { content.lumenCard() } else { content }
-        }
-    }
-
     struct NativeOverviewCashFlow: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
@@ -51,18 +44,22 @@
             return NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden, life: totals.life)
         }
 
+        private var simple: Bool {
+            lead && showSummary && snapshot.usesSimpleOverview(blocks: content?.value?.blocks)
+        }
+
         var body: some View {
-            let simple = lead && showSummary && snapshot.usesSimpleOverview(blocks: content?.value?.blocks)
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
                     NativeOverviewHero(
-                        summary: summary, snapshot: snapshot, surface: lead ? .lead : .page, simple: simple,
+                        summary: summary, snapshot: snapshot, surface: lead ? .lead : .page,
+                        simple: simple && !snapshot.needsFlowSummary,
                         onIntent: handle
                     )
                     .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
                 if simple {
-                    NativeOverviewFirstRecord(snapshot: snapshot)
+                    NativeOverviewRecentRecords(snapshot: snapshot)
                 } else {
                     VStack(alignment: .leading, spacing: 16) {
                         modeControl
@@ -78,7 +75,9 @@
                 }
             }
             .modifier(LumenCardIf(active: !lead))
-            .sheet(isPresented: $conversion) { NativeOverviewCurrencySheet(addRate: addRate) }
+            .sheet(isPresented: $conversion) {
+                NativeOverviewCurrencySheet(addRate: addRate, sources: summary?.rateSources ?? [])
+            }
             .onChange(of: snapshots?.selectedDay) { _, day in
                 guard let day else { return }
                 selected = day
@@ -105,7 +104,8 @@
                 }
             case .conversionBasis: addRate = false; conversion = true
             case .showAsList:
-                shell.open(ledger.spaceID.overviewRoute(in: routeRoot, mode == .flow ? .flowList : .days(.month)))
+                let list: OverviewRoute = mode == .flow ? .flowList : .days(.month)
+                shell.open(ledger.spaceID.overviewRoute(in: routeRoot, simple ? .periodRecords : list))
             case .hideAmounts: shell.setAmountsHidden(true)
             case .showAmounts: shell.setAmountsHidden(false)
             case .addTransaction: shell.present(.add, from: "summary.difference")
@@ -297,13 +297,7 @@
     private extension NativeOverviewCashFlow {
         @ViewBuilder var modeControl: some View {
             if textSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    modeChoice(.overTime, key: "Over time", identifier: "native.overview.mode.overTime")
-                    modeChoice(.flow, key: "Flow", identifier: "native.overview.mode.flow")
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text.shell("Cash flow view"))
-                .accessibilityIdentifier("native.overview.mode")
+                modeRows
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
@@ -315,8 +309,19 @@
                         modePicker
                         modeCaption
                     }
+                    modeRows
                 }
             }
+        }
+
+        private var modeRows: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                modeChoice(.overTime, key: "Over time", identifier: "native.overview.mode.overTime")
+                modeChoice(.flow, key: "Flow", identifier: "native.overview.mode.flow")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text.shell("Cash flow view"))
+            .accessibilityIdentifier("native.overview.mode")
         }
 
         private var modePicker: some View {
@@ -341,7 +346,7 @@
                 saveMode(choice)
             } label: {
                 HStack {
-                    Text.shell(key)
+                    Text.shell(key).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     if mode == choice {
                         Image(systemName: "checkmark").accessibilityHidden(true)

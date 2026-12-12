@@ -4,18 +4,33 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    extension NativeOverviewCapital.ComparisonGap {
+        var message: LocalizedStringKey {
+            switch self {
+            case .future: "This period has not started."
+            case .noEarlierSnapshot: "No earlier snapshot"
+            case .incomplete: "Some values are unavailable. Open the source to check its basis."
+            }
+        }
+    }
+
     struct NativeOverviewPositions: View {
         let snapshot: NativeOverviewSnapshot
         let liabilities: Bool
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        private var positions: [NativeOverviewPosition] {
+            let capital = snapshot.capital
+            if hidden { return (capital.assets + capital.liabilities).sorted { $0.id < $1.id } }
+            return liabilities ? capital.liabilities : capital.assets
+        }
+
         var body: some View {
             LumenList {
                 if let date = NativeFinancialDay.display(snapshot.capital.asOf) {
                     Text(date, format: .dateTime.day().month().year())
                 }
-                let positions = liabilities ? snapshot.capital.liabilities : snapshot.capital.assets
                 if positions.isEmpty {
                     Text.shell("Add source data to see this block.")
                     NativeOverviewCreationAction(destination: .capital, key: "Open section")
@@ -27,17 +42,18 @@
                         positionRow(position)
                     }
                 }
-                if !snapshot.capital.gaps.isEmpty {
+                if positions.contains(where: { $0.amount == nil }) {
                     Text.shell("Some values are unavailable. Open the source to check its basis.")
                 }
             }
-            .navigationTitle(Text.shell(liabilities ? "Liabilities" : "Assets")).toolbarTitleDisplayMode(.inline)
+            .navigationTitle(Text.shell(hidden ? "Net worth" : liabilities ? "Liabilities" : "Assets"))
+            .toolbarTitleDisplayMode(.inline)
         }
 
         private func positionRow(_ position: NativeOverviewPosition) -> some View {
             NativePositionRow(
                 name: hidden ? Localizer(locale: locale)("Account") : position.name,
-                amount: position.amount, isEstimated: position.isEstimated, showsShare: !liabilities,
+                amount: position.amount, isEstimated: position.isEstimated, showsShare: !hidden && !liabilities,
                 percent: position.compactPercent)
         }
 
@@ -77,10 +93,12 @@
                     Group {
                         totals
                         changes
-                        Section {
-                            NativeNetWorthHistoryChart(
-                                history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
-                                showList: { showList(proxy) }, showSnapshot: showSnapshot)
+                        if !history.rows.isEmpty {
+                            Section {
+                                NativeNetWorthHistoryChart(
+                                    history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
+                                    showList: { showList(proxy) }, showSnapshot: showSnapshot)
+                            }
                         }
                     }
                     .lumenListRows()
@@ -97,9 +115,10 @@
         private var totals: some View {
             let capital = snapshot.capital
             return Section {
-                figure("Assets", capital.assetTotal)
-                figure("Liabilities", capital.liabilityTotal)
-                figure("Net worth", capital.netWorth).accessibilityIdentifier("native.chart.balanceBar")
+                figure("Assets", capital.assetTotal, estimated: capital.estimates.assets)
+                figure("Liabilities", capital.liabilityTotal, estimated: capital.estimates.liabilities)
+                figure("Net worth", capital.netWorth, estimated: capital.estimates.netWorth).accessibilityIdentifier(
+                    "native.chart.balanceBar")
                 NativeCapitalBalanceBar(
                     shares: NativeCapitalBalanceShares(
                         assets: capital.assetTotal, liabilities: capital.liabilityTotal, netWorth: capital.netWorth),
@@ -113,33 +132,33 @@
             }
         }
 
-        private func figure(_ key: LocalizedStringKey, _ money: Money?) -> some View {
+        private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool, signed: Bool = false)
+            -> some View
+        {
             LabeledContent {
-                OverviewAmount(money: money, estimated: snapshot.capital.isEstimated)
+                OverviewAmount(money: money, signed: signed, estimated: estimated)
             } label: {
                 Text.shell(key)
             }
         }
 
         private var changes: some View {
-            Section {
-                LabeledContent {
-                    OverviewAmount(
-                        money: snapshot.capital.monthChange, signed: true, estimated: snapshot.capital.isEstimated)
-                } label: {
-                    Text.shell("Change in the selected month")
+            let capital = snapshot.capital
+            return Section {
+                if let gap = capital.comparisonGap {
+                    Text.shell(gap.message).foregroundStyle(OverviewColors.secondaryLabel)
+                } else {
+                    figure(
+                        "Change in the selected month", capital.monthChange, estimated: capital.changeEstimated,
+                        signed: true)
                 }
-                LabeledContent {
-                    OverviewAmount(
-                        money: snapshot.capital.cashFlow, signed: true, estimated: snapshot.capital.isEstimated)
-                } label: {
-                    Text.shell("Cash flow")
-                }
-                LabeledContent {
-                    OverviewAmount(
-                        money: snapshot.capital.valuationChange, signed: true, estimated: snapshot.capital.isEstimated)
-                } label: {
-                    Text.shell("Valuation change")
+                if capital.comparisonGap != .future {
+                    figure("Cash flow", capital.cashFlow, estimated: capital.cashFlowEstimated, signed: true)
+                    if capital.monthChange != nil {
+                        figure(
+                            "Valuation change", capital.valuationChange, estimated: capital.valuationEstimated,
+                            signed: true)
+                    }
                 }
             }
         }
@@ -204,7 +223,8 @@
             case .capital:
                 NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) {
                     OverviewAmount(
-                        money: snapshot.capital.netWorth, prominent: true, estimated: snapshot.capital.isEstimated)
+                        money: snapshot.capital.netWorth, prominent: true,
+                        estimated: snapshot.capital.estimates.netWorth)
                 }
             case .budget:
                 NativeOverviewBudgetRows(budgets: snapshot.budgets, today: snapshot.query.today)

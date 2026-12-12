@@ -240,6 +240,10 @@ struct NativeAnalyticsReportTests {
         #expect(report.comparison == nil)
         #expect(report.expense == nil)
         #expect(!report.gaps.isEmpty)
+        #expect(report.missingRateRows.count == 5)
+        #expect(report.missingRateRows.allSatisfy { $0.expense && $0.original.currency == .eur })
+        #expect(report.missingRateRows.filter { $0.category?.id == ledger.food.id }.count == 3)
+        #expect(!report.hasUndatedRecords)
     }
 
     @Test func periodRowsAreWeeksInAMonthAndDaysInAWeek() throws {

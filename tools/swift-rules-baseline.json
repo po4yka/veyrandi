@@ -36,7 +36,7 @@
   },
   "device-idiom": {
     "App": 1,
-    "Sources/VeyrandiUI": 2
+    "Sources/VeyrandiUI": 1
   },
   "direct-haptic": {
     "Sources/VeyrandiUI": 2
@@ -120,13 +120,13 @@
     "App": 1,
     "Mac": 10,
     "Share": 1,
-    "Sources/VeyrandiUI": 227,
+    "Sources/VeyrandiUI": 225,
     "Widgets": 29
   },
   "system-text-weight": {
     "App": 1,
     "Mac": 3,
-    "Sources/VeyrandiUI": 99,
+    "Sources/VeyrandiUI": 98,
     "Widgets": 19
   },
   "tap-gesture": {

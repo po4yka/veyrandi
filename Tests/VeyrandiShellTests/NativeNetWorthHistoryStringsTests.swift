@@ -24,11 +24,11 @@ struct NativeNetWorthHistoryStringsTests {
     @Test("The captions and the empty state resolve in both languages")
     func captionsResolve() {
         #expect(
-            english("Fewer than three snapshots. The chart starts at the third month end.")
-                == "Fewer than three snapshots. The chart starts at the third month end.")
+            english("The chart needs three calculated net worth values.")
+                == "The chart needs three calculated net worth values.")
         #expect(
-            russian("Fewer than three snapshots. The chart starts at the third month end.")
-                == "Снимков меньше трёх. График появится, когда их будет три.")
+            russian("The chart needs three calculated net worth values.")
+                == "Для графика нужны три рассчитанных значения чистого капитала.")
         #expect(
             english("A missing snapshot breaks the line. No change is inferred across it.")
                 == "A missing snapshot breaks the line. No change is inferred across it.")

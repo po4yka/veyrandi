@@ -132,9 +132,13 @@
 
         private var headerShown: Bool { periodName == nil ? !isPastTitle : isHeaderVisible }
 
+        private var showsAddWord: Bool {
+            guard !textSize.isAccessibilitySize, horizontalSizeClass != .regular else { return false }
+            return headerShown || itemWidths.wordFits(titleWidth: inlineTitleWidth, barWidth: barWidth)
+        }
+
         private func measureAddAgain() {
-            let showsWord = headerShown || itemWidths.wordFits(titleWidth: inlineTitleWidth, barWidth: barWidth)
-            if !showsWord { itemWidths.addWord = nil }
+            if !showsAddWord { itemWidths.addWord = nil }
         }
 
         private var collapsedPeriod: String? {
@@ -159,8 +163,7 @@
                     isSearchPresented: isSearchPresented,
                     isRegularWidth: horizontalSizeClass == .regular,
                     isHeaderVisible: headerShown,
-                    titleWidth: inlineTitleWidth,
-                    barWidth: barWidth,
+                    showsAddWord: showsAddWord,
                     itemWidths: $itemWidths
                 )
             }
@@ -204,15 +207,14 @@
     private struct RootTopGeometry: ViewModifier {
         let isRegularWidth: Bool
         @Binding var isPastTitle: Bool
+        @Environment(\.nativeReadableInset) private var readableInset
         @State private var titleEdge: CGFloat?
-        private let isPad = UIDevice.current.userInterfaceIdiom == .pad
 
         func body(content: Content) -> some View {
             content
                 .environment(\.nativeRootTitleEdge, titleEdge)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.frame(in: .global).minX
-                        - (isPad ? proxy.safeAreaInsets.leading : 0)
+                .onGeometryChange(for: CGFloat.self) { [readableInset] proxy in
+                    proxy.frame(in: .global).minX - readableInset
                 } action: { edge in
                     titleEdge = edge + (isRegularWidth ? 20 : 16)
                 }

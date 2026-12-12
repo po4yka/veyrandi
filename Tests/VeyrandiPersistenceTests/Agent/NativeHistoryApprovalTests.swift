@@ -200,7 +200,7 @@ import VeyrandiPersistence
         let saved = try CapitalSnapshot(
             metadata: RecordMetadata(spaceID: fixture.space, createdAt: NativeAgentFixture.instant),
             date: FinancialDate(year: 2024, month: 11, day: 30), origin: .saved, currency: .eur, assets: nil,
-            liabilities: nil, netWorth: Money("9000", currency: .eur))
+            liabilities: nil, netWorth: Money("9000", currency: .eur), estimates: .exact)
         let read = try await fixture.repository.read(spaceID: fixture.space)
         _ = try await fixture.repository.commit(
             LedgerCommand(
@@ -254,7 +254,7 @@ import VeyrandiPersistence
         let saved = try CapitalSnapshot(
             metadata: RecordMetadata(spaceID: fixture.space, createdAt: NativeAgentFixture.instant),
             date: FinancialDate(year: 2024, month: 12, day: 31), origin: .saved, currency: .eur, assets: nil,
-            liabilities: nil, netWorth: Money("9000", currency: .eur))
+            liabilities: nil, netWorth: Money("9000", currency: .eur), estimates: .exact)
         let read = try await fixture.repository.read(spaceID: fixture.space)
         _ = try await fixture.repository.commit(
             LedgerCommand(

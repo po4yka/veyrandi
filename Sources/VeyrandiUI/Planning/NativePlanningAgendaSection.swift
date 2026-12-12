@@ -19,6 +19,7 @@
     }
 
     struct NativePlanningAgendaSection: View {
+        let agenda: NativePlannedAgenda?
         @Binding var routes: NativePlanningAgendaRoutes
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
@@ -34,11 +35,6 @@
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
         private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
-
-        private var agenda: NativePlannedAgenda? {
-            guard let book = ledger.book, let today else { return nil }
-            return NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
-        }
 
         private var week: NativeCalendarWeek? {
             guard let today else { return nil }

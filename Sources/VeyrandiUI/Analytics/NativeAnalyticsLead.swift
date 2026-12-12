@@ -5,11 +5,13 @@
     import VeyrandiCore
 
     struct NativeAnalyticsLead: View {
-        let session: NativeAnalyticsSession
+        @Bindable var session: NativeAnalyticsSession
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.amountsHidden) private var hidden
         @Environment(ShellState.self) private var shell
         @Figures private var figures
 
@@ -21,22 +23,25 @@
         var body: some View {
             Section {
                 if let scope, let today {
-                    Picker(selection: rangeBinding) {
-                        Text.shell("Week").tag(NativeAnalyticsRange.week)
-                        Text.shell("Month").tag(NativeAnalyticsRange.month)
-                        Text.shell("Year").tag(NativeAnalyticsRange.year)
-                    } label: {
-                        Text.shell("Period")
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("native.analytics.range")
+                    rangePicker.accessibilityIdentifier("native.analytics.range")
                     figures(scope, today: today)
                 }
             }
         }
 
-        private var rangeBinding: Binding<NativeAnalyticsRange> {
-            Binding(get: { session.range }, set: { session.range = $0 })
+        @ViewBuilder private var rangePicker: some View {
+            let picker = Picker(selection: $session.range) {
+                Text.shell("Week").tag(NativeAnalyticsRange.week)
+                Text.shell("Month").tag(NativeAnalyticsRange.month)
+                Text.shell("Year").tag(NativeAnalyticsRange.year)
+            } label: {
+                Text.shell("Period")
+            }
+            if textSize.isAccessibilitySize {
+                picker.pickerStyle(.menu)
+            } else {
+                picker.pickerStyle(.segmented)
+            }
         }
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
@@ -45,18 +50,23 @@
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Expense").font(.body.weight(.medium))
                     Text(
                         verbatim: NativeAnalyticsText.caption(
                             status: scope.status(today: today), covered: report.covered, locale: locale)
                     )
-                    .font(.subheadline).foregroundStyle(Color.primary)
+                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.analytics.caption")
-                    LumenMoneyText(
-                        money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
-                        size: .hero, estimated: report.estimate.expense,
-                        time: block?.total
-                    )
+                    Group {
+                        if report.expense == nil, !hidden {
+                            Text.shell("Incomplete").font(.body.weight(.medium))
+                        } else {
+                            LumenMoneyText(
+                                money: OverviewPresentation.money(report.expense),
+                                currency: currency?.value?.reportingCurrency,
+                                size: .hero, estimated: report.estimate.expense, time: block?.total)
+                        }
+                    }
                     .accessibilityIdentifier("native.analytics.expense")
                     if session.holdsImportedHistory, session.input?.includesImported == false {
                         Text.shell("Without imported history")
@@ -64,8 +74,9 @@
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")
                     }
                     if report.holdsImported { NativeImportedHistoryLine() }
+                    NativeAnalyticsReportNotice(report: report, showsShares: true)
                     if report.categories.count > 1 {
-                        NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
+                        NativeAnalyticsSpectrum(report: report, block: block).padding(.top, 12)
                     }
                 }
             } else if session.failed {
@@ -86,52 +97,34 @@
     }
 
     struct NativeAnalyticsSpectrum: View {
-        let categories: [NativeOverviewCategory]
+        let report: NativeAnalyticsReport
+        private var categories: [NativeOverviewCategory] { report.categories }
         var block: NativeAnalyticsTimeBlock?
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        nonisolated static func groups(_ categories: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
-            NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? Array(categories.prefix(5))
-        }
-
-        private var grouped: [NativeOverviewCategory]? {
-            NativeOverviewProjection.chartCategoriesIfAvailable(categories)
-        }
-
-        private var groups: [NativeOverviewCategory] {
-            let groups = Self.groups(categories)
+        private func ordered(_ groups: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
             guard let order = block?.order, order.count == groups.count else { return groups }
             return order.compactMap { key in groups.first { $0.selectionKey == key } }
         }
 
-        private var state: LumenSpectrumState {
-            let groups = groups
-            return LumenSpectrumShares.state(
-                hidden: hidden,
-                amounts: groups.map { $0.complete ? OverviewChartGeometry.number($0.amount.value) : nil },
-                percents: grouped != nil && groups.allSatisfy { $0.compactPercent != nil })
-        }
-
         var body: some View {
-            let state = state
+            let grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories)
+            let groups = ordered(grouped ?? Array(categories.prefix(5)))
+            let state = LumenSpectrumShares.state(
+                hidden: hidden,
+                amounts: categories.map { $0.complete ? OverviewChartGeometry.number($0.amount.value) : nil },
+                percents: report.expense != nil && grouped != nil && groups.allSatisfy { $0.compactPercent != nil })
             VStack(alignment: .leading, spacing: 8) {
                 LumenSpectrum(parts: groups.map { part($0, state: state) }, state: state, open: open)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("native.analytics.spectrum")
-                switch state {
-                case .hidden: caption("Amounts are hidden")
-                case .incomplete: caption("Incomplete")
-                case .negative: caption("A category has more refunds than spending.")
-                case .shares, .empty: EmptyView()
+                if state == .hidden {
+                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityIdentifier("native.analytics.spectrum.caption")
                 }
             }
-        }
-
-        private func caption(_ key: LocalizedStringKey) -> some View {
-            Text.shell(key).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                .accessibilityIdentifier("native.analytics.spectrum.caption")
         }
 
         private func part(
@@ -283,6 +276,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(ShellState.self) private var shell: ShellState?
+        @Environment(\.dynamicTypeSize) private var textSize
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? ledger.now()) }
 
@@ -293,7 +287,8 @@
 
         var body: some View {
             if let today, let scope = session.scope(today: today, referenceDate: referenceDate, locale: locale) {
-                let scopes = menuScopes.contains(scope) ? menuScopes : [scope]
+                let options = menuScopes
+                let scopes = options.contains(scope) ? options : [scope]
                 let name = NativeAnalyticsText.name(of: scope, locale: locale)
                 RootPeriodRow(
                     identifier: "native.analytics.period",
@@ -314,6 +309,18 @@
                             }
                         }
                         .disabled(scope.period.start <= today && today <= scope.period.end)
+                        if textSize.isAccessibilitySize {
+                            ForEach(scopes.indices, id: \.self) { index in
+                                let item = scopes[index]
+                                Button {
+                                    session.anchor = item.period.start
+                                } label: {
+                                    Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                                }
+                                .disabled(item == scope)
+                                .accessibilityIdentifier("native.analytics.period.\(index)")
+                            }
+                        }
                     })
             } else {
                 Color.clear.frame(height: 0).preference(key: NativeRootPeriodName.self, value: "")

@@ -47,10 +47,12 @@ final class NativeAskFromCardsTests: XCTestCase {
         let scope = askScope(app)
         XCTAssertTrue(scope.label.contains("From a chosen day"), "The week card keeps its weeks: \(scope.label)")
         app.navigationBars.buttons.firstMatch.tap()
-        let yearly = app.buttons["native.analytics.subscriptions.ask"]
+        let yearly = app.shellElement("native.analytics.subscriptions")
         show(yearly, in: app)
+        XCTAssertFalse(app.buttons["native.analytics.subscriptions.ask"].exists)
         yearly.tap()
-        XCTAssertTrue(askScope(app).label.contains("This month"))
+        XCTAssertTrue(app.navigationBars["Subscription costs"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.analysis.scope").exists)
     }
 
     private func attachCardScreen(_ name: String, app: XCUIApplication) {

@@ -7,6 +7,20 @@ public enum CapitalSnapshotOrigin: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
+    public struct Estimates: Hashable, Sendable {
+        public let assets: Bool
+        public let liabilities: Bool
+        public let netWorth: Bool
+
+        public init(assets: Bool, liabilities: Bool, netWorth: Bool) {
+            self.assets = assets
+            self.liabilities = liabilities
+            self.netWorth = netWorth
+        }
+
+        public static let exact = Self(assets: false, liabilities: false, netWorth: false)
+    }
+
     public static let stableTag = "CapitalSnapshot"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
@@ -16,12 +30,17 @@ public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
     public let assets: Money?
     public let liabilities: Money?
     public let netWorth: Money?
+    public let estimates: Estimates
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, date: FinancialDate, origin: CapitalSnapshotOrigin,
-        currency: Currency, assets: Money?, liabilities: Money?, netWorth: Money?
+        currency: Currency, assets: Money?, liabilities: Money?, netWorth: Money?, estimates: Estimates
     ) throws {
         for value in [assets, liabilities, netWorth].compactMap(\.self) { try value.require(currency: currency) }
+        guard !estimates.assets || assets != nil, !estimates.liabilities || liabilities != nil,
+            !estimates.netWorth || netWorth != nil
+        else { throw DomainValidationError.invalidValue("capital snapshot estimate") }
+        self.estimates = estimates
         self.id = id; self.metadata = metadata; self.date = date; self.origin = origin; self.currency = currency
         self.assets = assets; self.liabilities = liabilities; self.netWorth = netWorth
     }
@@ -51,6 +70,6 @@ extension LedgerCommandWorkingRead {
             try .init(
                 id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant), date: value.date,
                 origin: value.origin, currency: value.currency, assets: value.assets, liabilities: value.liabilities,
-                netWorth: value.netWorth))
+                netWorth: value.netWorth, estimates: value.estimates))
     }
 }

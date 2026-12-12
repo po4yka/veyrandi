@@ -133,6 +133,8 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public let comparison: NativeAnalyticsWeekComparison?
     public let estimate: NativeAnalyticsEstimate
     public let gaps: [String]
+    public let missingRateRows: [FinancialReportRow]
+    public var hasUndatedRecords: Bool { gaps.contains { $0.hasPrefix("report-date:") } }
     public let life: NativeLifeTimeReportParts
     public let holdsImported: Bool
 }
@@ -161,6 +163,8 @@ public enum NativeAnalyticsProjection {
                 rows: report.rows, income: report.totals.income, expense: report.totals.netSpending,
                 currency: input.reportingCurrency),
             gaps: result.gaps,
+            missingRateRows: complete
+                ? [] : report.rows.filter { $0.value == nil && ($0.income || $0.expense || $0.refund) },
             life: .init(report: report),
             holdsImported: report.holdsImported)
     }

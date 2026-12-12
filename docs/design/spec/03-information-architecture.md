@@ -13,6 +13,10 @@ This file holds section 3 of the [Veyrandi design](../../../DESIGN.md) router.
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
 
+On Planning, show upcoming commitments first. If the agenda is empty, put
+goals, budgets and active plans before the week strip. Keep its day selection
+and the link to the calendar. Group the links to planning tools.
+
 On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
 native sidebar at regular width, including the inner display of iPhone Duo.
 Preserve each section's navigation state when the available width changes.

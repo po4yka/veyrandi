@@ -13,7 +13,7 @@ struct NativeOverviewCapitalRow {
     let signed: ExactQuantity?
     var assumedLiability = false
     var signKnown = true
-    var isEstimated = false
+    var isConverted = false
     var gap: NativeOverviewPosition.Gap?
     var isLiability: Bool {
         guard let signed, signed.value != .zero else { return assumedLiability }
@@ -27,25 +27,30 @@ struct NativeOverviewCapitalRow {
     func view(share: ExactRational?, percent: ExactDecimal?) throws -> NativeOverviewPosition {
         let exact = try magnitude()
         let amount = try exact.map(NativeOverviewCapitalRead.money)
-        let estimated = try isEstimated || exact.map(NativeOverviewQualification.wasRounded) == true
+        let converted = isConverted && amount != nil
+        let estimated = try NativeOverviewCapitalRead.estimated(exact, converted: converted)
         switch route {
         case .account(let unit):
             return .init(
                 id: id, name: name, kind: .account, amount: amount, accountUnitID: unit,
-                debtID: nil, holdingID: nil, share: share, compactPercent: percent, isEstimated: estimated)
+                debtID: nil, holdingID: nil, share: share, compactPercent: percent, isEstimated: estimated,
+                isConverted: converted, gap: gap)
         case .debt(let debt):
             return .init(
                 id: id, name: name, kind: .debt, amount: amount, accountUnitID: nil,
-                debtID: debt, holdingID: nil, share: share, compactPercent: percent, isEstimated: estimated)
+                debtID: debt, holdingID: nil, share: share, compactPercent: percent, isEstimated: estimated,
+                isConverted: converted, gap: gap)
         case .holding(let holding):
             return .init(
                 id: id, name: name, kind: .holding, amount: amount, accountUnitID: nil,
                 debtID: nil, holdingID: holding, share: share, compactPercent: percent, isEstimated: estimated,
+                isConverted: converted,
                 gap: amount == nil ? gap : nil)
         case .noncash(let noncash):
             return .init(
                 id: id, name: name, kind: .noncash, amount: amount, accountUnitID: nil, debtID: nil, holdingID: nil,
-                noncashID: noncash, share: share, compactPercent: percent, isEstimated: estimated)
+                noncashID: noncash, share: share, compactPercent: percent, isEstimated: estimated,
+                isConverted: converted, gap: gap)
         }
     }
 }
@@ -60,12 +65,30 @@ struct NativeOverviewCapitalRead {
     let noncash: [EntityID<NoncashPosition>: ExactQuantity]
     let gaps: [String]
 
-    var isEstimated: Bool {
+    var estimates: CapitalSnapshot.Estimates {
         get throws {
-            try rows.contains { try $0.isEstimated || ($0.signed.map(NativeOverviewQualification.wasRounded) == true) }
-                || [assets, liabilities, netWorth].compactMap { $0 }.contains(
-                    where: NativeOverviewQualification.wasRounded)
+            try .init(
+                assets: Self.estimated(assets, converted: rows.contains { !$0.isLiability && $0.isConverted }),
+                liabilities: liabilitiesEstimated,
+                netWorth: netWorthEstimated)
         }
+    }
+
+    var liabilitiesEstimated: Bool {
+        get throws {
+            try Self.estimated(liabilities, converted: rows.contains { $0.isLiability && $0.isConverted })
+        }
+    }
+
+    var netWorthEstimated: Bool {
+        get throws {
+            try Self.estimated(netWorth, converted: rows.contains(where: \.isConverted))
+        }
+    }
+
+    static func estimated(_ value: ExactQuantity?, converted: Bool) throws -> Bool {
+        guard let value else { return false }
+        return try converted || NativeOverviewQualification.wasRounded(value)
     }
 
     static func money(_ value: ExactQuantity) throws -> Money {

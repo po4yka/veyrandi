@@ -29,7 +29,7 @@ final class NativeChartTests: XCTestCase {
         attach(app, "Net worth detail with the balance bar", hierarchy: true)
         let comparison = app.shellElement("native.chart.netWorthHistory.comparison")
         reveal(comparison, in: app)
-        XCTAssertTrue(app.staticTexts["Fewer than three snapshots. The chart starts at the third month end."].exists)
+        XCTAssertTrue(app.staticTexts["The chart needs three calculated net worth values."].exists)
         for absent in ["range", "plot", "readout", "detail", "clear"] {
             let id = "native.chart.netWorthHistory." + absent
             XCTAssertFalse(app.shellElement(id).exists, "\(id) needs three complete snapshots.")

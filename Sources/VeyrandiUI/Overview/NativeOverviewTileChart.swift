@@ -93,7 +93,7 @@
                         day: point.date, value: point.liabilities.map { OverviewPresentation.geometry($0) },
                         isCurrent: point.date == snapshot.query.today,
                         spoken: point.liabilities.map {
-                            OverviewPresentation.spoken($0, estimated: point.isEstimated, locale: locale)
+                            OverviewPresentation.spoken($0, estimated: point.estimates.liabilities, locale: locale)
                         } ?? Localizer(locale: locale)("Unavailable"))
                 })
         }

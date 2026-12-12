@@ -136,6 +136,17 @@ final class ShellIPadTests: XCTestCase {
     }
 
     private func assertNativeChrome(_ root: ShellRoot, addLabel: String, in app: XCUIApplication) {
+        if root == .transactions || root == .analytics {
+            let identifier = root == .transactions ? "native.transactions.month" : "native.analytics.period"
+            let period = app.buttons[identifier]
+            XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(period.isHittable)
+            let sidebar = app.cells.matching(NSPredicate(format: "label IN %@", root.titles)).firstMatch
+            if sidebar.exists && sidebar.isHittable {
+                XCTAssertGreaterThanOrEqual(
+                    period.frame.minX, sidebar.frame.maxX, "The sidebar must not cover the date.")
+            }
+        }
         guard assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app) else { return }
         for identifier in ["shell.toolbar.avatar", root.contextIdentifier, "shell.toolbar.more", "shell.toolbar.add"] {
             let control = app.shellElement(identifier)
