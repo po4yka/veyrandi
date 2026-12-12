@@ -113,7 +113,8 @@
                         Text.shell("Expense").font(.subheadline)
                         LumenMoneyText(
                             money: OverviewPresentation.money(model.spending), currency: input?.currency,
-                            estimated: model.estimated, time: figures.spending(model.life, money: model.spending)
+                            estimated: model.estimated,
+                            time: figures.spending(model.life, money: model.spending, estimated: model.estimated)
                         )
                         .accessibilityIdentifier("native.calendar.recorded.total")
                     }

@@ -54,6 +54,12 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public var color: CategoryColor?
 }
 
+public struct NativeSpendingEstimates: Hashable, Sendable {
+    public let previous: Bool
+    public let current: Bool
+    public var change: Bool { previous || current }
+}
+
 public struct NativeOverviewWeek: Hashable, Sendable {
     public let period: FinancialDateRange
     public let comparisonPeriod: FinancialDateRange
@@ -62,7 +68,7 @@ public struct NativeOverviewWeek: Hashable, Sendable {
     public let change: ExactQuantity?
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
-    public let isEstimated: Bool
+    public let estimates: NativeSpendingEstimates
     public let life: NativeLifeTimeReportParts
     public let previousLife: NativeLifeTimeReportParts
 }

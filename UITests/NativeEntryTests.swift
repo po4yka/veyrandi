@@ -12,8 +12,31 @@ final class NativeEntryTests: XCTestCase {
         let goal = app.buttons["native.overview.tile.goals"]
         revealNativeOverview(goal, in: app)
         goal.tap()
-        XCTAssertTrue(app.textFields["native.goal.name"].waitForExistence(timeout: shellTimeout))
+        let name = app.textFields["native.goal.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         capture(app, name: "First goal in a new book")
+        name.tap()
+        name.typeText("Trip")
+        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
+        let target = app.textFields["native.goal.amount"]
+        target.tap()
+        target.typeText("300")
+        let save = app.buttons["native.goal.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        save.tap()
+        let saved = app.shellElement("native.goal.saved")
+        XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.goal.done"]
+        let confirmed = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(confirmed)
+        guard confirmed else { return }
+        capture(app, name: "First goal confirmation above the refreshed Overview")
+        done.tap()
+        XCTAssertTrue(saved.waitForNonExistence(timeout: shellTimeout))
+        revealNativeOverview(goal, in: app)
+        XCTAssertTrue(goal.label.contains("Trip"), goal.label)
     }
 
     func testManualCancelKeepsIncompleteRawInputUntilExplicitDiscard() async {

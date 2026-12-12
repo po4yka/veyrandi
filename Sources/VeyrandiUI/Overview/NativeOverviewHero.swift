@@ -96,7 +96,7 @@
                         .frame(maxWidth: 580)
                     }
                 }
-                if !simple || [.loading, .future, .incomplete, .error].contains(content.state) {
+                if !simple || hidden || [.loading, .future, .incomplete, .error].contains(content.state) {
                     text(content)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())

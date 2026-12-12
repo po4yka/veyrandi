@@ -35,7 +35,7 @@
         @Figures private var figures
 
         private var time: (shown: String, spoken: String)? {
-            money == nil ? nil : figures.spending(day.life, money: day.spending)
+            money == nil ? nil : figures.spending(day.life, money: day.spending, estimated: day.estimated)
         }
 
         private var money: Money? {
@@ -68,6 +68,10 @@
             .buttonStyle(.plain)
             .foregroundStyle(day.isFuture ? Lumen.secondaryInk : Color.primary)
             .accessibilityLabel(label)
+            .accessibilityValue(
+                day.eventIDs.isEmpty || (!hidden && money != nil)
+                    ? Text(verbatim: "") : Text.shell("\(day.eventIDs.count) records")
+            )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.day.\(day.date.day)")
         }
@@ -109,7 +113,8 @@
                         let money = OverviewPresentation.money(day.spending)
                         OverviewAmount(
                             money: money, estimated: day.estimated,
-                            time: money == nil ? nil : figures.spending(day.life, money: day.spending))
+                            time: money == nil
+                                ? nil : figures.spending(day.life, money: day.spending, estimated: day.estimated))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")

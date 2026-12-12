@@ -93,7 +93,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let value = first.value as? String ?? ""
         XCTAssertFalse(first.label.isEmpty, "A group must speak its category name.")
         XCTAssertTrue(value.contains("%"), "A group must speak its percent: \(value)")
-        XCTAssertTrue(value.contains("€"), "A group must speak its amount: \(value)")
+        XCTAssertTrue(value.contains("euro"), "A group must speak its full currency name: \(value)")
         let percents = (0..<5).compactMap { index -> Int? in
             let group = app.buttons["lumen.spectrum.group.\(index)"]
             guard group.exists, let text = group.value as? String, let part = text.split(separator: ",").last

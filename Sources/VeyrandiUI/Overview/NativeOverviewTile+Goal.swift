@@ -8,9 +8,7 @@
         var firstGoalAction: some View {
             Group {
                 if writable {
-                    Button {
-                        addingGoal = true
-                    } label: {
+                    Button(action: addGoal) {
                         Label {
                             Text.shell("New goal")
                         } icon: {
@@ -20,10 +18,6 @@
                     }
                     .nativeWriteControl()
                     .accessibilityIdentifier("native.overview.tile.goals")
-                    .sheet(isPresented: $addingGoal) {
-                        NativeGoalForm(
-                            input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
-                    }
                 } else {
                     Text.shell("No savings goals").frame(maxWidth: .infinity, alignment: .leading)
                 }

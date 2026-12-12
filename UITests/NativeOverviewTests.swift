@@ -6,6 +6,7 @@ final class NativeOverviewTests: XCTestCase {
         let store = UUID().uuidString
         let arguments = ShellLaunch.english + ["-native-test-store", store]
         let book = NativeTestBook(currency: "EUR").account("Overview source", opening: "1000")
+            .income("150").expense("25")
         let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         let mode = app.segmentedControls["native.overview.mode"]
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "Overview must expose both real chart modes.")

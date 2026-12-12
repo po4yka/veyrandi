@@ -17,6 +17,7 @@ struct NativeTransactionDayLine: Hashable, Sendable {
     }
 
     struct Totals: Hashable, Sendable {
+        let exactExpense: ExactQuantity
         let expense: Money
         let income: Money
         let expenseEstimated: Bool
@@ -160,7 +161,7 @@ struct NativeTransactionDayLine: Hashable, Sendable {
             let earned = try income[days].dropFirst().reduce(income[days.lowerBound]) { try $0.adding($1) }
             guard let out = expense.quantizedMoney, let into = earned.quantizedMoney else { return nil }
             return Totals(
-                expense: out.money, income: into.money,
+                exactExpense: expense, expense: out.money, income: into.money,
                 expenseEstimated: out.quantization.wasRounded || !convertedExpenses.isDisjoint(with: days),
                 incomeEstimated: into.quantization.wasRounded || !convertedIncome.isDisjoint(with: days))
         } catch {

@@ -150,6 +150,7 @@
     }
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
+        let showHistory: Bool
         let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
@@ -191,6 +192,12 @@
                     .padding(.top, 8)
                 }
                 addAccount
+                if showHistory {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) {
+                        Text.shell("Net worth history").frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("native.overview.tile.netWorth")
+                }
             }
         }
 

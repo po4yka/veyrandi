@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 
 @testable import VeyrandiUI
@@ -45,6 +46,7 @@ struct NativeTransactionDayLineDataTests {
         #expect(data.line.slots[slot].income == 1250)
         #expect(data.line.marked == 1)
         let totals = NativeTransactionDayLine.Totals(
+            exactExpense: try MoneyCalculations.quantity(Money("9.50", currency: .eur)),
             expense: try Money("9.50", currency: .eur), income: try Money("1250", currency: .eur),
             expenseEstimated: false, incomeEstimated: false)
         let later = try Self.day(10, 5)
@@ -67,6 +69,20 @@ struct NativeTransactionDayLineDataTests {
         #expect(totals.expense == (try Money("6.44", currency: .eur)))
         #expect(totals.expenseEstimated)
         #expect(!totals.incomeEstimated)
+    }
+
+    @Test func peakRoundsTheOriginalExpenseOnce() throws {
+        let fixture = try TransactionQueryFixture()
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.929"),
+            provenance: .init(
+                source: "Manual", date: fixture.today, observedAt: Date(timeIntervalSince1970: 1_790_208_000),
+                manualOverride: true))
+        let data = try #require(try Self.line(fixture, events: [fixture.foreign], rates: [rate]))
+        let totals = try #require(data.totals(of: 23))
+        #expect(totals.expense == (try Money("6.50", currency: .eur)))
+        #expect(totals.exactExpense.wholeUnitMoney == (try Money("7", currency: .eur)))
+        #expect(totals.expenseEstimated)
     }
 
     @Test("A record with no rate makes its day incomplete")

@@ -45,15 +45,11 @@ public enum NativeCalendarCalculation {
                 ($0.dates.recordedAt, $0.id.rawValue.uuidString) < ($1.dates.recordedAt, $1.id.rawValue.uuidString)
             }
             let value: ExactQuantity? = future ? nil : (spending[date] ?? zero)
-            let converted =
-                groups[date]?.rows.contains {
-                    ($0.expense || $0.refund) && $0.original.currency != report.read.source.context.reportingCurrency
-                } == true
-            let rounded = try value.map(NativeOverviewQualification.wasRounded) ?? false
+            let rows = groups[date]?.rows ?? []
             return .init(
-                date: date, spending: value, estimated: value != nil && (converted || rounded),
+                date: date, spending: value, estimated: try NativeOverviewQualification.spending(value, rows: rows),
                 isFuture: future, eventIDs: ordered.map(\.id),
-                life: NativeLifeTimeReportParts(rows: future ? [] : groups[date]?.rows ?? [], refunds: refunds))
+                life: NativeLifeTimeReportParts(rows: future ? [] : rows, refunds: refunds))
         }
         let blanks = (NativeStoryMonth.weekday(of: start) - firstWeekday + 7) % 7
         let rows = report.rows.filter { $0.date <= today && ($0.expense || $0.refund) }
@@ -62,10 +58,9 @@ public enum NativeCalendarCalculation {
             guard let subtotal, let amount = day.spending else { return nil }
             return try subtotal.adding(amount)
         }
-        let converted = rows.contains { report.totals.netSpending.unit != .money($0.original.currency) }
-        let rounded = try total.map(NativeOverviewQualification.wasRounded) ?? false
         return .init(
             month: month, leadingBlanks: blanks, days: days, spending: covered.isEmpty ? nil : total,
-            estimated: converted || rounded, life: NativeLifeTimeReportParts(rows: rows, refunds: refunds))
+            estimated: try NativeOverviewQualification.spending(total, rows: rows),
+            life: NativeLifeTimeReportParts(rows: rows, refunds: refunds))
     }
 }
