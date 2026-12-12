@@ -136,7 +136,7 @@
             amount(receipt.sourceAmount, identifier: "native.entry.saved.amount")
             if let fee = receipt.fee {
                 HStack {
-                    Text.shell("Fee")
+                    Text.shell("Fee included")
                     Text(verbatim: Localizer(locale: locale).money(fee))
                         .monospacedDigit().accessibilityIdentifier("native.entry.saved.fee")
                 }
@@ -158,7 +158,7 @@
 
         private func amount(_ value: Money, identifier: String) -> some View {
             Text(verbatim: Localizer(locale: locale).money(value, signed: true))
-                .monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(.primary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(identifier)
         }
     }

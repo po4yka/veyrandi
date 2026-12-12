@@ -23414,6 +23414,23 @@
         }
       }
     },
+    "Fee included" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fee included"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В том числе комиссия"
+          }
+        }
+      }
+    },
     "Fees" : {
       "comment" : "Stored name of the fee cost of an installment plan.",
       "extractionState" : "manual",

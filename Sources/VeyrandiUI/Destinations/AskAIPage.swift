@@ -143,11 +143,10 @@
         private var content: some View {
             LumenList {
                 if let session {
+                    if cardScope != nil { scopeSection }
                     NativeAnalysisReadinessSection(
                         session: session, language: languageChoice, recover: recover, openRuns: { runsOpen = true })
-                    Section {
-                        scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts }
-                    }
+                    if cardScope == nil { scopeSection }
                     if session.threadRestarted {
                         Text.shell("New thread. The records, scope or route changed.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
@@ -180,6 +179,13 @@
     }
 
     extension AskAIPage {
+        private var scopeSection: some View {
+            Section {
+                scopeCapsule
+                if needsReveal, !units.isEmpty { revealAccounts }
+            }
+        }
+
         private var scopeCapsule: some View {
             Button {
                 scopeSheet = true
