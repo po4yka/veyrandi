@@ -7,6 +7,8 @@ public enum CapitalSnapshotOrigin: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CapitalSnapshot"
+
     public struct Estimates: Hashable, Sendable {
         public let assets: Bool
         public let liabilities: Bool
@@ -21,7 +23,6 @@ public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
         public static let exact = Self(assets: false, liabilities: false, netWorth: false)
     }
 
-    public static let stableTag = "CapitalSnapshot"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let date: FinancialDate
