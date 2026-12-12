@@ -26,6 +26,18 @@ extension NativeEntryDraft {
         return result
     }
 
+    public mutating func invalidateChangedDestination(previous: ScopedReference<AccountUnit>?, in book: LedgerBook) {
+        guard prepared == nil, previous != destination else { return }
+        if let previous, let destination, previous.spaceID == book.spaceID, destination.spaceID == book.spaceID,
+            let old = book.units.first(where: { $0.id == previous.id }),
+            let new = book.units.first(where: { $0.id == destination.id }), old.currency == new.currency
+        {
+            return
+        }
+        receivedText = ""
+        rateText = ""
+    }
+
     public func selectingCurrency(_ currency: Currency, in book: LedgerBook) throws -> Self {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         guard prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }

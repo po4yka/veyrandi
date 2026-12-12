@@ -34,6 +34,14 @@ public final class NativeEntrySession {
         self.attachments = attachments
     }
 
+    var receipt: NativeEntryReceipt? {
+        guard saved, let draft, let book else { return nil }
+        do { return try NativeEntryReceipt(draft, in: book) } catch {
+            NativeFailureLog.record("entry receipt", error)
+            return nil
+        }
+    }
+
     func instant(_ reference: Date?) -> Date { ledger.instant(reference) }
 
     @discardableResult
@@ -118,7 +126,7 @@ public final class NativeEntrySession {
         draft = value; saved = false; inputMode = .fullForm
         if let prepared = value.prepared {
             await ledger.load()
-            if ledger.failure == nil, ledger.book?.journal.contains(where: { $0.command == prepared.command }) == true {
+            if ledger.failure == nil, ledger.book?.accepted(prepared.command) == true {
                 saved = true
             }
         }
@@ -133,6 +141,7 @@ public final class NativeEntrySession {
 
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
+        let oldDestination = value.destination
         let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty, oldRate = value.rateText
         if value.amountCurrency == nil {
             value.amountCurrency = ledger.book?.units.first { $0.id == value.source?.id }?.currency
@@ -142,6 +151,9 @@ public final class NativeEntrySession {
             do { value = try value.selectingSource(value.source, in: book) } catch { failure = .changedSource; return }
             let currencies = [oldSource, value.source].map { old in book.units.first { $0.id == old?.id }?.currency }
             if value.foreignCurrency != nil, currencies[0] == currencies[1] { value.rateText = oldRate }
+        }
+        if oldDestination != value.destination, let book = ledger.book {
+            value.invalidateChangedDestination(previous: oldDestination, in: book)
         }
         if oldKind != value.kind, let book = ledger.book {
             do { value = try value.selectingKind(value.kind, in: book) } catch { failure = .changedSource; return }

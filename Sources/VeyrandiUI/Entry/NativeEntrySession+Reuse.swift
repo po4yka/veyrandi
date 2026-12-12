@@ -5,7 +5,7 @@ public import VeyrandiCore
 extension NativeEntrySession {
     public var editConflict: LedgerEvent? {
         guard !saved, let original = draft?.original,
-            let current = ledger.book?.events.first(where: { $0.id == original.id }), current != original
+            let current = ledger.book?.event(id: original.id), current != original
         else { return nil }
         return current
     }
