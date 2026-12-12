@@ -156,6 +156,8 @@ public final class NativeLedgerSession {
             financialRead = read
             failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
             storageFull = NativeStorageFull.matches(error)
+        case .changedAuthority:
+            failure = .conflict
         case .unknown:
             failure = .unknownOutcome
         }

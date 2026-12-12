@@ -5,6 +5,7 @@ public struct NativeBookCommands: Sendable {
     public enum Outcome: Sendable {
         case accepted(FinancialEngineRead)
         case rejected(FinancialEngineRead, any Error)
+        case changedAuthority
         case unknown
     }
 
@@ -23,10 +24,13 @@ public struct NativeBookCommands: Sendable {
 
     public func source(for basis: CalculationReadBasis, in spaceID: SpaceID) async throws -> FinancialEngineRead {
         let current = try await repository.read(spaceID: spaceID)
-        guard current.basis.spaceID == basis.spaceID, current.basis.storeID == basis.storeID,
-            current.basis.principal == basis.principal, current.basis.accessRevision == basis.accessRevision
-        else { throw DomainValidationError.conflict }
+        guard matches(current.basis, basis) else { throw DomainValidationError.conflict }
         return current
+    }
+
+    private func matches(_ current: CalculationReadBasis, _ reviewed: CalculationReadBasis) -> Bool {
+        current.spaceID == reviewed.spaceID && current.storeID == reviewed.storeID
+            && current.principal == reviewed.principal && current.accessRevision == reviewed.accessRevision
     }
 
     public func prepare(
@@ -58,7 +62,8 @@ public struct NativeBookCommands: Sendable {
             return .accepted(accepted.read)
         } catch {
             do {
-                let current = try await source(for: review.basis, in: review.basis.spaceID)
+                let current = try await repository.read(spaceID: review.basis.spaceID)
+                guard matches(current.basis, review.basis) else { return .changedAuthority }
                 if review.hasAcceptedReceipt(in: current) { return .accepted(current) }
                 return .rejected(current, error)
             } catch {
