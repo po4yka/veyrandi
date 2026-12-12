@@ -98,10 +98,10 @@ final class NativeWaitCommitmentTests: XCTestCase {
         lifeType("Headphones", into: app.textFields["native.purchases.check.name"], in: app)
         lifeType("240", into: app.textFields["native.purchases.check.price"], in: app)
         let rule = text("Your rule: wait 14 days at or above", in: app)
-        lifeReveal(rule, in: app, inSheet: true)
+        revealInSheet(rule, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout))
         let wait = app.buttons["Wait 14 days"]
-        lifeReveal(wait, in: app, inSheet: true)
+        revealInSheet(wait, in: app)
         XCTAssertTrue(wait.waitForExistence(timeout: shellTimeout))
         retain("Check with the rule", in: app)
     }

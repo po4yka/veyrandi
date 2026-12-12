@@ -17,6 +17,22 @@ extension XCTestCase {
         XCTAssertTrue(app.shellElement(page).waitForExistence(timeout: shellTimeout), "\(page) must open.")
     }
 
+    func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
+        let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        for step in 0..<40 {
+            if element.exists, element.isHittable {
+                let keyboard = app.keyboards.firstMatch
+                if !keyboard.exists || element.frame.maxY <= keyboard.frame.minY { return }
+            }
+            if (step < 14) != upward {
+                lower.press(forDuration: 0.05, thenDragTo: upper)
+            } else {
+                upper.press(forDuration: 0.05, thenDragTo: lower)
+            }
+        }
+    }
+
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         var barDrag = inSheet
         for step in 0..<16 {

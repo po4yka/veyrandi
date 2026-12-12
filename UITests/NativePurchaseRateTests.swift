@@ -222,22 +222,6 @@ final class NativePurchaseRateTests: XCTestCase {
         }
     }
 
-    private func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
-        let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-        for step in 0..<40 {
-            if element.exists, element.isHittable {
-                let keyboard = app.keyboards.firstMatch
-                if !keyboard.exists || element.frame.maxY <= keyboard.frame.minY { return }
-            }
-            if (step < 14) != upward {
-                lower.press(forDuration: 0.05, thenDragTo: upper)
-            } else {
-                upper.press(forDuration: 0.05, thenDragTo: lower)
-            }
-        }
-    }
-
     private func retain(_ name: String, in app: XCUIApplication) {
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = name + " hierarchy"

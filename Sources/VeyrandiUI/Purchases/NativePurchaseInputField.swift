@@ -71,7 +71,7 @@
                 Text.shell("Cancel")
             }
             .disabled(saving)
-            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $confirmDiscard) {
+            .alert(Text.shell("Discard these changes?"), isPresented: $confirmDiscard) {
                 Button(role: .destructive) {
                     if !saving { dismiss() }
                 } label: {
