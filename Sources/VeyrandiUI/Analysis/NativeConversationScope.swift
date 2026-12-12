@@ -22,7 +22,9 @@
                 Group {
                     if let previous { Text(verbatim: OverviewPresentation.period(previous, locale: locale)) }
                     Text(verbatim: OverviewPresentation.period(current, locale: locale))
-                    if period.isForecast {
+                    if let work = period.workComparison {
+                        Text.shell(work.pay == .gross ? "Gross pay" : "Net pay")
+                    } else if period.isForecast {
                         Text.shell("Subscriptions a year")
                     } else {
                         Text.shell("Accounts: \(accounts)")
@@ -69,7 +71,7 @@
                         }
                     }
                     spaceSection
-                    if cardScope?.spending.period.isForecast != true { accountsSection }
+                    if cardScope?.spending.period.requiresAccounts != false { accountsSection }
                     if cardScope == nil { dataSection }
                 }
                 .navigationTitle(Text.shell("Data scope"))
@@ -90,7 +92,9 @@
         private var accountsSection: some View {
             Section {
                 if let read = ledger.financialRead {
-                    ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                    let eligible = NativeAnalysisAccountDisclosure.eligibleUnits(
+                        in: read, includingArchived: cardScope?.spending.period.includesHistoricalAccounts == true)
+                    ForEach(eligible, id: \.id) { unit in
                         Toggle(isOn: selection(unit.id)) {
                             VStack(alignment: .leading) {
                                 Text(
@@ -260,22 +264,20 @@
             NativeCardScopeLabel(
                 period: prepared.request.spending.period, current: prepared.spending.window.current,
                 previous: prepared.spending.window.previous, accounts: prepared.request.selectedUnits.count)
-            if let forecast = prepared.spending.forecast {
-                Text.shell("By month")
-                Text.shell("\(forecast.subscriptions) subscriptions")
-                if forecast.excluded > 0 {
-                    LabeledContent {
-                        Text(verbatim: String(forecast.excluded)).monospacedDigit()
-                    } label: {
-                        Text.shell("In another currency")
+            if let work = prepared.request.spending.period.workComparison {
+                NativeAnalysisWorkDetails(work: work)
+            } else {
+                if let forecast = prepared.spending.forecast {
+                    Text.shell("\(forecast.subscriptions) subscriptions")
+                    if forecast.excluded > 0 {
+                        LabeledContent {
+                            Text(verbatim: String(forecast.excluded)).monospacedDigit()
+                        } label: {
+                            Text.shell("In another currency")
+                        }
                     }
                 }
-            } else {
-                Text.shell("Total spending")
-                names(
-                    "Categories",
-                    prepared.spending.categories.prefix(NativeSpendingFacts.modelLimit).map(\.name),
-                    id: "categories")
+                NativeAnalysisCardValues(prepared: prepared)
             }
         }
 

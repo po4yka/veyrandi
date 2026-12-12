@@ -165,6 +165,8 @@
             sentence.parts.reduce(into: AttributedString()) { result, part in
                 switch part {
                 case .text(let text): result += AttributedString(masked(text))
+                case .workHours(let work):
+                    result += AttributedString(work.hoursText(hidden: hidden, locale: locale))
                 case .amount(let money):
                     result +=
                         hidden
@@ -186,6 +188,7 @@
             sentence.parts.map { part in
                 switch part {
                 case .text(let text): masked(text)
+                case .workHours(let work): work.hoursText(hidden: hidden, locale: locale)
                 case .amount(let money):
                     if hidden {
                         String(

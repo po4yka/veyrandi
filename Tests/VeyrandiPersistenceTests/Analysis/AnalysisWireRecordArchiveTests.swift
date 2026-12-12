@@ -11,7 +11,10 @@ struct AnalysisWireRecordArchiveTests {
         let year = try NativeSubscriptionPlan.window(after: today)
         let weeks = NativeSpendingRequest.Period.weeks(
             ending: try today.adding(days: -3), includesImported: false, category: .init())
-        for period in [weeks, .work(try .init(start: today, end: today)), .subscriptionYear(year)] {
+        let work = try NativeWorkAnalysis(
+            cost: Money("15", currency: .eur), hours: ExactDecimal("1.25"), pay: .gross,
+            converted: true, rounded: false)
+        for period in [weeks, .work(try .init(start: today, end: today), work), .subscriptionYear(year)] {
             let request = NativeSpendingRequest(period: period, currency: .eur)
             let data = try JSONEncoder().encode(AnalysisWireSpendingRequest(request))
             let restored = try JSONDecoder().decode(AnalysisWireSpendingRequest.self, from: data).value()

@@ -30,10 +30,14 @@
             case .value(let value):
                 if value.kind == .balance {
                     Text(verbatim: NativeAnalysisAccountPresentation.name(value.name, hidden: hidden, locale: locale))
+                } else if value.kind == .workCost {
+                    Text.shell("Work equivalent")
+                } else if value.kind == .totalChange {
+                    Text.shell("Change in spending")
                 } else if value.kind == .subscriptionYear {
                     Text.shell("Subscriptions a year")
                 } else if value.name.isEmpty {
-                    Text.shell("Total spending")
+                    Text.shell(value.kind.isCategory ? "Uncategorized" : "Total spending")
                 } else {
                     Text(verbatim: value.name)
                 }
@@ -83,10 +87,14 @@
 
         private func valueSection(_ value: NativeConversationValue) -> some View {
             Section {
-                LabeledContent {
-                    amount(value.money)
-                } label: {
-                    NativeConversationEvidenceLabel(evidence: .value(value), number: 1).labelsHidden()
+                if let work = value.work {
+                    NativeAnalysisWorkDetails(work: work)
+                } else {
+                    LabeledContent {
+                        amount(value.money)
+                    } label: {
+                        NativeConversationEvidenceLabel(evidence: .value(value), number: 1).labelsHidden()
+                    }
                 }
                 ForEach(value.records, id: \.id) { recordRow($0) }
             } header: {
@@ -122,13 +130,77 @@
         }
     }
 
+    struct NativeAnalysisWorkDetails: View {
+        let work: NativeWorkAnalysis
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            LabeledContent {
+                let say = Localizer(locale: locale)
+                Text(verbatim: hidden ? say("Amounts are hidden") : say.money(work.cost))
+            } label: {
+                Text.shell("Cost")
+            }
+            LabeledContent {
+                Text(verbatim: work.hoursText(hidden: hidden, locale: locale))
+            } label: {
+                Text.shell("Work hours")
+            }
+        }
+    }
+
+    extension NativeWorkAnalysis {
+        func hoursText(hidden: Bool, locale: Locale) -> String {
+            let say = Localizer(locale: locale)
+            guard !hidden else { return say("Amounts are hidden") }
+            let number = hours.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+            let shown = (rounded || converted ? "≈\u{00A0}" : "") + number
+            return say("\(shown) h")
+        }
+    }
+
+    struct NativeAnalysisCardValues: View {
+        let prepared: NativeAnalysisPrepared
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            DisclosureGroup {
+                ForEach(prepared.conversationValues) { value in
+                    LabeledContent {
+                        let say = Localizer(locale: locale)
+                        Text(verbatim: hidden ? say("Amounts are hidden") : say.money(value.money))
+                    } label: {
+                        VStack(alignment: .leading) {
+                            if !value.name.isEmpty {
+                                Text(verbatim: value.name)
+                            } else if value.kind.isCategory {
+                                Text.shell("Uncategorized")
+                            }
+                            Text.shell(LocalizedStringKey(value.kind.titleKey))
+                        }
+                    }
+                }
+            } label: {
+                Text.shell(prepared.spending.forecast == nil ? "Total spending" : "By month")
+            }
+            .accessibilityIdentifier("native.analysis.review.cardValues")
+        }
+    }
+
     extension NativeConversationValueKind {
+        var isCategory: Bool {
+            self == .spendingCurrent || self == .spendingPrevious || self == .spendingChange
+        }
+
         var titleKey: String {
             switch self {
             case .balance: "Balance"
             case .spendingCurrent, .totalCurrent: "Spending in this period"
             case .spendingPrevious, .totalPrevious: "Spending in the previous period"
-            case .spendingChange: "Change in spending"
+            case .spendingChange, .totalChange: "Change in spending"
+            case .workCost: "Work equivalent"
             case .budgetLimit: "Budget limit"
             case .budgetSpent: "Spent of the budget"
             case .subscriptionYear: "Next 12 months"

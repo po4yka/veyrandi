@@ -177,12 +177,20 @@ struct AnalysisWireRequest: Codable {
 }
 
 struct AnalysisWireSpendingRequest: Codable {
+    struct Work: Codable {
+        let cost: LedgerWireMoney
+        let hours: String
+        let gross: Bool
+        let converted: Bool
+        let rounded: Bool
+    }
+
     enum Period: Codable {
         case month
         case days(Int)
         case since(LedgerWireDay)
         case weeks(ending: LedgerWireDay, includesImported: Bool, category: UUID?)
-        case work(LedgerWireDay, LedgerWireDay)
+        case work(LedgerWireDay, LedgerWireDay, Work)
         case subscriptionYear(LedgerWireDay, LedgerWireDay)
     }
     let period: Period
@@ -197,7 +205,12 @@ struct AnalysisWireSpendingRequest: Codable {
             case .since(let day): .since(.init(day))
             case .weeks(let end, let imported, let category):
                 .weeks(ending: .init(end), includesImported: imported, category: category?.rawValue)
-            case .work(let range): .work(.init(range.start), .init(range.end))
+            case .work(let range, let work):
+                .work(
+                    .init(range.start), .init(range.end),
+                    .init(
+                        cost: .init(work.cost), hours: work.hours.canonicalString, gross: work.pay == .gross,
+                        converted: work.converted, rounded: work.rounded))
             case .subscriptionYear(let range): .subscriptionYear(.init(range.start), .init(range.end))
             }
         currency = value.currency?.code; rates = value.rates.map(LedgerWireRate.init)
@@ -211,7 +224,12 @@ struct AnalysisWireSpendingRequest: Codable {
             case .since(let day): .since(try day.value())
             case .weeks(let end, let imported, let category):
                 .weeks(ending: try end.value(), includesImported: imported, category: category.map { .init($0) })
-            case .work(let start, let end): .work(try .init(start: start.value(), end: end.value()))
+            case .work(let start, let end, let work):
+                .work(
+                    try .init(start: start.value(), end: end.value()),
+                    try .init(
+                        cost: work.cost.value(), hours: ExactDecimal(work.hours), pay: work.gross ? .gross : .net,
+                        converted: work.converted, rounded: work.rounded))
             case .subscriptionYear(let start, let end):
                 .subscriptionYear(try .init(start: start.value(), end: end.value()))
             }

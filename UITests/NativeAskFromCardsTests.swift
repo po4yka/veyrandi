@@ -33,6 +33,9 @@ final class NativeAskFromCardsTests: XCTestCase {
         ask.tap()
         let scope = askScope(app)
         XCTAssertTrue(scope.label.contains("Work equivalent"), scope.label)
+        XCTAssertTrue(scope.label.contains("Net pay"), scope.label)
+        XCTAssertTrue(scope.label.contains("Sep") && scope.label.contains("2026"), scope.label)
+        XCTAssertFalse(scope.label.contains("Accounts:"), scope.label)
         XCTAssertTrue(app.shellRootControl(.analytics).isSelected, "Ask AI opens in Analytics.")
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn."))
@@ -48,11 +51,16 @@ final class NativeAskFromCardsTests: XCTestCase {
         ask.tap()
         let scope = askScope(app)
         XCTAssertTrue(scope.label.contains("Week over week"), "The week card keeps its weeks: \(scope.label)")
+        XCTAssertEqual(scope.label.components(separatedBy: "2026").count, 3, scope.label)
+        XCTAssertTrue(scope.label.contains("Accounts:"), scope.label)
         app.navigationBars.buttons.firstMatch.tap()
         let yearly = app.buttons["native.analytics.subscriptions.ask"]
         show(yearly, in: app)
         yearly.tap()
-        XCTAssertTrue(askScope(app).label.contains("Next 12 months"))
+        let forecast = askScope(app).label
+        XCTAssertTrue(forecast.contains("Next 12 months"), forecast)
+        XCTAssertTrue(forecast.contains("2026") && forecast.contains("2027"), forecast)
+        XCTAssertFalse(forecast.contains("Accounts:"), forecast)
     }
 
     private func attachCardScreen(_ name: String, app: XCUIApplication) {

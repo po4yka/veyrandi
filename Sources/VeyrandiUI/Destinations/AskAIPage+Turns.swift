@@ -8,7 +8,15 @@
         var failure: some View {
             Section {
                 AskAIFailureText(failure: session?.failure)
-                if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
+                if cardScope?.spending.period.workComparison != nil, session?.failure == .request(.staleReview) {
+                    Button {
+                        shell.setPath([], for: .overview)
+                        shell.selection = .overview
+                    } label: {
+                        Text.shell("Overview")
+                    }
+                    .disabled(busy)
+                } else if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
                     NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover).disabled(busy)
                 } else if session?.failure != .request(.cancelled), session?.failure != .request(.unsupportedLanguage) {
                     Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
@@ -68,6 +76,7 @@
 
         func takePendingQuestion() {
             guard let question = shell.pendingAIQuestion else { return }
+            takePendingScope()
             runsOpen = false
             guard session != nil, ready, !busy else {
                 if busy { shell.pendingAIQuestion = nil }
@@ -110,7 +119,8 @@
                     return
                 }
                 invalid = false
-                if session.needsReview { reviewSheet = true } else { perform() }
+                let changed = cardScope.map { $0.basis != disclosure.basis } ?? false
+                if session.needsReview || changed { reviewSheet = true } else { perform() }
             }
         }
 
@@ -122,7 +132,7 @@
                 let chosen = cardScope?.spending.period ?? period.period(start: periodStart),
                 case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
-            if let cardScope, cardScope.basis != read.basis { throw NativeAnalysisFailure.staleReview }
+            _ = try cardScope?.requiresNewReview(for: read.basis)
             let preferences = currencySession?.value
             let choices = NativeAnalysisConsentChoices(
                 units: units, cutoff: cutoff, language: language, model: model,
@@ -145,8 +155,10 @@
         }
 
         func reviewAgain() {
-            let text = session?.retainedRequest?.conversation.question
+            let text = session?.retainedRequest?.conversation.question ?? (draft.isEmpty ? nil : draft)
             Task {
+                await ledger.load()
+                guard ledger.failure == nil else { return }
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 if let text {
                     submit(text, retrying: false, review: session?.retainedRequest?.review)

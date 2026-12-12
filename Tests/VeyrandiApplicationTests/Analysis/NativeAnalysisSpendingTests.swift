@@ -216,20 +216,6 @@ struct NativeAnalysisSpendingTests {
         #expect(!prepared.conversation.records.contains { $0.unit?.id == other.id })
     }
 
-    @Test func workPeriodDoesNotAddAPreviousPeriodOrOtherAccount() async throws {
-        let fixture = try SpendingFixture()
-        let window = try FinancialDateRange(start: fixture.entry.day.adding(days: -15), end: fixture.entry.day)
-        let period = NativeSpendingRequest.Period.work(window)
-        let request = try fixture.request(
-            scope: NativeAccountAnalysisRequest.scope(spaceID: fixture.entry.space, period: period),
-            spending: .init(period: period, currency: .eur))
-        let prepared = try await fixture.service().prepare(request)
-        #expect(prepared.details.period == window)
-        #expect(prepared.details.previous == nil)
-        #expect(prepared.conversationValues.map(\.kind) == [.totalCurrent, .spendingCurrent])
-        #expect(try prepared.spending.current == eur("70"))
-    }
-
     @Test func subscriptionCardUsesOnlyTheTwelveMonthPlanAndChecksEveryAmount() async throws {
         let fixture = try SpendingFixture()
         let plans = try NativeSubscriptionPlanFixture(space: fixture.entry.space)
@@ -303,7 +289,7 @@ struct NativeAnalysisSpendingTests {
         #expect(try spending.previous == eur("70.00"))
         #expect(try spending.change == eur("10.00"))
         #expect(spending.categories.map(\.name) == ["Groceries", "Taxi"])
-        let changes = try spending.categories.map { try $0.change }
+        let changes = spending.categories.map(\.change)
         #expect(try changes == [eur("30.00"), eur("-20.00")])
         #expect(spending.categories.allSatisfy { $0.events.count == 2 })
     }

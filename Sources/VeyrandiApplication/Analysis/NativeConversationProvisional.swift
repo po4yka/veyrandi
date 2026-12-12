@@ -108,7 +108,7 @@ public extension NativeAnalysisPrepared {
                 checked.parts.map {
                     switch $0 {
                     case .text(let text): text
-                    case .amount: NativeConversationProvisional.placeholder
+                    case .amount, .workHours: NativeConversationProvisional.placeholder
                     }
                 }.joined())
         }

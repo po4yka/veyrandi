@@ -224,6 +224,9 @@
         private static func scope(_ prepared: NativeAnalysisPrepared, hidden: Bool, locale: Locale) -> [String] {
             let say = Localizer(locale: locale)
             let period = prepared.request.spending.period
+            if let work = period.workComparison {
+                return [say("Work equivalent"), work.pay == .gross ? say("Gross pay") : say("Net pay")]
+            }
             if period.isForecast { return [say("Subscriptions a year")] }
             if period.isCard {
                 var lines = [say("Accounts: \(prepared.request.selectedUnits.count)")]
@@ -234,6 +237,35 @@
                 NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
             }
             return [say("Accounts") + ": " + accounts.joined(separator: ", ")]
+        }
+
+        private static func categoryPeriod(_ kind: NativeConversationValueKind, say: Localizer) -> String {
+            switch kind {
+            case .spendingCurrent: say("Spending in this period")
+            case .spendingPrevious: say("Spending in the previous period")
+            default: say("Change in spending")
+            }
+        }
+
+        private static func evidenceLines(_ value: NativeConversationValue, locale: Locale) -> [String] {
+            let say = Localizer(locale: locale)
+            let title: String =
+                switch value.kind {
+                case .workCost: say("Cost")
+                case .totalCurrent: say("Spending in this period")
+                case .totalPrevious: say("Spending in the previous period")
+                case .totalChange: say("Change in spending")
+                case .subscriptionYear: say("Subscriptions a year")
+                default: value.name.isEmpty ? say("Total") : value.name
+                }
+            let name = value.name.isEmpty ? say("Uncategorized") : value.name
+            let label = value.kind.isCategory ? name + " · " + categoryPeriod(value.kind, say: say) : title
+            var lines = ["  · " + label + ": " + say.money(value.money)]
+            if let work = value.work {
+                let hours = work.hoursText(hidden: false, locale: locale)
+                lines.append("  · " + say("Work hours") + ": " + hours)
+            }
+            return lines
         }
 
         static func text(_ record: NativeAnalysisRecord, hidden: Bool, locale: Locale) -> String? {
@@ -263,13 +295,13 @@
                         switch $0 {
                         case .text(let text): text
                         case .amount(let money): say.money(money)
+                        case .workHours(let work): work.hoursText(hidden: false, locale: locale)
                         }
                     }.joined())
                 for evidence in sentence.evidence {
                     switch evidence {
                     case .value(let value):
-                        lines.append(
-                            "  · " + (value.name.isEmpty ? say("Total") : value.name) + ": " + say.money(value.money))
+                        lines.append(contentsOf: evidenceLines(value, locale: locale))
                     case .record(let item):
                         lines.append(
                             "  · " + day(item.date) + " " + (item.counterparty ?? "") + ": " + say.money(item.amount))

@@ -7,8 +7,18 @@ public struct NativeSpendingRequest: Hashable, Sendable {
         case days(Int)
         case since(FinancialDate)
         case weeks(ending: FinancialDate, includesImported: Bool, category: EntityID<VeyrandiCore.Category>?)
-        case work(FinancialDateRange)
+        case work(FinancialDateRange, NativeWorkAnalysis)
         case subscriptionYear(FinancialDateRange)
+
+        public var workComparison: NativeWorkAnalysis? {
+            if case .work(_, let work) = self { work } else { nil }
+        }
+
+        public var requiresAccounts: Bool { !isForecast && workComparison == nil }
+
+        public var includesHistoricalAccounts: Bool {
+            if case .weeks = self { true } else { false }
+        }
 
         public var isForecast: Bool {
             if case .subscriptionYear = self { true } else { false }
@@ -18,7 +28,7 @@ public struct NativeSpendingRequest: Hashable, Sendable {
             get throws {
                 switch self {
                 case .weeks(let end, _, _): try .init(start: end.adding(days: -13), end: end)
-                case .work(let range), .subscriptionYear(let range): range
+                case .work(let range, _), .subscriptionYear(let range): range
                 case .month, .days, .since: nil
                 }
             }
@@ -60,7 +70,7 @@ public struct NativeSpendingWindow: Hashable, Sendable {
         case .weeks(let end, _, _):
             guard end <= cutoff else { throw NativeAnalysisFailure.invalidScope }
             try self.init(start: end.adding(days: -6), cutoff: end)
-        case .work(let range):
+        case .work(let range, _):
             guard range.start.days(to: range.end) < NativeSpendingRequest.longestPeriod else {
                 throw NativeAnalysisFailure.invalidScope
             }
@@ -111,21 +121,20 @@ public struct NativeSpendingCategoryFact: Hashable, Sendable {
     public let name: String
     public let current: Money
     public let previous: Money
+    public let change: Money
     public let events: [ScopedReference<LedgerEvent>]
 
     public init(
         id: String = UUID().uuidString, category: ScopedReference<VeyrandiCore.Category>?, name: String,
-        current: Money, previous: Money, events: [ScopedReference<LedgerEvent>]
+        current: Money, previous: Money, change: Money, events: [ScopedReference<LedgerEvent>]
     ) {
         self.id = id; self.category = category; self.name = name; self.current = current
-        self.previous = previous; self.events = events
+        self.previous = previous; self.change = change; self.events = events
     }
-
-    public var change: Money { get throws { try current.subtracting(previous) } }
 
     func sameValues(as other: Self) -> Bool {
         category == other.category && name == other.name && current == other.current && previous == other.previous
-            && events == other.events
+            && change == other.change && events == other.events
     }
 }
 
@@ -152,31 +161,39 @@ public struct NativeSpendingFacts: Hashable, Sendable {
     public let categories: [NativeSpendingCategoryFact]
     public let complete: Bool
     public let forecast: NativeSubscriptionForecast?
+    public let totals: NativeSpendingTotals?
+    public let converted: Bool
 
     public init(
         window: NativeSpendingWindow, currency: Currency, categories: [NativeSpendingCategoryFact], complete: Bool,
-        forecast: NativeSubscriptionForecast? = nil
+        totals: NativeSpendingTotals?, converted: Bool, forecast: NativeSubscriptionForecast? = nil
     ) {
         self.forecast = forecast
+        self.totals = totals
+        self.converted = converted
         self.window = window; self.currency = currency; self.categories = categories; self.complete = complete
     }
 
-    public var current: Money { get throws { try total(\.current) } }
-    public var previous: Money { get throws { try total(\.previous) } }
-    public var change: Money { get throws { try current.subtracting(previous) } }
+    public var current: Money { get throws { try spendingTotals.current } }
+    public var previous: Money { get throws { try spendingTotals.previous } }
+    public var change: Money { get throws { try spendingTotals.change } }
+
+    private var spendingTotals: NativeSpendingTotals {
+        get throws {
+            guard let totals else { throw NativeAnalysisFailure.invalidScope }
+            return totals
+        }
+    }
 
     public static let modelLimit = 20
 
     var offered: ArraySlice<NativeSpendingCategoryFact> { categories.prefix(Self.modelLimit) }
 
     func sameValues(as other: Self) -> Bool {
-        forecast == other.forecast && window == other.window && currency == other.currency && complete == other.complete
+        totals == other.totals && converted == other.converted && forecast == other.forecast
+            && window == other.window && currency == other.currency && complete == other.complete
             && categories.count == other.categories.count
             && zip(categories, other.categories).allSatisfy { $0.sameValues(as: $1) }
-    }
-
-    private func total(_ value: KeyPath<NativeSpendingCategoryFact, Money>) throws -> Money {
-        try categories.reduce(Money(.zero, currency: currency)) { try $0.adding($1[keyPath: value]) }
     }
 }
 
@@ -191,9 +208,12 @@ enum NativeSpendingCalculation {
         units ids: Set<EntityID<AccountUnit>>, spending options: NativeSpendingRequest, cutoff: FinancialDate,
         read: FinancialEngineRead
     ) throws -> NativeSpendingFacts {
+        func eligible(_ state: LifecycleState) -> Bool {
+            options.period.includesHistoricalAccounts ? state.hasFinancialEffect : state.isActive
+        }
         let units = try ids.map { id in
-            guard let unit = read.ledger.units.first(where: { $0.id == id && $0.metadata.state.isActive }),
-                read.ledger.accounts.contains(where: { $0.id == unit.account.id && $0.metadata.state.isActive })
+            guard let unit = read.ledger.units.first(where: { $0.id == id && eligible($0.metadata.state) }),
+                read.ledger.accounts.contains(where: { $0.id == unit.account.id && eligible($0.metadata.state) })
             else {
                 throw NativeAnalysisFailure.invalidScope
             }
@@ -204,9 +224,18 @@ enum NativeSpendingCalculation {
             throw NativeAnalysisFailure.mixedCurrencies
         }
         let window = try NativeSpendingWindow(options.period, cutoff: cutoff)
+        if let work = options.period.workComparison {
+            guard ids.isEmpty, work.cost.currency == currency, options.rates.isEmpty else {
+                throw NativeAnalysisFailure.invalidScope
+            }
+            return .init(
+                window: window, currency: currency, categories: [], complete: true, totals: nil,
+                converted: work.converted)
+        }
         if options.period.isForecast {
             return try forecast(window: window, currency: currency, cutoff: cutoff, read: read)
         }
+        guard !ids.isEmpty, let previous = window.previous else { throw NativeAnalysisFailure.invalidScope }
         let rates = options.period.isCard || currencies != [currency] ? options.rates : []
         var selection = FinancialReportSelection()
         selection.units = Set(ids.map { .init(spaceID: read.basis.spaceID, id: $0) })
@@ -221,26 +250,42 @@ enum NativeSpendingCalculation {
             guard let value = result.value else { throw NativeAnalysisFailure.invalidScope }
             return value
         }
-        let current = try report(window.current), previous = try window.previous.map(report)
+        return try spendingFacts(
+            current: report(window.current), previous: report(previous), window: window, currency: currency,
+            read: read)
+    }
+
+    private static func spendingFacts(
+        current: FinancialReport, previous: FinancialReport, window: NativeSpendingWindow,
+        currency: Currency, read: FinancialEngineRead
+    ) throws -> NativeSpendingFacts {
         var rounded = false
-        let now = try spending(current, rounded: &rounded)
-        let before = try previous.map { try spending($0, rounded: &rounded) } ?? [:]
-        let zero = Money(.zero, currency: currency)
+        let totals = try NativeSpendingTotals(
+            current: current.totals.netSpending, previous: previous.totals.netSpending, rounded: &rounded)
+        let now = try spending(current), before = try spending(previous)
+        let zero = ExactQuantity(value: .zero, unit: .money(currency))
         let keys = Set(now.keys).union(before.keys)
-        let categories = keys.compactMap { key -> NativeSpendingCategoryFact? in
-            let currentValue = now[key]?.money ?? zero, previousValue = before[key]?.money ?? zero
-            guard !currentValue.isZero || !previousValue.isZero else { return nil }
+        let categories = try keys.compactMap { key -> NativeSpendingCategoryFact? in
+            let currentValue = now[key]?.amount ?? zero, previousValue = before[key]?.amount ?? zero
+            guard !currentValue.value.isZero || !previousValue.value.isZero else { return nil }
+            let amounts = try NativeSpendingTotals(current: currentValue, previous: previousValue, rounded: &rounded)
             var events: [ScopedReference<LedgerEvent>] = []
             for event in (now[key]?.events ?? []) + (before[key]?.events ?? []) where !events.contains(event) {
                 events.append(event)
             }
             let name = key.flatMap { key in read.ledger.catalog.categories.first { $0.id == key.id }?.name } ?? ""
-            return .init(category: key, name: name, current: currentValue, previous: previousValue, events: events)
+            return .init(
+                category: key, name: name, current: amounts.current, previous: amounts.previous,
+                change: amounts.change, events: events)
         }
-        let ranked = try categories.map { (fact: $0, size: try magnitude($0)) }.sorted(by: precedes).map(\.fact)
+        let ranked = categories.map { (fact: $0, size: magnitude($0)) }.sorted(by: precedes).map(\.fact)
+        func converted(_ report: FinancialReport) -> Bool {
+            report.rows.contains { ($0.expense || $0.refund) && $0.original.currency != currency }
+        }
         return .init(
             window: window, currency: currency, categories: ranked,
-            complete: current.flowTotalsComplete && previous?.flowTotalsComplete != false && !rounded)
+            complete: current.flowTotalsComplete && previous.flowTotalsComplete && !rounded,
+            totals: totals, converted: converted(current) || converted(previous))
     }
 
     private static func forecast(
@@ -254,26 +299,22 @@ enum NativeSpendingCalculation {
         let forecast = try NativeSubscriptionForecast(
             total: total, months: plan.months.map(\.total), subscriptions: plan.rows.count,
             excluded: plan.otherCurrency.count)
-        return .init(window: window, currency: currency, categories: [], complete: true, forecast: forecast)
+        return .init(
+            window: window, currency: currency, categories: [], complete: true,
+            totals: nil, converted: false, forecast: forecast)
     }
 
-    private static func spending(
-        _ report: FinancialReport, rounded: inout Bool
-    ) throws -> [ScopedReference<VeyrandiCore.Category>?: (money: Money, events: [ScopedReference<LedgerEvent>])] {
-        var result: [ScopedReference<VeyrandiCore.Category>?: (Money, [ScopedReference<LedgerEvent>])] = [:]
+    private typealias Group = (amount: ExactQuantity, events: [ScopedReference<LedgerEvent>])
+
+    private static func spending(_ report: FinancialReport) throws -> [ScopedReference<VeyrandiCore.Category>?: Group] {
+        var result: [ScopedReference<VeyrandiCore.Category>?: Group] = [:]
         for group in try report.grouped(by: .category) {
             guard case .category(let key) = group.key else { continue }
-            guard case .money(let currency) = group.netSpending.unit else {
-                throw DomainValidationError.currencyMismatch
-            }
-            let quantized = try MoneyCalculations.quantize(group.netSpending, using: .init(scale: currency.minorUnits))
-            if quantized.quantization.wasRounded { rounded = true }
-            let money = quantized.money
             var events: [ScopedReference<LedgerEvent>] = []
             for row in group.rows where (row.expense || row.refund) && !events.contains(row.event) {
                 events.append(row.event)
             }
-            result[key] = (money, events)
+            result[key] = (group.netSpending, events)
         }
         return result
     }
@@ -288,8 +329,8 @@ enum NativeSpendingCalculation {
         return one < two
     }
 
-    private static func magnitude(_ fact: NativeSpendingCategoryFact) throws -> ExactDecimal {
-        let amount = try fact.change.amount
+    private static func magnitude(_ fact: NativeSpendingCategoryFact) -> ExactDecimal {
+        let amount = fact.change.amount
         return amount.isNegative ? amount.negated() : amount
     }
 }

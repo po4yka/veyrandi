@@ -54,7 +54,7 @@ public extension NativeAnalysisPrepared {
     var details: NativeConversationDetails {
         var warnings: [NativeConversationDetails.Warning] = []
         if !spending.complete { warnings.append(.approximate) }
-        if recordsRead == 0 && spending.forecast == nil { warnings.append(.noRecords) }
+        if recordsRead == 0 && request.spending.period.requiresAccounts { warnings.append(.noRecords) }
         let leftOut = spending.categories.count - NativeSpendingFacts.modelLimit
         if leftOut > 0 { warnings.append(.categoriesLeftOut(leftOut)) }
         var domains: [NativeConversationDomain: Int] = [:]
@@ -69,8 +69,7 @@ public extension NativeAnalysisPrepared {
         return .init(
             period: spending.window.current, previous: spending.window.previous, cutoff: request.cutoff,
             capturedAt: capturedAt, currency: spending.currency,
-            converted: !request.spending.rates.isEmpty
-                && Set(facts.map(\.unit.currency)).count > 1,
+            converted: spending.converted,
             recordsRead: recordsRead, domains: domains, warnings: warnings, modelID: model.modelID,
             provider: model.provider)
     }

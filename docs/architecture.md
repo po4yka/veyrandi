@@ -90,7 +90,11 @@ outcome unknown. The editor keeps the draft and its operation ID.
 the amounts on its confirmation. `NativeAnalyticsResult` keeps the selected
 period, currency, import choice and source revision with the result. The chart
 and Places can fail independently. A card carries its period and data selection
-to the analysis review. A forecast covers future charges only.
+to the analysis review. A weekly comparison includes historical units and
+rounds each total and the change once. A forecast covers future charges only.
+A work comparison uses the selected cost and calculated hours. It excludes
+other spending. A changed book requires fresh review of the selected period
+or a new comparison from Overview.
 
 `NativeRecordExport` checks the current book and the export right before and
 after it prepares the selected output. Each share request supplies its own

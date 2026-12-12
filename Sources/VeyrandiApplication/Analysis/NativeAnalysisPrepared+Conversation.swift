@@ -11,6 +11,9 @@ public extension NativeAnalysisPrepared {
                 .init(
                     id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records, item: item))
         }
+        if let work = request.spending.period.workComparison {
+            return [.init(id: "v1", kind: .workCost, name: "", money: work.cost, records: [], work: work)]
+        }
         if let forecast = spending.forecast {
             add(.subscriptionYear, "", forecast.total)
             let first = spending.window.current.start
@@ -25,22 +28,17 @@ public extension NativeAnalysisPrepared {
         for fact in facts {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
-        do {
-            let current = try spending.current
-            add(.totalCurrent, "", current)
-            if spending.window.previous != nil { add(.totalPrevious, "", try spending.previous) }
-        } catch {
-            NativeFailureLog.record("conversation spending totals", error)
+        if let totals = spending.totals {
+            add(.totalCurrent, "", totals.current)
+            add(.totalPrevious, "", totals.previous)
         }
         for fact in spending.offered {
             add(.spendingCurrent, fact.name, fact.current, fact.events)
-            guard spending.window.previous != nil else { continue }
             add(.spendingPrevious, fact.name, fact.previous, fact.events)
-            do {
-                add(.spendingChange, fact.name, try fact.change, fact.events)
-            } catch {
-                NativeFailureLog.record("conversation spending change", error)
-            }
+            add(.spendingChange, fact.name, fact.change, fact.events)
+        }
+        if case .weeks = request.spending.period, let totals = spending.totals {
+            add(.totalChange, "", totals.change)
         }
         for budget in conversation.budgets {
             add(.budgetLimit, budget.name, budget.limit, item: budget.id)

@@ -78,8 +78,9 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
             guard domains == (period.isForecast ? [.subscriptions] : []) else {
                 throw NativeAnalysisFailure.invalidScope
             }
-            return try AnalysisScope(
-                spaces: [spaceID], domains: period.isForecast ? [.subscriptions] : [.activity], period: range)
+            let domain: FinancialDomain =
+                if period.workComparison != nil { .lifeTools } else { period.isForecast ? .subscriptions : .activity }
+            return try AnalysisScope(spaces: [spaceID], domains: [domain], period: range)
         }
         return try AnalysisScope(
             spaces: [spaceID], domains: Set(domains.map(\.financial)).union([.accounts, .activity]))

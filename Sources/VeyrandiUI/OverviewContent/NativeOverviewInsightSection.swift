@@ -111,16 +111,9 @@
         }
 
         private func askButton(_ state: NativeWorkComparisonState) -> some View {
-            Button {
-                if let work = state.inputs, let read = ledger.financialRead,
-                    let today = ledger.financialDay(referenceDate),
-                    let reporting = currency?.value?.reportingCurrency ?? state.resolved?.cost.currency
-                {
-                    shell.askAbout(
-                        .init(
-                            work: work, read: read, cutoff: today, currency: reporting,
-                            rates: currency?.value?.activeRates ?? []))
-                }
+            let scope = workScope(state)
+            return Button {
+                if let scope { shell.askAbout(scope) }
             } label: {
                 Text.shell("Ask about this")
                     .font(.body.weight(.medium))
@@ -129,11 +122,17 @@
                     .contentShape(.rect)
             }
             .buttonStyle(.borderless)
-            .disabled(
-                state.inputs == nil || (currency?.value?.reportingCurrency ?? state.resolved?.cost.currency) == nil
-            )
+            .disabled(scope == nil)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
+        }
+
+        private func workScope(_ state: NativeWorkComparisonState) -> ShellAIScopeRequest? {
+            guard let resolved = state.resolved, let result = state.result,
+                let work = NativeWorkAnalysis(resolved: resolved, result: result),
+                let basis = ledger.financialRead?.basis, let today = ledger.financialDay(referenceDate)
+            else { return nil }
+            return .init(work: work, period: resolved.inputs.period, basis: basis, cutoff: today)
         }
     }
 

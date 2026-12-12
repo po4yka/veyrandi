@@ -48,14 +48,22 @@
         var ready: Bool { if case .available = session?.readiness { true } else { false } }
 
         var disclosure: NativeAnalysisAccountDisclosure? {
-            ledger.financialRead.map { .init(read: $0, hidden: hidden) }
+            ledger.financialRead.map {
+                .init(
+                    read: $0, hidden: hidden,
+                    includingArchived: cardScope?.spending.period.includesHistoricalAccounts == true)
+            }
         }
 
         private var activeUnits: Set<EntityID<AccountUnit>> {
-            Set(ledger.financialRead?.ledger.units.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
+            guard let read = ledger.financialRead else { return [] }
+            return Set(NativeAnalysisAccountDisclosure.eligibleUnits(in: read, includingArchived: false).map(\.id))
         }
 
-        var units: Set<EntityID<AccountUnit>> { (chosenUnits ?? activeUnits).intersection(activeUnits) }
+        var units: Set<EntityID<AccountUnit>> {
+            if let cardScope { return chosenUnits ?? cardScope.units }
+            return (chosenUnits ?? activeUnits).intersection(activeUnits)
+        }
         private var unitsBinding: Binding<Set<EntityID<AccountUnit>>> {
             Binding(get: { units }, set: { chosenUnits = $0 })
         }
@@ -67,7 +75,7 @@
         private var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
 
         var canSend: Bool {
-            ready && !busy && (!units.isEmpty || cardScope?.spending.period.isForecast == true) && !needsReveal
+            ready && !busy && (!units.isEmpty || cardScope?.spending.period.requiresAccounts == false) && !needsReveal
                 && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
 

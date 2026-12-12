@@ -204,11 +204,15 @@ struct NativeAnalysisSpendingHistoryTests {
         let groceries = NativeSpendingCategoryFact(
             category: .init(spaceID: space, id: .init()), name: "Groceries",
             current: try Money("70.00", currency: .eur),
-            previous: try Money("40.00", currency: .eur), events: [.init(spaceID: space, id: .init())])
+            previous: try Money("40.00", currency: .eur), change: try Money("30.00", currency: .eur),
+            events: [.init(spaceID: space, id: .init())])
         let prepared = NativeAnalysisPrepared(
             request: base.request, source: base.source, facts: base.facts, capturedAt: base.capturedAt,
             manifestID: base.manifestID, model: base.model,
-            spending: .init(window: window, currency: .eur, categories: [groceries], complete: false),
+            spending: .init(
+                window: window, currency: .eur, categories: [groceries], complete: false,
+                totals: try .init(current: groceries.current, previous: groceries.previous, change: groceries.change),
+                converted: false),
             conversation: base.conversation)
         let selection = NativeAnalysisSelection(
             reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))

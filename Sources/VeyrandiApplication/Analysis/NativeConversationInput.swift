@@ -27,6 +27,9 @@ public struct NativeConversationInput: Hashable, Sendable {
         payment. For a subscription forecast, subscriptionYear is the total of the next 12 full calendar months. \
         Each subscriptionMonth value is the projected total for the named month. Other currencies are excluded. \
         Never describe a forecast as paid or as a next charge.
+        For a work comparison, workCost is the selected price. Use {workHours} for its equivalent in work hours. \
+        The app supplies the number and the unit. Use payBasis to distinguish gross and net pay. \
+        For a comparison of weeks, totalChange is the difference before rounding each total.
         For each sentence, list the ids of the values and records that support it as evidence.
         Propose a change only when the question asks for a correction or a record is clearly wrong. A change names \
         a record id and one kind. Kind category: a category id; an empty category removes the category. Kind tags: \
@@ -78,7 +81,8 @@ public struct NativeConversationInput: Hashable, Sendable {
                 values: values.map {
                     .init(
                         id: $0.id, kind: $0.kind.rawValue, name: $0.name, amount: $0.money.amount.canonicalString,
-                        currency: $0.money.currency.code)
+                        currency: $0.money.currency.code, workHours: $0.work?.hours.canonicalString,
+                        payBasis: $0.work?.pay.rawValue, approximate: $0.work.map { $0.rounded || $0.converted })
                 },
                 records: context.records.map { record in
                     .init(
@@ -113,6 +117,9 @@ private struct NativeConversationPrompt: Encodable {
     struct Period: Encodable { let start: String; let end: String }
     struct Value: Encodable {
         let id: String; let kind: String; let name: String; let amount: String; let currency: String
+        let workHours: String?
+        let payBasis: String?
+        let approximate: Bool?
     }
     struct Record: Encodable {
         let id: String; let date: String; let amount: String; let currency: String
