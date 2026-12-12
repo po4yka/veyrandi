@@ -238,3 +238,14 @@ Application SHALL accept a year of four digits inside the years of the dates of 
 #### Scenario: Year outside the context
 - **WHEN** the dates of the context are in 2026 and a reply writes "It rose in 1999.", "You spent 2026 on food." or "There were 2026 charges."
 - **THEN** the run state is refused with the failure `unverifiedAmount`
+
+### Requirement: Analysis retains the originating selection
+An analysis opened from a card SHALL keep its period, eligible accounts and data basis. Opening it SHALL send nothing.
+
+#### Scenario: Two completed weeks
+- **WHEN** the person asks about November 2–8 and November 9–15 on November 18
+- **THEN** the prepared comparison uses those two weeks with the card's import selection
+
+#### Scenario: Annual subscriptions
+- **WHEN** the person asks about the next twelve months of subscriptions
+- **THEN** the scope describes the future charges for that interval
