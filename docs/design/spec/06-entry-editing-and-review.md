@@ -35,8 +35,13 @@ Income, expense, transfer, and planning records retain distinct semantics.
 - The command that imports a file from a bank is "Import a bank file" (RU
   "Импортировать файл банка") in every place: the More menu, Settings, the Add
   chooser, and the sheet title.
-- The chooser puts the methods first. Repeat recent follows Drafts and shows up to three
-  distinct recent operations of the space in Saves to. A tap opens an unsaved draft
+- The chooser names the save destination above two manual cards. Quick entry
+  starts with the amount. Full form starts with the type and account. Autofill groups receipt or
+  photo, voice, text and file by source. Each method opens in one tap. Method
+  labels need no icons. Pairs stack at large text sizes and the list scrolls
+  vertically. An unavailable source shows its state and opens its explanation.
+- Repeat recent follows Drafts and shows up to three distinct recent operations
+  of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
   Hidden mode offers Show amounts in place of the repeats. A filled, hidden amount
   has a mask and a spoken label. The confirmation title hides the direction.

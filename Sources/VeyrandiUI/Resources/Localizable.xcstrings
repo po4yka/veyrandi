@@ -11916,6 +11916,23 @@
         }
       }
     },
+    "Autofill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autofill"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автозаполнение"
+          }
+        }
+      }
+    },
     "Automatic backup" : {
       "localizations" : {
         "en" : {
@@ -42267,6 +42284,23 @@
         }
       }
     },
+    "Quick entry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick entry"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрый ввод"
+          }
+        }
+      }
+    },
     "Quiet notifications are allowed." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48704,7 +48738,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранится в %@"
+            "value" : "Сохранится в «%@»"
           }
         }
       }
@@ -59789,6 +59823,23 @@
         }
       }
     },
+    "Type and account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type and account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип и счёт"
+          }
+        }
+      }
+    },
     "Type instead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -62881,23 +62932,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Желаемые покупки"
-          }
-        }
-      }
-    },
-    "With AI" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With AI"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С помощью ИИ"
           }
         }
       }

@@ -52,6 +52,20 @@ final class ShellAccessibilityTests: XCTestCase {
         for root in ShellRoot.allCases {
             XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
         }
+        let methods = [
+            "amountFirst", "manual", "capture.receipt", "capture.voice", "capture.text", "capture.document",
+        ]
+        var targets: [CGRect] = []
+        for method in methods {
+            let button = chooser.buttons["native.entry." + method]
+            XCTAssertTrue(button.isHittable, "Open \(method) in one tap at the medium detent.")
+            XCTAssertTrue(chooser.frame.contains(button.frame))
+            XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertEqual(button.images.count, 0)
+            XCTAssertFalse(targets.contains { $0.intersects(button.frame) })
+            targets.append(button.frame)
+        }
         try await expandAddSheet(in: app)
         let viewport = CGRect(
             x: chooser.frame.minX, y: navigation.frame.maxY, width: chooser.frame.width,
@@ -69,7 +83,7 @@ final class ShellAccessibilityTests: XCTestCase {
                 row.exists && row.isHittable && viewport.contains(row.frame),
                 "Every original action must fit in the large content viewport: \(row.frame).")
         }
-        let space = chooser.staticTexts["Personal"].firstMatch
+        let space = chooser.staticTexts["Saves to Personal"].firstMatch
         XCTAssertTrue(space.exists && viewport.contains(space.frame), "Keep the complete current-space text.")
         attachAddDetent(in: app, grabber: grabber, phase: "Complete populated large chooser")
         let light = try await waitForShellCanvas(in: space, appearance: .light)

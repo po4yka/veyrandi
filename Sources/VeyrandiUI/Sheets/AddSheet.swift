@@ -28,6 +28,7 @@
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Environment(\.colorScheme) private var scheme
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeOverviewContentSession) var overview
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
@@ -139,30 +140,26 @@
 
         private func manualMethods(_ entry: NativeEntrySession) -> some View {
             Section {
-                Button {
-                    startManual(entry, mode: .amountFirst)
-                } label: {
-                    Label {
-                        Text.shell("Amount first")
-                    } icon: {
-                        Image(systemName: "number")
+                NativeEntryMethodPair {
+                    NativeManualMethod(
+                        title: dynamicTypeSize.isAccessibilitySize ? nil : "Quick entry", detail: "Amount first"
+                    ) {
+                        startManual(entry, mode: .amountFirst)
                     }
-                }
-                .accessibilityIdentifier("native.entry.amountFirst")
-                .disabled(entry.busy || entry.draftReadState != .ready)
-                Button {
-                    startManual(entry)
-                } label: {
-                    Label {
-                        Text.shell("Full form")
-                    } icon: {
-                        Image(systemName: "keyboard")
+                    .accessibilityIdentifier("native.entry.amountFirst")
+                    NativeManualMethod(title: "Full form", detail: "Type and account") {
+                        startManual(entry)
                     }
+                    .accessibilityIdentifier("native.entry.manual")
                 }
-                .accessibilityIdentifier("native.entry.manual")
+                .id(dynamicTypeSize.isAccessibilitySize)
                 .disabled(entry.busy || entry.draftReadState != .ready)
+                .listRowInsets(EdgeInsets())
+                .lumenOpenRows()
             } header: {
-                Text(verbatim: shell.space.name).textCase(nil).foregroundStyle(Lumen.secondaryInk)
+                Text.shell("Saves to \(shell.space.name)").textCase(nil)
+                    .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
 
@@ -209,6 +206,57 @@
                 }
             }
             .accessibilityIdentifier("native.entry.chooser")
+        }
+    }
+
+    struct NativeEntryMethodPair<Content: View>: View {
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
+        var joined = false
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            let layout =
+                textSize >= .xxLarge && (height != .compact || joined)
+                ? AnyLayout(VStackLayout(spacing: joined ? 0 : 8))
+                : AnyLayout(HStackLayout(spacing: joined ? 0 : 12))
+            layout { content }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private struct NativeManualMethod: View {
+        let title: LocalizedStringKey?
+        let detail: LocalizedStringKey
+        let action: () -> Void
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.colorScheme) private var scheme
+
+        private var titleInk: Color {
+            guard enabled else { return .secondary }
+            return scheme == .dark ? .primary : Lumen.tint(palette)
+        }
+
+        var body: some View {
+            Button(action: action) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(title ?? detail).font(.body.weight(.medium))
+                        .foregroundStyle(titleInk)
+                    if !textSize.isAccessibilitySize {
+                        Text.shell(detail).font(.footnote)
+                            .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .lumenCard(padding: 16, hue: Lumen.tint(palette))
+            }
+            .buttonStyle(.lumenPress)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text.shell(title ?? detail))
+            .accessibilityHint(Text.shell(detail), isEnabled: title != nil)
         }
     }
 
