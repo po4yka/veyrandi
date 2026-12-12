@@ -123,8 +123,8 @@ public final class NativeEntrySession {
         draft = value; saved = false; inputMode = .fullForm
         if let prepared = value.prepared {
             await ledger.load()
-            if ledger.failure == nil, ledger.book?.accepted(prepared.command) == true {
-                saved = true
+            if ledger.failure == nil, let read = ledger.financialRead {
+                saved = read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
             }
         }
     }
@@ -222,13 +222,18 @@ extension NativeEntrySession {
         }
     }
 
+    private func settle(_ prepared: NativeEntryPrepared) async -> NativeLedgerSession.ReviewAbandonment {
+        let identity = prepared.command.identity
+        return await ledger.abandonReviewedCommand(
+            operationID: identity.operationID, payloadDigest: identity.payloadDigest,
+            expectedBasis: prepared.basis, lostReview: true)
+    }
+
     public func reviewAgain() async {
         guard !busy, var value = draft, let prepared = value.prepared else { return }
         busy = true
         defer { busy = false }
-        let result = await ledger.abandonReviewedCommand(
-            operationID: prepared.command.identity.operationID,
-            payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
+        let result = await settle(prepared)
         switch result {
         case .saved: saved = true; failure = nil
         case .blocked: failure = .unresolved
@@ -278,9 +283,7 @@ extension NativeEntrySession {
         defer { busy = false }
         await flushInput()
         if let prepared = value.prepared {
-            let result = await ledger.abandonReviewedCommand(
-                operationID: prepared.command.identity.operationID,
-                payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
+            let result = await settle(prepared)
             guard result != .blocked else { failure = .unresolved; return false }
             if result == .saved {
                 saved = true
