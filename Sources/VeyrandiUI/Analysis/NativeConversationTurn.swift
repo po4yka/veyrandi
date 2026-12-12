@@ -96,13 +96,13 @@
                             : "Records changed after this answer. It keeps its original values."
                     )
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
                     if let askAgain {
                         Button(action: askAgain) { Text.shell("Ask again") }
                             .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.turn.askAgain.\(runID)")
                     }
                 }
-                .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
             }
         }
     }

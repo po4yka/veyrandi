@@ -32,7 +32,8 @@ struct NativeAskAIPresentationTests {
     func suggestionText() throws {
         let english = Localizer(locale: .init(identifier: "en_US"))
         let russian = Localizer(locale: .init(identifier: "ru_RU"))
-        let rose = NativeAskAISuggestion.rose(category: "Groceries", change: try Money("30.00", currency: .eur))
+        let rose = NativeAskAISuggestion.rose(
+            category: "Groceries", change: try Money("30.00", currency: .eur), estimated: false)
         let shown = NativeAskAISuggestionText.question(rose, hidden: false, say: english)
         #expect(shown.hasPrefix("Why did Groceries rise by ") && shown.contains("30"))
         #expect(NativeAskAISuggestionText.question(rose, hidden: true, say: english) == "Why did Groceries rise?")
@@ -42,7 +43,8 @@ struct NativeAskAIPresentationTests {
         #expect(
             NativeAskAISuggestionText.question(.spending, hidden: true, say: english)
                 == "What did I spend in this period?")
-        let largest = NativeAskAISuggestion.largest(category: "Taxi", amount: try Money("70.00", currency: .eur))
+        let largest = NativeAskAISuggestion.largest(
+            category: "Taxi", amount: try Money("70.00", currency: .eur), estimated: false)
         #expect(
             NativeAskAISuggestionText.question(largest, hidden: true, say: english)
                 == "Why is Taxi my largest category?")
@@ -85,11 +87,12 @@ struct NativeAskAIPresentationTests {
             filter: filter, includesImported: false)
         let comparison = try #require(try NativeAnalyticsProjection.calculate(input).comparison)
         let state = makeShellState()
-        state.askAgain("An earlier question")
+        state.askAbout(.init(restoring: try await NativeAnalysisSessionFixture().prepared()))
+        #expect(state.pendingAIScope?.repeatedQuestion != nil)
         state.pendingAIReview = .init(policy: UUID(), period: today, monthly: true)
         state.askAbout(.init(weeks: comparison, input: input))
         let scope = try #require(state.pendingAIScope)
-        #expect(state.pendingAIQuestion == nil)
+        #expect(scope.repeatedQuestion == nil)
         #expect(state.pendingAIReview == nil)
         #expect(scope.basis == read.basis)
         #expect(scope.current == comparison.second)
@@ -97,14 +100,44 @@ struct NativeAskAIPresentationTests {
         #expect(scope.units == Set(read.ledger.units.filter { $0.account == unit.account }.map(\.id)))
         #expect(scope.spending.period == .weeks(ending: comparison.second.end, includesImported: false, category: nil))
         #expect(scope.spending.rates == input.rates)
+        let refreshed = scope.spendingForReview(rates: [])
+        #expect(refreshed.rates.isEmpty)
+        #expect(refreshed.currency == scope.spending.currency)
+        #expect(refreshed.period == scope.spending.period)
+    }
+
+    @MainActor
+    @Test("A repeated question waits for the session, the ledger and account disclosure")
+    func repeatedQuestionWaitsForDisclosure() async throws {
+        let state = makeShellState()
+        let fixture = try NativeAnalysisSessionFixture(currencies: [.eur, .eur])
+        let scope = ShellAIScopeRequest(restoring: try await fixture.prepared())
+        state.askAbout(scope)
+        #expect(state.availableAIScope(busy: true, ready: true, read: fixture.read, hidden: false) == nil)
+        #expect(state.availableAIScope(busy: false, ready: false, read: fixture.read, hidden: false) == nil)
+        #expect(state.availableAIScope(busy: false, ready: true, read: nil, hidden: false) == nil)
+        #expect(state.availableAIScope(busy: false, ready: true, read: fixture.read, hidden: true) == nil)
+        #expect(state.pendingAIScope == scope)
+        #expect(state.availableAIScope(busy: false, ready: true, read: fixture.read, hidden: false) == scope)
     }
 
     @MainActor
     @Test("Ask again from a run opens Ask AI with its question")
-    func askAgain() {
+    func askAgain() async throws {
         let state = makeShellState()
-        state.askAgain("Why did I spend more?")
-        #expect(state.pendingAIQuestion == "Why did I spend more?")
+        let prepared = try await NativeAnalysisSessionFixture().prepared()
+        let year = try NativeSubscriptionPlan.window(after: prepared.request.cutoff)
+        state.askAbout(.init(year: year, basis: prepared.source, cutoff: prepared.request.cutoff, currency: .usd))
+        state.askAbout(.init(restoring: prepared))
+        let scope = try #require(state.pendingAIScope)
+        #expect(scope.repeatedQuestion == "How much?")
+        #expect(scope.domains == prepared.request.domains)
+        #expect(scope.units == prepared.request.selectedUnits)
+        #expect(scope.cutoff == prepared.request.cutoff)
+        #expect(scope.current == prepared.spending.window.current)
+        #expect(scope.previous == prepared.spending.window.previous)
+        #expect(scope.spending == prepared.request.spending)
+        #expect(try scope.requiresNewReview(for: prepared.source))
         #expect(state.path(for: .analytics).last == .analytics(.askAI))
     }
 }

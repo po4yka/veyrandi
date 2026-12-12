@@ -8,9 +8,16 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
     let spending: NativeSpendingRequest
     let current: FinancialDateRange
     let previous: FinancialDateRange?
+    let domains: Set<NativeConversationDomain>
+    private(set) var repeatedQuestion: String?
+
+    func spendingForReview(rates: [ExchangeRateBasis]) -> NativeSpendingRequest {
+        guard spending.period.requiresAccounts else { return spending }
+        return .init(period: spending.period, currency: spending.currency, rates: rates)
+    }
 
     func requiresNewReview(for source: CalculationReadBasis) throws -> Bool {
-        guard source != basis else { return false }
+        guard source != basis else { return repeatedQuestion != nil }
         guard source.spaceID == basis.spaceID, source.storeID == basis.storeID,
             source.principal == basis.principal, source.accessRevision == basis.accessRevision
         else { throw NativeAnalysisFailure.accessChanged }
@@ -19,8 +26,9 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
         return true
     }
 
-    init?(restoring prepared: NativeAnalysisPrepared) {
-        guard prepared.request.spending.period.isCard else { return nil }
+    init(restoring prepared: NativeAnalysisPrepared) {
+        repeatedQuestion = prepared.request.conversation.question
+        domains = prepared.request.domains
         basis = prepared.source
         cutoff = prepared.request.cutoff
         current = prepared.spending.window.current
@@ -30,6 +38,7 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
     }
 
     init(weeks: NativeAnalyticsWeekComparison, input: NativeAnalyticsInput) {
+        domains = []
         basis = input.read.basis
         cutoff = input.today
         current = weeks.second
@@ -43,6 +52,7 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
     }
 
     init(work: NativeWorkAnalysis, period: FinancialDateRange, basis: CalculationReadBasis, cutoff: FinancialDate) {
+        domains = []
         self.basis = basis
         self.cutoff = cutoff
         current = period
@@ -54,9 +64,23 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
     init(year: FinancialDateRange, basis: CalculationReadBasis, cutoff: FinancialDate, currency: Currency) {
         self.basis = basis
         self.cutoff = cutoff
+        domains = [.subscriptions]
         current = year
         previous = nil
         units = []
         spending = .init(period: .subscriptionYear(year), currency: currency)
+    }
+}
+
+extension ShellState {
+    func availableAIScope(
+        busy: Bool, ready: Bool, read: FinancialEngineRead?, hidden: Bool
+    ) -> ShellAIScopeRequest? {
+        guard let pending = pendingAIScope, !busy else { return nil }
+        guard pending.repeatedQuestion != nil else { return pending }
+        guard ready, let read else { return nil }
+        let disclosure = NativeAnalysisAccountDisclosure(
+            read: read, hidden: hidden, includingArchived: pending.spending.period.includesHistoricalAccounts)
+        return disclosure.permits(pending.units) ? pending : nil
     }
 }

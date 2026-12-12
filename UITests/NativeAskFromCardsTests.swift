@@ -54,6 +54,48 @@ final class NativeAskFromCardsTests: XCTestCase {
                 .firstMatch.exists, "Cancelling the work comparison must leave the conversation empty.")
     }
 
+    func testRepeatingAWorkQuestionRestoresItsReviewAfterChoosingAnotherPeriod() {
+        let app = launch()
+        let ask = app.buttons["native.overview.insight.ask"]
+        show(ask, in: app)
+        ask.tap()
+        let scope = askScope(app)
+        let original = scope.label
+        askNativeQuestion("How many hours?", in: app)
+        let send = app.buttons["native.analysis.review.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        send.tap()
+        let answer = app.staticTexts.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
+        ).firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<6 {
+            if scope.exists && scope.isHittable { break }
+            app.swipeDown()
+        }
+        scope.tap()
+        let choose = app.buttons["Choose period"]
+        XCTAssertTrue(choose.waitForExistence(timeout: shellTimeout))
+        choose.tap()
+        let done = app.buttons["native.analysis.scope.done"]
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(scope.label.contains("Work equivalent"))
+        let again = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.askAgain.")
+        ).firstMatch
+        show(again, in: app)
+        again.tap()
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["How many hours?"].exists)
+        XCTAssertTrue(app.staticTexts["Work hours"].exists)
+        XCTAssertTrue(app.staticTexts["Cost"].exists)
+        app.buttons["native.analysis.review.cancel"].tap()
+        XCTAssertTrue(send.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(scope.label, original)
+        XCTAssertFalse(app.buttons["native.analysis.send"].isEnabled)
+    }
+
     func testTheWeekCardAsksAboutItsWeeks() {
         let app = launch()
         selectShellRoot(.analytics, in: app)
