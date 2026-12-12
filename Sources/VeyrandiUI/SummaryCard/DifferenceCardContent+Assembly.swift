@@ -58,8 +58,8 @@ extension DifferenceCardContent {
             let probe = SummaryChip(kind: chip.kind, name: marker, glyph: chip.glyph)
             let named = sentences.compactMap { sentence -> DifferenceSentence? in
                 switch sentence {
-                case .largest(_, let amount): .largest(probe, amount)
-                case .lifeLargest(_, let value): .lifeLargest(probe, value)
+                case .largest(_, let amount, let estimated): .largest(probe, amount, estimated: estimated)
+                case .lifeLargest(_, let value, let estimated): .lifeLargest(probe, value, estimated: estimated)
                 default: nil
                 }
             }
@@ -97,9 +97,9 @@ extension DifferenceCardContent {
                 return
             }
             sentences = [.flow(income: totals.income, expense: totals.expense)]
-            if totals.expense != nil, let share = Self.largestSentence(totals.largest) {
+            if totals.expense != nil, let share = DifferenceSentence.largest(totals.largest) {
                 sentences.append(share)
-                if case .largest(let named, _) = share { chip = named }
+                if case .largest(let named, _, _) = share { chip = named }
             }
         }
 
@@ -118,14 +118,9 @@ extension DifferenceCardContent {
                 hero = .word(text("Unavailable"))
                 sentences = Self.sideSentences(income: totals.income, expense: totals.expense, life: life)
             }
-            if let first = life.largest.first, totals.expense != nil {
-                switch life.largest.count {
-                case 1:
-                    sentences.append(.lifeLargest(first.chip, first.value))
-                    chip = first.chip
-                case 2: sentences.append(.lifeTie(first.chip.name, life.largest[1].chip.name, first.value))
-                default: sentences.append(.lifeTieCount(life.largest.count, first.value))
-                }
+            if totals.expense != nil, let share = DifferenceSentence.largest(life.largest) {
+                sentences.append(share)
+                if case .lifeLargest(let named, _, _) = share { chip = named }
             }
             if totals.expense != nil, life.expense?.hours.isPositive == true { sentences.append(.reflection) }
         }
@@ -155,15 +150,6 @@ extension DifferenceCardContent {
             status = estimated ? .estimate : inProgress ? .inProgress : nil
             sentences = Self.sideSentences(income: income, expense: expense, life: totals.life) + [.incomplete(missing)]
             action = Action(intent: .addRate, title: text("Add rate"), glyph: .system("plus"))
-        }
-
-        private static func largestSentence(_ largest: [DifferenceTotals.Share]) -> DifferenceSentence? {
-            guard let first = largest.first else { return nil }
-            switch largest.count {
-            case 1: return .largest(first.chip, first.amount)
-            case 2: return .tie(first.chip.name, largest[1].chip.name, first.amount)
-            default: return .tieCount(largest.count, first.amount)
-            }
         }
 
         private func statusText(_ text: Localizer) -> String? {

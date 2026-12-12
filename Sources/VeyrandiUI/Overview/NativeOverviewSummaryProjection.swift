@@ -68,7 +68,7 @@
                     chip: .init(
                         kind: kind, name: category.name ?? Localizer(locale: locale)("Uncategorized"),
                         glyph: category.icon?.rawValue),
-                    value: value)
+                    value: value, isEstimated: category.isEstimated)
             }
             guard shares.count == top.count else { return [] }
             return shares.sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending }
@@ -91,7 +91,7 @@
                             name: category.name ?? Localizer(locale: locale)("Uncategorized"),
                             glyph: category.icon?.rawValue
                         ),
-                        amount: money
+                        amount: money, isEstimated: category.isEstimated
                     )
                 }
                 .sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending }
