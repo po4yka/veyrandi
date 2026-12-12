@@ -34,7 +34,7 @@ struct NativeOverviewSampleLedger {
     func id(_ number: Int) -> UUID { Self.id(number) }
     func phaseID(_ phase: Int) -> UUID { id(900 + phase) }
     func hasPhase(_ phase: Int, in read: FinancialEngineRead) -> Bool {
-        read.ledger.journal.contains { $0.command.identity.operationID == phaseID(phase) }
+        read.ledger.receipt(for: phaseID(phase)) != nil
     }
     func command(operations: [LedgerCommandOperation], phase: Int) throws -> LedgerCommand {
         try .init(

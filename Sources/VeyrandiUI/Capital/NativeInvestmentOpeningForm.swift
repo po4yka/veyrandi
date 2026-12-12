@@ -197,7 +197,7 @@
         private var completion: some View {
             LumenForm {
                 Text.shell("Opening corrected").accessibilityIdentifier("native.investment.opening.saved")
-                if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
+                if let pending, ledger.book?.accepted(pending.command) == true {
                     NativeInvestmentOpeningFacts(
                         value: pending, originalAccount: originalAccount, locale: locale, spaceName: spaceName)
                 }

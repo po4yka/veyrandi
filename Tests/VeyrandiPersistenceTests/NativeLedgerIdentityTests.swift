@@ -117,12 +117,38 @@ struct NativeLedgerIdentityTests {
             fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
             at: fixture.instant)
         let after = try rows()
+        let event = try #require(result.read.ledger.events.first)
+        #expect(result.read.ledger.event(id: event.id) == event)
+        let records = try ModelContext(container).fetch(FetchDescriptor<StoredLedgerRecord>())
+        #expect(records.filter { $0.section == "events" }.map(\.rowKey) == [event.id.rawValue.uuidString])
+        #expect(
+            Set(records.filter { $0.section == "journal" }.map(\.rowKey))
+                == Set(result.read.ledger.journal.map { $0.command.identity.operationID.uuidString }))
         #expect(!before.isEmpty)
         #expect(after.count == before.count + 3)
         #expect(before.allSatisfy { after[$0.key] == $0.value })
         let reopened = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == result.read)
+    }
+
+    @Test func aReceiptStoredUnderAnotherOperationIDCannotBeRead() throws {
+        let fixture = try NativeLedgerFixture()
+        let schema = LedgerRows.schema
+        let container = try ModelContainer(
+            for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let context = ModelContext(container)
+        let header = StoredLedgerHead(spaceID: fixture.space.rawValue)
+        context.insert(header)
+        let empty = try LedgerBook(spaceID: fixture.space)
+        let book = try empty.applying(fixture.setup(), at: fixture.instant).book
+        try LedgerRows.write(book, replacing: empty, header: header, in: context)
+        try context.save()
+        let rows = try context.fetch(FetchDescriptor<StoredLedgerRecord>())
+        let receipt = try #require(rows.first { $0.section == "journal" })
+        receipt.rowKey = UUID().uuidString
+        try context.save()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try LedgerRows.read(header, in: context) }
     }
 
     @Test func compressedReceiptsKeepPayloadIdentityAndRejectInvalidExpansionBounds() throws {
@@ -200,6 +226,9 @@ struct NativeExpiredLedgerStorageTests {
 
         let compacted = try await handle(expiry).read(spaceID: fixture.space)
         #expect(compacted.ledger.events == [survivor])
+        #expect(compacted.ledger.event(id: survivor.id) == survivor)
+        #expect(compacted.ledger.event(id: event.id) == nil)
+        #expect(compacted.ledger.receipt(for: original.identity.operationID) == nil)
         #expect(compacted.ledger.trash.isEmpty)
         #expect(compacted.ledger.execution.purgedEventIDs == [event.id])
         #expect(compacted.ledger.execution.purgedOperationIDs.contains(original.identity.operationID))

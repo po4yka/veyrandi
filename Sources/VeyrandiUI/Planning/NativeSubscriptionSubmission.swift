@@ -29,7 +29,7 @@ public final class NativeSubscriptionSubmission {
         defer { isSubmitting = false }
         saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: instant)
         failure = saved ? nil : ledger.failure
-        if saved, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
+        if saved, ledger.book?.accepted(pending.command) == true {
             accepted = ledger.book?.planning.subscriptions.first { $0.subscription.id == pending.plan.subscription.id }
         }
     }

@@ -33,6 +33,7 @@ public final class NativeLedgerSession {
     public private(set) var foreignReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
     public private(set) var waitingToSync: Set<EntityID<LedgerEvent>> = []
+    private let commands: NativeBookCommands
     private let repository: any LedgerRepository
     private let executor: any NativeReviewedCommandExecutor
     private let reviewStore: any NativeLedgerCommandReviewStore
@@ -42,12 +43,19 @@ public final class NativeLedgerSession {
 
     func instant(_ reference: Date?) -> Date { reference ?? now() }
 
+    func exportRead() async throws -> FinancialEngineRead {
+        let read = try await repository.read(spaceID: spaceID)
+        guard financialRead?.basis == read.basis else { throw DomainValidationError.conflict }
+        return read
+    }
+
     public init(
         repository: any LedgerRepository, draftStore: any NativeEntryDraftStore,
         entryDefaultsStore: any NativeEntryDefaultsStore, reviewStore: any NativeLedgerCommandReviewStore,
         planningDraftStore: any NativePlanningDraftStore, executor: any NativeReviewedCommandExecutor,
         spaceID: SpaceID, deviceID: UUID, now: @escaping @Sendable () -> Date
     ) {
+        commands = .init(repository: repository, reviews: reviewStore, executor: executor)
         self.repository = repository
         self.now = now
         self.executor = executor
@@ -90,20 +98,15 @@ public final class NativeLedgerSession {
     ) async -> Bool {
         await waitForLoad()
         guard !isSaving else { failure = .save; return false }
-        lastChange = origin; lastChangeAt = now()
         isSaving = true
         storageFull = false
         defer { isSaving = false }
         guard financialRead != nil else { failure = .open; return false }
         var retaining = false
         do {
-            let source = try await repository.read(spaceID: spaceID)
-            guard source.basis.spaceID == expectedBasis.spaceID, source.basis.storeID == expectedBasis.storeID,
-                source.basis.principal == expectedBasis.principal,
-                source.basis.accessRevision == expectedBasis.accessRevision
-            else { throw DomainValidationError.conflict }
+            let source = try await commands.source(for: expectedBasis, in: spaceID)
             financialRead = source
-            if source.ledger.journal.contains(where: { $0.command == command }) {
+            if source.ledger.accepted(command) {
                 await reconcileReviews(source)
                 failure = nil
                 return true
@@ -112,7 +115,12 @@ public final class NativeLedgerSession {
             let review = try await retain(command, expectedBasis: expectedBasis, source: source, at: instant)
             retaining = false
             try Task.checkCancellation()
-            return await execute(review, at: instant)
+            let saved = await execute(review, at: instant)
+            if saved {
+                lastChange = origin
+                lastChangeAt = now()
+            }
+            return saved
         } catch {
             if retaining { reviewStorageUnavailable = (error as? DomainValidationError) != .conflict }
             if (error as? DomainValidationError) == .conflict {
@@ -128,54 +136,30 @@ public final class NativeLedgerSession {
     private func retain(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, source: FinancialEngineRead, at instant: Date
     ) async throws -> NativeReviewedLedgerCommand {
-        if let retained = try await reviewStore.lookup(operationID: command.identity.operationID, spaceID: spaceID) {
-            guard retained.command == command, retained.basis == expectedBasis,
-                retained.basis == source.basis
-            else { throw DomainValidationError.conflict }
-            if !pendingReviews.contains(where: { $0.operationID == retained.operationID }) {
-                pendingReviews.append(retained)
-            }
-            reviewStorageUnavailable = false
-            return retained
+        let review = try await commands.prepare(command, expectedBasis: expectedBasis, source: source, at: instant)
+        if !pendingReviews.contains(where: { $0.operationID == review.operationID }) {
+            pendingReviews.append(review)
         }
-        guard source.basis == expectedBasis else { throw DomainValidationError.conflict }
-        let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
-        do { try await reviewStore.retain(review) } catch {
-            guard try await reviewStore.lookup(operationID: review.operationID, spaceID: spaceID) == review else {
-                throw error
-            }
-        }
-        guard try await reviewStore.lookup(operationID: review.operationID, spaceID: spaceID) == review else {
-            throw DomainValidationError.conflict
-        }
-        pendingReviews.append(review)
         reviewStorageUnavailable = false
         return review
     }
 
     private func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Bool {
-        do {
-            let accepted = try await executor.execute(review, at: instant)
-            financialRead = accepted.read
-            failure = nil; storageFull = false
-            await reconcileReviews(accepted.read)
+        switch await commands.commit(review, at: instant) {
+        case .accepted(let read):
+            financialRead = read
+            failure = nil
+            storageFull = false
+            await reconcileReviews(read)
             return true
-        } catch {
-            do {
-                let accepted = try await repository.read(spaceID: spaceID)
-                financialRead = accepted
-                if review.hasAcceptedReceipt(in: accepted) {
-                    failure = nil
-                    await reconcileReviews(accepted)
-                    return true
-                }
-                failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
-                storageFull = NativeStorageFull.matches(error)
-            } catch {
-                failure = .unknownOutcome
-            }
-            return false
+        case .rejected(let read, let error):
+            financialRead = read
+            failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
+            storageFull = NativeStorageFull.matches(error)
+        case .unknown:
+            failure = .unknownOutcome
         }
+        return false
     }
 
     private func reconcileReviews(_ read: FinancialEngineRead) async {

@@ -30,7 +30,7 @@ public struct NativeOverviewSampleDataset: Sendable {
         try scope.require(read)
         let data = try NativeOverviewSampleLedger(dataset: self)
         let initial = try data.command(operations: data.baseOperations(), phase: 0)
-        if !read.ledger.journal.contains(where: { $0.command.identity == initial.identity }) {
+        if read.ledger.receipt(for: initial.identity.operationID)?.command.identity != initial.identity {
             guard read.ledger == (try LedgerBook(spaceID: scope.spaceID)) else {
                 throw DomainValidationError.conflict
             }

@@ -104,7 +104,7 @@ public final class NativeOverviewContentSession {
     public func linkAcceptedEntry(_ draft: NativeEntryDraft, read: FinancialEngineRead) async -> Bool {
         guard let tripID = draft.overviewTripID, let value,
             let trip = value.trips.first(where: { $0.id == tripID }), let prepared = draft.prepared,
-            read.ledger.journal.contains(where: { $0.command == prepared.command }),
+            read.ledger.accepted(prepared.command),
             read.ledger.events.contains(where: { $0.id == draft.eventID && $0.metadata.state.isActive })
         else { return false }
         if trip.linkedEventIDs.contains(draft.eventID.rawValue) { return scope.accepts(read) }

@@ -101,6 +101,56 @@ struct NativeLedgerRecoveryTests {
                 == .anchored(Money("398", currency: .eur)))
     }
 
+    @Test func correctionsSurviveRepeatedLostAcknowledgementsAndReopen() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "ledger.store")
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
+            commitObserver: { stage in
+                if stage == .afterSaveBeforeAcknowledgement { throw InjectedLedgerFailure.acknowledgement }
+            }, clock: Date.init)
+        let reviews = try SwiftDataLedgerCommandReviewStore(
+            storeURL: folder.appending(path: "reviews.store"), spaceID: fixture.space)
+        let commands = NativeBookCommands(
+            repository: writer, reviews: reviews,
+            executor: SwiftDataReviewedCommandExecutor(ledger: writer, reviews: reviews))
+        func submit(_ command: LedgerCommand, from source: FinancialEngineRead) async throws -> FinancialEngineRead {
+            let review = try await commands.prepare(
+                command, expectedBasis: source.basis, source: source, at: fixture.instant)
+            guard case .accepted(let accepted) = await commands.commit(review, at: fixture.instant),
+                case .accepted(let replay) = await commands.commit(review, at: fixture.instant)
+            else { throw DomainValidationError.conflict }
+            #expect(replay == accepted)
+            #expect(accepted.ledger.accepted(command))
+            return accepted
+        }
+        let initial = try await writer.read(spaceID: fixture.space)
+        var current = try await submit(fixture.setup(), from: initial)
+        for (index, amount) in ["12.50", "10", "5"].enumerated() {
+            var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+            if index == 1 {
+                draft = try .editing(#require(current.ledger.events.first), book: current.ledger)
+            }
+            draft.source = fixture.destinationOpening.accountUnit
+            draft.amountText = amount
+            let prepared = try NativeEntryPreparation.prepare(
+                draft, amounts: .init(amount: Money(amount, currency: .eur)), read: current,
+                deviceID: fixture.device, instant: fixture.instant)
+            current = try await submit(prepared.command, from: current)
+        }
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let read = try await reopened.read(spaceID: fixture.space)
+        #expect(read == current)
+        #expect(read.ledger.events.count == 2)
+        #expect(read.ledger.journal.count == 4)
+        #expect(
+            try read.ledger.balance(for: fixture.destinationOpening.accountUnit, asOf: fixture.day).basis
+                == .anchored(Money("85", currency: .eur)))
+    }
+
     @Test("Write denial and foreign read scopes never mutate the accepted book")
     func permissionsAndScope() async throws {
         let fixture = try NativeLedgerFixture()
