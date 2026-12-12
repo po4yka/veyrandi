@@ -140,13 +140,9 @@
                     Button {
                         choosingCurrency = true
                     } label: {
-                        HStack(spacing: 4) {
-                            Text(verbatim: currency.code)
-                            Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
-                        }
-                        .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                        Text(verbatim: currency.code).font(.subheadline.weight(.medium)).fixedSize()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell("Currency"))
                     .accessibilityValue(Text(verbatim: currency.code))
                     .accessibilityIdentifier("native.entry.currency")
@@ -179,6 +175,27 @@
                 ?? (keyPath == \.amountText ? entry.draft?.amountCurrency : nil)
         }
 
+        private func quickAmount(
+            _ title: LocalizedStringKey, field: some View, currency: Currency?, wideValue: Bool
+        ) -> some View {
+            let compact = verticalSizeClass == .compact
+            let currencyAbove = !compact && (textSize.isAccessibilitySize || wideValue)
+            let layout =
+                compact
+                ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            return HStack(spacing: 8) {
+                layout {
+                    HStack {
+                        Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        if currencyAbove { Spacer(); currencyLabel(currency, keyPath: \.amountText) }
+                    }
+                    field.frame(minHeight: 44)
+                }
+                if !currencyAbove { currencyLabel(currency, keyPath: \.amountText) }
+            }
+        }
+
         @ViewBuilder func amountField(
             _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String
         ) -> some View {
@@ -188,39 +205,46 @@
             let currency = fieldCurrency(keyPath)
             let display = masked ? "••••" : formattedInput(raw, currency: currency, identifier: identifier)
             let large = keyPath == \.amountText && entry.inputMode == .amountFirst
+            let wideValue = !masked && focusedField != identifier && raw.count > 9
             let stacked =
                 verticalSizeClass != .compact
-                && (textSize.isAccessibilitySize || widthClass == .regular
-                    || (!masked && focusedField != identifier && raw.count > 9))
-            let layout =
-                stacked
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-            layout {
-                HStack {
-                    Text.shell(title)
-                    if stacked { Spacer(); currencyLabel(currency, keyPath: keyPath) }
+                && (large || textSize.isAccessibilitySize || widthClass == .regular || wideValue)
+            let field = ZStack(alignment: .leading) {
+                TextField(text: input, prompt: Text(verbatim: masked ? "" : "—")) {
+                    Text.shell(title).foregroundStyle(Lumen.secondaryInk)
                 }
-                .modifier(NativeEntryContextColumn())
-                ZStack(alignment: .leading) {
-                    TextField(text: input, prompt: Text(verbatim: masked ? "" : "—")) {
-                        Text.shell(title).foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(keyboard(for: keyPath))
-                    .multilineTextAlignment(stacked || widthClass == .regular ? .leading : .trailing)
-                    .foregroundStyle(display == nil ? Color.primary : Color.clear)
-                    .accessibilityLabel(Text.shell(title))
-                    .accessibilityValue(Text.shell("Amount hidden"), isEnabled: masked)
-                    .accessibilityIdentifier(identifier)
-                    .focused($focusedField, equals: identifier).id(identifier)
-                    if let display {
-                        amountDisplay(display, identifier: identifier, stacked: stacked)
-                    }
-                }
-                .font(large ? Lumen.figureFont(28, weight: .medium, relativeTo: .title2) : .body).monospacedDigit()
-                if !stacked { currencyLabel(currency, keyPath: keyPath) }
+                .keyboardType(keyboard(for: keyPath))
+                .multilineTextAlignment(stacked || widthClass == .regular ? .leading : .trailing)
+                .foregroundStyle(display == nil ? Color.primary : Color.clear)
+                .accessibilityLabel(Text.shell(title))
+                .accessibilityValue(Text.shell("Amount hidden"), isEnabled: masked)
+                .accessibilityIdentifier(identifier)
+                .focused($focusedField, equals: identifier).id(identifier)
+                if let display { amountDisplay(display, identifier: identifier, stacked: stacked) }
             }
-            if keyPath == \.amountText, !hidden, let draft = entry.draft, !draft.amountText.isEmpty,
+            .font(large ? Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle) : .body).monospacedDigit()
+            if large {
+                quickAmount(title, field: field, currency: currency, wideValue: wideValue)
+                    .listRowInsets(quickInsets)
+            } else {
+                let layout =
+                    stacked
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                layout {
+                    HStack {
+                        Text.shell(title)
+                        if stacked { Spacer(); currencyLabel(currency, keyPath: keyPath) }
+                    }
+                    field
+                    if !stacked { currencyLabel(currency, keyPath: keyPath) }
+                }
+            }
+            if keyPath == \.amountText { amountError }
+        }
+
+        @ViewBuilder private var amountError: some View {
+            if !hidden, let draft = entry.draft, !draft.amountText.isEmpty,
                 unit(draft.source) != nil, parsedInputAmount == nil
             {
                 Text.shell(

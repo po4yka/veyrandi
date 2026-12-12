@@ -41,64 +41,90 @@
 
     struct NativeEntryCategoryPicker: View {
         let entry: NativeEntrySession
+        let replace: () -> Void
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            Group {
-                if hidden {
-                    LabeledContent {
-                        Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Category")
-                    }
-                } else {
-                    NativeEntryCategoryChipRow(entry: entry)
-                    NavigationLink {
-                        NativeCategoryChoiceList(
-                            categories: entry.entryCategories, selection: entry.draft?.category,
-                            income: entry.draft?.kind == .income
-                        ) { value in
-                            entry.updateInput { $0.category = value }
-                        }
-                    } label: {
-                        LabeledContent {
-                            selectionLabel.foregroundStyle(Lumen.secondaryInk)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } label: {
-                            Text.shell("All categories")
-                        }
-                    }
-                    .accessibilityIdentifier("native.entry.category")
-                    if entry.retainedArchivedCategory != nil {
-                        Text.shell(
-                            "The original category is archived. Keep it for this record or choose an active category."
-                        )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("native.entry.category.archived")
-                    }
-                }
-            }
             if entry.categoryNeedsReview {
-                Text.shell("Choose another category for this record type or clear the category.")
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("native.entry.category.conflict").id("native.entry.category.conflict")
-                Button {
-                    entry.updateInput { $0.category = nil }
-                } label: {
-                    Text.shell("No category")
+                VStack(alignment: .leading, spacing: 8) {
+                    conflictMessage
+                        .font(.body.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.entry.category.conflict")
+                    if !hidden { NativeEntryCategoryChipRow(entry: entry) }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { repairActions }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 4) { repairActions }
+                    }
+                    .font(.subheadline)
+                    .buttonStyle(.actionCapsule)
                 }
-                .accessibilityIdentifier("native.entry.category.clear")
+                .lumenRowID("native.entry.category.conflict")
+            } else if hidden {
+                LabeledContent {
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
+                } label: {
+                    Text.shell("Category")
+                }
+            } else {
+                NativeEntryCategoryChipRow(entry: entry)
+                NavigationLink {
+                    NativeEntryCategoryChoices(entry: entry)
+                } label: {
+                    LabeledContent {
+                        selectionLabel.foregroundStyle(Lumen.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } label: {
+                        Text.shell("All categories")
+                    }
+                }
+                .accessibilityIdentifier("native.entry.category")
+                if entry.retainedArchivedCategory != nil {
+                    Text.shell(
+                        "The original category is archived. Keep it for this record or choose an active category."
+                    )
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.entry.category.archived")
+                }
             }
+        }
+
+        private var conflictMessage: Text {
+            if !hidden, let retained = entry.unavailableCategory,
+                let category = entry.book?.catalog.categories.first(where: { $0.id == retained.id })
+            {
+                let name = category.name
+                if category.metadata.state.isActive {
+                    switch entry.draft?.kind {
+                    case .income: return Text.shell("“\(name)” isn’t available for income.")
+                    case .expense: return Text.shell("“\(name)” isn’t available for expenses.")
+                    default: break
+                    }
+                }
+                return Text.shell("“\(name)” isn’t available for this record type.")
+            }
+            return Text.shell("This category is unavailable.")
+        }
+
+        @ViewBuilder private var repairActions: some View {
+            if !hidden {
+                Button(action: replace) {
+                    Text.shell("Replace").fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityLabel(Text.shell("Replace category"))
+                .accessibilityIdentifier("native.entry.category")
+            }
+            Button {
+                entry.updateInput { $0.category = nil }
+            } label: {
+                Text.shell("Remove").fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityLabel(Text.shell("Remove category"))
+            .accessibilityIdentifier("native.entry.category.clear")
         }
 
         private var selectionLabel: Text {
             if let archived = entry.retainedArchivedCategory {
                 return Text.shell("Archived category · \(archived.name)")
-            }
-            if let retained = entry.unavailableCategory {
-                if let name = entry.book?.catalog.categories.first(where: { $0.id == retained.id })?.name {
-                    return Text(verbatim: name)
-                }
-                return Text.shell("Unavailable category")
             }
             if let category = entry.entryCategories.first(where: { $0.id == entry.draft?.category?.id }) {
                 return Text(verbatim: category.name)
@@ -107,4 +133,16 @@
         }
     }
 
+    struct NativeEntryCategoryChoices: View {
+        let entry: NativeEntrySession
+
+        var body: some View {
+            NativeCategoryChoiceList(
+                categories: entry.entryCategories, selection: entry.draft?.category,
+                income: entry.draft?.kind == .income
+            ) { value in
+                entry.updateInput { $0.category = value }
+            }
+        }
+    }
 #endif

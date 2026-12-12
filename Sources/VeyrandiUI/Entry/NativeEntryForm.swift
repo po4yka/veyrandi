@@ -10,6 +10,7 @@
         @Environment(\.horizontalSizeClass) var widthClass
         @Environment(\.dynamicTypeSize) var textSize
         @State var choosingCurrency = false
+        @State private var replacingCategory = false
         @Environment(\.locale) var locale
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(ShellState.self) var shell
@@ -50,7 +51,7 @@
                 .onChange(of: entry.categoryNeedsReview) { _, needsReview in
                     if needsReview {
                         focusedField = nil
-                        proxy.scrollTo("native.entry.category.conflict", anchor: .center)
+                        proxy.scrollTo("native.entry.category.conflict")
                     }
                 }
                 .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
@@ -75,6 +76,9 @@
                 if let account = unit(entry.draft?.source) {
                     NativeEntryCurrencyLevel(entry: entry, account: account.currency)
                 }
+            }
+            .navigationDestination(isPresented: $replacingCategory) {
+                NativeEntryCategoryChoices(entry: entry)
             }
             .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
             .sheet(
@@ -152,30 +156,40 @@
 
     extension NativeEntryForm {
         private var compactHeading: Bool {
-            entry.inputMode == .amountFirst && widthClass == .compact && !hidden && !textSize.isAccessibilitySize
+            entry.inputMode == .amountFirst && !hidden && !textSize.isAccessibilitySize
                 && entry.draft?.planPayment == nil
+        }
+
+        var quickInsets: EdgeInsets? {
+            compactHeading ? .init(top: 4, leading: 16, bottom: 4, trailing: 16) : nil
         }
 
         private var spaceAndType: some View {
             HStack {
-                Text(verbatim: shell.space.name)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("native.entry.space")
+                Group {
+                    if entry.inputMode == .amountFirst {
+                        Text.shell("Saves to \(shell.space.name)")
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    } else {
+                        Text(verbatim: shell.space.name)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("native.entry.space")
                 if compactHeading {
                     Spacer()
-                    NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden()
+                    NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden().layoutPriority(1)
                 }
             }
-            .modifier(NativeEntryContextColumn())
+            .listRowInsets(quickInsets)
         }
 
         @ViewBuilder private var typeAndAccount: some View {
             if entry.draft?.planPayment == nil, !compactHeading {
                 NativeEntryKindPicker(entry: entry, planned: $planning)
-                    .modifier(NativeEntryContextColumn())
             }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
-                .modifier(NativeEntryContextColumn())
+                .listRowInsets(quickInsets)
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
@@ -195,7 +209,7 @@
 
         @ViewBuilder private var commonFields: some View {
             if showsCategory {
-                NativeEntryCategoryPicker(entry: entry)
+                NativeEntryCategoryPicker(entry: entry) { replacingCategory = true }
             }
             if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
             transferTerms
@@ -238,7 +252,7 @@
                     } label: {
                         Text.shell("Save as template")
                     }
-                    .disabled(entry.busy || draft.source == nil)
+                    .disabled(entry.busy || draft.source == nil || entry.categoryNeedsReview)
                     .accessibilityIdentifier("native.entry.saveTemplate")
                 }
             }

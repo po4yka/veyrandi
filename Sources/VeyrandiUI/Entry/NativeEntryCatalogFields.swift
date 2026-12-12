@@ -71,14 +71,14 @@
                         } else if entry.draft?.counterparty != nil {
                             Text.shell(income ? "Unavailable payer" : "Unavailable payee")
                         } else {
-                            Text.shell("Not set")
+                            Text.shell(entry.inputMode == .amountFirst ? "Optional" : "Not set")
                         }
                     }
                     .foregroundStyle(Lumen.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 } label: {
                     Text.shell(income ? "Payer" : "Payee")
                 }
-                .font(entry.inputMode == .amountFirst ? .subheadline : .body)
+                .font(entry.inputMode == .amountFirst ? .footnote : .body)
             }
             .accessibilityIdentifier("native.entry.payee")
         }

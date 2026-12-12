@@ -67,6 +67,11 @@ Income, expense, transfer, and planning records retain distinct semantics.
 the amount, in caption style. The space and the account stay visible. The full form
 keeps its order.
 
+**Design default:** Quick entry names the save destination. The amount has a
+persistent label and starts with the cursor in the field. The currency button
+moves above long values. An outline marks the selected category without
+covering its name.
+
 **Design default:** for income, the field reads Payer. The field wraps and never
 truncates, and it opens the payee or payer choice.
 
@@ -77,7 +82,9 @@ For a correction, Save changes updates the open record. The confirmation offers
 Done to return to that record. Cancel closes a clean form. A change, attachment,
 repeat or resumed draft needs a decision before dismissal. A category that does
 not apply to the new type stays visible until the person clears or replaces it,
-or switches back. The form cannot save with an incompatible category.
+or switches back. Group the explanation, compatible shortcuts, Replace and Remove at the
+field. Hide category names and choices when amounts are hidden. The form cannot
+save the record or a template with an incompatible category.
 
 **Owner decision (2026-11-29):** the Transactions list shows the day line below the
 period row while Search is off: one thread for the period, a strand below it for the

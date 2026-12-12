@@ -1509,7 +1509,7 @@ On a Mac volume that supports file protection, each store file of a book, with i
 
 ### Requirement: Review a native transaction before save
 
-Native entry SHALL distinguish hidden amounts from zero, show the exact amount before save, and keep direction private in hidden mode. It SHALL identify an incompatible category at the field, keep the other input and require a valid selection or no category before save.
+Native entry SHALL distinguish hidden amounts from zero, show the exact amount before save, and keep direction private in hidden mode. It SHALL identify an incompatible category at the field, group the reason with the available actions, keep the other input and require a valid selection or no category before saving a record or a template.
 
 #### Scenario: Private repeat
 - **WHEN** amounts are hidden
@@ -1523,13 +1523,25 @@ Native entry SHALL distinguish hidden amounts from zero, show the exact amount b
 - **WHEN** an expense category does not apply to income
 - **THEN** the person can clear or replace it at the field without losing the amount or account
 
+#### Scenario: Return to the original type
+- **WHEN** the person switches back before changing the category
+- **THEN** the original category stays selected and the conflict disappears
+
+#### Scenario: Replace a category
+- **WHEN** the selected category does not apply and amounts are visible
+- **THEN** the form names the category if known and offers the compatible shortcuts, full picker and clear action together
+
 ### Requirement: Distinct native entry and edit actions
 
-Add SHALL prioritize entry methods, show the account and common fields in quick entry, and identify the payer for income. Edit SHALL keep the existing record as its target. Both SHALL protect unsaved input and keep the form usable on iPhone and iPad.
+Add SHALL prioritize entry methods and identify the payer for income. Quick entry SHALL group the amount with its currency when known, put the visible payee or payer directly below the amount and show the account and common fields. Edit SHALL keep the existing record as its target. Both SHALL protect unsaved input and keep the form usable on iPhone and iPad.
 
 #### Scenario: Choose and enter
 - **WHEN** the person opens Add with history and starts quick entry
 - **THEN** the methods precede history and the person can choose a category and date without opening extra details
+
+#### Scenario: Start with the amount
+- **WHEN** a person opens a blank quick entry
+- **THEN** the amount has focus and the person can enter it before choosing the account
 
 #### Scenario: Catalog access
 - **WHEN** a category or counterparty is missing
@@ -1542,6 +1554,10 @@ Add SHALL prioritize entry methods, show the account and common fields in quick 
 #### Scenario: Wide keyboard layout
 - **WHEN** a person enters an amount on iPad
 - **THEN** the keyboard leaves the type and account visible and the save bar follows the form width
+
+#### Scenario: Change the type of a repeated record
+- **WHEN** a person repeats an expense or income, changes its type and selects a valid category
+- **THEN** Save applies the category to the new record of the chosen type and leaves the source record intact
 
 ### Requirement: Choose an entry method by task
 

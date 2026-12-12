@@ -36,7 +36,8 @@
                 .disabled(saveUnavailable)
                 .accessibilityIdentifier("native.entry.save")
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, focused ? 8 : 16)
         }
 
         var toolbarContent: some ToolbarContent {
@@ -55,19 +56,6 @@
                 .buttonStyle(.plain)
                 .disabled(saveUnavailable)
                 .accessibilityIdentifier("native.entry.save")
-            }
-        }
-    }
-
-    struct NativeEntryContextColumn: ViewModifier {
-        @Environment(\.horizontalSizeClass) private var widthClass
-
-        func body(content: Content) -> some View {
-            if widthClass == .regular {
-                content.frame(maxWidth: NativeReadableColumn.recordWidth * 0.6, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                content
             }
         }
     }

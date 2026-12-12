@@ -104,11 +104,8 @@
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(.quaternary, in: .capsule)
-                            .overlay(alignment: .topTrailing) {
-                                if selected {
-                                    Image(systemName: "checkmark.circle.fill").font(.footnote)
-                                        .symbolRenderingMode(.hierarchical).accessibilityHidden(true)
-                                }
+                            .overlay {
+                                if selected { Capsule().strokeBorder(.tint, lineWidth: 2) }
                             }
                             .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                     }
@@ -164,7 +161,9 @@
 
     extension NativeEntryForm {
         func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
-            guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
+            guard widthClass == .compact, keyPath == \.amountText,
+                let defaults = entry.defaults
+            else { return .numbersAndPunctuation }
             return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
         }
     }
