@@ -4,7 +4,8 @@ public struct LedgerBook: Hashable, Sendable {
     public let accounts: [Account]
     public let units: [AccountUnit]
     public let openings: [AccountOpening]
-    public let events: [LedgerEvent]
+    public let eventRows: LedgerPages<LedgerEvent>
+    public var events: [LedgerEvent] { eventRows.array }
     public let reconciliations: [Reconciliation]
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
@@ -28,7 +29,7 @@ public struct LedgerBook: Hashable, Sendable {
         self.accounts = accounts
         self.units = units
         self.openings = openings
-        self.events = events
+        eventRows = LedgerPages(events)
         self.reconciliations = reconciliations
         self.catalog = catalog
         self.planning = planning

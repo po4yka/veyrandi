@@ -52,7 +52,7 @@ public enum SubscriptionCostEngine {
                 + input.records.subscriptions.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.actualLinks.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.calendar.existing.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-                + FinancialLedgerCapture.records(input.ledger))
+        ).capturingLedger(FinancialLedgerCapture.records(input.ledger))
         guard input.subscription.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "subscription-cost-v1", value: nil,

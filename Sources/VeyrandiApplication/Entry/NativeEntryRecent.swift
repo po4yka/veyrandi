@@ -31,15 +31,8 @@ public struct NativeEntryRecentOperation: Hashable, Sendable {
     }
 
     public static func recent(in book: LedgerBook, asOf date: FinancialDate) throws -> [Self] {
-        let ordered = book.events.filter { $0.metadata.state.isActive && $0.dates.financialDate <= date }.sorted {
-            if $0.dates.financialDate != $1.dates.financialDate {
-                return $0.dates.financialDate > $1.dates.financialDate
-            }
-            if $0.dates.recordedAt != $1.dates.recordedAt { return $0.dates.recordedAt > $1.dates.recordedAt }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
         var seen = Set<SemanticKey>(), selected: [Self] = []
-        for event in ordered {
+        for event in book.recentEvents(asOf: date) {
             do {
                 let operation = try Self(event: event, book: book)
                 if seen.insert(SemanticKey(operation)).inserted { selected.append(operation) }
@@ -127,7 +120,8 @@ extension NativeEntryDraft {
         _ operation: NativeEntryRecentOperation, book: LedgerBook, date: FinancialDate,
         inputLocaleIdentifier: String
     ) throws -> Self {
-        guard book.events.contains(operation.event), operation.event.metadata.spaceID == book.spaceID else {
+        guard book.event(id: operation.event.id) == operation.event, operation.event.metadata.spaceID == book.spaceID
+        else {
             throw DomainValidationError.scopeMismatch
         }
         var value = NativeEntryDraft(

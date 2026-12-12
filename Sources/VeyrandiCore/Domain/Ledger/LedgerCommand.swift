@@ -168,9 +168,11 @@ public struct LedgerExecutionState: Hashable, Sendable {
     public let purgedEventIDs: Set<EntityID<LedgerEvent>>
     public let purgedOperationIDs: Set<UUID>
     public let importedReceipts: [ImportedLedgerReceipt]
-    public let journal: [LedgerCommandRecord]
+    public let journalRows: LedgerPages<LedgerCommandRecord>
+    public var journal: [LedgerCommandRecord] { journalRows.array }
     public let trash: [LedgerTrashEntry]
-    public let revisions: [RevisionRecord]
+    public let revisionRows: LedgerPages<RevisionRecord>
+    public var revisions: [RevisionRecord] { revisionRows.array }
 
     public init(
         journal: [LedgerCommandRecord] = [], trash: [LedgerTrashEntry] = [], revisions: [RevisionRecord] = [],
@@ -180,9 +182,18 @@ public struct LedgerExecutionState: Hashable, Sendable {
         self.purgedEventIDs = purgedEventIDs
         self.purgedOperationIDs = purgedOperationIDs
         self.importedReceipts = importedReceipts
-        self.journal = journal
+        journalRows = LedgerPages(journal)
         self.trash = trash
-        self.revisions = revisions
+        revisionRows = LedgerPages(revisions)
+    }
+
+    init(_ prior: Self, adding record: LedgerCommandRecord, revision: RevisionRecord) {
+        purgedEventIDs = prior.purgedEventIDs
+        purgedOperationIDs = prior.purgedOperationIDs
+        importedReceipts = prior.importedReceipts
+        trash = prior.trash
+        journalRows = LedgerPages(prior.journalRows, writing: record, at: prior.journalRows.count)
+        revisionRows = LedgerPages(prior.revisionRows, writing: revision, at: prior.revisionRows.count)
     }
 }
 

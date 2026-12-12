@@ -8,7 +8,7 @@ public enum NativeFinancialReport {
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: reportingCurrency, rates: rates)
         return try FinancialReportEngine.calculate(
-            .init(source: .init(context: context, ledger: read.ledger), query: query),
+            .init(context: context, ledger: read.ledger, query: query),
             currentReadBasis: read.basis)
     }
 }

@@ -69,7 +69,7 @@ struct LedgerCommandReplay {
 
     mutating func flush() {
         guard !expenses.isEmpty else { return }
-        if expenses.count > 1, expenses.count > 8 || expenses.count >= book.events.count,
+        if expenses.count > 1, expenses.count > 8 || expenses.count >= book.eventRows.count,
             book.capital == .init(), book.planning == .init(),
             let result = batchedExpenses()
         {

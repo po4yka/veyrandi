@@ -90,7 +90,7 @@ public enum NativeEntryPreparation {
 
     private static func checkedOriginal(_ original: LedgerEvent?, book: LedgerBook) throws -> LedgerEvent? {
         guard let original else { return nil }
-        guard book.events.contains(original), original.metadata.state.isActive else {
+        guard book.event(id: original.id) == original, original.metadata.state.isActive else {
             throw DomainValidationError.conflict
         }
         try NativeEntryReviewSupport.requireSimple(original)
