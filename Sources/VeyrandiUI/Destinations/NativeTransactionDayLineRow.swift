@@ -11,22 +11,64 @@
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         private var selection: Int? { data.slot(of: query.day) }
         private var quiet: Bool { hidden || figures.selected }
 
         var body: some View {
+            if let slot = onlySlot, let dates = data.dates(of: slot) {
+                Button {
+                    choose(slot, toggles: true)
+                } label: {
+                    singleDay(slot, dates: dates)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text.shell("Days of the period"))
+                .accessibilityValue(Text(verbatim: spoken))
+                .accessibilityAddTraits(selection == slot ? .isSelected : [])
+                .accessibilityIdentifier("native.transactions.dayLine")
+            } else {
+                mark
+                    .accessibilityElement()
+                    .accessibilityLabel(Text.shell("Days of the period"))
+                    .accessibilityValue(Text(verbatim: spoken))
+                    .accessibilityAdjustableAction { direction in
+                        guard let next = data.line.step(from: selection, forward: direction == .increment) else {
+                            return
+                        }
+                        choose(next, toggles: false)
+                    }
+                    .accessibilityIdentifier("native.transactions.dayLine")
+            }
+        }
+
+        private var onlySlot: Int? {
+            data.line.marked == 1 ? data.line.step(from: nil, forward: true) : nil
+        }
+
+        private func singleDay(_ slot: Int, dates: FinancialDateRange) -> some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 12))
+            return layout {
+                HStack(spacing: 8) {
+                    Image(systemName: selection == slot ? "checkmark.circle.fill" : "calendar")
+                    Text(verbatim: name(dates)).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.subheadline)
+                .layoutPriority(1)
+                mark.frame(minWidth: 80).allowsHitTesting(false)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+
+        private var mark: some View {
             LumenDayLineMark(
                 line: data.line, selection: selection, hidden: hidden, kinds: colors, amount: quiet ? nil : peak
             ) { choose($0, toggles: true) }
-            .accessibilityElement()
-            .accessibilityLabel(Text.shell("Days of the period"))
-            .accessibilityValue(Text(verbatim: spoken))
-            .accessibilityAdjustableAction { direction in
-                guard let next = data.line.step(from: selection, forward: direction == .increment) else { return }
-                choose(next, toggles: false)
-            }
-            .accessibilityIdentifier("native.transactions.dayLine")
         }
 
         private var colors: [Color] {
@@ -37,7 +79,11 @@
         private var peak: String? {
             guard let slot = data.line.slots.indices.first(where: data.line.breaks), let totals = data.totals(of: slot)
             else { return nil }
-            return OverviewPresentation.peak(totals.exactExpense, estimated: totals.expenseEstimated, locale: locale)
+            guard
+                let amount = OverviewPresentation.peak(
+                    totals.exactExpense, estimated: totals.expenseEstimated, locale: locale)
+            else { return nil }
+            return Localizer(locale: locale)("Peak expense: \(amount)")
         }
 
         private func name(_ dates: FinancialDateRange) -> String {
@@ -50,7 +96,7 @@
 
         private var spoken: String {
             let localizer = Localizer(locale: locale)
-            guard let slot = selection, let dates = data.dates(of: slot) else {
+            guard let slot = selection ?? onlySlot, let dates = data.dates(of: slot) else {
                 let count = data.line.marked
                 return data.line.weeks
                     ? localizer("\(count) weeks with records") : localizer("\(count) days with records")

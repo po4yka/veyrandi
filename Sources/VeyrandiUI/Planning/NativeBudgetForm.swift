@@ -23,6 +23,7 @@
         @State var submission: NativeBudgetSubmission?
         @State var invalid = false
         @State var askDiscard = false
+        @State private var initial: NativePlanningDraftContent?
         @State var nameDisplay = NativeRetainedNameInput()
         @FocusState var focused: String?
         @State var typedFields: Set<String> = []
@@ -52,6 +53,10 @@
             }
         }
 
+        private var edited: Bool {
+            restoring != nil || prepared != nil || recovery?.review != nil || initial != rawContent
+        }
+
         var body: some View {
             NavigationStack {
                 Group {
@@ -70,14 +75,7 @@
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy || removeLocked) { dismiss() }
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button {
-                                askDiscard = true
-                            } label: {
-                                Text.shell("Cancel")
-                            }
-                            .disabled(busy || failure == .unknownOutcome || removeLocked)
-                        }
+                        cancelAction
                         if usesCompactInputActions {
                             ToolbarItemGroup(placement: .confirmationAction) {
                                 inputDoneAction
@@ -98,7 +96,13 @@
             .nativePlanningDraftLifecycle(
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
-            .interactiveDismissDisabled(!saved)
+            .onAppear { if initial == nil { initial = rawContent } }
+            .interactiveDismissDisabled(!saved && (edited || busy || removeLocked || recovery == nil))
+            .onDisappear {
+                if !saved, !edited, let recovery, recovery.draft != nil {
+                    Task { await recovery.discard() }
+                }
+            }
             .onChange(of: hidden) { _, _ in
                 focused = nil; nameDisplay.reset()
             }
@@ -110,11 +114,7 @@
             }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    Task {
-                        if let submission, !(await submission.reviewAgain()) { return }
-                        guard await recovery?.discard() == true else { return }
-                        dismiss()
-                    }
+                    Task { await discard() }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -122,6 +122,21 @@
                 } label: {
                     Text.shell("Keep editing")
                 }
+            }
+        }
+
+        private var cancelAction: some ToolbarContent {
+            ToolbarItem(placement: .cancellationAction) {
+                Button {
+                    if edited { askDiscard = true } else { Task { await discard() } }
+                } label: {
+                    Label {
+                        Text.shell("Cancel")
+                    } icon: {
+                        Image(systemName: "xmark")
+                    }
+                }
+                .disabled(busy || failure == .unknownOutcome || removeLocked)
             }
         }
 
@@ -150,6 +165,12 @@
     }
 
     extension NativeBudgetForm {
+        private func discard() async {
+            if let submission, !(await submission.reviewAgain()) { return }
+            guard await recovery?.discard() == true else { return }
+            dismiss()
+        }
+
         func effectiveCycle(_ value: NativeBudgetInput) -> BudgetCycle {
             repeats ? cycleUnit.cycle(interval) : value.singleCycle
         }
@@ -250,7 +271,6 @@
         var identitySection: some View {
             Section {
                 Text(verbatim: shell.space.name)
-                Text.shell("Expense limit").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")
@@ -267,11 +287,6 @@
                     Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.budget.currency")
-                LabeledContent {
-                    Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Decimal separator")
-                }
                 if input.envelopes.isEmpty {
                     moneyField("Limit", text: $limitText, identifier: "native.budget.limit")
                 } else {

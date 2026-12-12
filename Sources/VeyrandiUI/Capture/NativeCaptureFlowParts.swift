@@ -16,7 +16,7 @@
 
         private func message(_ failure: NativeCaptureSession.Failure) -> LocalizedStringKey {
             switch failure {
-            case .noAccount: "Add an account before you save records."
+            case .noAccount: "Choose an account"
             case .save: "Could not save. The record that failed stays in Drafts. Try again."
             case .planSave: "Could not save the planned payment. Try again."
             case .documentTooLong: "The document has too much text. Use a shorter document, or use the form."
@@ -37,7 +37,7 @@
                 .tooManyPages: "Use a document with no more than 10 pages.",
                 .microphoneDenied: "Microphone access is off. Turn it on in Settings, or use the Text card.",
                 .speechUnsupported: "Voice entry does not support this language. Use the Text card.",
-                .speechModelMissing: "The speech model is not on this iPhone yet. Download it, or use the Text card.",
+                .speechModelMissing: "The speech model is not on this device yet. Download it, or use the Text card.",
                 .audio: "Recording stopped. Your text so far is kept.",
                 .cloudCredentialChanged: "The AI route changed after the review. Review the request again.",
                 .cloudKeyRejected: "The provider did not accept the key. Replace it in Settings > AI analysis.",

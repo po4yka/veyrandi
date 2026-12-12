@@ -15,8 +15,8 @@
 
         var body: some View {
             LumenList {
-                header
                 account
+                header
                 if let image, !hidden {
                     Section {
                         Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 220)
@@ -54,19 +54,15 @@
                 } label: {
                     Text.shell("Save selected (\(session.selectedReadyCount))")
                 }
+                .accessibilityValue(Text.shell("Selected \(session.selected.count) of \(session.cards.count)"))
             }
         }
 
         private var header: some View {
             Section {
                 Text(summary)
-                    .font(.title3)
+                    .font(.subheadline)
                     .accessibilityIdentifier("native.capture.summary")
-                Text.shell("Checked items are saved. An item that needs a decision starts unchecked.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                Text.shell("Selected \(session.selected.count) of \(session.cards.count)")
-                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityIdentifier("native.capture.selected")
                 if session.savedCount > 0 {
                     Group {
                         if session.savedRecordCount > 0 {
@@ -86,14 +82,17 @@
 
         private var account: some View {
             Section {
-                Picker(selection: Binding(get: { session.unitID }, set: { session.selectUnit($0) })) {
+                Picker(selection: Binding(get: { session.unit?.id }, set: { session.selectUnit($0) })) {
+                    if session.unit == nil {
+                        Text.shell("Choose account").tag(Optional<EntityID<AccountUnit>>.none)
+                    }
                     ForEach(session.units, id: \.id) { unit in
                         Text(verbatim: accountName(unit)).tag(Optional(unit.id))
                     }
                 } label: {
                     Text.shell("Saves to")
                 }
-                .disabled(session.hasRetainedCommand)
+                .disabled(session.busy || session.hasRetainedCommand)
                 .accessibilityIdentifier("native.capture.account")
                 if session.canKeepImage {
                     Button {

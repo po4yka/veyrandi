@@ -7,6 +7,12 @@ struct MacEntryInput {
     var amount = ""
     var note = ""
 
+    var hasExpenseDraft: Bool { source != nil && (!amount.isEmpty || !note.isEmpty) }
+
+    mutating func beginExpense(from unit: AccountUnit?) {
+        if !hasExpenseDraft { self = MacEntryInput(source: unit) }
+    }
+
     func availableSource(in units: [AccountUnit]) -> AccountUnit? {
         units.first { $0.id == source?.id }
     }

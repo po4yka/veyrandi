@@ -68,6 +68,7 @@ struct SurfacePage {
     var isSensitive: Bool { disclosure == .shown }
     var isStale: Bool { SystemSurfaceDisplay.isStale(snapshot, on: day) }
     var valuesDay: String { snapshot.day == day ? text("Today") : text.dayMonth(snapshot.day) }
+    var spokenValuesDay: String { isStale ? text.spokenDayMonth(snapshot.day) : text("today") }
     var time: String { text.time(snapshot.generatedAt, timeZoneID: snapshot.timeZoneID) }
     var space: String { content.spaceName }
     var spaceInitial: String { space.first.map { String($0).uppercased() } ?? "" }

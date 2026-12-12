@@ -8,6 +8,7 @@ final class ShareViewController: UIViewController {
     private var work: Task<Void, Never>?
     private var host: UIHostingController<ShareResult>?
     private var completed = false
+    private var pending: (text: String, receivedAt: Date)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -39,23 +40,22 @@ final class ShareViewController: UIViewController {
         }
         guard !Task.isCancelled, !completed else { return }
         let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        let saved: Bool
-        let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
-        if let store = NativeMessageCaptureStore.shared(now: Date.init) {
-            do {
-                saved = try store.add(request)
-            } catch {
-                NativeFailureLog.record("share capture save", error)
-                saved = false
-            }
-        } else {
-            saved = false
-        }
-        show(.result(saved: saved, shortened: request.text != text))
+        pending = (text, Date())
+        submit()
+    }
+
+    private func submit() {
+        guard !completed, let pending else { return }
+        let submission = NativeMessageCaptureStore.submit(
+            pending.text, spaceID: nil, receivedAt: pending.receivedAt,
+            to: NativeMessageCaptureStore.shared(now: Date.init))
+        if submission != .unavailable { self.pending = nil }
+        show(.result(submission))
     }
 
     private func show(_ state: ShareResult.State) {
-        let result = ShareResult(state: state) { [weak self] in self?.finish(state) }
+        let result = ShareResult(
+            state: state, done: { [weak self] in self?.finish(state) }, retry: { [weak self] in self?.submit() })
         if let host {
             host.rootView = result
             return
@@ -126,11 +126,12 @@ private final class ShareTransfer<Value: Transferable & Sendable> {
 private struct ShareResult: View {
     enum State {
         case loading
-        case result(saved: Bool, shortened: Bool)
+        case result(NativeMessageCaptureStore.Submission)
     }
 
     let state: State
     let done: () -> Void
+    let retry: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -138,17 +139,18 @@ private struct ShareResult: View {
                 switch state {
                 case .loading:
                     ProgressView()
-                case .result(let saved, let shortened):
-                    Image(systemName: saved ? "checkmark.circle" : "exclamationmark.circle").font(.largeTitle)
-                        .foregroundStyle(.secondary)
-                    Text(saved ? "Saved for review in Veyrandi." : "Nothing was saved. Share text with an amount.")
-                        .multilineTextAlignment(.center)
-                    if shortened {
-                        Text("The end of the shared text was too long to read.")
-                            .multilineTextAlignment(.center)
-                    }
+                case .result(.unavailable):
+                    Text("The message could not be saved.")
+                    Button("Retry", action: retry)
+                case .result(.saved(let shortened)):
+                    Text("Saved for review in Veyrandi.")
+                    if shortened { Text("The end of the shared text was too long to read.") }
+                case .result(.noAmount(let shortened)):
+                    Text("Nothing was saved. Share text with an amount.")
+                    if shortened { Text("The end of the shared text was too long to read.") }
                 }
             }
+            .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {

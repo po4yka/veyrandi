@@ -50,7 +50,7 @@
         }
     }
 
-    struct NativeCatalogEditorValues {
+    struct NativeCatalogEditorValues: Equatable {
         var name: String
         var parent: ScopedReference<VeyrandiCore.Category>?
         var applicability: CategoryApplicability

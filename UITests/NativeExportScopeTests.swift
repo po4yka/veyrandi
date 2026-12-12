@@ -14,9 +14,12 @@ final class NativeExportScopeTests: XCTestCase {
         for _ in 0..<8 { guard !data.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(data.isHittable)
         data.tap()
+        XCTAssertTrue(app.buttons["native.settings.import"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.data.restore.open"].exists)
         let scope = app.switches.firstMatch
         XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(scope.value as? String, "1")
+        XCTAssertFalse(app.shellElement("native.data.export.pending").exists)
         setShellSwitch(scope, to: "0")
         XCTAssertTrue(waitForShell(scope, property: "value", equals: "0"))
         XCTAssertTrue(scope.isEnabled, "An empty export scope must allow another selection.")

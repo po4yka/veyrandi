@@ -88,6 +88,26 @@ public struct NativeMessageCaptureStore: Sendable {
         }
     }
 
+    public enum Submission: Hashable, Sendable {
+        case saved(shortened: Bool)
+        case noAmount(shortened: Bool)
+        case unavailable
+    }
+
+    public static func submit(
+        _ text: String, spaceID: UUID?, receivedAt: Date, to store: Self?
+    ) -> Submission {
+        guard let store else { return .unavailable }
+        let request = NativeMessageCaptureRequest(spaceID: spaceID, text: text, receivedAt: receivedAt)
+        let shortened = request.text != text
+        do {
+            return try store.add(request) ? .saved(shortened: shortened) : .noAmount(shortened: shortened)
+        } catch {
+            NativeFailureLog.record("message capture save", error)
+            return .unavailable
+        }
+    }
+
     public func add(_ request: NativeMessageCaptureRequest) throws -> Bool {
         guard request.holdsAmount else { return false }
         try files.append(request)

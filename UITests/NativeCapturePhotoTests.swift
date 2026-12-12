@@ -62,6 +62,7 @@ extension NativeEntryTests {
         XCTAssertTrue(
             summary.waitForExistence(timeout: shellTimeout),
             "The receipt text becomes a draft. The run needs the synthetic receipt in the photo library first.")
+        chooseCaptureAccount(app)
         XCTAssertTrue(summary.label.contains("24.00"), summary.label)
         let keep = app.buttons["native.capture.keepImage"]
         XCTAssertTrue(keep.exists, "The image can be kept with the record.")

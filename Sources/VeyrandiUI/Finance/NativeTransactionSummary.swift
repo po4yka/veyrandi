@@ -50,7 +50,9 @@
                 if hidden || countOnly {
                     countLabel
                 } else {
-                    let title = Text.shell("Difference").font(.subheadline)
+                    let time = life
+                    let byCurrency = time == nil && totals.lines.count > 1
+                    let title = Text.shell(byCurrency ? "Difference by currency" : "Difference").font(.subheadline)
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline) {
                             title.fixedSize()
@@ -64,8 +66,8 @@
                     }
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
                         .fixedSize(horizontal: false, vertical: true)
-                    if let life {
-                        timeTile(life)
+                    if let time {
+                        timeTile(time)
                     } else if totals.lines.count > 2 || textSize.isAccessibilitySize {
                         stack
                     } else {

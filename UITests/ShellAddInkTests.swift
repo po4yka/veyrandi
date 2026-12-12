@@ -89,11 +89,8 @@ final class ShellAddInkTests: XCTestCase {
         attachment.lifetime = .keepAlways; add(attachment)
         do {
             let image = try XCTUnwrap(screenshot.image.cgImage)
-            let counts = try inkCounts(in: image)
-            let expected = dark ? counts.dark : counts.white
-            let opposite = dark ? counts.white : counts.dark
-            XCTAssertGreaterThanOrEqual(expected, 12, "The entry method glyph must use the selected on-tint ink.")
-            XCTAssertEqual(opposite, 0, "The entry method glyph must not use the other appearance's ink.")
+            let contrast = try NativeExactValuePixels.contrast(image)
+            XCTAssertGreaterThanOrEqual(contrast, 4.5, "The neutral method title must be legible on the native bar.")
         } catch { XCTFail("Could not read actual input-method ink: \(error)") }
     }
 

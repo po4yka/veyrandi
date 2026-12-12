@@ -6,9 +6,14 @@
 
     struct SubscriptionOwnerLabel: View {
         let owner: SubscriptionPlan
+        let number: Int
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
+            if hidden {
+                Text.shell("Subscription \(number)")
+            } else {
+                Text(verbatim: owner.subscription.name)
+            }
         }
     }
 

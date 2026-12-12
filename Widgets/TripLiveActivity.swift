@@ -11,7 +11,9 @@ struct TripLiveActivity: Widget {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.title).font(.headline)
                     Text(verbatim: model.dayOf).font(.subheadline)
-                    Text(verbatim: model.caption).font(.caption).foregroundStyle(.secondary)
+                    if model.isStale {
+                        Text(verbatim: model.updated).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(16)
@@ -27,7 +29,9 @@ struct TripLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) { Text(verbatim: model.title) }
                 DynamicIslandExpandedRegion(.trailing) { Text(verbatim: model.dayOf).font(.footnote) }
-                DynamicIslandExpandedRegion(.bottom) { Text(verbatim: model.caption).font(.caption) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if model.isStale { Text(verbatim: model.updated).font(.caption) }
+                }
             } compactLeading: {
                 suitcase(model)
             } compactTrailing: {
@@ -64,9 +68,5 @@ private struct TripActivityModel {
     var dayOf: String { text("Day \(state.day) of \(state.dayCount)") }
     var dayShort: String { text("Day \(state.day)") }
 
-    var caption: String {
-        var facts = [text("Open to view")]
-        if isStale { facts.append(text("Updated \(text.time(state.updatedAt, timeZoneID: timeZoneID))")) }
-        return text.facts(facts)
-    }
+    var updated: String { text("Updated \(text.time(state.updatedAt, timeZoneID: timeZoneID))") }
 }

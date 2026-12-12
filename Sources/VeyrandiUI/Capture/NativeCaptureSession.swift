@@ -96,18 +96,15 @@ public final class NativeCaptureSession {
             if cloud?.isDefault == true, phase == .input, envelope == nil { route = .cloud }
         }
         if ledger.book == nil { await ledger.load() }
-        guard unitID == nil else { return }
+        guard unit == nil else { return }
         do {
             let defaults = try await ledger.entryDefaults()
-            if let book = ledger.book, case .available(let unit) = defaults.selection(in: book) {
-                unitID = unit.id
-                return
-            }
+            guard unit == nil, let book = ledger.book, case .available(let account) = defaults.selection(in: book)
+            else { return }
+            unitID = account.id
         } catch {
-            unitID = units.first?.id
-            return
+            failure = .noAccount
         }
-        unitID = units.first?.id
     }
 
     public func analyze(today: FinancialDate, locale: Locale) {
@@ -230,9 +227,16 @@ extension NativeCaptureSession {
     }
 
     public func selectUnit(_ id: EntityID<AccountUnit>?) {
-        guard !hasRetainedCommand else { return }
+        guard !busy, !hasRetainedCommand, id != unitID else { return }
+        let firstChoice = unit == nil
         unitID = id
+        if unit != nil, failure == .noAccount { failure = nil }
+        keptDuplicates.removeAll()
         refreshDuplicates()
+        if firstChoice {
+            selected = NativeCaptureReview.initialSelection(cards, unit: unit).subtracting(duplicates.keys)
+            return
+        }
         let ready = Set(
             cards.filter { NativeCaptureReview.money($0, unit: unit) != nil && !needsDecision($0) }.map(\.id))
         selected = selected.intersection(ready)

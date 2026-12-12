@@ -154,7 +154,7 @@ struct SystemSurfaceContentParts {
         return .init(
             value: capital.netWorth.map { .init($0, isEstimated: capital.estimates.netWorth) },
             change: capital.monthChange.map { .init($0, isEstimated: capital.changeEstimated) },
-            changeSince: try query.period.start.adding(days: -1), trend: history.rows.compactMap(\.plotted))
+            changeSince: try query.period.start.adding(days: -1), trend: history.rows.map(\.plotted))
     }
 
     func trips(_ trips: [NativeOverviewTrip]) throws -> [SystemSurfaceTrip] {

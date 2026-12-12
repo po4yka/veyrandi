@@ -31,7 +31,7 @@ struct NativeCaptureSummaryText {
         var parts = names
         if summary.remaining > 0 { parts.append(connective(text("\(summary.remaining) more"))) }
         result.append(Self.joined(parts, locale: locale))
-        if let category = summary.categoryName {
+        if !hidden, let category = summary.categoryName {
             let joiner: String
             switch summary.count {
             case 1: joiner = " " + text(key: "capture.summary.in", "in") + " "

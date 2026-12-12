@@ -27,7 +27,7 @@
         @ViewBuilder func content(_ session: NativeAISettingsSession) -> some View {
             Section {
                 routeRow(session, .off, title: "Off", detail: "Ask AI and cloud analysis are off.")
-                routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
+                routeRow(session, .onDevice, title: "On this device", detail: "Nothing leaves this device.")
                 ForEach(NativeAIProvider.allCases, id: \.self) { provider in
                     NavigationLink {
                         if provider == .chatGPTPlan {
@@ -134,14 +134,12 @@
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
-                row("Apple Private Cloud Compute", "Needs an Apple entitlement for this app and iOS 27.", id: "pcc")
-                row(
-                    "Anthropic, paid by Veyrandi", "Needs a registered App Attest workspace that Veyrandi pays for.",
-                    id: "appAttest")
-            } header: {
-                Text.shell("Not available yet")
-            } footer: {
-                Text.shell("These routes stay off until their registration is complete.")
+                DisclosureGroup {
+                    row("Apple Private Cloud Compute", "Apple has not enabled this service for Veyrandi.", id: "pcc")
+                    row("Anthropic, paid by Veyrandi", "Veyrandi has not enabled this plan.", id: "appAttest")
+                } label: {
+                    Text.shell("Not available yet")
+                }
             }
         }
 
@@ -164,7 +162,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: provider.name)
-                    Text(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 if active { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }

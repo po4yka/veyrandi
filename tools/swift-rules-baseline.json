@@ -25,7 +25,7 @@
   "corner-radius-literal": {
     "App": 1,
     "Sources/VeyrandiUI": 19,
-    "Widgets": 3
+    "Widgets": 2
   },
   "data-migration": {},
   "debug-only-file": {},
@@ -119,8 +119,7 @@
   "system-text-style": {
     "App": 1,
     "Mac": 10,
-    "Share": 1,
-    "Sources/VeyrandiUI": 225,
+    "Sources/VeyrandiUI": 223,
     "Widgets": 29
   },
   "system-text-weight": {

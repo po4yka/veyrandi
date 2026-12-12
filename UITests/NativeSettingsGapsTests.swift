@@ -4,6 +4,26 @@ import XCTest
 final class NativeSettingsGapsTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
+    func testRussianAnalysisRoutesNameTheRecipientAndPayer() async {
+        let app = launchPreparedShell(NativeTestBook(currency: "EUR").account("Local"), ShellLaunch.russian)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("aiAnalysis", in: app)
+        let device = app.buttons["native.ai.route.device"]
+        XCTAssertTrue(device.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(device.label.contains("На этом устройстве"), device.label)
+        XCTAssertFalse(device.label.contains("iPhone"))
+        for provider in ["openai", "chatgpt-plan", "anthropic", "openrouter"] {
+            let route = app.buttons["native.ai.route." + provider]
+            XCTAssertTrue(route.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(route.label.contains("Получатель"), route.label)
+            XCTAssertTrue(route.label.contains("Оплата"), route.label)
+        }
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Analysis routes in Russian"
+        screen.lifetime = .keepAlways
+        add(screen)
+    }
+
     func testNewSpaceOpensAndRenameChangesItsName() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)

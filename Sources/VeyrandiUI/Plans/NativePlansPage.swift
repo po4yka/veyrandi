@@ -102,33 +102,35 @@
         @ViewBuilder private func content(_ book: NativeLifeBook) -> some View {
             let results = results
             header(book, results: results)
-            if book.plans.isEmpty {
-                empty("No plans yet", detail: "Plan a purchase before you pay for it.", id: "native.plans.empty")
+            if book.plans.isEmpty, view == .all, !hasFilters {
+                empty("No plans yet", id: "native.plans.empty")
+                createButtons(purchase: true, expense: true)
                 checkButton
-                createButtons(purchase: true, expense: true)
             } else if results.isEmpty, hasFilters {
-                empty("No matching plans", detail: nil, id: "native.plans.empty.filtered")
+                empty("No matching plans", id: "native.plans.empty.filtered")
                 Section { clearButton.buttonStyle(.actionCapsule) }
-                createButtons(purchase: true, expense: true)
+                createButtons(purchase: view != .expenses, expense: view != .purchases)
             } else if results.isEmpty, view == .waiting {
                 empty(
-                    "Nothing is waiting. Check a purchase before you buy.", detail: nil,
+                    "Nothing is waiting. Check a purchase before you buy.",
                     id: "native.plans.empty.waiting")
                 checkButton
             } else if results.isEmpty {
                 empty(
-                    view == .purchases ? "No purchases yet." : "No expenses yet.", detail: nil,
+                    view == .purchases ? "No purchases yet." : "No expenses yet.",
                     id: "native.plans.empty.view")
-                Section {
-                    Button {
-                        view = .all
-                    } label: {
-                        Text.shell("Show all plans")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.plans.showAll")
-                }
                 createButtons(purchase: view == .purchases, expense: view == .expenses)
+                if !book.plans.isEmpty {
+                    Section {
+                        Button {
+                            view = .all
+                        } label: {
+                            Text.shell("Show all plans")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.plans.showAll")
+                    }
+                }
             } else {
                 if hasFilters { Section { clearButton } }
                 Section {
@@ -208,15 +210,16 @@
                 || (wishlistOnly && view == .purchases)
         }
 
+    }
+
+    extension NativePlansPage {
         private func clear() {
             filters = .init()
             search = ""
             view = .all
             wishlistOnly = false
         }
-    }
 
-    extension NativePlansPage {
         private func portfolio(_ plans: [NativePlan]) -> NativePlanPortfolio? {
             guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
@@ -304,14 +307,9 @@
             Text(verbatim: NativePlanText.details(plan, locale: locale).joined(separator: " · "))
         }
 
-        private func empty(_ title: LocalizedStringKey, detail: LocalizedStringKey?, id: String) -> some View {
+        private func empty(_ title: LocalizedStringKey, id: String) -> some View {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text.shell(title).font(.headline)
-                    if let detail { Text.shell(detail).foregroundStyle(Lumen.secondaryInk) }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(id)
+                Text.shell(title).accessibilityIdentifier(id)
             }
         }
 

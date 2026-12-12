@@ -78,6 +78,25 @@ struct NativeMessageCaptureTests {
         }
     }
 
+    @Test func submissionDistinguishesStorageFailureAndShortenedInput() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = NativeMessageCaptureStore(directory: directory, now: Date.init)
+        let payment = "Paid 5 EUR"
+        let padding = String(repeating: " ", count: NativeCaptureInput.textLimit)
+        func submit(_ text: String) -> NativeMessageCaptureStore.Submission {
+            NativeMessageCaptureStore.submit(text, spaceID: nil, receivedAt: Date(), to: store)
+        }
+        #expect(NativeMessageCaptureStore.submit(payment, spaceID: nil, receivedAt: Date(), to: nil) == .unavailable)
+        try Data().write(to: directory)
+        #expect(submit(payment) == .unavailable)
+        try FileManager.default.removeItem(at: directory)
+        #expect(submit("Hello") == .noAmount(shortened: false))
+        #expect(submit("Hello" + padding + payment) == .noAmount(shortened: true))
+        #expect(submit(payment + padding + "End") == .saved(shortened: true))
+        #expect(store.pending().count == 1)
+    }
+
     @Test func aTextWithNoAmountHoldsNothingToKeep() {
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(NativeMessageCaptureRequest(spaceID: nil, text: "coffee 4.50", receivedAt: now).holdsAmount)

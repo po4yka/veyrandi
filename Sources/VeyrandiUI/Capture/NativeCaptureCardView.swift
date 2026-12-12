@@ -16,18 +16,17 @@
         var body: some View {
             Section {
                 toggle
-                Picker(selection: categoryBinding) {
-                    Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
-                    ForEach(categories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(Optional(category.id))
+                if !hidden {
+                    Picker(selection: categoryBinding) {
+                        Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
+                        ForEach(categories, id: \.id) { category in
+                            Text(verbatim: category.name).tag(Optional(category.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
+                    .disabled(session.busy || session.isLocked(card))
                 }
-                .disabled(session.busy || session.isLocked(card))
-                Text(quote)
-                    .font(.footnote)
-                    .foregroundStyle(Lumen.secondaryInk)
                 ForEach(issues, id: \.self) { issue in
                     Label {
                         Text.shell(message(issue))
@@ -90,7 +89,12 @@
         private var actions: some View {
             VStack(alignment: .leading) {
                 if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
-                edits
+                DisclosureGroup {
+                    Text(quote).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    edits
+                } label: {
+                    Text.shell("Source and corrections")
+                }
             }
             .disabled(session.busy || session.isLocked(card))
         }

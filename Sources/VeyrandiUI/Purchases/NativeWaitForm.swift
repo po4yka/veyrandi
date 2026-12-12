@@ -14,6 +14,7 @@
         @State private var name = ""
         @State private var amount = ""
         @State private var currency: Currency?
+        @Environment(\.amountsHidden) private var hidden
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var payee = ""
         @State private var desire = 0
@@ -23,6 +24,13 @@
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var id = UUID()
         @State private var plan = UUID()
+
+        @State private var initialCurrency: Currency?
+
+        private var edited: Bool {
+            !name.isEmpty || !amount.isEmpty || currency != initialCurrency || category != nil || !payee.isEmpty
+                || desire != 0 || !note.isEmpty || !reasons.isEmpty
+        }
 
         var body: some View {
             NavigationStack {
@@ -40,11 +48,8 @@
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
+                        NativePurchaseCancel(edited: edited, saving: session.isSaving)
+                            .accessibilityIdentifier("native.purchases.wait.cancel")
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -57,9 +62,13 @@
                         .accessibilityIdentifier("native.purchases.wait.save")
                     }
                 }
-                .onAppear { currency = currency ?? currencies.first }
+                .onAppear {
+                    guard initialCurrency == nil else { return }
+                    initialCurrency = currencies.first
+                    currency = initialCurrency
+                }
             }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(edited || session.isSaving)
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
@@ -80,13 +89,15 @@
                     Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.purchases.wait.currency")
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                if !hidden {
+                    Picker(selection: $category) {
+                        Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
+                            Text(verbatim: $0.name).tag(Optional($0.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
                 }
                 TextField(text: $payee) { Text.shell("Shop").foregroundStyle(Lumen.secondaryInk) }
             }

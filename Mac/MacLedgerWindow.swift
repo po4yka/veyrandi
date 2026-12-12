@@ -52,9 +52,12 @@ struct MacLedgerWindow: View {
         }
         .toolbar {
             if !covered {
-                if !entryUnits.isEmpty {
-                    Button("New expense", systemImage: "plus") { beginExpense() }
-                        .disabled(!canEnterExpense)
+                if !entryUnits.isEmpty || entryInput.hasExpenseDraft {
+                    Button(
+                        entryInput.hasExpenseDraft ? LocalizedStringKey("Resume expense") : "New expense",
+                        systemImage: entryInput.hasExpenseDraft ? "pencil" : "plus"
+                    ) { beginExpense() }
+                    .disabled(!canEnterExpense)
                 }
                 if ledger.read != nil && !showingPanel && !enteringExpense {
                     Button("iCloud sync", systemImage: "icloud") { ledger.syncPanel = windowID }
@@ -70,7 +73,7 @@ struct MacLedgerWindow: View {
         }
         .focusedSceneValue(
             \.macExpenseEntry,
-            canEnterExpense ? Binding(get: { enteringExpense }, set: { if $0 { beginExpense() } }) : nil
+            canEnterExpense ? Binding(get: { entryInput.hasExpenseDraft }, set: { if $0 { beginExpense() } }) : nil
         )
         .onAppear {
             active = NSApp.isActive
@@ -105,12 +108,13 @@ struct MacLedgerWindow: View {
     private func beginExpense() {
         guard canEnterExpense else { return }
         let units = entryUnits
-        entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        entryInput.beginExpense(from: units.first { $0.id == selectedUnit } ?? units.first)
         enteringExpense = true
     }
 
     private var canEnterExpense: Bool {
-        !covered && !showingPanel && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+        !covered && !showingPanel && !enteringExpense && !ledger.busy
+            && (!entryUnits.isEmpty || entryInput.hasExpenseDraft)
     }
 
     private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
@@ -264,7 +268,8 @@ extension MacLedgerWindow {
         let events = book.events.filter {
             $0.metadata.state.hasFinancialEffect && $0.components.contains { $0.purpose == .expense }
         }
-        .sorted { $0.metadata.createdAt > $1.metadata.createdAt }
+        .sorted { ($0.dates.financialDate, $0.metadata.createdAt) > ($1.dates.financialDate, $1.metadata.createdAt) }
+        let names = MacJournalNames(book)
         Group {
             if events.isEmpty {
                 ContentUnavailableView("No expenses", systemImage: "list.bullet")
@@ -277,6 +282,8 @@ extension MacLedgerWindow {
                             } else {
                                 Text("Expense")
                             }
+                            let detail = names.detail(event)
+                            if !detail.isEmpty { Text(verbatim: detail).font(.subheadline) }
                             MacFinancialDateText(day: event.dates.financialDate)
                                 .font(.footnote).foregroundStyle(.secondary)
                         }

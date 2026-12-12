@@ -138,7 +138,9 @@ final class NativePurchaseSheetTests: XCTestCase {
         setShellSwitch(amounts, to: "1")
         app.shellElement("shell.sheet.close").tap()
         tap(app.buttons["native.purchases.open"], in: app)
-        for predicate in [wait, cap] {
+        XCTAssertFalse(app.buttons.matching(cap).firstMatch.exists, "The hidden limit keeps its category private.")
+        let hiddenCap = NSPredicate(format: "label BEGINSWITH %@", "Category: at most")
+        for predicate in [wait, hiddenCap] {
             let masked = app.buttons.matching(predicate).firstMatch
             reveal(masked, in: app)
             XCTAssertTrue(masked.waitForExistence(timeout: shellTimeout))

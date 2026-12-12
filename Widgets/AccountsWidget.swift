@@ -47,6 +47,7 @@ struct AccountsLines {
             facts = [page.valuesDay, countPhrase]
         } else if let date = accounts.ratesDate {
             facts = [text("Rates of \(text.dayMonth(date))")]
+            if page.isStale { facts.insert(page.valuesDay, at: 0) }
         } else {
             facts = [page.valuesDay]
         }
@@ -117,12 +118,12 @@ struct AccountsLines {
     }
 
     private var label: String {
-        if page.isHidden { return page.hiddenLabel(.accounts, period: text("today")) }
+        if page.isHidden { return page.hiddenLabel(.accounts, period: page.spokenValuesDay) }
         let total = accounts.total.map { text.spoken($0) } ?? text("incomplete total")
         let inAccounts = text("in \(accounts.rows.count) accounts")
-        var label = text("\(name), \(page.space): \(total) \(inAccounts) as of today")
+        var label = text("\(name), \(page.space): \(total) \(inAccounts) as of \(page.spokenValuesDay)")
         if page.family != .systemSmall, let date = accounts.ratesDate {
-            label = text("\(name), \(page.space): \(total) \(inAccounts) at the rates of \(text.spokenDay(date))")
+            label = text.clauses([label, text("Rates of \(text.spokenDayMonth(date))")])
         }
         var clauses = [label]
         if accounts.missingRates > 0 { clauses.append(text("\(accounts.missingRates) rates missing")) }

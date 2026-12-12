@@ -207,7 +207,14 @@ final class NativeLockTests: XCTestCase {
         openSettingsPage("privacy", in: app)
         let preference = app.shellElement("native.settings.lock")
         XCTAssertTrue(preference.waitForExistence(timeout: shellTimeout))
+        let noLock = app.staticTexts["The app opens without authentication."]
+        let lock = app.staticTexts[
+            "Restarting the app always locks it. System authentication restores your page and draft."]
+        XCTAssertTrue(noLock.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(lock.exists)
         setShellSwitch(preference, to: "1")
+        XCTAssertTrue(lock.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(noLock.exists)
         XCTAssertTrue(waitForShell(preference, property: "value", equals: "1"))
         let lockNow = app.shellElement("native.settings.lockNow")
         XCTAssertTrue(lockNow.waitForExistence(timeout: shellTimeout))

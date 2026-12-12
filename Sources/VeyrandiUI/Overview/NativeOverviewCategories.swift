@@ -92,6 +92,7 @@
         let route: (NativeOverviewCategory) -> ShellRoute
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(ShellState.self) private var shell
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var selection: NativeOverviewCategoryKey?
@@ -196,7 +197,7 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
             ZStack(alignment: .leading) {
-                if let selected {
+                if let selected, !visible.contains(where: { $0.selectionKey == selected.selectionKey }) {
                     layout {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Circle().fill(OverviewColors.category(selected)).frame(width: 8, height: 8)
@@ -236,7 +237,9 @@
 
         private func row(_ category: NativeOverviewCategory, index: Int) -> some View {
             let isSelected = selection == category.selectionKey
-            return NavigationLink(value: route(category)) {
+            return Button {
+                shell.open(route(category))
+            } label: {
                 categoryRow(category, index: index)
                     .padding(.horizontal, 8)
                     .background {
@@ -248,13 +251,8 @@
                     }
                     .padding(.horizontal, -8)
             }
-            .buttonStyle(.lumenPress)
-            .navigationLinkIndicatorVisibility(.hidden)
-            .simultaneousGesture(
-                TapGesture().onEnded {
-                    withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = category.selectionKey }
-                }
-            )
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("native.categories.recordLink.\(index)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
 

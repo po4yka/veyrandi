@@ -146,7 +146,7 @@
             case .needsDownload:
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(
-                        "The speech model for this language is not on this iPhone. The download comes from Apple.")
+                        "The speech model for this language is not on this device. The download comes from Apple.")
                     Button {
                         if let transcriber = services?.transcriber {
                             Task { await recorder.download(transcriber, locale: locale) }

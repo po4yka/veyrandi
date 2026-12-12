@@ -241,6 +241,10 @@ public struct SystemSurfaceUpcoming: Hashable, Sendable, Codable {
         self.horizonEnd = horizonEnd; self.total = total; self.items = items
     }
 
+    public func coversNext14Days(on day: FinancialDate) -> Bool {
+        day.days(to: horizonEnd) >= 13
+    }
+
     public enum DueAnswer: Hashable, Sendable {
         case payment(Item)
         case noneDue
@@ -254,7 +258,7 @@ public struct SystemSurfaceUpcoming: Hashable, Sendable, Codable {
                 && $0.title.compare(title, options: .caseInsensitive) == .orderedSame
         }.min { ($0.date, $0.id) < ($1.date, $1.id) }
         if let match { return .payment(match) }
-        return today.days(to: horizonEnd) >= 13 ? .noneDue : .needsUpdate
+        return coversNext14Days(on: today) ? .noneDue : .needsUpdate
     }
 
     public var titles: [String] { Set(items.map(\.title)).sorted() }
@@ -264,10 +268,12 @@ public struct SystemSurfaceNetWorth: Hashable, Sendable, Codable {
     public let value: SystemSurfaceAmount?
     public let change: SystemSurfaceAmount?
     public let changeSince: FinancialDate?
-    public let trend: [Double]
+    public let trend: [Double?]
+
+    public var trendRuns: [Range<Int>] { trend.split(separator: nil).map(\.indices) }
 
     public init(
-        value: SystemSurfaceAmount?, change: SystemSurfaceAmount?, changeSince: FinancialDate?, trend: [Double]
+        value: SystemSurfaceAmount?, change: SystemSurfaceAmount?, changeSince: FinancialDate?, trend: [Double?]
     ) {
         self.value = value; self.change = change; self.changeSince = changeSince; self.trend = trend
     }

@@ -18,8 +18,10 @@
         }
     }
 
-    struct NativeDataExport: View {
+    struct NativeDataExport<ImportAction: View>: View {
         let session: NativeDataExportSession
+        let isExample: Bool
+        @ViewBuilder let importAction: ImportAction
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var selectedSpaces: Set<SpaceID> = []
@@ -29,7 +31,12 @@
 
         var body: some View {
             LumenList {
-                NativeDataRestoreLink()
+                Section {
+                    if session.delivery == nil && !session.retentionPending {
+                        importAction.disabled(session.isBusy)
+                    }
+                    NativeDataRestoreLink()
+                }
                 if let delivery = session.delivery {
                     if delivery.state == .awaitingReview {
                         if showsRecovery {
@@ -46,14 +53,14 @@
                     retentionRecovery
                 } else {
                     creation
-                    pendingOriginals
+                    if !session.pending.isEmpty { pendingOriginals }
                 }
                 if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing file")) }
                 if session.failed {
                     Text.shell(LocalizedStringKey(session.failureExplanationKey))
                 }
             }
-            .navigationTitle(Text.shell("Local data"))
+            .navigationTitle(Text.shell("Import and export"))
             .task {
                 await session.load()
                 if selectedSpaces.isEmpty, let selected = session.selectedSpaceID { selectedSpaces = [selected] }
@@ -105,9 +112,13 @@
                                 }
                             })
                     ) {
-                        Text(
-                            verbatim: labels?.listedLabel(for: book, hidden: hidden, locale: locale)
-                                ?? Localizer(locale: locale)("Unavailable"))
+                        if !hidden, isExample, book.spaceID == session.selectedSpaceID {
+                            Text.shell("Example book")
+                        } else {
+                            Text(
+                                verbatim: labels?.listedLabel(for: book, hidden: hidden, locale: locale)
+                                    ?? Localizer(locale: locale)("Unavailable"))
+                        }
                     }
                     .disabled(session.isBusy)
                     .accessibilityIdentifier("native.data.export.book.\(book.spaceID.rawValue.uuidString)")
@@ -196,6 +207,9 @@
                     spaceIDs: session.books.filter { selectedSpaces.contains($0.spaceID) }.map(\.spaceID))
             }
         }
+    }
+
+    private extension NativeDataExport {
         private func scope(_ delivery: NativeDataDeliverySnapshot) -> some View {
             Section {
                 Text.shell(delivery.prepared.payload.requiresReadableReview ? "File scope" : "Backup scope")

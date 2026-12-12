@@ -30,7 +30,7 @@
                 await session.refreshAccount(provider)
             }
             .confirmationDialog(
-                Text.shell("Remove the key from this iPhone?"), isPresented: $askRemove, titleVisibility: .visible
+                Text.shell("Remove the key from this device?"), isPresented: $askRemove, titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
                     Task { await session.removeKey(provider) }
@@ -51,7 +51,7 @@
                 Text.shell("Your key")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("The key stays in the Keychain of this iPhone and does not sync.")
+                    Text.shell("The key stays in the Keychain of this device and does not sync.")
                     Text.shell("Veyrandi never shows it again, logs it, or puts it in a backup.")
                     if provider == .openRouter {
                         Text.shell("Before each request, Veyrandi reads the usage of this key from OpenRouter.")
@@ -171,7 +171,7 @@
                     Text.shell("No requests this month.").foregroundStyle(Lumen.secondaryInk)
                 }
             } header: {
-                Text.shell("This month on this iPhone")
+                Text.shell("This month on this device")
             } footer: {
                 Text.shell("Charges use reported tokens and dated prices. Your provider account has the exact charge.")
             }

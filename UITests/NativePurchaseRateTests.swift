@@ -56,8 +56,13 @@ final class NativePurchaseRateTests: XCTestCase {
         check.tap()
         fill(app, "native.purchases.check", currency: "USD")
         let category = app.shellElement("native.purchases.check.category")
-        category.tap()
-        app.buttons[groceries(language)].firstMatch.tap()
+        if hidden {
+            XCTAssertFalse(category.exists)
+            XCTAssertFalse(app.buttons[groceries(language)].firstMatch.exists)
+        } else {
+            category.tap()
+            app.buttons[groceries(language)].firstMatch.tap()
+        }
         let gap = text(containing: caption, in: app)
         revealInSheet(gap, in: app)
         XCTAssertTrue(gap.exists)

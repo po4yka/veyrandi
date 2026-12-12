@@ -2,6 +2,16 @@ import Foundation
 import XCTest
 
 extension NativeEntryTests {
+    func chooseCaptureAccount(_ app: XCUIApplication) {
+        let account = app.shellElement("native.capture.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.capture.save"].isEnabled)
+        account.tap()
+        let source = app.buttons["Entry source · EUR"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        source.tap()
+    }
+
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
@@ -13,8 +23,9 @@ extension NativeEntryTests {
         app.buttons["native.capture.analyze"].tap()
         let summary = app.shellElement("native.capture.summary")
         XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
+        chooseCaptureAccount(app)
         XCTAssertEqual(summary.label, "Two expenses: Coffee €4.50 and lunch €12.00.")
-        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 2 of 2")
         capture(app, name: "Native Capture review drafts EN")
         let save = app.buttons["native.capture.save"]
         XCTAssertEqual(save.label, "Save selected (2)")
@@ -44,7 +55,7 @@ extension NativeEntryTests {
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(
             sentence.label,
-            "Your text, 24 characters, goes to Test recipient. Everything else stays on this iPhone.")
+            "Your text, 24 characters, goes to Test recipient. Everything else stays on this device.")
         XCTAssertEqual(app.shellElement("native.capture.send.payload").label, "Coffee 4.50, lunch 12.00")
         XCTAssertFalse(app.shellElement("native.capture.summary").exists)
         capture(app, name: "Native Capture review the data to send EN")
@@ -63,11 +74,12 @@ extension NativeEntryTests {
         text.tap(); text.typeText("Gym 35 every month")
         app.buttons["native.capture.analyze"].tap()
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 0 of 1")
+        chooseCaptureAccount(app)
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 0 of 1")
         let plan = app.buttons["native.capture.planCard"]
         XCTAssertTrue(plan.waitForExistence(timeout: shellTimeout), "A clear repeat offers Save as planned.")
         plan.tap()
-        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 1 of 1")
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 1 of 1")
         capture(app, name: "Native Capture planned card EN")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 planned payment"].waitForExistence(timeout: shellTimeout))
@@ -86,6 +98,7 @@ extension NativeEntryTests {
             text.tap(); text.typeText(words)
             app.buttons["native.capture.analyze"].tap()
             XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+            chooseCaptureAccount(app)
         }
         analyze("Coffee 4.50")
         app.buttons["native.capture.save"].tap()
@@ -94,7 +107,7 @@ extension NativeEntryTests {
 
         analyze("Coffee 4.50; lunch 12 or 15")
         capture(app, name: "Native Capture duplicate and check EN")
-        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 0 of 2")
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 0 of 2")
         let duplicate = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Possible duplicate"))
             .firstMatch
         XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout), "The earlier record is named.")

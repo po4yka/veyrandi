@@ -69,6 +69,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @State private var unit: EntityID<AccountUnit>?
+        @Environment(\.amountsHidden) private var hidden
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var failed = false
         @State private var saving = false
@@ -125,13 +126,15 @@
                 } label: {
                     Text.shell("Account")
                 }
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                if !hidden {
+                    Picker(selection: $category) {
+                        Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
+                            Text(verbatim: $0.name).tag(Optional($0.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
                 }
             } footer: {
                 if units.isEmpty { Text.shell("No account holds the currency of this payment.") }

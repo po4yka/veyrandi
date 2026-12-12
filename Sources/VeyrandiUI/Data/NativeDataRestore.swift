@@ -61,8 +61,8 @@
                         NativeDataRestoreReview(session: session, review: review, askDiscard: $askDiscard)
                     } else {
                         input
-                        pending
-                        NativeDataRestoreHistory(results: session.results)
+                        if !session.pending.isEmpty { pending }
+                        if !session.results.isEmpty { NativeDataRestoreHistory(results: session.results) }
                     }
                 }
                 if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing restore")) }

@@ -2,6 +2,51 @@ import XCTest
 
 @MainActor
 final class NativeWaitCommitmentTests: XCTestCase {
+    func testHiddenPayAndPurchaseDraft() async {
+        let app = launchPreparedShell(
+            .entrySource, ShellLaunch.english + ["-native-test-pay-rate", "37", "EUR"])
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hidden = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(hidden, to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let check = app.buttons["native.purchases.check"]
+        let name = app.textFields["native.purchases.check.name"]
+        let cancel = app.buttons["native.purchases.check.cancel"]
+        lifeTap(check, in: app)
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(check, in: app)
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.purchases.check.category").exists)
+        name.tap(); name.typeText("Headphones")
+        cancel.tap()
+        let discard = app.buttons["Discard changes"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        let rate = app.textFields["native.purchases.payBasis"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((rate.value as? String ?? "").contains("37"))
+        rate.tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("37"))
+        rate.typeText("41")
+        XCTAssertTrue(waitForValue("41", of: rate))
+        app.textFields["native.purchases.threshold"].tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("41"))
+        rate.tap()
+        rate.typeText("42.00")
+        XCTAssertTrue(waitForValue("42.00", of: rate))
+        let save = app.buttons["native.purchases.payBasis.save"]
+        save.tap()
+        XCTAssertEqual(pollUntil { !save.isEnabled && !(rate.value as? String ?? "").contains("42") }, .completed)
+        rate.tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("42"))
+    }
+
     func testWaitRuleSetsTheDaysOfTheCheck() {
         let app = launchLifeExample()
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)

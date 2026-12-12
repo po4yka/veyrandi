@@ -56,7 +56,6 @@
             let lists = book.shoppingLists.filter { visible($0.archived) }
             return Section {
                 createButton("New shopping list", kind: .list)
-                if lists.isEmpty { empty("Add a list for your next purchase.") }
                 ForEach(lists) { list in
                     row(
                         list.name, archived: list.archived,
@@ -73,7 +72,6 @@
             let windows = book.weekendWindows.filter { visible($0.archived) }
             return Section {
                 createButton("New weekend budget", kind: .window)
-                if windows.isEmpty { empty("Add a weekend budget to follow its spending.") }
                 ForEach(windows) { window in
                     row(
                         window.name, archived: window.archived,
@@ -90,7 +88,6 @@
             let jobs = book.jobs.filter { visible($0.archived) }
             return Section {
                 createButton("New job", kind: .job)
-                if jobs.isEmpty { empty("Add a job to estimate pay from its shifts.") }
                 ForEach(jobs) { job in
                     row(
                         job.name, archived: job.archived,
@@ -107,7 +104,6 @@
             let habits = book.habits.filter { visible($0.archived) }
             return Section {
                 createButton("New habit", kind: .habit)
-                if habits.isEmpty { empty("Add a habit to follow its streak and avoided cost.") }
                 ForEach(habits) { habit in
                     row(
                         habit.name, archived: habit.archived,
@@ -124,7 +120,6 @@
             let items = book.ownedItems.filter { visible($0.archived) }
             return Section {
                 createButton("New owned item", kind: .item)
-                if items.isEmpty { empty("Add an item to keep its proof and warranty dates.") }
                 ForEach(items) { item in
                     row(
                         item.name, archived: item.archived,
@@ -148,14 +143,6 @@
             .buttonStyle(.actionCapsule)
             .disabled(life?.isSaving ?? true)
             .accessibilityIdentifier("native.life.new.\(kind.rawValue)").nativeWriteControl()
-        }
-
-        private func empty(_ sentence: LocalizedStringKey) -> some View {
-            VStack(alignment: .leading, spacing: 4) {
-                Text.shell("No records yet.")
-                Text.shell(sentence).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-            }
-            .accessibilityElement(children: .combine)
         }
 
         private func row(_ name: String, archived: Bool, route: ShellRoute) -> some View {

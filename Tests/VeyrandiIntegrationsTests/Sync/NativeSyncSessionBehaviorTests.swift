@@ -151,6 +151,21 @@ struct NativeSyncSessionBehaviorTests {
         #expect(await cloud.count == 2)
     }
 
+    @Test func failedSyncWithNoLocalEditsDoesNotShowAnEmptyOutbox() async throws {
+        let phone = try await device()
+        defer { phone.remove() }
+        await phone.session.enable()
+        #expect(phone.session.showsEmptyOutbox)
+        await phone.cloud.fail(with: URLError(.notConnectedToInternet))
+        await phone.session.sync()
+        #expect(phone.session.failure == .transport)
+        #expect(phone.session.status.waitingCommands == 0)
+        #expect(!phone.session.showsEmptyOutbox)
+        await phone.cloud.fail(with: nil)
+        await phone.session.sync()
+        #expect(phone.session.showsEmptyOutbox)
+    }
+
     @Test func cancelledSyncKeepsTheEarlierFailure() async throws {
         let phone = try await device()
         defer { phone.remove() }

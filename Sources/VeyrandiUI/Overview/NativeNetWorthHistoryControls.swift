@@ -71,8 +71,10 @@
                         ForEach(history.comparison) { row in figure(row) }
                     }
                 }
-                Text.shell("The chart needs three calculated net worth values.")
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                if history.comparison.count == 1 {
+                    Text.shell("The chart needs three calculated net worth values.")
+                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
             .accessibilityIdentifier("native.chart.netWorthHistory.comparison")
         }

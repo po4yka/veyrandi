@@ -102,7 +102,7 @@
                 if processing != nil { ProgressView() }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Veyrandi reads the image on this iPhone. You can choose to attach it to the record.")
+                    Text.shell("Veyrandi reads the image on this device. You can choose to attach it to the record.")
                     footer
                 }
             }
