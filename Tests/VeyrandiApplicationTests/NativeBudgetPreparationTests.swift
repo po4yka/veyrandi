@@ -19,6 +19,19 @@ struct NativeBudgetPreparationTests {
             horizonEnd: try fixture.day.adding(days: 27))
         #expect(input.currency == nil)
         input.name = "Fortnight"; input.currency = .eur; input.cycle = .weeks(2); input.rollover = .signed
+        let draft = NativeDraftProjection.budget(input, .init(limit: try Money("150", currency: .eur)))
+        let preview = try draft.evaluate(
+            read: read, today: fixture.day, rates: [], deviceID: fixture.device, at: fixture.instant)
+        guard case .reserve(let pace) = preview else {
+            Issue.record("Expected a budget reserve")
+            return
+        }
+        #expect(try pace.remaining?.money == Money("150", currency: .eur))
+        #expect(read.ledger.planning.budgets.isEmpty)
+        let after = try draft.evaluate(
+            read: read, today: input.horizonEnd.adding(days: 1), rates: [], deviceID: fixture.device,
+            at: fixture.instant)
+        if after != nil { Issue.record("No current period exists beyond the horizon") }
         let prepared = try NativeBudgetPreparation.prepare(
             input, amounts: .init(limit: Money("150", currency: .eur)),
             read: read, deviceID: fixture.device, at: fixture.instant)

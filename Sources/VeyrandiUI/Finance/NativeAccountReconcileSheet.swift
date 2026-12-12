@@ -135,17 +135,15 @@
                 } label: {
                     Text.shell("Book balance")
                 }
-                LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(difference)).monospacedDigit()
-                        .accessibilityIdentifier("native.account.reconcile.difference").foregroundStyle(
-                            Lumen.secondaryInk)
-                } label: {
-                    Label {
-                        Text.shell("Difference")
-                    } icon: {
-                        Image(systemName: difference.isZero ? "checkmark.circle" : "equal.circle")
-                    }
+                VStack(spacing: 6) {
+                    BalanceComparison(matches: difference.isZero)
+                    Text(verbatim: Localizer(locale: locale).money(difference, signed: !difference.isZero))
+                        .font(Lumen.figureFont(26, weight: .semibold, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.account.reconcile.difference")
+                    Text.shell("Difference").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }
+                .frame(maxWidth: .infinity)
             } footer: {
                 if difference.isZero {
                     Text.shell("The book matches the statement.")
@@ -177,6 +175,23 @@
                 failed = true
                 if ledger.failure != .unknownOutcome { self.pending = nil }
             }
+        }
+    }
+
+    private struct BalanceComparison: View {
+        let matches: Bool
+        @Environment(\.accessibilityReduceMotion) private var reduced
+
+        var body: some View {
+            ZStack {
+                Capsule().frame(width: matches ? 0 : 78, height: 1)
+                Circle().frame(width: 7, height: 7).offset(x: matches ? 0 : -44)
+                Circle().strokeBorder(lineWidth: 2).frame(width: 14, height: 14)
+                    .offset(x: matches ? 0 : 44)
+            }
+            .foregroundStyle(.tint)
+            .animation(reduced ? nil : Motion.settle(Motion.fast), value: matches)
+            .accessibilityHidden(true)
         }
     }
 #endif

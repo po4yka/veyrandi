@@ -47,6 +47,12 @@ public enum NativeGoalAssignmentPreparation {
     public static func prepare(
         _ input: NativeGoalAssignmentInput, amount: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeGoalAssignmentPrepared {
+        try trial(input, amount: amount, read: read, deviceID: deviceID, at: instant).prepared
+    }
+
+    static func trial(
+        _ input: NativeGoalAssignmentInput, amount: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
+    ) throws -> (prepared: NativeGoalAssignmentPrepared, book: LedgerBook) {
         let goal = input.goal.goal
         let target = input.goal.target
         guard goal.metadata.spaceID == read.ledger.spaceID else { throw DomainValidationError.scopeMismatch }
@@ -73,8 +79,8 @@ public enum NativeGoalAssignmentPreparation {
                 payloadDigest: digest(review, transfer: input.transferFrom, deviceID: deviceID)),
             operations: (transfer.map { [.event($0)] } ?? []) + [.receivedCashAssignment(review)],
             authorDeviceID: deviceID, detailedHistory: true)
-        _ = try read.ledger.applying(command, at: instant)
-        return .init(command: command, expectedBasis: read.basis, review: review)
+        let trial = try read.ledger.applying(command, at: instant)
+        return (.init(command: command, expectedBasis: read.basis, review: review), trial.book)
     }
 
     static func requireSource(_ source: FundingSource, currency: Currency, book: LedgerBook) throws {

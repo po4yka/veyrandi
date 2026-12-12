@@ -14,6 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
+            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
             Section {
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
@@ -49,7 +50,6 @@
             } header: {
                 Text.shell("Before you buy")
             }
-            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
         }
 
         @ViewBuilder private var actions: some View {
@@ -234,12 +234,22 @@
                         } label: {
                             Text.shell("Extra cost")
                         }
-                        ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
-                            LabeledContent {
-                                Text(verbatim: text.money(payment.total)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
+                        NativeScheduleLine(
+                            points: preview.payments.prefix(3).map {
+                                NativeSchedulePoint(day: $0.day, amount: $0.total, estimated: false)
+                            })
+                        if preview.payments.count > 3 {
+                            DisclosureGroup {
+                                ForEach(preview.payments, id: \.day) { payment in
+                                    LabeledContent {
+                                        Text(verbatim: text.money(payment.total)).monospacedDigit()
+                                            .foregroundStyle(Lumen.secondaryInk)
+                                    } label: {
+                                        Text(verbatim: text.day(payment.day))
+                                    }
+                                }
                             } label: {
-                                Text(verbatim: text.day(payment.day))
+                                Text.shell("Payment schedule")
                             }
                         }
                     }

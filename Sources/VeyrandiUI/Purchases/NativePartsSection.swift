@@ -67,14 +67,11 @@
                         selection: Binding(get: { fields.first ?? now }, set: { fields.first = $0 }),
                         displayedComponents: .date
                     ) { Text.shell("First payment") }
-                    TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.check.fees")
-                    TextField(text: $fields.interest) {
-                        Text.shell("Interest in total").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.interest")
+                    NativeLifeAmountField(
+                        title: "Fees in total", text: $fields.fees, identifier: "native.purchases.check.fees")
+                    NativeLifeAmountField(
+                        title: "Interest in total", text: $fields.interest,
+                        identifier: "native.purchases.check.interest")
                 }
             } footer: {
                 if enabled {

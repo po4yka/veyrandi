@@ -12,6 +12,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dismiss) private var dismiss
         @State private var submission: NativeOccurrenceSubmission?
         @State private var name = ""
@@ -111,8 +112,6 @@
             seed == nil ? NativeRepeatFrequency.allCases.filter { $0 != .never } : NativeRepeatFrequency.allCases
         }
 
-        private var showsSchedule: Bool { original == nil || frequency != .never }
-
         @ViewBuilder private var formContent: some View {
             Section {
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
@@ -121,7 +120,10 @@
                 NativeBudgetMoneyField(
                     label: Text.shell("Amount"), text: $amountText,
                     identifier: "native.repeating.amount", focused: $focus, typedFields: $typedFields,
-                    currencyCode: currency?.code)
+                    currencyCode: currency?.code
+                )
+                .contentTransition(.opacity)
+                .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: currency)
                 Toggle(isOn: $isEstimate) { Text.shell("Estimated amount") }
                     .accessibilityIdentifier("native.repeating.estimate")
                 accountPicker
@@ -134,7 +136,7 @@
                         .accessibilityIdentifier("native.repeating.failure")
                 }
             }
-            if showsSchedule { scheduleSection }
+            if original == nil || frequency != .never { scheduleSection }
             if !hidden {
                 TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
             }
@@ -160,9 +162,8 @@
                 }
                 .accessibilityIdentifier("native.repeating.frequency")
                 if let startDay {
-                    NativeBudgetDatePicker(
-                        title: dateTitle, selection: startBinding,
-                        day: startDay)
+                    NativeBudgetDatePicker(title: dateTitle, selection: startBinding, day: startDay)
+                    NativeScheduleWeek(selection: startBinding, earliest: earliest.flatMap(NativeFinancialDay.from))
                 }
                 if frequency == .monthly, scheduleDay > 28 {
                     Picker(selection: $missingDay) {
@@ -171,6 +172,9 @@
                     } label: {
                         Text.shell("When the month has no such day")
                     }
+                }
+                if !hidden, frequency != .never, loaded {
+                    NativeScheduleLine(payment: input, editing: original != nil, ledger: ledger, date: referenceDate)
                 }
             }
         }
@@ -340,9 +344,9 @@
             }
         }
 
-        private func prepare() throws -> NativeOccurrencePrepared {
+        private func input() throws -> NativeRepeatingPaymentInput {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, let read = ledger.financialRead, let startDay, let currency, let unitID,
+            guard !trimmed.isEmpty, let startDay, let currency, let unitID,
                 let schedule = frequency.schedule(keeping: loadedSchedule, start: startDay),
                 let amount = LocalizedMoneyInput.money(amountText, currency: currency, locale: locale)
             else { throw NativeOccurrenceInputError.missing }
@@ -353,13 +357,18 @@
                 note: note.isEmpty ? nil : note, schedule: schedule, missingDay: missingDay, start: startDay,
                 timeZoneIdentifier: loadedZone ?? TimeZone.current.identifier)
             input.repeats = frequency != .never
+            if let original { input.id = original }
+            return input
+        }
+
+        private func prepare() throws -> NativeOccurrencePrepared {
+            guard let read = ledger.financialRead else { throw NativeOccurrenceInputError.missing }
+            let input = try input()
             let stamp = NativeOccurrenceStamp(
                 operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now())
-            if let original {
-                input.id = original
-                return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
-            }
-            return try NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
+            return original == nil
+                ? try NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
+                : try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
         }
     }
 #endif

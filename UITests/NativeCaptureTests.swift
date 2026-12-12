@@ -15,6 +15,14 @@ extension NativeEntryTests {
         XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(summary.label, "Two expenses: Coffee €4.50 and lunch €12.00.")
         XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        let source = app.buttons["native.capture.sourceExcerpt"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        showCoreControl(source, in: app)
+        source.tap()
+        XCTAssertTrue(
+            app.staticTexts["From: Coffee 4.50, lunch 12.00"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        source.tap()
         capture(app, name: "Native Capture review drafts EN")
         let save = app.buttons["native.capture.save"]
         XCTAssertEqual(save.label, "Save selected (2)")

@@ -65,11 +65,19 @@
                 Text.shell(title).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
                 TextField(
                     text: Binding(
-                        get: { !hidden || focused == identifier ? text.wrappedValue : "" },
+                        get: {
+                            nameDisplay.text(
+                                text.wrappedValue, hidden: hidden,
+                                focused: focused == identifier && editedExtra == identifier)
+                        },
                         set: { value in
-                            guard !hidden || focused == identifier else { return }
-                            text.wrappedValue = value
-                        }), prompt: Text(verbatim: "0")
+                            if let replacement = nameDisplay.replace(
+                                value, hidden: hidden, focused: focused == identifier)
+                            {
+                                editedExtra = identifier
+                                text.wrappedValue = replacement
+                            }
+                        }), prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .accessibilityLabel(Text.shell(title))
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()

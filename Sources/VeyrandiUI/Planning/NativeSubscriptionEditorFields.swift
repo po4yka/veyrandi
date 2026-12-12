@@ -6,8 +6,10 @@
 
     struct NativeSubscriptionEditorFields: View {
         @Binding var fields: NativeSubscriptionFields
+        @Binding var drafts: NativeCurrencyDraft<(String, String, String)>
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         let focus: FocusState<String?>.Binding
         let now: Date
         let invalid: Bool
@@ -28,6 +30,20 @@
                     }
                 }
                 .onChange(of: focus.wrappedValue) { _, _ in typed.removeAll() }
+                .onChange(of: hidden) {
+                    focus.wrappedValue = nil; typed.removeAll()
+                }
+        }
+
+        private func changeCurrency(_ code: String?) {
+            let next = code.flatMap(Currency.init(supportedCode:))
+            guard fields.currency != next else { return }
+            focus.wrappedValue = nil
+            typed.removeAll()
+            (fields.amount, fields.lowest, fields.highest) = drafts.change(
+                from: fields.currency, to: next, current: (fields.amount, fields.lowest, fields.highest),
+                empty: ("", "", ""))
+            fields.currency = next
         }
 
         @ViewBuilder private var content: some View {
@@ -36,7 +52,7 @@
                 Picker(
                     selection: Binding<String?>(
                         get: { fields.currency?.code },
-                        set: { fields.currency = $0.flatMap(Currency.init(supportedCode:)) })
+                        set: changeCurrency)
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.subscription.currency")
@@ -46,6 +62,8 @@
                 .accessibilityIdentifier("native.subscription.currency")
                 if !fields.unknownCharge {
                     field("Charge amount", text: $fields.amount, id: "native.subscription.amount", money: true)
+                        .contentTransition(.opacity)
+                        .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: fields.currency)
                 }
                 DisclosureGroup(isExpanded: $priceOptions) {
                     Toggle(isOn: $fields.unknownCharge) { Text.shell("Charge amount is unknown") }
@@ -80,6 +98,9 @@
                 .accessibilityIdentifier("native.subscription.cycle")
                 scheduleDays
                 scheduleOptions
+                if !hidden {
+                    NativeScheduleLine(points: fields.schedulePreview(locale: locale, at: now))
+                }
                 if fields.original != nil {
                     Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(
                         Lumen.secondaryInk)
@@ -222,6 +243,7 @@
                     text: Binding(
                         get: { hidden && !(focus.wrappedValue == id && typed.contains(id)) ? "" : text.wrappedValue },
                         set: {
+                            guard !hidden || focus.wrappedValue == id else { return }
                             text.wrappedValue = $0; typed.insert(id)
                         })
                 ) {

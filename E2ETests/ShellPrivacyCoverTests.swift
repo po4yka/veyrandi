@@ -268,6 +268,10 @@ extension ShellPrivacyCoverTests {
         amount.tap()
         amount.typeText("12.50")
         finishAddInput(in: app)
+        let details = app.shellElement("native.entry.details")
+        for _ in 0..<8 where !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
+        XCTAssertTrue(details.isHittable)
+        details.tap()
         let note = app.textFields["native.entry.note"]
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         let save = app.buttons["native.entry.save"]
@@ -292,7 +296,10 @@ extension ShellPrivacyCoverTests {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["New record"].exists)
         let note = app.textFields["native.entry.note"]
-        for _ in 0..<8 where !note.exists { slowDrag(in: app, from: 0.6, to: 0.45) }
+        let details = app.shellElement("native.entry.details")
+        for _ in 0..<8 where !note.exists && !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
+        if !note.exists { details.tap() }
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(note.value as? String, "Synthetic private note")
         let kind = app.shellElement("native.entry.kind")
         for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }

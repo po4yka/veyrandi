@@ -201,6 +201,9 @@
                     Text.shell("Decimal separator")
                 }
                 amountField
+                if !hidden, let amount, amount.isPositive {
+                    NativePlanningProjection(draft: .assignment(input, amount))
+                }
                 Toggle(isOn: $input.protected) { Text.shell("Protect this money") }
                     .accessibilityIdentifier("native.goal.assignment.protected")
                 reviewedRows

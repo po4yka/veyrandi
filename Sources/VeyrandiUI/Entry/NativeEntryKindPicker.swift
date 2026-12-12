@@ -5,6 +5,7 @@
     struct NativeEntryKindPicker: View {
         let entry: NativeEntrySession
         @Binding var planned: Bool
+        var showsDirections = false
         @Environment(\.amountsHidden) private var hidden
 
         private var isNew: Bool { entry.draft?.original == nil }
@@ -20,29 +21,55 @@
                 })
         }
 
+        @ViewBuilder private func actions(_ kinds: [NativeEntryKind]) -> some View {
+            ForEach(kinds, id: \.self) { kind in
+                Button {
+                    selection.wrappedValue = kind
+                } label: {
+                    Text.shell(LocalizedStringKey(kind.rawValue.capitalized))
+                }
+            }
+            if isNew {
+                Button {
+                    planned = true
+                } label: {
+                    Text.shell("Planned payment")
+                }
+            }
+        }
+
+        private var directions: some View {
+            HStack(spacing: 8) {
+                Picker(selection: selection) {
+                    Text.shell("Expense").tag(Optional(NativeEntryKind.expense))
+                    Text.shell("Income").tag(Optional(NativeEntryKind.income))
+                } label: {
+                    Text.shell("Record type")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("native.entry.direction")
+                Menu {
+                    actions(kinds.filter { $0 != .expense && $0 != .income })
+                } label: {
+                    Text.shell("More").fixedSize().frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("native.entry.kind")
+            }
+        }
+
         var body: some View {
             if hidden {
                 Menu {
-                    ForEach(kinds, id: \.self) { kind in
-                        Button {
-                            selection.wrappedValue = kind
-                        } label: {
-                            Text.shell(LocalizedStringKey(kind.rawValue.capitalized))
-                        }
-                    }
-                    if isNew {
-                        Button {
-                            planned = true
-                        } label: {
-                            Text.shell("Planned payment")
-                        }
-                    }
+                    actions(kinds)
                 } label: {
                     Text.shell("Record type")
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("native.entry.kind")
+            } else if showsDirections, entry.draft?.kind == .expense || entry.draft?.kind == .income {
+                directions
             } else {
                 Picker(selection: selection) {
                     ForEach(kinds, id: \.self) { kind in

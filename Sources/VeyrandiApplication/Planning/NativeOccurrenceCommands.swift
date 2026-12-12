@@ -96,16 +96,23 @@ public enum NativeOccurrenceCommands {
         _ input: NativeRepeatingPaymentInput, read: FinancialEngineRead, stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
         let plan = try plan(input.id, in: read.ledger)
+        try requireAccountCurrency(input, in: read.ledger)
+        let next = try editedPlan(input, replacing: plan, at: stamp.instant)
+        return try command(next, original: plan, action: "edit", read: read, stamp: stamp)
+    }
+
+    static func editedPlan(
+        _ input: NativeRepeatingPaymentInput, replacing plan: RepeatingPaymentPlan, at instant: Date
+    ) throws -> RepeatingPaymentPlan {
         let current = try latest(plan)
         let old = current.recurrence.terms
-        try requireAccountCurrency(input, in: read.ledger)
         try requireNoPartPaidPayment(of: plan, from: input)
         guard input.repeats || input.start == old.effective.start,
             plan.payment.lastDay.map({ input.start <= $0 }) ?? true
         else {
             throw DomainValidationError.invalidValue("repeating payment start")
         }
-        let metadata = try RecordMetadata(spaceID: input.spaceID, createdAt: stamp.instant)
+        let metadata = try RecordMetadata(spaceID: input.spaceID, createdAt: instant)
         var terms = plan.terms
         var references = plan.rule.terms
         let added: RepeatingPaymentTerms
@@ -133,9 +140,8 @@ public enum NativeOccurrenceCommands {
         terms.append(added)
         let rule = try RecurrenceRule(
             id: plan.rule.id, metadata: plan.rule.metadata, name: input.name, terms: references)
-        let next = try replacing(
+        return try replacing(
             plan, rule: rule, terms: terms, overrides: plan.overrides.filter { $0.key.slot < input.start })
-        return try command(next, original: plan, action: "edit", read: read, stamp: stamp)
     }
 
     public static func pause(
@@ -241,4 +247,70 @@ public enum NativeOccurrenceCommands {
             plan: plan, action: "postpone", read: read, stamp: stamp)
     }
 
+}
+
+public struct NativeSchedulePoint: Identifiable, Equatable, Sendable {
+    public let id: FinancialDate
+    public let day: FinancialDate
+    public let amount: Money?
+    public let estimated: Bool
+
+    public init(day: FinancialDate, amount: Money?, estimated: Bool, slot: FinancialDate? = nil) {
+        id = slot ?? day
+        self.day = day
+        self.amount = amount
+        self.estimated = estimated
+    }
+}
+
+extension NativeOccurrenceCommands {
+    public static func previewSchedule(
+        _ input: NativeRepeatingPaymentInput, editing: Bool, in book: LedgerBook, today: FinancialDate, at instant: Date
+    ) throws -> [NativeSchedulePoint] {
+        try requireAccountCurrency(input, in: book)
+        let draft =
+            editing
+            ? try editedPlan(input, replacing: plan(input.id, in: book), at: instant)
+            : try newPlan(input, metadata: .init(spaceID: input.spaceID, createdAt: instant))
+        let start = max(today, input.start)
+        let recurrence = try latest(draft).recurrence.terms
+        let end = recurrence.effective.end
+        let context = CalendarExpansionContext(existing: draft.occurrences, overrides: draft.overrides)
+        let terms = draft.terms.map(\.recurrence)
+        func scheduled(_ first: FinancialDate, _ last: FinancialDate) throws -> [CalendarSlot] {
+            try ObligationCalendar.expand(
+                rule: draft.rule, terms: terms, within: .init(start: first, end: last), context: context
+            ).filter { $0.state == .planned && $0.dueDate >= start }
+        }
+        var slots: [CalendarSlot] = []
+        let moved = draft.overrides.filter { $0.key.slot < start && ($0.dueDate ?? $0.key.slot) >= start }
+        for item in moved.sorted(by: dueOrder) where slots.count < 3 {
+            slots += try scheduled(item.key.slot, item.key.slot)
+        }
+        var first = start
+        while first <= end {
+            if let pause = recurrence.pauses.first(where: { $0.contains(first) }) {
+                guard pause.end < end else { break }
+                first = try pause.end.adding(days: 1)
+                continue
+            }
+            let last = try first.adding(days: min(first.days(to: end), 93))
+            slots += try scheduled(first, last)
+            slots.sort { $0.dueDate == $1.dueDate ? $0.key.slot < $1.key.slot : $0.dueDate < $1.dueDate }
+            if last == end || (slots.count >= 3 && slots[2].dueDate <= last) { break }
+            first = try last.adding(days: 1)
+        }
+        return try slots.prefix(3).map { slot in
+            let owner = try require(draft.terms.first { $0.recurrence.terms.id == slot.key.terms.id })
+            return .init(
+                day: slot.dueDate, amount: slot.amountOverride ?? owner.amount, estimated: owner.isEstimate,
+                slot: slot.key.slot)
+        }
+    }
+
+    private static func dueOrder(_ lhs: CalendarOverride, _ rhs: CalendarOverride) -> Bool {
+        let first = lhs.dueDate ?? lhs.key.slot
+        let second = rhs.dueDate ?? rhs.key.slot
+        return first == second ? lhs.key.slot < rhs.key.slot : first < second
+    }
 }

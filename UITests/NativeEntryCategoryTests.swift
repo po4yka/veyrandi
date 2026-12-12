@@ -57,8 +57,9 @@ final class NativeEntryCategoryTests: XCTestCase {
         let food = app.buttons["native.entry.categoryChip.Food"]
         XCTAssertTrue(food.isHittable)
         food.tap()
-        let kind = app.shellElement("native.entry.kind")
-        kind.tap(); app.buttons["Income"].tap()
+        let kind = app.segmentedControls["native.entry.direction"]
+        XCTAssertTrue(kind.buttons["Expense"].isSelected)
+        kind.buttons["Income"].tap()
         let conflict = app.shellElement("native.entry.category.conflict")
         XCTAssertTrue(conflict.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.entry.inputDone"].exists)
@@ -68,7 +69,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         await createCoreCatalogItem("Wages", button: "native.entry.category.new", in: app)
         XCTAssertTrue(conflict.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(category.label.contains("Wages"))
-        kind.tap(); app.buttons["Expense"].tap()
+        kind.buttons["Expense"].tap()
         XCTAssertTrue(conflict.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(conflict.label, "“Wages” isn’t available for expenses.")
         let save = app.buttons["native.entry.save"]
@@ -107,6 +108,14 @@ final class NativeEntryCategoryTests: XCTestCase {
         edit.tap()
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("1")
+        app.buttons["native.entry.inputDone"].tap()
+        let restore = app.buttons["native.entry.undo.amount"]
+        XCTAssertTrue(restore.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.entry.previous.amount"].label.contains("120.00"))
+        restore.tap()
+        XCTAssertTrue(restore.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "120.00")
         amount.tap(); amount.typeText("1")
         cancel.tap()
         let discard = app.buttons["Discard changes"]
@@ -157,6 +166,14 @@ final class NativeEntryCategoryTests: XCTestCase {
         app.buttons["native.transaction.edit"].tap()
         XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue((picker.label + " " + (picker.value as? String ?? "")).contains("Groceries"))
+        let groceries = app.buttons["native.entry.categoryChip.Groceries"]
+        groceries.tap()
+        let undo = app.buttons["native.entry.undo.category"]
+        XCTAssertTrue(undo.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.entry.previous.category"].label.contains("Groceries"))
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(groceries.isSelected)
         let corrected = app.textFields["native.entry.amount"]
         corrected.tap(); corrected.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
@@ -192,8 +209,7 @@ extension NativeEntryCategoryTests {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.isHittable)
         account.tap(); app.buttons["Cash · EUR"].tap()
-        app.shellElement("native.entry.kind").tap()
-        app.buttons["Income"].tap()
+        app.segmentedControls["native.entry.direction"].buttons["Income"].tap()
         let party = app.shellElement("native.entry.payee")
         XCTAssertTrue(party.label.contains("Payer"))
         party.tap()

@@ -31,6 +31,25 @@ struct NativeLifeToolsTests {
         #expect(estimate.unknownPrices.isEmpty)
     }
 
+    @Test("The line preview calculates tax on the discounted quantity before rounding")
+    func linePreview() throws {
+        let entry = try item("10", quantity: "2", discount: "2", tax: "10", inBasket: false)
+        let preview = try #require(NativeShoppingEstimate.preview(entry))
+        #expect(try preview.beforeTax == fixture.money("18"))
+        #expect(try preview.tax == fixture.money("1.80"))
+        #expect(try preview.total == fixture.money("19.80"))
+        let fractional = try item("0.01", quantity: "0.5", tax: "10")
+        let rounded = try #require(NativeShoppingEstimate.preview(fractional))
+        #expect(try rounded.total == fixture.money("0.01"))
+        #expect(rounded.tax == nil)
+        let uneven = try item("0.05", quantity: "1.5", tax: "20")
+        let singleTotal = try #require(NativeShoppingEstimate.preview(uneven))
+        #expect(try singleTotal.total == fixture.money("0.09"))
+        #expect(singleTotal.tax == nil)
+        #expect(try NativeShoppingEstimate.preview(item(nil)) == nil)
+        #expect(try NativeShoppingEstimate.preview(item("1", discount: "2")) == nil)
+    }
+
     @Test("An unknown price is a gap; a zero price is known")
     func unknownAndZeroPrices() throws {
         let unknown = try item(nil)

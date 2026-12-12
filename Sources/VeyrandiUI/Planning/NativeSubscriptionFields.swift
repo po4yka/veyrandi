@@ -186,6 +186,24 @@
     }
 
     extension NativeSubscriptionFields {
+        func schedulePreview(locale: Locale, at instant: Date) -> [NativeSchedulePoint]? {
+            guard inputIssue(locale: locale) == nil else { return nil }
+            do {
+                let draft = try plan(locale: locale, at: instant)
+                let first = max(effectiveStart, today)
+                guard first <= draft.horizon.end else { return [] }
+                let dates = try draft.chargeDates(in: .init(start: first, end: draft.horizon.end))
+                return dates.lazy.filter { draft.access(.trial, on: $0) == nil }.prefix(3).map { day in
+                    let charge = draft.terms(on: day)?.charge
+                    return NativeSchedulePoint(
+                        day: day, amount: charge?.target,
+                        estimated: charge?.low != charge?.target || charge?.high != charge?.target)
+                }
+            } catch {
+                return nil
+            }
+        }
+
         func chargeIsValid(locale: Locale) -> Bool {
             guard let currency else { return false }
             do { _ = try charge(locale: locale, currency: currency); return true } catch { return false }

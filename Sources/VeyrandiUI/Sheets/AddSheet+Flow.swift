@@ -42,11 +42,14 @@
             }
         }
 
-        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm) {
+        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm, fromCard: Bool = false) {
             Task {
                 guard let date = today else { return }
                 await entry.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
-                if entry.draft != nil, !entry.saved { openForm() }
+                if entry.draft != nil, !entry.saved {
+                    selectedMethod = fromCard ? mode : nil
+                    openForm()
+                }
             }
         }
 
@@ -143,9 +146,9 @@
         func saved(_ entry: NativeEntrySession) -> some View {
             ContentUnavailableView {
                 Label {
-                    Text.shell("Saved")
+                    Text.shell(entry.draft?.original == nil ? "Saved" : "Changes saved")
                 } icon: {
-                    Image(systemName: "checkmark.circle")
+                    NativeSavedMark()
                 }
                 .accessibilityIdentifier("native.entry.saved")
             } description: {
