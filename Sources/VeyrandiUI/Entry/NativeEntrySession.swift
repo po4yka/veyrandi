@@ -16,7 +16,7 @@ public final class NativeEntrySession {
     public private(set) var defaultsUnavailable = false
     public internal(set) var inputMode: NativeEntryMode = .fullForm
     public internal(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
-    var initialDraft: NativeEntryDraft?
+    private var initialDraft: NativeEntryDraft?
     public internal(set) var draft: NativeEntryDraft?
     public private(set) var retained: [NativeEntryDraft] = []
     public internal(set) var saved = false
@@ -59,7 +59,6 @@ public final class NativeEntrySession {
         let loaded = await loadDefaults()
         var value = NativeEntryDraft(
             spaceID: ledger.spaceID, date: date, kind: kind, inputLocaleIdentifier: locale.identifier)
-        inputMode = mode
         if loaded, let book = ledger.book, let defaults {
             defaultSelection = defaults.selection(in: book)
         } else {
@@ -75,9 +74,7 @@ public final class NativeEntrySession {
                 value.category = category
             }
         }
-        initialDraft = value
-        draft = value; saved = false
-        await persist(value)
+        await beginEditing(value, mode: mode)
     }
 
     public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
@@ -241,6 +238,18 @@ extension NativeEntrySession {
         do { try await ledger.saveDraft(value); draft = nil; return true } catch {
             failure = .draftStorage; return false
         }
+    }
+
+    func beginEditing(_ value: NativeEntryDraft, mode: NativeEntryMode) async {
+        initialDraft = value
+        draft = value
+        saved = false
+        inputMode = mode
+        await persist(value)
+    }
+
+    func attachmentsWillChange() {
+        initialDraft = nil
     }
 
     func canCloseWithoutConfirmation() async -> Bool {

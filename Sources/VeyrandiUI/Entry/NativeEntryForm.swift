@@ -147,7 +147,7 @@
             .disabled(entry.busy || entry.draft?.prepared != nil)
             if let draft = entry.draft, draft.original == nil, entry.inputMode != .amountFirst || moreDetails {
                 NativeTransactionAttachments(
-                    event: draft.eventID, now: entry.ledger.now, willChange: { entry.initialDraft = nil },
+                    event: draft.eventID, now: entry.ledger.now, willChange: entry.attachmentsWillChange,
                     confirmRemoval: { attachmentRemoval = $0 })
             }
         }
