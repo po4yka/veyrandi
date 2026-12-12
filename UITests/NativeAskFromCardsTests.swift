@@ -41,6 +41,17 @@ final class NativeAskFromCardsTests: XCTestCase {
             app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn."))
                 .firstMatch.exists, "Nothing is sent until the person asks.")
         attachCardScreen("Ask AI from the work card", app: app)
+        askNativeQuestion("How many hours?", in: app)
+        let confirm = app.buttons["native.analysis.review.send"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Cost"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Work hours"].firstMatch.exists)
+        attachCardScreen("Confirm work cost and hours", app: app)
+        app.buttons["native.analysis.review.cancel"].tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(
+            app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn."))
+                .firstMatch.exists, "Cancelling the work comparison must leave the conversation empty.")
     }
 
     func testTheWeekCardAsksAboutItsWeeks() {

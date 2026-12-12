@@ -82,6 +82,19 @@ struct NativeAnalysisCardFactsTests {
         #expect(prepared.conversationValues.last?.kind == .totalChange)
         #expect(prepared.conversationValues.last?.money == (try Money("-3.99", currency: .eur)))
         #expect(prepared.recordsRead == 3)
+        let values = prepared.conversationValues
+        let totals = values.filter { [.totalCurrent, .totalPrevious, .totalChange].contains($0.kind) }
+        #expect(totals.map(\.estimated) == [true, true, true])
+        #expect(values.filter { $0.name == "Groceries" }.map(\.estimated) == [true, false, true])
+        #expect(values.filter { $0.name == "Taxi" }.map(\.estimated) == [true, true, true])
+        let prompt = try #require(
+            JSONSerialization.jsonObject(with: prepared.conversationInput.prompt()) as? [String: Any])
+        let sent = try #require(prompt["values"] as? [[String: Any]])
+        let marked = sent.filter { $0["approximate"] as? Bool == true }.compactMap { $0["id"] as? String }
+        #expect(marked == values.filter(\.estimated).map(\.id))
+        let delta = try #require(values.last)
+        let answer = try prepared.answer(.init(sentences: [.init(text: "{\(delta.id)}", evidence: [delta.id])]))
+        #expect(answer.sentences.first?.parts == [.amount(delta.money, estimated: true)])
         await #expect(throws: NativeAnalysisFailure.invalidScope) {
             try await service.prepare(fixture.request(units: [fixture.dollars.id]))
         }

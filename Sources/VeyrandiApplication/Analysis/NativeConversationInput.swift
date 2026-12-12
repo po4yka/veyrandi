@@ -29,7 +29,9 @@ public struct NativeConversationInput: Hashable, Sendable {
         Never describe a forecast as paid or as a next charge.
         For a work comparison, workCost is the selected price. Use {workHours} for its equivalent in work hours. \
         The app supplies the number and the unit. Use payBasis to distinguish gross and net pay. \
-        For a comparison of weeks, totalChange is the difference before rounding each total.
+        For a comparison of weeks, totalChange is the difference before rounding each total. \
+        For spending, approximate marks an estimated amount. For work, it applies only to the hours. \
+        The app marks estimates in the answer.
         For each sentence, list the ids of the values and records that support it as evidence.
         Propose a change only when the question asks for a correction or a record is clearly wrong. A change names \
         a record id and one kind. Kind category: a category id; an empty category removes the category. Kind tags: \
@@ -82,7 +84,8 @@ public struct NativeConversationInput: Hashable, Sendable {
                     .init(
                         id: $0.id, kind: $0.kind.rawValue, name: $0.name, amount: $0.money.amount.canonicalString,
                         currency: $0.money.currency.code, workHours: $0.work?.hours.canonicalString,
-                        payBasis: $0.work?.pay.rawValue, approximate: $0.work.map { $0.rounded || $0.converted })
+                        payBasis: $0.work?.pay.rawValue,
+                        approximate: $0.estimated ? true : $0.work.map { $0.rounded || $0.converted })
                 },
                 records: context.records.map { record in
                     .init(

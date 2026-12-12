@@ -123,11 +123,11 @@ struct NativeConversationAmountCheck {
                 if id == "workHours", let work = value.work {
                     parts.append(.workHours(work))
                 } else {
-                    parts.append(.amount(value.money))
+                    parts.append(.amount(value.money, estimated: value.estimated))
                 }
                 evidence.append(.value(value))
             } else if let record = records[id] {
-                parts.append(.amount(record.amount))
+                parts.append(.amount(record.amount, estimated: false))
                 evidence.append(.record(record))
             } else {
                 throw NativeAnalysisFailure.unverifiedAmount

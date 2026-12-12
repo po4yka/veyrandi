@@ -1,8 +1,25 @@
+import Foundation
+import VeyrandiCore
+
+struct NativeAnalysisMoneyText {
+    let shown: String
+    let spoken: String
+
+    init(_ money: Money, estimated: Bool, hidden: Bool, locale: Locale) {
+        let say = Localizer(locale: locale)
+        if hidden {
+            shown = say("Amounts are hidden")
+            spoken = shown
+        } else {
+            shown = (estimated ? "≈\u{00A0}" : "") + say.money(money)
+            spoken = say.spokenMoney(money, estimated: estimated)
+        }
+    }
+}
+
 #if os(iOS)
-    import Foundation
     import SwiftUI
     import VeyrandiApplication
-    import VeyrandiCore
 
     struct NativeConversationEvidenceItem: Identifiable {
         let id = UUID()
@@ -91,7 +108,7 @@
                     NativeAnalysisWorkDetails(work: work)
                 } else {
                     LabeledContent {
-                        amount(value.money)
+                        amount(value)
                     } label: {
                         NativeConversationEvidenceLabel(evidence: .value(value), number: 1).labelsHidden()
                     }
@@ -102,12 +119,14 @@
             }
         }
 
-        @ViewBuilder private func amount(_ money: Money) -> some View {
+        @ViewBuilder private func amount(_ value: NativeConversationValue) -> some View {
             if hidden {
-                Text(HeroFigure.parts(for: .hidden(money.currency), locale: locale))
+                Text(HeroFigure.parts(for: .hidden(value.money.currency), locale: locale))
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else {
-                Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                let text = NativeAnalysisMoneyText(
+                    value.money, estimated: value.estimated, hidden: false, locale: locale)
+                Text(verbatim: text.shown).monospacedDigit().accessibilityLabel(Text(verbatim: text.spoken))
             }
         }
 
@@ -169,8 +188,9 @@
             DisclosureGroup {
                 ForEach(prepared.conversationValues) { value in
                     LabeledContent {
-                        let say = Localizer(locale: locale)
-                        Text(verbatim: hidden ? say("Amounts are hidden") : say.money(value.money))
+                        let text = NativeAnalysisMoneyText(
+                            value.money, estimated: value.estimated, hidden: hidden, locale: locale)
+                        Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                     } label: {
                         VStack(alignment: .leading) {
                             if !value.name.isEmpty {

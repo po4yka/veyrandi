@@ -167,11 +167,12 @@
                 case .text(let text): result += AttributedString(masked(text))
                 case .workHours(let work):
                     result += AttributedString(work.hoursText(hidden: hidden, locale: locale))
-                case .amount(let money):
+                case .amount(let money, let estimated):
                     result +=
                         hidden
                         ? HeroFigure.parts(for: .hidden(money.currency), locale: locale)
-                        : AttributedString(Localizer(locale: locale).money(money))
+                        : AttributedString(
+                            NativeAnalysisMoneyText(money, estimated: estimated, hidden: false, locale: locale).shown)
                 }
             }
         }
@@ -189,14 +190,8 @@
                 switch part {
                 case .text(let text): masked(text)
                 case .workHours(let work): work.hoursText(hidden: hidden, locale: locale)
-                case .amount(let money):
-                    if hidden {
-                        String(
-                            localized: "Amounts are hidden", bundle: VeyrandiTypography.localizationBundle,
-                            locale: locale)
-                    } else {
-                        Localizer(locale: locale).money(money)
-                    }
+                case .amount(let money, let estimated):
+                    NativeAnalysisMoneyText(money, estimated: estimated, hidden: hidden, locale: locale).spoken
                 }
             }.joined()
         }

@@ -32,16 +32,20 @@ public struct NativeSpendingTotals: Hashable, Sendable {
     public let current: Money
     public let previous: Money
     public let change: Money
+    public let estimates: NativeSpendingEstimates
 
-    public init(current: Money, previous: Money, change: Money) throws {
+    public init(current: Money, previous: Money, change: Money, estimates: NativeSpendingEstimates) throws {
         try previous.require(currency: current.currency)
         try change.require(currency: current.currency)
         self.current = current
         self.previous = previous
         self.change = change
+        self.estimates = estimates
     }
 
-    init(current: ExactQuantity, previous: ExactQuantity, rounded: inout Bool) throws {
+    init(current: ExactQuantity, previous: ExactQuantity, estimates: NativeSpendingEstimates, rounded: inout Bool)
+        throws
+    {
         guard case .money(let currency) = current.unit else { throw DomainValidationError.currencyMismatch }
         func amount(_ value: ExactQuantity) throws -> Money {
             let result = try MoneyCalculations.quantize(value, using: .init(scale: currency.minorUnits))
@@ -49,6 +53,7 @@ public struct NativeSpendingTotals: Hashable, Sendable {
             return result.money
         }
         try self.init(
-            current: amount(current), previous: amount(previous), change: amount(current.subtracting(previous)))
+            current: amount(current), previous: amount(previous), change: amount(current.subtracting(previous)),
+            estimates: estimates)
     }
 }

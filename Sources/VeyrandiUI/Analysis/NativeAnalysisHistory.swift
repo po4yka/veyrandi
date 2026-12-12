@@ -260,7 +260,8 @@
                 }
             let name = value.name.isEmpty ? say("Uncategorized") : value.name
             let label = value.kind.isCategory ? name + " · " + categoryPeriod(value.kind, say: say) : title
-            var lines = ["  · " + label + ": " + say.money(value.money)]
+            let text = NativeAnalysisMoneyText(value.money, estimated: value.estimated, hidden: false, locale: locale)
+            var lines = ["  · " + label + ": " + text.shown]
             if let work = value.work {
                 let hours = work.hoursText(hidden: false, locale: locale)
                 lines.append("  · " + say("Work hours") + ": " + hours)
@@ -294,7 +295,8 @@
                     sentence.parts.map {
                         switch $0 {
                         case .text(let text): text
-                        case .amount(let money): say.money(money)
+                        case .amount(let money, let estimated):
+                            NativeAnalysisMoneyText(money, estimated: estimated, hidden: false, locale: locale).shown
                         case .workHours(let work): work.hoursText(hidden: false, locale: locale)
                         }
                     }.joined())

@@ -137,6 +137,7 @@ public struct NativeAnalysisApproval: Hashable, Sendable {
         _ prepared: NativeAnalysisPrepared, pricing: NativeAIPricing?, reviewsBeforeSending: Bool,
         approval: Self?
     ) -> Bool {
+        if prepared.request.spending.period.workComparison != nil { return true }
         guard prepared.model.provider != nil else { return false }
         return reviewsBeforeSending || approval?.covers(prepared, pricing: pricing) != true
     }

@@ -3,13 +3,18 @@ import VeyrandiCore
 public extension NativeAnalysisPrepared {
     var conversationValues: [NativeConversationValue] {
         var values: [NativeConversationValue] = []
-        func add(
-            _ kind: NativeConversationValueKind, _ name: String, _ money: Money,
-            _ records: [ScopedReference<LedgerEvent>] = [], item: String? = nil
+        var nextID: String { "v\(values.count + 1)" }
+        func add(_ kind: NativeConversationValueKind, _ name: String, _ money: Money, item: String? = nil) {
+            values.append(.init(id: nextID, kind: kind, name: name, money: money, records: [], item: item))
+        }
+        func addSpending(
+            _ kind: NativeConversationValueKind, _ money: Money, estimated: Bool,
+            category: NativeSpendingCategoryFact? = nil
         ) {
             values.append(
                 .init(
-                    id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records, item: item))
+                    id: nextID, kind: kind, name: category?.name ?? "", money: money, records: category?.events ?? [],
+                    estimated: estimated))
         }
         if let work = request.spending.period.workComparison {
             return [.init(id: "v1", kind: .workCost, name: "", money: work.cost, records: [], work: work)]
@@ -29,16 +34,17 @@ public extension NativeAnalysisPrepared {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
         if let totals = spending.totals {
-            add(.totalCurrent, "", totals.current)
-            add(.totalPrevious, "", totals.previous)
+            addSpending(.totalCurrent, totals.current, estimated: totals.estimates.current)
+            addSpending(.totalPrevious, totals.previous, estimated: totals.estimates.previous)
         }
         for fact in spending.offered {
-            add(.spendingCurrent, fact.name, fact.current, fact.events)
-            add(.spendingPrevious, fact.name, fact.previous, fact.events)
-            add(.spendingChange, fact.name, fact.change, fact.events)
+            let estimates = fact.amounts.estimates
+            addSpending(.spendingCurrent, fact.current, estimated: estimates.current, category: fact)
+            addSpending(.spendingPrevious, fact.previous, estimated: estimates.previous, category: fact)
+            addSpending(.spendingChange, fact.change, estimated: estimates.change, category: fact)
         }
         if case .weeks = request.spending.period, let totals = spending.totals {
-            add(.totalChange, "", totals.change)
+            addSpending(.totalChange, totals.change, estimated: totals.estimates.change)
         }
         for budget in conversation.budgets {
             add(.budgetLimit, budget.name, budget.limit, item: budget.id)

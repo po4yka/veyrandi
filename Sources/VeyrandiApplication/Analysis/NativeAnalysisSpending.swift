@@ -119,22 +119,21 @@ public struct NativeSpendingCategoryFact: Hashable, Sendable {
     public let id: String
     public let category: ScopedReference<VeyrandiCore.Category>?
     public let name: String
-    public let current: Money
-    public let previous: Money
-    public let change: Money
+    public let amounts: NativeSpendingTotals
+    public var current: Money { amounts.current }
+    public var previous: Money { amounts.previous }
+    public var change: Money { amounts.change }
     public let events: [ScopedReference<LedgerEvent>]
 
     public init(
         id: String = UUID().uuidString, category: ScopedReference<VeyrandiCore.Category>?, name: String,
-        current: Money, previous: Money, change: Money, events: [ScopedReference<LedgerEvent>]
+        amounts: NativeSpendingTotals, events: [ScopedReference<LedgerEvent>]
     ) {
-        self.id = id; self.category = category; self.name = name; self.current = current
-        self.previous = previous; self.change = change; self.events = events
+        self.id = id; self.category = category; self.name = name; self.amounts = amounts; self.events = events
     }
 
     func sameValues(as other: Self) -> Bool {
-        category == other.category && name == other.name && current == other.current && previous == other.previous
-            && change == other.change && events == other.events
+        category == other.category && name == other.name && amounts == other.amounts && events == other.events
     }
 }
 
@@ -261,22 +260,27 @@ enum NativeSpendingCalculation {
     ) throws -> NativeSpendingFacts {
         var rounded = false
         let totals = try NativeSpendingTotals(
-            current: current.totals.netSpending, previous: previous.totals.netSpending, rounded: &rounded)
+            current: current.totals.netSpending, previous: previous.totals.netSpending,
+            estimates: .init(
+                previous: NativeOverviewQualification.spending(previous.totals.netSpending, rows: previous.rows),
+                current: NativeOverviewQualification.spending(current.totals.netSpending, rows: current.rows)),
+            rounded: &rounded)
         let now = try spending(current), before = try spending(previous)
         let zero = ExactQuantity(value: .zero, unit: .money(currency))
         let keys = Set(now.keys).union(before.keys)
         let categories = try keys.compactMap { key -> NativeSpendingCategoryFact? in
             let currentValue = now[key]?.amount ?? zero, previousValue = before[key]?.amount ?? zero
             guard !currentValue.value.isZero || !previousValue.value.isZero else { return nil }
-            let amounts = try NativeSpendingTotals(current: currentValue, previous: previousValue, rounded: &rounded)
+            let amounts = try NativeSpendingTotals(
+                current: currentValue, previous: previousValue,
+                estimates: .init(previous: before[key]?.estimated ?? false, current: now[key]?.estimated ?? false),
+                rounded: &rounded)
             var events: [ScopedReference<LedgerEvent>] = []
             for event in (now[key]?.events ?? []) + (before[key]?.events ?? []) where !events.contains(event) {
                 events.append(event)
             }
             let name = key.flatMap { key in read.ledger.catalog.categories.first { $0.id == key.id }?.name } ?? ""
-            return .init(
-                category: key, name: name, current: amounts.current, previous: amounts.previous,
-                change: amounts.change, events: events)
+            return .init(category: key, name: name, amounts: amounts, events: events)
         }
         let ranked = categories.map { (fact: $0, size: magnitude($0)) }.sorted(by: precedes).map(\.fact)
         func converted(_ report: FinancialReport) -> Bool {
@@ -304,7 +308,7 @@ enum NativeSpendingCalculation {
             totals: nil, converted: false, forecast: forecast)
     }
 
-    private typealias Group = (amount: ExactQuantity, events: [ScopedReference<LedgerEvent>])
+    private typealias Group = (amount: ExactQuantity, events: [ScopedReference<LedgerEvent>], estimated: Bool)
 
     private static func spending(_ report: FinancialReport) throws -> [ScopedReference<VeyrandiCore.Category>?: Group] {
         var result: [ScopedReference<VeyrandiCore.Category>?: Group] = [:]
@@ -314,7 +318,8 @@ enum NativeSpendingCalculation {
             for row in group.rows where (row.expense || row.refund) && !events.contains(row.event) {
                 events.append(row.event)
             }
-            result[key] = (group.netSpending, events)
+            let estimated = try NativeOverviewQualification.spending(group.netSpending, rows: group.rows)
+            result[key] = (group.netSpending, events, estimated)
         }
         return result
     }

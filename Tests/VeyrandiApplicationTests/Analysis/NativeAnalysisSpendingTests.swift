@@ -324,7 +324,13 @@ struct NativeAnalysisSpendingTests {
                 source: "Manual", date: fixture.entry.day, observedAt: fixture.entry.instant, manualOverride: true))
         let units: Set<EntityID<AccountUnit>> = [fixture.entry.sourceUnit.id, fixture.dollars.id]
         let request = try fixture.request(units: units, spending: .init(currency: .eur, rates: [rate]))
-        let spending = try await fixture.service().prepare(request).spending
+        let prepared = try await fixture.service().prepare(request)
+        let spending = prepared.spending
+        let values = prepared.conversationValues
+        #expect(values.first { $0.kind == .totalCurrent }?.estimated == true)
+        #expect(values.first { $0.kind == .totalPrevious }?.estimated == false)
+        #expect(values.filter { $0.name == "Groceries" }.map(\.estimated) == [false, false, false])
+        #expect(values.filter { $0.name == "Taxi" }.map(\.estimated) == [true, false, true])
         #expect(spending.currency == .eur)
         #expect(spending.complete)
         #expect(try spending.current == eur("85.00"))
