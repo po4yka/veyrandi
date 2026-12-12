@@ -87,7 +87,7 @@
                 .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.overview.insight.open")
                 Divider().padding(.top, 16)
-                askButton
+                askButton(state)
             }
         }
 
@@ -110,9 +110,17 @@
                 ? AnyShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous)) : AnyShape(Capsule())
         }
 
-        private var askButton: some View {
+        private func askButton(_ state: NativeWorkComparisonState) -> some View {
             Button {
-                shell.askAbout(start: nil)
+                if let work = state.inputs, let read = ledger.financialRead,
+                    let today = ledger.financialDay(referenceDate),
+                    let reporting = currency?.value?.reportingCurrency ?? state.resolved?.cost.currency
+                {
+                    shell.askAbout(
+                        .init(
+                            work: work, read: read, cutoff: today, currency: reporting,
+                            rates: currency?.value?.activeRates ?? []))
+                }
             } label: {
                 Text.shell("Ask about this")
                     .font(.body.weight(.medium))
@@ -121,6 +129,9 @@
                     .contentShape(.rect)
             }
             .buttonStyle(.borderless)
+            .disabled(
+                state.inputs == nil || (currency?.value?.reportingCurrency ?? state.resolved?.cost.currency) == nil
+            )
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
         }

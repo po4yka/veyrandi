@@ -5,6 +5,7 @@
 
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
+        @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -39,11 +40,12 @@
                 }
                 .accessibilityIdentifier("native.analytics.weekOverWeek")
                 Button {
-                    shell.askAbout(start: comparison.second.start)
+                    if let input = analytics?.input { shell.askAbout(.init(weeks: comparison, input: input)) }
                 } label: {
                     Text.shell("Ask about this")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(analytics?.input == nil)
                 .accessibilityHint(Text.shell("Week over week"))
                 .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
             }
@@ -67,13 +69,14 @@
         }
 
         var body: some View {
+            let plan = yearly
             Section {
                 NativeOverviewInsightSection(showsTitle: false, marksNew: true)
                 NavigationLink(
                     value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
                 ) {
                     LabeledContent {
-                        let total = yearly.flatMap { $0.isComplete ? $0.total : nil }
+                        let total = plan.flatMap { $0.isComplete ? $0.total : nil }
                         OverviewAmount(
                             money: total,
                             time: total.flatMap { figures.text($0, on: today, as: .cost) })
@@ -87,11 +90,14 @@
                 }
                 .accessibilityIdentifier("native.analytics.subscriptions")
                 Button {
-                    shell.askAbout(start: nil)
+                    if let plan, let currency = plan.currency, let basis = ledger.financialRead?.basis, let today {
+                        shell.askAbout(.init(year: plan.window, basis: basis, cutoff: today, currency: currency))
+                    }
                 } label: {
                     Text.shell("Ask about this")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(plan?.isComplete != true || plan?.total == nil)
                 .accessibilityHint(Text.shell("Subscriptions a year"))
                 .accessibilityIdentifier("native.analytics.subscriptions.ask")
             } header: {

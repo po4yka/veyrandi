@@ -12,11 +12,24 @@ struct AnalysisWireSpending: Codable {
         let events: [UUID]
     }
 
+    struct Forecast: Codable {
+        let total: LedgerWireMoney
+        let months: [LedgerWireMoney]
+        let subscriptions: Int
+        let excluded: Int
+    }
+
+    let forecast: Forecast?
     let currency: String
     let complete: Bool
     let categories: [Category]
 
     init(_ value: NativeSpendingFacts) {
+        forecast = value.forecast.map {
+            .init(
+                total: .init($0.total), months: $0.months.map(LedgerWireMoney.init),
+                subscriptions: $0.subscriptions, excluded: $0.excluded)
+        }
         currency = value.currency.code; complete = value.complete
         categories = value.categories.map {
             .init(
@@ -34,6 +47,11 @@ struct AnalysisWireSpending: Codable {
                     id: $0.id, category: $0.category.map { .init(spaceID: spaceID, id: .init($0)) }, name: $0.name,
                     current: $0.current.value(), previous: $0.previous.value(),
                     events: $0.events.map { .init(spaceID: spaceID, id: .init($0)) })
-            }, complete: complete)
+            }, complete: complete,
+            forecast: forecast.map {
+                try .init(
+                    total: $0.total.value(), months: $0.months.map { try $0.value() },
+                    subscriptions: $0.subscriptions, excluded: $0.excluded)
+            })
     }
 }

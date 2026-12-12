@@ -74,13 +74,16 @@ struct NativeConversationAmountCheck {
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
-    init(values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow) {
+    init(
+        values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow,
+        forecast: NativeSubscriptionForecast?
+    ) {
         let records = context.records
         self.values = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
         self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
         currencies = Set(values.map(\.money.currency.code) + records.map(\.amount.currency.code))
         let dates =
-            [window.previous.start, window.previous.end, window.current.start, window.current.end]
+            [window.previous?.start ?? window.current.start, window.current.end]
             + records.map(\.date) + context.budgets.flatMap { [$0.period.start, $0.period.end] }
             + (context.subscriptions + context.planned).map(\.date)
         let first = dates.min() ?? window.current.start, last = dates.max() ?? window.current.end
@@ -90,12 +93,13 @@ struct NativeConversationAmountCheck {
         }
         years = first.year...last.year
         limits = [
-            .day: days, .week: (days + 6) / 7, .month: (days + 27) / 28, .year: (days + 364) / 365, .hour: days * 24,
+            .day: days, .week: (days + 6) / 7, .month: forecast != nil ? 12 : (days + 27) / 28,
+            .year: forecast != nil ? 1 : (days + 364) / 365, .hour: days * 24,
             .record: records.count + context.subscriptions.count + context.planned.count,
             .category: max(
                 context.categories.count, named([.spendingCurrent, .spendingPrevious, .spendingChange])),
             .account: max(context.accounts.count, named([.balance])),
-            .subscription: context.subscriptions.count, .budget: context.budgets.count,
+            .subscription: forecast?.subscriptions ?? context.subscriptions.count, .budget: context.budgets.count,
             .plan: context.planned.count,
         ]
     }

@@ -56,6 +56,9 @@
                 return
             }
             session.startNewThread()
+            cardScope = nil
+            chosenUnits = nil
+            domains = []
             period = .since
             chosenStart = NativeFinancialDay.display(pending.period) ?? ledger.now()
             let question = Localizer(locale: locale)(
@@ -83,12 +86,13 @@
             guard let pending = shell.pendingAIScope, !busy else { return }
             shell.pendingAIScope = nil
             session?.startNewThread()
-            chosenUnits = nil
-            if let start = pending.start, let date = NativeFinancialDay.display(start) {
-                period = .since; chosenStart = date
-            } else {
-                period = .month
-            }
+            cardScope = pending
+            chosenUnits = pending.units
+            domains = pending.spending.period.isForecast ? [.subscriptions] : []
+            period = .month
+            chosenStart = nil
+            invalid = false
+            reviewSheet = false
             draft = ""
             composing = true
         }
@@ -114,14 +118,18 @@
             question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
             guard let read = ledger.financialRead,
-                let cutoff = NativeAnalysisConsent.day(ledger.instant(referenceDate)),
-                let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
+                let cutoff = cardScope?.cutoff ?? NativeAnalysisConsent.day(ledger.instant(referenceDate)),
+                let chosen = cardScope?.spending.period ?? period.period(start: periodStart),
+                case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
+            if let cardScope, cardScope.basis != read.basis { throw NativeAnalysisFailure.staleReview }
             let preferences = currencySession?.value
             let choices = NativeAnalysisConsentChoices(
                 units: units, cutoff: cutoff, language: language, model: model,
-                spending: .init(
-                    period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
+                spending: cardScope?.spending
+                    ?? .init(
+                        period: chosen, currency: preferences?.reportingCurrency,
+                        rates: preferences?.activeRates ?? []),
                 instant: ledger.now(), domains: domains)
             return try NativeAnalysisConsent.request(
                 read: read, choices: choices, conversation: .init(question: question), thread: thread,

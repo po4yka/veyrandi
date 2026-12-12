@@ -8,7 +8,7 @@ public struct NativeConversationRequest: Hashable, Sendable {
 
 public enum NativeConversationValueKind: String, Hashable, Sendable {
     case balance, spendingCurrent, spendingPrevious, spendingChange, totalCurrent, totalPrevious
-    case budgetLimit, budgetSpent, subscriptionCharge, plannedPayment
+    case budgetLimit, budgetSpent, subscriptionCharge, subscriptionYear, subscriptionMonth, plannedPayment
 }
 
 public struct NativeConversationValue: Hashable, Sendable, Identifiable {

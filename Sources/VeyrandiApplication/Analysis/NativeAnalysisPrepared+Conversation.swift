@@ -11,19 +11,30 @@ public extension NativeAnalysisPrepared {
                 .init(
                     id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records, item: item))
         }
+        if let forecast = spending.forecast {
+            add(.subscriptionYear, "", forecast.total)
+            let first = spending.window.current.start
+            for (offset, amount) in forecast.months.enumerated() {
+                let index = first.month - 1 + offset
+                let month = index % 12 + 1
+                let name = "\(first.year + index / 12)-" + (month < 10 ? "0" : "") + String(month)
+                add(.subscriptionMonth, name, amount)
+            }
+            return values
+        }
         for fact in facts {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
         do {
             let current = try spending.current
-            let previous = try spending.previous
             add(.totalCurrent, "", current)
-            add(.totalPrevious, "", previous)
+            if spending.window.previous != nil { add(.totalPrevious, "", try spending.previous) }
         } catch {
             NativeFailureLog.record("conversation spending totals", error)
         }
         for fact in spending.offered {
             add(.spendingCurrent, fact.name, fact.current, fact.events)
+            guard spending.window.previous != nil else { continue }
             add(.spendingPrevious, fact.name, fact.previous, fact.events)
             do {
                 add(.spendingChange, fact.name, try fact.change, fact.events)
@@ -46,7 +57,7 @@ public extension NativeAnalysisPrepared {
         .init(
             question: request.conversation.question, language: request.language, context: conversation,
             values: conversationValues, window: spending.window, modelID: model.modelID, provider: model.provider,
-            credentialHandle: model.keyHandle)
+            credentialHandle: model.keyHandle, forecast: spending.forecast)
     }
 
     func answer(_ reply: NativeConversationReply) throws -> NativeConversationAnswer {
@@ -55,7 +66,7 @@ public extension NativeAnalysisPrepared {
         }
         let values = conversationValues
         let checker = NativeConversationAmountCheck(
-            values: values, context: conversation, window: spending.window)
+            values: values, context: conversation, window: spending.window, forecast: spending.forecast)
         let sentences = try reply.sentences.map { try checker.sentence($0) }
         return .init(sentences: sentences, changes: try changes(reply.changes, context: conversation))
     }

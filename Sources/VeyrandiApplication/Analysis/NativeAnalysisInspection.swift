@@ -13,7 +13,7 @@ public struct NativeConversationDetails: Hashable, Sendable {
     }
 
     public let period: FinancialDateRange
-    public let previous: FinancialDateRange
+    public let previous: FinancialDateRange?
     public let cutoff: FinancialDate
     public let capturedAt: Date
     public let currency: Currency
@@ -54,7 +54,7 @@ public extension NativeAnalysisPrepared {
     var details: NativeConversationDetails {
         var warnings: [NativeConversationDetails.Warning] = []
         if !spending.complete { warnings.append(.approximate) }
-        if recordsRead == 0 { warnings.append(.noRecords) }
+        if recordsRead == 0 && spending.forecast == nil { warnings.append(.noRecords) }
         let leftOut = spending.categories.count - NativeSpendingFacts.modelLimit
         if leftOut > 0 { warnings.append(.categoriesLeftOut(leftOut)) }
         var domains: [NativeConversationDomain: Int] = [:]
@@ -62,7 +62,7 @@ public extension NativeAnalysisPrepared {
             domains[domain] =
                 switch domain {
                 case .budgets: conversation.budgets.count
-                case .subscriptions: conversation.subscriptions.count
+                case .subscriptions: spending.forecast?.subscriptions ?? conversation.subscriptions.count
                 case .planned: conversation.planned.count
                 }
         }

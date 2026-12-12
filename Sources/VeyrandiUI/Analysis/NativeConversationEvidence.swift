@@ -30,6 +30,8 @@
             case .value(let value):
                 if value.kind == .balance {
                     Text(verbatim: NativeAnalysisAccountPresentation.name(value.name, hidden: hidden, locale: locale))
+                } else if value.kind == .subscriptionYear {
+                    Text.shell("Subscriptions a year")
                 } else if value.name.isEmpty {
                     Text.shell("Total spending")
                 } else {
@@ -129,6 +131,8 @@
             case .spendingChange: "Change in spending"
             case .budgetLimit: "Budget limit"
             case .budgetSpent: "Spent of the budget"
+            case .subscriptionYear: "Next 12 months"
+            case .subscriptionMonth: "By month"
             case .subscriptionCharge: "Next subscription charge"
             case .plannedPayment: "Next planned payment"
             }

@@ -71,6 +71,35 @@ struct NativeAskAIPresentationTests {
     }
 
     @MainActor
+    @Test("A card clears pending automatic questions and keeps its accounts, dates and import choice")
+    func cardScope() async throws {
+        let (read, dataset) = try await SeededOverview.seeded()
+        let movement = try #require(read.ledger.events.first?.movements.first)
+        let unit = try #require(read.ledger.units.first { $0.id == movement.accountUnit.id })
+        let today = dataset.referenceDate
+        var filter = NativeAnalyticsFilter()
+        filter.account = unit.account.id
+        let input = try NativeAnalyticsInput(
+            read: read, scope: .init(range: .month, containing: today, firstWeekday: 1), today: today,
+            reportingCurrency: dataset.reportingCurrency, rates: dataset.manualRates().map(\.basis),
+            filter: filter, includesImported: false)
+        let comparison = try #require(try NativeAnalyticsProjection.calculate(input).comparison)
+        let state = makeShellState()
+        state.askAgain("An earlier question")
+        state.pendingAIReview = .init(policy: UUID(), period: today, monthly: true)
+        state.askAbout(.init(weeks: comparison, input: input))
+        let scope = try #require(state.pendingAIScope)
+        #expect(state.pendingAIQuestion == nil)
+        #expect(state.pendingAIReview == nil)
+        #expect(scope.basis == read.basis)
+        #expect(scope.current == comparison.second)
+        #expect(scope.previous == comparison.first)
+        #expect(scope.units == Set(read.ledger.units.filter { $0.account == unit.account }.map(\.id)))
+        #expect(scope.spending.period == .weeks(ending: comparison.second.end, includesImported: false, category: nil))
+        #expect(scope.spending.rates == input.rates)
+    }
+
+    @MainActor
     @Test("Ask again from a run opens Ask AI with its question")
     func askAgain() {
         let state = makeShellState()

@@ -6,6 +6,7 @@ enum ReportSelectionValidation {
         let selection = read.query.selection
         for ref in selection.categories { try ref.require(spaceID: space) }
         for ref in selection.accounts { try ref.require(spaceID: space) }
+        for ref in selection.units { try ref.require(spaceID: space) }
         for ref in selection.tags { try ref.require(spaceID: space) }
         for ref in selection.counterparties { try ref.require(spaceID: space) }
         for ref in selection.contexts { try ref.require(spaceID: space) }

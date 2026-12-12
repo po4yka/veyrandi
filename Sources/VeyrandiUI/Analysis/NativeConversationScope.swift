@@ -4,11 +4,44 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct NativeCardScopeLabel: View {
+        let period: NativeSpendingRequest.Period
+        let current: FinancialDateRange
+        let previous: FinancialDateRange?
+        let accounts: Int
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                switch period {
+                case .weeks: Text.shell("Week over week")
+                case .work: Text.shell("Work equivalent")
+                case .subscriptionYear: Text.shell("Next 12 months")
+                default: EmptyView()
+                }
+                Group {
+                    if let previous { Text(verbatim: OverviewPresentation.period(previous, locale: locale)) }
+                    Text(verbatim: OverviewPresentation.period(current, locale: locale))
+                    if period.isForecast {
+                        Text.shell("Subscriptions a year")
+                    } else {
+                        Text.shell("Accounts: \(accounts)")
+                    }
+                    if case .weeks(_, false, _) = period { Text.shell("Without imported history") }
+                }
+                .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
     struct NativeConversationScopeSheet: View {
         @Binding var units: Set<EntityID<AccountUnit>>
         @Binding var period: NativeSpendingPeriodChoice
         @Binding var start: Date
         @Binding var domains: Set<NativeConversationDomain>
+        @Binding var cardScope: ShellAIScopeRequest?
         let disclosure: NativeAnalysisAccountDisclosure?
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.dismiss) private var dismiss
@@ -21,11 +54,23 @@
             NavigationStack {
                 LumenForm {
                     Section {
-                        NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: ledger.now())
+                        if let card = cardScope {
+                            NativeCardScopeLabel(
+                                period: card.spending.period, current: card.current, previous: card.previous,
+                                accounts: units.count)
+                            Button {
+                                cardScope = nil
+                                domains = []
+                            } label: {
+                                Text.shell("Choose period")
+                            }
+                        } else {
+                            NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: ledger.now())
+                        }
                     }
                     spaceSection
-                    accountsSection
-                    dataSection
+                    if cardScope?.spending.period.isForecast != true { accountsSection }
+                    if cardScope == nil { dataSection }
                 }
                 .navigationTitle(Text.shell("Data scope"))
                 .toolbarTitleDisplayMode(.inline)
@@ -211,31 +256,60 @@
             }
         }
 
+        @ViewBuilder private var cardDetails: some View {
+            NativeCardScopeLabel(
+                period: prepared.request.spending.period, current: prepared.spending.window.current,
+                previous: prepared.spending.window.previous, accounts: prepared.request.selectedUnits.count)
+            if let forecast = prepared.spending.forecast {
+                Text.shell("By month")
+                Text.shell("\(forecast.subscriptions) subscriptions")
+                if forecast.excluded > 0 {
+                    LabeledContent {
+                        Text(verbatim: String(forecast.excluded)).monospacedDigit()
+                    } label: {
+                        Text.shell("In another currency")
+                    }
+                }
+            } else {
+                Text.shell("Total spending")
+                names(
+                    "Categories",
+                    prepared.spending.categories.prefix(NativeSpendingFacts.modelLimit).map(\.name),
+                    id: "categories")
+            }
+        }
+
         private var sentSection: some View {
             Section {
-                LabeledContent {
-                    let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) { $0.formUnion($1.kinds) }
-                    Text(verbatim: String(prepared.conversationValues.count { !domainKinds.contains($0.kind) }))
-                        .monospacedDigit()
-                } label: {
-                    Text.shell("Account balances and spending by category")
+                if prepared.request.spending.period.isCard {
+                    cardDetails
+                } else {
+                    LabeledContent {
+                        let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) {
+                            $0.formUnion($1.kinds)
+                        }
+                        Text(verbatim: String(prepared.conversationValues.count { !domainKinds.contains($0.kind) }))
+                            .monospacedDigit()
+                    } label: {
+                        Text.shell("Account balances and spending by category")
+                    }
+                    LabeledContent {
+                        Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
+                            Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Records: date, amount, category, tags, account and counterparty")
+                    }
+                    names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
+                    names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
+                    names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
+                    names(
+                        "Budgets: limit and spending", prepared.conversation.budgets.map(\.name), id: "budgets")
+                    names(
+                        "Subscriptions: next charge", prepared.conversation.subscriptions.map(\.name),
+                        id: "subscriptions")
+                    names(
+                        "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 }
-                LabeledContent {
-                    Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
-                        Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Records: date, amount, category, tags, account and counterparty")
-                }
-                names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
-                names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
-                names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
-                names(
-                    "Budgets: limit and spending", prepared.conversation.budgets.map(\.name), id: "budgets")
-                names(
-                    "Subscriptions: next charge", prepared.conversation.subscriptions.map(\.name),
-                    id: "subscriptions")
-                names(
-                    "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 LabeledContent {
                     Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit().foregroundStyle(
                         Lumen.secondaryInk)

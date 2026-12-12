@@ -95,7 +95,7 @@ actor NativeProvisionalSteps {
 public extension NativeAnalysisPrepared {
     func provisional(_ raw: [NativeConversationReply.Sentence]) -> [String] {
         let checker = NativeConversationAmountCheck(
-            values: conversationValues, context: conversation, window: spending.window)
+            values: conversationValues, context: conversation, window: spending.window, forecast: spending.forecast)
         var shown: [String] = []
         for sentence in raw.prefix(24) {
             let checked: NativeConversationSentence

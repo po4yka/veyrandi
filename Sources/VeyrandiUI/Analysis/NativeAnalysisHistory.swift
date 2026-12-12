@@ -105,7 +105,8 @@
         }
 
         private func ask(_ record: NativeAnalysisRecord) {
-            shell.askAgain(record.prepared.request.conversation.question)
+            shell.askAgain(
+                record.prepared.request.conversation.question, card: ShellAIScopeRequest(restoring: record.prepared))
         }
 
         @ViewBuilder private func actions(_ record: NativeAnalysisRecord) -> some View {
@@ -220,13 +221,25 @@
     }
 
     enum NativeAnalysisExport {
+        private static func scope(_ prepared: NativeAnalysisPrepared, hidden: Bool, locale: Locale) -> [String] {
+            let say = Localizer(locale: locale)
+            let period = prepared.request.spending.period
+            if period.isForecast { return [say("Subscriptions a year")] }
+            if period.isCard {
+                var lines = [say("Accounts: \(prepared.request.selectedUnits.count)")]
+                if case .weeks(_, false, _) = period { lines.append(say("Without imported history")) }
+                return lines
+            }
+            let accounts = prepared.facts.map {
+                NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
+            }
+            return [say("Accounts") + ": " + accounts.joined(separator: ", ")]
+        }
+
         static func text(_ record: NativeAnalysisRecord, hidden: Bool, locale: Locale) -> String? {
             guard let answer = record.answer else { return nil }
             let say = Localizer(locale: locale)
             let prepared = record.prepared
-            let accounts = prepared.facts.map {
-                NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
-            }
             let window = prepared.spending.window.current
             func day(_ value: FinancialDate) -> String {
                 NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
@@ -234,11 +247,15 @@
             var lines = [
                 say("Veyrandi analysis run"),
                 say("Question") + ": " + (hidden ? say("Question hidden") : prepared.request.conversation.question),
-                say("Accounts") + ": " + accounts.joined(separator: ", "),
-                say("Period") + ": " + day(window.start) + " – " + day(window.end),
-                say("Model") + ": " + (prepared.model.provider.map { $0.name + " · " } ?? "") + prepared.model.modelID,
-                "",
             ]
+            lines.append(contentsOf: scope(prepared, hidden: hidden, locale: locale))
+            lines.append(say("Period") + ": " + day(window.start) + " – " + day(window.end))
+            if prepared.request.spending.period.isCard, let previous = prepared.spending.window.previous {
+                lines.append(say("Compared with") + ": " + day(previous.start) + " – " + day(previous.end))
+            }
+            let provider = prepared.model.provider.map { $0.name + " · " } ?? ""
+            lines.append(say("Model") + ": " + provider + prepared.model.modelID)
+            lines.append("")
             guard !hidden else { return (lines + [say("Amounts are hidden")]).joined(separator: "\n") }
             for sentence in answer.sentences {
                 lines.append(

@@ -138,6 +138,147 @@ actor SpendingHistory: NativeAnalysisHistoryStore {
 private func eur(_ text: String) throws -> Money { try Money(text, currency: .eur) }
 
 struct NativeAnalysisSpendingTests {
+    @Test func cardComparisonKeepsTwoClosedWeeksAccountsAndImportChoice() async throws {
+        let fixture = try SpendingFixture()
+        let entry = fixture.entry
+        let end = try FinancialDate(year: 2026, month: 9, day: 13)
+        let first = try FinancialDateRange(start: end.adding(days: -13), end: end.adding(days: -7))
+        let second = try FinancialDateRange(start: end.adding(days: -6), end: end)
+        var book = fixture.book
+        for (day, unit, imported) in [
+            (end, entry.sourceUnit, true), (end, entry.destinationUnit, false), (entry.day, entry.sourceUnit, false),
+        ] {
+            var draft = NativeEntryDraft(spaceID: entry.space, date: day)
+            draft.source = .init(spaceID: entry.space, id: unit.id)
+            draft.category = .init(spaceID: entry.space, id: fixture.taxi.id)
+            if imported {
+                draft.origin = try LedgerEventOrigin(
+                    agent: "Test import",
+                    imported: LedgerEventImport(
+                        id: UUID(), sourceKind: .statement, sourceLabel: "Card", quote: nil, inferred: []))
+            }
+            let prepared = try NativeEntryPreparation.prepare(
+                draft, amounts: .init(amount: eur("21")), read: entry.read(book),
+                deviceID: entry.device, instant: entry.instant)
+            book = try book.applying(prepared.command, at: entry.instant).book
+        }
+        let model = SpendingModel()
+        let service = NativeAnalysisService(
+            repository: SpendingRepository(try entry.read(book)), model: model, history: SpendingHistory(),
+            now: Date.init)
+        for included in [true, false] {
+            let period = NativeSpendingRequest.Period.weeks(ending: end, includesImported: included, category: nil)
+            let request = try fixture.request(
+                scope: NativeAccountAnalysisRequest.scope(spaceID: entry.space, period: period),
+                spending: .init(period: period, currency: .eur))
+            let prepared = try await service.prepare(request)
+            #expect(
+                prepared.request.run.request.scope.period
+                    == (try FinancialDateRange(start: first.start, end: second.end)))
+            #expect(prepared.spending.window.previous == first)
+            #expect(prepared.spending.window.current == second)
+            #expect(try prepared.spending.current == eur(included ? "91" : "70"))
+            #expect(try prepared.spending.previous == eur("10"))
+            #expect(prepared.conversation.records.isEmpty)
+            #expect(prepared.conversation.accounts.isEmpty)
+            #expect(!prepared.conversationValues.contains { $0.kind == .balance })
+        }
+        #expect(await model.inputs.isEmpty)
+    }
+
+    @Test func selectingTwoCurrenciesDoesNotIncludeTheOtherUnitOfAnAccount() async throws {
+        let fixture = try SpendingFixture()
+        let entry = fixture.entry
+        let other = try AccountUnit(
+            metadata: entry.source.metadata, account: entry.sourceUnit.account, currency: .usd)
+        let opening = try AccountOpening(
+            metadata: entry.source.metadata, unit: other, amount: Money("200", currency: .usd), date: entry.day)
+        var book = try fixture.book.applying(
+            entry.command("extra-unit", [.unit(other), .opening(opening)]), at: entry.instant
+        ).book
+        var draft = NativeEntryDraft(spaceID: entry.space, date: entry.day)
+        draft.source = .init(spaceID: entry.space, id: other.id)
+        draft.category = .init(spaceID: entry.space, id: fixture.taxi.id)
+        let expense = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("99", currency: .usd)), read: entry.read(book),
+            deviceID: entry.device, instant: entry.instant)
+        book = try book.applying(expense.command, at: entry.instant).book
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Manual", date: entry.day, observedAt: entry.instant, manualOverride: true))
+        let service = NativeAnalysisService(
+            repository: SpendingRepository(try entry.read(book)), model: SpendingModel(), history: SpendingHistory(),
+            now: Date.init)
+        let request = try fixture.request(
+            units: [entry.sourceUnit.id, fixture.dollars.id], spending: .init(currency: .eur, rates: [rate]))
+        let prepared = try await service.prepare(request)
+        #expect(try prepared.spending.current == eur("85"))
+        #expect(!prepared.conversation.records.contains { $0.unit?.id == other.id })
+    }
+
+    @Test func workPeriodDoesNotAddAPreviousPeriodOrOtherAccount() async throws {
+        let fixture = try SpendingFixture()
+        let window = try FinancialDateRange(start: fixture.entry.day.adding(days: -15), end: fixture.entry.day)
+        let period = NativeSpendingRequest.Period.work(window)
+        let request = try fixture.request(
+            scope: NativeAccountAnalysisRequest.scope(spaceID: fixture.entry.space, period: period),
+            spending: .init(period: period, currency: .eur))
+        let prepared = try await fixture.service().prepare(request)
+        #expect(prepared.details.period == window)
+        #expect(prepared.details.previous == nil)
+        #expect(prepared.conversationValues.map(\.kind) == [.totalCurrent, .spendingCurrent])
+        #expect(try prepared.spending.current == eur("70"))
+    }
+
+    @Test func subscriptionCardUsesOnlyTheTwelveMonthPlanAndChecksEveryAmount() async throws {
+        let fixture = try SpendingFixture()
+        let plans = try NativeSubscriptionPlanFixture(space: fixture.entry.space)
+        let end = try plans.day(2027, 12, 31)
+        let subscriptions = [
+            try plans.steady("Music", .monthly(every: 1, day: 28), "9.99", through: end),
+            try plans.steady("Storage", .monthly(every: 1, day: 3), "15", through: end, currency: .usd),
+        ]
+        let book = try LedgerBook(spaceID: plans.space, planning: .init(subscriptions: subscriptions))
+        let projected = try plans.project(subscriptions)
+        let period = NativeSpendingRequest.Period.subscriptionYear(projected.window)
+        let scope = try NativeAccountAnalysisRequest.scope(
+            spaceID: plans.space, domains: [.subscriptions], period: period)
+        let request = try fixture.request(
+            units: [], scope: scope, spending: .init(period: period, currency: .eur),
+            conversation: "What will subscriptions cost?")
+        let model = SpendingModel()
+        let service = NativeAnalysisService(
+            repository: SpendingRepository(try fixture.entry.read(book)), model: model, history: SpendingHistory(),
+            now: Date.init)
+        let prepared = try await service.prepare(request)
+        #expect(await model.inputs.isEmpty)
+        #expect(prepared.facts.isEmpty)
+        #expect(prepared.spending.window.previous == nil)
+        #expect(prepared.spending.window.current == projected.window)
+        #expect(prepared.details.warnings.isEmpty)
+        #expect(prepared.details.domains == [.subscriptions: 1])
+        let forecast = try #require(prepared.spending.forecast)
+        #expect(forecast.excluded == 1)
+        #expect(forecast.total == (try eur("119.88")))
+        #expect(forecast.months == projected.months.map(\.total))
+        let input = prepared.conversationInput
+        #expect(input.values.first?.kind == .subscriptionYear)
+        #expect(input.values.first?.money == projected.total)
+        #expect(input.values.dropFirst().map(\.name) == projected.months.map(\.id))
+        let prompt = try #require(String(data: input.prompt(), encoding: .utf8))
+        #expect(!prompt.contains("previousPeriod"))
+        #expect(!prompt.contains("Music"))
+        #expect(!prompt.contains("Storage"))
+        #expect(throws: NativeAnalysisFailure.unverifiedAmount) {
+            try prepared.answer(.init(sentences: [.init(text: "It is 999 EUR.", evidence: ["v1"])]))
+        }
+        _ = try await service.perform(prepared)
+        #expect(await model.inputs == [input])
+        await #expect(throws: NativeAnalysisFailure.invalidScope) {
+            try await service.prepare(fixture.request(spending: request.spending))
+        }
+    }
+
     @Test func previousPeriodHasTheSameDaysAndClampsToTheMonthEnd() throws {
         let september = try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24))
         #expect(
@@ -145,11 +286,12 @@ struct NativeAnalysisSpendingTests {
                 == (try .init(start: .init(year: 2026, month: 9, day: 1), end: .init(year: 2026, month: 9, day: 24))))
         #expect(
             september.previous
-                == (try .init(start: .init(year: 2026, month: 8, day: 1), end: .init(year: 2026, month: 8, day: 24))))
+                == (try FinancialDateRange(
+                    start: .init(year: 2026, month: 8, day: 1), end: .init(year: 2026, month: 8, day: 24))))
         let march = try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 3, day: 31))
-        #expect(march.previous.end == (try FinancialDate(year: 2026, month: 2, day: 28)))
+        #expect(march.previous?.end == (try FinancialDate(year: 2026, month: 2, day: 28)))
         let january = try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 1, day: 15))
-        #expect(january.previous.start == (try FinancialDate(year: 2025, month: 12, day: 1)))
+        #expect(january.previous?.start == (try FinancialDate(year: 2025, month: 12, day: 1)))
     }
 
     @Test func factsAreExactAndRankedByTheSizeOfTheirChange() async throws {
@@ -170,10 +312,10 @@ struct NativeAnalysisSpendingTests {
         let cutoff = try FinancialDate(year: 2026, month: 9, day: 24)
         let week = try NativeSpendingWindow(.days(7), cutoff: cutoff)
         #expect(week.current.start == (try FinancialDate(year: 2026, month: 9, day: 18)))
-        #expect(week.previous.start == (try FinancialDate(year: 2026, month: 9, day: 11)))
-        #expect(week.previous.end == (try FinancialDate(year: 2026, month: 9, day: 17)))
+        #expect(week.previous?.start == (try FinancialDate(year: 2026, month: 9, day: 11)))
+        #expect(week.previous?.end == (try FinancialDate(year: 2026, month: 9, day: 17)))
         let since = try NativeSpendingWindow(.since(FinancialDate(year: 2026, month: 9, day: 1)), cutoff: cutoff)
-        #expect(since.previous.start == (try FinancialDate(year: 2026, month: 8, day: 8)))
+        #expect(since.previous?.start == (try FinancialDate(year: 2026, month: 8, day: 8)))
         #expect(throws: NativeAnalysisFailure.invalidScope) {
             try NativeSpendingWindow(.days(400), cutoff: cutoff)
         }

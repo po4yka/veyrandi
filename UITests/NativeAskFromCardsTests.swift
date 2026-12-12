@@ -12,6 +12,8 @@ final class NativeAskFromCardsTests: XCTestCase {
     private func askScope(_ app: XCUIApplication) -> XCUIElement {
         let scope = app.shellElement("native.analysis.scope")
         XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout), "Ask about this must open Ask AI.")
+        XCTAssertFalse(app.buttons["native.analysis.send"].isEnabled)
+        XCTAssertFalse(app.shellElement("native.analysis.prepared").exists)
         return scope
     }
 
@@ -30,7 +32,7 @@ final class NativeAskFromCardsTests: XCTestCase {
         XCTAssertEqual(ask.label, "Ask about this")
         ask.tap()
         let scope = askScope(app)
-        XCTAssertTrue(scope.label.contains("This month"), scope.label)
+        XCTAssertTrue(scope.label.contains("Work equivalent"), scope.label)
         XCTAssertTrue(app.shellRootControl(.analytics).isSelected, "Ask AI opens in Analytics.")
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn."))
@@ -45,12 +47,12 @@ final class NativeAskFromCardsTests: XCTestCase {
         show(ask, in: app)
         ask.tap()
         let scope = askScope(app)
-        XCTAssertTrue(scope.label.contains("From a chosen day"), "The week card keeps its weeks: \(scope.label)")
+        XCTAssertTrue(scope.label.contains("Week over week"), "The week card keeps its weeks: \(scope.label)")
         app.navigationBars.buttons.firstMatch.tap()
         let yearly = app.buttons["native.analytics.subscriptions.ask"]
         show(yearly, in: app)
         yearly.tap()
-        XCTAssertTrue(askScope(app).label.contains("This month"))
+        XCTAssertTrue(askScope(app).label.contains("Next 12 months"))
     }
 
     private func attachCardScreen(_ name: String, app: XCUIApplication) {
