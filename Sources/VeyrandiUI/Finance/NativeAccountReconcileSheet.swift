@@ -135,7 +135,7 @@
                 } label: {
                     Text.shell("Book balance")
                 }
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     BalanceComparison(matches: difference.isZero)
                     Text(verbatim: Localizer(locale: locale).money(difference, signed: !difference.isZero))
                         .font(Lumen.figureFont(26, weight: .semibold, relativeTo: .title2))

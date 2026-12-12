@@ -207,10 +207,12 @@
                     }
                     field.frame(minHeight: 44)
                         .overlay(alignment: .bottom) {
+                            let active = amountInvalid || focusedField == "native.entry.amount"
                             Capsule()
                                 .fill(amountInvalid ? Lumen.overspend : Lumen.tint(palette))
                                 .frame(height: 2)
-                                .opacity(amountInvalid || focusedField == "native.entry.amount" ? 1 : 0)
+                                .scaleEffect(x: reduceMotion || active ? 1 : 0.35, y: 1, anchor: .leading)
+                                .opacity(active ? 1 : 0)
                                 .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: focusedField)
                                 .accessibilityHidden(true)
                         }

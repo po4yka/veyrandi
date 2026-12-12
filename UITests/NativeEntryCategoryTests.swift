@@ -225,6 +225,8 @@ extension NativeEntryCategoryTests {
         XCTAssertTrue(category.label.contains("Wages"))
         XCTAssertTrue(app.shellElement("native.entry.date").exists)
         XCTAssertEqual(amount.value as? String, "125.50")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.entry.save"].isHittable)
         XCTAssertTrue(app.buttons["native.entry.save"].isEnabled)
         app.buttons["native.entry.save"].tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))

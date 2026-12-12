@@ -39,9 +39,6 @@
         @State var capture: NativeCaptureSession?
         @State var parkedCapture: NativeCaptureSession?
         @State var form = false
-        @Namespace private var methods
-        @State var selectedMethod: NativeEntryMode?
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var askClose = false
         @State var returningToChooser = false
         @State var appliedOpeningDefault = false
@@ -102,7 +99,6 @@
                 }
                 .disabled(entry?.busy != false)
             }
-            .onChange(of: form) { if !form { selectedMethod = nil } }
             .onDisappear { overview?.clearPendingEntry() }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
@@ -131,14 +127,12 @@
             Section {
                 NativeEntryMethodPair {
                     NativeManualMethod(mode: .amountFirst) {
-                        startManual(entry, mode: .amountFirst, fromCard: true)
+                        startManual(entry, mode: .amountFirst)
                     }
-                    .matchedTransitionSource(id: NativeEntryMode.amountFirst, in: methods)
                     .accessibilityIdentifier("native.entry.amountFirst")
                     NativeManualMethod(mode: .fullForm) {
-                        startManual(entry, fromCard: true)
+                        startManual(entry)
                     }
-                    .matchedTransitionSource(id: NativeEntryMode.fullForm, in: methods)
                     .accessibilityIdentifier("native.entry.manual")
                 }
                 .id(dynamicTypeSize.isAccessibilitySize)
@@ -198,20 +192,6 @@
         }
     }
 
-    private struct ManualTransition: ViewModifier {
-        let mode: NativeEntryMode?
-        let namespace: Namespace.ID
-        let reduced: Bool
-
-        func body(content: Content) -> some View {
-            if let mode, !reduced {
-                content.navigationTransition(.zoom(sourceID: mode, in: namespace))
-            } else {
-                content
-            }
-        }
-    }
-
     extension AddSheet {
         private func formPresentation(_ entry: NativeEntrySession) -> Binding<Bool> {
             Binding(
@@ -237,7 +217,6 @@
                 }
             }
             .nativeResultHaptic(.success, when: entry.saved)
-            .modifier(ManualTransition(mode: selectedMethod, namespace: methods, reduced: reduceMotion))
             .navigationBarBackButtonHidden()
             .toolbarTitleDisplayMode(.inline)
             .toolbar {

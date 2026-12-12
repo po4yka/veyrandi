@@ -92,6 +92,14 @@
                     focusedField = "native.entry.amount"
                 }
             }
+            .onDisappear {
+                if entry.inputMode == .amountFirst { focusedField = nil }
+            }
+            .onChange(of: entry.draft?.kind) { _, _ in
+                if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == false {
+                    focusedField = nil
+                }
+            }
             .onChange(of: focusedField) { previous, _ in
                 typedFields.removeAll()
                 if previous == "native.entry.amount" { evaluateArithmetic() }
@@ -170,7 +178,7 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
             return layout {
                 Group {
-                    if entry.inputMode == .amountFirst {
+                    if !hidden || entry.inputMode == .amountFirst {
                         Text.shell("Saves to \(shell.space.name)")
                             .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     } else {

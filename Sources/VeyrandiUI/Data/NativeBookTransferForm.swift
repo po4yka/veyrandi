@@ -250,7 +250,7 @@
                 if let basis = transfer.correlation.terms.conversionBasis {
                     let rate = basis.rate.canonicalString.replacingOccurrences(
                         of: ".", with: locale.decimalSeparator ?? ".")
-                    Text(verbatim: "1 \(basis.pair.source.code) ≈ \(rate) \(basis.pair.destination.code)")
+                    Text(verbatim: "1 \(basis.pair.source.code) ≈\u{00A0}\(rate) \(basis.pair.destination.code)")
                         .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 }
                 NativeEntryTransferThread(from: debit.currency.code, to: credit.currency.code)

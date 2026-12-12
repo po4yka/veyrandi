@@ -18,11 +18,7 @@
                     Button {
                         close()
                     } label: {
-                        Label {
-                            Text.shell("Done")
-                        } icon: {
-                            Image(systemName: "checkmark")
-                        }
+                        Text.shell("Done")
                     }
                     .accessibilityIdentifier("native.entry.done")
                 }

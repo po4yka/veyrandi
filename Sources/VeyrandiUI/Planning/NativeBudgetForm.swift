@@ -160,6 +160,9 @@
                     repeats: $repeats, unit: $cycleUnit, interval: $interval, anchor: date(\.anchor),
                     horizonEnd: date(\.horizonEnd), input: input)
                 rolloverFields
+                if !hidden, let amounts, amounts.limit.isPositive {
+                    NativePlanningProjection(draft: .budget(checkInput, amounts))
+                }
             }
             .disabled(busy || prepared != nil)
         }
@@ -287,9 +290,6 @@
                     moneyField("Limit", text: $limitText, identifier: "native.budget.limit")
                 } else {
                     envelopeTotal
-                }
-                if !hidden, let amounts, amounts.limit.isPositive {
-                    NativePlanningProjection(draft: .budget(checkInput, amounts))
                 }
             }
             .disabled(busy || prepared != nil)

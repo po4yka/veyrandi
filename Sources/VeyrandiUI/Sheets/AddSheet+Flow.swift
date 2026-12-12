@@ -42,12 +42,11 @@
             }
         }
 
-        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm, fromCard: Bool = false) {
+        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm) {
             Task {
                 guard let date = today else { return }
                 await entry.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
                 if entry.draft != nil, !entry.saved {
-                    selectedMethod = fromCard ? mode : nil
                     openForm()
                 }
             }

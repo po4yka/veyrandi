@@ -44,8 +44,8 @@
 
         @ViewBuilder private var example: some View {
             if quick {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
                         Text(verbatim: hidden ? "••••" : sampleAmount)
                             .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
                             .lineLimit(1).minimumScaleFactor(0.75)
@@ -54,7 +54,7 @@
                     Capsule().frame(height: 1).opacity(0.45)
                 }
             } else {
-                VStack(spacing: 3) {
+                VStack(spacing: 4) {
                     sampleRow("Type", width: 28)
                     sampleRow("Account", width: 44)
                 }
@@ -62,7 +62,7 @@
         }
 
         private func sampleRow(_ label: LocalizedStringKey, width: CGFloat) -> some View {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Text.shell(label).font(.footnote).lineLimit(1)
                 Spacer(minLength: 0)
                 Capsule().frame(maxWidth: width, maxHeight: 4).opacity(0.5)
