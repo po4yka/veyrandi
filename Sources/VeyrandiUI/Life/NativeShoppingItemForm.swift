@@ -21,8 +21,13 @@
         @State private var error: LocalizedStringKey?
         @State private var loaded = false
 
+        private func draftValues() -> [AnyHashable] {
+            [name, quantity, unit, price, discount, tax, inBasket, category as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: load,
                 title: existing == nil ? "Add item" : "Edit item", session: session, error: error,
                 identifier: "native.life.item.save", save: save
             ) {
@@ -46,7 +51,6 @@
                 Toggle(isOn: $inBasket) { Text.shell("In basket") }
                 NativeLifeCategoryPicker(title: "Category", none: "None", category: $category)
             }
-            .onAppear(perform: load)
         }
 
         private func load() {
@@ -84,15 +88,31 @@
                 error = "Enter a name of up to 80 characters."
                 return nil
             }
+            guard let units = DomainText.label(unit, maximumLength: 40) else {
+                error = "Enter a unit of up to 40 characters."
+                return nil
+            }
+            let count: ExactDecimal
+            do {
+                guard let value = try decimal(quantity, scale: 6), value.isPositive else {
+                    throw DomainValidationError.invalidValue("shopping quantity")
+                }
+                count = value
+            } catch {
+                self.error = "Enter a positive quantity."
+                return nil
+            }
+            let percent: ExactDecimal?
+            do { percent = try decimal(tax, scale: 4) } catch {
+                self.error = "Enter a tax rate from 0 to 100 percent."
+                return nil
+            }
+            guard percent.map({ !$0.isNegative && $0 <= ExactDecimal(integer: 100) }) ?? true else {
+                self.error = "Enter a tax rate from 0 to 100 percent."
+                return nil
+            }
             let item: NativeShoppingItem
             do {
-                guard let units = DomainText.label(unit, maximumLength: 40),
-                    let count = try decimal(quantity, scale: 6), count.isPositive
-                else { throw DomainValidationError.invalidValue("shopping quantity") }
-                let percent = try decimal(tax, scale: 4)
-                guard percent.map({ !$0.isNegative && $0 <= ExactDecimal(integer: 100) }) ?? true else {
-                    throw DomainValidationError.invalidValue("shopping tax")
-                }
                 item = NativeShoppingItem(
                     id: existing?.id ?? UUID(), name: valid, quantity: count, unit: units,
                     unitPrice: try money(price), discount: try money(discount), taxPercent: percent,

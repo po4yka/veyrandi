@@ -182,8 +182,16 @@
             _through = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [
+                name, from, through, budget, currency as AnyHashable, category as AnyHashable,
+                goal as AnyHashable, habit as AnyHashable,
+            ]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: load,
                 title: existing == nil ? "New weekend budget" : "Edit weekend budget", session: session,
                 error: error, identifier: "native.life.window.save", save: save
             ) {
@@ -204,12 +212,13 @@
                 )
                 .accessibilityIdentifier("native.life.window.habit.input")
             }
-            .onAppear(perform: load)
         }
 
         private func load() {
             guard !loaded else { return }
             loaded = true
+            currency =
+                NativeLifeFormat.currencies(ledger.book, fallback: currencySession?.value?.reportingCurrency).first
             if let existing {
                 name = existing.name
                 from = NativeFinancialDay.display(existing.dates.start) ?? from

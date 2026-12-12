@@ -25,8 +25,13 @@
             _expires = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [starts, hasEnd, expires, conditions, remind, days]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: item.warranty == nil ? "Add warranty terms" : "Edit warranty terms", session: session,
                 error: error, identifier: "native.life.warranty.save", save: save
             ) {
@@ -52,7 +57,6 @@
                     }
                 }
             }
-            .onAppear(perform: fill)
         }
 
         func fill() {

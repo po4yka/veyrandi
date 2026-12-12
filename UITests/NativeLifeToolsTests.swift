@@ -2,6 +2,27 @@ import XCTest
 
 @MainActor
 final class NativeLifeToolsTests: XCTestCase {
+    func testShoppingListAsksOnlyAfterAnEdit() {
+        let app = launchLifeExample()
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        let add = app.buttons["native.life.new.list"]
+        lifeTap(add, in: app)
+        let name = app.textFields["native.life.list.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(add, in: app)
+        lifeType("Weekly shop", into: name, in: app)
+        app.buttons["Cancel"].firstMatch.tap()
+        let keep = app.buttons["Keep editing"]
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertEqual(name.value as? String, "Weekly shop")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["Discard changes"].tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+    }
+
     func testShoppingCheckoutRecordsExplicitAmountAndReversesWithReason() {
         let app = launchLifeExample()
         openPlanningLink("native.life.open", page: "native.life.tools", in: app)

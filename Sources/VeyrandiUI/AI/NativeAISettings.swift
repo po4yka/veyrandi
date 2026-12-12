@@ -27,7 +27,7 @@
         @ViewBuilder func content(_ session: NativeAISettingsSession) -> some View {
             Section {
                 routeRow(session, .off, title: "Off", detail: "Ask AI and cloud analysis are off.")
-                routeRow(session, .onDevice, title: "On this iPhone", detail: "Nothing leaves this iPhone.")
+                routeRow(session, .onDevice, title: "On this device", detail: "Nothing leaves this device.")
                 ForEach(NativeAIProvider.allCases, id: \.self) { provider in
                     NavigationLink {
                         if provider == .chatGPTPlan {
@@ -164,7 +164,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: provider.name)
-                    Text(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 if active { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }

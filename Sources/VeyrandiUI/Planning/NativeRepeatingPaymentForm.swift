@@ -4,45 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    enum NativeRepeatFrequency: String, CaseIterable, Identifiable {
-        case never = "Does not repeat", weekly = "Weekly", monthly = "Monthly", yearly = "Yearly"
-        var id: String { rawValue }
-
-        init(_ schedule: RecurrenceSchedule) {
-            switch schedule {
-            case .weekly: self = .weekly
-            case .yearly: self = .yearly
-            default: self = .monthly
-            }
-        }
-
-        func schedule(keeping kept: RecurrenceSchedule?, start: FinancialDate) -> RecurrenceSchedule? {
-            if let kept, Self(kept) == self { return kept }
-            return schedule(start: start)
-        }
-
-        func schedule(start: FinancialDate) -> RecurrenceSchedule? {
-            switch self {
-            case .weekly:
-                guard let date = NativeFinancialDay.display(start) else { return nil }
-                var calendar = Calendar(identifier: .iso8601)
-                calendar.timeZone = .current
-                let ordinal = calendar.ordinality(of: .weekday, in: .weekOfYear, for: date) ?? 1
-                return .weekly(every: 1, weekdays: [ordinal])
-            case .monthly, .never: return .monthly(every: 1, day: start.day)
-            case .yearly: return .yearly(every: 1, month: start.month, day: start.day)
-            }
-        }
-    }
-
-    struct NativePlannedPaymentSeed {
-        let amount: Money?
-        let unit: EntityID<AccountUnit>?
-        let category: EntityID<VeyrandiCore.Category>?
-        let note: String
-        let date: FinancialDate
-    }
-
     struct NativeRepeatingPaymentForm: View {
         let original: EntityID<RepeatingPayment>?
         var seed: NativePlannedPaymentSeed?
@@ -59,6 +20,9 @@
         @State private var loadedZone: String?
         @State private var loadedUnit: EntityID<AccountUnit>?
         @State private var savedEarlier = false
+        @State private var drafts = NativeCurrencyDraft<String>()
+        @State private var initial: [AnyHashable] = []
+        @State private var discard = false
         @State private var amountText = ""
         @State private var isEstimate = false
         @State private var unitID: EntityID<AccountUnit>?
@@ -83,35 +47,58 @@
         }
         private var currency: Currency? { units.first { $0.id == unitID }?.currency }
 
+        private var values: [AnyHashable] {
+            [
+                name, amountText, isEstimate, unitID as AnyHashable, categoryID as AnyHashable, note, frequency,
+                missingDay, startDay as AnyHashable,
+            ]
+        }
+        private var dirty: Bool { loaded && initial != values }
+
         var body: some View {
             NavigationStack {
-                LumenForm {
-                    formContent
+                LumenForm { formContent }
+                    .scrollDismissesKeyboard(.interactively)
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                if dirty || submission?.pending != nil { discard = true } else { dismiss() }
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                            .disabled(submission?.canClose == false)
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                Task { await save() }
+                            } label: {
+                                Text.shell("Save")
+                            }
+                            .disabled(submission?.isSubmitting == true || ledger.financialRead == nil)
+                            .accessibilityIdentifier("native.repeating.save")
+                        }
+                    }
+            }
+            .interactiveDismissDisabled(dirty || submission?.canClose == false || submission?.pending != nil)
+            .onChange(of: focus) {
+                nameDisplay.reset(); typedFields.removeAll()
+            }
+            .onChange(of: hidden) {
+                focus = nil; nameDisplay.reset(); typedFields.removeAll()
+            }
+            .onChange(of: values) { invalid = false }
+            .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
+                Button(role: .destructive) {
+                    Task { if await submission?.abandon() != false { dismiss() } }
+                } label: {
+                    Text.shell("Discard changes")
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            Task { if await submission?.abandon() != false { dismiss() } }
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                        .disabled(submission?.isSubmitting == true)
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            Task { await save() }
-                        } label: {
-                            Text.shell("Save")
-                        }
-                        .disabled(submission?.isSubmitting == true || ledger.financialRead == nil)
-                        .accessibilityIdentifier("native.repeating.save")
-                    }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep editing")
                 }
             }
-            .interactiveDismissDisabled(submission?.canClose == false || submission?.pending != nil)
             .task { load() }
         }
 
@@ -133,21 +120,28 @@
                     .accessibilityIdentifier("native.repeating.name")
                 NativeBudgetMoneyField(
                     label: Text.shell("Amount"), text: $amountText,
-                    identifier: "native.repeating.amount", focused: $focus, typedFields: $typedFields)
+                    identifier: "native.repeating.amount", focused: $focus, typedFields: $typedFields,
+                    currencyCode: currency?.code)
                 Toggle(isOn: $isEstimate) { Text.shell("Estimated amount") }
                     .accessibilityIdentifier("native.repeating.estimate")
                 accountPicker
-                categoryPicker
+                if !hidden { categoryPicker }
+            } header: {
+                Text.shell(title).font(.body.weight(.medium)).foregroundStyle(Color.primary)
+                    .accessibilityAddTraits(.isHeader)
+                if invalid {
+                    Text.shell(failureKey).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        .accessibilityIdentifier("native.repeating.failure")
+                }
             }
             if showsSchedule { scheduleSection }
-            Section {
+            if !hidden {
                 TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
             }
             if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
-            if invalid || submission?.failure != nil {
+            if submission?.failure != nil {
                 Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
             }
-
         }
 
         private var dateTitle: LocalizedStringKey {
@@ -181,12 +175,24 @@
             }
         }
 
+    }
+
+    extension NativeRepeatingPaymentForm {
+        private var inputIssue: LocalizedStringKey? {
+            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name." }
+            guard let currency else { return "Choose an account" }
+            guard let money = LocalizedMoneyInput.money(amountText, currency: currency, locale: locale),
+                money.isPositive
+            else { return "Enter a positive amount." }
+            return nil
+        }
+
         private var failureKey: LocalizedStringKey {
             switch submission?.failure {
             case .unknownOutcome: "The save outcome is unknown. Retry the original command or check its outcome."
             case .conflict: "This payment changed. Check it and try again."
             case .some: "Could not save. Your entries remain available."
-            case nil: "Check the name, the amount and the dates."
+            case nil: inputIssue ?? "Check the payment date and schedule."
             }
         }
 
@@ -202,8 +208,10 @@
             } set: { next in
                 let previous = currency
                 unitID = next
-                let loaded = original != nil && !typedFields.contains("native.repeating.amount")
-                if seed != nil || loaded, currency != previous { amountText = "" }
+                if currency != previous {
+                    focus = nil
+                    amountText = drafts.change(from: previous, to: currency, current: amountText, empty: "")
+                }
             }
         }
 
@@ -266,6 +274,7 @@
         private func load() {
             guard !loaded else { return }
             loaded = true
+            defer { initial = values }
             submission = NativeOccurrenceSubmission(ledger: ledger)
             chosenStart = ledger.instant(referenceDate)
             unitID = units.first?.id
@@ -314,6 +323,13 @@
                 return
             case .blocked: return
             case .cleared: break
+            }
+            if inputIssue != nil {
+                invalid = true
+                focus =
+                    name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    ? "native.repeating.name" : "native.repeating.amount"
+                return
             }
             let prepared: NativeOccurrencePrepared
             do { prepared = try prepare() } catch { invalid = true; return }

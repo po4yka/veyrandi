@@ -15,6 +15,9 @@
         @State private var books: [NativeTransferBook] = []
         @State private var source: ScopedReference<AccountUnit>?
         @State private var destination: ScopedReference<AccountUnit>?
+        @State private var debits = NativeCurrencyDraft<String>()
+        @State private var credits = NativeCurrencyDraft<String>()
+        @State private var invalid = false
         @State private var amount = ""
         @State private var credited = ""
         @State private var date: Date
@@ -56,11 +59,18 @@
                 if !hidden {
                     if let reviewed {
                         LabeledContent {
+                            Text(date, style: .date)
+                        } label: {
+                            Text.shell("Date")
+                        }
+                        Text.shell("Source").font(.body.weight(.medium))
+                        LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.source.amount))
                                 .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: label(source))
                         }
+                        Text.shell("Destination account").font(.body.weight(.medium))
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.destination.amount))
                                 .foregroundStyle(Lumen.secondaryInk)
@@ -86,6 +96,16 @@
             .onChange(of: source) {
                 if source?.spaceID == destination?.spaceID { destination = nil }
             }
+            .onChange(of: fromCurrency) { old, new in
+                amount = debits.change(from: old, to: new, current: amount, empty: "")
+                credited = ""
+                credits = .init()
+                invalid = false
+            }
+            .onChange(of: toCurrency) { old, new in
+                credited = credits.change(from: old, to: new, current: credited, empty: "")
+                invalid = false
+            }
             .disabled(busy)
             .task { do { books = try await transfers.transferBooks(at: now()) } catch { failed = true } }
             .navigationTitle(Text.shell("Transfer between books"))
@@ -96,22 +116,45 @@
             picker(
                 "Destination account", selection: $destination,
                 choices: choices.filter { $0.id.spaceID != source?.spaceID })
-            TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }.keyboardType(
-                .decimalPad)
-            if let source = chosen(source), let destination = chosen(destination),
-                source.unit.currency != destination.unit.currency
-            {
-                TextField(text: $credited) { Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(
-                        .decimalPad)
+            if let fromCurrency {
+                moneyField("Amount", text: $amount, currency: fromCurrency)
+                if let toCurrency, fromCurrency != toCurrency {
+                    moneyField("Credited to the account", text: $credited, currency: toCurrency)
+                }
             }
+            if invalid { Text.shell("Check the transfer date and accounts.") }
             DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
             Button {
                 review()
             } label: {
                 Text.shell("Review transfer")
             }
-            .disabled(source == nil || destination == nil || amount.isEmpty)
+            .disabled(!ready)
+        }
+
+        private var fromCurrency: Currency? { chosen(source)?.unit.currency }
+        private var toCurrency: Currency? { chosen(destination)?.unit.currency }
+        private var ready: Bool {
+            guard let fromCurrency, let toCurrency, positive(amount, fromCurrency) else { return false }
+            return fromCurrency == toCurrency || positive(credited, toCurrency)
+        }
+        private func positive(_ text: String, _ currency: Currency) -> Bool {
+            LocalizedMoneyInput.money(text, currency: currency, locale: locale)?.isPositive == true
+        }
+        @ViewBuilder private func moneyField(_ label: LocalizedStringKey, text: Binding<String>, currency: Currency)
+            -> some View
+        {
+            LabeledContent {
+                HStack(spacing: 8) {
+                    TextField(text: text) { Text(verbatim: "0") }
+                        .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                        .accessibilityLabel(Text.shell(label))
+                    Text(verbatim: currency.code)
+                }
+            } label: {
+                Text.shell(label)
+            }
+            if !positive(text.wrappedValue, currency) { Text.shell("Enter a positive amount.").font(.footnote) }
         }
 
         private func picker(
@@ -149,7 +192,7 @@
                     source: from, destination: target, amount: money, received: received, date: day,
                     device: device, at: now())
                 failed = false
-            } catch { failed = true }
+            } catch { invalid = true }
         }
 
         private func post(_ review: NativeBookTransfer) async {

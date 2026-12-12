@@ -69,7 +69,16 @@
         let settled: Bool
         @Environment(\.amountsHidden) private var hidden
 
+        @State private var replacement = NativeRetainedNameInput()
+        @State private var editedField: String?
+
         var body: some View {
+            Group { content }
+                .onChange(of: focused.wrappedValue) { replacement.reset() }
+                .onChange(of: hidden) { replacement.reset() }
+        }
+
+        @ViewBuilder private var content: some View {
             if input.policy?.accrual == .datedTerms {
                 Section {
                     if !input.hasRateHistory {
@@ -134,13 +143,21 @@
             LabeledContent {
                 TextField(
                     text: Binding(
-                        get: { !hidden || focused.wrappedValue == id ? text.wrappedValue : "" },
+                        get: {
+                            replacement.text(
+                                text.wrappedValue, hidden: hidden,
+                                focused: focused.wrappedValue == id && editedField == id)
+                        },
                         set: { value in
-                            guard !hidden || focused.wrappedValue == id else { return }
-                            text.wrappedValue = value
+                            if let updated = replacement.replace(
+                                value, hidden: hidden, focused: focused.wrappedValue == id)
+                            {
+                                editedField = id
+                                text.wrappedValue = updated
+                            }
                         })
                 ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
                 .focused(focused, equals: id).accessibilityIdentifier(id)
             } label: {
                 Text.shell(title)

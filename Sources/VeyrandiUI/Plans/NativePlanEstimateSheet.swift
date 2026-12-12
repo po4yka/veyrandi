@@ -57,8 +57,17 @@
 
         private var currency: Currency? { plan.currency ?? chosen }
 
+        private func draftValues() -> [AnyHashable] {
+            [
+                target, ranged, low, high, source, observed as AnyHashable, validUntil as AnyHashable,
+                confidence as AnyHashable, reason, chosen as AnyHashable,
+            ]
+        }
+
         var body: some View {
-            NativePlanEditor(title: "Estimate", message: message, save: save) {
+            NativePlanEditor(
+                draft: draftValues, title: "Estimate", message: message, save: save
+            ) {
                 if plan.costs.isEmpty {
                     Section {
                         NativeLifeAmountField(title: "Target", text: $target, identifier: "native.plan.estimate.target")

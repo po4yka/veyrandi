@@ -53,8 +53,13 @@
                 set: { due = NativeFinancialDay.from($0) })
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name, kind, amount, currency as AnyHashable, due as AnyHashable, refundable, booked, note]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: stage == nil ? (deposit ? "Add a deposit" : "Add a payment stage") : "Edit stage",
                 message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && !amount.isEmpty

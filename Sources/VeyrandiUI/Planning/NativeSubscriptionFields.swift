@@ -4,7 +4,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeSubscriptionFields {
+    struct NativeSubscriptionFields: Equatable {
         let ownerID: EntityID<Subscription>
         let ruleID: EntityID<RecurrenceRule>
         let priceID = EntityID<SubscriptionTerms>()
@@ -181,6 +181,29 @@
             reactivating = true; fixedTerm = false
             start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month
             end = today.addingDaysIfInRange(364) ?? today
+        }
+
+    }
+
+    extension NativeSubscriptionFields {
+        func chargeIsValid(locale: Locale) -> Bool {
+            guard let currency else { return false }
+            do { _ = try charge(locale: locale, currency: currency); return true } catch { return false }
+        }
+
+        func inputIssue(locale: Locale) -> LocalizedStringKey? {
+            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name." }
+            guard currency != nil else { return "Choose the charge currency." }
+            if !chargeIsValid(locale: locale) {
+                return priceVaries ? "Check the charge and its lower and upper limits." : "Enter a valid charge amount."
+            }
+            if cycle == .weekly && weekdays.isEmpty { return "Choose at least one weekday." }
+            if DomainTimeZone.zone(for: timeZoneIdentifier) == nil { return "Choose a valid time zone." }
+            if effectiveStart > effectiveEnd || (original == nil && horizonEnd < start) {
+                return "Check the renewal dates."
+            }
+            if accessKind != nil && accessStart > accessEnd { return "Check the access dates." }
+            return nil
         }
 
         private func charge(locale: Locale, currency: Currency) throws -> EstimateRange {

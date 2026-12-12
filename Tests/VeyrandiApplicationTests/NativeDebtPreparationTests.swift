@@ -4,6 +4,19 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeDebtPreparationTests {
+    @Test func changingTheDebtCurrencyClearsOnlyAnIncompatibleLink() throws {
+        let fixture = try NativeEntryFixture()
+        var input = NativeDebtInput(spaceID: fixture.space, opened: fixture.day)
+        input.selectCurrency(.eur)
+        let linked = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        input.linkedUnit = linked
+        input.selectCurrency(.eur)
+        #expect(input.linkedUnit == linked)
+        input.selectCurrency(try Currency(code: "GEL"))
+        #expect(input.linkedUnit == nil)
+        #expect(input.currency?.code == "GEL")
+    }
+
     @Test func explicitDebtReviewKeepsOriginalCurrencyAndBasisWithoutCashMovement() throws {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
