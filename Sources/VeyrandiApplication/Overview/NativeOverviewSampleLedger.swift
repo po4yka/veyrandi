@@ -13,8 +13,10 @@ struct NativeOverviewSampleLedger {
         self.dataset = dataset
         let metadata = try RecordMetadata(spaceID: dataset.scope.spaceID, createdAt: dataset.referenceInstant)
         self.metadata = metadata
-        let savings = try Account(id: .init(Self.id(1)), metadata: metadata, name: "Savings", type: .savings)
-        let everyday = try Account(id: .init(Self.id(2)), metadata: metadata, name: "Everyday", type: .bank)
+        let savings = try Account(
+            id: .init(Self.id(1)), metadata: metadata, name: dataset.name("Savings"), type: .savings)
+        let everyday = try Account(
+            id: .init(Self.id(2)), metadata: metadata, name: dataset.name("Everyday"), type: .bank)
         self.savings = savings; self.everyday = everyday
         savingsUnit = try .init(
             id: .init(Self.id(3)), metadata: metadata,
@@ -46,7 +48,7 @@ struct NativeOverviewSampleLedger {
     }
     func goalSource() throws -> NativeGoalSource {
         let target = try FundingTarget(
-            id: .init(id(70)), metadata: metadata, name: "Emergency fund",
+            id: .init(id(70)), metadata: metadata, name: dataset.name("Emergency fund"),
             definition: .init(purpose: .goal, target: Money("5000", currency: .eur), policy: .manual))
         let goal = try SavingsGoal(
             id: .init(id(71)), metadata: metadata, target: .init(spaceID: dataset.scope.spaceID, id: target.id))
@@ -76,10 +78,10 @@ struct NativeOverviewSampleLedger {
         let trip = try NativeOverviewTrip(
             id: id(85),
             definition: .init(
-                name: "Tbilisi trip", kind: .trip, dates: .init(start: date(10, 3), end: date(10, 9)),
+                name: dataset.name("Tbilisi trip"), kind: .trip, dates: .init(start: date(10, 3), end: date(10, 9)),
                 budget: Money("900", currency: .eur)), linkedEventIDs: [id(100 + 18 * 4), id(100 + 19 * 4)])
         let work = try NativeOverviewWorkInsight(
-            cost: .price(name: "Laptop plan", amount: Money("1600", currency: .eur)),
+            cost: .price(name: dataset.name("Laptop plan"), amount: Money("1600", currency: .eur)),
             earnings: .entered(netPay: Money("3200", currency: .eur), paidHours: ExactDecimal("160")),
             period: .init(start: date(9, 1), end: date(9, 30)))
         return try .init(scope: dataset.scope, trips: [trip], workInsight: work)

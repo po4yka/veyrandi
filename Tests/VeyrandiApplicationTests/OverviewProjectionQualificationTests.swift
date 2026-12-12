@@ -173,9 +173,10 @@ extension NativeOverviewProjectionRegressionTests {
         #expect(snapshot.capital.isEstimated)
         #expect(snapshot.capital.monthly.last?.isEstimated == true)
         #expect(snapshot.reportUsesConversion)
-        #expect(snapshot.days.first { $0.date == fixture.today }?.isEstimated == true)
+        #expect(snapshot.days.first { $0.date == fixture.today }?.expenseEstimated == true)
         #expect(snapshot.categories.first?.isEstimated == true)
-        #expect(snapshot.week.isEstimated)
+        #expect(snapshot.week.estimates.current)
+        #expect(snapshot.week.estimates.change)
     }
 
     @Test func fractionalValuationAndInterestKeepRoundingQualification() throws {

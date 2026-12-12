@@ -21,7 +21,10 @@
                     identifier: "native.transactions.month", bounds: earliest...latest, today: today,
                     selected: NativeStoryMonth(containing: day), inset: 0
                 ) { month in
-                    shell.transactions.month = month.displayDate(in: .current)
+                    guard month != NativeStoryMonth(containing: day), let date = month.displayDate(in: .current) else {
+                        return
+                    }
+                    shell.transactions.selectMonth(date)
                 }
             }
         }

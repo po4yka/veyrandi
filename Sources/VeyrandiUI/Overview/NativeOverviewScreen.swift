@@ -35,6 +35,7 @@
         @State private var failed = false
         @State private var customize = false
         @State private var addingAccount = false
+        @State private var addingGoal = false
         @State private var chartMotion = NativeOverviewChartMotion()
         @State private var monthSteps = 0
         @State private var outgoing: FinancialDateRange?
@@ -85,6 +86,9 @@
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+            }
+            .sheet(isPresented: $addingGoal) {
+                NativeGoalForm(input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
             }
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
@@ -158,7 +162,8 @@
                                 singleColumn: textSize.isAccessibilitySize
                             ) {
                                 ForEach(run, id: \.kind) { tile in
-                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot).lumenEntrance()
+                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot) { addingGoal = true }
+                                        .lumenEntrance()
                                 }
                             }
                             .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
@@ -176,7 +181,9 @@
             switch kind {
             case .cashFlow:
                 NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion).lumenUnitPhase()
-            case .accounts: NativeOverviewAccounts(snapshot: snapshot, onAddAccount: { addingAccount = true })
+            case .accounts:
+                NativeOverviewAccounts(
+                    snapshot: snapshot, showHistory: compactHistory, onAddAccount: { addingAccount = true })
             case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
             case .context: NativeOverviewTripsSection()
@@ -225,7 +232,30 @@
             .frame(maxWidth: .infinity)
         }
 
-        fileprivate var visibleBlocks: [DashboardBlock] { blocks.filter { !$0.hidden } }
+        fileprivate var compactHistory: Bool {
+            guard let current, current.usesSimpleOverview(blocks: content?.value?.blocks) else { return false }
+            return amountsHidden || current.capital.monthChange?.isZero != false
+        }
+
+        fileprivate var visibleBlocks: [DashboardBlock] {
+            guard let current, current.usesSimpleOverview(blocks: content?.value?.blocks)
+            else {
+                return blocks.filter { !$0.hidden }
+            }
+            var kinds: [DashboardBlockKind] = [.cashFlow, .accounts]
+            if !current.upcoming.isEmpty { kinds.append(.upcomingPayments) }
+            if !compactHistory { kinds.append(.netWorth) }
+            if !current.capital.liabilities.isEmpty { kinds.append(.liabilities) }
+            let assets = current.capital.assets
+            let hasOtherAssets = assets.contains { $0.kind != .account }
+            if assets.count > 1 || hasOtherAssets || current.capital.assetTotal == nil {
+                kinds.append(.assets)
+            }
+            kinds.append(.goals)
+            if content?.value?.trips.isEmpty == false { kinds.append(.context) }
+            if content?.value?.workInsight != nil { kinds.append(.insights) }
+            return kinds.map { DashboardBlock(kind: $0) }
+        }
 
         fileprivate var leadBlock: DashboardBlock? {
             visibleBlocks.first.flatMap { $0.kind.isOverviewTile ? nil : $0 }
@@ -233,7 +263,7 @@
 
         fileprivate var isRegularWidth: Bool { widthClass == .regular }
         fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
-        fileprivate var minimumTileWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 440 : 180) : 160 }
+        fileprivate var minimumTileWidth: CGFloat { isExtraLargeText ? 440 : 180 }
         fileprivate var minimumColumnWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 456 : 380) : .infinity }
 
         fileprivate func blockCell(
@@ -291,7 +321,7 @@
         }
 
         var mood: LumenMood {
-            guard let snapshot = current,
+            guard let snapshot = current, !snapshot.usesSimpleOverview(blocks: content?.value?.blocks),
                 let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood

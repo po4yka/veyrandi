@@ -104,8 +104,12 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertLessThanOrEqual(rows.firstMatch.frame.maxX, app.windows.firstMatch.frame.maxX)
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
-        lifeReveal(expand, in: app)
-        for _ in 0..<4 { guard expand.frame.minY < 160 else { break }; app.swipeDown() }
+        for _ in 0..<8 {
+            if expand.exists, expand.isHittable, expand.frame.minY >= 160 { break }
+            app.swipeDown()
+        }
+        XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(expand.isHittable)
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))

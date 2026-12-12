@@ -80,9 +80,17 @@ drag, the unit of its lengths, and the states that show no line. The
 [day line record](../lumen-elements-dayline.md#63-rules-of-the-built-mark-that-the-owner-did-not-confirm)
 owns them.
 
+The manual chooser also opens Amount first for one entry. It can open the
+default account setting. Keep field names visible after input. Show a validation
+message next to an invalid amount. A visible receipt can name its account and
+single category.
+
 **Design defaults for records:** the Transactions list shows one summary row with
 Income, Expense, and Difference under the result line. It follows period, filters,
-and search, and it uses the labels and inclusion rules of the Cash flow block. A
+and search, and it uses the labels and inclusion rules of the Cash flow block.
+When the person selects a different month, remove the day and date range. Keep
+the other filters. Label an unrestricted search "All time". Qualify income and
+expense separately in the chart, list and spoken values. A
 converted total shows "≈" (Number display, section 2). A total with a missing rate shows
 Incomplete in place of a value. Select mode shows the selected total next to the
 count with the same rules. The trailing swipe shows Trash outermost and Duplicate

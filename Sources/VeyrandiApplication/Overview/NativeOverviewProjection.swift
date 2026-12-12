@@ -19,8 +19,10 @@ public enum NativeOverviewProjection {
         }
         return try .init(
             query: query, basis: read.basis, report: report,
-            reportUsesConversion: NativeOverviewQualification.usesConversion(
-                value.rows, currency: query.reportingCurrency),
+            incomeUsesConversion: value.rows.contains { $0.income && $0.original.currency != query.reportingCurrency },
+            expenseUsesConversion: value.rows.contains {
+                ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
+            },
             days: NativeOverviewReportProjection.days(report: value, period: query.period, today: query.today),
             categories: categories(report: value, book: read.ledger), week: week, capital: capital,
             upcoming: NativeOverviewUpcomingProjection.calculate(read: read, query: query),

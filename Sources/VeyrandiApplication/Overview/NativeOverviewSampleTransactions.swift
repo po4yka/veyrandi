@@ -10,7 +10,7 @@ extension NativeOverviewSampleLedger {
     func transactionOperations() throws -> [LedgerCommandOperation] {
         let categories = try Self.sampleCategories.enumerated().map { index, category in
             try VeyrandiCore.Category(
-                id: .init(id(10 + index)), metadata: metadata, name: category.0, icon: category.1,
+                id: .init(id(10 + index)), metadata: metadata, name: dataset.name(category.0), icon: category.1,
                 color: category.2)
         }
         let entries: [(Int, String, Int?)] = [
@@ -23,12 +23,12 @@ extension NativeOverviewSampleLedger {
             (15, "39.37", 6), (24, "12.47", 6),
         ]
         let market = try Place(
-            id: .init(id(95)), metadata: metadata, name: "Central Market",
-            location: GeoLocation(latitude: 41.7105, longitude: 44.7935), address: "Station Square 1")
+            id: .init(id(95)), metadata: metadata, name: dataset.name("Central Market"),
+            location: GeoLocation(latitude: 41.7105, longitude: 44.7935), address: dataset.name("Station Square 1"))
         let cafe = try Place(
-            id: .init(id(96)), metadata: metadata, name: "Corner Cafe",
-            location: GeoLocation(latitude: 41.6938, longitude: 44.8015), address: "Old Town 7")
-        let kiosk = try Place(id: .init(id(97)), metadata: metadata, name: "Ticket Kiosk")
+            id: .init(id(96)), metadata: metadata, name: dataset.name("Corner Cafe"),
+            location: GeoLocation(latitude: 41.6938, longitude: 44.8015), address: dataset.name("Old Town 7"))
+        let kiosk = try Place(id: .init(id(97)), metadata: metadata, name: dataset.name("Ticket Kiosk"))
         let places = [1: market, 2: cafe, 3: kiosk]
         var operations = categories.map(LedgerCommandOperation.category) + [market, cafe, kiosk].map { .place($0) }
         for (index, entry) in entries.enumerated() {

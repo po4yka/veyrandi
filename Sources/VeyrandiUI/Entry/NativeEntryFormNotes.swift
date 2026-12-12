@@ -73,28 +73,36 @@
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
                 if !chips.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
-                            ForEach(chips, id: \.id) { category in
-                                let reference = ScopedReference<VeyrandiCore.Category>(
-                                    spaceID: book.spaceID, id: category.id)
-                                let selected = draft.category == reference
-                                Button {
-                                    entry.updateInput { $0.category = selected ? nil : reference }
-                                } label: {
-                                    Label {
-                                        Text(verbatim: category.name)
-                                    } icon: {
-                                        if selected { Image(systemName: "checkmark") }
-                                    }
-                                    .labelStyle(.titleAndIcon)
-                                }
-                                .buttonStyle(.actionCapsule)
-                                .accessibilityAddTraits(selected ? .isSelected : [])
-                                .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
-                            }
+                        VStack(alignment: .leading, spacing: 8) {
+                            row(chips.prefix(3), book: book, draft: draft)
+                            if chips.count > 3 { row(chips.dropFirst(3), book: book, draft: draft) }
                         }
                     }
-                    .scrollIndicators(.hidden)
+                }
+            }
+        }
+
+        private func row(_ categories: ArraySlice<VeyrandiCore.Category>, book: LedgerBook, draft: NativeEntryDraft)
+            -> some View
+        {
+            HStack(spacing: 8) {
+                ForEach(categories, id: \.id) { category in
+                    let reference = ScopedReference<VeyrandiCore.Category>(
+                        spaceID: book.spaceID, id: category.id)
+                    let selected = draft.category == reference
+                    Button {
+                        entry.updateInput { $0.category = selected ? nil : reference }
+                    } label: {
+                        Label {
+                            Text(verbatim: category.name)
+                        } icon: {
+                            if selected { Image(systemName: "checkmark") }
+                        }
+                        .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
                 }
             }
         }

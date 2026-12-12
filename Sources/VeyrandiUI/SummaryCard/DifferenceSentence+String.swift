@@ -2,16 +2,48 @@ import Foundation
 import VeyrandiApplication
 
 extension DifferenceSentence {
+    static func largest(_ largest: [DifferenceTotals.Share]) -> DifferenceSentence? {
+        guard let first = largest.first else { return nil }
+        let estimated = largest.contains(where: \.isEstimated)
+        switch largest.count {
+        case 1: return .largest(first.chip, first.amount, estimated: estimated)
+        case 2: return .tie(first.chip.name, largest[1].chip.name, first.amount, estimated: estimated)
+        default: return .tieCount(largest.count, first.amount, estimated: estimated)
+        }
+    }
+
+    static func largest(_ largest: [DifferenceTotals.LifeShare]) -> DifferenceSentence? {
+        guard let first = largest.first else { return nil }
+        let estimated = largest.contains(where: \.isEstimated)
+        switch largest.count {
+        case 1: return .lifeLargest(first.chip, first.value, estimated: estimated)
+        case 2: return .lifeTie(first.chip.name, largest[1].chip.name, first.value, estimated: estimated)
+        default: return .lifeTieCount(largest.count, first.value, estimated: estimated)
+        }
+    }
+
+    static func mark(_ value: String, _ estimated: Bool) -> String {
+        estimated ? "\u{2248}\u{00A0}" + value : value
+    }
+
+    private func tie(_ text: Localizer, _ first: String, _ second: String, _ amount: String) -> String {
+        text("\(first) and \(second) share the largest amount, \(amount) each.")
+    }
+
+    private func tieCount(_ text: Localizer, _ count: Int, _ amount: String) -> String {
+        text("\(text("\(count) categories")) share the largest amount, \(amount) each.")
+    }
+
     func string(_ text: Localizer) -> String {
         switch self {
         case .flow(let income, let expense):
             flow(text, income: income, expense: expense)
-        case .largest(let chip, let amount):
-            text("The largest share went to \(chip.name): \(text.money(amount)).")
-        case .tie(let first, let second, let amount):
-            text("\(first) and \(second) share the largest amount, \(text.money(amount)) each.")
-        case .tieCount(let count, let amount):
-            text("\(text("\(count) categories")) share the largest amount, \(text.money(amount)) each.")
+        case .largest(let chip, let amount, let estimated):
+            text("The largest share went to \(chip.name): \(Self.mark(text.money(amount), estimated)).")
+        case .tie(let first, let second, let amount, let estimated):
+            tie(text, first, second, Self.mark(text.money(amount), estimated))
+        case .tieCount(let count, let amount, let estimated):
+            tieCount(text, count, Self.mark(text.money(amount), estimated))
         case .lifeSide(let value, let income, let estimated):
             lifeSide(text, value, income: income, estimated: estimated)
         case .earned(let side), .spent(let side):
@@ -76,12 +108,12 @@ extension DifferenceSentence {
         switch self {
         case .lifeFlow(let income, let expense, let estimated):
             lifeFlow(text, income: income, expense: expense, estimated: estimated)
-        case .lifeLargest(let chip, let value):
-            text("Most of the time went to \(chip.name): \(text.lifeTimeLong(value)).")
-        case .lifeTie(let first, let second, let value):
-            text("\(first) and \(second) share the largest amount, \(text.lifeTimeLong(value)) each.")
-        case .lifeTieCount(let count, let value):
-            text("\(text("\(count) categories")) share the largest amount, \(text.lifeTimeLong(value)) each.")
+        case .lifeLargest(let chip, let value, let estimated):
+            text("Most of the time went to \(chip.name): \(Self.mark(text.lifeTimeLong(value), estimated)).")
+        case .lifeTie(let first, let second, let value, let estimated):
+            tie(text, first, second, Self.mark(text.lifeTimeLong(value), estimated))
+        case .lifeTieCount(let count, let value, let estimated):
+            tieCount(text, count, Self.mark(text.lifeTimeLong(value), estimated))
         default:
             text("Was it worth the time?")
         }

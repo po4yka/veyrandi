@@ -13,8 +13,12 @@ struct SentenceSpans {
             .customAttribute(PeriodMark())
     }
 
-    func money(_ money: Money) -> Text {
-        Text(verbatim: text.money(money)).foregroundStyle(Color.primary).monospacedDigit()
+    func money(_ money: Money, estimated: Bool = false) -> Text {
+        Text(verbatim: DifferenceSentence.mark(text.money(money), estimated))
+            .foregroundStyle(Color.primary).monospacedDigit()
+    }
+    func time(_ value: NativeLifeTimeValue, estimated: Bool) -> Text {
+        data(DifferenceSentence.mark(text.lifeTimeLong(value), estimated))
     }
     func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(Color.primary) }
     func data(_ phrase: Text) -> Text { phrase.foregroundStyle(Color.primary) }
@@ -25,14 +29,12 @@ extension DifferenceSentence {
         switch self {
         case .flow(let income, let expense):
             flow(spans, income: income, expense: expense)
-        case .largest(_, let amount):
-            Text("The largest share went to \(chip): \(spans.money(amount)).", bundle: .module)
-        case .tie(let first, let second, let amount):
-            Text(
-                "\(spans.data(first)) and \(spans.data(second)) share the largest amount, \(spans.money(amount)) each.",
-                bundle: .module)
-        case .tieCount(let count, let amount):
-            tieCount(spans, count: count, amount: amount)
+        case .largest(_, let amount, let estimated):
+            Text("The largest share went to \(chip): \(spans.money(amount, estimated: estimated)).", bundle: .module)
+        case .tie(let first, let second, let amount, let estimated):
+            tie(spans, spans.data(first), spans.data(second), spans.money(amount, estimated: estimated))
+        case .tieCount(let count, let amount, let estimated):
+            tieCount(spans, count: count, amount: spans.money(amount, estimated: estimated))
         case .lifeSide(let value, let income, let estimated):
             Text(verbatim: lifeSide(spans.text, value, income: income, estimated: estimated))
         case .earned(let side), .spent(let side):
@@ -80,27 +82,20 @@ extension DifferenceSentence {
         switch self {
         case .lifeFlow(let income, let expense, let estimated):
             return lifeFlow(spans, income: income, expense: expense, estimated: estimated)
-        case .lifeLargest(_, let value):
-            let time = spans.data(spans.text.lifeTimeLong(value))
+        case .lifeLargest(_, let value, let estimated):
+            let time = spans.time(value, estimated: estimated)
             return Text("Most of the time went to \(chip): \(time).", bundle: .module)
-        case .lifeTie(let first, let second, let value):
-            return lifeTie(spans, spans.data(first), spans.data(second), value)
-        case .lifeTieCount(let count, let value):
-            return lifeTieCount(spans, count: count, value: value)
+        case .lifeTie(let first, let second, let value, let estimated):
+            return tie(spans, spans.data(first), spans.data(second), spans.time(value, estimated: estimated))
+        case .lifeTieCount(let count, let value, let estimated):
+            return tieCount(spans, count: count, amount: spans.time(value, estimated: estimated))
         default:
             return Text("Was it worth the time?", bundle: .module)
         }
     }
 
-    private func lifeTie(_ spans: SentenceSpans, _ first: Text, _ second: Text, _ value: NativeLifeTimeValue) -> Text {
-        let time = spans.data(spans.text.lifeTimeLong(value))
-        return Text("\(first) and \(second) share the largest amount, \(time) each.", bundle: .module)
-    }
-
-    private func lifeTieCount(_ spans: SentenceSpans, count: Int, value: NativeLifeTimeValue) -> Text {
-        let categories = spans.data(Text("\(count) categories", bundle: .module))
-        let time = spans.data(spans.text.lifeTimeLong(value))
-        return Text("\(categories) share the largest amount, \(time) each.", bundle: .module)
+    private func tie(_ spans: SentenceSpans, _ first: Text, _ second: Text, _ amount: Text) -> Text {
+        Text("\(first) and \(second) share the largest amount, \(amount) each.", bundle: .module)
     }
 
     private func lifeFlow(
@@ -132,9 +127,9 @@ extension DifferenceSentence {
         }
     }
 
-    private func tieCount(_ spans: SentenceSpans, count: Int, amount: Money) -> Text {
+    private func tieCount(_ spans: SentenceSpans, count: Int, amount: Text) -> Text {
         let categories = spans.data(Text("\(count) categories", bundle: .module))
-        return Text("\(categories) share the largest amount, \(spans.money(amount)) each.", bundle: .module)
+        return Text("\(categories) share the largest amount, \(amount) each.", bundle: .module)
     }
 
     private func complete(_ spans: SentenceSpans, _ side: DifferenceTotals.Side) -> Text {

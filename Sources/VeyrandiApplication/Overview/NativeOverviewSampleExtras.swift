@@ -16,7 +16,7 @@ extension NativeOverviewSampleLedger {
 
     func lariOperations() throws -> [LedgerCommandOperation] {
         let account = try Account(
-            id: .init(id(401)), metadata: metadata, name: "Lari account", type: .bank,
+            id: .init(id(401)), metadata: metadata, name: dataset.name("Lari account"), type: .bank,
             inclusion: .init(liquidFunding: false))
         let unit = try lariUnit
         let opening = try AccountOpening(
@@ -48,7 +48,8 @@ extension NativeOverviewSampleLedger {
         let envelopes: [(Int, Int, String)] = [(411, 11, "250"), (412, 12, "120"), (413, 13, "30")]
         let input = try NativeBudgetInput(
             restoringBudgetID: .init(id(410)), operationID: phaseID(Self.budgetPhase), spaceID: dataset.scope.spaceID,
-            original: nil, name: "Monthly budget", currency: .eur, anchor: date(9, 1), horizonEnd: date(12, 31),
+            original: nil, name: dataset.name("Monthly budget"), currency: .eur, anchor: date(9, 1),
+            horizonEnd: date(12, 31),
             cycle: .months(1), rollover: .none,
             envelopes: envelopes.map { .init(ruleID: .init(id($0.0)), categoryID: .init(id($0.1))) })
         var limits: [EntityID<BudgetRule>: Money] = [:]
@@ -65,7 +66,8 @@ extension NativeOverviewSampleLedger {
         ]
         let starts = [try date(9, 26), try date(10, 1), try date(10, 5)]
         var input = NativeRepeatingPaymentInput(
-            spaceID: dataset.scope.spaceID, name: names[index], amount: try Money(amounts[index], currency: .eur),
+            spaceID: dataset.scope.spaceID, name: dataset.name(names[index]),
+            amount: try Money(amounts[index], currency: .eur),
             isEstimate: false, account: .init(spaceID: dataset.scope.spaceID, id: everydayUnit.id),
             category: .init(spaceID: dataset.scope.spaceID, id: .init(id(categories[index]))), note: nil,
             schedule: schedules[index], missingDay: .lastValidDay, start: starts[index], timeZoneIdentifier: "UTC")

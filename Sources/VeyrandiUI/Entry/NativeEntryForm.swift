@@ -97,6 +97,7 @@
                     NativeEntryCatalogFields(entry: entry, hidden: hiddenFields)
                     head
                     DisclosureGroup(isExpanded: $moreDetails) {
+                        NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
                         rest
                     } label: {
                         Text.shell("More details")
@@ -117,11 +118,6 @@
         @ViewBuilder private var head: some View {
             if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
-            LabeledContent {
-                Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-            } label: {
-                Text.shell("Decimal separator")
-            }
             if entry.inputMode != .amountFirst {
                 amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
             }
@@ -160,9 +156,10 @@
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) {
+                    TextField(text: binding(\.note, fallback: ""), prompt: Text(verbatim: ""), axis: .vertical) {
                         Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
                     }
+                    .accessibilityLabel(Text.shell("Note"))
                     .focused($focusedField, equals: "native.entry.note")
                     .accessibilityIdentifier("native.entry.note").id("native.entry.note")
                 }

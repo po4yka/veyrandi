@@ -5,6 +5,26 @@
     import VeyrandiCore
 
     extension NativeOverviewTile {
+        var firstGoalAction: some View {
+            Group {
+                if writable {
+                    Button(action: addGoal) {
+                        Label {
+                            Text.shell("New goal")
+                        } icon: {
+                            Image(systemName: "plus.circle")
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                    }
+                    .nativeWriteControl()
+                    .accessibilityIdentifier("native.overview.tile.goals")
+                } else {
+                    Text.shell("No savings goals").frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .lumenCard(padding: 16, hue: hue)
+        }
+
         var goal: NativeOverviewGoal? {
             snapshot.firstGoal
         }

@@ -5,6 +5,29 @@
     import VeyrandiCore
 
     extension NativeGoalForm {
+        var nameField: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Name").font(.subheadline).accessibilityHidden(true)
+                TextField(text: nameText, prompt: Text(verbatim: "")) { Text.shell("Name") }
+                    .focused($focused, equals: "native.goal.name")
+                    .accessibilityLabel(Text.shell("Name"))
+                    .accessibilityIdentifier("native.goal.name")
+            }
+        }
+
+        @ViewBuilder var amountError: some View {
+            if let currency = input.currency, !hidden, !amountText.isEmpty {
+                let value = LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
+                if value?.isPositive != true {
+                    Text.shell(
+                        value == nil
+                            ? "Check the amount for the selected currency." : "Enter an amount greater than zero."
+                    )
+                    .font(.footnote)
+                }
+            }
+        }
+
         var savingsUnits: [AccountUnit] {
             guard let book = ledger.book, let currency = input.currency else { return [] }
             return book.units.filter { unit in
@@ -38,19 +61,19 @@
         }
 
         func moneyField(_ title: LocalizedStringKey, text: Binding<String>, identifier: String) -> some View {
-            LabeledContent {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell(title).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
                 TextField(
                     text: Binding(
                         get: { !hidden || focused == identifier ? text.wrappedValue : "" },
                         set: { value in
                             guard !hidden || focused == identifier else { return }
                             text.wrappedValue = value
-                        })
+                        }), prompt: Text(verbatim: "0")
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
+                .accessibilityLabel(Text.shell(title))
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                 .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
-            } label: {
-                Text.shell(title)
             }
         }
 

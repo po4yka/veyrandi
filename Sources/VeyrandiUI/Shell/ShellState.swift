@@ -145,7 +145,7 @@ public final class ShellState {
     }
 
     public func showRecords(on day: FinancialDate) {
-        transactions.query.day = day
+        transactions.selectDay(day)
         selection = .transactions
         setPath([], for: .transactions)
     }

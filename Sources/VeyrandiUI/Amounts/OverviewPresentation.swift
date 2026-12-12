@@ -9,6 +9,13 @@
             quantity?.quantizedMoney?.money
         }
 
+        static func peak(_ quantity: ExactQuantity, estimated: Bool, locale: Locale) -> String? {
+            guard let amount = quantity.wholeUnitMoney else { return nil }
+            let text = amount.amount.decimalValue.formatted(
+                .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
+            return (estimated ? "≈\u{00A0}" : "") + text.replacingOccurrences(of: "-", with: "\u{2212}")
+        }
+
         static func spoken(_ money: Money, estimated: Bool, locale: Locale, signed: Bool = false) -> String {
             Localizer(locale: locale).spokenMoney(money, estimated: estimated, signed: signed)
         }

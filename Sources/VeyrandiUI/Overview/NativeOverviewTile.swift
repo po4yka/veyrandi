@@ -7,6 +7,7 @@
     struct NativeOverviewTile: View {
         let kind: DashboardBlockKind
         let snapshot: NativeOverviewSnapshot
+        let addGoal: () -> Void
         @Environment(\.amountsHidden) var hidden
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.locale) var locale
@@ -16,7 +17,17 @@
         @Environment(\.layoutDirection) var layoutDirection
         @Figures var figures
         @State var pressed = false
+        @Environment(\.nativeBookWritable) var writable
+
         var body: some View {
+            if kind == .goals, goal == nil {
+                firstGoalAction
+            } else {
+                linkedTile
+            }
+        }
+
+        private var linkedTile: some View {
             ZStack(alignment: .topLeading) {
                 NavigationLink(value: route) {
                     Color.clear.contentShape(.rect).padding(-16)
@@ -58,10 +69,10 @@
                 if !hidden, emptySentence == nil {
                     summary
                 }
-                Spacer(minLength: 4)
-                chartRow
-                if !hidden, emptySentence == nil {
-                    legend
+                if emptySentence == nil {
+                    Spacer(minLength: 4)
+                    chartRow
+                    if !hidden { legend }
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -111,7 +122,7 @@
             case .week:
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
-                    estimated: snapshot.week.isEstimated, upIsGood: false, time: weekChangeTime)
+                    estimated: snapshot.week.estimates.change, upIsGood: false, time: weekChangeTime)
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
                     delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.isEstimated)
@@ -182,27 +193,12 @@
     }
 
     extension NativeOverviewTile {
-        typealias WeekTimes = (
-            total: (shown: String, spoken: String), change: (hours: ExactRational, shown: String, spoken: String)?
-        )
-
-        static func weekTimes(
-            _ current: NativeLifeTimeFlow?, _ previous: NativeLifeTimeFlow?, total spent: ExactRational?,
-            change money: ExactRational?, figures: FigureRenderer
-        ) -> WeekTimes? {
-            let total = FigureEntry(hours: current?.expense, money: spent, as: .level)
-            guard let money else { return figures.text(total).map { ($0, nil) } }
-            let change = NativeLifeTime.difference(current?.expense, previous?.expense)
-            guard let change, let texts = figures.texts([total, FigureEntry(hours: change, money: money, as: .change)])
-            else { return nil }
-            return (texts[0], (change, texts[1].shown, texts[1].spoken))
-        }
-
         private var weekTimes: WeekTimes? {
             guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
             return Self.weekTimes(
                 basis.expense(snapshot.week.life), basis.expense(snapshot.week.previousLife),
-                total: snapshot.week.total?.value, change: snapshot.week.change?.value, figures: figures)
+                money: (snapshot.week.total?.value, snapshot.week.change?.value),
+                estimates: snapshot.week.estimates, figures: figures)
         }
 
         var weekTime: (shown: String, spoken: String)? { weekTimes?.total }
@@ -242,6 +238,8 @@
 
         private var emptySentence: LocalizedStringKey? {
             switch kind {
+            case .netWorth where snapshot.capital.monthChange == nil && snapshot.capital.netWorth != nil:
+                "No earlier snapshot"
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
             case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
             default: nil
@@ -262,18 +260,16 @@
             if kind == .goals, !hidden {
                 let percent = snapshot.firstGoal?.compactPercent
                 let text = Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                if dynamicTypeSize.isAccessibilitySize {
-                    text.font(.headline)
-                    goalCaption
-                } else {
+                let percentLabel = text.font(.subheadline.weight(.semibold)).monospacedDigit()
+                ViewThatFits(in: .horizontal) {
                     HStack(alignment: .lastTextBaseline, spacing: 8) {
-                        goalCaption
+                        goalCaption.fixedSize()
                         Spacer(minLength: 0)
-                        text.font(.subheadline.weight(.semibold)).monospacedDigit()
-                            .contentTransition(
-                                reduceMotion
-                                    ? .identity
-                                    : .numericText(value: percent.map(NativeChartValue.fraction(percent:)) ?? 0))
+                        percentLabel.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        percentLabel
+                        goalCaption
                     }
                 }
             }
@@ -287,7 +283,7 @@
 
         private var estimated: Bool {
             switch kind {
-            case .week: snapshot.week.isEstimated
+            case .week: snapshot.week.estimates.current
             case .topSpending: topSpending?.category.isEstimated == true
             case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
             case .goals: goal?.isEstimated == true

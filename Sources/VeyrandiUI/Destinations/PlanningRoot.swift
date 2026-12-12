@@ -54,6 +54,7 @@
                 NativeRootHeader()
                 Group {
                     NativePlanningAgendaSection(routes: $agenda)
+                    goalsSection
                     NativePlanningContextCard()
                     budgetsSection
                     subscriptionsSection
@@ -66,7 +67,6 @@
                     }
                     NativePlansLink()
                     NativeLifeToolsLink(root: .planning)
-                    goalsSection
                     NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
                 }
                 .lumenListRows()

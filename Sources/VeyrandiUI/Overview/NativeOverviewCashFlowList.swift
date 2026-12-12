@@ -59,7 +59,7 @@
                 LabeledContent {
                     OverviewAmount(
                         money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), time: time?[1]
+                        estimated: snapshot.incomeEstimated, time: time?[1]
                     )
                 } label: {
                     Text.shell("Income")
@@ -67,7 +67,7 @@
                 LabeledContent {
                     OverviewAmount(
                         money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending), time: time?[0]
+                        estimated: snapshot.expenseEstimated, time: time?[0]
                     )
                 } label: {
                     Text.shell("Expense")

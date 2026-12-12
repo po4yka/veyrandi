@@ -111,7 +111,7 @@
                 NativeOverviewDay(
                     date: try self.september(20), income: try self.euros("0"), expense: try self.euros("100"),
                     netSpending: try self.euros(net), eventIDs: [], canSelect: true, complete: true,
-                    isEstimated: false, holdsImported: false,
+                    expenseEstimated: false, incomeEstimated: false, holdsImported: false,
                     life: NativeLifeTimeReportParts(parts: parts, incomeComplete: true, expenseComplete: true))
             }
             let mixed = try day([expense, refund], "-10")
@@ -129,10 +129,24 @@
             let time = try flat()
             let week = try #require(
                 NativeOverviewTile.weekTimes(
-                    time.flow([try part(.refund, "120", day: 8)]), time.flow([]), total: try hours("-120"),
-                    change: try hours("-120"), figures: figures(time)))
+                    time.flow([try part(.refund, "120", day: 8)]), time.flow([]),
+                    money: (try hours("-120"), try hours("-120")), estimates: .init(previous: false, current: false),
+                    figures: figures(time)
+                ))
             #expect(week.total.shown == "\u{2212}6 h")
             #expect(week.change?.hours == (try hours("-6")))
+        }
+
+        @Test func onlyTheWeekChangeInheritsAPreviousEstimate() throws {
+            let time = try flat()
+            let week = try #require(
+                NativeOverviewTile.weekTimes(
+                    time.flow([try part(.expense, "120", day: 8)]), time.flow([try part(.expense, "100", day: 1)]),
+                    money: (try hours("120"), try hours("20")), estimates: .init(previous: true, current: false),
+                    figures: figures(time)))
+            #expect(week.total.shown == "6 h")
+            #expect(week.change?.shown.hasPrefix("≈\u{00A0}") == true)
+            #expect(week.change?.spoken.localizedCaseInsensitiveContains("about") == true)
         }
 
         private func pay(_ first: String, then second: String, from change: FinancialDate) throws -> NativeLifeTime {
@@ -158,7 +172,8 @@
             let time = try raised()
             let week = NativeOverviewTile.weekTimes(
                 time.flow([try part(.expense, "120", day: 8)]), time.flow([try part(.expense, "100", day: 1)]),
-                total: try hours("120"), change: try hours("20"), figures: figures(time))
+                money: (try hours("120"), try hours("20")), estimates: .init(previous: false, current: false),
+                figures: figures(time))
             #expect(week == nil)
         }
 
@@ -168,7 +183,8 @@
             let parts = [try part(.expense, "100", day: 1), try part(.refund, "110", day: 8)]
             #expect(time.flow(parts).expense?.isNegative == false)
             let week = NativeOverviewTile.weekTimes(
-                time.flow(parts), time.flow([]), total: try hours("-10"), change: nil, figures: figures(time))
+                time.flow(parts), time.flow([]), money: (try hours("-10"), nil),
+                estimates: .init(previous: false, current: false), figures: figures(time))
             #expect(week == nil)
         }
 

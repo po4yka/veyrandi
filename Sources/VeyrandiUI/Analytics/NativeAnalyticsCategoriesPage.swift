@@ -50,7 +50,7 @@
                             OverviewAmount(
                                 money: OverviewPresentation.money(row.expense),
                                 estimated: row.isEstimated,
-                                time: figures.spending(row.life, money: row.expense))
+                                time: figures.spending(row.life, money: row.expense, estimated: row.isEstimated))
                         } label: {
                             Text(verbatim: row.name)
                         }

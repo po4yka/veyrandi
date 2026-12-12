@@ -6,6 +6,7 @@ final class NativeOverviewTests: XCTestCase {
         let store = UUID().uuidString
         let arguments = ShellLaunch.english + ["-native-test-store", store]
         let book = NativeTestBook(currency: "EUR").account("Overview source", opening: "1000")
+            .income("150").expense("25")
         let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         let mode = app.segmentedControls["native.overview.mode"]
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "Overview must expose both real chart modes.")
@@ -360,6 +361,7 @@ extension NativeOverviewTests {
         capture(app, name: "Overview hidden Russian AX5")
         XCTAssertFalse(app.sliders["native.overview.daySelection"].exists)
         XCTAssertFalse(app.staticTexts["Housing"].exists)
+        XCTAssertFalse(app.staticTexts["Жильё"].exists)
         let week = app.buttons["native.overview.tile.week"]
         reveal(week, in: app)
         capture(app, name: "Overview hidden tile Russian AX5")

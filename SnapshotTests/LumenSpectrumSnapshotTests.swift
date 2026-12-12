@@ -27,8 +27,9 @@ final class LumenSpectrumSnapshotTests: XCTestCase {
         let percents = LumenHeroThreads.split(amounts.map { $0 ?? 0 }, into: 100)
         let parts = amounts.enumerated().map { index, amount in
             let text = amount.map { String(format: "%.2f €", abs($0)) } ?? "Unavailable"
+            let label = (amount ?? 0) < 0 ? "−" + text : text
             return LumenSpectrumPart(
-                key: index, name: Self.names[index], amount: (amount ?? 0) < 0 ? "−" + text : text,
+                key: index, name: Self.names[index], amount: (label, label),
                 percent: known ? "\(percents[index]) %" : nil, weight: amount ?? 0, color: colors[index])
         }
         return LumenSpectrum(

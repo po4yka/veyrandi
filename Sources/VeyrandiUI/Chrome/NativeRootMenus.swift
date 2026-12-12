@@ -40,7 +40,7 @@
             rootMenuItem(
                 "Filters", symbol: "line.3.horizontal.decrease", id: "native.transactions.filters", menu.filters)
             rootMenuItem(
-                "Import statement", symbol: "square.and.arrow.down", id: "native.transactions.import",
+                "Import a bank file", symbol: "square.and.arrow.down", id: "native.transactions.import",
                 menu.importStatement
             )
             .nativeWriteControl()

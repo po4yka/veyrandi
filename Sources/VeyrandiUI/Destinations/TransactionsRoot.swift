@@ -83,7 +83,9 @@
                                 .font(.footnote).foregroundStyle(Color.primary)
                                 .accessibilityIdentifier("native.transactions.hiddenSearch")
                         }
-                        if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
+                        if isSearchPresented {
+                            searchFilters
+                        }
                         if query != NativeTransactionQuery(), let book = ledger.book {
                             NativeTransactionFilterTokens(
                                 query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
@@ -198,6 +200,38 @@
         var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }
             return memo.results
+        }
+    }
+
+    extension TransactionsRoot {
+        private var filtersButton: some View {
+            NativeTransactionsFiltersButton { filtersPresented = true }
+                .labelStyle(.titleAndIcon)
+        }
+
+        private var searchScope: some View {
+            Text.shell("All time").font(.subheadline)
+                .accessibilityIdentifier("native.transactions.allTime")
+        }
+
+        @ViewBuilder private var searchFilters: some View {
+            if query.day == nil, query.start == nil, query.end == nil, query.state != .planned,
+                query.state != .draft
+            {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        filtersButton
+                        searchScope
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 8) {
+                        searchScope
+                        filtersButton
+                    }
+                }
+            } else {
+                filtersButton
+            }
         }
     }
 #endif

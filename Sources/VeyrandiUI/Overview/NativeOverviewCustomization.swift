@@ -121,8 +121,15 @@
             }
         }
 
+    }
+
+    extension NativeOverviewCustomization {
         private func row(_ block: DashboardBlock) -> some View {
-            HStack {
+            let peers = listed.filter { $0.hidden == block.hidden }
+            let canMoveUp = peers.first?.kind != block.kind
+            let canMoveDown = peers.last?.kind != block.kind
+            let name = Text.shell(LocalizedStringKey(block.kind.overviewKey))
+            return HStack {
                 Label {
                     Text.shell(LocalizedStringKey(block.kind.overviewKey))
                 } icon: {
@@ -135,37 +142,62 @@
                     Text.shell(block.hidden ? "Show" : "Hide")
                 }
                 .buttonStyle(.borderless)
+                .accessibilityValue(name)
                 .accessibilityIdentifier(
                     "native.overview." + (block.hidden ? "show." : "hide.") + block.kind.overviewID
                 )
-                Menu {
-                    Button {
-                        relocate(block.kind, to: 0)
-                    } label: {
-                        Text.shell("Move to top")
-                    }
+                moveMenu(block, name: name, canMoveUp: canMoveUp, canMoveDown: canMoveDown)
+            }
+            .accessibilityActions {
+                if canMoveUp {
                     Button {
                         shift(block.kind, by: -1)
                     } label: {
                         Text.shell("Move up")
                     }
+                }
+                if canMoveDown {
                     Button {
                         shift(block.kind, by: 1)
                     } label: {
                         Text.shell("Move down")
                     }
-                    Button {
-                        relocate(block.kind, to: draft.count - 1)
-                    } label: {
-                        Text.shell("Move to bottom")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis").frame(width: 44, height: 44)
                 }
-                .accessibilityLabel(Text.shell("Move block"))
             }
-            .accessibilityAction(named: Text.shell("Move up")) { shift(block.kind, by: -1) }
-            .accessibilityAction(named: Text.shell("Move down")) { shift(block.kind, by: 1) }
+        }
+
+        private func moveMenu(_ block: DashboardBlock, name: Text, canMoveUp: Bool, canMoveDown: Bool) -> some View {
+            Menu {
+                Button {
+                    relocate(block.kind, to: 0)
+                } label: {
+                    Text.shell("Move to top")
+                }
+                .disabled(!canMoveUp)
+                Button {
+                    shift(block.kind, by: -1)
+                } label: {
+                    Text.shell("Move up")
+                }
+                .disabled(!canMoveUp)
+                Button {
+                    shift(block.kind, by: 1)
+                } label: {
+                    Text.shell("Move down")
+                }
+                .disabled(!canMoveDown)
+                Button {
+                    relocate(block.kind, to: draft.count - 1)
+                } label: {
+                    Text.shell("Move to bottom")
+                }
+                .disabled(!canMoveDown)
+            } label: {
+                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(Text.shell("Move block"))
+            .accessibilityValue(name)
+            .disabled(!canMoveUp && !canMoveDown)
         }
 
         private func setHidden(_ hidden: Bool, kind: DashboardBlockKind) {
@@ -174,7 +206,7 @@
 
         private func shift(_ kind: DashboardBlockKind, by delta: Int) {
             guard let block = draft.first(where: { $0.kind == kind }) else { return }
-            let peers = draft.filter { $0.hidden == block.hidden }
+            let peers = listed.filter { $0.hidden == block.hidden }
             guard let index = peers.firstIndex(where: { $0.kind == kind }) else { return }
             let target = max(0, min(peers.count - 1, index + delta))
             guard target != index, let destination = draft.firstIndex(where: { $0.kind == peers[target].kind }) else {
@@ -187,7 +219,7 @@
             guard let old = draft.firstIndex(where: { $0.kind == kind }) else { return }
             let block = draft.remove(at: old)
             draft.insert(block, at: min(index, draft.count))
-            let peers = draft.filter { $0.hidden == block.hidden }
+            let peers = listed.filter { $0.hidden == block.hidden }
             if let position = peers.firstIndex(where: { $0.kind == kind }) {
                 let localizer = Localizer(locale: locale)
                 let name = localizer(String.LocalizationValue(kind.overviewKey))
