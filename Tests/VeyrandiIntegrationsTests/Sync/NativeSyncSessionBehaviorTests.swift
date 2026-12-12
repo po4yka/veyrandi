@@ -199,9 +199,10 @@ struct NativeSyncSessionBehaviorTests {
         #expect(phone.session.status.enabled)
     }
 
-    @Test(arguments: [true, false]) func choosingAReviewedEditPublishesItAndClosesTheConflict(keepTablet: Bool)
-        async throws
-    {
+    enum DeviceChoice: CaseIterable, Sendable { case first, tablet, resumeTablet }
+
+    @Test(arguments: DeviceChoice.allCases)
+    func choosingAReviewedEditPublishesItAndClosesTheConflict(choice: DeviceChoice) async throws {
         let (first, kit, _) = try await firstDevice()
         defer { first.remove() }
         let tablet = try await device(empty: true)
@@ -221,14 +222,23 @@ struct NativeSyncSessionBehaviorTests {
         let versions = try #require(await tablet.session.versions(of: conflict))
         #expect(versions.records.first?.current?.content.note == "First device")
         #expect(versions.records.first?.rejected?.content.note == "Tablet")
-        if keepTablet {
-            #expect(await tablet.session.keepRejected(conflict))
-        } else {
-            #expect(await tablet.session.dismiss(conflict))
+        switch choice {
+        case .tablet:
+            #expect(await tablet.session.keepRejected(versions))
+        case .first:
+            #expect(await tablet.session.dismiss(versions))
+        case .resumeTablet:
+            try await tablet.device.ledger.resolve(
+                versions, keepRejected: true, at: records.start.addingTimeInterval(30))
+            let saved = try await tablet.device.book().generation
+            let resumed = try #require(await tablet.session.versions(of: conflict))
+            #expect(resumed.status == .applied)
+            #expect(await tablet.session.dismiss(resumed))
+            #expect(try await tablet.device.book().generation == saved)
         }
         #expect(tablet.session.status.conflicts.isEmpty)
         #expect(tablet.session.failure == nil)
-        let kept = keepTablet ? "Tablet" : "First device"
+        let kept = choice == .first ? "First device" : "Tablet"
         #expect(tablet.books.book?.events.first?.content.note == kept)
         _ = try await first.engine.sync()
         #expect(try await first.book().events.first?.content.note == kept)

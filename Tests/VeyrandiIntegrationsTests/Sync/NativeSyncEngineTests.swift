@@ -96,7 +96,8 @@ struct NativeSyncEngineTests {
         #expect(secondStatus.conflicts.map(\.origin) == [.thisDevice])
         #expect(firstStatus.conflicts.map(\.origin) == [.otherDevice])
         let conflict = try #require(secondStatus.conflicts.first)
-        try await second.engine.dismiss(conflict)
+        let review = try await second.engine.versions(of: conflict)
+        try await second.engine.dismiss(review)
         #expect(try await second.engine.status().conflicts.isEmpty)
     }
 
@@ -119,7 +120,8 @@ struct NativeSyncEngineTests {
         #expect(status.conflicts.map(\.origin) == [.otherDevice])
         #expect(try await second.book().events.first?.content.note == "Earlier")
         let conflict = try #require(status.conflicts.first)
-        try await second.engine.dismiss(conflict)
+        let review = try await second.engine.versions(of: conflict)
+        try await second.engine.dismiss(review)
         _ = try await first.engine.sync()
         _ = try await second.engine.sync()
         #expect(try await first.book().events == second.book().events)

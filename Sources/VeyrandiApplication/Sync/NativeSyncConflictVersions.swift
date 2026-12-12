@@ -1,0 +1,128 @@
+import CryptoKit
+import Foundation
+public import VeyrandiCore
+
+public struct NativeSyncConflictVersions: Hashable, Sendable {
+    public enum Status: Hashable, Sendable { case different, same, unsupported, applied }
+
+    public struct Pair<Value: Hashable & Sendable>: Hashable, Sendable {
+        public let current: Value?
+        public let rejected: Value?
+    }
+
+    public struct Opening: Hashable, Sendable {
+        public let account: String
+        public let opening: AccountOpening
+        public let balance: LedgerUnitBalance
+
+        init(_ value: AccountOpening, in book: LedgerBook, through day: FinancialDate) throws {
+            guard let unit = book.units.first(where: { $0.id == value.accountUnit.id }),
+                let owner = book.accounts.first(where: { $0.id == unit.account.id })
+            else { throw NativeSyncError.damaged }
+            account = owner.name
+            opening = value
+            balance = try book.balance(for: value.accountUnit, asOf: day)
+        }
+    }
+
+    public let command: NativeSyncCommand
+    public let basis: CalculationReadBasis
+    public let membership: NativeSpaceAccessRecord?
+    public private(set) var proposal: LedgerCommand?
+    public private(set) var status: Status = .unsupported
+    public private(set) var records: [Pair<LedgerEvent>] = []
+    public private(set) var accounts: [Pair<Account>] = []
+    public private(set) var openings: [Pair<Opening>] = []
+
+    public init(
+        command: NativeSyncCommand, decoded: LedgerCommand, read: FinancialEngineRead,
+        membership: NativeSpaceAccessRecord?
+    ) throws {
+        guard command.operationID == decoded.identity.operationID else { throw NativeSyncError.damaged }
+        self.command = command
+        self.basis = read.basis
+        self.membership = membership
+        let current = read.ledger
+        let id = Self.decisionID(store: read.basis.storeID, conflict: command.operationID)
+        if let receipt = current.receipt(for: id) {
+            guard receipt.command.operations == decoded.operations,
+                receipt.command.identity.payloadDigest == decoded.identity.payloadDigest,
+                receipt.command.authorDeviceID == decoded.authorDeviceID
+            else { throw NativeSyncError.operationConflict }
+            status = .applied
+            return
+        }
+        guard decoded.agentReceipt == nil, decoded.operations.allSatisfy(Self.supports) else {
+            return
+        }
+        let proposed: LedgerCommand
+        let applied: LedgerBook
+        do {
+            proposed = try current.rebased(decoded, operationID: id)
+            applied = try current.previewing(proposed, committedAt: command.committedAt)
+        } catch DomainValidationError.invalidState, DomainValidationError.missingReference {
+            return
+        } catch DomainValidationError.expired {
+            return
+        }
+        for target in try current.commandTargets(decoded) {
+            try compare(target, current: current, applied: applied)
+        }
+        let same = records.isEmpty && accounts.isEmpty && openings.isEmpty
+        proposal = same ? nil : proposed
+        status = same ? .same : .different
+    }
+
+    private mutating func compare(
+        _ target: LedgerEntityReference, current: LedgerBook, applied: LedgerBook
+    ) throws {
+        switch target {
+        case .event(let reference):
+            guard let after = applied.event(id: reference.id) else { throw NativeSyncError.damaged }
+            if try !current.matchesRebasedEvent(after) {
+                records.append(.init(current: current.event(id: reference.id), rejected: after))
+            }
+        case .account(let reference):
+            let before = current.accounts.first { $0.id == reference.id }
+            let after = applied.accounts.first { $0.id == reference.id }
+            if Self.accountChanged(before, after) { accounts.append(.init(current: before, rejected: after)) }
+        case .opening(let reference):
+            if let pair = try Self.compare(reference.id, current: current, applied: applied) {
+                openings.append(pair)
+            }
+        default: throw NativeSyncError.damaged
+        }
+    }
+
+    private static func supports(_ operation: LedgerCommandOperation) -> Bool {
+        switch operation {
+        case .event, .account, .opening, .trashEvents, .restore: true
+        default: false
+        }
+    }
+
+    private static func accountChanged(_ before: Account?, _ after: Account?) -> Bool {
+        before?.name != after?.name || before?.type != after?.type || before?.inclusion != after?.inclusion
+            || before?.expiry != after?.expiry || before?.metadata.state != after?.metadata.state
+    }
+
+    private static func compare(
+        _ id: EntityID<AccountOpening>, current: LedgerBook, applied: LedgerBook
+    ) throws -> Pair<Opening>? {
+        let before = current.openings.first { $0.id == id }
+        guard let after = applied.openings.first(where: { $0.id == id }) else { throw NativeSyncError.damaged }
+        guard
+            before?.amount != after.amount || before?.date != after.date || before?.accountUnit != after.accountUnit
+                || before?.metadata.state != after.metadata.state
+        else { return nil }
+        let cutoff = max(before?.date ?? after.date, after.date)
+        return try .init(
+            current: before.map { try Opening($0, in: current, through: cutoff) },
+            rejected: Opening(after, in: applied, through: cutoff))
+    }
+
+    private static func decisionID(store: UUID, conflict: UUID) -> UUID {
+        let seed = Data("veyrandi-sync-choice-1/\(store.uuidString)/\(conflict.uuidString)".utf8)
+        return SHA256.hash(data: seed).withUnsafeBytes { UUID(uuid: $0.load(as: uuid_t.self)) }
+    }
+}

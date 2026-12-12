@@ -31,6 +31,9 @@
         let session: NativeSyncSession
         let conflict: NativeSyncConflict
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var versions: NativeSyncConflictVersions?
         @State private var loaded = false
 
@@ -39,7 +42,9 @@
         var body: some View {
             LumenList {
                 versionsContent
-                if let failure = session.failure { Text.shell(NativeSyncSettings.message(failure)) }
+                if let failure = session.failure, failure != .operationConflict {
+                    Text.shell(NativeSyncSettings.message(failure))
+                }
             }
             .navigationTitle(Text.shell("Choose a version")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.sync.conflictPage")
@@ -47,63 +52,66 @@
         }
 
         @ViewBuilder private var versionsContent: some View {
-            if let versions, !versions.records.isEmpty {
-                ForEach(Array(versions.records.enumerated()), id: \.offset) { _, record in
+            if let versions {
+                switch versions.status {
+                case .different:
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        comparison(versions, rejected: true)
+                        comparison(versions, rejected: false)
+                        choices(versions)
+                    }
+                case .unsupported, .same, .applied:
                     Section {
-                        version(record.rejected)
-                    } header: {
-                        Text.shell(rejectedIsMine ? "This device" : "Other device")
+                        switch versions.status {
+                        case .unsupported: Text.shell("This change cannot be compared here.")
+                        case .applied: Text.shell("Changes saved")
+                        default: Text.shell("Both devices have the same version now.")
+                        }
+                        Button {
+                            Task { await keep(versions, rejected: false) }
+                        } label: {
+                            Text.shell(versions.status == .unsupported ? "Keep the current version" : "OK")
+                        }
+                        .disabled(session.busy)
+                        .accessibilityIdentifier("native.sync.conflict.close")
                     }
-                    Section {
-                        version(record.current)
-                    } header: {
-                        Text.shell(rejectedIsMine ? "Other device" : "This device")
-                    }
-                }
-                Section {
-                    Button {
-                        Task { await keep(rejected: rejectedIsMine) }
-                    } label: {
-                        Text.shell("Keep this device's version")
-                    }
-                    .accessibilityIdentifier("native.sync.conflict.keepMine")
-                    Button {
-                        Task { await keep(rejected: !rejectedIsMine) }
-                    } label: {
-                        Text.shell("Keep the other device's version")
-                    }
-                    .accessibilityIdentifier("native.sync.conflict.keepOther")
-                } footer: {
-                    Text.shell("Every device gets the version that you keep.")
-                }
-                .disabled(session.busy)
-            } else if loaded, versions == nil {
-                Section {
-                    Text.shell("The versions could not be read.")
-                    Button {
-                        Task { await load() }
-                    } label: {
-                        Text.shell("Retry")
-                    }
-                    .accessibilityIdentifier("native.sync.conflict.retry")
                 }
             } else if loaded {
                 Section {
-                    Text.shell("Both devices have the same version now.")
+                    let stale = session.failure == .operationConflict
+                    Text.shell(stale ? "This record changed after you opened it." : "The versions could not be read.")
                     Button {
-                        Task { await keep(rejected: false) }
+                        Task { await load() }
                     } label: {
-                        Text.shell("OK")
+                        Text.shell(stale ? "Review again" : "Retry")
                     }
-                    .accessibilityIdentifier("native.sync.conflict.close")
+                    .accessibilityIdentifier("native.sync.conflict.retry")
                 }
             } else {
                 ProgressView()
             }
         }
 
-        @ViewBuilder private func version(_ event: LedgerEvent?) -> some View {
-            if let event { NativeTransactionRow(event: event) } else { Text.shell("Deleted") }
+        private func choices(_ review: NativeSyncConflictVersions) -> some View {
+            Section {
+                Button {
+                    Task { await keep(review, rejected: rejectedIsMine) }
+                } label: {
+                    Text.shell("Keep this device's version")
+                }
+                .accessibilityIdentifier("native.sync.conflict.keepMine")
+                Button {
+                    Task { await keep(review, rejected: !rejectedIsMine) }
+                } label: {
+                    Text.shell("Keep the other device's version")
+                }
+                .accessibilityIdentifier("native.sync.conflict.keepOther")
+            } footer: {
+                Text.shell("Every device gets the version that you keep.")
+            }
+            .disabled(session.busy)
         }
 
         private func load() async {
@@ -112,10 +120,169 @@
             loaded = true
         }
 
-        private func keep(rejected: Bool) async {
-            let closed = if rejected { await session.keepRejected(conflict) } else { await session.dismiss(conflict) }
-            if closed { dismiss() }
+        private func keep(_ review: NativeSyncConflictVersions, rejected: Bool) async {
+            let closed = if rejected { await session.keepRejected(review) } else { await session.dismiss(review) }
+            if closed { dismiss() } else { versions = nil }
         }
+    }
+
+    extension NativeSyncConflictPage {
+        private func comparison(_ review: NativeSyncConflictVersions, rejected: Bool) -> some View {
+            Section {
+                ForEach(Array(review.accounts.enumerated()), id: \.offset) { _, pair in
+                    if let value = rejected ? pair.rejected : pair.current {
+                        account(value)
+                    } else {
+                        Text.shell("Deleted")
+                    }
+                }
+                ForEach(Array(review.openings.enumerated()), id: \.offset) { _, pair in
+                    if let value = rejected ? pair.rejected : pair.current {
+                        opening(value)
+                    } else {
+                        Text.shell("Deleted")
+                    }
+                }
+                ForEach(Array(review.records.enumerated()), id: \.offset) { _, pair in
+                    if let value = rejected ? pair.rejected : pair.current {
+                        record(value)
+                    } else {
+                        Text.shell("Deleted")
+                    }
+                }
+            } header: {
+                Text.shell(rejected == rejectedIsMine ? "This device" : "Other device")
+            }
+        }
+
+        @ViewBuilder private func record(_ event: LedgerEvent) -> some View {
+            NativeTransactionRow(event: event)
+            lifecycle(event.metadata.state)
+            if event.content.annotations.excludedFromReports { Text.shell("Excluded from reports") }
+            if event.movements.count > 1 {
+                ForEach(event.movements, id: \.id) { movement in
+                    movementRow(movement)
+                }
+            }
+            if let catalog = ledger.book?.catalog {
+                let tags = event.content.tagLinks.compactMap { link in
+                    catalog.tags.first { $0.id == link.tag.id }?.name
+                }
+                if !tags.isEmpty {
+                    LabeledContent {
+                        Text(verbatim: tags.formatted(.list(type: .and).locale(locale)))
+                    } label: {
+                        Text.shell("Tags")
+                    }
+                }
+                if let place = event.content.annotations.place,
+                    let name = catalog.places.first(where: { $0.id == place.id })?.name
+                {
+                    LabeledContent {
+                        Text(verbatim: name)
+                    } label: {
+                        Text.shell("Location")
+                    }
+                }
+                ForEach(event.components, id: \.id) { component in
+                    if let payee = component.counterparty,
+                        let name = catalog.counterparties.first(where: { $0.id == payee.id })?.name
+                    {
+                        LabeledContent {
+                            Text(verbatim: name)
+                        } label: {
+                            Text.shell("Payee")
+                        }
+                    }
+                }
+                splits(event.content.classifications, catalog: catalog)
+            }
+        }
+
+        private func movementRow(_ value: AccountMovement) -> some View {
+            let text = Localizer(locale: locale)
+            let label = ledger.book.flatMap {
+                NativeAccountUnitLabel.textIfInBook(for: value.accountUnit, in: $0, hidden: hidden, locale: locale)
+            }
+            return LabeledContent {
+                Text(verbatim: text.money(value.amount, signed: true)).monospacedDigit()
+            } label: {
+                Text(verbatim: label ?? text("Unavailable"))
+            }
+        }
+
+        private func splits(_ values: [ClassificationSplit], catalog: LedgerCatalog) -> some View {
+            ForEach(values, id: \.id) { split in
+                if values.count > 1 {
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).money(split.amount)).monospacedDigit()
+                    } label: {
+                        if let name = catalog.categories.first(where: { $0.id == split.category?.id })?.name {
+                            Text(verbatim: name)
+                        } else {
+                            Text.shell("Uncategorized")
+                        }
+                    }
+                }
+                if let note = split.note { Text(verbatim: note) }
+            }
+        }
+
+        @ViewBuilder private func account(_ value: Account) -> some View {
+            Text(verbatim: value.name)
+            Text.shell(LocalizedStringKey(value.type.rawValue.capitalized))
+            if let date = value.expiry.flatMap(NativeFinancialDay.display) {
+                LabeledContent {
+                    Text(date, style: .date)
+                } label: {
+                    Text.shell("Expiry date")
+                }
+            }
+            LabeledContent {
+                Text.shell(value.inclusion.inTotals ? "Yes" : "No")
+            } label: {
+                Text.shell("Include in totals")
+            }
+            LabeledContent {
+                Text.shell(value.inclusion.liquidFunding ? "Yes" : "No")
+            } label: {
+                Text.shell("Use for plan funding")
+            }
+            lifecycle(value.metadata.state)
+        }
+
+        @ViewBuilder private func opening(_ value: NativeSyncConflictVersions.Opening) -> some View {
+            let localizer = Localizer(locale: locale)
+            Text(verbatim: value.account)
+            LabeledContent {
+                Text(verbatim: localizer.money(value.opening.amount)).monospacedDigit()
+            } label: {
+                Text.shell("Opening balance")
+            }
+            if let date = NativeFinancialDay.display(value.opening.date) {
+                LabeledContent {
+                    Text(date, style: .date)
+                } label: {
+                    Text.shell("Balance date")
+                }
+            }
+            if case .anchored(let amount) = value.balance.basis,
+                let date = NativeFinancialDay.display(value.balance.cutoff)
+            {
+                let day = date.formatted(.dateTime.year().month().day().locale(locale))
+                Text.shell("Balance on \(day), \(localizer.money(amount))").monospacedDigit()
+            }
+            lifecycle(value.opening.metadata.state)
+        }
+
+        private func lifecycle(_ state: LifecycleState) -> Text {
+            switch state {
+            case .active: Text.shell("Active")
+            case .archived: Text.shell("Archived")
+            case .trashed: Text.shell("Trash")
+            }
+        }
+
     }
 
     struct NativeSyncWaitingRecords: View {

@@ -27799,6 +27799,23 @@
         }
       }
     },
+    "Keep the current version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить текущую версию"
+          }
+        }
+      }
+    },
     "Keep the other device's version" : {
       "localizations" : {
         "en" : {
@@ -56519,6 +56536,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Будут созданы личные локальные пространства. Существующие записи и файлы резервных копий сохраняются."
+          }
+        }
+      }
+    },
+    "This change cannot be compared here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change cannot be compared here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить это изменение здесь нельзя."
           }
         }
       }

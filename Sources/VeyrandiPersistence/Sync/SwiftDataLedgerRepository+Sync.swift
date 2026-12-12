@@ -69,30 +69,6 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         return sameRecords(rebuilt, book)
     }
 
-    public func versions(of command: NativeSyncCommand, spaceID: SpaceID) async throws -> NativeSyncConflictVersions {
-        guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        let current = try await read(spaceID: spaceID).ledger
-        let decoded = try NativeSyncPayloadWire.decode(command.payload, known: current.units)
-        let applied = try current.previewingRebased(decoded, committedAt: command.committedAt)
-        let before = Dictionary(uniqueKeysWithValues: current.events.map { ($0.id, $0) })
-        let after = Dictionary(uniqueKeysWithValues: applied.events.map { ($0.id, $0) })
-        let changed = Set(before.keys).union(after.keys).filter { id in
-            before[id]?.content != after[id]?.content || before[id]?.dates != after[id]?.dates
-        }
-        return .init(
-            records: changed.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
-                .init(current: before[$0], rejected: after[$0])
-            })
-    }
-
-    public func reapply(_ command: NativeSyncCommand, spaceID: SpaceID, at instant: Date) async throws {
-        guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        let read = try await read(spaceID: spaceID)
-        let decoded = try NativeSyncPayloadWire.decode(command.payload, known: read.ledger.units)
-        let rebased = try read.ledger.rebased(decoded)
-        _ = try await commit(rebased, expectedBasis: read.basis, at: instant)
-    }
-
     nonisolated private func mergeLocked(
         _ incoming: [NativeSyncCommand], held: [NativeSyncCommand]
     ) throws -> NativeSyncMerge {
