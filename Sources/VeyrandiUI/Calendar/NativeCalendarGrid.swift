@@ -47,10 +47,18 @@
             Button(action: select) {
                 VStack(spacing: 2) {
                     Text(verbatim: String(day.date.day)).font(.body.monospacedDigit())
-                    Text(verbatim: amountText).font(.caption2).lineLimit(1).minimumScaleFactor(0.5)
-                        .foregroundStyle(Lumen.secondaryInk)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    ViewThatFits(in: .horizontal) {
+                        if !hidden, money != nil {
+                            Text(verbatim: amountText).font(.caption).fixedSize().foregroundStyle(Color.primary)
+                                .padding(.horizontal, 4)
+                        }
+                        Circle().fill(Color.primary).frame(width: 5, height: 5)
+                            .opacity(day.eventIDs.isEmpty ? 0 : 1)
+                    }
+                    .frame(minHeight: 16)
                 }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 56)
                 .background(
                     isSelected ? Color.accentColor.opacity(0.18) : Color.clear,
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -66,14 +74,15 @@
 
         private var amountText: String {
             guard !hidden, let money else { return " " }
-            return time?.shown ?? Localizer(locale: locale).money(money)
+            return time?.shown ?? ((day.estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
         }
 
         private var label: Text {
             let date = NativeFinancialDay.display(day.date) ?? now
             let name = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
             guard !hidden, let money else { return name }
-            return Text("\(name), \(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))")
+            let amount = time?.spoken ?? OverviewPresentation.spoken(money, estimated: day.estimated, locale: locale)
+            return Text("\(name), \(Text(verbatim: amount))")
         }
     }
 
@@ -99,7 +108,8 @@
                         Spacer()
                         let money = OverviewPresentation.money(day.spending)
                         OverviewAmount(
-                            money: money, time: money == nil ? nil : figures.spending(day.life, money: day.spending))
+                            money: money, estimated: day.estimated,
+                            time: money == nil ? nil : figures.spending(day.life, money: day.spending))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")

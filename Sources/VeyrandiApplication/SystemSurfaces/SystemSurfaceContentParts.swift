@@ -42,7 +42,7 @@ struct SystemSurfaceContentParts {
             var expense: SystemSurfaceAmount?
             if dates.start <= today, days.allSatisfy(\.complete), let first = days.first {
                 let total = try days.dropFirst().reduce(first.netSpending) { try $0.adding($1.netSpending) }
-                expense = try Self.amount(total, estimated: days.contains(where: \.isEstimated))
+                expense = try Self.amount(total, estimated: days.contains(where: \.expenseEstimated))
             }
             result.append(
                 .init(

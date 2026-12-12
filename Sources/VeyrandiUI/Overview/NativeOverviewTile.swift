@@ -16,7 +16,18 @@
         @Environment(\.layoutDirection) var layoutDirection
         @Figures var figures
         @State var pressed = false
+        @State var addingGoal = false
+        @Environment(\.nativeBookWritable) var writable
+
         var body: some View {
+            if kind == .goals, goal == nil {
+                firstGoalAction
+            } else {
+                linkedTile
+            }
+        }
+
+        private var linkedTile: some View {
             ZStack(alignment: .topLeading) {
                 NavigationLink(value: route) {
                     Color.clear.contentShape(.rect).padding(-16)
@@ -58,10 +69,10 @@
                 if !hidden, emptySentence == nil {
                     summary
                 }
-                Spacer(minLength: 4)
-                chartRow
-                if !hidden, emptySentence == nil {
-                    legend
+                if emptySentence == nil {
+                    Spacer(minLength: 4)
+                    chartRow
+                    if !hidden { legend }
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -242,6 +253,8 @@
 
         private var emptySentence: LocalizedStringKey? {
             switch kind {
+            case .netWorth where snapshot.capital.monthChange == nil && snapshot.capital.netWorth != nil:
+                "No earlier snapshot"
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
             case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
             default: nil
@@ -262,18 +275,16 @@
             if kind == .goals, !hidden {
                 let percent = snapshot.firstGoal?.compactPercent
                 let text = Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                if dynamicTypeSize.isAccessibilitySize {
-                    text.font(.headline)
-                    goalCaption
-                } else {
+                let percentLabel = text.font(.subheadline.weight(.semibold)).monospacedDigit()
+                ViewThatFits(in: .horizontal) {
                     HStack(alignment: .lastTextBaseline, spacing: 8) {
-                        goalCaption
+                        goalCaption.fixedSize()
                         Spacer(minLength: 0)
-                        text.font(.subheadline.weight(.semibold)).monospacedDigit()
-                            .contentTransition(
-                                reduceMotion
-                                    ? .identity
-                                    : .numericText(value: percent.map(NativeChartValue.fraction(percent:)) ?? 0))
+                        percentLabel.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        percentLabel
+                        goalCaption
                     }
                 }
             }

@@ -16,11 +16,6 @@
             if let purchases {
                 Section {
                     let waits = NativeWaitDecisions.open(purchases.book.waits)
-                    if waits.isEmpty {
-                        Text.shell("Nothing is waiting. Check a purchase before you buy.")
-                            .foregroundStyle(Lumen.secondaryInk)
-                            .accessibilityIdentifier("native.purchases.waiting.empty")
-                    }
                     ForEach(waits.prefix(3)) { wait in
                         NavigationLink(value: route) {
                             HStack {
@@ -45,7 +40,9 @@
                     }
                     .accessibilityIdentifier("native.purchases.open")
                 } header: {
-                    Text.shell("Waiting").foregroundStyle(Lumen.secondaryInk)
+                    if !NativeWaitDecisions.open(purchases.book.waits).isEmpty {
+                        Text.shell("Purchases under review").foregroundStyle(Lumen.secondaryInk)
+                    }
                 }
             }
         }

@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct SettingsSheet: View {
+        @Environment(\.nativeRootNotice) private var exampleNotice
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(NativeLedgerSession.self) private var ledger
@@ -78,7 +79,7 @@
                 VStack(alignment: .leading) {
                     Text.shell("This space")
                         .accessibilityIdentifier("native.settings.scope.space")
-                    Text(verbatim: state.space.name)
+                    if exampleNotice != nil { Text.shell("Example book") } else { Text(verbatim: state.space.name) }
                 }.foregroundStyle(Color.primary)
             }
         }

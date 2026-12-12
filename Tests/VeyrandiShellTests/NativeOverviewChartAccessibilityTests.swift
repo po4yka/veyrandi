@@ -77,6 +77,16 @@
             #expect(descriptor.yAxis?.title.contains(currency.code) == true)
         }
 
+        @Test("A converted expense leaves income exact in the same day")
+        func exactIncome() throws {
+            let days = try [day(1, spending: "7.12", income: "45", estimated: true)]
+            let descriptor = model(days).makeChartDescriptor()
+            let expense = OverviewPresentation.spoken(
+                try Money("7.12", currency: .eur), estimated: true, locale: englishLocale)
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, " + expense)
+            #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, 45.00 euros")
+        }
+
         @Test("Different exact sums sharing one Double coordinate keep both original labels")
         func collidingGeometry() throws {
             let days = try [day(1, spending: "9007199254740992"), day(2, spending: "9007199254740993")]
@@ -170,7 +180,8 @@
             return try .init(
                 date: FinancialDate(year: 2026, month: 9, day: number), income: received, expense: expense,
                 netSpending: expense, eventIDs: imported == nil ? [] : [.init()], canSelect: canSelect,
-                complete: complete, isEstimated: estimated, holdsImported: imported == true,
+                complete: complete, expenseEstimated: estimated, incomeEstimated: false,
+                holdsImported: imported == true,
                 life: NativeLifeTimeReportParts(rows: [], refunds: NativeLifeTimeRefunds(events: [])))
         }
     }

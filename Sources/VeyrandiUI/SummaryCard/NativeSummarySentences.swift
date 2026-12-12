@@ -106,7 +106,7 @@
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            let end = span(day(baseline, locale: locale))
+            let end = span(day(baseline, locale: locale, ends: true))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
                 money.money(change.isNegative ? change.negated() : change),

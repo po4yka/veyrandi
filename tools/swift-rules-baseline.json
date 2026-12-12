@@ -71,7 +71,7 @@
   },
   "mac-ui-import": {},
   "minimum-scale-factor": {
-    "Sources/VeyrandiUI": 4,
+    "Sources/VeyrandiUI": 3,
     "Widgets": 1
   },
   "model-container-owner": {},
@@ -95,7 +95,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 7,
-    "Sources/VeyrandiUI": 160,
+    "Sources/VeyrandiUI": 157,
     "Widgets": 17
   },
   "static-shared": {
@@ -126,7 +126,7 @@
   "system-text-weight": {
     "App": 1,
     "Mac": 3,
-    "Sources/VeyrandiUI": 100,
+    "Sources/VeyrandiUI": 99,
     "Widgets": 19
   },
   "tap-gesture": {

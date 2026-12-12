@@ -121,7 +121,9 @@ of the day, Show operations, and Clear selection. List rows make the same select
   the hem the lit part of the selected ray is the dotted guide of the selection
   marker. The [hem record](../lumen-elements-hem.md) has the form.
 - **Owner decision (2026-11-29):** the spectrum is the hero mark of the Analytics
-  root. The expense of the period comes in as one bundle of 24 threads, goes
+  root. Show it when the period has two or more expense categories. For one
+  category, open its records from a named row. Keep the complete breakdown
+  in the Categories report. The expense of the period comes in as one bundle of 24 threads, goes
   through a glass prism, and divides into one group of threads for each of the
   four largest categories and Other. It takes its groups, their order, and their
   colors from the grouping of the share strip and the Flow chart. Each group ends

@@ -5,6 +5,32 @@
     import VeyrandiCore
 
     extension NativeOverviewTile {
+        var firstGoalAction: some View {
+            Group {
+                if writable {
+                    Button {
+                        addingGoal = true
+                    } label: {
+                        Label {
+                            Text.shell("New goal")
+                        } icon: {
+                            Image(systemName: "plus.circle")
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                    }
+                    .nativeWriteControl()
+                    .accessibilityIdentifier("native.overview.tile.goals")
+                    .sheet(isPresented: $addingGoal) {
+                        NativeGoalForm(
+                            input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
+                    }
+                } else {
+                    Text.shell("No savings goals").frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .lumenCard(padding: 16, hue: hue)
+        }
+
         var goal: NativeOverviewGoal? {
             snapshot.firstGoal
         }

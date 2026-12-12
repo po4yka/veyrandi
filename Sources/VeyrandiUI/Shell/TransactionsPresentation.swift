@@ -1,4 +1,5 @@
-import Foundation
+public import Foundation
+import VeyrandiApplication
 public import VeyrandiCore
 
 public struct TransactionsPresentation: Hashable, Sendable {
@@ -6,6 +7,19 @@ public struct TransactionsPresentation: Hashable, Sendable {
     var month: Date?
 
     func monthDate(referenceDate: Date) -> Date { month ?? referenceDate }
+
+    mutating func selectDay(_ day: FinancialDate) {
+        month = NativeStoryMonth(containing: day).displayDate(in: .current)
+        query.remove(.date)
+        query.day = day
+    }
+
+    public mutating func selectMonth(_ date: Date) {
+        month = date
+        query.remove(.day)
+        query.remove(.date)
+    }
+
     public var isSearchPresented = false
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []

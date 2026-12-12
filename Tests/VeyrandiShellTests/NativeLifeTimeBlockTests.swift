@@ -111,7 +111,7 @@
                 NativeOverviewDay(
                     date: try self.september(20), income: try self.euros("0"), expense: try self.euros("100"),
                     netSpending: try self.euros(net), eventIDs: [], canSelect: true, complete: true,
-                    isEstimated: false, holdsImported: false,
+                    expenseEstimated: false, incomeEstimated: false, holdsImported: false,
                     life: NativeLifeTimeReportParts(parts: parts, incomeComplete: true, expenseComplete: true))
             }
             let mixed = try day([expense, refund], "-10")

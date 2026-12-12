@@ -134,15 +134,10 @@
             LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
-                    TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
-                        .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
+                    nameField
                     currencyPicker
-                    LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Decimal separator")
-                    }
                     amountField
+                    amountError
                     Toggle(isOn: $showDeadline) { Text.shell("Set a deadline") }
                         .accessibilityIdentifier("native.goal.hasDeadline")
                     if showDeadline {
@@ -194,9 +189,10 @@
                         set: { value in
                             guard !hidden || focused == "native.goal.amount" else { return }
                             typedAmount = true; amountText = value
-                        })
+                        }), prompt: Text(verbatim: "0")
                 ) { Text.shell("Target amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
+                .accessibilityLabel(Text.shell("Target amount"))
                 .focused($focused, equals: "native.goal.amount").accessibilityIdentifier("native.goal.amount")
             } label: {
                 Text.shell("Target amount")

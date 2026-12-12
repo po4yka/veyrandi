@@ -90,7 +90,7 @@
                     }
                 } label: {
                     Label {
-                        Text.shell("More")
+                        Text.shell("Record actions")
                     } icon: {
                         Image(systemName: "ellipsis")
                     }

@@ -22,22 +22,8 @@
                 phase: .loaded(
                     .init(
                         difference: totals.difference,
-                        income: totals.income.map {
-                            .init(
-                                amount: $0.amount,
-                                isEstimated: $0.isEstimated
-                                    || report.value?.rows.contains {
-                                        $0.income && $0.original.currency != query.reportingCurrency
-                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.income))
-                        },
-                        expense: totals.expense.map {
-                            .init(
-                                amount: $0.amount,
-                                isEstimated: $0.isEstimated
-                                    || report.value?.rows.contains {
-                                        ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
-                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.netSpending))
-                        },
+                        income: totals.income.map { .init(amount: $0.amount, isEstimated: incomeEstimated) },
+                        expense: totals.expense.map { .init(amount: $0.amount, isEstimated: expenseEstimated) },
                         largest: largest, missingRates: totals.missingRates,
                         life: hidden ? nil : lifeTime.map { lifeTotals($0, report: reportValue, locale: locale) }
                     )
@@ -120,6 +106,23 @@
                 NativeFailureLog.record("overview difference summary", error)
                 return nil
             }
+        }
+
+        var incomeEstimated: Bool {
+            incomeUsesConversion || OverviewPresentation.wasRounded(report.value?.totals.income)
+        }
+
+        var expenseEstimated: Bool {
+            expenseUsesConversion || OverviewPresentation.wasRounded(report.value?.totals.netSpending)
+        }
+
+        func usesSimpleOverview(blocks: [DashboardBlock]?) -> Bool {
+            guard blocks == NativeOverviewState.defaultBlocks, query.period.contains(query.today),
+                let value = report.value, value.flowTotalsComplete
+            else { return false }
+            let activity = value.rows
+            guard let first = activity.first else { return true }
+            return activity.allSatisfy { $0.event == first.event }
         }
 
         func overviewEstimate(_ quantity: ExactQuantity?) -> Bool {

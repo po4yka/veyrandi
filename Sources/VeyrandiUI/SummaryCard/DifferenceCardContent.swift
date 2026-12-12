@@ -70,6 +70,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
     public let chipTrailing: String
     public let action: Action?
     public let menu: [Action]
+    let accessibilityHeading: String
     public let accessibilityLabel: String
 
     public init(summary: DifferenceSummary, locale: Locale) {
@@ -86,6 +87,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
         chipTrailing = assembly.chipTrailing
         action = assembly.action
         menu = assembly.menu
+        accessibilityHeading = assembly.accessibilityHeading
         accessibilityLabel = assembly.accessibilityLabel
     }
 }

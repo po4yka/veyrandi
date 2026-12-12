@@ -10,6 +10,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
         @State private var addingRate = false
@@ -28,11 +29,15 @@
         @ViewBuilder private func content(_ snapshot: NativeOverviewSnapshot) -> some View {
             let capital = snapshot.capital
             VStack(alignment: .leading, spacing: 12) {
-                hero(capital, currency: snapshot.query.reportingCurrency)
                 state(capital)
+                hero(capital, currency: snapshot.query.reportingCurrency)
                 NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
                 if capital.netWorth == nil { completion(capital) }
-                HStack(alignment: .firstTextBaseline, spacing: 24) {
+                let layout =
+                    textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 24))
+                layout {
                     figure("Assets", capital.assetTotal, estimated: capital.isEstimated)
                     figure("Liabilities", capital.liabilityTotal, estimated: false)
                 }
@@ -84,7 +89,7 @@
                     Text.shell("As of \(date.formatted(.dateTime.day().month()))")
                 }
             }
-            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            .font(.subheadline).foregroundStyle(Color.primary)
         }
 
         @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {

@@ -29,8 +29,9 @@
             let summary = history.summary(in: range)
             let dates = summary.map { NativeNetWorthHistoryText.period(from: $0.first, to: $0.last, locale: locale) }
             return NativeChartReadout(
-                label: Text.shell("Change"), money: summary?.change, estimated: summary?.isEstimated ?? false,
-                signed: true, caption: [dates, currency.code].compactMap { $0 }.joined(separator: " · "))
+                label: dates.map { Text(verbatim: $0) } ?? Text.shell("Change"), money: summary?.change,
+                estimated: summary?.isEstimated ?? false,
+                signed: true, caption: Localizer(locale: locale)("Change") + " · " + currency.code)
         }
 
         private func selectedReadout(_ row: NativeNetWorthHistory.Row) -> some View {

@@ -360,6 +360,7 @@ extension NativeOverviewTests {
         capture(app, name: "Overview hidden Russian AX5")
         XCTAssertFalse(app.sliders["native.overview.daySelection"].exists)
         XCTAssertFalse(app.staticTexts["Housing"].exists)
+        XCTAssertFalse(app.staticTexts["Жильё"].exists)
         let week = app.buttons["native.overview.tile.week"]
         reveal(week, in: app)
         capture(app, name: "Overview hidden tile Russian AX5")

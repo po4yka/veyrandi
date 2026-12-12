@@ -19,6 +19,7 @@
         let subtitle: String
         var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var position = ScrollPosition(idType: Int.self)
         @State private var adjusted: Int?
         @AccessibilityFocusState private var selectedFocused: Bool
@@ -32,6 +33,17 @@
         }
 
         var body: some View {
+            if textSize.isAccessibilitySize, let item = items.first(where: { $0.id == selection }) {
+                period(item)
+                    .padding(.horizontal, inset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .preference(key: NativeRootPeriodName.self, value: subtitle)
+            } else {
+                scroll
+            }
+        }
+
+        private var scroll: some View {
             GeometryReader { proxy in
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 18) {
@@ -71,7 +83,16 @@
                 Menu {
                     choices()
                 } label: {
-                    sized(item, selected: true)
+                    if textSize.isAccessibilitySize {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: value).font(.body.weight(.medium)).fixedSize(
+                                horizontal: false, vertical: true)
+                            Image(systemName: "chevron.down").font(.footnote)
+                        }
+                        .frame(minHeight: 44)
+                    } else {
+                        sized(item, selected: true)
+                    }
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(label)

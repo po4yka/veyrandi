@@ -19,10 +19,16 @@
                         analytics.report?.comparison?.contributions.first { $0.categoryID?.rawValue == id }?.events,
                         title: "Category")
                 case let .categoryRecords(id, filtered):
-                    records(
-                        (filtered ? analytics.categoriesReport : analytics.report)?.categories
-                            .first { $0.categoryID?.rawValue == id }?.eventIDs,
-                        title: "Category")
+                    if let report = filtered ? analytics.categoriesReport : analytics.report,
+                        let category = report.categories.first(where: { $0.categoryID?.rawValue == id })
+                    {
+                        NativeOverviewSourceRecords(
+                            eventIDs: Set(category.eventIDs), title: "Category",
+                            category: OverviewRouteResolution.selector(for: category, scope: .month),
+                            report: report, reportCategory: category)
+                    } else {
+                        NativeOverviewRouteUnavailable()
+                    }
                 case let .periodRecords(start, end):
                     records(
                         analytics.report?.rows.first { $0.period.start == start && $0.period.end == end }?.events,

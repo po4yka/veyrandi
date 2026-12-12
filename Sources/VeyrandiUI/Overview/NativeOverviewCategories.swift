@@ -141,19 +141,21 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if !hidden { readout }
-                    LumenCategoryStrip(
-                        parts: hidden ? [] : stripParts, selection: hidden ? .constant(nil) : stripSelection,
-                        sweep: sweep
-                    ) { key, width in
-                        if !hidden, let part = grouped.first(where: { $0.selectionKey == key }) {
-                            NativeOverviewShareStrip.label(part, width: width, locale: locale)
+                if categories.count > 1 {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !hidden { readout }
+                        LumenCategoryStrip(
+                            parts: hidden ? [] : stripParts, selection: hidden ? .constant(nil) : stripSelection,
+                            sweep: sweep
+                        ) { key, width in
+                            if !hidden, let part = grouped.first(where: { $0.selectionKey == key }) {
+                                NativeOverviewShareStrip.label(part, width: width, locale: locale)
+                            }
                         }
-                    }
-                    .onScrollVisibilityChange(threshold: 0.01) { visible in
-                        guard visible, sweep == 0, !reduceMotion, !hidden else { return }
-                        sweep = 1
+                        .onScrollVisibilityChange(threshold: 0.01) { visible in
+                            guard visible, sweep == 0, !reduceMotion, !hidden else { return }
+                            sweep = 1
+                        }
                     }
                 }
                 if hidden {
@@ -277,20 +279,22 @@
                         if !large { Spacer(minLength: 8) }
                         figure(category)
                     }
-                    let share =
-                        large
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                        : AnyLayout(HStackLayout(spacing: 12))
-                    share {
-                        LumenCategoryBar(
-                            fraction: category.fraction, color: OverviewColors.category(category),
-                            faded: selection != nil && selection != category.selectionKey,
-                            delay: Double(min(index, 5)) * 0.05, sweep: sweep)
-                        Text(verbatim: large ? percent : widestPercent)
-                            .hidden()
-                            .overlay(alignment: .trailing) { Text(verbatim: percent).fixedSize() }
-                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-                            .fixedSize()
+                    if categories.count > 1 {
+                        let share =
+                            large
+                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                            : AnyLayout(HStackLayout(spacing: 12))
+                        share {
+                            LumenCategoryBar(
+                                fraction: category.fraction, color: OverviewColors.category(category),
+                                faded: selection != nil && selection != category.selectionKey,
+                                delay: Double(min(index, 5)) * 0.05, sweep: sweep)
+                            Text(verbatim: large ? percent : widestPercent)
+                                .hidden()
+                                .overlay(alignment: .trailing) { Text(verbatim: percent).fixedSize() }
+                                .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .fixedSize()
+                        }
                     }
                 }
                 if !large {
@@ -302,7 +306,9 @@
             .frame(minHeight: 60).contentShape(.rect)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
-                Text(verbatim: "\(name), \(percent), \(spoken(category))"))
+                Text(
+                    verbatim: categories.count > 1
+                        ? "\(name), \(percent), \(spoken(category))" : "\(name), \(spoken(category))"))
         }
 
         private var widestPercent: String {

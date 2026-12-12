@@ -13,7 +13,12 @@ public struct NativeOverviewSampleDataset: Sendable {
     public let referenceInstant: Date
     public let reportingCurrency: Currency = .eur
 
-    public init(scope: NativeOverviewScope, deviceID: UUID) throws {
+    let name: @Sendable (String) -> String
+
+    public init(scope: NativeOverviewScope, deviceID: UUID, name: @escaping @Sendable (String) -> String = { $0 })
+        throws
+    {
+        self.name = name
         self.scope = scope; self.deviceID = deviceID
         referenceDate = try .init(year: 2026, month: 9, day: 24)
         referenceInstant = Date(timeIntervalSince1970: 1_790_251_200)

@@ -88,11 +88,19 @@ exact accessible value of the decision of 2026-10-12.
   test records the string that the platform formatter gives for Russian. Where the
   formatter gives another space, one shared function sets U+202F.
 
-**Design default:** the normal, hidden, and empty Overview use one arrangement.
+**Design default:** keep the saved arrangement in all modes. For the initial
+arrangement with zero or one record in the current month and a complete report,
+put Accounts after Cash flow. Keep the summary and its detail action. Link the single record below the summary when amounts are visible. Show the
+chart modes in detail. Omit empty comparisons and duplicate breakdowns. Keep
+the goal action and populated context, payment and capital blocks. A person with
+write access can start a first goal directly from this action. A change to the
+block order or visibility takes precedence over this default.
+
+For other periods and custom arrangements, use these rules.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in
 every mode. In hidden mode the tiles keep their column tracks and the threads of the
-goal mark with no light, and show no figure, share, direction, or category name. An empty period keeps the blocks whose
+goal mark with no light, and show no figure, share, direction, or category name. An empty past period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
 Assets, the goal, and Liabilities. Week and Top spending show their empty states
 when their week has no records, also on a past period.

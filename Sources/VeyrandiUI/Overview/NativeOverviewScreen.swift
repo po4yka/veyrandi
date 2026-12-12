@@ -225,7 +225,21 @@
             .frame(maxWidth: .infinity)
         }
 
-        fileprivate var visibleBlocks: [DashboardBlock] { blocks.filter { !$0.hidden } }
+        fileprivate var visibleBlocks: [DashboardBlock] {
+            guard let current, current.usesSimpleOverview(blocks: content?.value?.blocks)
+            else {
+                return blocks.filter { !$0.hidden }
+            }
+            var kinds: [DashboardBlockKind] = [.cashFlow, .accounts]
+            if !current.upcoming.isEmpty { kinds.append(.upcomingPayments) }
+            if current.capital.monthChange?.isZero == false { kinds.append(.netWorth) }
+            if !current.capital.liabilities.isEmpty { kinds.append(.liabilities) }
+            if current.capital.assets.count > 1 || current.capital.assetTotal == nil { kinds.append(.assets) }
+            kinds.append(.goals)
+            if content?.value?.trips.isEmpty == false { kinds.append(.context) }
+            if content?.value?.workInsight != nil { kinds.append(.insights) }
+            return kinds.map { DashboardBlock(kind: $0) }
+        }
 
         fileprivate var leadBlock: DashboardBlock? {
             visibleBlocks.first.flatMap { $0.kind.isOverviewTile ? nil : $0 }
@@ -233,7 +247,7 @@
 
         fileprivate var isRegularWidth: Bool { widthClass == .regular }
         fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
-        fileprivate var minimumTileWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 440 : 180) : 160 }
+        fileprivate var minimumTileWidth: CGFloat { isExtraLargeText ? 440 : 180 }
         fileprivate var minimumColumnWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 456 : 380) : .infinity }
 
         fileprivate func blockCell(
@@ -291,7 +305,7 @@
         }
 
         var mood: LumenMood {
-            guard let snapshot = current,
+            guard let snapshot = current, !snapshot.usesSimpleOverview(blocks: content?.value?.blocks),
                 let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood

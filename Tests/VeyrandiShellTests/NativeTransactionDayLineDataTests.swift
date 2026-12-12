@@ -12,7 +12,8 @@ struct NativeTransactionDayLineDataTests {
 
     static func line(
         _ fixture: TransactionQueryFixture, events: [LedgerEvent], query: NativeTransactionQuery = .init(),
-        period: FinancialDateRange? = nil, firstWeekday: Int = 1, categories: [VeyrandiCore.Category] = []
+        period: FinancialDateRange? = nil, firstWeekday: Int = 1, categories: [VeyrandiCore.Category] = [],
+        rates: [ExchangeRateBasis] = []
     ) throws -> NativeTransactionDayLine? {
         let book = try LedgerBook(
             spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit, fixture.usdUnit],
@@ -24,7 +25,7 @@ struct NativeTransactionDayLineDataTests {
         let month = try FinancialDateRange(start: day(9, 1), end: day(9, 30))
         let key = NativeTransactionDayLine.Key(
             query: query, period: period ?? month, spaceID: fixture.space, generation: book.generation,
-            locale: Locale(identifier: "en_US"), hidden: false, today: fixture.today, currency: .eur, rates: [],
+            locale: Locale(identifier: "en_US"), hidden: false, today: fixture.today, currency: .eur, rates: rates,
             firstWeekday: firstWeekday)
         return try NativeTransactionDayLine(key, read: FinancialEngineRead(ledger: book, basis: basis))
     }
@@ -44,12 +45,28 @@ struct NativeTransactionDayLineDataTests {
         #expect(data.line.slots[slot].income == 1250)
         #expect(data.line.marked == 1)
         let totals = NativeTransactionDayLine.Totals(
-            expense: try Money("9.50", currency: .eur), income: try Money("1250", currency: .eur), estimated: false)
+            expense: try Money("9.50", currency: .eur), income: try Money("1250", currency: .eur),
+            expenseEstimated: false, incomeEstimated: false)
         let later = try Self.day(10, 5)
         #expect(data.totals(of: slot) == totals)
         #expect(data.dates(of: slot) == FinancialDateRange(checkedStart: fixture.today, end: fixture.today))
         #expect(data.slot(of: later) == nil)
         #expect(data.totals(of: 24) == nil)
+    }
+
+    @Test("Only the converted expense has an estimate mark")
+    func mixedCurrencies() throws {
+        let fixture = try TransactionQueryFixture()
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(
+                source: "Manual", date: fixture.today, observedAt: Date(timeIntervalSince1970: 1_790_208_000),
+                manualOverride: true))
+        let data = try #require(try Self.line(fixture, events: [fixture.income, fixture.foreign], rates: [rate]))
+        let totals = try #require(data.totals(of: 23))
+        #expect(totals.expense == (try Money("6.44", currency: .eur)))
+        #expect(totals.expenseEstimated)
+        #expect(!totals.incomeEstimated)
     }
 
     @Test("A record with no rate makes its day incomplete")

@@ -66,7 +66,7 @@
         @ViewBuilder private func labels(_ flow: NativeOverviewHeroTotals, day: (day: Int, days: Int)?) -> some View {
             let reveals = amounts || held
             if textSize.isAccessibilitySize {
-                if amounts { flowAmounts(flow) } else { flowNames(day: nil) }
+                if reveals { flowAmounts(flow) } else { flowNames(day: nil) }
                 if let day { dayText(day) }
             } else {
                 ZStack(alignment: .topLeading) {
@@ -113,6 +113,7 @@
                     Spacer(minLength: 12)
                     flowSide(.spending, flow)
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 VStack(alignment: .leading, spacing: 6) {
                     flowSide(.income, flow)
                     flowSide(.spending, flow)

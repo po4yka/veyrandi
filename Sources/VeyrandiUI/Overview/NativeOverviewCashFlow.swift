@@ -52,24 +52,30 @@
         }
 
         var body: some View {
+            let simple = lead && showSummary && snapshot.usesSimpleOverview(blocks: content?.value?.blocks)
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
                     NativeOverviewHero(
-                        summary: summary, snapshot: snapshot, surface: lead ? .lead : .page, onIntent: handle
+                        summary: summary, snapshot: snapshot, surface: lead ? .lead : .page, simple: simple,
+                        onIntent: handle
                     )
                     .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
-                VStack(alignment: .leading, spacing: 16) {
-                    modeControl
-                        .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
-                    VStack(alignment: .leading, spacing: 16) { chartContent }
-                        .id(mode)
-                        .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
+                if simple {
+                    NativeOverviewFirstRecord(snapshot: snapshot)
+                } else {
+                    VStack(alignment: .leading, spacing: 16) {
+                        modeControl
+                            .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
+                        VStack(alignment: .leading, spacing: 16) { chartContent }
+                            .id(mode)
+                            .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
+                    }
+                    .animation(
+                        reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade, value: mode
+                    )
+                    .modifier(LumenCardIf(active: lead))
                 }
-                .animation(
-                    reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade, value: mode
-                )
-                .modifier(LumenCardIf(active: lead))
             }
             .modifier(LumenCardIf(active: !lead))
             .sheet(isPresented: $conversion) { NativeOverviewCurrencySheet(addRate: addRate) }
@@ -180,7 +186,8 @@
                     figure(
                         LumenMoneyText(
                             money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
-                            currency: snapshot.query.reportingCurrency, size: figureSize, estimated: day.isEstimated,
+                            currency: snapshot.query.reportingCurrency, size: figureSize,
+                            estimated: day.expenseEstimated,
                             time: readoutFigureTime)
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
@@ -223,7 +230,8 @@
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
                 currency: snapshot.query.reportingCurrency, size: figureSize,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending),
+                estimated: snapshot.expenseUsesConversion
+                    || OverviewPresentation.wasRounded(snapshot.report.value?.totals.averageDailySpending),
                 time: monthTime?[2])
         }
 
@@ -232,12 +240,12 @@
                 label: "Spent",
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending), time: monthTime?[0])
+                estimated: snapshot.expenseEstimated, time: monthTime?[0])
             NativeOverviewReadoutPart(
                 label: "Income",
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), positive: true,
+                estimated: snapshot.incomeEstimated, positive: true,
                 time: monthTime?[1])
         }
 
@@ -270,7 +278,7 @@
                             if day.income.value.isPositive {
                                 NativeOverviewReadoutPart(
                                     label: "Income", money: OverviewPresentation.money(day.income),
-                                    estimated: day.isEstimated, positive: true,
+                                    estimated: day.incomeEstimated, positive: true,
                                     time: day.time(figures, parts: parts)?.income)
                             }
                         }

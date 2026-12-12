@@ -46,25 +46,27 @@
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(
+                        verbatim: NativeAnalyticsText.caption(
+                            status: scope.status(today: today), covered: report.covered, locale: locale)
+                    )
+                    .font(.subheadline).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analytics.caption")
                     LumenMoneyText(
                         money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
                         size: .hero, estimated: report.estimate.expense,
                         time: block?.total
                     )
                     .accessibilityIdentifier("native.analytics.expense")
-                    Text(
-                        verbatim: NativeAnalyticsText.caption(
-                            status: scope.status(today: today), covered: report.covered, locale: locale)
-                    )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    .accessibilityIdentifier("native.analytics.caption")
                     if session.holdsImportedHistory, session.input?.includesImported == false {
                         Text.shell("Without imported history")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")
                     }
                     if report.holdsImported { NativeImportedHistoryLine() }
-                    NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
+                    if report.categories.count > 1 {
+                        NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
+                    }
                 }
             } else if session.failed {
                 Text.shell("The report could not be calculated. Check its source and period.")
@@ -249,7 +251,7 @@
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
             guard !comparison.change.value.isZero else {
-                let text = localizer("Expense did not change from \(first) to \(second).")
+                let text = Localizer.endingOnce(localizer("Expense did not change from \(first) to \(second)."))
                 return (text, text)
             }
             let rose = comparison.change.value.isPositive
@@ -259,9 +261,10 @@
                 .map { localizer.money($0, signed: false) } ?? ""
             let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
             let text = { (amount: String) in
-                rose
-                    ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                    : localizer("Expense fell \(amount) from \(first) to \(second).")
+                Localizer.endingOnce(
+                    rose
+                        ? localizer("Expense rose \(amount) from \(first) to \(second).")
+                        : localizer("Expense fell \(amount) from \(first) to \(second)."))
             }
             guard comparison.isEstimated else { return (text(value.shown), text(value.spoken)) }
             return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))

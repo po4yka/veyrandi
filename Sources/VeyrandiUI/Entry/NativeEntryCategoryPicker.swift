@@ -54,24 +54,16 @@
                     }
                 } else {
                     NativeEntryCategoryChipRow(entry: entry)
-                    Picker(selection: categoryBinding) {
-                        Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
-                        if let retained = unavailableCategory {
-                            if let archived = retainedArchivedCategory {
-                                Text.shell("Archived category · \(archived.name)")
-                                    .tag(Optional(retained)).disabled(true)
-                            } else {
-                                Text.shell("Unavailable category").tag(Optional(retained)).disabled(true)
-                            }
-                        }
-                        ForEach(entryCategories, id: \.id) { category in
-                            Text(verbatim: category.name).tag(
-                                Optional(
-                                    ScopedReference<VeyrandiCore.Category>(
-                                        spaceID: entry.spaceID, id: category.id)))
-                        }
+                    NavigationLink {
+                        NativeEntryCategoryList(
+                            categories: entryCategories, spaceID: entry.spaceID, selection: categoryBinding)
                     } label: {
-                        Text.shell("All categories")
+                        LabeledContent {
+                            selectionLabel.foregroundStyle(Lumen.secondaryInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } label: {
+                            Text.shell("All categories")
+                        }
                     }
                     .accessibilityIdentifier("native.entry.category")
                     if retainedArchivedCategory != nil {
@@ -85,5 +77,61 @@
             }
         }
 
+        private var selectionLabel: Text {
+            if let archived = retainedArchivedCategory {
+                return Text.shell("Archived category · \(archived.name)")
+            }
+            if unavailableCategory != nil { return Text.shell("Unavailable category") }
+            if let category = entryCategories.first(where: { $0.id == entry.draft?.category?.id }) {
+                return Text(verbatim: category.name)
+            }
+            return Text.shell("No category")
+        }
+    }
+
+    private struct NativeEntryCategoryList: View {
+        let categories: [VeyrandiCore.Category]
+        let spaceID: SpaceID
+        @Binding var selection: ScopedReference<VeyrandiCore.Category>?
+        @State private var search = ""
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
+
+        private var matches: [VeyrandiCore.Category] {
+            let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
+            return categories.filter { term.isEmpty || $0.name.localizedStandardContains(term) }
+        }
+
+        var body: some View {
+            LumenList {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    if search.isEmpty { choice(nil, label: Text.shell("No category")) }
+                    let shown = matches
+                    if shown.isEmpty, !search.isEmpty { Text.shell("No matching categories") }
+                    ForEach(shown, id: \.id) { category in
+                        choice(.init(spaceID: spaceID, id: category.id), label: Text(verbatim: category.name))
+                    }
+                }
+            }
+            .searchable(text: $search, prompt: Text.shell("Search"))
+            .navigationTitle(Text.shell("All categories"))
+        }
+
+        private func choice(_ category: ScopedReference<VeyrandiCore.Category>?, label: Text) -> some View {
+            Button {
+                selection = category
+                dismiss()
+            } label: {
+                HStack {
+                    label.foregroundStyle(Color.primary)
+                    Spacer()
+                    if selection == category { Image(systemName: "checkmark").accessibilityHidden(true) }
+                }
+                .frame(minHeight: 44).contentShape(.rect)
+            }
+            .accessibilityAddTraits(selection == category ? .isSelected : [])
+        }
     }
 #endif

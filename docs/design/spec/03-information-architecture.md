@@ -51,7 +51,8 @@ text only:
   result in the reporting currency as a caption when that result is complete.
 - A drag along the row selects the period that stops at the title edge. A tap on
   another period selects it. The selected period is a menu with the current period
-  and, for months, each month by year.
+  and, for months, each month by year. At accessibility text sizes show the
+  selected period as one menu. Keep the adjustment actions and the full name.
 - The row draws no glow, gradient, or colored mark. The light behind the page is
   the one luminous element of a root.
 - The collapsed navigation bar shows the selected period as its subtitle, only

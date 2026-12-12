@@ -105,11 +105,22 @@
         }
 
         @ViewBuilder private var recorded: some View {
-            if let model {
+            if let model, model.month == shownMonth {
                 Section {
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
-                    NativeCalendarGrid(model: model, selected: $selected, firstWeekday: firstWeekday, now: ledger.now())
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Expense").font(.subheadline)
+                        LumenMoneyText(
+                            money: OverviewPresentation.money(model.spending), currency: input?.currency,
+                            estimated: model.estimated, time: figures.spending(model.life, money: model.spending)
+                        )
+                        .accessibilityIdentifier("native.calendar.recorded.total")
+                    }
+                    VStack {
+                        NativeCalendarGrid(
+                            model: model, selected: $selected, firstWeekday: firstWeekday, now: ledger.now())
+                    }.padding(.vertical, 8)
                 }
                 if let day = model.days.first(where: { $0.date == selected }) {
                     NativeCalendarDaySection(day: day, book: ledger.book, leave: leave)
@@ -134,8 +145,10 @@
                     NativeCalendarHeader(month: planned.month.month, move: move)
                     modeControl
                     plannedLead(planned, text: text)
-                    NativePlannedGrid(
-                        month: planned.month, today: planned.today, selected: $selected, firstWeekday: firstWeekday)
+                    VStack {
+                        NativePlannedGrid(
+                            month: planned.month, today: planned.today, selected: $selected, firstWeekday: firstWeekday)
+                    }.padding(.vertical, 8)
                     if let selected, planned.month.days.first(where: { $0.date == selected })?.items.isEmpty == true {
                         Text.shell("Nothing planned on this day")
                             .accessibilityIdentifier("native.calendar.planned.dayEmpty")
@@ -266,7 +279,7 @@
         let firstWeekday: Int
 
         var body: some View {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<month.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
                 ForEach(month.days) { day in

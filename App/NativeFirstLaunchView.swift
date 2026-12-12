@@ -139,7 +139,10 @@ struct NativeFirstLaunchView: View {
     private func prepareExample(_ configuration: NativeStoreConfiguration) async throws -> (day: Date, instant: Date) {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
-            deviceID: configuration.deviceID)
+            deviceID: configuration.deviceID,
+            name: { [bundle = VeyrandiTypography.localizationBundle] in
+                bundle.localizedString(forKey: $0, value: nil, table: nil)
+            })
         let completionKey = seededKey(configuration.spaceID.rawValue)
         if !UserDefaults.standard.bool(forKey: completionKey) {
             try await seedInitialExample(configuration, sample: sample)
@@ -147,13 +150,9 @@ struct NativeFirstLaunchView: View {
             UserDefaults.standard.set(true, forKey: completionKey)
         }
         try Task.checkCancellation()
-        let calendar = Calendar(identifier: .gregorian)
-        guard
-            let day = calendar.date(
-                from: .init(
-                    year: sample.referenceDate.year,
-                    month: sample.referenceDate.month, day: sample.referenceDate.day, hour: 23, minute: 59))
-        else {
+        let date = sample.referenceDate
+        let parts = DateComponents(year: date.year, month: date.month, day: date.day, hour: 23, minute: 59)
+        guard let day = Calendar(identifier: .gregorian).date(from: parts) else {
             throw DomainValidationError.invalidValue("example presentation date")
         }
         return (day, sample.referenceInstant)

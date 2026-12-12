@@ -45,9 +45,11 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell("\(count) records")
-                    .font(.footnote)
-                    .foregroundStyle(Lumen.secondaryInk)
+                HStack(alignment: .firstTextBaseline) {
+                    if !hidden { Text.shell("Difference").font(.subheadline) }
+                    Spacer(minLength: 4)
+                    Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }
                 if !hidden {
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
                         .fixedSize(horizontal: false, vertical: true)
@@ -80,8 +82,8 @@
             return VStack(alignment: .leading, spacing: 8) {
                 LumenTimeText(value: time.difference)
                 VStack(alignment: .leading, spacing: 4) {
-                    part("Income", text: localizer.lifeTime(time.income), stacked: false)
-                    part("Expense", text: localizer.lifeTime(time.expense), stacked: false)
+                    part("Income", text: localizer.lifeTime(time.income), stacked: textSize.isAccessibilitySize)
+                    part("Expense", text: localizer.lifeTime(time.expense), stacked: textSize.isAccessibilitySize)
                 }
                 .font(.footnote).lineLimit(1)
             }
@@ -99,13 +101,13 @@
                     }
                 } else {
                     ViewThatFits(in: .horizontal) {
-                        parts(line, stacked: false)
+                        parts(line, stacked: false).fixedSize()
                         parts(line, stacked: true)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 14, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
+            .lumenCard(padding: 12, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
         }
 
         private func parts(_ line: NativeTransactionTotals.Line, stacked: Bool) -> some View {

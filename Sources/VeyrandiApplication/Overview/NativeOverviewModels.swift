@@ -33,7 +33,8 @@ public struct NativeOverviewDay: Hashable, Sendable {
     public let eventIDs: [EntityID<LedgerEvent>]
     public let canSelect: Bool
     public let complete: Bool
-    public let isEstimated: Bool
+    public let expenseEstimated: Bool
+    public let incomeEstimated: Bool
     public let holdsImported: Bool
     public let life: NativeLifeTimeReportParts
 }
@@ -97,7 +98,9 @@ public struct NativeOverviewSnapshot: Hashable, Sendable {
     public let query: NativeOverviewQuery
     public let basis: CalculationReadBasis
     public let report: FinancialCalculationResult<FinancialReport>
-    public let reportUsesConversion: Bool
+    public let incomeUsesConversion: Bool
+    public let expenseUsesConversion: Bool
+    public var reportUsesConversion: Bool { incomeUsesConversion || expenseUsesConversion }
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
     public let week: NativeOverviewWeek

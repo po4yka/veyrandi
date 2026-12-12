@@ -142,12 +142,16 @@
                 else {
                     return .init(
                         value: nil,
-                        spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
+                        spoken: OverviewPresentation.spoken(
+                            money, estimated: meaning == .income ? day.incomeEstimated : day.expenseEstimated,
+                            locale: locale))
                 }
                 return .init(value: axis.plotted(hours), spoken: (income ? time.income : time.spent).spoken)
             }
             return .init(
-                value: value, spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
+                value: value,
+                spoken: OverviewPresentation.spoken(
+                    money, estimated: meaning == .income ? day.incomeEstimated : day.expenseEstimated, locale: locale))
         }
 
         private static func date(_ day: FinancialDate, formatter: DateFormatter) -> String {

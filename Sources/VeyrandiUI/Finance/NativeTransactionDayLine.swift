@@ -19,7 +19,8 @@ struct NativeTransactionDayLine: Hashable, Sendable {
     struct Totals: Hashable, Sendable {
         let expense: Money
         let income: Money
-        let estimated: Bool
+        let expenseEstimated: Bool
+        let incomeEstimated: Bool
     }
 
     static let dayLimit = 366
@@ -29,7 +30,8 @@ struct NativeTransactionDayLine: Hashable, Sendable {
     let categories: [EntityID<VeyrandiCore.Category>]
     private let spent: [ExactQuantity]
     private let income: [ExactQuantity]
-    private let estimated: [Bool]
+    private let convertedExpenses: Set<Int>
+    private let convertedIncome: Set<Int>
 
     static func period(query: NativeTransactionQuery, month: FinancialDateRange?) -> FinancialDateRange? {
         guard query.state == nil || query.state == .recorded else { return nil }
@@ -57,7 +59,8 @@ struct NativeTransactionDayLine: Hashable, Sendable {
         var days: [LumenDayEntry]
         var spent: [ExactQuantity]
         var income: [ExactQuantity]
-        var estimated: [Bool]
+        var convertedExpenses: Set<Int> = []
+        var convertedIncome: Set<Int> = []
         var categories: [EntityID<VeyrandiCore.Category>] = []
 
         init(count: Int, currency: Currency) {
@@ -65,7 +68,6 @@ struct NativeTransactionDayLine: Hashable, Sendable {
             days = Array(repeating: LumenDayEntry(), count: count)
             spent = Array(repeating: ExactQuantity(value: .zero, unit: .money(currency)), count: count)
             income = spent
-            estimated = Array(repeating: false, count: count)
         }
 
         mutating func record(_ day: Int) {
@@ -78,7 +80,10 @@ struct NativeTransactionDayLine: Hashable, Sendable {
                 days[day].complete = false
                 return
             }
-            if row.original.currency != currency { estimated[day] = true }
+            if row.original.currency != currency {
+                if row.income { convertedIncome.insert(day) }
+                if row.expense || row.refund { convertedExpenses.insert(day) }
+            }
             if row.income { income[day] = try income[day].adding(value) }
             guard row.expense || row.refund else { return }
             spent[day] = try row.expense ? spent[day].adding(value) : spent[day].subtracting(value)
@@ -126,7 +131,8 @@ struct NativeTransactionDayLine: Hashable, Sendable {
         categories = sums.categories
         spent = sums.spent
         income = sums.income
-        estimated = sums.estimated
+        convertedExpenses = sums.convertedExpenses
+        convertedIncome = sums.convertedIncome
     }
 
     func dates(of slot: Int) -> FinancialDateRange? {
@@ -152,8 +158,11 @@ struct NativeTransactionDayLine: Hashable, Sendable {
         do {
             let expense = try spent[days].dropFirst().reduce(spent[days.lowerBound]) { try $0.adding($1) }
             let earned = try income[days].dropFirst().reduce(income[days.lowerBound]) { try $0.adding($1) }
-            guard let out = expense.quantizedMoney?.money, let into = earned.quantizedMoney?.money else { return nil }
-            return Totals(expense: out, income: into, estimated: estimated[days].contains(true))
+            guard let out = expense.quantizedMoney, let into = earned.quantizedMoney else { return nil }
+            return Totals(
+                expense: out.money, income: into.money,
+                expenseEstimated: out.quantization.wasRounded || !convertedExpenses.isDisjoint(with: days),
+                incomeEstimated: into.quantization.wasRounded || !convertedIncome.isDisjoint(with: days))
         } catch {
             return nil
         }

@@ -18,10 +18,10 @@
                 [
                     FigureEntry(
                         hours: life.expenseComplete ? flow.expense : nil, money: netSpending.value, as: .level,
-                        estimated: isEstimated),
+                        estimated: expenseEstimated),
                     FigureEntry(
                         hours: life.incomeComplete ? flow.income : nil, money: income.value, as: .income,
-                        estimated: isEstimated),
+                        estimated: incomeEstimated),
                 ]
                 + shown.map {
                     FigureEntry(

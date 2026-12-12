@@ -21,7 +21,13 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertFalse(current.isEnabled, "\"Current month\" must be disabled on the current month.")
         dismissShellMenu(current, root: .transactions, in: app)
 
+        let line = app.shellElement("native.transactions.dayLine")
+        XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
+        line.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5)).tap()
+        let day = app.shellElement("native.transactions.token.day")
+        XCTAssertTrue(day.waitForExistence(timeout: shellTimeout))
         guard movePeriod(identifier, .earlier(fromIndex: 0), expecting: "August 2026", in: app) else { return }
+        XCTAssertTrue(day.waitForNonExistence(timeout: shellTimeout))
         let next = app.buttons["\(identifier).2"]
         XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The first earlier period must exist.")
         XCTAssertTrue(next.label.hasPrefix("July"), "The first earlier period must be July: \(next.label)")
@@ -61,6 +67,7 @@ final class NativeTransactionsTests: XCTestCase {
         app.shellElement("shell.toolbar.search").tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.transactions.allTime"].waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Synthetic cafe")
         let row = app.buttons.matching(
             NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#)

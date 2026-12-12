@@ -39,7 +39,7 @@
             else { return nil }
             let text = totals.expense.amount.decimalValue.formatted(
                 .currency(code: totals.expense.currency.code).locale(locale).precision(.fractionLength(0)))
-            return (totals.estimated ? "≈\u{00A0}" : "") + text
+            return (totals.expenseEstimated ? "≈\u{00A0}" : "") + text
         }
 
         private func name(_ dates: FinancialDateRange) -> String {
@@ -60,8 +60,10 @@
             var parts = [name(dates), localizer("\(data.line.slots[slot].records) records")]
             guard !quiet else { return parts.joined(separator: ", ") }
             if let totals = data.totals(of: slot) {
-                let expense = OverviewPresentation.spoken(totals.expense, estimated: totals.estimated, locale: locale)
-                let income = OverviewPresentation.spoken(totals.income, estimated: totals.estimated, locale: locale)
+                let expense = OverviewPresentation.spoken(
+                    totals.expense, estimated: totals.expenseEstimated, locale: locale)
+                let income = OverviewPresentation.spoken(
+                    totals.income, estimated: totals.incomeEstimated, locale: locale)
                 parts += [localizer("Expense") + " " + expense, localizer("Income") + " " + income]
             } else {
                 parts.append(localizer("Incomplete"))

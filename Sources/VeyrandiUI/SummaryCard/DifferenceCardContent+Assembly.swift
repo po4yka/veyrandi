@@ -15,6 +15,7 @@ extension DifferenceCardContent {
         var chipTrailing = ""
         var action: Action?
         var menu: [Action] = []
+        var accessibilityHeading = ""
         var accessibilityLabel = ""
 
         init(summary: DifferenceSummary, locale: Locale) {
@@ -25,6 +26,7 @@ extension DifferenceCardContent {
             case .loading:
                 menu = menuActions(text, chip: nil, hidden: summary.isHidden)
                 accessibilityLabel = Localizer.endingOnce(text("Difference, Loading, \(period)."))
+                accessibilityHeading = accessibilityLabel
                 return
             case .failed:
                 noFigure(.error, word: text("Unavailable"), sentence: .error)
@@ -46,7 +48,8 @@ extension DifferenceCardContent {
             chipTrailing = trailingPunctuation(text)
             caption = captionText(text)
             menu = menuActions(text, chip: chip, hidden: summary.isHidden)
-            accessibilityLabel = "\(labelHead(text, locale: locale)) \(self.text)"
+            accessibilityHeading = labelHead(text, locale: locale)
+            accessibilityLabel = "\(accessibilityHeading) \(self.text)"
         }
 
         private func trailingPunctuation(_ text: Localizer) -> String {

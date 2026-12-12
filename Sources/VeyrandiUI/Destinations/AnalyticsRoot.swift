@@ -8,7 +8,28 @@
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Figures private var figures
+        @Environment(\.amountsHidden) private var hidden
+
+        @ViewBuilder private func singleCategory(_ report: NativeAnalyticsReport) -> some View {
+            if report.categories.count == 1, let category = report.categories.first {
+                Section {
+                    NavigationLink(
+                        value: ShellRoute.analytics(
+                            .categoryRecords(categoryID: category.categoryID?.rawValue, filtered: false)
+                        )
+                    ) {
+                        if hidden {
+                            Text.shell("Category")
+                        } else if let name = category.name {
+                            Text(verbatim: name)
+                        } else {
+                            Text.shell("Uncategorized")
+                        }
+                    }
+                    .accessibilityIdentifier("native.analytics.singleCategory")
+                }
+            }
+        }
 
         var body: some View {
             List {
@@ -20,13 +41,7 @@
                             if let comparison = report.comparison {
                                 NativeAnalyticsWeekCard(comparison: comparison)
                             }
-                            Section {
-                                NativeOverviewCategoryBreakdown(
-                                    categories: report.categories, fullList: true,
-                                    life: figures.basis.map { $0.expense(report.life)?.categories ?? [:] },
-                                    figures: figures
-                                ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
-                            }
+                            singleCategory(report)
                         }
                         if shell.capturedSpace.isPersonal {
                             NativeAnalyticsInsights()
