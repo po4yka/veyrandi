@@ -2,6 +2,34 @@ import XCTest
 
 @MainActor
 final class NativeRepeatingPaymentTests: XCTestCase {
+    func testChangingCurrencyKeepsSeparateDraftsAndCancelProtectsEdits() {
+        let book = NativeTestBook(currency: "EUR").account("Euro").account("Lari", currency: "GEL")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        shellTabButton(.planning, in: app).tap()
+        revealRootMoreItem("native.repeating.new", in: app).tap()
+        let account = app.shellElement("native.repeating.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        app.buttons["Euro · EUR"].firstMatch.tap()
+        let amount = app.textFields["native.repeating.amount"]
+        amount.tap()
+        amount.typeText("8")
+        account.tap()
+        app.buttons["Lari · GEL"].firstMatch.tap()
+        XCTAssertNotEqual(amount.value as? String, "8")
+        account.tap()
+        app.buttons["Euro · EUR"].firstMatch.tap()
+        XCTAssertTrue(waitForShell(amount, property: "value", equals: "8"))
+        app.buttons["Cancel"].firstMatch.tap()
+        let keep = app.buttons["Keep editing"]
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertEqual(amount.value as? String, "8")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["Discard changes"].tap()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: shellTimeout))
+    }
+
     func testRuleAndOccurrenceActionsSurviveRelaunch() async {
         let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
         let app = launchPreparedShell(book, ShellLaunch.english)

@@ -31,8 +31,13 @@
             _end = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [start, end, breakMinutes, overtimeHours, quantity]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: existing == nil ? "Add shift" : "Correct shift", session: session, error: error,
                 identifier: "native.life.shift.save", save: save
             ) {
@@ -72,7 +77,6 @@
                     }
                 }
             }
-            .onAppear(perform: fill)
         }
 
         func fill() {

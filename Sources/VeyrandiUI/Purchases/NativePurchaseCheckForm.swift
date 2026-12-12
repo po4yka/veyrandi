@@ -68,7 +68,7 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now())
+                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
                     if let check {
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
@@ -181,13 +181,19 @@
             return NativePurchaseChecks.similarRecordsIfAvailable(input, ledger: book, today: today)
         }
 
+        private var partsIssue: LocalizedStringKey? {
+            guard inParts, let currency else { return nil }
+            return parts.issue(currency: currency, locale: locale)
+        }
+
         private var terms: NativePayInParts? {
             guard inParts, let price else { return nil }
             return parts.terms(currency: price.currency, locale: locale, now: ledger.now())
         }
 
         private var check: NativePurchaseCheck? {
-            guard let price, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
+            guard !inParts || terms != nil, let price, let read = ledger.financialRead,
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             let payees = NativePurchaseEnvelopes.payees(
                 named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)

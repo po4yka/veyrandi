@@ -43,8 +43,13 @@
             _ends = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name, frequency, weekdays, monthDay, starts, hasEnd, ends, baseline, currency as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: existing == nil ? "New habit" : "Edit habit", session: session, error: error,
                 identifier: "native.life.habit.save", save: save
             ) {
@@ -73,7 +78,6 @@
                 }
                 NativeLifeAmountField(title: "Baseline cost", text: $baseline, identifier: "native.life.habit.baseline")
             }
-            .onAppear(perform: fill)
         }
 
         private var weekdayToggles: some View {
@@ -93,6 +97,8 @@
 
         private func fill() {
             guard let existing else {
+                currency =
+                    NativeLifeFormat.currencies(ledger.book, fallback: currencySession?.value?.reportingCurrency).first
                 starts = ledger.financialDay(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
                 ends = starts
                 return
@@ -182,8 +188,13 @@
             _through = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [from, through]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues,
                 title: "Add pause", session: session, error: error, identifier: "native.life.pause.save", save: save
             ) {
                 DatePicker(selection: $from, displayedComponents: .date) { Text.shell("Starts") }
@@ -243,8 +254,13 @@
             return NativeHabitRecords.actualSources(for: habit, slot: slot, in: book, today: today)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [choice, estimate, actual as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: "Result", session: session, error: error, identifier: "native.life.outcome.save", save: save
             ) {
                 Text(verbatim: NativeLifeFormat.day(slot))
@@ -274,7 +290,6 @@
                     }
                 }
             }
-            .onAppear(perform: fill)
         }
 
         private func fill() {

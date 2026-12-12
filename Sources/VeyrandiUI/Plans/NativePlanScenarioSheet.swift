@@ -59,8 +59,16 @@
                     cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [
+                name, months, floor, dates, option as AnyHashable, receipts, receiptName, receiptAmount,
+                receiptDay as AnyHashable,
+            ]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: "Check if it fits", message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {

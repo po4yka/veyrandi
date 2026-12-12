@@ -29,9 +29,9 @@
     }
 
     struct NativePlanEditor<Content: View>: View {
+        let draft: () -> [AnyHashable]
         let title: LocalizedStringKey
         var message: LocalizedStringKey?
-        var saved: Bool = true
         var canSave: Bool = true
         let save: () async -> Bool
         @ViewBuilder let content: Content
@@ -45,6 +45,7 @@
                     .navigationTitle(Text.shell(title))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar { actions }
+                    .modifier(NativeDraftCancellation(fields: draft, busy: saving, dismiss: dismiss))
             }
         }
 
@@ -67,13 +68,6 @@
         }
 
         @ToolbarContentBuilder private var actions: some ToolbarContent {
-            ToolbarItem(placement: .cancellationAction) {
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Cancel")
-                }
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
                     Task { await submit() }
@@ -142,8 +136,13 @@
             _optional = State(initialValue: cost.map { !$0.required } ?? false)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name, kind, quantity, price, currency as AnyHashable, frequency, included, optional]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: cost == nil ? "Add a cost" : "Edit cost", message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {

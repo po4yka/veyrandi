@@ -10,10 +10,23 @@
         @Environment(\.amountsHidden) private var hidden
         let focus: FocusState<String?>.Binding
         let now: Date
+        let invalid: Bool
+        @State private var advanced = false
+        @State private var priceOptions = false
         @State private var typed: Set<String> = []
 
         var body: some View {
             Group { content }
+                .onChange(of: invalid) {
+                    guard invalid, fields.currency != nil,
+                        !fields.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    else { return }
+                    if fields.chargeIsValid(locale: locale) {
+                        advanced = true
+                    } else if fields.priceVaries {
+                        priceOptions = true
+                    }
+                }
                 .onChange(of: focus.wrappedValue) { _, _ in typed.removeAll() }
         }
 
@@ -31,26 +44,32 @@
                     Text.shell("Charge currency")
                 }
                 .accessibilityIdentifier("native.subscription.currency")
-                Toggle(isOn: $fields.unknownCharge) { Text.shell("Charge amount is unknown") }
-                    .accessibilityIdentifier("native.subscription.unknown")
                 if !fields.unknownCharge {
                     field("Charge amount", text: $fields.amount, id: "native.subscription.amount", money: true)
-                    Toggle(isOn: $fields.priceVaries) { Text.shell("Price varies") }
-                        .accessibilityIdentifier("native.subscription.varies")
-                    if fields.priceVaries {
-                        field("Lowest", text: $fields.lowest, id: "native.subscription.lowest", money: true)
-                        field("Highest", text: $fields.highest, id: "native.subscription.highest", money: true)
-                        Text.shell("Renewals show the charge amount as an estimate.").font(.footnote)
-                            .foregroundStyle(Lumen.secondaryInk)
+                }
+                DisclosureGroup(isExpanded: $priceOptions) {
+                    Toggle(isOn: $fields.unknownCharge) { Text.shell("Charge amount is unknown") }
+                        .accessibilityIdentifier("native.subscription.unknown")
+                    if !fields.unknownCharge {
+                        Toggle(isOn: $fields.priceVaries) { Text.shell("Price varies") }
+                            .accessibilityIdentifier("native.subscription.varies")
+                        if fields.priceVaries {
+                            field("Lowest", text: $fields.lowest, id: "native.subscription.lowest", money: true)
+                            field("Highest", text: $fields.highest, id: "native.subscription.highest", money: true)
+                            Text.shell("Renewals show the charge amount as an estimate.").font(.footnote)
+                                .foregroundStyle(Lumen.secondaryInk)
+                        }
                     }
+                } label: {
+                    Text.shell(
+                        fields.unknownCharge
+                            ? "Charge amount is unknown" : fields.priceVaries ? "Price varies" : "Price options")
                 }
                 Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
                     Lumen.secondaryInk)
             }
             Section {
                 termFields
-                date("Anchor date", path: \.anchor, id: "native.subscription.anchor")
-                if fields.original == nil { date("Horizon end", path: \.horizonEnd, id: "native.subscription.horizon") }
                 Picker(selection: $fields.cycle) {
                     ForEach(SubscriptionCycle.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey($0.rawValue)).tag($0)
@@ -59,26 +78,8 @@
                     Text.shell("Cycle unit")
                 }
                 .accessibilityIdentifier("native.subscription.cycle")
-                Stepper(value: $fields.interval, in: 1...1000) {
-                    LabeledContent {
-                        Text(fields.interval, format: .number).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Interval")
-                    }
-                }
-                .accessibilityIdentifier("native.subscription.interval")
                 scheduleDays
-                Picker(selection: $fields.missingDay) {
-                    Text.shell("Last valid day").tag(MissingDayPolicy.lastValidDay)
-                    Text.shell("Skip missing day").tag(MissingDayPolicy.skip)
-                } label: {
-                    Text.shell("Missing day")
-                }
-                TextField(text: $fields.timeZoneIdentifier) {
-                    Text.shell("Time zone").foregroundStyle(Lumen.secondaryInk)
-                }
-                .autocorrectionDisabled().textInputAutocapitalization(.never)
-                .focused(focus, equals: "native.subscription.timezone")
+                scheduleOptions
                 if fields.original != nil {
                     Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(
                         Lumen.secondaryInk)
@@ -88,6 +89,51 @@
             }
             if fields.original == nil { access }
         }
+    }
+
+    extension NativeSubscriptionEditorFields {
+        private var scheduleOptions: some View {
+            DisclosureGroup(isExpanded: $advanced) {
+                date("Anchor date", path: \.anchor, id: "native.subscription.anchor")
+                if fields.original == nil {
+                    date("Horizon end", path: \.horizonEnd, id: "native.subscription.horizon")
+                }
+                Toggle(isOn: $fields.fixedTerm) { Text.shell("Fixed term") }
+                    .accessibilityIdentifier("native.subscription.fixedTerm")
+                if fields.fixedTerm { date("Terms end", path: \.end, id: "native.subscription.end") }
+                Stepper(value: $fields.interval, in: 1...1000) {
+                    LabeledContent {
+                        Text(fields.interval, format: .number).foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Interval")
+                    }
+                }
+                .accessibilityIdentifier("native.subscription.interval")
+                if (fields.cycle == .monthly || fields.cycle == .yearly) && fields.scheduleDay > 28 {
+                    Picker(selection: $fields.missingDay) {
+                        Text.shell("Last valid day").tag(MissingDayPolicy.lastValidDay)
+                        Text.shell("Skip missing day").tag(MissingDayPolicy.skip)
+                    } label: {
+                        Text.shell("Missing day")
+                    }
+                }
+                Picker(selection: $fields.timeZoneIdentifier) {
+                    ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { zone in
+                        Text(verbatim: zone).tag(zone)
+                    }
+                    if !TimeZone.knownTimeZoneIdentifiers.contains(fields.timeZoneIdentifier) {
+                        Text(verbatim: fields.timeZoneIdentifier).tag(fields.timeZoneIdentifier)
+                    }
+                } label: {
+                    Text.shell("Time zone")
+                }
+                .pickerStyle(.navigationLink)
+                .accessibilityIdentifier("native.subscription.timezone")
+            } label: {
+                Text.shell("Schedule options")
+            }
+        }
+
         @ViewBuilder private var termFields: some View {
             if fields.original != nil, !fields.reactivating {
                 Picker(selection: $fields.applyFrom) {
@@ -104,9 +150,6 @@
             } else {
                 date("Apply from", path: \.start, id: "native.subscription.start")
             }
-            Toggle(isOn: $fields.fixedTerm) { Text.shell("Fixed term") }
-                .accessibilityIdentifier("native.subscription.fixedTerm")
-            if fields.fixedTerm { date("Terms end", path: \.end, id: "native.subscription.end") }
         }
         private var scheduleDays: some View {
             Group {
@@ -185,12 +228,11 @@
                     Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value").foregroundStyle(
                         Lumen.secondaryInk)
                 }
-                .keyboardType(money ? .decimalPad : .default).focused(focus, equals: id)
+                .keyboardType(money ? .numbersAndPunctuation : .default).focused(focus, equals: id)
                 .accessibilityIdentifier(id)
             } label: {
                 Text.shell(label).fixedSize(horizontal: false, vertical: true)
             }
-
         }
         private func weekday(_ day: Int) -> String {
             var calendar = Calendar(identifier: .gregorian); calendar.locale = locale

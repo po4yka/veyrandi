@@ -11,6 +11,7 @@
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.amountsHidden) var hidden
         @State var input: NativeGoalInput
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State var amountText: String
         @State var deadlineDate: Date
         @State var showDeadline: Bool
@@ -87,7 +88,9 @@
             .onChange(of: hidden) { _, _ in
                 focused = nil; typedAmount = false; nameDisplay.reset()
             }
-            .onChange(of: input.currency) { _, _ in
+            .onChange(of: input.currency) { old, new in
+                (amountText, reserveText, monthlyText) = drafts.change(
+                    from: old, to: new, current: (amountText, reserveText, monthlyText), empty: ("", "", ""))
                 focused = nil
                 if let account = input.account,
                     !savingsUnits.contains(where: { $0.id == account && $0.currency == input.currency })

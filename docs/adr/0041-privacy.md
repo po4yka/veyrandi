@@ -40,7 +40,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hidden mode
 
-- Focus does not permit showing a saved name. Only a replacement typed in the active hidden field is visible. (`Sources/VeyrandiUI/Privacy/NativeRetainedNameInput.swift`)
+- Focus does not permit showing a saved name. Only a replacement typed in the active hidden field is visible. (`Sources/VeyrandiUI/Input/NativeRetainedNameInput.swift`)
 
 ### VeyrandiUI: Privacy
 
