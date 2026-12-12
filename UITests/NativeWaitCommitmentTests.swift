@@ -80,7 +80,16 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(text("Wait 15 days", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(text("This change is stricter", in: app).exists)
         retain("Longer wait", in: app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let cancel = app.buttons["native.purchases.commitment.cancel"]
+        cancel.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertTrue(text("Wait 15 days", in: app).waitForExistence(timeout: shellTimeout))
+        cancel.tap()
+        let discard = app.buttons["Discard changes"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
         XCTAssertTrue(days.waitForNonExistence(timeout: shellTimeout))
 
         let check = app.buttons["native.purchases.check"]
