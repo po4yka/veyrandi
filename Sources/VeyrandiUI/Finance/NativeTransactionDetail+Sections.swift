@@ -5,6 +5,13 @@
     import VeyrandiCore
 
     extension NativeTransactionDetail {
+        var event: LedgerEvent? {
+            guard ledger.spaceID.rawValue == spaceID, let event = ledger.book?.event(id: .init(eventID)),
+                event.metadata.state.isActive
+            else { return nil }
+            return event
+        }
+
         private func settlement(_ event: LedgerEvent) -> (kind: NativeDepositSettlementKind, deposit: LedgerEvent)? {
             guard let book = ledger.book, event.content.annotations.settles != nil,
                 let deposit = NativeDeposit.source(of: event, in: book)
@@ -49,7 +56,8 @@
 
         @ViewBuilder func moreMenu(_ event: LedgerEvent) -> some View {
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
-            let pdf = hidden ? nil : ledger.book.map { NativePDFDocument.record(event, book: $0, locale: locale) }
+            let request = hidden ? nil : exportScope.request
+            let pdf = request.map { NativePDFDocument.record(event.id, request: $0, locale: locale) }
             if actions.any || pdf != nil {
                 Menu {
                     if actions.category {

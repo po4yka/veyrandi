@@ -14,8 +14,9 @@ struct NativePersonalAPIRowsAndFileTests {
         let rows = NativePersonalAPIRecords.rows(in: book, from: fixture.day, through: fixture.day)
         #expect(Set(rows.map(\.category)) == ["Food", nil])
         #expect(rows.first { $0.amount == "-10" }?.category == "Food")
-        let text = String(bytes: NativeSpreadsheetDelivery.csv(rows), encoding: .utf8) ?? ""
-        #expect(text.hasPrefix("\"Date\",\"Kind\",\"Amount\",\"Currency\",\"Account\",\"Category\",\"Note\"\n"))
+        let csv = try NativeRecordCSV.encode(from: fixture.day, through: fixture.day, book: book)
+        let text = try #require(String(bytes: csv.data, encoding: .utf8))
+        #expect(text.contains(#""Date","Kind","Amount","Currency","Account","Category","Note","Payee""#))
         #expect(text.contains("Food"))
     }
 

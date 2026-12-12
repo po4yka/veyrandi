@@ -13,28 +13,55 @@ struct NativeRecordCSVTests {
         defer { owner.remove() }
         try await owner.commit(records.setup, at: records.start)
         try await owner.commit([.event(try records.expense("10"))], at: records.start.addingTimeInterval(60))
-        let book = try await owner.book()
-        func rows() throws -> [NativePersonalAPIRecord] {
-            try NativeSpreadsheetDelivery.exportRows(
-                in: book, from: records.day, through: records.day, access: owner.access, at: Date())
+        let spaceID = records.space, day = records.day
+        let read = try await owner.ledger.read(spaceID: spaceID)
+        let request = NativeRecordExport(
+            basis: read.basis, access: owner.access, now: { NativeSyncRecords.clock }, current: { read })
+        func rows() async throws -> [NativePersonalAPIRecord] {
+            try await request.prepare { NativePersonalAPIRecords.rows(in: $0, from: day, through: day) }
         }
-        #expect(try rows().map(\.amount) == ["-10"])
+        #expect(try await rows().map(\.amount) == ["-10"])
         for role in [NativeSpaceRole.owner, .editor, .viewer] {
-            try owner.access.save(.init(spaceID: records.space, role: role, issuedAt: records.start))
+            try owner.access.save(.init(spaceID: spaceID, role: role, issuedAt: records.start))
             if role == .owner {
-                #expect(try rows().map(\.amount) == ["-10"])
+                #expect(try await rows().map(\.amount) == ["-10"])
             } else {
-                #expect(throws: NativeSpaceAccessError.notAllowed) { try rows() }
+                await #expect(throws: NativeSpaceAccessError.notAllowed) { try await rows() }
             }
         }
         let file = owner.directory.appending(path: "space-access/\(records.space.rawValue.uuidString).json")
         let directory = file.deletingLastPathComponent().path
         try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory) }
-        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+        await #expect(throws: NativeSpaceAccessError.accessUnknown) { try await rows() }
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory)
         try Data("invalid".utf8).write(to: file)
-        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+        await #expect(throws: NativeSpaceAccessError.accessUnknown) { try await rows() }
+    }
+
+    @Test func changingRightsDuringRenderingOrSwitchingBooksCannotReleaseBytes() async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let read = try #require(fixture.archive.books.first?.source)
+        let access = NativeSpaceAccessDisk(root: fixture.root)
+        let spaceID = read.basis.spaceID
+        let request = NativeRecordExport(basis: read.basis, access: access, now: Date.init) { read }
+        try access.save(.init(spaceID: spaceID, role: .owner, issuedAt: Date()))
+        await #expect(throws: NativeSpaceAccessError.notAllowed) {
+            try await request.prepare { book in
+                let csv = try NativeRecordCSV.encode(book.events.map(\.id), book: book)
+                try access.save(.init(spaceID: spaceID, role: .viewer, issuedAt: Date()))
+                return csv.data
+            }
+        }
+        try access.save(.init(spaceID: spaceID, role: .owner, issuedAt: Date()))
+        let another = try await DataDeliveryFixture.make()
+        defer { another.dispose() }
+        let other = try #require(another.archive.books.first?.source)
+        let changed = NativeRecordExport(basis: read.basis, access: access, now: Date.init) { other }
+        await #expect(throws: DomainValidationError.conflict) {
+            try await changed.prepare { book in try NativeRecordCSV.encode(book.events.map(\.id), book: book).data }
+        }
     }
 
     @Test func actualRecordProjectionKeepsExactMoneyAndNeutralizesAdverseText() async throws {

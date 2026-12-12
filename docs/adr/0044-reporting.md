@@ -23,7 +23,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Record export
 
-- The CSV text starts with the UTF-8 byte order mark that Excel needs to read Cyrillic and accented names. (`Sources/VeyrandiApplication/Reporting/NativeRecordListing.swift`)
+- The CSV text starts with the UTF-8 byte order mark that Excel needs to read Cyrillic and accented names. (`Sources/VeyrandiApplication/Data/NativeRecordCSV.swift`)
+- Transactions, Shortcuts and monthly spreadsheet deliveries share a UTF-8 CSV format. It uses quoted comma-separated fields, YYYY-MM-DD dates and a decimal point. `EventID` and `ComponentID` link the rows. Each account movement has a signed `Amount`, a `Currency` and a `MovementID`. A transfer has separate principal and fee rows. (`Sources/VeyrandiApplication/Data/NativeRecordCSV.swift`)
+- A single category allocation shares the movement row. For a split, each `classification` row carries its own category, `AllocationID`, `AllocationAmount`, `AllocationCurrency` and `AllocationNote`. Its cash amount stays empty so a sum of `Amount` counts each movement once. (`Sources/VeyrandiApplication/Data/NativeRecordCSV.swift`)
+- The app checks the selected book, ledger revision and export permission before rendering and again before releasing record data. The system receives separate bytes for each CSV or PDF share. (`Sources/VeyrandiApplication/Data/NativeSpreadsheetDelivery.swift`, `Sources/VeyrandiUI/Finance/NativePDFDocument.swift`)
 
 ### VeyrandiCore: Reports
 

@@ -257,13 +257,21 @@ struct NativeImportReadingRulesTests {
 
     @Test("The spreadsheet CSV starts with a byte order mark, and the import reads it back")
     func ownSpreadsheet() throws {
-        let row = NativePersonalAPIRecord(
-            id: "1", date: "2026-11-02", kind: "expense", amount: "-12.5", currency: "EUR", account: "Синтетика",
-            category: "Еда", note: nil)
-        let bytes = NativeSpreadsheetDelivery.csv([row])
+        let fixture = try NativeRecordFixture()
+        let food = try VeyrandiCore.Category(
+            metadata: fixture.metadata, name: "Еда", applicability: .expense, color: .housing)
+        let initial = try fixture.book([fixture.event(.income, "10")])
+        let event = try fixture.event(.expense, "12.5", category: food)
+        let command = try fixture.base.command("expense", [.category(food), .event(event)], detailed: true)
+        let book = try initial.applying(command, at: fixture.later).book
+        let bytes = try NativeRecordCSV.encode([event.id], book: book).data
         #expect(bytes.starts(with: [0xEF, 0xBB, 0xBF]))
         let table = try NativeBankFileReader.read(bytes, fileName: "Veyrandi.csv")
-        #expect(table.sheets[0].headers == ["Date", "Kind", "Amount", "Currency", "Account", "Category", "Note"])
+        #expect(
+            table.sheets[0].headers == [
+                "Date", "Kind", "Amount", "Currency", "Account", "Category", "Note", "Payee", "EventID",
+                "ComponentID", "MovementID", "AllocationID", "AllocationAmount", "AllocationCurrency", "AllocationNote",
+            ])
         #expect(table.sheets[0].rows[0][5] == "[text] Еда")
     }
 

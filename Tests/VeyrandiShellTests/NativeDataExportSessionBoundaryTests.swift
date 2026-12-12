@@ -258,7 +258,7 @@ extension NativeDataExportSessionBoundaryTests {
                 local: .init(cancellations: stores, overview: ExportEmptyOverviewStore())))
         let archive = fixture.archive, calls = fixture.captureCalls
         return .init(
-            registry: fixture.registry, source: { _ in source },
+            registry: fixture.registry, access: fixture.access, source: { _ in source },
             services: .init(
                 preparation: .init(
                     encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),

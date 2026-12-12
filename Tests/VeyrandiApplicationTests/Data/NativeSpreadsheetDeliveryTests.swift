@@ -1,63 +1,116 @@
 import Foundation
 import Testing
-import VeyrandiApplication
+import VeyrandiCore
+
+@testable import VeyrandiApplication
 
 @Suite("Spreadsheet destination in a folder that the person picks")
 struct NativeSpreadsheetDeliveryTests {
     private let folder = FileManager.default.temporaryDirectory.appending(path: "sheets-\(UUID().uuidString)")
-    private let book = UUID()
-    private let row = NativePersonalAPIRecord(
-        id: "1", date: "2026-11-02", kind: "expense", amount: "-12.5", currency: "EUR", account: "Synthetic bank",
-        category: nil, note: "=SUM(A1)")
+
+    private struct Access: NativeSpaceAccessStore {
+        let record: NativeSpaceAccessRecord
+        func read(spaceID: SpaceID) throws -> NativeSpaceAccessRecord? {
+            guard record.spaceID == spaceID else { throw NativeSpaceAccessError.accessUnknown }
+            return record
+        }
+        func save(_ record: NativeSpaceAccessRecord) throws { throw NativeSpaceAccessError.notAllowed }
+        func remove(spaceID: SpaceID) throws { throw NativeSpaceAccessError.notAllowed }
+    }
+
+    private func deliver(_ fixture: NativeRecordFixture, _ book: LedgerBook, name: String = "Home") async throws
+        -> NativeSpreadsheetDelivered
+    {
+        let read = try fixture.base.read(book)
+        let access = Access(record: .init(spaceID: fixture.space, role: .owner, issuedAt: fixture.base.instant))
+        let request = NativeRecordExport(
+            basis: read.basis, access: access, now: { fixture.base.instant }, current: { read })
+        return try await NativeSpreadsheetDelivery.deliver(
+            request, from: fixture.day, through: fixture.day, name: name, to: folder)
+    }
 
     @Test("The CSV quotes each cell and keeps a note from starting a formula")
-    func csv() {
-        let text = String(bytes: NativeSpreadsheetDelivery.csv([row]), encoding: .utf8) ?? ""
-        let lines = text.split(separator: "\n")
-        #expect(lines.first == "\"Date\",\"Kind\",\"Amount\",\"Currency\",\"Account\",\"Category\",\"Note\"")
-        let expected = #""2026-11-02","expense","-12.5","EUR","[text] Synthetic bank","","[text] =SUM(A1)""#
-        #expect(lines.last.map(String.init) == expected)
+    func csv() throws {
+        let fixture = try NativeRecordFixture()
+        let original = try fixture.event(.expense, "12.5")
+        let event = try LedgerEvent(
+            metadata: original.metadata, dates: original.dates,
+            content: .init(
+                components: original.components, movements: original.movements, annotations: .init(note: "=SUM(A1)")))
+        let book = try fixture.book([event])
+        let csv = try NativeRecordCSV.encode([event.id], book: book)
+        let text = try #require(String(bytes: csv.data, encoding: .utf8))
+        #expect(text.contains(#""Date","Kind","Amount","Currency","Account","Category","Note","Payee""#))
+        #expect(text.contains(#""2026-09-24","expense","-12.5","EUR","[text] Source","","[text] =SUM(A1)""#))
     }
 
     @Test("A second delivery of the same period replaces one stable file and checks what it wrote")
-    func stableCopy() throws {
+    func stableCopy() async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let first = try NativeSpreadsheetDelivery.deliver(
-            [row], book: ("Home", book), period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 1))
-        let second = try NativeSpreadsheetDelivery.deliver(
-            [row, row], book: ("Home", book), period: "2026-11", to: folder,
-            at: Date(timeIntervalSince1970: 2))
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "12.5")
+        let first = try await deliver(fixture, fixture.book([event]))
+        let updated = try fixture.book([event, fixture.event(.income, "14")])
+        let second = try await deliver(fixture, updated)
         #expect(first.fileName == second.fileName)
         #expect(second.rows == 2)
+        #expect(second.deliveredAt == fixture.base.instant)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == [second.fileName])
         let written = try Data(contentsOf: folder.appending(path: second.fileName))
-        #expect(written == NativeSpreadsheetDelivery.csv([row, row]))
+        #expect(written == (try NativeRecordCSV.encode(from: fixture.day, through: fixture.day, book: updated).data))
+    }
+
+    @Test func namesWithTheSameUUIDPrefixStayDistinct() throws {
+        let other = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000001"))
+        let mine = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000002"))
+        let first = NativeSpreadsheetDelivery.fileName(space: "Home", book: other, period: "2026-11")
+        let second = NativeSpreadsheetDelivery.fileName(space: "Home", book: mine, period: "2026-11")
+        #expect(first != second && first.contains(other.uuidString) && second.contains(mine.uuidString))
+    }
+
+    @Test func aDeniedDeliveryCannotOverwriteTheExistingFile() async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let fixture = try NativeRecordFixture()
+        let first = try await deliver(fixture, fixture.book([fixture.event(.expense, "4")]))
+        let file = folder.appending(path: first.fileName)
+        let bytes = try Data(contentsOf: file)
+        let updated = try fixture.base.read(fixture.book([fixture.event(.expense, "12")]))
+        let access = Access(record: .init(spaceID: fixture.space, role: .editor, issuedAt: fixture.base.instant))
+        let denied = NativeRecordExport(
+            basis: updated.basis, access: access, now: { fixture.base.instant }, current: { updated })
+        await #expect(throws: NativeSpaceAccessError.notAllowed) {
+            try await NativeSpreadsheetDelivery.deliver(
+                denied, from: fixture.day, through: fixture.day, name: "Home", to: folder)
+        }
+        #expect(try Data(contentsOf: file) == bytes)
     }
 
     @Test("Two books with one name write two files")
-    func sameName() throws {
+    func sameName() async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let other = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000001"))
-        let mine = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000002"))
-        let first = try NativeSpreadsheetDelivery.deliver(
-            [row], book: ("Home", mine), period: "2026-11", to: folder, at: Date())
-        let second = try NativeSpreadsheetDelivery.deliver(
-            [row, row], book: ("Home", other), period: "2026-11", to: folder, at: Date())
+        let mine = try NativeRecordFixture(), other = try NativeRecordFixture()
+        let firstBook = try mine.book([mine.event(.expense, "4")])
+        let secondBook = try other.book([other.event(.income, "3")])
+        async let firstResult = deliver(mine, firstBook)
+        async let secondResult = deliver(other, secondBook)
+        let (first, second) = try await (firstResult, secondResult)
         #expect(first.fileName != second.fileName)
+        let firstFile = try Data(contentsOf: folder.appending(path: first.fileName))
         let secondFile = try Data(contentsOf: folder.appending(path: second.fileName))
-        #expect(secondFile == NativeSpreadsheetDelivery.csv([row, row]))
-        #expect(try Data(contentsOf: folder.appending(path: first.fileName)) == NativeSpreadsheetDelivery.csv([row]))
+        #expect(firstFile == (try NativeRecordCSV.encode(firstBook.events.map(\.id), book: firstBook).data))
+        #expect(secondFile == (try NativeRecordCSV.encode(secondBook.events.map(\.id), book: secondBook).data))
     }
 
     @Test("A name with a path character stays inside the folder")
-    func safeName() throws {
+    func safeName() async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let delivered = try NativeSpreadsheetDelivery.deliver(
-            [row], book: ("../Home/x" + String(repeating: "👨‍👩‍👧‍👦", count: 60), book),
-            period: "2026-11", to: folder, at: Date())
+        let fixture = try NativeRecordFixture()
+        let delivered = try await deliver(
+            fixture, fixture.book([fixture.event(.income, "4")]), name: "../Home/x" + String(repeating: "👨‍👩‍👧‍👦", count: 60))
         #expect(!delivered.fileName.contains("/"))
         #expect(delivered.fileName.utf8.count <= 255)
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: delivered.fileName).path))

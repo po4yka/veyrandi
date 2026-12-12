@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeTransactionDetail: View {
+        var exportScope = NativeRecordExportScope()
         let spaceID: UUID
         let eventID: UUID
         @Environment(NativeLedgerSession.self) var ledger
@@ -27,11 +28,6 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeDevicePreferences) private var devicePreferences
-
-        var event: LedgerEvent? {
-            guard ledger.spaceID.rawValue == spaceID else { return nil }
-            return ledger.book?.events.first { $0.id.rawValue == eventID && $0.metadata.state.isActive }
-        }
 
         var body: some View {
             Group {
