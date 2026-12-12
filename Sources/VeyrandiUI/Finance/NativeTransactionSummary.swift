@@ -7,6 +7,7 @@
         let count: Int
         let totals: NativeTransactionTotals
         var days: [NativeTransactionDay] = []
+        var countOnly = false
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.locale) private var locale
@@ -45,12 +46,22 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    if !hidden { Text.shell("Difference").font(.subheadline) }
-                    Spacer(minLength: 4)
-                    Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                }
-                if !hidden {
+                let countLabel = Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                if hidden || countOnly {
+                    countLabel
+                } else {
+                    let title = Text.shell("Difference").font(.subheadline)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) {
+                            title.fixedSize()
+                            Spacer(minLength: 4)
+                            countLabel.fixedSize()
+                        }
+                        VStack(alignment: .leading) {
+                            title
+                            countLabel
+                        }
+                    }
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
                         .fixedSize(horizontal: false, vertical: true)
                     if let life {

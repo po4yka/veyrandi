@@ -7950,23 +7950,6 @@
         }
       }
     },
-    "Add a price or a rate to complete net worth." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a price or a rate to complete net worth."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавьте цену или курс, чтобы чистый капитал был полным."
-          }
-        }
-      }
-    },
     "Add a rate" : {
       "comment" : "The fix for a purchase check line without a rate; it opens the manual rate editor.",
       "extractionState" : "manual",
@@ -14266,6 +14249,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Порядок категорий изменился. Закройте окно и проверьте текущий список."
+          }
+        }
+      }
+    },
+    "Category shares are unavailable." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category shares are unavailable."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доли категорий недоступны."
           }
         }
       }
@@ -22211,23 +22211,6 @@
         }
       }
     },
-    "Edit the manual rate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit the manual rate"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменить курс, введённый вручную"
-          }
-        }
-      }
-    },
     "Edit the source text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24486,20 +24469,20 @@
         }
       }
     },
-    "Fewer than three snapshots. The chart starts at the third month end." : {
+    "The chart needs three calculated net worth values." : {
       "comment" : "Caption under the two-point comparison of the net worth history.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fewer than three snapshots. The chart starts at the third month end."
+            "value" : "The chart needs three calculated net worth values."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Снимков меньше трёх. График появится, когда их будет три."
+            "value" : "Для графика нужны три рассчитанных значения чистого капитала."
           }
         }
       }
@@ -47988,6 +47971,23 @@
         }
       }
     },
+    "Rounded values" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rounded values"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Округлённые суммы"
+          }
+        }
+      }
+    },
     "Rows" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -51415,6 +51415,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Некоторые записи изменились после этого запроса."
+          }
+        }
+      }
+    },
+    "Some records have no date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some records have no date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У некоторых операций нет даты."
           }
         }
       }
@@ -58244,6 +58261,23 @@
         }
       }
     },
+    "This period has not started." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This period has not started."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот период ещё не начался."
+          }
+        }
+      }
+    },
     "This person is already on this space. Change their role on the Members page." : {
       "localizations" : {
         "en" : {
@@ -64235,7 +64269,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для сравнения нет чистого капитала на конец прошлого месяца."
+            "value" : "Нет данных на конец прошлого месяца."
           }
         }
       }

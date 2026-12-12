@@ -1,8 +1,11 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeOverviewCurrencySheet: View {
         let addRate: Bool
+        var sources: [String] = []
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
@@ -31,7 +34,7 @@
                 if !initialized {
                     initialized = true
                     if addRate {
-                        editor = .init(previous: nil)
+                        editor = .init(sources: sources, target: currency?.value?.reportingCurrency?.code)
                     }
                 }
             }

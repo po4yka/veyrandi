@@ -25,6 +25,47 @@ struct NativeCapitalSnapshotTests {
             valuationInstant: fixture.instant, timeZone: .gmt)
     }
 
+    @Test func savedAndMonthEndEstimatesSurviveArchiveAndRestore() throws {
+        let fixture = try NativeLedgerFixture()
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let day = try FinancialDate(year: 2026, month: 8, day: 31)
+        let usd = try AccountUnit(
+            metadata: metadata, account: .init(spaceID: fixture.space, id: fixture.destination.id), currency: .usd)
+        let cash = try AccountOpening(
+            metadata: metadata, unit: fixture.sourceUnit, amount: Money("500", currency: .eur), date: day)
+        let debt = try AccountOpening(metadata: metadata, unit: usd, amount: Money("-100", currency: .usd), date: day)
+        let setup = try fixture.command(
+            "setup",
+            [
+                .account(fixture.source), .account(fixture.destination), .unit(fixture.sourceUnit), .unit(usd),
+                .opening(cash), .opening(debt),
+            ])
+        let start = try LedgerBook(spaceID: fixture.space).applying(setup, at: fixture.instant).book
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(source: "Manual", date: day, observedAt: fixture.instant, manualOverride: true))
+        let query = try NativeOverviewQuery(
+            period: .init(start: day.adding(days: 1), end: fixture.day), today: fixture.day, reportingCurrency: .eur,
+            rates: [rate], valuationInstant: fixture.instant, timeZone: .gmt)
+        let prepared = try #require(
+            try NativeCapitalSnapshotPreparation.monthEnds(
+                query: query, read: fixture.read(start), deviceID: fixture.device, at: fixture.instant))
+        let monthEnd = try start.applying(prepared.command, at: fixture.instant).book
+        let read = try fixture.read(monthEnd)
+        let current = try NativeOverviewProjection.calculate(read: read, query: query).capital
+        let manual = try NativeCapitalSnapshotPreparation.save(
+            capital: current, today: fixture.day, currency: .eur, read: read, deviceID: fixture.device,
+            operationID: UUID(), at: fixture.instant)
+        let saved = try monthEnd.applying(manual.command, at: fixture.instant).book
+        let decoded = try LedgerArchive.decode(LedgerArchive.encode(saved), spaceID: fixture.space)
+        let restored = try LedgerRestore.rebuild(decoded, destination: SpaceID()).book
+        let expected = CapitalSnapshot.Estimates(assets: false, liabilities: true, netWorth: true)
+        #expect(restored.capital.snapshots.map(\.estimates) == [expected, expected])
+        #expect(
+            restored.capital.snapshots.map(\.netWorth)
+                == (try [Money("408", currency: .eur), Money("408", currency: .eur)]))
+    }
+
     @Test func aSavedSnapshotKeepsItsFiguresAfterLaterRecords() throws {
         let fixture = try NativeLedgerFixture()
         let start = try book(fixture)
@@ -47,6 +88,7 @@ struct NativeCapitalSnapshotTests {
                 fixture.command("again", [.capitalSnapshot(snapshot)]), at: fixture.instant.addingTimeInterval(120))
         }
         #expect(!NativeCapitalSnapshotPreparation.isStale(snapshot, current: now.netWorth))
+        #expect(!NativeCapitalSnapshotPreparation.isStale(snapshot, current: nil))
         let other = try Money("1", currency: .eur)
         #expect(NativeCapitalSnapshotPreparation.isStale(snapshot, current: other))
     }
@@ -59,7 +101,7 @@ struct NativeCapitalSnapshotTests {
         func imported(_ date: FinancialDate) throws -> CapitalSnapshot {
             try .init(
                 metadata: metadata, date: date, origin: .imported, currency: .eur, assets: nil, liabilities: nil,
-                netWorth: Money("12400.00", currency: .eur))
+                netWorth: Money("12400.00", currency: .eur), estimates: .exact)
         }
         let earlier = try imported(FinancialDate(year: 2024, month: 12, day: 31))
         let history = try start.applying(
@@ -67,6 +109,7 @@ struct NativeCapitalSnapshotTests {
         ).book
         let stored = try #require(history.capital.snapshots.first)
         #expect(stored.origin == .imported && stored.netWorth == earlier.netWorth)
+        #expect(stored.estimates == .exact)
         #expect(try LedgerArchive.decode(LedgerArchive.encode(history), spaceID: fixture.space) == history)
         let restored = try LedgerRestore.rebuild(history, destination: SpaceID()).book
         #expect(restored.capital.snapshots.map(\.origin) == [.imported])
@@ -128,7 +171,7 @@ struct NativeCapitalSnapshotTests {
             try LedgerCommandOperation.capitalSnapshot(
                 .init(
                     metadata: metadata, date: date, origin: .monthEnd, currency: .eur,
-                    assets: nil, liabilities: nil, netWorth: nil))
+                    assets: nil, liabilities: nil, netWorth: nil, estimates: .exact))
         }
         let stored = try book.applying(
             fixture.command("existing snapshots", operations), at: fixture.instant

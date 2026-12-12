@@ -5,7 +5,7 @@
 
     enum NativeNetWorthHistoryText {
         static func spoken(_ row: NativeNetWorthHistory.Row, locale: Locale) -> String {
-            NativeNetWorthHistorySpeech.amount(row.netWorth, estimated: row.isEstimated, locale: locale)
+            NativeNetWorthHistorySpeech.amount(row.netWorth, estimated: row.estimates.netWorth, locale: locale)
         }
 
         static func snapshot(_ row: NativeNetWorthHistory.Row) -> LumenHemSnapshot? {
@@ -20,9 +20,10 @@
             let parts = [
                 date(row.date, locale: locale), spoken(row, locale: locale),
                 localizer("Assets") + " "
-                    + NativeNetWorthHistorySpeech.amount(row.assets, estimated: row.isEstimated, locale: locale),
+                    + NativeNetWorthHistorySpeech.amount(row.assets, estimated: row.estimates.assets, locale: locale),
                 localizer("Liabilities") + " "
-                    + NativeNetWorthHistorySpeech.amount(row.liabilities, estimated: false, locale: locale),
+                    + NativeNetWorthHistorySpeech.amount(
+                        row.liabilities, estimated: row.estimates.liabilities, locale: locale),
             ]
             return parts.joined(separator: ", ")
         }

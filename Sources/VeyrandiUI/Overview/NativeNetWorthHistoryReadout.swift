@@ -37,7 +37,7 @@
         private func selectedReadout(_ row: NativeNetWorthHistory.Row) -> some View {
             NativeChartReadout(
                 label: Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale)), money: row.netWorth,
-                estimated: row.isEstimated,
+                estimated: row.estimates.netWorth,
                 caption: NativeNetWorthHistoryText.status(isCurrent: row.isCurrent, locale: locale) + " · "
                     + currency.code
             ) {
@@ -52,8 +52,8 @@
         }
 
         @ViewBuilder private func parts(_ row: NativeNetWorthHistory.Row) -> some View {
-            part("Assets", row.assets, estimated: row.isEstimated)
-            part("Liabilities", row.liabilities, estimated: false)
+            part("Assets", row.assets, estimated: row.estimates.assets)
+            part("Liabilities", row.liabilities, estimated: row.estimates.liabilities)
         }
 
         private func part(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
@@ -81,7 +81,7 @@
                     } ?? localizer("Change")
                 line {
                     Text(verbatim: label).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    OverviewAmount(money: row.change, signed: true, estimated: row.isEstimated)
+                    OverviewAmount(money: row.change, signed: true, estimated: row.changeEstimated)
                 }
             }
         }

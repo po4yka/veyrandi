@@ -54,6 +54,7 @@
         }
 
         private func lifeShares(_ flow: NativeLifeTimeFlow, figures: FigureRenderer) -> [DifferenceTotals.LifeShare] {
+            guard categories.count > 1 else { return [] }
             let locale = figures.locale
             let top = flow.largest
             let shares = top.compactMap { id -> DifferenceTotals.LifeShare? in
@@ -75,7 +76,7 @@
         }
 
         private func largestShares(locale: Locale) -> [DifferenceTotals.Share] {
-            guard categories.allSatisfy(\.complete), let first = categories.first,
+            guard categories.count > 1, categories.allSatisfy(\.complete), let first = categories.first,
                 first.amount.value.isPositive
             else { return [] }
             return categories.filter { $0.amount.value == first.amount.value }
@@ -116,13 +117,39 @@
             expenseUsesConversion || OverviewPresentation.wasRounded(report.value?.totals.netSpending)
         }
 
+        func usesDefaultOverview(blocks: [DashboardBlock]?) -> Bool {
+            blocks == NativeOverviewState.defaultBlocks && query.period.end >= query.today && report.value != nil
+        }
+
         func usesSimpleOverview(blocks: [DashboardBlock]?) -> Bool {
-            guard blocks == NativeOverviewState.defaultBlocks, query.period.contains(query.today),
-                let value = report.value, value.flowTotalsComplete
-            else { return false }
-            let activity = value.rows
-            guard let first = activity.first else { return true }
-            return activity.allSatisfy { $0.event == first.event }
+            usesDefaultOverview(blocks: blocks) && (query.period.start > query.today || !Self.hasSpendingTrend(days))
+        }
+
+        func capitalBlocks(hidden: Bool) -> [DashboardBlockKind] {
+            if hidden {
+                let positions = capital.assets + capital.liabilities
+                let split = positions.count > 1 || positions.contains { $0.kind != .account }
+                return split ? [.liabilities, .assets] : []
+            }
+            var blocks: [DashboardBlockKind] = capital.liabilities.isEmpty ? [] : [.liabilities]
+            let assets = capital.assets
+            if assets.count > 1 || assets.contains(where: { $0.kind != .account }) || capital.assetTotal == nil {
+                blocks.append(.assets)
+            }
+            return blocks
+        }
+
+        var hasWeeklyContext: Bool {
+            week.change != nil || Self.hasSpendingTrend(week.days)
+        }
+
+        private static func hasSpendingTrend(_ days: [NativeOverviewDay]) -> Bool {
+            days.lazy.filter { $0.canSelect && $0.complete && !$0.netSpending.value.isZero }.prefix(2).count == 2
+        }
+
+        var needsFlowSummary: Bool {
+            guard let value = report.value, value.flowTotalsComplete else { return true }
+            return !value.totals.income.value.isZero && !value.totals.netSpending.value.isZero
         }
 
         func overviewEstimate(_ quantity: ExactQuantity?) -> Bool {

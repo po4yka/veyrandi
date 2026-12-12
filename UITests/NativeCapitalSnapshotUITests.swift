@@ -22,8 +22,14 @@ final class NativeCapitalSnapshotUITests: XCTestCase {
         lifeReveal(saved, in: app)
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The saved snapshot stays.")
         XCTAssertTrue(monthEnd.exists, "The month end snapshot stays.")
-        XCTAssertEqual(
-            app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd").count, 6,
-            "Each of the six month ends of the example book, March to August, has one automatic snapshot.")
+        let dates = ["Aug 31", "Jul 31", "Jun 30", "May 31", "Apr 30", "Mar 31"]
+        let rows = app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd")
+        let oldest = rows.matching(NSPredicate(format: "label CONTAINS %@", "Mar 31")).firstMatch
+        lifeReveal(oldest, in: app)
+        let labels = rows.allElementsBoundByIndex.map { $0.label }
+        XCTAssertEqual(labels.count, dates.count, "One snapshot for each month from March to August.")
+        for (label, date) in zip(labels, dates) {
+            XCTAssertTrue(label.contains(date), "Expected \(date) in \(label)")
+        }
     }
 }

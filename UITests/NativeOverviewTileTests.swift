@@ -72,3 +72,69 @@ extension NativeOverviewTests {
         return app
     }
 }
+
+@MainActor
+extension NativeOverviewTests {
+    func testTwoPurchasesOnOneDayShowBothRecordsWithoutATrendOrRanking() {
+        let book = NativeTestBook(currency: "EUR").account("Everyday", opening: "1200")
+            .category("Cafe").expense("4.50", category: "Cafe", note: "Morning")
+            .expense("3", category: "Cafe", note: "Evening")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let records = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.record."))
+        XCTAssertTrue(records.element(boundBy: 1).waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(records.count, 2)
+        for row in records.allElementsBoundByIndex {
+            XCTAssertGreaterThanOrEqual(row.frame.height, 44)
+        }
+        let summary = app.buttons["summary.difference"]
+        XCTAssertTrue(summary.label.contains("7.50"), summary.label)
+        XCTAssertFalse(summary.label.contains("Cafe"), summary.label)
+        XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
+        XCTAssertFalse(app.shellElement("native.overview.mode").exists)
+        XCTAssertTrue(app.shellElement("native.accounts.add").exists)
+        for kind in ["week", "topSpending", "assets", "liabilities"] {
+            XCTAssertFalse(app.buttons["native.overview.tile." + kind].exists, kind)
+        }
+        capture(app, name: "Two records on one day")
+        let morning = records.matching(NSPredicate(format: "label CONTAINS %@", "Morning")).firstMatch
+        XCTAssertTrue(morning.exists)
+        XCTAssertTrue(records.matching(NSPredicate(format: "label CONTAINS %@", "Evening")).firstMatch.exists)
+        guard morning.exists else { return }
+        morning.tap()
+        XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+        let hide = revealRootMoreItem("shell.more.amounts", in: app)
+        hide.tap()
+        XCTAssertTrue(records.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(summary.label.contains("7.50"), summary.label)
+    }
+
+    func testHiddenAccountDoesNotRevealItsSignThroughCapitalTiles() {
+        for opening in ["10", "-10"] {
+            let book = NativeTestBook(currency: "EUR").account("Everyday", opening: opening)
+            let app = launchPreparedShell(book, ShellLaunch.english)
+            revealRootMoreItem("shell.more.amounts", in: app).tap()
+            XCTAssertTrue(app.buttons["summary.difference"].waitForExistence(timeout: shellTimeout))
+            lifeReveal(app.shellElement("native.accounts.add"), in: app)
+            XCTAssertTrue(app.shellElement("native.accounts.add").exists)
+            for kind in ["assets", "liabilities"] {
+                XCTAssertFalse(app.buttons["native.overview.tile." + kind].exists, kind)
+            }
+            app.terminate()
+        }
+    }
+
+    func testLongSingleDayOpensAllRecordsInsteadOfATrend() {
+        let book = NativeTestBook(currency: "EUR").account("Everyday", opening: "1200")
+            .expense("1").expense("2").expense("3").expense("4")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let all = app.buttons["native.overview.periodRecords"]
+        XCTAssertTrue(all.waitForExistence(timeout: shellTimeout))
+        guard all.exists else { return }
+        XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
+        all.tap()
+        XCTAssertTrue(app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
+        XCTAssertEqual(rows.count, 4)
+    }
+}

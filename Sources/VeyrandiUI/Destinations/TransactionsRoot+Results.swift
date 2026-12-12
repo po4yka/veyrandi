@@ -22,24 +22,36 @@
                 case .recorded, .future, nil:
                     veil { if query == NativeTransactionQuery() { draftsBlock } }
                     if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
-                    if !results.days.isEmpty {
-                        NativeTransactionSummary(count: results.count, totals: results.totals, days: results.days)
-                            .lumenUnitPhase()
-                            .lumenOpenRows()
-                    }
-                    ForEach(results.days) { day in
-                        Section {
-                            ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
-                                recordRow(event, book: book, place: .init(index: index, count: day.records.count))
-                                    .lumenUnitPhase()
-                            }
-                        } header: {
-                            NativeTransactionDayHeader(day: day, today: today).lumenUnitPhase()
-                        }
-                    }
+                    recordedDays(results, book: book)
                 }
             } else if let memo, memo.key == resultsKey {
                 Text.shell("Choose a valid date range and current-space filters.").lumenOpenRows()
+            }
+        }
+
+        @ViewBuilder private func recordedDays(_ results: NativeTransactionResults, book: LedgerBook) -> some View {
+            let compact = results.hasSingleDayTotal
+            let summary = NativeTransactionSummary(
+                count: results.count, totals: results.totals, days: results.days, countOnly: compact)
+            if !results.days.isEmpty, !compact {
+                summary
+                    .lumenUnitPhase()
+                    .lumenOpenRows()
+            }
+            ForEach(results.days) { day in
+                Section {
+                    ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
+                        recordRow(event, book: book, place: .init(index: index, count: day.records.count))
+                            .lumenUnitPhase()
+                    }
+                } header: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if compact { summary }
+                        NativeTransactionDayHeader(day: day, today: today)
+                    }
+                    .textCase(nil)
+                    .lumenUnitPhase()
+                }
             }
         }
 

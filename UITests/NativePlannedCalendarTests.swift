@@ -55,6 +55,21 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Hidden agenda")
     }
 
+    func testActiveGoalPrecedesAnEmptyWeek() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cash", opening: "500").goal("Trip", target: "100"),
+            ShellLaunch.english)
+        selectShellRoot(.planning, in: app)
+        let goal = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.goal.row.", "Trip")
+        ).firstMatch
+        let week = app.buttons["native.planning.agenda.expand"]
+        XCTAssertTrue(goal.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThan(goal.frame.maxY, week.frame.minY)
+        attach(app, "Goals and an empty week")
+    }
+
     func testSelectingAnEmptyDayShowsItsMessage() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
@@ -113,6 +128,18 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))
+        let mode = app.shellElement("native.calendar.mode")
+        lifeReveal(mode, in: app, inSheet: true)
+        XCTAssertTrue(mode.isHittable)
+        mode.tap()
+        let recorded = app.buttons["Recorded"]
+        XCTAssertTrue(recorded.waitForExistence(timeout: shellTimeout))
+        recorded.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.recorded.total").waitForExistence(timeout: shellTimeout))
+        mode.tap()
+        let planned = app.buttons["Planned"]
+        XCTAssertTrue(planned.waitForExistence(timeout: shellTimeout))
+        planned.tap()
         let grid = app.shellElement("native.calendar.planned.grid")
         lifeReveal(grid, in: app, inSheet: true)
         XCTAssertTrue(grid.exists)

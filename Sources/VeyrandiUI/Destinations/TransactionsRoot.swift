@@ -68,9 +68,9 @@
         var selecting: Bool { shell.transactions.selecting }
         var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
-        var body: some View {
+        private var records: some View {
             @Bindable var shell = shell
-            List(selection: besideRecordPane ? openRecord : nil) {
+            return List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(
                     isSearchPresented: isSearchPresented,
                     period: AnyView(NativeTransactionsPeriodRow()))
@@ -104,11 +104,22 @@
             .accessibilityIdentifier("native.transactions.results")
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .environment(\.transactionsMenu, menu)
-            .searchable(
-                text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
-                placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search"),
-            )
-            .searchPresentationToolbarBehavior(.avoidHidingContent)
+        }
+
+        var body: some View {
+            @Bindable var shell = shell
+            Group {
+                if isSearchPresented {
+                    records
+                        .searchable(
+                            text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
+                            placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search")
+                        )
+                        .searchPresentationToolbarBehavior(.avoidHidingContent)
+                } else {
+                    records
+                }
+            }
             .onSubmit(of: .search) {
                 shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
             }

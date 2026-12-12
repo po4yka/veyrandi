@@ -25,14 +25,7 @@ enum NativeOverviewLiabilityProjection {
             let currentValue = current.liabilities
         else { return nil }
         let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
-        guard opening.rows.allSatisfy(\.signKnown) else { return nil }
-        var openingValue = ExactQuantity(value: .zero, unit: .money(query.reportingCurrency))
-        var openingEstimated = false
-        for row in opening.rows where row.isLiability {
-            guard let signed = row.signed, let magnitude = try row.magnitude() else { return nil }
-            openingValue = try openingValue.adding(magnitude)
-            openingEstimated = try openingEstimated || row.isEstimated || NativeOverviewQualification.wasRounded(signed)
-        }
+        guard let openingValue = opening.liabilities else { return nil }
         let change = try currentValue.subtracting(openingValue)
         let percent =
             try openingValue.value.isPositive
@@ -40,6 +33,7 @@ enum NativeOverviewLiabilityProjection {
                 .quantized(using: .init(scale: 0)).value : nil
         return try .init(
             amount: NativeOverviewCapitalRead.money(change), basisDate: basisDate, compactPercent: percent,
-            isEstimated: current.isEstimated || openingEstimated || NativeOverviewQualification.wasRounded(change))
+            isEstimated: current.liabilitiesEstimated || opening.liabilitiesEstimated
+                || NativeOverviewQualification.wasRounded(change))
     }
 }

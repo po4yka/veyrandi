@@ -21,8 +21,9 @@
                     NativeNetWorthHistory.Row(
                         date: dates[index], assets: money(amounts[index]),
                         liabilities: amounts[index] == nil ? nil : money("0.00"), netWorth: money(amounts[index]),
+                        exactNetWorth: money(amounts[index]).map(MoneyCalculations.quantity),
                         change: money(changes[index]),
-                        isEstimated: false, isCurrent: index == dates.count - 1)
+                        estimates: .exact, changeEstimated: false, isCurrent: index == dates.count - 1)
                 })
         }
 

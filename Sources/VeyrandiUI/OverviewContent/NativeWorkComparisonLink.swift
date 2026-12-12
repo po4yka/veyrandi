@@ -9,7 +9,7 @@
 
         var body: some View {
             if content != nil, !shell.capturedSpace.isPersonal {
-                Section { NativeWorkComparisonRow() }
+                NativeWorkComparisonRow()
             }
         }
     }

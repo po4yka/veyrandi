@@ -18,6 +18,7 @@ public struct NativeOverviewPosition: Hashable, Sendable {
     public let share: ExactRational?
     public let compactPercent: ExactDecimal?
     public let isEstimated: Bool
+    public let isConverted: Bool
     public var gap: Gap?
 }
 
@@ -26,8 +27,10 @@ public struct NativeOverviewCapitalPoint: Hashable, Sendable {
     public let assets: Money?
     public let liabilities: Money?
     public let netWorth: Money?
+    let exactNetWorth: ExactQuantity?
     public let change: Money?
-    public let isEstimated: Bool
+    public let estimates: CapitalSnapshot.Estimates
+    public let changeEstimated: Bool
 }
 
 public struct NativeOverviewLiabilityChange: Hashable, Sendable {
@@ -50,5 +53,14 @@ public struct NativeOverviewCapital: Hashable, Sendable {
     public let cashFlow: Money?
     public let valuationChange: Money?
     public let gaps: [String]
-    public let isEstimated: Bool
+    public let estimates: CapitalSnapshot.Estimates
+    public let changeEstimated: Bool
+    public let cashFlowEstimated: Bool
+    public let valuationEstimated: Bool
+
+    public enum ComparisonGap: Hashable, Sendable {
+        case future, noEarlierSnapshot, incomplete
+    }
+
+    public let comparisonGap: ComparisonGap?
 }

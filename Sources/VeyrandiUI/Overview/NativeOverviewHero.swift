@@ -86,7 +86,7 @@
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    if !simple && !hidden {
+                    if !simple && !hidden && (flow != nil || content.state == .loading) {
                         NativeOverviewHeroFlow(
                             flow: content.state == .loading ? nil : flow, query: snapshot.query,
                             mood: content.lumenMood,
@@ -150,7 +150,9 @@
             .buttonStyle(.lumenPress)
             .accessibilityIdentifier("summary.difference")
             .accessibilityLabel(
-                Text(verbatim: simple && !hidden ? content.accessibilityHeading : content.accessibilityLabel)
+                Text(
+                    verbatim: simple && !hidden && (content.state == .values || content.state == .estimate)
+                        ? content.accessibilityHeading : content.accessibilityLabel)
             )
             .accessibilityActions {
                 ForEach(content.menu, id: \.self) { item in

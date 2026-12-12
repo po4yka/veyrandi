@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -20,7 +21,7 @@ struct NativeNetWorthHistoryTests {
         let current = try #require(history.rows.last)
         #expect(current.netWorth == (try fixture.eur("11059.00")))
         #expect(current.change == (try fixture.eur("2075.78")))
-        #expect(!current.isEstimated)
+        #expect(!current.estimates.netWorth)
         #expect(history.rows[5].netWorth == (try fixture.eur("8983.22")))
         #expect(history.rows[5].change == (try fixture.eur("223.22")))
         #expect(abs(try #require(history.rows[5].plotted) - 8983.22) < 1e-9)
@@ -147,15 +148,50 @@ struct NativeNetWorthHistoryTests {
         #expect(history.chartRows(in: .recent).count == 4)
     }
 
+    @Test func historySubtractsExactBalancesBeforeRoundingTheChange() throws {
+        let fixture = try OverviewProjectionFixture()
+        let july = try FinancialDate(year: 2026, month: 7, day: 31)
+        let august = try FinancialDate(year: 2026, month: 8, day: 31)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("0.01", currency: .usd), date: july)
+        let income = try EventComponent(
+            metadata: fixture.metadata, purpose: .income, amount: Money("0.02", currency: .usd))
+        let payment = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: income.id), unit: unit,
+            amount: income.amount)
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: august, recordedAt: fixture.instant),
+            content: .init(components: [income], movements: [payment]))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening], events: [event])
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Manual", date: july, observedAt: fixture.instant, manualOverride: true))
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
+            valuationInstant: fixture.instant, timeZone: .gmt)
+        let capital = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query).capital
+        let history = NativeNetWorthHistory(points: capital.monthly, today: fixture.today)
+        let summary = try #require(history.summary(in: .all))
+        #expect(summary.first == july)
+        #expect(summary.last == fixture.today)
+        #expect(summary.change == (try Money("0.01", currency: .eur)))
+        #expect(summary.isEstimated)
+    }
+
     @Test func builtRowsAreKeptInDateOrder() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
         let june = NativeNetWorthHistory.Row(
             date: try fixture.day(6, 30), assets: nil, liabilities: nil, netWorth: try fixture.eur("8420.00"),
-            change: nil, isEstimated: false,
+            exactNetWorth: MoneyCalculations.quantity(try fixture.eur("8420.00")),
+            change: nil, estimates: .exact, changeEstimated: false,
             isCurrent: false)
         let today = NativeNetWorthHistory.Row(
-            date: fixture.today, assets: nil, liabilities: nil, netWorth: try fixture.eur("11059.00"), change: nil,
-            isEstimated: false,
+            date: fixture.today, assets: nil, liabilities: nil, netWorth: try fixture.eur("11059.00"),
+            exactNetWorth: MoneyCalculations.quantity(try fixture.eur("11059.00")), change: nil,
+            estimates: .exact, changeEstimated: false,
             isCurrent: true)
         let history = NativeNetWorthHistory(rows: [today, june])
         #expect(history.rows.map(\.date) == [june.date, today.date])
@@ -177,7 +213,7 @@ struct NativeNetWorthHistoryTests {
         points[6] = try fixture.point(6, estimated: true)
         let history = NativeNetWorthHistory(points: Array(points.reversed()), today: fixture.today)
         #expect(history.rows.map(\.date) == (try fixture.dates()))
-        #expect(history.rows.last?.isEstimated == true)
+        #expect(history.rows.last?.estimates.netWorth == true)
         #expect(history.summary(in: .all)?.isEstimated == true)
         #expect(history.summary(in: .recent)?.isEstimated == true)
     }
@@ -273,22 +309,26 @@ struct NativeNetWorthHistoryFixture {
         let value = try eur(values[index])
         return .init(
             date: try dates()[index], assets: try value.adding(eur("1920.00")), liabilities: try eur("1920.00"),
-            netWorth: value, change: try eur(change ?? changes[index]), isEstimated: estimated)
+            netWorth: value, exactNetWorth: MoneyCalculations.quantity(value),
+            change: try eur(change ?? changes[index]),
+            estimates: .init(assets: estimated, liabilities: false, netWorth: estimated), changeEstimated: estimated)
     }
 
     func points(missing: [Int] = []) throws -> [NativeOverviewCapitalPoint] {
         try values.indices.map { index in
             if missing.contains(index) {
                 return .init(
-                    date: try dates()[index], assets: nil, liabilities: nil, netWorth: nil, change: nil,
-                    isEstimated: false)
+                    date: try dates()[index], assets: nil, liabilities: nil, netWorth: nil, exactNetWorth: nil,
+                    change: nil,
+                    estimates: .exact, changeEstimated: false)
             }
             let after = missing.contains(index - 1)
             let point = try point(index)
             return after
                 ? .init(
                     date: point.date, assets: point.assets, liabilities: point.liabilities, netWorth: point.netWorth,
-                    change: nil, isEstimated: false) : point
+                    exactNetWorth: point.exactNetWorth,
+                    change: nil, estimates: .exact, changeEstimated: false) : point
         }
     }
 }

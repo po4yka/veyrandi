@@ -6,7 +6,12 @@ Analysis starts with insight cards and detailed reports. Cards show one useful
 statement, enough context to interpret it, and an action to open its explanation.
 Reports combine summary, varied charts, category/context breakdowns, and source
 records. AI dialogue is reachable from a report or card and from Analytics; it
-inherits an explicit, editable data scope.
+inherits an explicit, editable data scope. Keep an explanation of missing rates
+and the rate action even for a single category. Omit the yearly subscription
+row if the plan has no charges or gaps. Only offer a question about a report
+when the conversation can use that report's period. For a retained capital
+value, keep the estimate marker that applied when the app saved it. Round a
+change once, after subtraction.
 
 Personal facts use the [existing statistical contracts](../../insights/README.md)
 and [calculation rules](../../insights/calculation-rules.md). Distinguish income

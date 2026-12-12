@@ -2,10 +2,24 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 
 @Suite("Native transaction investigation")
 struct NativeTransactionQueryTests {
+    @Test("Only a single day with one currency and one direction can share its summary with the date")
+    func singleDayTotal() throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        var query = NativeTransactionQuery()
+        let locale = Locale(identifier: "en_US")
+        let all = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(!all.hasSingleDayTotal)
+        query.text = "CAFÉ"
+        let cafe = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(cafe.hasSingleDayTotal)
+        #expect(cafe.totals.lines == cafe.days.first?.totals.lines)
+    }
+
     @Test("Search accepted notes without changing the ledger")
     func noteSearch() throws {
         let fixture = try TransactionQueryFixture()

@@ -15,7 +15,9 @@
         static func row(_ month: Int, _ dayOfMonth: Int, _ amount: String?, current: Bool = false) -> Row? {
             day(month, dayOfMonth).map {
                 Row(
-                    date: $0, assets: nil, liabilities: nil, netWorth: money(amount), change: nil, isEstimated: false,
+                    date: $0, assets: nil, liabilities: nil, netWorth: money(amount),
+                    exactNetWorth: money(amount).map(MoneyCalculations.quantity), change: nil, estimates: .exact,
+                    changeEstimated: false,
                     isCurrent: current)
             }
         }
@@ -40,14 +42,15 @@
             day(9, 24).map {
                 NativeNetWorthSnapshotFigures(
                     date: $0, assets: money("12979.00"), liabilities: money("1920.00"), netWorth: money("11059.00"),
-                    change: money("2075.78"), isEstimated: false)
+                    change: money("2075.78"), estimates: .exact, changeEstimated: false)
             }
         }
 
         static var unavailable: NativeNetWorthSnapshotFigures? {
             day(6, 30).map {
                 NativeNetWorthSnapshotFigures(
-                    date: $0, assets: nil, liabilities: nil, netWorth: nil, change: nil, isEstimated: false)
+                    date: $0, assets: nil, liabilities: nil, netWorth: nil, change: nil, estimates: .exact,
+                    changeEstimated: false)
             }
         }
     }

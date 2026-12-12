@@ -60,7 +60,7 @@
         func spectrum(
             _ categories: [NativeOverviewCategory], total: ExactQuantity?, estimated: Bool, _ figures: FigureRenderer
         ) -> NativeAnalyticsTimeBlock? {
-            let groups = NativeAnalyticsSpectrum.groups(categories)
+            guard let groups = NativeOverviewProjection.chartCategoriesIfAvailable(categories) else { return nil }
             let parts = groups.map { $0.hours(in: self.categories, among: groups) }
             let entries =
                 [FigureEntry(hours: expense, money: total?.value, as: .level, estimated: estimated)]

@@ -94,7 +94,9 @@ extension NativeOverviewReportProjection {
             throw DomainValidationError.invalidState("overview week report")
         }
         let total = coveredEnd >= start && current.flowTotalsComplete ? current.totals.netSpending : nil
-        let prior = coveredEnd >= start && last.flowTotalsComplete ? last.totals.netSpending : nil
+        let prior =
+            coveredEnd >= start && last.flowTotalsComplete && last.rows.contains { $0.expense || $0.refund }
+            ? last.totals.netSpending : nil
         return try .init(
             period: period, comparisonPeriod: previous, total: total, previousTotal: prior,
             change: total.flatMap { value in try prior.map { try value.subtracting($0) } },

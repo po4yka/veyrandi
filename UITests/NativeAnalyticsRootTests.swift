@@ -78,12 +78,74 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let category = app.buttons["native.analytics.singleCategory"]
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(category.label, "Groceries")
+        XCTAssertFalse(app.shellElement("native.analytics.subscriptions").exists)
+        XCTAssertFalse(app.shellElement("native.analytics.subscriptions.ask").exists)
+        XCTAssertFalse(app.shellElement("native.analytics.missingRates").exists)
+        XCTAssertFalse(app.shellElement("native.analytics.spectrum.caption").exists)
         XCTAssertFalse(app.shellElement("native.analytics.spectrum").exists)
         category.tap()
         XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
         let source = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
         XCTAssertEqual(source.count, 1)
         XCTAssertTrue(source.firstMatch.label.contains("Market"))
+    }
+
+    func testOneCategoryWithoutARateExplainsTheGapAndOpensTheRateEditor() {
+        let book = NativeTestBook(currency: "EUR").account("Everyday", opening: "50")
+            .account("Card", currency: "USD", opening: "200")
+            .category("Groceries").expense("4.50", account: "Card", category: "Groceries")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        selectShellRoot(.analytics, in: app)
+        let notice = app.shellElement("native.analytics.missingRates")
+        let addRate = app.buttons["native.analytics.addRate"]
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(notice.label.contains("no current rate"), notice.label)
+        XCTAssertTrue(notice.label.contains("USD"), notice.label)
+        XCTAssertTrue(addRate.exists)
+        XCTAssertFalse(app.shellElement("native.analytics.spectrum").exists)
+        openShellMoreMenu(root: .analytics, in: app).tap()
+        XCTAssertTrue(notice.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(addRate.exists)
+        XCTAssertEqual(app.shellElement("native.analytics.expense").label, "Amounts are hidden")
+        openShellMoreMenu(root: .analytics, in: app).tap()
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
+        open("native.analytics.singleCategory", in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(notice.label.contains("USD"), notice.label)
+        open("native.analytics.addRate", in: app)
+        let source = app.shellElement("native.settings.manualRate.source")
+        let target = app.shellElement("native.settings.manualRate.destination")
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(source.label.contains("USD") || source.value as? String == "USD", source.label)
+        XCTAssertTrue(target.label.contains("EUR") || target.value as? String == "EUR", target.label)
+        XCTAssertFalse(app.buttons["native.settings.manualRate.save"].isEnabled)
+    }
+
+    func testAccessibilityTextKeepsEachRangeAvailable() {
+        let book = NativeTestBook(currency: "EUR").account("Everyday", openedDaysAgo: 40).expense("8")
+        let app = launchPreparedShell(book, ShellLaunch.english + ShellLaunch.largestText)
+        selectShellRoot(.analytics, in: app)
+        let range = app.shellElement("native.analytics.range")
+        XCTAssertTrue(range.waitForExistence(timeout: shellTimeout))
+        let period = app.buttons["native.analytics.period"]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        let current = period.value as? String ?? ""
+        period.tap()
+        let previous = app.buttons["native.analytics.period.1"]
+        XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout))
+        previous.tap()
+        expectation(for: NSPredicate(format: "value != %@", current), evaluatedWith: period)
+        waitForExpectations(timeout: shellTimeout)
+        let month = period.value as? String ?? ""
+        range.tap()
+        let year = app.buttons["Year"]
+        XCTAssertTrue(year.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Week"].exists)
+        XCTAssertTrue(app.buttons["Month"].exists)
+        year.tap()
+        expectation(for: NSPredicate(format: "value != %@", month), evaluatedWith: period)
+        waitForExpectations(timeout: shellTimeout)
     }
 
     func testSpectrumSpeaksEachShareAndOpensTheRecordsOfACategory() {

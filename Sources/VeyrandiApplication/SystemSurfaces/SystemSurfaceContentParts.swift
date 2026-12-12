@@ -152,8 +152,8 @@ struct SystemSurfaceContentParts {
         let capital = overview.capital
         let history = NativeNetWorthHistory(points: capital.monthly, today: today)
         return .init(
-            value: capital.netWorth.map { .init($0, isEstimated: capital.isEstimated) },
-            change: capital.monthChange.map { .init($0, isEstimated: capital.isEstimated) },
+            value: capital.netWorth.map { .init($0, isEstimated: capital.estimates.netWorth) },
+            change: capital.monthChange.map { .init($0, isEstimated: capital.changeEstimated) },
             changeSince: try query.period.start.adding(days: -1), trend: history.rows.compactMap(\.plotted))
     }
 

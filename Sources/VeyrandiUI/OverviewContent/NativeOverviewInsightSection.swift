@@ -35,7 +35,6 @@
                 if content?.value?.workInsight != nil {
                     workCard(state)
                 } else {
-                    LumenInsightSegments(fraction: nil)
                     Button {
                         creating = true
                     } label: {

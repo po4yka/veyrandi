@@ -32,6 +32,7 @@ final class ShellSearchTests: XCTestCase {
         let search = shellContextItem(.transactions, in: app)
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "The Search control must exist.")
         XCTAssertEqual(search.label, "Search")
+        XCTAssertFalse(app.searchFields.firstMatch.exists, "The resting journal has a single Search control.")
         let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in ")).firstMatch
         XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "The accepted space has no transaction records.")
         let message = app.staticTexts["No matching records"]

@@ -19,6 +19,8 @@ struct NativeOverviewProjectionTests {
         #expect(snapshot.week.period.start == (try FinancialDate(year: 2026, month: 9, day: 21)))
         #expect(snapshot.week.comparisonPeriod.end == (try FinancialDate(year: 2026, month: 9, day: 17)))
         #expect(snapshot.week.total?.value == ExactRational(try ExactDecimal("50")))
+        #expect(snapshot.week.previousTotal == nil)
+        #expect(snapshot.week.change == nil)
         #expect(snapshot.capital.assetTotal == (try Money("950", currency: .eur)))
         #expect(snapshot.capital.liabilityTotal == (try Money("0", currency: .eur)))
         #expect(snapshot.capital.netWorth == (try Money("950", currency: .eur)))
@@ -26,6 +28,18 @@ struct NativeOverviewProjectionTests {
         #expect(snapshot.capital.monthly.last?.date == fixture.today)
         #expect(snapshot.capital.monthly.last?.netWorth == snapshot.capital.netWorth)
         #expect(snapshot.upcoming.isEmpty)
+    }
+
+    @Test func comparableSpendingRestoresTheWeekChange() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20", "30"], firstDate: fixture.today.adding(days: -7))
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur,
+            valuationInstant: fixture.instant, timeZone: .gmt)
+        let week = try NativeOverviewProjection.calculate(read: read, query: query).week
+        #expect(week.previousTotal?.value == ExactRational(try ExactDecimal("20")))
+        #expect(week.total?.value == ExactRational(try ExactDecimal("30")))
+        #expect(week.change?.value == ExactRational(try ExactDecimal("10")))
     }
 
     @Test(arguments: [5, 6]) func chartGroupsOnlyMultipleRemainingCategories(count: Int) throws {
@@ -76,7 +90,7 @@ struct OverviewProjectionFixture {
         account = try Account(metadata: metadata, name: "Bank", type: .bank)
         unit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
     }
-    func read(expenses: [String]) throws -> FinancialEngineRead {
+    func read(expenses: [String], firstDate: FinancialDate? = nil) throws -> FinancialEngineRead {
         let categories = try expenses.indices.map {
             try VeyrandiCore.Category(
                 metadata: metadata, name: "Category \($0)", applicability: .expense,
@@ -92,7 +106,8 @@ struct OverviewProjectionFixture {
             let movement = try AccountMovement(
                 metadata: metadata, component: reference, unit: unit, amount: component.amount.negated())
             return try LedgerEvent(
-                metadata: metadata, dates: .init(financialDate: today, recordedAt: instant),
+                metadata: metadata,
+                dates: .init(financialDate: index == 0 ? firstDate ?? today : today, recordedAt: instant),
                 content: .init(components: [component], movements: [movement], classifications: [split]))
         }
         let opening = try AccountOpening(
