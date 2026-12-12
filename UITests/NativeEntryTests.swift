@@ -255,6 +255,13 @@ final class NativeEntryTests: XCTestCase {
         setShellSwitch(hidden, to: "1")
         XCTAssertEqual(hidden.value as? String, "1")
         app.buttons["shell.sheet.close"].tap()
+        app.shellElement("shell.toolbar.add").tap()
+        let reveal = app.buttons["native.entry.showAmounts"]
+        showCoreControl(reveal, in: app)
+        XCTAssertTrue(reveal.isHittable)
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent.")).count, 0)
+        app.buttons["shell.sheet.close"].tap()
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).firstMatch.tap()
@@ -273,12 +280,15 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
         guard inputDone.exists else { return }
         inputDone.tap()
-        XCTAssertFalse((amount.value as? String ?? "").contains("20.00"))
+        XCTAssertEqual(amount.value as? String, "Amount hidden")
         XCTAssertTrue(save.isEnabled, "Remasking must retain the replacement for explicit Save.")
         let correctedReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(correctedReady); save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["€20.00"].exists)
+        XCTAssertEqual(app.staticTexts["native.entry.saved.amount"].label, "Amount hidden")
+        XCTAssertTrue(app.navigationBars["Saved"].exists)
+        XCTAssertFalse(app.navigationBars["Expense"].exists)
         capture(app, name: "Hidden Edit explicit replacement Saved EN")
     }
 
@@ -332,7 +342,8 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
         capture(app, name: "Native full form unassigned default EN")
         app.buttons["native.entry.cancel"].tap()
-        app.buttons["Discard draft"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["Discard draft"].exists)
         await setEntryMode("Choose method", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

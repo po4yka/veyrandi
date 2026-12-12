@@ -3,26 +3,24 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeEntryCategoryPicker: View {
-        let entry: NativeEntrySession
-        @Environment(\.amountsHidden) private var hidden
-        private var entryCategories: [VeyrandiCore.Category] {
-            let kind = entry.draft?.kind ?? .expense
+    extension NativeEntrySession {
+        var entryCategories: [VeyrandiCore.Category] {
+            let kind = draft?.kind ?? .expense
             let purpose: ComponentPurpose = kind == .transfer ? .expense : kind.purpose
-            return entry.book?.catalog.categories.filter {
+            return book?.catalog.categories.filter {
                 $0.metadata.state.isActive
                     && $0.applicability.permits(
                         purpose, direction: kind.isIncoming ? .incoming : .outgoing)
             } ?? []
         }
-        private var unavailableCategory: ScopedReference<VeyrandiCore.Category>? {
-            guard let retained = entry.draft?.category,
+        var unavailableCategory: ScopedReference<VeyrandiCore.Category>? {
+            guard let retained = draft?.category,
                 !entryCategories.contains(where: { $0.id == retained.id })
             else { return nil }
             return retained
         }
-        private var retainedArchivedCategory: VeyrandiCore.Category? {
-            guard let draft = entry.draft, let book = entry.book, let original = draft.original,
+        var retainedArchivedCategory: VeyrandiCore.Category? {
+            guard let draft, let book, let original = draft.original,
                 book.events.contains(original), let reference = draft.category,
                 reference.spaceID == book.spaceID,
                 let split = original.content.classifications.first, split.category == reference,
@@ -30,108 +28,121 @@
                 let category = book.catalog.categories.first(where: { $0.id == reference.id }),
                 category.metadata.state == .archived,
                 category.applicability.permits(
+                    draft.kind == .transfer ? .expense : draft.kind.purpose,
+                    direction: draft.kind.isIncoming ? .incoming : .outgoing),
+                category.applicability.permits(
                     component.purpose,
                     direction: draft.kind.isIncoming ? .incoming : .outgoing)
             else { return nil }
             return category
         }
-        private var categoryBinding: Binding<ScopedReference<VeyrandiCore.Category>?> {
-            .init(
-                get: { entry.draft?.category },
-                set: { value in
-                    entry.updateInput {
-                        $0.category = value
-                    }
-                })
-        }
+        var categoryNeedsReview: Bool { unavailableCategory != nil && retainedArchivedCategory == nil }
+    }
+
+    struct NativeEntryCategoryPicker: View {
+        let entry: NativeEntrySession
+        let replace: () -> Void
+        @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            Group {
-                if hidden {
+            if entry.categoryNeedsReview {
+                VStack(alignment: .leading, spacing: 8) {
+                    conflictMessage
+                        .font(.body.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.entry.category.conflict")
+                    if !hidden { NativeEntryCategoryChipRow(entry: entry) }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { repairActions }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 4) { repairActions }
+                    }
+                    .font(.subheadline)
+                    .buttonStyle(.actionCapsule)
+                }
+                .lumenRowID("native.entry.category.conflict")
+            } else if hidden {
+                LabeledContent {
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
+                } label: {
+                    Text.shell("Category")
+                }
+            } else {
+                NativeEntryCategoryChipRow(entry: entry)
+                NavigationLink {
+                    NativeEntryCategoryChoices(entry: entry)
+                } label: {
                     LabeledContent {
-                        Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
+                        selectionLabel.foregroundStyle(Lumen.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     } label: {
-                        Text.shell("Category")
+                        Text.shell("All categories")
                     }
-                } else {
-                    NativeEntryCategoryChipRow(entry: entry)
-                    NavigationLink {
-                        NativeEntryCategoryList(
-                            categories: entryCategories, spaceID: entry.spaceID, selection: categoryBinding)
-                    } label: {
-                        LabeledContent {
-                            selectionLabel.foregroundStyle(Lumen.secondaryInk)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } label: {
-                            Text.shell("All categories")
-                        }
-                    }
-                    .accessibilityIdentifier("native.entry.category")
-                    if retainedArchivedCategory != nil {
-                        Text.shell(
-                            "The original category is archived. Keep it for this record or choose an active category."
-                        )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("native.entry.category.archived")
-                    }
+                }
+                .accessibilityIdentifier("native.entry.category")
+                if entry.retainedArchivedCategory != nil {
+                    Text.shell(
+                        "The original category is archived. Keep it for this record or choose an active category."
+                    )
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.entry.category.archived")
                 }
             }
         }
 
+        private var conflictMessage: Text {
+            if !hidden, let retained = entry.unavailableCategory,
+                let category = entry.book?.catalog.categories.first(where: { $0.id == retained.id })
+            {
+                let name = category.name
+                if category.metadata.state.isActive {
+                    switch entry.draft?.kind {
+                    case .income: return Text.shell("“\(name)” isn’t available for income.")
+                    case .expense: return Text.shell("“\(name)” isn’t available for expenses.")
+                    default: break
+                    }
+                }
+                return Text.shell("“\(name)” isn’t available for this record type.")
+            }
+            return Text.shell("This category is unavailable.")
+        }
+
+        @ViewBuilder private var repairActions: some View {
+            if !hidden {
+                Button(action: replace) {
+                    Text.shell("Replace").fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityLabel(Text.shell("Replace category"))
+                .accessibilityIdentifier("native.entry.category")
+            }
+            Button {
+                entry.updateInput { $0.category = nil }
+            } label: {
+                Text.shell("Remove").fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityLabel(Text.shell("Remove category"))
+            .accessibilityIdentifier("native.entry.category.clear")
+        }
+
         private var selectionLabel: Text {
-            if let archived = retainedArchivedCategory {
+            if let archived = entry.retainedArchivedCategory {
                 return Text.shell("Archived category · \(archived.name)")
             }
-            if unavailableCategory != nil { return Text.shell("Unavailable category") }
-            if let category = entryCategories.first(where: { $0.id == entry.draft?.category?.id }) {
+            if let category = entry.entryCategories.first(where: { $0.id == entry.draft?.category?.id }) {
                 return Text(verbatim: category.name)
             }
             return Text.shell("No category")
         }
     }
 
-    private struct NativeEntryCategoryList: View {
-        let categories: [VeyrandiCore.Category]
-        let spaceID: SpaceID
-        @Binding var selection: ScopedReference<VeyrandiCore.Category>?
-        @State private var search = ""
-        @Environment(\.dismiss) private var dismiss
-        @Environment(\.amountsHidden) private var hidden
-
-        private var matches: [VeyrandiCore.Category] {
-            let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
-            return categories.filter { term.isEmpty || $0.name.localizedStandardContains(term) }
-        }
+    struct NativeEntryCategoryChoices: View {
+        let entry: NativeEntrySession
 
         var body: some View {
-            LumenList {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    if search.isEmpty { choice(nil, label: Text.shell("No category")) }
-                    let shown = matches
-                    if shown.isEmpty, !search.isEmpty { Text.shell("No matching categories") }
-                    ForEach(shown, id: \.id) { category in
-                        choice(.init(spaceID: spaceID, id: category.id), label: Text(verbatim: category.name))
-                    }
-                }
+            NativeCategoryChoiceList(
+                categories: entry.entryCategories, selection: entry.draft?.category,
+                income: entry.draft?.kind == .income
+            ) { value in
+                entry.updateInput { $0.category = value }
             }
-            .searchable(text: $search, prompt: Text.shell("Search"))
-            .navigationTitle(Text.shell("All categories"))
-        }
-
-        private func choice(_ category: ScopedReference<VeyrandiCore.Category>?, label: Text) -> some View {
-            Button {
-                selection = category
-                dismiss()
-            } label: {
-                HStack {
-                    label.foregroundStyle(Color.primary)
-                    Spacer()
-                    if selection == category { Image(systemName: "checkmark").accessibilityHidden(true) }
-                }
-                .frame(minHeight: 44).contentShape(.rect)
-            }
-            .accessibilityAddTraits(selection == category ? .isSelected : [])
         }
     }
 #endif

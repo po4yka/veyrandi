@@ -28,7 +28,8 @@
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.colorScheme) private var scheme
+        @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeOverviewContentSession) var overview
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.nativeLifeSession) var life
@@ -63,7 +64,7 @@
                             .toolbarTitleDisplayMode(.inline)
                             .toolbar {
                                 NativeEntryToolbar(entry: entry, close: close) { returning in
-                                    returningToChooser = returning; askClose = true
+                                    requestClose(entry, returning: returning)
                                 }
                             }
                         }
@@ -90,7 +91,10 @@
             .onChange(of: presentationOptions, initial: true) { _, options in
                 configurePresentation(options)
             }
-            .confirmationDialog(Text.shell("Keep this draft?"), isPresented: $askClose, titleVisibility: .visible) {
+            .confirmationDialog(
+                Text.shell(entry?.draft?.original == nil ? "Keep this draft?" : "Discard these changes?"),
+                isPresented: $askClose, titleVisibility: .visible
+            ) {
                 Button {
                 } label: {
                     Text.shell("Keep editing")
@@ -98,7 +102,7 @@
                 Button {
                     Task { if await entry?.pause() == true { await finishClose() } }
                 } label: {
-                    Text.shell("Save draft and close")
+                    Text.shell(returningToChooser ? "Save draft and choose method" : "Save draft and close")
                 }
                 Button(role: .destructive) {
                     Task {
@@ -106,7 +110,7 @@
                         if await entry.discard() { await finishClose() }
                     }
                 } label: {
-                    Text.shell("Discard draft")
+                    Text.shell(entry?.draft?.original == nil ? "Discard draft" : "Discard changes")
                 }
                 .disabled(entry?.busy != false)
             }
@@ -136,42 +140,47 @@
 
         private func manualMethods(_ entry: NativeEntrySession) -> some View {
             Section {
-                Button {
-                    startManual(entry)
-                } label: {
-                    Label {
-                        Text.shell("Manual")
-                    } icon: {
-                        Image(systemName: "keyboard")
+                NativeEntryMethodPair {
+                    NativeManualMethod(
+                        title: dynamicTypeSize.isAccessibilitySize ? nil : "Quick entry", detail: "Amount first"
+                    ) {
+                        startManual(entry, mode: .amountFirst)
                     }
-                }
-                .accessibilityIdentifier("native.entry.manual")
-                .disabled(entry.busy || entry.draftReadState != .ready)
-                Button {
-                    startManual(entry, mode: .amountFirst)
-                } label: {
-                    Label {
-                        Text.shell("Amount first")
-                    } icon: {
-                        Image(systemName: "number")
+                    .accessibilityIdentifier("native.entry.amountFirst")
+                    NativeManualMethod(title: "Full form", detail: "Type and account") {
+                        startManual(entry)
                     }
+                    .accessibilityIdentifier("native.entry.manual")
                 }
-                .accessibilityIdentifier("native.entry.amountFirst")
+                .id(dynamicTypeSize.isAccessibilitySize)
                 .disabled(entry.busy || entry.draftReadState != .ready)
+                .listRowInsets(EdgeInsets())
+                .lumenOpenRows()
+            } header: {
+                Text.shell("Saves to \(shell.space.name)").textCase(nil)
+                    .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
 
         private func chooser(_ entry: NativeEntrySession) -> some View {
             LumenList {
-                Section { Text(verbatim: shell.space.name) }
                 draftFailure(entry)
                 manualMethods(entry)
                 parkedReview
-                NativeAddImportSection()
-                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, limit: 3) { resumeDraft($0, in: entry) }
-                if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 captureMethods(entry)
+                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, limit: 3) { resumeDraft($0, in: entry) }
+                if !hidden, let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                if hidden, ledger.book?.events.isEmpty == false {
+                    Button {
+                        shell.setAmountsHidden(false)
+                    } label: {
+                        Text.shell("Show amounts")
+                    }
+                    .accessibilityIdentifier("native.entry.showAmounts")
+                }
                 NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
+                NativeAddImportSection()
                 NativePurchaseCheckEntry()
                 defaultsRecovery(entry)
                 if let book = ledger.book {
@@ -184,6 +193,7 @@
                     .accessibilityIdentifier("native.entry.defaultAccount")
                 }
             }
+            .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Add"))
@@ -199,7 +209,54 @@
         }
     }
 
+    private struct NativeManualMethod: View {
+        let title: LocalizedStringKey?
+        let detail: LocalizedStringKey
+        let action: () -> Void
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.colorScheme) private var scheme
+
+        private var titleInk: Color {
+            guard enabled else { return .secondary }
+            return scheme == .dark ? .primary : Lumen.tint(palette)
+        }
+
+        var body: some View {
+            Button(action: action) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(title ?? detail).font(.body.weight(.medium))
+                        .foregroundStyle(titleInk)
+                    if !textSize.isAccessibilitySize {
+                        Text.shell(detail).font(.footnote)
+                            .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .lumenCard(padding: 16, hue: Lumen.tint(palette))
+            }
+            .buttonStyle(.lumenPress)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text.shell(title ?? detail))
+            .accessibilityHint(Text.shell(detail), isEnabled: title != nil)
+        }
+    }
+
     extension AddSheet {
+        private func requestClose(_ entry: NativeEntrySession, returning: Bool) {
+            returningToChooser = returning
+            Task {
+                if await entry.canCloseWithoutConfirmation() {
+                    if await entry.discard() { await finishClose() }
+                } else {
+                    askClose = true
+                }
+            }
+        }
+
         fileprivate func resumeDraft(_ draft: NativeEntryDraft, in entry: NativeEntrySession) {
             Task {
                 await entry.resume(draft); openForm()

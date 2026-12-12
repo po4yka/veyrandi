@@ -225,6 +225,17 @@ extension NativeEntrySessionBoundaryTests {
         #expect(receipt.sourceAmount == (try Money("-102", currency: .eur)))
         #expect(receipt.credit?.amount == (try Money("300", currency: .gel)))
         #expect(receipt.fee == (try Money("2", currency: .eur)))
+        let book = try #require(entry.book)
+        let operation = try NativeEntryRecentOperation(event: receipt.event, book: book)
+        await entry.repeatRecent(operation, date: draft.date, locale: .init(identifier: "en_US"))
+        let repeated = try #require(entry.draft)
+        #expect(repeated.destinationCurrency == .gel && !repeated.rateText.isEmpty && !repeated.receivedText.isEmpty)
+        await entry.change { $0.destination = usd }
+        let changed = try #require(entry.draft)
+        #expect(changed.destinationCurrency == .usd && changed.receivedText.isEmpty && changed.rateText.isEmpty)
+        #expect(await entry.canCloseWithoutConfirmation() == false)
+        #expect(await entry.discard())
+        #expect(entry.draft == nil && entry.book == book)
     }
 
     @Test func aNewDestinationInTheSameCurrencyPreservesManualTerms() async throws {

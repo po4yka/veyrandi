@@ -846,7 +846,7 @@ select a command as a dismissal substitute.
 
 ### Requirement: Accepted native Menu fixture journeys
 
-The five remaining sheet/Menu fixtures SHALL use real first-account setup in fresh stores before accepted-shell commands. They SHALL retain their original Menu, Settings, privacy and semantic-audit checks and require the current localized Manual chooser rather than unavailable-feature copy.
+The five remaining sheet/Menu fixtures SHALL use real first-account setup in fresh stores before accepted-shell commands. They SHALL retain their original Menu, Settings, privacy and semantic-audit checks and require the localized entry cards and the save destination.
 
 #### Scenario: Three semantic-audit journeys
 
@@ -863,7 +863,7 @@ The five remaining sheet/Menu fixtures SHALL use real first-account setup in fre
 #### Scenario: Russian sheets and Menu
 
 - **WHEN** the Russian journey opens Add from accepted Overview
-- **THEN** the actual Manual button has the localized title Вручную
+- **THEN** the two manual actions show Быстрый ввод and Полная форма at the default text size and the sheet identifies the save destination
 - **AND** Settings privacy checks and the selected-space Menu assertions remain intact
 
 ### Requirement: Lifecycle fixtures exercise accepted native content

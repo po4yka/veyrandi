@@ -38,7 +38,7 @@ final class ShellAccessibilityTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(ShellLaunch.english)
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)
         let chooser = app.collectionViews["native.entry.chooser"]
@@ -52,6 +52,20 @@ final class ShellAccessibilityTests: XCTestCase {
         for root in ShellRoot.allCases {
             XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
         }
+        let methods = [
+            "amountFirst", "manual", "capture.receipt", "capture.voice", "capture.text", "capture.document",
+        ]
+        var targets: [CGRect] = []
+        for method in methods {
+            let button = chooser.buttons["native.entry." + method]
+            XCTAssertTrue(button.isHittable, "Open \(method) in one tap at the medium detent.")
+            XCTAssertTrue(chooser.frame.contains(button.frame))
+            XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            XCTAssertEqual(button.images.count, 0)
+            XCTAssertFalse(targets.contains { $0.intersects(button.frame) })
+            targets.append(button.frame)
+        }
         try await expandAddSheet(in: app)
         let viewport = CGRect(
             x: chooser.frame.minX, y: navigation.frame.maxY, width: chooser.frame.width,
@@ -61,15 +75,15 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertEqual(
             Set(recent.allElementsBoundByIndex.map(\.label)),
             Set([
-                "Expense, Everyday · EUR, €30.80", "Expense, Everyday · EUR, €12.47",
-                "Expense, Everyday · EUR, €16.42",
+                "Groceries, Everyday · EUR, Sep 24, −€30.80", "Subscriptions, Everyday · EUR, Sep 24, −€12.47",
+                "Eating out, Everyday · EUR, Sep 23, −€16.42",
             ]), "Keep the original complete account descriptions and exact amounts accessible.")
         for row in recent.allElementsBoundByIndex + [chooser.buttons["native.entry.manual"]] {
             XCTAssertTrue(
                 row.exists && row.isHittable && viewport.contains(row.frame),
                 "Every original action must fit in the large content viewport: \(row.frame).")
         }
-        let space = chooser.staticTexts["Personal"].firstMatch
+        let space = chooser.staticTexts["Saves to Personal"].firstMatch
         XCTAssertTrue(space.exists && viewport.contains(space.frame), "Keep the complete current-space text.")
         attachAddDetent(in: app, grabber: grabber, phase: "Complete populated large chooser")
         let light = try await waitForShellCanvas(in: space, appearance: .light)

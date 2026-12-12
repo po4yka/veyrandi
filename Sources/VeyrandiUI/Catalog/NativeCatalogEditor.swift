@@ -110,7 +110,7 @@
                 if route.kind == .template, let book = source?.ledger {
                     NativeTemplateFields(input: $input.template, book: book, focused: $focused)
                 }
-                if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles) }
+                if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles, collapsible: route.forIncome) }
                 if route.metadata != nil {
                     Text.shell(input.archived ? "Archived" : "Active")
                         .accessibilityIdentifier("native.catalog.archiveState")

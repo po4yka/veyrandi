@@ -70,9 +70,11 @@ final class ShellPrivacyCoverTests: XCTestCase {
         chooserHierarchy.name = "Actual visible Add chooser hierarchy"
         chooserHierarchy.lifetime = .keepAlways
         add(chooserHierarchy)
-        let title = app.buttons["native.entry.manual"].staticTexts["Manual"]
+        let title = app.buttons["native.entry.manual"]
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        let viewport = try manualTitleViewport(title, in: app)
+        let viewport = title.frame
+        XCTAssertEqual(title.label, "Full form")
+        XCTAssertFalse(viewport.isEmpty)
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(window.contains(viewport), "The complete title must fit in the actual foreground window.")
         XCTAssertEqual(foreground.image.size.width, window.width, accuracy: 1)
@@ -85,7 +87,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
                 framePixels: window.applying(transform), viewportPixels: viewport.applying(transform)))
         let visibleChooser = try captureCard(in: app, checkpoint: "Add chooser with amounts shown", titleRegion: region)
         XCTAssertTrue(
-            visibleChooser.phrases.contains("Manual"),
+            visibleChooser.phrases.contains("Full form"),
             "The positive control must read the actual Add chooser in the app image.")
         restore(app)
         XCTAssertTrue(chooser.exists)
@@ -194,7 +196,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
         XCTAssertTrue(
-            visible.phrases.contains { $0.split(whereSeparator: \.isWhitespace).contains("Manual") },
+            visible.phrases.contains { $0.contains("Full form") },
             "The positive control must read the actual Add chooser.")
         restore(app)
         closeShellSheet(in: app)
@@ -440,7 +442,7 @@ extension ShellPrivacyCoverTests {
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: startPoint.x - windowFrame.minX, dy: startPoint.y - windowFrame.minY))
             let end = start.withOffset(CGVector(dx: distance, dy: 0))
-            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
             let framedCard = cards.firstMatch
             card = framedCard
             XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))

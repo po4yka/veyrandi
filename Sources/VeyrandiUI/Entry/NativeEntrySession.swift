@@ -16,6 +16,7 @@ public final class NativeEntrySession {
     public private(set) var defaultsUnavailable = false
     public internal(set) var inputMode: NativeEntryMode = .fullForm
     public internal(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
+    private var initialDraft: NativeEntryDraft?
     public internal(set) var draft: NativeEntryDraft?
     public private(set) var retained: [NativeEntryDraft] = []
     public internal(set) var saved = false
@@ -32,14 +33,6 @@ public final class NativeEntrySession {
     public init(ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil) {
         self.ledger = ledger
         self.attachments = attachments
-    }
-
-    var receipt: NativeEntryReceipt? {
-        guard saved, let draft, let book else { return nil }
-        do { return try NativeEntryReceipt(draft, in: book) } catch {
-            NativeFailureLog.record("entry receipt", error)
-            return nil
-        }
     }
 
     func instant(_ reference: Date?) -> Date { ledger.instant(reference) }
@@ -82,8 +75,7 @@ public final class NativeEntrySession {
                 value.category = category
             }
         }
-        draft = value; saved = false
-        await persist(value)
+        await beginCleanDraft(value)
     }
 
     public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
@@ -125,6 +117,7 @@ public final class NativeEntrySession {
 
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
+        initialDraft = nil
         var value = value
         if let book { value.checkDestination(in: book) }
         draft = value; saved = false; inputMode = .fullForm
@@ -221,6 +214,14 @@ public final class NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    var receipt: NativeEntryReceipt? {
+        guard saved, let draft, let book else { return nil }
+        do { return try NativeEntryReceipt(draft, in: book) } catch {
+            NativeFailureLog.record("entry receipt", error)
+            return nil
+        }
+    }
+
     public func reviewAgain() async {
         guard !busy, var value = draft, let prepared = value.prepared else { return }
         busy = true
@@ -252,6 +253,23 @@ extension NativeEntrySession {
         do { try await ledger.saveDraft(value); draft = nil; return true } catch {
             failure = .draftStorage; return false
         }
+    }
+
+    func beginCleanDraft(_ value: NativeEntryDraft) async {
+        initialDraft = value
+        draft = value; saved = false
+        await persist(value)
+    }
+
+    func attachmentsWillChange() { initialDraft = nil }
+
+    func canCloseWithoutConfirmation() async -> Bool {
+        guard !busy, !saved, let value = draft, var initial = initialDraft else { return false }
+        if initial.amountCurrency == nil { initial.amountCurrency = value.amountCurrency }
+        guard value == initial else { return false }
+        guard value.original == nil, let attachments else { return true }
+        let items = await attachments.attachmentsIfReadable(for: .event(value.eventID))
+        return items?.isEmpty == true && draft == value && initialDraft != nil && !busy && !saved
     }
 
     public func discard() async -> Bool {

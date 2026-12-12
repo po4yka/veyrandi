@@ -8,6 +8,7 @@
         @Binding var selection: ScopedReference<AccountUnit>?
         let units: [AccountUnit]
         let unitLabel: (AccountUnit) -> String
+        var inline = false
 
         var body: some View {
             Menu {
@@ -24,18 +25,31 @@
                     Text.shell(title)
                 }
             } label: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text.shell(title).foregroundStyle(Color.primary)
-                    HStack(alignment: .firstTextBaseline) {
-                        selectedLabel.fixedSize(horizontal: false, vertical: true)
-                        Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                ViewThatFits(in: .horizontal) {
+                    if inline {
+                        HStack {
+                            Text.shell(title).foregroundStyle(Color.primary)
+                            Spacer()
+                            value
+                        }
                     }
-                    .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell(title).foregroundStyle(Color.primary)
+                        value
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
+        }
+
+        private var value: some View {
+            HStack(alignment: .firstTextBaseline) {
+                selectedLabel.fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.accentColor)
         }
 
         @ViewBuilder private var selectedLabel: some View {

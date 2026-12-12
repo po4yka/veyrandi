@@ -44,8 +44,8 @@ extension NativeEntrySession {
                 value.feeText = amountText(fee.amount)
             }
             value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-            draft = value; saved = false; inputMode = .fullForm
-            await persist(value)
+            inputMode = .fullForm
+            await beginCleanDraft(value)
         } catch { failure = .changedSource }
     }
 

@@ -9,6 +9,7 @@
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
         let now: @Sendable () -> Date
+        var willChange: () -> Void = {}
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
@@ -120,6 +121,7 @@
         }
 
         private func run(_ store: any NativeAttachmentStore, _ work: @escaping () async throws -> Void) {
+            willChange()
             let prior = self.work
             runs += 1
             let run = runs

@@ -164,6 +164,17 @@ public enum NativeEntryPreparation {
         return try MoneyCalculations.converted(amounts.amount, using: rate).money
     }
 
+    static func matchingComponent(
+        for purpose: ComponentPurpose?, in components: [EventComponent]
+    ) -> EventComponent? {
+        components.first { component in
+            switch (purpose, component.purpose) {
+            case (.expense, .income), (.income, .expense): true
+            default: component.purpose == purpose
+            }
+        }
+    }
+
     private static func classifications(
         _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata, book: LedgerBook
     ) throws -> [ClassificationSplit] {
@@ -177,7 +188,7 @@ public enum NativeEntryPreparation {
                 component = components.first { $0.id == prior.component.id }
             } else {
                 let purpose = context.components.first { $0.id == prior.component.id }?.purpose
-                component = components.first { $0.purpose == purpose }
+                component = matchingComponent(for: purpose, in: components)
             }
         } else {
             component = components.first { draft.kind == .transfer ? $0.purpose == .fee : $0.purpose != .fee }

@@ -74,7 +74,7 @@ final class ShellSheetTests: XCTestCase {
             let message = app.buttons["native.entry.manual"]
             XCTAssertTrue(
                 message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show on \(root).")
-            XCTAssertEqual(message.label, "Manual")
+            XCTAssertEqual(message.label, "Full form")
             XCTAssertFalse(app.buttons["Save"].exists, "The Add sheet must offer no Save on \(root).")
 
             closeShellSheet(in: app)
@@ -119,10 +119,16 @@ final class ShellSheetTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
-        XCTAssertEqual(manual.label, "Вручную")
-        let space = app.shellElement("native.entry.chooser").staticTexts["Личное"].firstMatch
+        XCTAssertEqual(manual.label, "Полная форма")
+        let space = app.shellElement("native.entry.chooser").staticTexts["Сохранится в «Личное»"].firstMatch
         XCTAssertTrue(space.waitForExistence(timeout: shellTimeout), "The chooser must show the accepted space.")
-        XCTAssertEqual(space.label, "Личное")
+        XCTAssertEqual(space.label, "Сохранится в «Личное»")
+        let quick = app.buttons["native.entry.amountFirst"]
+        XCTAssertEqual(quick.label, "Быстрый ввод")
+        XCTAssertTrue(quick.isHittable && manual.isHittable)
+        XCTAssertLessThanOrEqual(quick.frame.maxX, manual.frame.minX)
+        XCTAssertTrue(app.staticTexts["Автозаполнение"].exists)
+        XCTAssertFalse(app.staticTexts["С помощью ИИ"].exists)
         XCTAssertFalse(app.buttons["Save"].exists)
         XCTAssertFalse(app.buttons["Сохранить"].exists, "The Add chooser must offer no Save.")
         closeShellSheet(in: app)
@@ -137,14 +143,14 @@ final class ShellSheetTests: XCTestCase {
     func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "Manual", spaceName: "Personal",
+            title: "Full form", spaceName: "Saves to Personal",
             language: "en-US")
     }
 
     func testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
-            title: "Вручную", spaceName: "Личное", language: "ru-RU")
+            title: "Полная форма", spaceName: "Сохранится в «Личное»", language: "ru-RU")
     }
 
     private func assertCurrentVoiceOverSpeech(
@@ -232,20 +238,18 @@ final class ShellSheetTests: XCTestCase {
                 attachScreen(named: "Largest Add root \(appearance) \(landscape ? "landscape" : "portrait")")
                 openShellSheet(from: "shell.toolbar.add", in: app)
                 let window = app.windows.firstMatch.frame
-                let frames = try sheetTextFrames([title, spaceName], in: app)
-                for text in [title, spaceName] {
-                    let frame = try XCTUnwrap(frames[text], "\"\(text)\" must show in the Add sheet.")
-                    XCTAssertTrue(
-                        window.contains(frame), "\"\(text)\" must lie inside the window: \(frame) in \(window).")
-                }
-                let renderedTitle = app.buttons["native.entry.manual"].staticTexts[title].firstMatch
-                XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
-                attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
-                let titleViewport = try manualTitleViewport(renderedTitle, in: app)
-                try assertRenderedShellText(
-                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance,
-                    viewport: titleViewport)
                 let chooser = app.shellElement("native.entry.chooser")
+                let methods = chooser.buttons.matching(identifier: "native.entry.manual")
+                let renderedTitle = methods.firstMatch
+                XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
+                XCTAssertEqual(methods.count, 1)
+                XCTAssertEqual(renderedTitle.label, title)
+                XCTAssertEqual(renderedTitle.images.count, 0)
+                XCTAssertTrue(renderedTitle.isHittable)
+                XCTAssertTrue(window.contains(renderedTitle.frame), "The complete card must fit in the window.")
+                attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
+                try assertRenderedShellText(
+                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance)
                 let space = chooser.staticTexts[spaceName].firstMatch
                 XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(space.label, spaceName)
@@ -264,16 +268,6 @@ final class ShellSheetTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
-    }
-
-    private func sheetTextFrames(_ labels: [String], in app: XCUIApplication) throws -> [String: CGRect] {
-        let chain = try app.snapshot().chain { $0.identifier == "shell.sheet.close" }
-        for ancestor in chain.reversed() {
-            let texts = ancestor.allDescendants.filter { $0.elementType == .staticText && labels.contains($0.label) }
-            let frames = Dictionary(texts.map { ($0.label, $0.frame) }, uniquingKeysWith: { first, _ in first })
-            if frames.count == labels.count { return frames }
-        }
-        return [:]
     }
 
     private func assertSettingsRows(

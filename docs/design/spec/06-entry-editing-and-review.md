@@ -2,7 +2,7 @@
 
 This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 
-The default Add flow opens an input-method chooser. Manual, voice, receipt/image,
+The default Add flow opens an input-method chooser. Amount first, Full form, voice, receipt/image,
 and supported file routes lead to a clear entry or review surface. Availability
 and permissions determine which routes can run. A declined permission leaves
 other input routes available.
@@ -35,12 +35,19 @@ Income, expense, transfer, and planning records retain distinct semantics.
 - The command that imports a file from a bank is "Import a bank file" (RU
   "Импортировать файл банка") in every place: the More menu, Settings, the Add
   chooser, and the sheet title.
-- The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
-  distinct recent operations of the space in Saves to. A tap opens an unsaved draft
+- The chooser names the save destination above two manual cards. Quick entry
+  starts with the amount. Full form starts with the type and account. Autofill groups receipt or
+  photo, voice, text and file by source. Each method opens in one tap. Method
+  labels need no icons. Pairs stack at large text sizes and the list scrolls
+  vertically. An unavailable source shows its state and opens its explanation.
+- Repeat recent follows Drafts and shows up to three distinct recent operations
+  of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
+  Hidden mode offers Show amounts in place of the repeats. A filled, hidden amount
+  has a mask and a spoken label. The confirmation title hides the direction.
 - Expense and Income forms in Amount first and the full form use one optional
   category chip field. It shows six categories of the space and the record
-  type, then All, which opens the native picker with search. **Owner decision
+  type when they fit, then All, which opens the native picker with search. **Owner decision
   (2026-11-22):** the order is by frequency: the categories that the person chose
   most often recently come first. The app computes the order from the records, so
   the data needs no new field. **Owner
@@ -60,11 +67,24 @@ Income, expense, transfer, and planning records retain distinct semantics.
 the amount, in caption style. The space and the account stay visible. The full form
 keeps its order.
 
+**Design default:** Quick entry names the save destination. The amount has a
+persistent label and starts with the cursor in the field. The currency button
+moves above long values. An outline marks the selected category without
+covering its name.
+
 **Design default:** for income, the field reads Payer. The field wraps and never
 truncates, and it opens the payee or payer choice.
 
 **Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
 with Done and Add another. After Done, the new row enters the list at its place.
+
+For a correction, Save changes updates the open record. The confirmation offers
+Done to return to that record. Cancel closes a clean form. A change, attachment,
+repeat or resumed draft needs a decision before dismissal. A category that does
+not apply to the new type stays visible until the person clears or replaces it,
+or switches back. Group the explanation, compatible shortcuts, Replace and Remove at the
+field. Hide category names and choices when amounts are hidden. The form cannot
+save the record or a template with an incompatible category.
 
 **Owner decision (2026-11-29):** the Transactions list shows the day line below the
 period row while Search is off: one thread for the period, a strand below it for the
