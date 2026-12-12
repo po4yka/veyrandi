@@ -85,7 +85,7 @@
 
         var availableScope: ShellAIScopeRequest? {
             guard session != nil else { return nil }
-            return shell.availableAIScope(busy: busy, ready: ready, read: ledger.financialRead, hidden: hidden)
+            return shell.pendingAIScope?.available(busy: busy, ready: ready, read: ledger.financialRead, hidden: hidden)
         }
 
         func takePendingScope() {

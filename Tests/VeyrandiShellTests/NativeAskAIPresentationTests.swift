@@ -113,12 +113,12 @@ struct NativeAskAIPresentationTests {
         let fixture = try NativeAnalysisSessionFixture(currencies: [.eur, .eur])
         let scope = ShellAIScopeRequest(restoring: try await fixture.prepared())
         state.askAbout(scope)
-        #expect(state.availableAIScope(busy: true, ready: true, read: fixture.read, hidden: false) == nil)
-        #expect(state.availableAIScope(busy: false, ready: false, read: fixture.read, hidden: false) == nil)
-        #expect(state.availableAIScope(busy: false, ready: true, read: nil, hidden: false) == nil)
-        #expect(state.availableAIScope(busy: false, ready: true, read: fixture.read, hidden: true) == nil)
+        #expect(state.pendingAIScope?.available(busy: true, ready: true, read: fixture.read, hidden: false) == nil)
+        #expect(state.pendingAIScope?.available(busy: false, ready: false, read: fixture.read, hidden: false) == nil)
+        #expect(state.pendingAIScope?.available(busy: false, ready: true, read: nil, hidden: false) == nil)
+        #expect(state.pendingAIScope?.available(busy: false, ready: true, read: fixture.read, hidden: true) == nil)
         #expect(state.pendingAIScope == scope)
-        #expect(state.availableAIScope(busy: false, ready: true, read: fixture.read, hidden: false) == scope)
+        #expect(state.pendingAIScope?.available(busy: false, ready: true, read: fixture.read, hidden: false) == scope)
     }
 
     @MainActor

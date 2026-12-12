@@ -70,17 +70,13 @@ public struct ShellAIScopeRequest: Hashable, Sendable {
         units = []
         spending = .init(period: .subscriptionYear(year), currency: currency)
     }
-}
 
-extension ShellState {
-    func availableAIScope(
-        busy: Bool, ready: Bool, read: FinancialEngineRead?, hidden: Bool
-    ) -> ShellAIScopeRequest? {
-        guard let pending = pendingAIScope, !busy else { return nil }
-        guard pending.repeatedQuestion != nil else { return pending }
+    func available(busy: Bool, ready: Bool, read: FinancialEngineRead?, hidden: Bool) -> Self? {
+        guard !busy else { return nil }
+        guard repeatedQuestion != nil else { return self }
         guard ready, let read else { return nil }
         let disclosure = NativeAnalysisAccountDisclosure(
-            read: read, hidden: hidden, includingArchived: pending.spending.period.includesHistoricalAccounts)
-        return disclosure.permits(pending.units) ? pending : nil
+            read: read, hidden: hidden, includingArchived: spending.period.includesHistoricalAccounts)
+        return disclosure.permits(units) ? self : nil
     }
 }

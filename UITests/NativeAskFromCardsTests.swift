@@ -68,11 +68,15 @@ final class NativeAskFromCardsTests: XCTestCase {
         let answer = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
         ).firstMatch
+        XCTAssertTrue(send.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(answer.waitForExistence(timeout: shellTimeout))
+        let navigation = app.navigationBars.firstMatch
         for _ in 0..<6 {
-            if scope.exists && scope.isHittable { break }
             app.swipeDown()
+            if scope.exists && scope.isHittable && scope.frame.minY >= navigation.frame.maxY { break }
         }
+        XCTAssertTrue(scope.isEnabled && scope.isHittable)
+        XCTAssertGreaterThanOrEqual(scope.frame.minY, navigation.frame.maxY)
         scope.tap()
         let choose = app.buttons["Choose period"]
         XCTAssertTrue(choose.waitForExistence(timeout: shellTimeout))
