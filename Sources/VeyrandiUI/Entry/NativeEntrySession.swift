@@ -117,12 +117,16 @@ public final class NativeEntrySession {
         busy = true
         defer { busy = false }
         inputMode = .fullForm; defaultSelection = .unassigned
+        var value = value
+        if let book { value.checkDestination(in: book) }
         draft = value; saved = false
         await persist(value)
     }
 
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
+        var value = value
+        if let book { value.checkDestination(in: book) }
         draft = value; saved = false; inputMode = .fullForm
         if let prepared = value.prepared {
             await ledger.load()
@@ -141,7 +145,6 @@ public final class NativeEntrySession {
 
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
-        let oldDestination = value.destination
         let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty, oldRate = value.rateText
         if value.amountCurrency == nil {
             value.amountCurrency = ledger.book?.units.first { $0.id == value.source?.id }?.currency
@@ -152,9 +155,7 @@ public final class NativeEntrySession {
             let currencies = [oldSource, value.source].map { old in book.units.first { $0.id == old?.id }?.currency }
             if value.foreignCurrency != nil, currencies[0] == currencies[1] { value.rateText = oldRate }
         }
-        if oldDestination != value.destination, let book = ledger.book {
-            value.invalidateChangedDestination(previous: oldDestination, in: book)
-        }
+        if let book { value.checkDestination(in: book) }
         if oldKind != value.kind, let book = ledger.book {
             do { value = try value.selectingKind(value.kind, in: book) } catch { failure = .changedSource; return }
         }
@@ -233,6 +234,7 @@ extension NativeEntrySession {
         case .discarded:
             do {
                 value = try value.startingFreshReview()
+                if let book { value.checkDestination(in: book) }
                 try await ledger.saveDraft(value)
                 draft = value; failure = nil
             } catch { failure = .draftStorage }

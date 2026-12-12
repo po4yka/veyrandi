@@ -65,6 +65,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public let feeMovementID: EntityID<AccountMovement>
     public var originalUnits: [AccountUnit] = []
     public var amountCurrency: Currency?
+    public var destinationCurrency: Currency?
     public var foreignCurrency: Currency?
     public var namedTemplate: EntryTemplate?
     public var repeatedEvent: LedgerEvent?
@@ -110,7 +111,8 @@ public struct NativeEntryDraft: Hashable, Sendable {
         prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil, planPayment: NativeEntryPlanPayment? = nil,
         counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
         excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false,
-        amountCurrency: Currency? = nil, foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil,
+        amountCurrency: Currency? = nil, destinationCurrency: Currency? = nil,
+        foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil,
         place: NativeRecordPlaceChoice? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
@@ -141,6 +143,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.excludedFromReports = excludedFromReports
         self.ruleChoiceConfirmed = ruleChoiceConfirmed
         self.amountCurrency = amountCurrency
+        self.destinationCurrency = destinationCurrency
         self.foreignCurrency = foreignCurrency
         self.namedTemplate = namedTemplate
         self.date = date

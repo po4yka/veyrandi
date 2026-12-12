@@ -40,7 +40,7 @@ extension NativeEntryDraft {
             feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event,
             counterparty: principal.counterparty, tags: event.eventTags,
             excludedFromReports: event.content.annotations.excludedFromReports,
-            amountCurrency: principal.amount.currency,
+            amountCurrency: principal.amount.currency, destinationCurrency: destination?.amount.currency,
             foreignCurrency: source.amount.currency == principal.amount.currency ? nil : principal.amount.currency)
     }
 }

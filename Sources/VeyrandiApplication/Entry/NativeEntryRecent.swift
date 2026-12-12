@@ -143,6 +143,7 @@ extension NativeEntryDraft {
         value.originalUnits = book.units
         value.repeatedEvent = operation.event
         value.amountCurrency = operation.amount.currency
+        value.destinationCurrency = operation.destination?.currency
         value.foreignCurrency = operation.source.currency == operation.amount.currency ? nil : operation.amount.currency
         value.tags = operation.event.eventTags
         value.excludedFromReports = operation.event.content.annotations.excludedFromReports

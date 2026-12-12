@@ -113,6 +113,9 @@ public enum NativeEntryPreparation {
         var movements = [initialMovement]
         if draft.kind == .transfer {
             let destination = try activeUnit(draft.destination, book: book)
+            if let currency = draft.destinationCurrency, currency != destination.currency {
+                throw DomainValidationError.currencyMismatch
+            }
             guard destination.id != source.id else { throw DomainValidationError.invalidValue("same transfer account") }
             let received = amounts.received ?? amounts.amount
             try received.requirePositive()

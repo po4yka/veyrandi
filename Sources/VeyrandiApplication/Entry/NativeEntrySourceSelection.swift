@@ -26,14 +26,13 @@ extension NativeEntryDraft {
         return result
     }
 
-    public mutating func invalidateChangedDestination(previous: ScopedReference<AccountUnit>?, in book: LedgerBook) {
-        guard prepared == nil, previous != destination else { return }
-        if let previous, let destination, previous.spaceID == book.spaceID, destination.spaceID == book.spaceID,
-            let old = book.units.first(where: { $0.id == previous.id }),
-            let new = book.units.first(where: { $0.id == destination.id }), old.currency == new.currency
-        {
-            return
-        }
+    public mutating func checkDestination(in book: LedgerBook) {
+        guard prepared == nil, kind == .transfer else { return }
+        let current = book.units.first {
+            $0.id == destination?.id && destination?.spaceID == book.spaceID && $0.metadata.state.isActive
+        }?.currency
+        guard destinationCurrency != current || current == nil else { return }
+        destinationCurrency = current
         receivedText = ""
         rateText = ""
     }
@@ -57,6 +56,7 @@ extension NativeEntryDraft {
     public func selectingKind(_ value: NativeEntryKind, in book: LedgerBook) throws -> Self {
         var result = self
         result.kind = value
+        if value != .transfer { result.destinationCurrency = nil }
         guard value == .transfer, foreignCurrency != nil else { return result }
         result.foreignCurrency = nil; result.amountText = ""; result.rateText = ""
         result.amountCurrency = book.units.first { $0.id == source?.id }?.currency

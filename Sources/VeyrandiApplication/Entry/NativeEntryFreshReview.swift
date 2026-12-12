@@ -12,7 +12,8 @@ extension NativeEntryDraft {
             original: original,
             overviewTripID: overviewTripID, planPayment: planPayment, counterparty: counterparty, tags: tags,
             excludedFromReports: excludedFromReports, ruleChoiceConfirmed: ruleChoiceConfirmed,
-            amountCurrency: amountCurrency, foreignCurrency: foreignCurrency, namedTemplate: namedTemplate,
+            amountCurrency: amountCurrency, destinationCurrency: destinationCurrency,
+            foreignCurrency: foreignCurrency, namedTemplate: namedTemplate,
             place: place)
         fresh.captureSource = captureSource
         return fresh
