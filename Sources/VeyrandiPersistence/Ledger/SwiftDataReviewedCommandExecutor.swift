@@ -59,6 +59,11 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
             throw DomainValidationError.conflict
         }
         let retained = try reviews.lookupLocked(operationID: operationID, spaceID: expectedBasis.spaceID)
+        if foreign {
+            guard let retained else { throw DomainValidationError.conflict }
+            try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
+            return .init(read: current, disposition: .discarded)
+        }
         if let receipt = current.ledger.receipt(for: operationID) {
             guard receipt.command.identity.payloadDigest == payloadDigest else {
                 throw DomainValidationError.conflict
@@ -69,19 +74,15 @@ public actor SwiftDataReviewedCommandExecutor: NativeReviewedCommandExecutor, Na
         if let prior = try cancellationDisk.lookup(operationID, spaceID: expectedBasis.spaceID) {
             guard prior.payloadDigest == payloadDigest,
                 lostReview
-                    ? !foreign && prior.basis.isSameStoreNotNewer(than: current.basis)
+                    ? prior.basis.isSameStoreNotNewer(than: current.basis)
                     : prior.basis == expectedBasis
             else { throw DomainValidationError.conflict }
             try requireAndRemove(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
             return .init(read: current, disposition: .discarded)
         }
-        guard retained != nil || (lostReview && !foreign) else { throw DomainValidationError.conflict }
+        guard retained != nil || lostReview else { throw DomainValidationError.conflict }
         if let retained {
             try requireReview(retained, operationID: operationID, digest: payloadDigest, basis: expectedBasis)
-        }
-        if foreign {
-            try removeRetained(retained)
-            return .init(read: current, disposition: .discarded)
         }
         let cancellation = try NativeCancelledLedgerCommand(
             operationID: operationID, payloadDigest: payloadDigest, basis: expectedBasis, cancelledAt: instant)

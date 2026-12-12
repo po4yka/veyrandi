@@ -229,7 +229,7 @@ struct NativeSyncSessionBehaviorTests {
             #expect(await tablet.session.dismiss(versions))
         case .resumeTablet:
             try await tablet.device.ledger.resolve(
-                versions, keepRejected: true, at: records.start.addingTimeInterval(30))
+                versions, keepRejected: true, alreadyDismissed: false, at: records.start.addingTimeInterval(30))
             let saved = try await tablet.device.book().generation
             let resumed = try #require(await tablet.session.versions(of: conflict))
             #expect(resumed.status == .applied)

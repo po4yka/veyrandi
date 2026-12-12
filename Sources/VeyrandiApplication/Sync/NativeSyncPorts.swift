@@ -10,7 +10,9 @@ public protocol NativeSyncLedger: Sendable {
     func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)]
     func requireRebuildable(spaceID: SpaceID) async throws
     func versions(of command: NativeSyncCommand, spaceID: SpaceID) async throws -> NativeSyncConflictVersions
-    func resolve(_ review: NativeSyncConflictVersions, keepRejected: Bool, at instant: Date) async throws
+    func resolve(
+        _ review: NativeSyncConflictVersions, keepRejected: Bool, alreadyDismissed: Bool, at instant: Date
+    ) async throws
 }
 
 public protocol NativeSyncCrypto: Sendable {

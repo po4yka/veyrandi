@@ -10,7 +10,9 @@ extension SwiftDataLedgerRepository {
         }
     }
 
-    public func resolve(_ review: NativeSyncConflictVersions, keepRejected: Bool, at instant: Date) async throws {
+    public func resolve(
+        _ review: NativeSyncConflictVersions, keepRejected: Bool, alreadyDismissed: Bool, at instant: Date
+    ) async throws {
         guard review.basis.spaceID == spaceID else { throw NativeSyncError.operationConflict }
         try LedgerStoreGate.withOrderedStores(writeStores) {
             let read = try readLocked(spaceID: spaceID)
@@ -21,12 +23,14 @@ extension SwiftDataLedgerRepository {
             if keepRejected, let proposal = review.proposal, read.ledger.accepted(proposal) { return }
             guard review.basis == read.basis else { throw NativeSyncError.operationConflict }
             let current = try comparison(review.command, read: read)
-            if keepRejected, current.status == .applied { return }
             guard current == review else { throw NativeSyncError.operationConflict }
-            if keepRejected {
-                guard let proposal = current.proposal else { throw NativeSyncError.operationConflict }
-                _ = try applyLocked(proposal, expectedBasis: review.basis, at: instant)
+            if current.status == .applied {
+                guard keepRejected else { throw NativeSyncError.operationConflict }
+                return
             }
+            guard keepRejected else { return }
+            guard !alreadyDismissed, let proposal = current.proposal else { throw NativeSyncError.operationConflict }
+            _ = try applyLocked(proposal, expectedBasis: review.basis, at: instant)
         }
     }
 

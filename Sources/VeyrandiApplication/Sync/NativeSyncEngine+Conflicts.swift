@@ -24,10 +24,10 @@ extension NativeSyncEngine {
                 var state = try await self.services.state.read(spaceID: self.spaceID)
             else { throw NativeSyncError.operationConflict }
             let id = review.command.operationID
-            if state.dismissed.contains(id) { return }
             guard state.held.contains(review.command) else { throw NativeSyncError.operationConflict }
-            try await self.ledger().resolve(review, keepRejected: keepRejected, at: instant)
-            state.dismissed.insert(id)
+            try await self.ledger().resolve(
+                review, keepRejected: keepRejected, alreadyDismissed: state.dismissed.contains(id), at: instant)
+            guard state.dismissed.insert(id).inserted else { return }
             try await self.services.state.save(state, spaceID: self.spaceID)
         }
     }

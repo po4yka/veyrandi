@@ -11,7 +11,9 @@ struct NativeSyncConflictChoiceTests {
 
     init() throws { records = try NativeSyncRecords() }
 
-    private func conflicted(trash: Bool = false) async throws -> (
+    private enum Edit { case note, trash, payee, place, exchange }
+
+    private func conflicted(_ edit: Edit = .note) async throws -> (
         NativeSyncTestDevice, NativeSyncTestDevice, NativeSyncConflict
     ) {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
@@ -22,16 +24,48 @@ struct NativeSyncConflictChoiceTests {
         let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
         try await second.engine.join(kit)
         _ = try await second.engine.sync()
-        let original = try #require(try await first.book().events.first)
-        let (fromFirst, firstExpected) = try records.edit(original, note: "First device")
-        let (fromSecond, secondExpected) = try records.edit(original, note: "Second device")
-        try await first.commit([.event(fromFirst)], expected: firstExpected, at: records.start.addingTimeInterval(10))
-        try await second.commit(
-            trash ? [.trashEvents([original.id])] : [.event(fromSecond)], expected: secondExpected,
-            at: records.start.addingTimeInterval(20))
+        try await correct(edit == .exchange ? .exchange : .note, on: first, first: true)
+        try await correct(edit, on: second, first: false)
         _ = try await first.engine.sync()
         let status = try await second.engine.sync()
         return (first, second, try #require(status.conflicts.first))
+    }
+
+    private func correct(_ edit: Edit, on device: NativeSyncTestDevice, first: Bool) async throws {
+        let read = try await device.ledger.read(spaceID: records.space)
+        let event = try #require(read.ledger.events.first)
+        let time = records.start.addingTimeInterval(first ? 10 : 20)
+        let command: LedgerCommand
+        switch edit {
+        case .note, .trash:
+            let (changed, expected) = try records.edit(event, note: first ? "First device" : "Second device")
+            try await device.commit(
+                edit == .trash ? [.trashEvents([event.id])] : [.event(changed)], expected: expected, at: time)
+            return
+        case .payee:
+            var input = NativeRecordMetadataInput(
+                original: event, component: .init(spaceID: records.space, id: event.components[0].id))
+            input.payee = .new("Market", .merchant)
+            command = try NativeRecordMetadataPreparation.prepare(
+                input, book: read.ledger, deviceID: device.deviceID, at: time)
+        case .place:
+            command = try #require(
+                try NativeRecordPlace.prepare(
+                    name: "Market", saved: nil, result: nil, record: .init(spaceID: records.space, id: event.id),
+                    book: read.ledger, deviceID: device.deviceID, operationID: UUID(), at: time))
+        case .exchange:
+            var draft = try NativeEntryDraft.editing(event, book: read.ledger)
+            draft.foreignCurrency = .usd
+            draft.amountCurrency = .usd
+            let rate = try ExchangeRateBasis(
+                pair: .init(source: .usd, destination: .eur), rate: ExactDecimal(first ? "0.90" : "0.95"),
+                provenance: .init(source: "Manual", date: records.day))
+            command = try NativeEntryPreparation.prepare(
+                draft, amounts: .init(amount: Money("100", currency: .usd), rate: rate), read: read,
+                deviceID: device.deviceID, instant: time
+            ).command
+        }
+        _ = try await device.ledger.commit(command, expectedBasis: read.basis, at: time)
     }
 
     @Test func aConflictShowsTheKeptAndTheRejectedVersionOfTheRecord() async throws {
@@ -95,13 +129,22 @@ struct NativeSyncConflictChoiceTests {
         let now = records.start.addingTimeInterval(30)
         for accept in [false, true] {
             await #expect(throws: NativeSyncError.operationConflict) {
-                try await device.ledger.resolve(review, keepRejected: accept, at: now)
+                try await device.ledger.resolve(review, keepRejected: accept, alreadyDismissed: false, at: now)
             }
         }
         #expect(try await device.book() == saved)
         let refreshed = try await device.ledger.versions(of: original.command, spaceID: records.space)
-        try await device.ledger.resolve(refreshed, keepRejected: true, at: now)
-        #expect(try await device.book().events.first?.content.note == "Second device")
+        let state = NativeSyncState(held: [original.command], conflicts: [conflict], deviceID: device.deviceID)
+        try await device.state.save(state, spaceID: records.space)
+        try await device.engine.keepRejected(refreshed, at: now)
+        let accepted = try await device.book()
+        #expect(accepted.events.first?.content.note == "Second device")
+        grant.generation += 1
+        try device.access.save(grant)
+        await #expect(throws: NativeSyncError.operationConflict) {
+            try await device.engine.keepRejected(refreshed, at: now)
+        }
+        #expect(try await device.book() == accepted)
     }
 
     @Test func anInterruptedDismissalReusesTheAcceptedDecision() async throws {
@@ -125,7 +168,7 @@ struct NativeSyncConflictChoiceTests {
     }
 
     @Test func aTrashDecisionShowsBothLifecycleStates() async throws {
-        let (first, second, conflict) = try await conflicted(trash: true)
+        let (first, second, conflict) = try await conflicted(.trash)
         defer { first.remove(); second.remove() }
         let review = try await second.engine.versions(of: conflict)
         let pair = try #require(review.records.first)
@@ -137,7 +180,7 @@ struct NativeSyncConflictChoiceTests {
     }
 
     @Test func aRemovalThatNoLongerAppliesCannotBeReplayedOrReportedAsEqual() async throws {
-        let (first, second, conflict) = try await conflicted(trash: true)
+        let (first, second, conflict) = try await conflicted(.trash)
         defer { first.remove(); second.remove() }
         let event = try #require(try await second.book().events.first)
         let target = LedgerEntityReference.event(.init(spaceID: records.space, id: event.id))
@@ -248,5 +291,88 @@ struct NativeSyncConflictChoiceTests {
         try await second.engine.dismiss(review)
         #expect(try await second.engine.status().conflicts.isEmpty)
         #expect(try await second.book().events.first?.content.note == "First device")
+    }
+}
+
+extension NativeSyncConflictChoiceTests {
+    @Test(arguments: [false, true])
+    func anOppositeChoiceIsRefusedAfterRestart(keepRejected: Bool) async throws {
+        let (first, second, conflict) = try await conflicted()
+        defer { first.remove(); second.remove() }
+        let review = try await second.engine.versions(of: conflict)
+        let other = try await second.engine.versions(of: conflict)
+        if keepRejected {
+            try await second.engine.keepRejected(review, at: records.start.addingTimeInterval(30))
+        } else {
+            try await second.engine.dismiss(review)
+        }
+        let before = try await second.book()
+        let ledger = try SwiftDataLedgerRepository(
+            storeURL: second.directory.appending(path: "ledger.sqlite"), spaceID: records.space,
+            localOwner: second.owner, syncRoot: second.directory, clock: { NativeSyncRecords.clock })
+        let reopened = NativeSyncEngine(
+            spaceID: records.space,
+            services: .init(
+                ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: second.keys,
+                state: second.state, device: .init(id: second.deviceID)), now: Date.init)
+        if keepRejected {
+            await #expect(throws: NativeSyncError.operationConflict) { try await reopened.dismiss(other) }
+            try await reopened.keepRejected(review)
+        } else {
+            await #expect(throws: NativeSyncError.operationConflict) { try await reopened.keepRejected(other) }
+            try await reopened.dismiss(review)
+        }
+        #expect(try await ledger.read(spaceID: records.space).ledger == before)
+        #expect(try await reopened.status().conflicts.isEmpty)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func aRelatedEditIsReviewedAndCommittedTogether(payee: Bool, keepRejected: Bool) async throws {
+        let (first, second, conflict) = try await conflicted(payee ? .payee : .place)
+        defer { first.remove(); second.remove() }
+        let review = try await second.engine.versions(of: conflict)
+        #expect(review.status == .different)
+        #expect(review.records.first?.current?.content.note == "First device")
+        let event = try #require(review.records.first?.rejected)
+        if payee {
+            let related = try #require(review.payees.first?.rejected)
+            #expect(related.name == "Market" && related.roles == [.merchant])
+            #expect(event.components.first?.counterparty?.id == related.id)
+        } else {
+            let related = try #require(review.places.first?.rejected)
+            #expect(related.name == "Market")
+            #expect(event.content.annotations.place?.id == related.id)
+        }
+        if keepRejected {
+            try await second.engine.keepRejected(review, at: records.start.addingTimeInterval(30))
+        } else {
+            try await second.engine.dismiss(review)
+        }
+        _ = try await second.engine.sync()
+        _ = try await first.engine.sync()
+        let book = try await second.book()
+        #expect(book.catalog.counterparties.map(\.name) == (keepRejected && payee ? ["Market"] : []))
+        #expect(book.catalog.places.map(\.name) == (keepRejected && !payee ? ["Market"] : []))
+        #expect(book.events.first?.content.note == (keepRejected ? nil : "First device"))
+        #expect(try await first.book().events == book.events)
+        #expect(try await first.book().catalog == book.catalog)
+    }
+
+    @Test func theSameForeignExpenseShowsBothAccountDebits() async throws {
+        let (first, second, conflict) = try await conflicted(.exchange)
+        defer { first.remove(); second.remove() }
+        let review = try await second.engine.versions(of: conflict)
+        let current = try #require(review.records.first?.current)
+        let rejected = try #require(review.records.first?.rejected)
+        #expect(current.components.first?.amount == rejected.components.first?.amount)
+        #expect(
+            try NativeSyncConflictVersions.displayedMovements(of: current).first?.amount == Money("-90", currency: .eur)
+        )
+        #expect(
+            try NativeSyncConflictVersions.displayedMovements(of: rejected).first?.amount
+                == Money("-95", currency: .eur))
+        try await second.engine.keepRejected(review, at: records.start.addingTimeInterval(30))
+        let balance = try await second.book().balance(for: records.opening.accountUnit, asOf: records.day)
+        #expect(try balance.basis == .anchored(Money("405", currency: .eur)))
     }
 }

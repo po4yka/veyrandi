@@ -143,6 +143,7 @@
                         Text.shell("Deleted")
                     }
                 }
+                related(review, rejected: rejected)
                 ForEach(Array(review.records.enumerated()), id: \.offset) { _, pair in
                     if let value = rejected ? pair.rejected : pair.current {
                         record(value)
@@ -155,13 +156,51 @@
             }
         }
 
+        @ViewBuilder private func related(_ review: NativeSyncConflictVersions, rejected: Bool) -> some View {
+            ForEach(Array(review.places.enumerated()), id: \.offset) { _, pair in
+                if let place = rejected ? pair.rejected : pair.current {
+                    LabeledContent {
+                        Text(verbatim: place.name)
+                    } label: {
+                        Text.shell("Location")
+                    }
+                    if let address = place.address { Text(verbatim: address) }
+                    if let point = place.location {
+                        Text(verbatim: "\(point.latitude), \(point.longitude)").monospacedDigit()
+                    }
+                    lifecycle(place.metadata.state)
+                }
+            }
+            ForEach(Array(review.payees.enumerated()), id: \.offset) { _, pair in
+                if let payee = rejected ? pair.rejected : pair.current {
+                    LabeledContent {
+                        Text(verbatim: payee.name)
+                    } label: {
+                        Text.shell("Payee")
+                    }
+                    ForEach(payee.roles.sorted { $0.rawValue < $1.rawValue }, id: \.self) {
+                        Text.shell($0.nativeRoleTitle)
+                    }
+                    lifecycle(payee.metadata.state)
+                }
+            }
+        }
+
         @ViewBuilder private func record(_ event: LedgerEvent) -> some View {
             NativeTransactionRow(event: event)
             lifecycle(event.metadata.state)
             if event.content.annotations.excludedFromReports { Text.shell("Excluded from reports") }
-            if event.movements.count > 1 {
-                ForEach(event.movements, id: \.id) { movement in
-                    movementRow(movement)
+            ForEach(NativeSyncConflictVersions.displayedMovements(of: event), id: \.id) { movement in
+                movementRow(movement)
+            }
+            ForEach(event.content.conversionRates, id: \.id) { basis in
+                let rate = basis.rate.canonicalString.replacingOccurrences(
+                    of: ".", with: locale.decimalSeparator ?? ".")
+                LabeledContent {
+                    Text(verbatim: "1 \(basis.pair.source.code) = \(rate) \(basis.pair.destination.code)")
+                        .monospacedDigit()
+                } label: {
+                    Text.shell("Rate")
                 }
             }
             if let catalog = ledger.book?.catalog {
