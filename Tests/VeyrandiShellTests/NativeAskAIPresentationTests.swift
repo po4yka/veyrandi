@@ -71,6 +71,35 @@ struct NativeAskAIPresentationTests {
     }
 
     @MainActor
+    @Test("A card clears pending automatic questions and keeps its accounts, dates and import choice")
+    func cardScope() async throws {
+        let (read, dataset) = try await SeededOverview.seeded()
+        let movement = try #require(read.ledger.events.first?.movements.first)
+        let unit = try #require(read.ledger.units.first { $0.id == movement.accountUnit.id })
+        let today = dataset.referenceDate
+        var filter = NativeAnalyticsFilter()
+        filter.account = unit.account.id
+        let input = try NativeAnalyticsInput(
+            read: read, scope: .init(range: .month, containing: today, firstWeekday: 1), today: today,
+            reportingCurrency: dataset.reportingCurrency, rates: dataset.manualRates().map(\.basis),
+            filter: filter, includesImported: false)
+        let comparison = try #require(try NativeAnalyticsProjection.calculate(input).comparison)
+        let state = makeShellState()
+        state.askAgain("An earlier question")
+        state.pendingAIReview = .init(policy: UUID(), period: today, monthly: true)
+        state.askAbout(.init(weeks: comparison, input: input))
+        let scope = try #require(state.pendingAIScope)
+        #expect(state.pendingAIQuestion == nil)
+        #expect(state.pendingAIReview == nil)
+        #expect(scope.basis == read.basis)
+        #expect(scope.current == comparison.second)
+        #expect(scope.previous == comparison.first)
+        #expect(scope.units == Set(read.ledger.units.filter { $0.account == unit.account }.map(\.id)))
+        #expect(scope.spending.period == .weeks(ending: comparison.second.end, includesImported: false, category: nil))
+        #expect(scope.spending.rates == input.rates)
+    }
+
+    @MainActor
     @Test("Ask again from a run opens Ask AI with its question")
     func askAgain() {
         let state = makeShellState()
@@ -105,5 +134,52 @@ struct OrbVoiceLevelTests {
         #expect(middle > 0 && middle < 1)
         #expect(voice.level(at: start.addingTimeInterval(OrbVoiceLevel.decay)) == 0)
         #expect(OrbVoiceLevel.wordCount("one two  three") == 3)
+    }
+}
+
+extension NativeAskAIPresentationTests {
+    @Test func onlyHistoricalComparisonsIncludeArchivedUnits() throws {
+        let space = SpaceID()
+        let stamp = try RecordMetadata(spaceID: space, createdAt: Date(), state: .archived)
+        let account = try Account(metadata: stamp, name: "Former account", type: .cash)
+        let unit = try AccountUnit(metadata: stamp, account: .init(spaceID: space, id: account.id), currency: .eur)
+        let book = try LedgerBook(spaceID: space, accounts: [account], units: [unit])
+        let read = try FinancialEngineRead(
+            ledger: book,
+            basis: .init(
+                spaceID: space, principal: .init(), storeID: UUID(), storeGeneration: book.generation,
+                accessRevision: .init(spaceID: space, generation: .initial)))
+        let current = NativeAnalysisAccountDisclosure(read: read, hidden: false)
+        let weeks = NativeAnalysisAccountDisclosure(read: read, hidden: false, includingArchived: true)
+        #expect(!current.permits([unit.id]))
+        #expect(weeks.permits([unit.id]))
+    }
+
+    @Test func anOldCardRequiresReviewInTheSameStoreAndCannotReuseWorkFacts() throws {
+        let fixture = try NativeAnalysisSessionFixture()
+        let basis = fixture.read.basis, day = fixture.request.cutoff
+        let year = try NativeSubscriptionPlan.window(after: day)
+        let forecast = ShellAIScopeRequest(year: year, basis: basis, cutoff: day, currency: .eur)
+        #expect(try !forecast.requiresNewReview(for: basis))
+        let later = try CalculationReadBasis(
+            spaceID: basis.spaceID, principal: basis.principal, storeID: basis.storeID,
+            storeGeneration: basis.storeGeneration.advanced(), accessRevision: basis.accessRevision)
+        #expect(try forecast.requiresNewReview(for: later))
+        let other = try CalculationReadBasis(
+            spaceID: basis.spaceID, principal: basis.principal, storeID: UUID(),
+            storeGeneration: later.storeGeneration, accessRevision: basis.accessRevision)
+        #expect(throws: NativeAnalysisFailure.accessChanged) { try forecast.requiresNewReview(for: other) }
+        let changed = try CalculationReadBasis(
+            spaceID: basis.spaceID, principal: basis.principal, storeID: basis.storeID,
+            storeGeneration: later.storeGeneration,
+            accessRevision: .init(spaceID: basis.spaceID, generation: basis.accessRevision.generation.advanced()))
+        #expect(throws: NativeAnalysisFailure.accessChanged) { try forecast.requiresNewReview(for: changed) }
+        let work = try ShellAIScopeRequest(
+            work: .init(
+                cost: Money("10", currency: .eur), hours: ExactDecimal("1"), pay: .net,
+                converted: false, rounded: false),
+            period: .init(start: day, end: day), basis: basis, cutoff: day)
+        #expect(work.units.isEmpty)
+        #expect(throws: NativeAnalysisFailure.staleReview) { try work.requiresNewReview(for: later) }
     }
 }

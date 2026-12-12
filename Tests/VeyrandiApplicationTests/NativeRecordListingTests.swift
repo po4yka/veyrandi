@@ -43,6 +43,28 @@ struct NativeRecordListingTests {
         #expect(balances.first { $0.unit == unit }?.basis == .anchored(statement.closing))
     }
 
+    @Test func onlyTheDebitedUnitShowsTheTransferFeeAllocation() throws {
+        let transfer = try fixture.transfer()
+        let fee = try #require(transfer.components.first { $0.purpose == .fee })
+        let part = try ClassificationSplit(
+            metadata: fee.metadata, component: .init(spaceID: fixture.space, id: fee.id),
+            amount: fee.amount, note: "Source bank fee")
+        let event = try LedgerEvent(
+            metadata: transfer.metadata, dates: transfer.dates,
+            content: .init(components: transfer.components, movements: transfer.movements, classifications: [part]))
+        let classified = try LedgerBook(
+            spaceID: fixture.space, accounts: book.accounts, units: book.units, openings: book.openings, events: [event]
+        )
+        let debit = try NativeRecordListing.statement(
+            fixture.sourceOpening.accountUnit, book: classified, through: fixture.day)
+        let credit = try NativeRecordListing.statement(
+            fixture.destinationOpening.accountUnit, book: classified, through: fixture.day)
+        #expect(debit.lines.first?.classifications == [part])
+        #expect(credit.lines.first?.classifications == [])
+        #expect(debit.lines.first?.movements.count == 2)
+        #expect(credit.lines.first?.movements.count == 1)
+    }
+
     @Test func aStatementBeforeTheOpeningIsRefused() throws {
         let unit = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
         let opening = try #require(book.openings.first { $0.accountUnit.id == unit.id })
@@ -51,13 +73,24 @@ struct NativeRecordListingTests {
         }
     }
 
-    @Test func theCSVHasOneQuotedRowPerRecordAndAccount() throws {
-        let csv = try NativeRecordListing.csv(book.events, book: book)
-        #expect(Data(csv.utf8).starts(with: NativeCSVCell.byteOrderMark))
-        let rows = csv.dropFirst().split(separator: "\n").map(String.init)
-        #expect(rows.first == #""Date","Account","Amount","Currency","Payee","Category","Note""#)
+    @Test func theCSVKeepsBothTransferLegsAndTheFeeSeparate() throws {
+        let result = try NativeRecordCSV.encode(book.events.map(\.id), book: book)
+        #expect(result.data.starts(with: NativeCSVCell.byteOrderMark))
+        let table = try NativeBankFileReader.read(result.data, fileName: "Records.csv")
+        let rows = table.sheets[0].rows
         #expect(rows.count == 3)
-        #expect(rows.contains(#""2026-09-24","[text] Source","-102","EUR","","","""#))
-        #expect(rows.contains(#""2026-09-24","[text] Destination","100","EUR","","","""#))
+        #expect(rows.map { $0[1] } == ["transferPrincipal", "transferPrincipal", "fee"])
+        #expect(rows.map { $0[2] } == ["-100", "100", "-2"])
+        #expect(rows.map { $0[4] } == ["[text] Source", "[text] Destination", "[text] Source"])
+        #expect(rows.allSatisfy { $0[0] == "2026-09-24" && $0[3] == "EUR" })
+        #expect(Set(rows.map { $0[8] }).count == 1)
+        #expect(rows[0][9] == rows[1][9] && rows[1][9] != rows[2][9])
+        #expect(Set(rows.map { $0[10] }).count == 3)
+    }
+
+    @Test func aMissingOrDuplicateRecordCannotProduceAPartialFile() throws {
+        let id = try #require(book.events.first?.id)
+        #expect(throws: DomainValidationError.conflict) { try NativeRecordCSV.encode([id, .init()], book: book) }
+        #expect(throws: DomainValidationError.conflict) { try NativeRecordCSV.encode([id, id], book: book) }
     }
 }

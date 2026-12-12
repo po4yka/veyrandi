@@ -24,7 +24,8 @@
             let now = choices.instant
             let space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-            let scope = try NativeAccountAnalysisRequest.scope(spaceID: space, domains: domains)
+            let scope = try NativeAccountAnalysisRequest.scope(
+                spaceID: space, domains: domains, period: spending.period)
             let funding: ServicePayer = model.provider == nil ? .application : .userAccount(principal)
             let recipients = model.recipients
             let consent = ConsentScope(

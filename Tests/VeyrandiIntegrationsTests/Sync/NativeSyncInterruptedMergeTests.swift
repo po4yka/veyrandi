@@ -145,7 +145,7 @@ struct NativeSyncIdentityTests {
     }
 }
 
-private actor RefuseConflictState: NativeSyncStateStore {
+actor RefuseConflictState: NativeSyncStateStore {
     func copyTarget(spaceID: SpaceID) async throws -> NativeCloudCopyTarget? {
         try await disk.copyTarget(spaceID: spaceID)
     }

@@ -13,6 +13,7 @@ enum ReportAssociationValidation {
         let tags = Set(read.associations.tags.map(\.id))
         let contexts = Set(read.associations.contexts.map(\.id))
         guard selection.accounts.allSatisfy({ accounts.contains($0.id) }),
+            selection.units.allSatisfy({ index.accountByUnit[$0.id] != nil }),
             selection.categories.allSatisfy({ categories.contains($0.id) }),
             selection.counterparties.allSatisfy({ counterparties.contains($0.id) }),
             selection.tags.allSatisfy({ tags.contains($0.id) }),

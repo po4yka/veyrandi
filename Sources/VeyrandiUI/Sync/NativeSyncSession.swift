@@ -105,9 +105,10 @@ public final class NativeSyncSession {
     public func hideKit() { revealedKit = nil }
 
     @discardableResult
-    public func dismiss(_ conflict: NativeSyncConflict) async -> Bool {
-        await run {
-            try await engine.dismiss(conflict)
+    public func dismiss(_ review: NativeSyncConflictVersions) async -> Bool {
+        if review.status == .applied { return await keepRejected(review) }
+        return await run {
+            try await engine.dismiss(review)
             publish(try await engine.status())
         }
     }
@@ -126,10 +127,10 @@ public final class NativeSyncSession {
     }
 
     @discardableResult
-    public func keepRejected(_ conflict: NativeSyncConflict) async -> Bool {
+    public func keepRejected(_ review: NativeSyncConflictVersions) async -> Bool {
         var kept = false
         await run {
-            try await engine.keepRejected(conflict)
+            try await engine.keepRejected(review)
             kept = true
             await ledger.load()
             publish(try await engine.status())

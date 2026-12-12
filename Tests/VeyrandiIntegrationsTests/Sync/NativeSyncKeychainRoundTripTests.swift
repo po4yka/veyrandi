@@ -203,7 +203,9 @@ struct CloudKitSyncTransportBoundaryTests {
         #expect(try await engine.status() == .off)
         #expect(try await engine.sync(at: Date(timeIntervalSince1970: 1_790_208_000)) == .off)
         #expect(try await engine.recoveryKit() == nil)
-        try await engine.dismiss(.init(operationID: UUID(), origin: .otherDevice, committedAt: .distantPast))
+        await #expect(throws: NativeSyncError.operationConflict) {
+            try await engine.versions(of: .init(operationID: UUID(), origin: .otherDevice, committedAt: .distantPast))
+        }
         try await engine.disable()
         #expect(try await engine.status() == .off)
         #expect(try await keys.key(spaceID: space) == nil)

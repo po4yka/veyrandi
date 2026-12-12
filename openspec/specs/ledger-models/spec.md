@@ -1574,3 +1574,35 @@ Add SHALL separate manual entry from automatic field entry and identify the save
 #### Scenario: Microphone access is off
 - **WHEN** the person taps the voice option marked with the microphone state
 - **THEN** the sheet offers the reason and other input methods without starting a recording
+
+### Requirement: Currency-bound transfer entry
+The editor SHALL invalidate the received amount and quote when the destination currency changes. A saved transfer SHALL disclose the debit, credit and fee with their currencies and respect hidden amounts.
+
+#### Scenario: Replace a destination
+- **WHEN** a person changes USD 100 to EUR 90 at 0.90 to a GEL destination
+- **THEN** the source stays and saving requires fresh received terms even after draft recovery
+
+#### Scenario: Transfer receipt
+- **WHEN** USD 100 buys EUR 90 with a USD 2 fee
+- **THEN** confirmation accounts for the full USD 102 debit and EUR 90 credit and identifies the fee
+
+### Requirement: Indexed operation identity
+A book SHALL resolve a submitted operation by identity without a full history scan and SHALL preserve the original outcome across reopen.
+
+#### Scenario: Recover an acknowledgement
+- **WHEN** an accepted expense is submitted again after reopen
+- **THEN** an identical request returns its receipt once and a changed request with that identity fails
+
+### Requirement: Bind draft terms to the actual currency
+A transfer draft SHALL retain the currency of its received amount. The app SHALL reject a stale quote even if the account unit keeps its ID.
+
+#### Scenario: Currency changes while the draft is paused
+- **WHEN** an unused destination changes currency before the transfer resumes
+- **THEN** the person must enter new terms and can keep the source amount and fee
+
+### Requirement: Scope the outcome of review cancellation
+A receipt SHALL establish success only for a review in the same store and for the same owner.
+
+#### Scenario: Matching command in another store
+- **WHEN** the person discards a retained review from another store with a matching local receipt
+- **THEN** only that review is discarded and the local receipt stays intact

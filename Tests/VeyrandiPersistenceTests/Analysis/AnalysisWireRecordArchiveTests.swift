@@ -6,6 +6,22 @@ import VeyrandiCore
 
 @Suite("Analysis history archive format")
 struct AnalysisWireRecordArchiveTests {
+    @Test func cardPeriodsRetainTheirBoundsAndImportChoice() throws {
+        let today = try FinancialDate(year: 2026, month: 11, day: 18)
+        let year = try NativeSubscriptionPlan.window(after: today)
+        let weeks = NativeSpendingRequest.Period.weeks(
+            ending: try today.adding(days: -3), includesImported: false, category: .init())
+        let work = try NativeWorkAnalysis(
+            cost: Money("15", currency: .eur), hours: ExactDecimal("1.25"), pay: .gross,
+            converted: true, rounded: false)
+        for period in [weeks, .work(try .init(start: today, end: today), work), .subscriptionYear(year)] {
+            let request = NativeSpendingRequest(period: period, currency: .eur)
+            let data = try JSONEncoder().encode(AnalysisWireSpendingRequest(request))
+            let restored = try JSONDecoder().decode(AnalysisWireSpendingRequest.self, from: data).value()
+            #expect(restored == request)
+        }
+    }
+
     @Test("A failed attempt keeps its failure code across a history reopen")
     func failureCodeSurvivesReopen() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()

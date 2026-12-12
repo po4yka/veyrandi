@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeAccountDetail: View {
+        var exportScope = NativeRecordExportScope()
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let spaceID: UUID
         let unitID: UUID
@@ -139,14 +140,14 @@
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
-            guard !hidden, let today = ledger.financialDay(referenceDate),
+            guard !hidden, let request = exportScope.request, let today = ledger.financialDay(referenceDate),
                 let opening = book.openings.first(where: {
                     $0.accountUnit.id == unit.id && $0.metadata.state.hasFinancialEffect
                 }),
                 today >= opening.date
             else { return nil }
             return .statement(
-                unit, book: book, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
+                unit.id, request: request, through: today, locale: locale)
         }
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {

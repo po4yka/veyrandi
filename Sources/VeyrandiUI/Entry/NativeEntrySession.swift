@@ -59,6 +59,7 @@ public final class NativeEntrySession {
         let loaded = await loadDefaults()
         var value = NativeEntryDraft(
             spaceID: ledger.spaceID, date: date, kind: kind, inputLocaleIdentifier: locale.identifier)
+        inputMode = mode
         if loaded, let book = ledger.book, let defaults {
             defaultSelection = defaults.selection(in: book)
         } else {
@@ -74,7 +75,7 @@ public final class NativeEntrySession {
                 value.category = category
             }
         }
-        await beginEditing(value, mode: mode)
+        await beginCleanDraft(value)
     }
 
     public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
@@ -108,6 +109,8 @@ public final class NativeEntrySession {
         busy = true
         defer { busy = false }
         inputMode = .fullForm; defaultSelection = .unassigned
+        var value = value
+        if let book { value.checkDestination(in: book) }
         draft = value; saved = false
         await persist(value)
     }
@@ -115,10 +118,12 @@ public final class NativeEntrySession {
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
         initialDraft = nil
+        var value = value
+        if let book { value.checkDestination(in: book) }
         draft = value; saved = false; inputMode = .fullForm
         if let prepared = value.prepared {
             await ledger.load()
-            if ledger.failure == nil, ledger.book?.journal.contains(where: { $0.command == prepared.command }) == true {
+            if ledger.failure == nil, ledger.book?.accepted(prepared.command) == true {
                 saved = true
             }
         }
@@ -143,6 +148,7 @@ public final class NativeEntrySession {
             let currencies = [oldSource, value.source].map { old in book.units.first { $0.id == old?.id }?.currency }
             if value.foreignCurrency != nil, currencies[0] == currencies[1] { value.rateText = oldRate }
         }
+        if let book { value.checkDestination(in: book) }
         if oldKind != value.kind, let book = ledger.book {
             do { value = try value.selectingKind(value.kind, in: book) } catch { failure = .changedSource; return }
         }
@@ -208,6 +214,14 @@ public final class NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    var receipt: NativeEntryReceipt? {
+        guard saved, let draft, let book else { return nil }
+        do { return try NativeEntryReceipt(draft, in: book) } catch {
+            NativeFailureLog.record("entry receipt", error)
+            return nil
+        }
+    }
+
     public func reviewAgain() async {
         guard !busy, var value = draft, let prepared = value.prepared else { return }
         busy = true
@@ -221,6 +235,7 @@ extension NativeEntrySession {
         case .discarded:
             do {
                 value = try value.startingFreshReview()
+                if let book { value.checkDestination(in: book) }
                 try await ledger.saveDraft(value)
                 draft = value; failure = nil
             } catch { failure = .draftStorage }
@@ -240,17 +255,13 @@ extension NativeEntrySession {
         }
     }
 
-    func beginEditing(_ value: NativeEntryDraft, mode: NativeEntryMode) async {
+    func beginCleanDraft(_ value: NativeEntryDraft) async {
         initialDraft = value
-        draft = value
-        saved = false
-        inputMode = mode
+        draft = value; saved = false
         await persist(value)
     }
 
-    func attachmentsWillChange() {
-        initialDraft = nil
-    }
+    func attachmentsWillChange() { initialDraft = nil }
 
     func canCloseWithoutConfirmation() async -> Bool {
         guard !busy, !saved, let value = draft, var initial = initialDraft else { return false }

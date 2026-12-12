@@ -8,7 +8,7 @@ enum NativeRecordCommand {
     ) throws -> LedgerCommand {
         let sorted = events.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = try sorted.map { event -> ExpectedLedgerRevision in
-            guard let source = book.events.first(where: { $0.id == event.id }) else {
+            guard let source = book.event(id: event.id) else {
                 throw DomainValidationError.missingReference("selected record")
             }
             return .init(
@@ -36,7 +36,9 @@ enum NativeRecordCommand {
 
     static func requireCurrent(_ event: LedgerEvent, in book: LedgerBook) throws {
         try event.metadata.require(spaceID: book.spaceID)
-        guard book.events.contains(event), event.metadata.state.isActive else { throw DomainValidationError.conflict }
+        guard book.event(id: event.id) == event, event.metadata.state.isActive else {
+            throw DomainValidationError.conflict
+        }
     }
 }
 

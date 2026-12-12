@@ -4,6 +4,8 @@ public import VeyrandiCore
 public enum NativeRecordListing {
     public struct Line: Hashable, Sendable {
         public let event: LedgerEvent
+        public let movements: [AccountMovement]
+        public let classifications: [ClassificationSplit]
         public let amount: Money
         public let balance: Money
     }
@@ -34,41 +36,16 @@ public enum NativeRecordListing {
         var balance = opening.amount
         var lines: [Line] = []
         for event in events {
-            let amount = try event.movements.filter { $0.accountUnit.id == unit.id }
-                .reduce(Money("0", currency: record.currency)) { try $0.adding($1.amount) }
+            let movements = event.movements.filter { $0.accountUnit.id == unit.id }
+            let components = Set(movements.map(\.component.id))
+            let classifications = event.content.classifications.filter { components.contains($0.component.id) }
+            let amount = try movements.reduce(Money("0", currency: record.currency)) { try $0.adding($1.amount) }
             balance = try balance.adding(amount)
-            lines.append(.init(event: event, amount: amount, balance: balance))
+            lines.append(
+                .init(
+                    event: event, movements: movements, classifications: classifications,
+                    amount: amount, balance: balance))
         }
         return .init(unit: record, openingDate: opening.date, opening: opening.amount, lines: lines, closing: balance)
-    }
-
-    public static func csv(_ events: [LedgerEvent], book: LedgerBook) throws -> String {
-        let header = NativeCSVCell.row(
-            ["Date", "Account", "Amount", "Currency", "Payee", "Category", "Note"].map { .scalar($0) })
-        let rows = try events.flatMap { event in
-            let payee = event.components.compactMap(\.counterparty).first.flatMap { reference in
-                book.catalog.counterparties.first { $0.id == reference.id }?.name
-            }
-            let category = event.content.classifications.compactMap(\.category).first.flatMap { reference in
-                book.catalog.categories.first { $0.id == reference.id }?.name
-            }
-            let date = event.dates.financialDate
-            let unitIDs = event.movements.map(\.accountUnit.id).reduce(into: [EntityID<AccountUnit>]()) {
-                if !$0.contains($1) { $0.append($1) }
-            }
-            return try unitIDs.map { id in
-                let movements = event.movements.filter { $0.accountUnit.id == id }
-                let amount = try movements.dropFirst().reduce(movements[0].amount) { try $0.adding($1.amount) }
-                let unit = book.units.first { $0.id == id }
-                let account = unit.flatMap { unit in book.accounts.first { $0.id == unit.account.id } }
-                return NativeCSVCell.row([
-                    .scalar(String(format: "%04d-%02d-%02d", date.year, date.month, date.day)),
-                    .text(account?.name ?? ""), .scalar(amount.amount.canonicalString),
-                    .scalar(amount.currency.code), .text(payee ?? ""), .text(category ?? ""),
-                    .text(event.content.note ?? ""),
-                ])
-            }
-        }
-        return "\u{FEFF}" + ([header] + rows).joined(separator: "\n") + "\n"
     }
 }

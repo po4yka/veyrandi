@@ -107,7 +107,7 @@ enum NativeAskAISuggestionText {
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 6) {
                     row("Period", range(details.period))
-                    row("Compared with", range(details.previous))
+                    if let previous = details.previous { row("Compared with", range(previous)) }
                     row("Data as of", day(details.cutoff))
                     row("Records read", details.recordsRead.formatted(.number.locale(locale)))
                     ForEach(NativeConversationDomain.allCases, id: \.self) { domain in
@@ -177,14 +177,20 @@ enum NativeAskAISuggestionText {
                 } label: {
                     Text.shell("Question")
                 }
-                LabeledContent {
-                    Text(
-                        verbatim: detail.accounts.map {
-                            NativeAnalysisAccountPresentation.name($0, hidden: hidden, locale: locale)
-                        }.joined(separator: ", ")
-                    ).foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Accounts")
+                if record.prepared.request.spending.period.isCard {
+                    NativeCardScopeLabel(
+                        period: record.prepared.request.spending.period, current: detail.details.period,
+                        previous: detail.details.previous, accounts: record.prepared.request.selectedUnits.count)
+                } else {
+                    LabeledContent {
+                        Text(
+                            verbatim: detail.accounts.map {
+                                NativeAnalysisAccountPresentation.name($0, hidden: hidden, locale: locale)
+                            }.joined(separator: ", ")
+                        ).foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Accounts")
+                    }
                 }
                 LabeledContent {
                     Text.shell("Turn \(detail.turn) of \(detail.turns)").foregroundStyle(Lumen.secondaryInk)

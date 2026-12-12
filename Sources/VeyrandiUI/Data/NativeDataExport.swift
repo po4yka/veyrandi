@@ -229,7 +229,7 @@
         @ViewBuilder private func capturedFamilies(_ delivery: NativeDataDeliverySnapshot) -> some View {
             if case .recordCSV = delivery.prepared.payload {
                 Text.shell(
-                    "CSV contains current opening and account-movement rows."
+                    "CSV contains opening balances, account movements and category allocations."
                 )
                 Text.shell("CSV cannot restore drafts, settings or financial history.")
                 Text.shell("Attachment files are not in this file. Use an encrypted backup to keep them.")

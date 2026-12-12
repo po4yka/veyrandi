@@ -22,13 +22,7 @@ extension LedgerBook {
     func appendingPlainExpense(_ command: LedgerCommand, at instant: Date) throws -> LedgerCommandApplication? {
         guard !events.isEmpty, let event = command.independentExpense, capital == .init(), planning == .init(),
             !execution.purgedEventIDs.contains(event.id),
-            !execution.importedReceipts.contains(where: {
-                $0.destinationResult.id.rawValue == command.identity.operationID
-            }),
-            !events.contains(where: { prior in
-                prior.id == event.id || prior.components.contains { $0.id == event.components[0].id }
-                    || prior.movements.contains { $0.id == event.movements[0].id }
-            })
+            index.canAppend(event, operationID: command.identity.operationID)
         else { return nil }
         let basis = try LedgerBook(spaceID: spaceID, accounts: accounts, units: units)
         let one = try basis.applying(command, at: instant, validateCompleteBook: true)
@@ -59,6 +53,14 @@ extension LedgerBook {
             journal: history.journal, trash: prior.trash, revisions: history.revisions,
             importedReceipts: prior.execution.importedReceipts, purgedEventIDs: prior.execution.purgedEventIDs,
             purgedOperationIDs: prior.execution.purgedOperationIDs)
+        if events.count == prior.events.count + 1, let event = events.last, let record = history.journal.last {
+            var updated = prior.index
+            updated.index(event, at: prior.events.count)
+            updated.receipts[record.command.identity.operationID] = prior.journal.count
+            index = updated
+        } else {
+            index = Self.makeIndex(events: events, execution: execution)
+        }
         amountBounds = bounds
     }
 }

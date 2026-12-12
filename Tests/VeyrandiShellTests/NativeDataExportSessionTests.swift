@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 @MainActor
@@ -92,6 +93,19 @@ struct NativeDataExportSessionTests {
         #expect(session.delivery?.prepared == original)
         #expect(await fixture.captureCalls.read() == 1)
         #expect(await fixture.repository.commits == 0)
+    }
+
+    @Test func roleChangeBlocksAnAlreadyApprovedExport() async throws {
+        let fixture = try ExportPresentationFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        let session = fixture.session()
+        await session.prepare(format: .json, spaceIDs: [fixture.book.spaceID])
+        let original = try #require(session.delivery?.prepared)
+        await session.approveJSON()
+        try fixture.access.save(.init(spaceID: fixture.book.spaceID, role: .editor, issuedAt: Date()))
+        #expect(await session.begin() == nil)
+        #expect(session.failed)
+        #expect(session.delivery?.state == .ready && session.delivery?.prepared == original)
     }
 
     @Test func changedAccessBlocksDisclosureWithoutReplacingOriginalArtifact() async throws {

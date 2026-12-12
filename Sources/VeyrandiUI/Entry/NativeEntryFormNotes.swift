@@ -122,40 +122,63 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
-        private var event: LedgerEvent? {
-            guard let id = entry.draft?.eventID else { return nil }
-            return entry.book?.events.first { $0.id == id }
-        }
-
         var body: some View {
-            if let event, let book = entry.book {
-                let payee = event.components.compactMap(\.counterparty).first.flatMap { reference in
-                    book.catalog.counterparties.first { $0.id == reference.id }?.name
-                }
-                let movement = event.movements.first
+            if let receipt = entry.receipt, let book = entry.book {
                 VStack(spacing: 4) {
-                    if let payee, !hidden { Text(verbatim: payee) }
-                    if let movement {
-                        if !hidden, let unit = book.units.first(where: { $0.id == movement.accountUnit.id }),
-                            let account = book.accounts.first(where: { $0.id == unit.account.id })
-                        {
-                            Text(verbatim: account.name).font(.subheadline)
-                        }
-                        if !hidden, event.content.classifications.count == 1,
-                            let reference = event.content.classifications.first?.category,
-                            let category = book.catalog.categories.first(where: { $0.id == reference.id })
-                        {
-                            Text(verbatim: category.name).font(.subheadline)
-                        }
-                        Text(verbatim: hidden ? "••••" : Localizer(locale: locale).money(movement.amount, signed: true))
-                            .monospacedDigit().fixedSize(horizontal: true, vertical: false)
-                            .accessibilityLabel(Text.shell("Amount hidden"), isEnabled: hidden)
+                    if hidden {
+                        Text(verbatim: "••••")
+                            .accessibilityLabel(Text.shell("Amount hidden"))
                             .accessibilityIdentifier("native.entry.saved.amount")
+                    } else {
+                        details(receipt, book: book)
                     }
                 }
             } else {
                 Text.shell("Your record is stored in this space.")
             }
+        }
+
+        @ViewBuilder private func details(_ receipt: NativeEntryReceipt, book: LedgerBook) -> some View {
+            let event = receipt.event
+            if let payee = event.components.compactMap(\.counterparty).first.flatMap({ reference in
+                book.catalog.counterparties.first { $0.id == reference.id }?.name
+            }) {
+                Text(verbatim: payee)
+            }
+            account(receipt.source, book: book)
+            if event.content.classifications.count == 1,
+                let reference = event.content.classifications.first?.category,
+                let category = book.catalog.categories.first(where: { $0.id == reference.id })
+            {
+                Text(verbatim: category.name).font(.subheadline)
+            }
+            amount(receipt.sourceAmount, identifier: "native.entry.saved.amount")
+            if let fee = receipt.fee {
+                HStack {
+                    Text.shell("Fee included")
+                    Text(verbatim: Localizer(locale: locale).money(fee))
+                        .monospacedDigit().accessibilityIdentifier("native.entry.saved.fee")
+                }
+                .font(.subheadline)
+            }
+            if let credit = receipt.credit {
+                account(credit.accountUnit, book: book)
+                amount(credit.amount, identifier: "native.entry.saved.received")
+            }
+        }
+
+        @ViewBuilder private func account(_ ref: ScopedReference<AccountUnit>, book: LedgerBook) -> some View {
+            if let unit = book.units.first(where: { $0.id == ref.id }),
+                let account = book.accounts.first(where: { $0.id == unit.account.id })
+            {
+                Text(verbatim: account.name).font(.subheadline)
+            }
+        }
+
+        private func amount(_ value: Money, identifier: String) -> some View {
+            Text(verbatim: Localizer(locale: locale).money(value, signed: true))
+                .foregroundStyle(.primary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(identifier)
         }
     }
 

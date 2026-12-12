@@ -8,7 +8,7 @@ public enum NativeInvestmentPriceSubmission {
         _ prepared: NativeInvestmentPricePrepared, ledger: NativeLedgerSession, at instant: Date
     ) async -> Bool {
         guard !ledger.isSaving, !ledger.isLoading, !Task.isCancelled else { return false }
-        if ledger.financialRead?.ledger.journal.contains(where: { $0.command == prepared.command }) == true {
+        if ledger.financialRead?.ledger.accepted(prepared.command) == true {
             return await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
         }
         if let original = ledger.pendingReviews.first(where: {

@@ -100,7 +100,8 @@ extension NativeAppView {
                 registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
         }
         dataExport = NativeDataExportSession(
-            registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
+            registry: registry, access: NativeSpaceAccessDisk(root: configuration.rootURL),
+            source: { try await capture.resolver.source(spaceID: $0) },
             services: NativeLedgerComposition.exportServices(deliveries: deliveries),
             capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
             now: Date.init, mayDisclose: { mayDisclose })

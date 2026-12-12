@@ -26,6 +26,17 @@ extension NativeEntryDraft {
         return result
     }
 
+    public mutating func checkDestination(in book: LedgerBook) {
+        guard prepared == nil, kind == .transfer else { return }
+        let current = book.units.first {
+            $0.id == destination?.id && destination?.spaceID == book.spaceID && $0.metadata.state.isActive
+        }?.currency
+        guard destinationCurrency != current || current == nil else { return }
+        destinationCurrency = current
+        receivedText = ""
+        rateText = ""
+    }
+
     public func selectingCurrency(_ currency: Currency, in book: LedgerBook) throws -> Self {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         guard prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
@@ -45,6 +56,7 @@ extension NativeEntryDraft {
     public func selectingKind(_ value: NativeEntryKind, in book: LedgerBook) throws -> Self {
         var result = self
         result.kind = value
+        if value != .transfer { result.destinationCurrency = nil }
         guard value == .transfer, foreignCurrency != nil else { return result }
         result.foreignCurrency = nil; result.amountText = ""; result.rateText = ""
         result.amountCurrency = book.units.first { $0.id == source?.id }?.currency

@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct TransactionsRoot: View {
+        var exportScope = NativeRecordExportScope()
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
@@ -190,7 +191,12 @@
                 select: { shell.transactions.selecting = true },
                 filters: { filtersPresented = true },
                 importStatement: { importPresented = true },
-                export: hidden || records.isEmpty ? nil : ledger.book.map { (records, $0) })
+                export: hidden || records.isEmpty
+                    ? nil
+                    : exportScope.request.map {
+                        NativeCSVDocument(
+                            fileName: Localizer(locale: locale)("Records"), records: records.map(\.id), request: $0)
+                    })
         }
 
         private var openRecord: Binding<EntityID<LedgerEvent>?> {

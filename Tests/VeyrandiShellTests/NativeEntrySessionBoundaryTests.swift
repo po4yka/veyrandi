@@ -192,6 +192,71 @@ extension NativeEntrySessionBoundaryTests {
         #expect(entry.failure == .changedSource && entry.draft?.source == dollars)
     }
 
+    @Test func destinationChangeInvalidatesTheQuoteAcrossDraftRecovery() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let usd = try await harness.addAccount(currency: .usd)
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = usd
+        }
+        await entry.change {
+            $0.amountText = "100"; $0.receivedText = "90"; $0.rateText = "0.90"; $0.feeText = "2"
+        }
+        await entry.change { $0.destination = gel }
+        let id = try #require(entry.draft?.id)
+        #expect(await entry.pause())
+        #expect(await entry.resumeSavedDraft(id: id))
+        let draft = try #require(entry.draft)
+        #expect(draft.amountText == "100" && draft.feeText == "2")
+        #expect(draft.receivedText.isEmpty && draft.rateText.isEmpty)
+        await entry.save(amounts: nil)
+        #expect(!entry.saved && entry.book?.events.isEmpty == true)
+        await entry.change {
+            $0.receivedText = "300"; $0.rateText = "3"
+        }
+        let rate = try NativeEntryRate.basis(
+            for: #require(entry.draft), source: .eur, destination: .gel, rates: [], locale: Locale(identifier: "en_US"))
+        await entry.save(
+            amounts: .init(
+                amount: try Money("100", currency: .eur), received: try Money("300", currency: .gel),
+                fee: try Money("2", currency: .eur), rate: rate))
+        let receipt = try #require(entry.receipt)
+        #expect(receipt.sourceAmount == (try Money("-102", currency: .eur)))
+        #expect(receipt.credit?.amount == (try Money("300", currency: .gel)))
+        #expect(receipt.fee == (try Money("2", currency: .eur)))
+        let book = try #require(entry.book)
+        let recent = try NativeEntryRecentOperation.recent(in: book, asOf: draft.date)
+        let operation = try #require(recent.first { $0.event.id == receipt.event.id })
+        #expect(operation.amount == (try Money("100", currency: .eur)))
+        #expect(operation.received == receipt.credit?.amount && operation.fee == receipt.fee)
+        await entry.repeatRecent(operation, date: draft.date, locale: .init(identifier: "en_US"))
+        let repeated = try #require(entry.draft)
+        #expect(repeated.destinationCurrency == .gel && !repeated.rateText.isEmpty && !repeated.receivedText.isEmpty)
+        await entry.change { $0.destination = usd }
+        let changed = try #require(entry.draft)
+        #expect(changed.destinationCurrency == .usd && changed.receivedText.isEmpty && changed.rateText.isEmpty)
+        #expect(await entry.canCloseWithoutConfirmation() == false)
+        #expect(await entry.discard())
+        #expect(entry.draft == nil && entry.book == book)
+    }
+
+    @Test func aNewDestinationInTheSameCurrencyPreservesManualTerms() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let first = try await harness.addAccount(currency: .usd)
+        let second = try await harness.addAccount(currency: .usd, name: "Cash USD")
+        await entry.change {
+            $0.kind = .transfer; $0.destination = first
+        }
+        await entry.change {
+            $0.receivedText = "90"; $0.rateText = "0.90"
+        }
+        await entry.change { $0.destination = second }
+        #expect(entry.draft?.receivedText == "90")
+        #expect(entry.draft?.rateText == "0.90")
+    }
+
     @Test func editingATransferShowsItsReceivedAmountAndFeeInTheFormLocale() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry
@@ -348,12 +413,12 @@ private struct EntryBoundaryHarness {
         return try #require(entry.ledger.book?.events.first)
     }
 
-    func addAccount(currency: Currency) async throws -> ScopedReference<AccountUnit> {
+    func addAccount(currency: Currency, name: String? = nil) async throws -> ScopedReference<AccountUnit> {
         let read = try #require(entry.ledger.financialRead)
         let setup = NativeAccountSetup()
         let command = try setup.command(
             .init(
-                name: "Second " + currency.code, type: .cash, opening: Money("0", currency: currency),
+                name: name ?? "Second " + currency.code, type: .cash, opening: Money("0", currency: currency),
                 date: FinancialDate(year: 2026, month: 9, day: 24)),
             spaceID: read.ledger.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
         _ = try await repository.commit(command, expectedBasis: read.basis, at: Date())

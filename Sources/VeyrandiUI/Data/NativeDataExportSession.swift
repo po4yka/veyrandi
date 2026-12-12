@@ -38,6 +38,7 @@ public final class NativeDataExportSession {
     }
 
     let registry: any NativeLocalDataRegistry
+    let access: any NativeSpaceAccessStore
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let services: NativeDataExportServices
     private let capture: @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive
@@ -52,13 +53,13 @@ public final class NativeDataExportSession {
     private var preparationTask: Task<NativePreparedDataDelivery, any Error>?
 
     public init(
-        registry: any NativeLocalDataRegistry,
+        registry: any NativeLocalDataRegistry, access: any NativeSpaceAccessStore,
         source: @escaping @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource,
         services: NativeDataExportServices,
         capture: @escaping @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive,
         now: @escaping @Sendable () -> Date, mayDisclose: @escaping @MainActor () -> Bool
     ) {
-        self.registry = registry; resolveSource = source; self.services = services
+        self.registry = registry; self.access = access; resolveSource = source; self.services = services
         self.capture = capture; self.now = now; self.mayDisclose = mayDisclose
     }
     public func load() async {
@@ -79,6 +80,7 @@ public final class NativeDataExportSession {
         defer { isBusy = false; preparationTask = nil }
         do {
             let current = try await registry.read()
+            try requireExport(spaceIDs)
             let archive = try await capture(spaceIDs, now(), format)
             guard ticket == generation else { throw CancellationError() }
             guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs else {
@@ -146,12 +148,17 @@ public final class NativeDataExportSession {
             }
             guard mayDisclose() else { throw CancellationError() }
             let attempt = try await job.begin(operationID: delivery.prepared.id)
-            guard mayDisclose(), ticket == generation else {
+            do {
+                self.delivery = try await job.snapshot()
+                try await requireDisclosure(delivery.prepared, registry: registryReview)
+                guard ticket == generation else { throw CancellationError() }
+                try Task.checkCancellation()
+            } catch {
                 try await job.record(.cancelled, operationID: attempt.artifactID, attemptID: attempt.id)
                 self.delivery = try await job.snapshot()
-                return nil
+                throw error
             }
-            self.delivery = try await job.snapshot(); failed = false
+            failed = false
             platformSaveReported = false; byteVerification = nil
             return attempt
         } catch { failed = true; return nil }
@@ -216,5 +223,12 @@ extension NativeDataExportSession {
             else { throw DomainValidationError.conflict }
         }
         guard try await registry.read() == current, mayDisclose() else { throw DomainValidationError.conflict }
+        try requireExport(prepared.archive.books.map { $0.source.basis.spaceID })
+    }
+
+    private func requireExport(_ books: [SpaceID]) throws {
+        for id in books {
+            try access.require(.export, spaceID: id, at: now())
+        }
     }
 }

@@ -1,34 +1,34 @@
 public import Foundation
+import VeyrandiCore
 
 extension NativeSyncEngine {
-    public func dismiss(_ conflict: NativeSyncConflict) async throws {
-        try await queue.run { try await self.dismissed(conflict) }
-    }
-
-    private func dismissed(_ conflict: NativeSyncConflict) async throws {
-        guard var state = try await services.state.read(spaceID: spaceID) else { return }
-        state.dismissed.insert(conflict.operationID)
-        try await services.state.save(state, spaceID: spaceID)
-    }
-
     public func versions(of conflict: NativeSyncConflict) async throws -> NativeSyncConflictVersions {
-        guard let command = try await held(conflict) else { return .init(records: []) }
+        guard let state = try await services.state.read(spaceID: spaceID),
+            !state.dismissed.contains(conflict.operationID),
+            let command = state.held.first(where: { $0.operationID == conflict.operationID })
+        else { throw NativeSyncError.operationConflict }
         return try await ledger().versions(of: command, spaceID: spaceID)
     }
 
-    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date? = nil) async throws {
-        let instant = instant ?? now()
-        try await queue.run {
-            guard let command = try await self.held(conflict),
-                try await self.services.state.read(spaceID: self.spaceID)?.dismissed.contains(conflict.operationID)
-                    != true
-            else { return }
-            try await self.ledger().reapply(command, spaceID: self.spaceID, at: instant)
-            try await self.dismissed(conflict)
-        }
+    public func dismiss(_ review: NativeSyncConflictVersions) async throws {
+        try await resolve(review, keepRejected: false, at: now())
     }
 
-    private func held(_ conflict: NativeSyncConflict) async throws -> NativeSyncCommand? {
-        try await services.state.read(spaceID: spaceID)?.held.first { $0.operationID == conflict.operationID }
+    public func keepRejected(_ review: NativeSyncConflictVersions, at instant: Date? = nil) async throws {
+        try await resolve(review, keepRejected: true, at: instant ?? now())
+    }
+
+    private func resolve(_ review: NativeSyncConflictVersions, keepRejected: Bool, at instant: Date) async throws {
+        try await queue.run {
+            guard review.basis.spaceID == self.spaceID,
+                var state = try await self.services.state.read(spaceID: self.spaceID)
+            else { throw NativeSyncError.operationConflict }
+            let id = review.command.operationID
+            guard state.held.contains(review.command) else { throw NativeSyncError.operationConflict }
+            try await self.ledger().resolve(
+                review, keepRejected: keepRejected, alreadyDismissed: state.dismissed.contains(id), at: instant)
+            guard state.dismissed.insert(id).inserted else { return }
+            try await self.services.state.save(state, spaceID: self.spaceID)
+        }
     }
 }

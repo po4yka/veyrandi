@@ -17,6 +17,7 @@
         @State var draft = ""
         @State var sentQuestion = ""
         @State var period = NativeSpendingPeriodChoice.month
+        @State var cardScope: ShellAIScopeRequest?
         @State var chosenStart: Date?
         @State var chosenUnits: Set<EntityID<AccountUnit>>?
         @State var domains: Set<NativeConversationDomain> = []
@@ -47,14 +48,22 @@
         var ready: Bool { if case .available = session?.readiness { true } else { false } }
 
         var disclosure: NativeAnalysisAccountDisclosure? {
-            ledger.financialRead.map { .init(read: $0, hidden: hidden) }
+            ledger.financialRead.map {
+                .init(
+                    read: $0, hidden: hidden,
+                    includingArchived: cardScope?.spending.period.includesHistoricalAccounts == true)
+            }
         }
 
         private var activeUnits: Set<EntityID<AccountUnit>> {
-            Set(ledger.financialRead?.ledger.units.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
+            guard let read = ledger.financialRead else { return [] }
+            return Set(NativeAnalysisAccountDisclosure.eligibleUnits(in: read, includingArchived: false).map(\.id))
         }
 
-        var units: Set<EntityID<AccountUnit>> { (chosenUnits ?? activeUnits).intersection(activeUnits) }
+        var units: Set<EntityID<AccountUnit>> {
+            if let cardScope { return chosenUnits ?? cardScope.units }
+            return (chosenUnits ?? activeUnits).intersection(activeUnits)
+        }
         private var unitsBinding: Binding<Set<EntityID<AccountUnit>>> {
             Binding(get: { units }, set: { chosenUnits = $0 })
         }
@@ -66,7 +75,7 @@
         private var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
 
         var canSend: Bool {
-            ready && !busy && !units.isEmpty && !needsReveal
+            ready && !busy && (!units.isEmpty || cardScope?.spending.period.requiresAccounts == false) && !needsReveal
                 && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
 
@@ -121,7 +130,7 @@
             .sheet(isPresented: $scopeSheet) {
                 NativeConversationScopeSheet(
                     units: unitsBinding, period: $period, start: startBinding,
-                    domains: $domains, disclosure: disclosure)
+                    domains: $domains, cardScope: $cardScope, disclosure: disclosure)
             }
             .sheet(isPresented: $reviewSheet) { reviewContent }
             .sheet(isPresented: $voiceSheet) {
@@ -142,11 +151,10 @@
         private var content: some View {
             LumenList {
                 if let session {
+                    if cardScope != nil { scopeSection }
                     NativeAnalysisReadinessSection(
                         session: session, language: languageChoice, recover: recover, openRuns: { runsOpen = true })
-                    Section {
-                        scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts }
-                    }
+                    if cardScope == nil { scopeSection }
                     if session.threadRestarted {
                         Text.shell("New thread. The records, scope or route changed.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
@@ -160,7 +168,7 @@
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
                     }
                     if session.failure != nil || invalid { failure }
-                    if session.turns.isEmpty, ready, !busy, session.failure == nil {
+                    if cardScope == nil, session.turns.isEmpty, ready, !busy, session.failure == nil {
                         AskAISuggestionsSection(
                             units: units, period: period.period(start: periodStart),
                             enabled: !units.isEmpty && !needsReveal
@@ -176,14 +184,30 @@
             }
         }
 
+    }
+
+    extension AskAIPage {
+        private var scopeSection: some View {
+            Section {
+                scopeCapsule
+                if needsReveal, !units.isEmpty { revealAccounts }
+            }
+        }
+
         private var scopeCapsule: some View {
             Button {
                 scopeSheet = true
             } label: {
                 HStack(spacing: 6) {
-                    Text.shell(period.title)
-                    Text(verbatim: "·").accessibilityHidden(true)
-                    Text.shell("Accounts: \(units.count)")
+                    if let cardScope {
+                        NativeCardScopeLabel(
+                            period: cardScope.spending.period, current: cardScope.current, previous: cardScope.previous,
+                            accounts: units.count)
+                    } else {
+                        Text.shell(period.title)
+                        Text(verbatim: "·").accessibilityHidden(true)
+                        Text.shell("Accounts: \(units.count)")
+                    }
                     Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
                         .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
@@ -240,7 +264,9 @@
         }
 
         private var turnScope: AskAITurnScope? {
-            period.period(start: periodStart).map { .init(units: units, period: $0, domains: domains) }
+            (cardScope?.spending.period ?? period.period(start: periodStart)).map {
+                .init(units: units, period: $0, domains: domains)
+            }
         }
 
         private var revealAccounts: some View {

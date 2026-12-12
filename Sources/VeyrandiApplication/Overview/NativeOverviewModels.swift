@@ -58,6 +58,11 @@ public struct NativeSpendingEstimates: Hashable, Sendable {
     public let previous: Bool
     public let current: Bool
     public var change: Bool { previous || current }
+
+    public init(previous: Bool, current: Bool) {
+        self.previous = previous
+        self.current = current
+    }
 }
 
 public struct NativeOverviewWeek: Hashable, Sendable {

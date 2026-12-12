@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 @MainActor
@@ -59,7 +60,11 @@ struct NativeSyncSessionStateTests {
             let original = phone.books.book
             #expect(await phone.session.versions(of: conflict) == nil)
             #expect(phone.session.failure == previewFailure)
-            #expect(await phone.session.keepRejected(conflict) == false)
+            let command = try #require(
+                try await phone.device.ledger.syncCommands(spaceID: records.space).first?.command)
+            let review = try await phone.device.ledger.versions(of: command, spaceID: records.space)
+            #expect(review.status == .unsupported)
+            #expect(await phone.session.keepRejected(review) == false)
             #expect(phone.session.failure == selectionFailure)
             #expect(!phone.session.busy && phone.books.book == original)
             #expect(try await phone.device.book() == original)

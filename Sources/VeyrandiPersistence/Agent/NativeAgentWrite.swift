@@ -149,7 +149,7 @@ struct NativeAgentWrite {
                 .conflict, "The book no longer holds this operationId. Use a new operationId.",
                 items: ["operationId"])
         }
-        if let prior = ledger.journal.first(where: { $0.command.identity.operationID == request.operation }) {
+        if let prior = ledger.receipt(for: request.operation) {
             guard prior.command.identity.payloadDigest == request.digest, let receipt = prior.command.agentReceipt,
                 receipt.grantID == book.grant
             else { throw Self.identifierConflict }

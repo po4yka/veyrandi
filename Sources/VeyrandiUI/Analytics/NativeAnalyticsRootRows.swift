@@ -5,6 +5,7 @@
 
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
+        @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -44,11 +45,12 @@
                 }
                 .accessibilityIdentifier("native.analytics.weekOverWeek")
                 Button {
-                    shell.askAbout(start: comparison.second.start)
+                    if let input = analytics?.input { shell.askAbout(.init(weeks: comparison, input: input)) }
                 } label: {
                     Text.shell("Ask about this")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(analytics?.input == nil)
                 .accessibilityHint(Text.shell("Week over week"))
                 .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
             }
@@ -75,19 +77,31 @@
             Section {
                 NativeOverviewInsightSection(showsTitle: false, marksNew: true)
                 if let plan = yearly, plan.hasPlottedCharges || !plan.otherCurrency.isEmpty || !plan.isComplete {
-                    subscriptions(plan)
+                    let total = plan.isComplete && plan.otherCurrency.isEmpty ? plan.total : nil
+                    subscriptions(plan, total: total)
+                    if let total, let basis = ledger.financialRead?.basis, let today {
+                        Button {
+                            shell.askAbout(
+                                .init(year: plan.window, basis: basis, cutoff: today, currency: total.currency))
+                        } label: {
+                            Text.shell("Ask about this")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityHint(Text.shell("Subscriptions a year"))
+                        .accessibilityIdentifier("native.analytics.subscriptions.ask")
+                    }
                 }
             } header: {
                 Text.shell("Insights").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
-        private func subscriptions(_ plan: NativeSubscriptionPlan) -> some View {
+        private func subscriptions(_ plan: NativeSubscriptionPlan, total: Money?) -> some View {
             NavigationLink(
                 value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
             ) {
                 LabeledContent {
-                    if plan.isComplete, plan.otherCurrency.isEmpty, let total = plan.total {
+                    if let total {
                         OverviewAmount(money: total, time: figures.text(total, on: today, as: .cost))
                     } else {
                         Text.shell(plan.isComplete ? "Other currencies" : "Incomplete")
