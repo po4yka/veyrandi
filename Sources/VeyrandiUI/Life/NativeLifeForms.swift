@@ -5,13 +5,15 @@
     import VeyrandiCore
 
     struct NativeLifeFormFrame<Content: View>: View {
+        let draft: () -> [AnyHashable]
+        var prepare: () -> Void = {}
+        @Environment(\.dismiss) private var dismiss
         let title: LocalizedStringKey
         let session: NativeLifeSession
         let error: LocalizedStringKey?
         let identifier: String
         let save: () async -> Void
         @ViewBuilder let content: Content
-        @Environment(\.dismiss) private var dismiss
         @AccessibilityFocusState private var errorFocused: Bool
 
         var body: some View {
@@ -27,13 +29,6 @@
                 .navigationTitle(Text.shell(title))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             Task { await save() }
@@ -44,9 +39,11 @@
                         .accessibilityIdentifier(identifier)
                     }
                 }
+                .modifier(
+                    NativeDraftCancellation(fields: draft, busy: session.isSaving, dismiss: dismiss, prepare: prepare)
+                )
                 .onChange(of: error) { _, new in errorFocused = new != nil }
             }
-            .interactiveDismissDisabled()
         }
     }
 
@@ -61,8 +58,13 @@
         @State private var currency: Currency?
         @State private var error: LocalizedStringKey?
 
+        private func draftValues() -> [AnyHashable] {
+            [name, note, currency as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: load,
                 title: existing == nil ? "New shopping list" : "Edit shopping list", session: session, error: error,
                 identifier: "native.life.list.save", save: save
             ) {
@@ -73,10 +75,16 @@
                     NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 }
             }
-            .onAppear {
-                name = existing?.name ?? name
-                note = existing?.note ?? note
-            }
+        }
+
+        private func load() {
+            name = existing?.name ?? name
+            note = existing?.note ?? note
+            currency =
+                existing?.currency
+                ?? NativeLifeFormat.currencies(
+                    ledger.book, fallback: currencySession?.value?.reportingCurrency
+                ).first
         }
 
         private func save() async {
@@ -112,7 +120,6 @@
                 Text.shell("Currency")
             }
             .accessibilityIdentifier("native.life.currency")
-            .onAppear { currency = currency ?? currencies.first }
         }
     }
 

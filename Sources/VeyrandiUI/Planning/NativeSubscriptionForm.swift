@@ -10,6 +10,8 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
+        @State private var initial: NativeSubscriptionFields
         @State private var fields: NativeSubscriptionFields
         @State private var submission: NativeSubscriptionSubmission?
         @State private var invalid = false
@@ -30,6 +32,7 @@
             }
             if reactivate { fields.startReactivation() }
             _fields = State(initialValue: fields)
+            _initial = State(initialValue: fields)
             inputLocale = locale
         }
 
@@ -37,6 +40,7 @@
             if fields.reactivating { return "Reactivate subscription" }
             return fields.original == nil ? "New subscription" : "Edit subscription"
         }
+        private var dirty: Bool { fields != initial || submission?.pending != nil }
         var body: some View {
             NavigationStack {
                 LumenForm { formContents }
@@ -60,7 +64,7 @@
                         if submission?.saved != true {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button {
-                                    discard = true
+                                    if dirty { discard = true } else { dismiss() }
                                 } label: {
                                     Text.shell("Cancel")
                                 }.disabled(submission?.canClose == false)
@@ -68,12 +72,14 @@
                         }
                     }
             }
+            .onChange(of: fields) { invalid = false }
             .onChange(of: fields.currency) { old, new in
-                guard old != new else { return }
-                fields.amount = ""; fields.lowest = ""; fields.highest = ""
+                focus = nil
+                (fields.amount, fields.lowest, fields.highest) = drafts.change(
+                    from: old, to: new, current: (fields.amount, fields.lowest, fields.highest), empty: ("", "", ""))
             }
-            .interactiveDismissDisabled(submission?.saved != true)
-            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
+            .interactiveDismissDisabled(submission?.saved != true && (dirty || submission?.canClose == false))
+            .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await submission?.reviewAgain() != false { dismiss() } }
                 } label: {
@@ -133,12 +139,8 @@
                     }
                 }
             } else {
-                NativeSubscriptionEditorFields(fields: $fields, focus: $focus, now: ledger.now())
+                NativeSubscriptionEditorFields(fields: $fields, focus: $focus, now: ledger.now(), invalid: invalid)
                 NativeSubscriptionProfileFields(fields: $fields)
-                if invalid {
-                    Text.shell(
-                        "Check the subscription fields and current source. Your entries remain available.")
-                }
             }
         }
         @ViewBuilder private var footer: some View {
@@ -146,8 +148,11 @@
                 VStack(spacing: 8) {
                     failure
                     if invalid {
-                        Text.shell("Check the subscription fields and current source. Your entries remain available.")
-                            .font(.footnote)
+                        Text.shell(
+                            fields.inputIssue(locale: inputLocale)
+                                ?? "Check the renewal dates and subscription details."
+                        )
+                        .font(.footnote)
                     }
                     Button {
                         act()
@@ -166,10 +171,24 @@
                 }.padding()
             }
         }
+    }
+
+    extension NativeSubscriptionForm {
         private func act() {
             if let submission, submission.pending != nil {
                 let instant = ledger.instant(referenceDate)
                 Task { await submission.submit(at: instant) }; return
+            }
+            if fields.inputIssue(locale: inputLocale) != nil {
+                invalid = true
+                if fields.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    focus = "native.subscription.name"
+                } else if fields.currency != nil && !fields.chargeIsValid(locale: inputLocale) {
+                    focus = fields.priceVaries && !fields.amount.isEmpty ? nil : "native.subscription.amount"
+                } else {
+                    focus = nil
+                }
+                return
             }
             guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                 invalid = true; return

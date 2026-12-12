@@ -42,8 +42,13 @@
             }
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [chosen as AnyHashable, amount, selectedStage as AnyHashable]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: title, message: message,
                 canSave: (chosen != nil || pendingLink != nil) && !amount.isEmpty && life?.isSaving == false, save: save
             ) {
@@ -152,8 +157,15 @@
             return NativePlanFundingPreparation.heldPositive(plan, currency: currency, read: read)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [reason, release]
+        }
+
         var body: some View {
-            NativePlanEditor(title: title, message: message, canSave: life?.isSaving == false, save: save) {
+            NativePlanEditor(
+                draft: draftValues, title: title, message: message, canSave: life?.isSaving == false,
+                save: save
+            ) {
                 Section {
                     TextField(text: $reason) { Text.shell("Reason (optional)").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.status.reason")

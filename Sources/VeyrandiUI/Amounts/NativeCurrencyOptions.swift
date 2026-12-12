@@ -5,6 +5,7 @@
 
     struct NativeCurrencyOptions: View {
         let identifier: String
+        var excluding: String?
         private let common = ["EUR", "GEL", "RUB", "USD"]
 
         var body: some View {
@@ -21,7 +22,7 @@
         }
 
         private func rows(_ codes: [String]) -> some View {
-            ForEach(codes, id: \.self) { code in
+            ForEach(codes.filter { $0 != excluding }, id: \.self) { code in
                 Text(verbatim: code).tag(Optional(code))
                     .accessibilityIdentifier("\(identifier).\(code)")
             }

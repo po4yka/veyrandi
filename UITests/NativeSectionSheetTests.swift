@@ -2,6 +2,28 @@ import XCTest
 
 @MainActor
 final class NativeSectionSheetTests: XCTestCase {
+    func testSwappingCurrenciesClearsTheOneCalculationRate() async {
+        let app = await trip()
+        tap(app.buttons["native.overview.trip.converter"], in: app)
+        let rate = app.textFields["native.converter.rate"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        rate.tap()
+        rate.typeText("2")
+        let amount = app.textFields["native.converter.amount"]
+        amount.tap()
+        amount.typeText("8")
+        let manual = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "Rate entered for this calculation")
+        ).firstMatch
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        app.buttons["native.converter.swap"].tap()
+        XCTAssertTrue(manual.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "8")
+        XCTAssertTrue(
+            app.staticTexts["Currency pair changed. The manual rate was cleared."].waitForExistence(
+                timeout: shellTimeout))
+    }
+
     func testTripConverterStaysOpen() async {
         let app = await trip()
         tap(app.buttons["native.overview.trip.converter"], in: app)

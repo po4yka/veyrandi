@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 
 @testable import VeyrandiUI
@@ -9,7 +10,31 @@ struct NativePurchaseAmountInputTests {
     private let english = Locale(identifier: "en_US")
     private let russian = Locale(identifier: "ru_RU")
 
+    @Test("Switching currencies keeps separate raw drafts, including incomplete amounts")
+    func currencyDraft() throws {
+        let eur = try Currency(code: "EUR")
+        let gel = try Currency(code: "GEL")
+        var amounts = NativeCurrencyDraft<String>()
+        #expect(amounts.change(from: nil, to: eur, current: "8,", empty: "") == "8,")
+        #expect(amounts.change(from: eur, to: eur, current: "8,50", empty: "") == "8,50")
+        #expect(amounts.change(from: eur, to: gel, current: "8,50", empty: "").isEmpty)
+        #expect(amounts.change(from: gel, to: eur, current: "24", empty: "") == "8,50")
+        #expect(amounts.change(from: eur, to: gel, current: "", empty: "") == "24")
+    }
+
     #if os(iOS)
+        @Test("Installment fees need an explicit valid amount, including zero")
+        @MainActor func installmentCharges() throws {
+            let euro = try Currency(code: "EUR")
+            var fields = NativePartsFields()
+            fields.interest = "0"
+            #expect(fields.terms(currency: euro, locale: russian, now: .now) == nil)
+            fields.fees = "1,234"
+            #expect(fields.terms(currency: euro, locale: russian, now: .now) == nil)
+            fields.fees = "0"
+            #expect(fields.terms(currency: euro, locale: russian, now: .now)?.fees?.isZero == true)
+        }
+
         @Test("A positive rate below one minute per yen keeps its fractional minutes")
         @MainActor func subminuteRate() throws {
             let rate = try MoneyTimeRate(

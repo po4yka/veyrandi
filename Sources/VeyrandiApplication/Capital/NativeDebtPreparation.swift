@@ -31,6 +31,12 @@ public struct NativeDebtInput: Hashable, Sendable {
         annualRate = terms.count == 1 ? terms[0].annualRate : nil
         firstTermID = terms.first?.id ?? .init()
     }
+    public mutating func selectCurrency(_ value: Currency?) {
+        guard value != currency else { return }
+        currency = value
+        linkedUnit = nil
+    }
+
     public var isNew: Bool { original == nil }
     public var originalPrincipal: Money? { original?.debt.definition.principal }
     public var isSettled: Bool {

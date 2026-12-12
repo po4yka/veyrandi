@@ -234,8 +234,13 @@
             _acquired = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name, quantity, hasAcquired, acquired, job as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: existing == nil ? "New owned item" : "Edit item", session: session, error: error,
                 identifier: "native.life.item.save", save: save
             ) {
@@ -256,7 +261,6 @@
                 }
                 .accessibilityIdentifier("native.life.item.job")
             }
-            .onAppear(perform: fill)
         }
 
         func fill() {

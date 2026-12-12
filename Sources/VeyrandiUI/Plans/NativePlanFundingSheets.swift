@@ -80,8 +80,13 @@
             return LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [amount, releasing]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: "Assign money", message: message,
                 canSave: entered.map { $0.amount > .zero } == true && !ledger.isSaving, save: save
             ) {

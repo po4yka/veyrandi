@@ -26,8 +26,13 @@
             life?.book?.plans.first { $0.id == plan.id }?.options.first { $0.id == option?.id }
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: option == nil ? "Add an option" : "Edit option", message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {

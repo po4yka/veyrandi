@@ -14,8 +14,13 @@
         @State var currency: Currency?
         @State var error: LocalizedStringKey?
 
+        private func draftValues() -> [AnyHashable] {
+            [name, currency as AnyHashable]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: load,
                 title: existing == nil ? "New job" : "Edit job", session: session, error: error,
                 identifier: "native.life.job.save", save: save
             ) {
@@ -25,7 +30,12 @@
                     NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 }
             }
-            .onAppear { name = existing?.name ?? name }
+        }
+
+        private func load() {
+            name = existing?.name ?? name
+            currency =
+                NativeLifeFormat.currencies(ledger.book, fallback: currencySession?.value?.reportingCurrency).first
         }
 
         func save() async {
@@ -81,8 +91,13 @@
             _starts = State(initialValue: now)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [kind, amount, unitName, starts, overtime, deduction, referenceHours]
+        }
+
         var body: some View {
             NativeLifeFormFrame(
+                draft: draftValues, prepare: fill,
                 title: existing == nil ? "Add pay terms" : "Edit pay terms", session: session, error: error,
                 identifier: "native.life.terms.save", save: save
             ) {
@@ -115,7 +130,6 @@
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.deduction")
             }
-            .onAppear(perform: fill)
         }
 
         func fill() {
