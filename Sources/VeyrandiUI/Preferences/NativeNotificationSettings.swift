@@ -25,13 +25,15 @@
                     ProgressView { Text.shell("Notifications") }
                 } else {
                     Text.shell("Notification settings could not be opened.")
-                    Button {
-                        Task { await session?.load() }
-                    } label: {
-                        Text.shell("Check again")
+                    if let session {
+                        Button {
+                            Task { await session.load() }
+                        } label: {
+                            Text.shell("Check again")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.settings.notificationRetry")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.settings.notificationRetry")
                 }
             } footer: {
                 if session?.status?.preferences.dailyLoggingEnabled == true {
@@ -96,7 +98,6 @@
                     } label: {
                         Text.shell("Daily schedule")
                     }
-                    .accessibilityIdentifier("native.settings.editDailySchedule")
                 }
             }
             .disabled(!editor.initialized)

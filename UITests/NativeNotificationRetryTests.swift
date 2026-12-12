@@ -17,7 +17,7 @@ final class NativeNotificationRetryTests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(daily.isEnabled)
         XCTAssertEqual(daily.value as? String, "0")
-        let editSchedule = app.shellElement("native.settings.editDailySchedule")
+        let editSchedule = app.buttons["Daily schedule"]
         XCTAssertTrue(editSchedule.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.settings.dailyLoggingTime").isHittable)
         editSchedule.tap()

@@ -5,25 +5,25 @@ final class NativePurchaseRateTests: XCTestCase {
     func testCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
+            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
     }
 
     func testRussianCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.russian, caption: "Недоступно: нет курса USD к EUR на 24 сентября",
-            editor: "Курс", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
+            editor: "Новый курс", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
     }
 
     func testCheckAtTheLargestTextSize() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
+            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
     }
 
     func testCheckWithHiddenAmountsNamesTheRateAndHidesTheResult() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Amounts are hidden", hidden: true)
+            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Amounts are hidden", hidden: true)
     }
 
     func testWaitFormNamesTheRateAndOffersTheWaitAfterSave() async {
@@ -37,7 +37,7 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         retain("Wait form without a rate", in: app)
 
-        await addRate("0.92", editor: "Rate", pair: "USD to EUR", in: app)
+        await addRate("0.92", editor: "New rate", pair: "USD to EUR", in: app)
         let result = text(containing: "Wait 1 day.", in: app)
         revealInSheet(result, in: app)
         XCTAssertTrue(result.exists)

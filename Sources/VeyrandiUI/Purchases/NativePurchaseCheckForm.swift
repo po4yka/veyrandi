@@ -134,8 +134,11 @@
                     switch check.waitDays {
                     case .value(0): Text.shell("No wait is needed at this price.")
                     case .value: EmptyView()
+                    case .unavailable(.missingRate(let rate))
+                    where hidden && check.missingRate(includingTotal: false) == rate:
+                        EmptyView()
                     case .unavailable(let reason):
-                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: false))
+                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: hidden))
                     }
                 }
             }
