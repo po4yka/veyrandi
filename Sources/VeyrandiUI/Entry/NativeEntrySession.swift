@@ -16,6 +16,7 @@ public final class NativeEntrySession {
     public private(set) var defaultsUnavailable = false
     public internal(set) var inputMode: NativeEntryMode = .fullForm
     public internal(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
+    var initialDraft: NativeEntryDraft?
     public internal(set) var draft: NativeEntryDraft?
     public private(set) var retained: [NativeEntryDraft] = []
     public internal(set) var saved = false
@@ -74,6 +75,7 @@ public final class NativeEntrySession {
                 value.category = category
             }
         }
+        initialDraft = value
         draft = value; saved = false
         await persist(value)
     }
@@ -115,6 +117,7 @@ public final class NativeEntrySession {
 
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
+        initialDraft = nil
         draft = value; saved = false; inputMode = .fullForm
         if let prepared = value.prepared {
             await ledger.load()
@@ -238,6 +241,15 @@ extension NativeEntrySession {
         do { try await ledger.saveDraft(value); draft = nil; return true } catch {
             failure = .draftStorage; return false
         }
+    }
+
+    func canCloseWithoutConfirmation() async -> Bool {
+        guard !busy, !saved, let value = draft, var initial = initialDraft else { return false }
+        if initial.amountCurrency == nil { initial.amountCurrency = value.amountCurrency }
+        guard value == initial else { return false }
+        guard value.original == nil, let attachments else { return true }
+        let items = await attachments.attachmentsIfReadable(for: .event(value.eventID))
+        return items?.isEmpty == true && draft == value && initialDraft != nil && !busy && !saved
     }
 
     public func discard() async -> Bool {

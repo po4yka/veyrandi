@@ -20,6 +20,15 @@ public enum LocalizedMoneyInput {
         return money.hasEntryPrecision ? money : nil
     }
 
+    static func grouped(_ raw: String, currency: Currency, locale: Locale) -> String? {
+        guard let amount = money(raw, currency: currency, locale: locale) else { return nil }
+        let parts = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            .components(separatedBy: locale.decimalSeparator ?? ".")
+        let scale = parts.count == 2 ? parts[1].count : 0
+        return amount.amount.decimalValue.formatted(
+            .number.locale(locale).grouping(.automatic).precision(.fractionLength(scale)))
+    }
+
     public static func text(_ money: Money, locale: Locale) -> String {
         money.amount.decimalValue.formatted(
             .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))

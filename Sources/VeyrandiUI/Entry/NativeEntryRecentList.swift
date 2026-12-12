@@ -27,20 +27,25 @@
                                 if entry.draftReadState == .ready, entry.draft != nil, !entry.saved { open() }
                             }
                         } label: {
-                            if dynamicTypeSize.isAccessibilitySize {
-                                stackedLabel(operation)
-                            } else {
-                                ViewThatFits(in: .horizontal) {
-                                    HStack(alignment: .firstTextBaseline) {
-                                        VStack(alignment: .leading) {
-                                            kind(operation)
-                                            source(operation)
-                                        }
-                                        .fixedSize(horizontal: true, vertical: false)
-                                        Spacer()
-                                        amount(operation).fixedSize(horizontal: true, vertical: false)
-                                    }
+                            HStack(spacing: 12) {
+                                if let book = entry.book {
+                                    NativeEntityMark(identity: .record(operation.event, in: book))
+                                }
+                                if dynamicTypeSize.isAccessibilitySize {
                                     stackedLabel(operation)
+                                } else {
+                                    ViewThatFits(in: .horizontal) {
+                                        HStack(alignment: .firstTextBaseline) {
+                                            VStack(alignment: .leading) {
+                                                kind(operation)
+                                                source(operation)
+                                            }
+                                            .fixedSize(horizontal: true, vertical: false)
+                                            Spacer()
+                                            amount(operation).fixedSize(horizontal: true, vertical: false)
+                                        }
+                                        stackedLabel(operation)
+                                    }
                                 }
                             }
                         }
@@ -64,19 +69,21 @@
 
         private func kind(_ operation: NativeEntryRecentOperation) -> some View {
             Group {
-                if hidden {
-                    Text.shell("Recent record")
+                if let title = NativeTransactionRowNames(event: operation.event, book: entry.book).title {
+                    Text(verbatim: title)
                 } else {
                     Text.shell(LocalizedStringKey(operation.kind.rawValue.capitalized))
                 }
             }
+            .foregroundStyle(Color.primary)
         }
 
         @ViewBuilder private func amount(_ operation: NativeEntryRecentOperation) -> some View {
             if !hidden {
                 NativeFigureAmount(
-                    money: operation.amount, day: operation.event.dates.financialDate,
-                    meaning: operation.kind == .income ? .income : .cost, parts: refundParts(operation))
+                    money: operation.kind.isIncoming ? operation.amount : operation.amount.negated(),
+                    day: operation.event.dates.financialDate,
+                    meaning: operation.kind == .income ? .income : .cost, signed: true, parts: refundParts(operation))
             }
         }
 
@@ -92,12 +99,18 @@
 
         @ViewBuilder private func source(_ operation: NativeEntryRecentOperation) -> some View {
             if let book = entry.book {
-                Text(
-                    verbatim: (NativeAccountUnitLabel.textIfInBook(
-                        for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),
-                        in: book, hidden: hidden, locale: locale))
-                        ?? Localizer(locale: locale)("Unavailable")
-                ).foregroundStyle(Lumen.secondaryInk)
+                HStack(spacing: 8) {
+                    Text(
+                        verbatim: (NativeAccountUnitLabel.textIfInBook(
+                            for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),
+                            in: book, hidden: hidden, locale: locale))
+                            ?? Localizer(locale: locale)("Unavailable")
+                    )
+                    if let date = NativeFinancialDay.display(operation.event.dates.financialDate) {
+                        Text(date, format: .dateTime.month(.abbreviated).day())
+                    }
+                }
+                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
 

@@ -67,7 +67,7 @@
                     NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
                     NativeRecordOccurrencesSection(event: event.id)
                     NativeRecordLinksSection(event: event) { depositOpen = $0 }
-                    NativeTransactionAttachments(event: event.id, now: ledger.now) { removal = $0 }
+                    NativeTransactionAttachments(event: event.id, now: ledger.now, confirmRemoval: { removal = $0 })
                     movementsSection(event)
                     trashSection
                 }
@@ -125,6 +125,9 @@
             }
         }
 
+    }
+
+    extension NativeTransactionDetail {
         private func counterparty(_ component: EventComponent) -> Counterparty? {
             guard let ref = component.counterparty else { return nil }
             return ledger.book?.catalog.counterparties.first { $0.id == ref.id }
@@ -149,13 +152,17 @@
                 Button {
                     field = .category
                 } label: {
-                    LabeledContent {
-                        Group {
-                            if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                    HStack {
+                        LabeledContent {
+                            Group {
+                                if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                            }
+                            .foregroundStyle(Lumen.secondaryInk)
+                        } label: {
+                            Text.shell("Category")
                         }
-                        .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Category")
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
+                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
                 }
@@ -190,7 +197,7 @@
                             LabeledContent {
                                 Text(verbatim: payee.name).foregroundStyle(Lumen.secondaryInk)
                             } label: {
-                                Text.shell("Payee")
+                                Text.shell(component.purpose == .income ? "Payer" : "Payee")
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("native.transaction.counterparty")
@@ -208,7 +215,8 @@
                 Button {
                     metadataEditing = true
                 } label: {
-                    Text.shell("Payee and note")
+                    Text.shell(
+                        !hidden && event.components.first?.purpose == .income ? "Payer and note" : "Payee and note")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transaction.metadata")
@@ -232,13 +240,17 @@
                 Button {
                     field = .tags
                 } label: {
-                    LabeledContent {
-                        Group {
-                            if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                    HStack {
+                        LabeledContent {
+                            Group {
+                                if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                            }
+                            .foregroundStyle(Lumen.secondaryInk)
+                        } label: {
+                            Text.shell("Tags")
                         }
-                        .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Tags")
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
+                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
                 }

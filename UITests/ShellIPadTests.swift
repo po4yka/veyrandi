@@ -72,7 +72,7 @@ final class ShellIPadTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let message = app.buttons["native.entry.manual"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(message.label, "Вручную")
+        XCTAssertEqual(message.label, "Полная форма")
         XCTAssertTrue(message.isHittable)
         XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame), "The complete Manual control must fit.")
         attach(name: "Largest Russian Manual chooser")

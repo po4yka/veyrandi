@@ -64,6 +64,7 @@
 
     struct NativeEntryCategoryChipRow: View {
         let entry: NativeEntrySession
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
@@ -71,36 +72,44 @@
                 let today = NativeFinancialDay.from(entry.instant(referenceDate))
             {
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
-                if !chips.isEmpty {
-                    ScrollView(.horizontal) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            row(chips.prefix(3), book: book, draft: draft)
-                            if chips.count > 3 { row(chips.dropFirst(3), book: book, draft: draft) }
-                        }
+                if !chips.isEmpty, textSize < .accessibility3 {
+                    ViewThatFits(in: .horizontal) {
+                        grid(chips, columns: 3, draft: draft).fixedSize(horizontal: true, vertical: false)
+                        grid(chips, columns: 2, draft: draft).fixedSize(horizontal: true, vertical: false)
+                        grid(chips, columns: 1, draft: draft)
                     }
                 }
             }
         }
 
-        private func row(_ categories: ArraySlice<VeyrandiCore.Category>, book: LedgerBook, draft: NativeEntryDraft)
-            -> some View
-        {
-            HStack(spacing: 8) {
-                ForEach(categories, id: \.id) { category in
-                    let reference = ScopedReference<VeyrandiCore.Category>(
-                        spaceID: book.spaceID, id: category.id)
+        private func grid(_ chips: [VeyrandiCore.Category], columns: Int, draft: NativeEntryDraft) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                row(chips.prefix(columns), draft: draft)
+                if chips.count > columns {
+                    row(chips.dropFirst(columns).prefix(columns), draft: draft)
+                }
+            }
+        }
+
+        private func row(_ chips: ArraySlice<VeyrandiCore.Category>, draft: NativeEntryDraft) -> some View {
+            HStack(spacing: 4) {
+                ForEach(chips, id: \.id) { category in
+                    let reference = ScopedReference<VeyrandiCore.Category>(spaceID: entry.spaceID, id: category.id)
                     let selected = draft.category == reference
                     Button {
                         entry.updateInput { $0.category = selected ? nil : reference }
                     } label: {
-                        Label {
-                            Text(verbatim: category.name)
-                        } icon: {
-                            if selected { Image(systemName: "checkmark") }
-                        }
-                        .labelStyle(.titleAndIcon)
+                        Text(verbatim: category.name)
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(.quaternary, in: .capsule)
+                            .overlay {
+                                if selected { Capsule().strokeBorder(.tint, lineWidth: 2) }
+                            }
+                            .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                     }
-                    .buttonStyle(.actionCapsule)
+                    .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
                 }
@@ -140,6 +149,7 @@
                         }
                         Text(verbatim: hidden ? "••••" : Localizer(locale: locale).money(movement.amount, signed: true))
                             .monospacedDigit().fixedSize(horizontal: true, vertical: false)
+                            .accessibilityLabel(Text.shell("Amount hidden"), isEnabled: hidden)
                             .accessibilityIdentifier("native.entry.saved.amount")
                     }
                 }
@@ -151,7 +161,9 @@
 
     extension NativeEntryForm {
         func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
-            guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
+            guard widthClass == .compact, keyPath == \.amountText,
+                let defaults = entry.defaults
+            else { return .numbersAndPunctuation }
             return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
         }
     }

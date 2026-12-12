@@ -13,6 +13,8 @@
         let field: Field
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
+        @State private var search = ""
         @State private var commit = NativeRecordCommit()
         @State private var tags: Set<ScopedReference<VeyrandiCore.Tag>>
 
@@ -40,7 +42,8 @@
                     case .tags: tagList
                     }
                 }
-                .navigationTitle(Text.shell(field == .category ? "Category" : "Tags"))
+                .modifier(NativeCatalogSearch(query: $search, enabled: field == .category && !available.isEmpty))
+                .navigationTitle(Text.shell(field == .category ? "All categories" : "Tags"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -73,36 +76,16 @@
         }
 
         private var categories: some View {
-            Group {
-                row(selected: current == nil, name: nil, identifier: "none") { save(.category(nil)) }
-                ForEach(available, id: \.id) { value in
-                    row(selected: current?.id == value.id, name: value.name, identifier: value.name) {
-                        save(.category(.init(spaceID: value.metadata.spaceID, id: value.id)))
-                    }
-                }
-            }
+            NativeCategoryChoices(
+                categories: available, selection: current,
+                income: event.components.first?.purpose == .income, search: search
+            ) { save(.category($0)) }
             .disabled(commit.locked)
         }
 
         private var available: [VeyrandiCore.Category] {
             guard let purpose = event.components.first?.purpose else { return [] }
             return ledger.book?.catalog.activeCategories(for: purpose) ?? []
-        }
-
-        private func row(
-            selected: Bool, name: String?, identifier: String, action: @escaping () -> Void
-        ) -> some View {
-            Button(action: action) {
-                HStack {
-                    if let name { Text(verbatim: name) } else { Text.shell("Uncategorized") }
-                    Spacer(minLength: 8)
-                    if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selected ? .isSelected : [])
-            .accessibilityIdentifier("native.record.category.\(identifier)")
         }
 
         private var availableTags: [VeyrandiCore.Tag] {
@@ -141,7 +124,10 @@
         }
 
         private func finish(_ accepted: Bool) {
-            if accepted { dismiss() }
+            if accepted {
+                undoNotice?.postEdit(prior: event, ledger: ledger)
+                dismiss()
+            }
         }
     }
 #endif

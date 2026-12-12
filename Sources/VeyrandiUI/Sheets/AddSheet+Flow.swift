@@ -161,25 +161,29 @@
                             }
                         })
                 }
-                Button {
-                    Task {
-                        if let date = today { await entry.start(date: date, locale: locale, mode: entry.inputMode) }
-                        if let tripID = overview?.pendingTripID { entry.updateInput { $0.overviewTripID = tripID } }
+                if entry.draft?.original == nil {
+                    Button {
+                        Task {
+                            if let date = today { await entry.start(date: date, locale: locale, mode: entry.inputMode) }
+                            if let tripID = overview?.pendingTripID { entry.updateInput { $0.overviewTripID = tripID } }
+                        }
+                    } label: {
+                        Text.shell("Add another")
                     }
-                } label: {
-                    Text.shell("Add another")
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.entry.another")
+                    .disabled(
+                        contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil
+                            || entry.draft?.planPayment != nil)
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.entry.another")
-                .disabled(
-                    contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil
-                        || entry.draft?.planPayment != nil)
                 if let parkedCapture {
                     NativeCaptureParkedButton(session: parkedCapture, resume: resumeParkedReview)
                         .buttonStyle(.actionCapsule)
                 }
             }
-            .navigationTitle(Text.shell(LocalizedStringKey(entry.draft?.kind.rawValue.capitalized ?? "Saved")))
+            .navigationTitle(
+                Text.shell(hidden ? "Saved" : LocalizedStringKey(entry.draft?.kind.rawValue.capitalized ?? "Saved"))
+            )
             .task(id: entry.draft?.eventID) { await finishContextLink(entry) }
         }
 

@@ -24,17 +24,6 @@
 
         var body: some View {
             if let draft = entry.draft, draft.kind != .transfer, let unit {
-                NavigationLink {
-                    NativeEntryCurrencyLevel(entry: entry, account: unit.currency)
-                } label: {
-                    LabeledContent {
-                        Text(verbatim: (draft.foreignCurrency ?? unit.currency).code).foregroundStyle(
-                            Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Currency")
-                    }
-                }
-                .accessibilityIdentifier("native.entry.currency")
                 if let foreign = draft.foreignCurrency { conversion(draft, foreign: foreign, account: unit.currency) }
             }
         }
@@ -74,7 +63,7 @@
         }
     }
 
-    private struct NativeEntryCurrencyLevel: View {
+    struct NativeEntryCurrencyLevel: View {
         let entry: NativeEntrySession
         let account: Currency
         @Environment(\.dismiss) private var dismiss
