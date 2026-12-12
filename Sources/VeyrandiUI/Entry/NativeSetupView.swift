@@ -17,6 +17,17 @@
         @State private var savingCurrency = false
         @State private var currencyFailed = false
         @State private var currency: Currency?
+        @State private var search = ""
+        private let common = ["EUR", "GEL", "RUB", "USD"]
+
+        private var matches: [String] {
+            let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
+            return Currency.supportedCodes.filter { code in
+                if term.isEmpty { return !common.contains(code) }
+                return code.localizedStandardContains(term)
+                    || locale.localizedString(forCurrencyCode: code)?.localizedStandardContains(term) == true
+            }
+        }
         @State private var accountStep = false
         @State private var name = ""
         @State private var opening = ""
@@ -70,20 +81,42 @@
                             : "Choose the currency for this account.",
                     )
                 }
-                Section {
-                    currencyRows(["EUR", "GEL", "RUB", "USD"])
-                } header: {
-                    Text.shell("Common currencies")
+                if purpose == .firstAccount, search.isEmpty {
+                    Section { NativeDataRestoreLink() }
                 }
-                if purpose == .firstAccount {
+                if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Section {
-                        NativeDataRestoreLink()
+                        currencyRows(common)
+                    } header: {
+                        Text.shell("Common currencies")
                     }
                 }
-                Section {
-                    currencyRows(Currency.supportedCodes)
-                } header: {
-                    Text.shell("A to Z")
+                let codes = matches
+                let current = Set(Locale.commonISOCurrencyCodes)
+                let active = codes.filter { current.contains($0) }
+                let other = codes.filter { !current.contains($0) }
+                if !active.isEmpty {
+                    Section {
+                        currencyRows(active)
+                    } header: {
+                        Text.shell("A to Z")
+                    }
+                }
+                if !other.isEmpty {
+                    Section {
+                        currencyRows(other)
+                    } header: {
+                        Text.shell("Other currencies")
+                    }
+                }
+                if codes.isEmpty { Text.shell("No matching currencies") }
+            }
+            .searchable(text: $search, prompt: Text.shell("Currency name or code"))
+            .onChange(of: search) { _, value in
+                if !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    let code = currency?.code, !matches.contains(code)
+                {
+                    currency = nil
                 }
             }
             .disabled(savingCurrency)
@@ -115,10 +148,14 @@
                     }
                 }
                 .accessibilityLabel(Text(verbatim: code))
+                .accessibilityValue(Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? ""))
                 .accessibilityAddTraits(currency?.code == code ? .isSelected : [])
             }
         }
 
+    }
+
+    extension NativeSetupView {
         private var parsedOpening: Money? {
             guard let currency else { return nil }
             return LocalizedMoneyInput.money(opening, currency: currency, locale: locale)
@@ -127,9 +164,14 @@
         private var accountForm: some View {
             LumenForm {
                 Section {
-                    TextField(text: $name) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
-                        .focused($focus, equals: .account).lumenRowID(SetupField.account)
-                        .accessibilityIdentifier("native.setup.account")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Account name").font(.subheadline).accessibilityHidden(true)
+                        TextField(text: $name, prompt: Text(verbatim: "")) { Text.shell("Account name") }
+                            .focused($focus, equals: .account)
+                            .accessibilityLabel(Text.shell("Account name"))
+                            .accessibilityIdentifier("native.setup.account")
+                    }
+                    .lumenRowID(SetupField.account)
                     Picker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
                             Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
@@ -137,22 +179,22 @@
                     } label: {
                         Text.shell("Account type")
                     }
-                    LabeledContent {
-                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Currency")
-                    }
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
-                    TextField(text: $opening) { balanceLabel.foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.numbersAndPunctuation)
-                        .focused($focus, equals: .opening).lumenRowID(SetupField.opening)
-                        .accessibilityIdentifier("native.setup.opening")
+                    VStack(alignment: .leading, spacing: 8) {
+                        balanceLabel.font(.subheadline).accessibilityHidden(true)
+                        TextField(text: $opening, prompt: Text(verbatim: "0")) { balanceLabel }
+                            .keyboardType(.numbersAndPunctuation)
+                            .focused($focus, equals: .opening)
+                            .accessibilityLabel(balanceLabel)
+                            .accessibilityIdentifier("native.setup.opening")
+                    }
+                    .lumenRowID(SetupField.opening)
                 } header: {
                     Text.shell("Personal")
                 }
                 .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
                 if purpose == .firstAccount {
-                    NativeSetupImportSection()
+                    NativeAddImportSection(identifier: "native.setup.import")
                 }
                 failureRecovery
             }
@@ -236,8 +278,7 @@
         }
 
         private var balanceLabel: Text {
-            Text.shell(
-                "Balance on \(date, format: .dateTime.day().month(.abbreviated).year()), \(currency?.code ?? "")")
+            Text.shell("Balance · \(currency?.code ?? "")")
         }
 
         private var saveBlockedReason: LocalizedStringKey? {
@@ -308,26 +349,6 @@
             } else if ledger.failure != .unknownOutcome {
                 self.pending = nil
             }
-        }
-    }
-
-    private struct NativeSetupImportSection: View {
-        @State private var importing = false
-
-        var body: some View {
-            Section {
-                Button {
-                    importing = true
-                } label: {
-                    Label {
-                        Text.shell("Import a bank file")
-                    } icon: {
-                        Image(systemName: "doc.badge.plus")
-                    }
-                }
-                .accessibilityIdentifier("native.setup.import")
-            }
-            .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }
 #endif

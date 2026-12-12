@@ -66,7 +66,8 @@ Keep the conversation's processing and progress states visible and cancellable.
 the change preview is a large sheet over it.
 
 **Owner decision (2026-10-17):** the Thinking Orb is the AI mark. One static frame of
-the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings; the
+the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings.
+The toolbar pairs it with "AI" (RU "ИИ"). The
 sparkle symbol is not used for AI. A data-path line carries the glyph of its subject:
 a lock on the device route, an outward arrow on a cloud route. The Norn companion
 stays out of UI surfaces (section 9).

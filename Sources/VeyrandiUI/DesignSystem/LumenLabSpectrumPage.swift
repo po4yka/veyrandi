@@ -64,9 +64,12 @@
             let percents = LumenHeroThreads.split(amounts.map { $0 ?? 0 }, into: 100)
             return zip(LumenLabSpectrumGroup.sample(palette), amounts).enumerated().map { index, pair in
                 let money = pair.1.flatMap { LumenLabText.money(abs($0)) }
-                let text = money.map { Localizer(locale: locale).money($0) } ?? "Unavailable"
+                let localizer = Localizer(locale: locale)
+                let sign = (pair.1 ?? 0) < 0 ? "−" : ""
+                let text = money.map { sign + localizer.money($0) } ?? "Unavailable"
+                let spoken = money.map { sign + localizer.spokenMoney($0) } ?? "Unavailable"
                 return LumenSpectrumPart(
-                    key: index, name: pair.0.name, amount: (pair.1 ?? 0) < 0 ? "−" + text : text,
+                    key: index, name: pair.0.name, amount: (text, spoken),
                     percent: known ? "\(percents[index]) %" : nil, weight: pair.1 ?? 0, color: pair.0.color)
             }
         }

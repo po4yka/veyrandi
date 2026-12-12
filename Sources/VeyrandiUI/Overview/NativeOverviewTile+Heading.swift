@@ -6,7 +6,13 @@
 
     extension NativeOverviewTile {
         @ViewBuilder var heading: some View {
-            if dynamicTypeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
+                    Text(verbatim: title).font(.subheadline.weight(.semibold)).fixedSize()
+                    Spacer(minLength: 0)
+                    chevron
+                }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         LumenBadge(symbol: kind.overviewSymbol, hue: hue)
@@ -15,13 +21,6 @@
                     }
                     Text(verbatim: title).font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                HStack(spacing: 8) {
-                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
-                    Text(verbatim: title).font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 0)
-                    chevron
                 }
             }
         }

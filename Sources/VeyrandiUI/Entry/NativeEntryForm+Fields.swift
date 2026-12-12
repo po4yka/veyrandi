@@ -31,6 +31,10 @@
         var inputLocale: Locale { .init(identifier: entry.draft?.inputLocaleIdentifier ?? locale.identifier) }
         var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
         var parsedInputAmount: Money? {
+            guard let amount = inputValue, amount.isPositive else { return nil }
+            return amount
+        }
+        private var inputValue: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
             let currency = draft.foreignCurrency ?? source.currency
             var amount = LocalizedMoneyInput.money(draft.amountText, currency: currency, locale: inputLocale)
@@ -42,7 +46,6 @@
                 let sum = Money(value, currency: currency)
                 if sum.hasEntryPrecision { amount = sum }
             }
-            guard let amount, amount.isPositive else { return nil }
             return amount
         }
         var parsedAmounts: NativeEntryAmounts? {
@@ -118,15 +121,16 @@
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
-        func amountField(
+        @ViewBuilder func amountField(
             _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String
         ) -> some View {
             LabeledContent {
                 HStack {
-                    TextField(text: projectedInput(keyPath, identifier: identifier)) {
+                    TextField(text: projectedInput(keyPath, identifier: identifier), prompt: Text(verbatim: "0")) {
                         Text.shell(title).foregroundStyle(Lumen.secondaryInk)
                     }
                     .keyboardType(keyboard(for: keyPath)).multilineTextAlignment(.trailing)
+                    .accessibilityLabel(Text.shell(title))
                     .accessibilityIdentifier(identifier)
                     .focused($focusedField, equals: identifier).id(identifier)
                     Text(
@@ -140,6 +144,16 @@
                 Text.shell(title)
             }
             .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
+            if keyPath == \.amountText, !hidden, let draft = entry.draft, !draft.amountText.isEmpty,
+                unit(draft.source) != nil, parsedInputAmount == nil
+            {
+                Text.shell(
+                    inputValue == nil
+                        ? "Check the amount for the selected currency." : "Enter an amount greater than zero."
+                )
+                .font(.footnote).foregroundStyle(Color.primary)
+                .accessibilityIdentifier("native.entry.amount.error")
+            }
         }
     }
 #endif

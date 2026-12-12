@@ -33,6 +33,22 @@ struct NativeTransactionQueryTests {
         #expect(planned.scoped(to: month, searching: false) == planned)
     }
 
+    @Test("A new month replaces date filters and preserves the investigation")
+    func replaceDateFilters() throws {
+        var presentation = TransactionsPresentation()
+        let day = try FinancialDate(year: 2026, month: 9, day: 24)
+        presentation.query.day = day
+        presentation.query.start = day
+        presentation.query.end = day
+        presentation.query.currency = .eur
+        presentation.query.text = "Coffee"
+        presentation.selectMonth(Date(timeIntervalSince1970: 0))
+        var expected = NativeTransactionQuery()
+        expected.currency = .eur
+        expected.text = "Coffee"
+        #expect(presentation.query == expected)
+    }
+
     @Test("Mixed text remains searchable with amounts hidden")
     func mixedText() throws {
         let fixture = try TransactionQueryFixture()

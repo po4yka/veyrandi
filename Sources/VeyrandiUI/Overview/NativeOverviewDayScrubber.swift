@@ -57,17 +57,14 @@
                 return Localizer(locale: locale)("Unavailable")
             }
             if let time = time(figures, parts: parts) { return time.spent.spoken }
-            return OverviewPresentation.spoken(amount, estimated: isEstimated, locale: locale)
+            return OverviewPresentation.spoken(amount, estimated: expenseEstimated, locale: locale)
         }
 
         func peakText(locale: Locale, figures: FigureRenderer, parts: [NativeOverviewCategory]) -> String {
-            guard complete, let amount = OverviewPresentation.money(netSpending) else {
-                return Localizer(locale: locale)("Unavailable")
-            }
+            guard complete else { return Localizer(locale: locale)("Unavailable") }
             if let time = time(figures, parts: parts) { return time.spent.shown }
-            let text = amount.amount.decimalValue.formatted(
-                .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
-            return (isEstimated ? "≈\u{00A0}" : "") + text.replacingOccurrences(of: "-", with: "\u{2212}")
+            return OverviewPresentation.peak(netSpending, estimated: expenseEstimated, locale: locale)
+                ?? Localizer(locale: locale)("Unavailable")
         }
     }
 #endif

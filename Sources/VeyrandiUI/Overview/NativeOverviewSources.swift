@@ -4,11 +4,37 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct NativeOverviewFirstRecord: View {
+        let snapshot: NativeOverviewSnapshot
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            if !hidden, let id = snapshot.report.value?.rows.first?.event.id,
+                let event = ledger.book?.events.first(where: { $0.id == id })
+            {
+                NavigationLink(
+                    value: ShellRoute.transactionEvent(
+                        root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+                ) {
+                    NativeTransactionRow(event: event).contentShape(.rect)
+                }
+                .buttonStyle(.lumenRowPress)
+                .accessibilityIdentifier("native.overview.firstRecord")
+            }
+        }
+    }
+
     struct NativeOverviewSourceRecords: View {
         @Environment(\.nativeOverviewRouteRoot) var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
         var category: OverviewRoute.CategorySelector?
+        var report: NativeAnalyticsReport?
+        @Figures private var figures
+        var reportCategory: NativeOverviewCategory?
+        @Environment(\.amountsHidden) private var amountsHidden
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.locale) var locale
 
@@ -32,7 +58,26 @@
         var body: some View {
             let events = events
             return List {
-                if let titleChip { NativeTitleChip(chip: titleChip) }
+                if !amountsHidden, let titleChip { NativeTitleChip(chip: titleChip) }
+                if let report, let reportCategory {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale)).font(.subheadline)
+                        if !amountsHidden {
+                            LumenMoneyText(
+                                money: reportCategory.complete
+                                    ? OverviewPresentation.money(reportCategory.amount) : nil,
+                                estimated: reportCategory.isEstimated,
+                                time: reportCategory.complete
+                                    ? figures.text(
+                                        FigureEntry(
+                                            hours: NativeAnalyticsHours.of(report, figures.basis)?.categories[
+                                                reportCategory.categoryID],
+                                            money: reportCategory.amount.value, as: .level)) : nil)
+                        }
+                    }
+                    .lumenOpenRows()
+                    .accessibilityIdentifier("native.analytics.categorySummary")
+                }
                 if events.isEmpty {
                     Text.shell("No matching records").lumenOpenRows()
                 }
@@ -97,13 +142,15 @@
                 }
                 Spacer()
                 OverviewAmount(
-                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil, estimated: day.isEstimated,
+                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
+                    estimated: day.expenseEstimated,
                     time: day.time(figures)?.spent)
             }
         }
     }
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
+        let showHistory: Bool
         let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
@@ -145,6 +192,12 @@
                     .padding(.top, 8)
                 }
                 addAccount
+                if showHistory {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) {
+                        Text.shell("Net worth history").frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("native.overview.tile.netWorth")
+                }
             }
         }
 

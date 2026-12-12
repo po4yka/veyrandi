@@ -63,6 +63,29 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
     }
 
+    func testFirstExpenseOpensItsRecordAndSingleCategoryWithoutAComparisonChart() {
+        let book = NativeTestBook(currency: "EUR").account("Everyday", opening: "50")
+            .category("Groceries").expense("4.50", account: "Everyday", category: "Groceries", note: "Market")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let record = app.buttons["native.overview.firstRecord"]
+        XCTAssertTrue(record.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(record.label.contains("Market"))
+        XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
+        record.tap()
+        XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
+        back(in: app)
+        selectShellRoot(.analytics, in: app)
+        let category = app.buttons["native.analytics.singleCategory"]
+        XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(category.label, "Groceries")
+        XCTAssertFalse(app.shellElement("native.analytics.spectrum").exists)
+        category.tap()
+        XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
+        let source = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
+        XCTAssertEqual(source.count, 1)
+        XCTAssertTrue(source.firstMatch.label.contains("Market"))
+    }
+
     func testSpectrumSpeaksEachShareAndOpensTheRecordsOfACategory() {
         let app = launchAnalytics()
         let first = app.buttons["lumen.spectrum.group.0"]
@@ -70,7 +93,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let value = first.value as? String ?? ""
         XCTAssertFalse(first.label.isEmpty, "A group must speak its category name.")
         XCTAssertTrue(value.contains("%"), "A group must speak its percent: \(value)")
-        XCTAssertTrue(value.contains("€"), "A group must speak its amount: \(value)")
+        XCTAssertTrue(value.contains("euro"), "A group must speak its full currency name: \(value)")
         let percents = (0..<5).compactMap { index -> Int? in
             let group = app.buttons["lumen.spectrum.group.\(index)"]
             guard group.exists, let text = group.value as? String, let part = text.split(separator: ",").last

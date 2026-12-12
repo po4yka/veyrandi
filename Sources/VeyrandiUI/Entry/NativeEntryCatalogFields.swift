@@ -6,10 +6,13 @@
     struct NativeEntryCatalogFields: View {
         let entry: NativeEntrySession
         var hidden: Set<NativeEntryOptionalField> = []
+        var onlyDetails = false
         @Environment(\.amountsHidden) private var amountsHidden
         @State private var failed = false
         var body: some View {
-            if amountsHidden {
+            if onlyDetails {
+                if !amountsHidden, let book = entry.book { details(book) }
+            } else if amountsHidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                 } label: {
@@ -22,25 +25,30 @@
                         "This payee is archived or unavailable. Choose an active payee for a new record."
                     )
                 }
-                if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
-                    DisclosureGroup {
-                        NativeCatalogTagSelection(book: book, selected: tags)
-                    } label: {
-                        Text.shell("Tags")
-                            .accessibilityIdentifier("native.entry.tags")
-                    }
-                }
-                Toggle(
-                    isOn: .init(
-                        get: { entry.draft?.excludedFromReports ?? false },
-                        set: { value in entry.updateInput { $0.excludedFromReports = value } })
-                ) {
-                    Text.shell("Exclude from reports")
-                }
+                if entry.inputMode != .amountFirst { details(book) }
                 if entry.draft?.ruleChoiceConfirmed != true { suggestion(book) }
                 if failed { Text.shell("The rule result changed. Review the current details.") }
             }
         }
+
+        @ViewBuilder private func details(_ book: LedgerBook) -> some View {
+            if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
+                DisclosureGroup {
+                    NativeCatalogTagSelection(book: book, selected: tags)
+                } label: {
+                    Text.shell("Tags")
+                        .accessibilityIdentifier("native.entry.tags")
+                }
+            }
+            Toggle(
+                isOn: .init(
+                    get: { entry.draft?.excludedFromReports ?? false },
+                    set: { value in entry.updateInput { $0.excludedFromReports = value } })
+            ) {
+                Text.shell("Exclude from reports")
+            }
+        }
+
         private func unavailablePayee(_ book: LedgerBook) -> Bool {
             guard let selected = entry.draft?.counterparty else { return false }
             return book.catalog.counterparties.first { $0.id == selected.id }?.metadata.state.isActive != true

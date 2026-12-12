@@ -7,6 +7,7 @@
         let summary: DifferenceSummary
         let snapshot: NativeOverviewSnapshot
         let surface: DifferenceCardSurface
+        let simple: Bool
         let onIntent: (DifferenceCardIntent) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -16,6 +17,9 @@
         @ScaledMetric(relativeTo: .caption) private var captionLine: CGFloat = 14
         @ScaledMetric(relativeTo: .largeTitle) private var figureLine: CGFloat = 60
         @ScaledMetric(relativeTo: .title3) private var sentenceLine: CGFloat = 18
+
+        @State private var importing = false
+        @Environment(\.horizontalSizeClass) private var widthClass
 
         private var open: Bool { surface == .lead && !textSize.isAccessibilitySize }
 
@@ -44,8 +48,18 @@
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.capsule)
+                    if content.state == .empty, action.intent == .addTransaction, writable {
+                        Button {
+                            importing = true
+                        } label: {
+                            Text.shell("Import a bank file")
+                        }
+                        .nativeWriteControl()
+                        .accessibilityIdentifier("native.overview.import")
+                    }
                 }
             }
+            .sheet(isPresented: $importing) { NativeBankImportSheet().nativeLargeFormSheet() }
             .modifier(HeroSurface(lead: surface == .lead))
             .transaction(value: summary.isHidden) { transaction in
                 transaction.animation = summary.isHidden || reduceMotion ? nil : Motion.fade
@@ -60,24 +74,36 @@
     extension NativeOverviewHero {
         fileprivate func openBody(_ content: DifferenceCardContent) -> some View {
             VStack(alignment: .leading, spacing: 14) {
-                summaryButton(content) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        caption(content)
-                        figure(content).frame(minHeight: figureLine * 1.25)
+                let layout =
+                    widthClass == .regular && textSize < .xxLarge
+                    ? AnyLayout(HStackLayout(alignment: .center, spacing: 24))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                layout {
+                    summaryButton(content) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            caption(content)
+                            figure(content).frame(minHeight: figureLine * 1.25)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if !simple && !hidden {
+                        NativeOverviewHeroFlow(
+                            flow: content.state == .loading ? nil : flow, query: snapshot.query,
+                            mood: content.lumenMood,
+                            amounts: textSize.isAccessibilitySize || surface == .page || showsAmounts(content),
+                            onOpen: { onIntent(.openDetail) }
+                        )
+                        .frame(maxWidth: 580)
+                    }
                 }
-                NativeOverviewHeroFlow(
-                    flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
-                    amounts: showsAmounts(content), onOpen: { onIntent(.openDetail) }
-                )
-                .frame(maxWidth: 420)
-                text(content)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture { onIntent(.openDetail) }
-                    .contextMenu { menu(content) }
-                    .accessibilityHidden(true)
+                if !simple || hidden || [.loading, .future, .incomplete, .error].contains(content.state) {
+                    text(content)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onIntent(.openDetail) }
+                        .contextMenu { menu(content) }
+                        .accessibilityHidden(true)
+                }
             }
         }
 
@@ -87,14 +113,17 @@
                     VStack(alignment: .leading, spacing: 10) {
                         caption(content)
                         figure(content)
-                        text(content)
+                        if (flow == nil && content.state != .empty) || content.state == .incomplete {
+                            text(content)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if content.state == .loading || flow != nil {
+                if !simple, content.state == .loading || flow != nil {
                     NativeOverviewHeroFlow(
                         flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
-                        amounts: showsAmounts(content), onOpen: { onIntent(.openDetail) }
+                        amounts: textSize.isAccessibilitySize || surface == .page || showsAmounts(content),
+                        onOpen: { onIntent(.openDetail) }
                     )
                     .transition(.opacity)
                 }
@@ -120,7 +149,9 @@
             }
             .buttonStyle(.lumenPress)
             .accessibilityIdentifier("summary.difference")
-            .accessibilityLabel(Text(verbatim: content.accessibilityLabel))
+            .accessibilityLabel(
+                Text(verbatim: simple && !hidden ? content.accessibilityHeading : content.accessibilityLabel)
+            )
             .accessibilityActions {
                 ForEach(content.menu, id: \.self) { item in
                     Button {
@@ -151,7 +182,10 @@
             if content.state == .loading {
                 LumenPlaceholder(width: min(captionLine * 11, 200), height: captionLine)
             } else {
-                content.captionText
+                HStack {
+                    content.captionText
+                    Image(systemName: "chevron.forward").font(.caption.weight(.medium)).accessibilityHidden(true)
+                }
             }
         }
 
@@ -264,8 +298,8 @@
             guard spendingWeight >= 0, incomeWeight > 0 || spendingWeight > 0 else { return nil }
             return NativeOverviewHeroTotals(
                 income: income, spending: spending,
-                incomeEstimated: snapshot.overviewEstimate(report.totals.income),
-                spendingEstimated: snapshot.overviewEstimate(report.totals.netSpending),
+                incomeEstimated: snapshot.incomeEstimated,
+                spendingEstimated: snapshot.expenseEstimated,
                 spent: parts, life: life, incomeWeight: incomeWeight, spendingWeight: spendingWeight)
         }
 

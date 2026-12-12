@@ -32,9 +32,7 @@ enum NativeOverviewReportProjection {
                 percent: full?[index], compactPercent: compact?[index],
                 eventIDs: sources(group.rows.filter { $0.expense || $0.refund }),
                 complete: group.rows.allSatisfy { !($0.expense || $0.refund) || $0.value != nil },
-                isEstimated: NativeOverviewQualification.usesConversion(
-                    group.rows, currency: report.read.source.context.reportingCurrency)
-                    || NativeOverviewQualification.wasRounded(group.netSpending),
+                isEstimated: NativeOverviewQualification.spending(group.netSpending, rows: group.rows),
                 icon: category.flatMap { stored[$0]?.icon }, color: category.flatMap { stored[$0]?.color })
         }
     }
@@ -71,10 +69,10 @@ extension NativeOverviewReportProjection {
                 date: day, income: group?.income ?? zero, expense: group?.expenses ?? zero,
                 netSpending: group?.netSpending ?? zero, eventIDs: sources(relevant), canSelect: day <= today,
                 complete: relevant.allSatisfy { $0.value != nil },
-                isEstimated: NativeOverviewQualification.usesConversion(
-                    relevant, currency: report.read.source.context.reportingCurrency)
-                    || [group?.income, group?.expenses, group?.netSpending].compactMap { $0 }
-                        .contains(where: NativeOverviewQualification.wasRounded),
+                expenseEstimated: NativeOverviewQualification.spending(group?.netSpending, rows: relevant),
+                incomeEstimated: relevant.contains {
+                    $0.income && $0.original.currency != report.read.source.context.reportingCurrency
+                } || NativeOverviewQualification.wasRounded(group?.income ?? zero),
                 holdsImported: relevant.contains { ($0.expense || $0.refund) && imported.contains($0.event.id) },
                 life: NativeLifeTimeReportParts(rows: relevant, refunds: refunds)
             )
@@ -102,9 +100,9 @@ extension NativeOverviewReportProjection {
             change: total.flatMap { value in try prior.map { try value.subtracting($0) } },
             days: days(report: current, period: period, today: query.today),
             categories: categories(report: current, book: read.ledger),
-            isEstimated: NativeOverviewQualification.usesConversion(
-                current.rows + last.rows, currency: query.reportingCurrency)
-                || [total, prior].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded),
+            estimates: .init(
+                previous: NativeOverviewQualification.spending(prior, rows: last.rows),
+                current: NativeOverviewQualification.spending(total, rows: current.rows)),
             life: .init(report: current), previousLife: .init(report: last))
     }
 }

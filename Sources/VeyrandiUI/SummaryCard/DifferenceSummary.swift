@@ -33,10 +33,12 @@ public struct DifferenceTotals: Hashable, Sendable {
     public struct Share: Hashable, Sendable {
         public let chip: SummaryChip
         public let amount: Money
+        public let isEstimated: Bool
 
-        public init(chip: SummaryChip, amount: Money) {
+        public init(chip: SummaryChip, amount: Money, isEstimated: Bool = false) {
             self.chip = chip
             self.amount = amount
+            self.isEstimated = isEstimated
         }
     }
 
@@ -57,10 +59,12 @@ public struct DifferenceTotals: Hashable, Sendable {
     public struct LifeShare: Hashable, Sendable {
         public let chip: SummaryChip
         public let value: NativeLifeTimeValue
+        public let isEstimated: Bool
 
-        public init(chip: SummaryChip, value: NativeLifeTimeValue) {
+        public init(chip: SummaryChip, value: NativeLifeTimeValue, isEstimated: Bool = false) {
             self.chip = chip
             self.value = value
+            self.isEstimated = isEstimated
         }
     }
 

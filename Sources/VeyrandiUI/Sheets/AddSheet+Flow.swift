@@ -42,10 +42,10 @@
             }
         }
 
-        func startManual(_ entry: NativeEntrySession) {
+        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm) {
             Task {
                 guard let date = today else { return }
-                await entry.start(date: date, locale: locale, followsDateMode: shell.addDate == nil)
+                await entry.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
                 if entry.draft != nil, !entry.saved { openForm() }
             }
         }

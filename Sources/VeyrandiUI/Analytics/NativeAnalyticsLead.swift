@@ -46,25 +46,27 @@
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(
+                        verbatim: NativeAnalyticsText.caption(
+                            status: scope.status(today: today), covered: report.covered, locale: locale)
+                    )
+                    .font(.subheadline).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analytics.caption")
                     LumenMoneyText(
                         money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
                         size: .hero, estimated: report.estimate.expense,
                         time: block?.total
                     )
                     .accessibilityIdentifier("native.analytics.expense")
-                    Text(
-                        verbatim: NativeAnalyticsText.caption(
-                            status: scope.status(today: today), covered: report.covered, locale: locale)
-                    )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    .accessibilityIdentifier("native.analytics.caption")
                     if session.holdsImportedHistory, session.input?.includesImported == false {
                         Text.shell("Without imported history")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")
                     }
                     if report.holdsImported { NativeImportedHistoryLine() }
-                    NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
+                    if report.categories.count > 1 {
+                        NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
+                    }
                 }
             } else if session.failed {
                 Text.shell("The report could not be calculated. Check its source and period.")
@@ -136,13 +138,19 @@
             _ category: NativeOverviewCategory, state: LumenSpectrumState
         ) -> LumenSpectrumPart<NativeOverviewCategoryKey> {
             let money = category.complete ? OverviewPresentation.money(category.amount) : nil
-            let time = block?.parts[category.selectionKey]?.shown
-            let amount =
-                time
-                ?? money.map {
-                    NativeAnalyticsText.amount(
-                        $0, estimated: category.isEstimated, signed: state == .negative, locale: locale)
-                } ?? Localizer(locale: locale)("Unavailable")
+            let amount: (shown: String, spoken: String)
+            if let time = block?.parts[category.selectionKey] {
+                amount = time
+            } else if let money {
+                let signed = state == .negative
+                amount = (
+                    NativeAnalyticsText.amount(money, estimated: category.isEstimated, signed: signed, locale: locale),
+                    OverviewPresentation.spoken(money, estimated: category.isEstimated, locale: locale, signed: signed)
+                )
+            } else {
+                let unavailable = Localizer(locale: locale)("Unavailable")
+                amount = (unavailable, unavailable)
+            }
             return LumenSpectrumPart(
                 key: category.selectionKey, name: category.displayName(locale), amount: amount,
                 percent: state == .shares
@@ -181,13 +189,13 @@
             [
                 FigureEntry(
                     hours: first.expense, money: comparison.firstTotal.value, as: .level,
-                    estimated: comparison.isEstimated),
+                    estimated: comparison.estimates.previous),
                 FigureEntry(
                     hours: second.expense, money: comparison.secondTotal.value, as: .level,
-                    estimated: comparison.isEstimated),
+                    estimated: comparison.estimates.current),
                 FigureEntry(
                     hours: NativeLifeTime.difference(second.expense, first.expense), money: comparison.change.value,
-                    as: .cost, estimated: comparison.isEstimated),
+                    as: .cost, estimated: comparison.estimates.change),
             ]
         }
 
@@ -205,11 +213,11 @@
             let before = first.categories[row.categoryID] ?? .zero
             let after = second.categories[row.categoryID] ?? .zero
             return figures.texts([
-                FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.isEstimated),
-                FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.isEstimated),
+                FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.estimates.previous),
+                FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.estimates.current),
                 FigureEntry(
                     hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
-                    estimated: row.isEstimated),
+                    estimated: row.estimates.change),
             ])
         }
     }
@@ -249,7 +257,7 @@
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
             guard !comparison.change.value.isZero else {
-                let text = localizer("Expense did not change from \(first) to \(second).")
+                let text = Localizer.endingOnce(localizer("Expense did not change from \(first) to \(second)."))
                 return (text, text)
             }
             let rose = comparison.change.value.isPositive
@@ -259,11 +267,12 @@
                 .map { localizer.money($0, signed: false) } ?? ""
             let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
             let text = { (amount: String) in
-                rose
-                    ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                    : localizer("Expense fell \(amount) from \(first) to \(second).")
+                Localizer.endingOnce(
+                    rose
+                        ? localizer("Expense rose \(amount) from \(first) to \(second).")
+                        : localizer("Expense fell \(amount) from \(first) to \(second)."))
             }
-            guard comparison.isEstimated else { return (text(value.shown), text(value.spoken)) }
+            guard comparison.estimates.change else { return (text(value.shown), text(value.spoken)) }
             return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))
         }
     }

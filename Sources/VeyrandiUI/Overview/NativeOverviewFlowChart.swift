@@ -175,7 +175,7 @@
                             money: snapshot.report.value?.flowTotalsComplete == true
                                 ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
                             currency: currency, size: .row,
-                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income))
+                            estimated: snapshot.incomeEstimated)
                     }
                     .contentShape(.rect)
                 }

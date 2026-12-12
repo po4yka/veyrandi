@@ -33,7 +33,8 @@ public struct NativeOverviewDay: Hashable, Sendable {
     public let eventIDs: [EntityID<LedgerEvent>]
     public let canSelect: Bool
     public let complete: Bool
-    public let isEstimated: Bool
+    public let expenseEstimated: Bool
+    public let incomeEstimated: Bool
     public let holdsImported: Bool
     public let life: NativeLifeTimeReportParts
 }
@@ -53,6 +54,12 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public var color: CategoryColor?
 }
 
+public struct NativeSpendingEstimates: Hashable, Sendable {
+    public let previous: Bool
+    public let current: Bool
+    public var change: Bool { previous || current }
+}
+
 public struct NativeOverviewWeek: Hashable, Sendable {
     public let period: FinancialDateRange
     public let comparisonPeriod: FinancialDateRange
@@ -61,7 +68,7 @@ public struct NativeOverviewWeek: Hashable, Sendable {
     public let change: ExactQuantity?
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
-    public let isEstimated: Bool
+    public let estimates: NativeSpendingEstimates
     public let life: NativeLifeTimeReportParts
     public let previousLife: NativeLifeTimeReportParts
 }
@@ -97,7 +104,9 @@ public struct NativeOverviewSnapshot: Hashable, Sendable {
     public let query: NativeOverviewQuery
     public let basis: CalculationReadBasis
     public let report: FinancialCalculationResult<FinancialReport>
-    public let reportUsesConversion: Bool
+    public let incomeUsesConversion: Bool
+    public let expenseUsesConversion: Bool
+    public var reportUsesConversion: Bool { incomeUsesConversion || expenseUsesConversion }
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
     public let week: NativeOverviewWeek

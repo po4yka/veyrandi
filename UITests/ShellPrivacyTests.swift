@@ -46,7 +46,7 @@ final class ShellPrivacyTests: XCTestCase {
         if root == .transactions {
             expected.append(("native.transactions.select", "Select"))
             expected.append(("native.transactions.filters", "Filters"))
-            expected.append(("native.transactions.import", "Import statement"))
+            expected.append(("native.transactions.import", "Import a bank file"))
             expected.append(("shell.more.calendar", "Calendar"))
             expected.append(("shell.more.trash", "Trash"))
         }

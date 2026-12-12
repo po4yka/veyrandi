@@ -134,31 +134,55 @@
             )
         }
 
+        private func manualMethods(_ entry: NativeEntrySession) -> some View {
+            Section {
+                Button {
+                    startManual(entry)
+                } label: {
+                    Label {
+                        Text.shell("Manual")
+                    } icon: {
+                        Image(systemName: "keyboard")
+                    }
+                }
+                .accessibilityIdentifier("native.entry.manual")
+                .disabled(entry.busy || entry.draftReadState != .ready)
+                Button {
+                    startManual(entry, mode: .amountFirst)
+                } label: {
+                    Label {
+                        Text.shell("Amount first")
+                    } icon: {
+                        Image(systemName: "number")
+                    }
+                }
+                .accessibilityIdentifier("native.entry.amountFirst")
+                .disabled(entry.busy || entry.draftReadState != .ready)
+            }
+        }
+
         private func chooser(_ entry: NativeEntrySession) -> some View {
             LumenList {
                 Section { Text(verbatim: shell.space.name) }
                 draftFailure(entry)
-                Section {
-                    Button {
-                        startManual(entry)
-                    } label: {
-                        Label {
-                            Text.shell("Manual")
-                        } icon: {
-                            Image(systemName: "keyboard")
-                        }
-                    }
-                    .accessibilityIdentifier("native.entry.manual")
-                    .disabled(entry.busy || entry.draftReadState != .ready)
-                }
+                manualMethods(entry)
                 parkedReview
-                captureMethods(entry)
-                NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
+                NativeAddImportSection()
                 NativeEntryRetainedDrafts(entry: entry, hidden: hidden, limit: 3) { resumeDraft($0, in: entry) }
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                captureMethods(entry)
+                NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
                 NativePurchaseCheckEntry()
-                NativeAddImportSection()
                 defaultsRecovery(entry)
+                if let book = ledger.book {
+                    NavigationLink {
+                        LumenForm { NativeEntrySettings(page: .account(book.spaceID)) }
+                            .navigationTitle(Text.shell("Default account")).toolbarTitleDisplayMode(.inline)
+                    } label: {
+                        Text.shell("Default account")
+                    }
+                    .accessibilityIdentifier("native.entry.defaultAccount")
+                }
             }
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)

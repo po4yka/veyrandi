@@ -42,6 +42,7 @@
     }
 
     struct NativeAddImportSection: View {
+        var identifier = "native.entry.import"
         @State private var importing = false
 
         var body: some View {
@@ -55,7 +56,7 @@
                         Image(systemName: "doc.badge.plus")
                     }
                 }
-                .accessibilityIdentifier("native.entry.import")
+                .accessibilityIdentifier(identifier)
                 .sheet(isPresented: $importing) { NativeBankImportSheet() }
             }
         }

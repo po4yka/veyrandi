@@ -27,9 +27,14 @@
                             {
                                 let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
                                 let amount = NativeAnalyticsText.amount(
-                                    money, estimated: largest.isEstimated, signed: true, locale: locale)
+                                    money, estimated: largest.estimates.change, signed: true, locale: locale)
                                 let time = hours?.contribution(largest, figures)?[2]
-                                let change = time ?? (shown: amount, spoken: amount)
+                                let change =
+                                    time ?? (
+                                        shown: amount,
+                                        spoken: OverviewPresentation.spoken(
+                                            money, estimated: largest.estimates.change, locale: locale, signed: true)
+                                    )
                                 Text(verbatim: "\(name) \(change.shown)")
                                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                                     .accessibilityLabel(Text(verbatim: "\(name) \(change.spoken)"))

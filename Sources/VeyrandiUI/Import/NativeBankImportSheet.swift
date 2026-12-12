@@ -19,7 +19,7 @@
                         ProgressView()
                     }
                 }
-                .navigationTitle(Text.shell("Import statement"))
+                .navigationTitle(Text.shell("Import a bank file"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

@@ -4,6 +4,7 @@ public import VeyrandiCore
 public struct NativeCalendarDay: Hashable, Sendable {
     public let date: FinancialDate
     public let spending: ExactQuantity?
+    public let estimated: Bool
     public let isFuture: Bool
     public let eventIDs: [EntityID<LedgerEvent>]
     public let life: NativeLifeTimeReportParts
@@ -13,6 +14,9 @@ public struct NativeCalendarMonth: Hashable, Sendable {
     public let month: NativeStoryMonth
     public let leadingBlanks: Int
     public let days: [NativeCalendarDay]
+    public let spending: ExactQuantity?
+    public let estimated: Bool
+    public let life: NativeLifeTimeReportParts
 }
 
 public enum NativeCalendarCalculation {
@@ -25,7 +29,7 @@ public enum NativeCalendarCalculation {
             if case .day(let day) = group.key { groups[day] = group }
         }
         let spending = groups.mapValues { group -> ExactQuantity? in
-            let relevant = group.rows.filter { $0.income || $0.expense || $0.refund }
+            let relevant = group.rows.filter { $0.expense || $0.refund }
             return relevant.allSatisfy { $0.value != nil } ? group.netSpending : nil
         }
         let zero = ExactQuantity(value: .zero, unit: report.totals.netSpending.unit)
@@ -41,11 +45,22 @@ public enum NativeCalendarCalculation {
                 ($0.dates.recordedAt, $0.id.rawValue.uuidString) < ($1.dates.recordedAt, $1.id.rawValue.uuidString)
             }
             let value: ExactQuantity? = future ? nil : (spending[date] ?? zero)
+            let rows = groups[date]?.rows ?? []
             return .init(
-                date: date, spending: value, isFuture: future, eventIDs: ordered.map(\.id),
-                life: NativeLifeTimeReportParts(rows: future ? [] : groups[date]?.rows ?? [], refunds: refunds))
+                date: date, spending: value, estimated: try NativeOverviewQualification.spending(value, rows: rows),
+                isFuture: future, eventIDs: ordered.map(\.id),
+                life: NativeLifeTimeReportParts(rows: future ? [] : rows, refunds: refunds))
         }
         let blanks = (NativeStoryMonth.weekday(of: start) - firstWeekday + 7) % 7
-        return .init(month: month, leadingBlanks: blanks, days: days)
+        let rows = report.rows.filter { $0.date <= today && ($0.expense || $0.refund) }
+        let covered = days.filter { !$0.isFuture }
+        let total = try covered.reduce(Optional(zero)) { subtotal, day -> ExactQuantity? in
+            guard let subtotal, let amount = day.spending else { return nil }
+            return try subtotal.adding(amount)
+        }
+        return .init(
+            month: month, leadingBlanks: blanks, days: days, spending: covered.isEmpty ? nil : total,
+            estimated: try NativeOverviewQualification.spending(total, rows: rows),
+            life: NativeLifeTimeReportParts(rows: rows, refunds: refunds))
     }
 }

@@ -73,28 +73,36 @@
                 let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
                 if !chips.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
-                            ForEach(chips, id: \.id) { category in
-                                let reference = ScopedReference<VeyrandiCore.Category>(
-                                    spaceID: book.spaceID, id: category.id)
-                                let selected = draft.category == reference
-                                Button {
-                                    entry.updateInput { $0.category = selected ? nil : reference }
-                                } label: {
-                                    Label {
-                                        Text(verbatim: category.name)
-                                    } icon: {
-                                        if selected { Image(systemName: "checkmark") }
-                                    }
-                                    .labelStyle(.titleAndIcon)
-                                }
-                                .buttonStyle(.actionCapsule)
-                                .accessibilityAddTraits(selected ? .isSelected : [])
-                                .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
-                            }
+                        VStack(alignment: .leading, spacing: 8) {
+                            row(chips.prefix(3), book: book, draft: draft)
+                            if chips.count > 3 { row(chips.dropFirst(3), book: book, draft: draft) }
                         }
                     }
-                    .scrollIndicators(.hidden)
+                }
+            }
+        }
+
+        private func row(_ categories: ArraySlice<VeyrandiCore.Category>, book: LedgerBook, draft: NativeEntryDraft)
+            -> some View
+        {
+            HStack(spacing: 8) {
+                ForEach(categories, id: \.id) { category in
+                    let reference = ScopedReference<VeyrandiCore.Category>(
+                        spaceID: book.spaceID, id: category.id)
+                    let selected = draft.category == reference
+                    Button {
+                        entry.updateInput { $0.category = selected ? nil : reference }
+                    } label: {
+                        Label {
+                            Text(verbatim: category.name)
+                        } icon: {
+                            if selected { Image(systemName: "checkmark") }
+                        }
+                        .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
                 }
             }
         }
@@ -119,6 +127,17 @@
                 VStack(spacing: 4) {
                     if let payee, !hidden { Text(verbatim: payee) }
                     if let movement {
+                        if !hidden, let unit = book.units.first(where: { $0.id == movement.accountUnit.id }),
+                            let account = book.accounts.first(where: { $0.id == unit.account.id })
+                        {
+                            Text(verbatim: account.name).font(.subheadline)
+                        }
+                        if !hidden, event.content.classifications.count == 1,
+                            let reference = event.content.classifications.first?.category,
+                            let category = book.catalog.categories.first(where: { $0.id == reference.id })
+                        {
+                            Text(verbatim: category.name).font(.subheadline)
+                        }
                         Text(verbatim: hidden ? "••••" : Localizer(locale: locale).money(movement.amount, signed: true))
                             .monospacedDigit().fixedSize(horizontal: true, vertical: false)
                             .accessibilityIdentifier("native.entry.saved.amount")

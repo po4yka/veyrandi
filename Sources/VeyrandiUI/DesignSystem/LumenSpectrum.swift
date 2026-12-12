@@ -4,14 +4,14 @@
     struct LumenSpectrumPart<Key: Hashable>: Identifiable {
         let key: Key
         let name: String
-        let amount: String
+        let amount: (shown: String, spoken: String)
         var percent: String?
         let weight: Double
         let color: Color
 
         var id: Key { key }
-        var detail: String { percent.map { "\(amount) · \($0)" } ?? amount }
-        var spoken: String { percent.map { "\(amount), \($0)" } ?? amount }
+        var detail: String { percent.map { "\(amount.shown) · \($0)" } ?? amount.shown }
+        var spoken: String { percent.map { "\(amount.spoken), \($0)" } ?? amount.spoken }
     }
 
     private struct LumenSpectrumFan: View, Animatable {
