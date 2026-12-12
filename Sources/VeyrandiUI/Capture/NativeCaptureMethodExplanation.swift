@@ -9,10 +9,10 @@
 
         var title: LocalizedStringKey {
             switch source {
-            case .text: "Describe a record"
+            case .text: "Text card"
             case .voice: "Voice"
             case .receipt: "Receipt or photo"
-            case .document: "Read a document"
+            case .document: "File import"
             }
         }
     }

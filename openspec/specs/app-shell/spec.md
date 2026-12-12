@@ -201,7 +201,7 @@ The More menu of every root SHALL list Hide amounts or Show amounts as its first
 #### Scenario: Commands of each root
 
 - **WHEN** the More menu opens on Transactions, Planning, or Capital in a writable space
-- **THEN** Transactions lists Select, Filters, Import statement, Export records, Calendar, and Trash
+- **THEN** Transactions lists Select, Filters, Import a bank file, Export records, Calendar, and Trash
 - **AND** Planning lists its budget, cash budget, subscription, repeating payment, goal, purchase, and expense commands
 - **AND** Capital lists New investment holding, New asset, New debt, New liability, Save snapshot, Growth scenario, Add account, and Reorder accounts
 
@@ -866,6 +866,7 @@ The Overview month and the Transactions query, filters, search presentation, and
 - **THEN** Overview shows the current month, Transactions has an empty query, and no record is selected
 
 ### Requirement: Transactions month
+
 Transactions SHALL keep a selected month, owned outside the view tree like its query. While Search is off and no date or day filter is set, the record list and its summary SHALL contain only the records of that month. Search and an explicit date or day filter SHALL ignore the month. Choosing a different month SHALL clear conflicting day and range filters. Search without a date filter SHALL name its all-time scope. A month with no records SHALL say so and name the month.
 
 #### Scenario: Previous month
@@ -1189,6 +1190,7 @@ While Search is off, Transactions SHALL show the count of the records of the sel
 - **THEN** Transactions shows no summary tile
 
 ### Requirement: Spectrum on the Analytics root
+
 The lead of the Analytics root SHALL show the spectrum below the expense figure when the report has at least two expense categories. The spectrum SHALL draw 24 threads that divide into one group for each of the four largest categories and Other, from the grouping that the category strip and the Flow chart use. Each group SHALL end at a label with the name, the amount, and a whole percent. The whole percents SHALL add up to 100. Each category with an amount SHALL have one thread or more.
 
 #### Scenario: Five groups

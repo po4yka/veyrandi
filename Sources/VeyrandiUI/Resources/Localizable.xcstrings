@@ -154,23 +154,6 @@
         }
       }
     },
-    "Describe a record" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Describe a record"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Описать операцию"
-          }
-        }
-      }
-    },
     "Domain renewal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -541,23 +524,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупки на рассмотрении"
-          }
-        }
-      }
-    },
-    "Read a document" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read a document"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распознать документ"
           }
         }
       }
@@ -12113,22 +12079,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остаток недоступен до даты начального остатка."
-          }
-        }
-      }
-    },
-    "Balance on %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Balance on %1$@, %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Остаток на %1$@, %2$@"
           }
         }
       }
@@ -26869,23 +26819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Импортировать в выбранный счёт"
-          }
-        }
-      }
-    },
-    "Import statement" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import statement"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт выписки"
           }
         }
       }

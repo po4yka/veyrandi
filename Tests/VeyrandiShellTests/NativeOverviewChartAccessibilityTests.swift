@@ -87,6 +87,20 @@
             #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, 45.00 euros")
         }
 
+        @Test("A converted income leaves the expense exact in the same day")
+        func exactExpense() throws {
+            let exact = try day(1, spending: "7.12", income: "45")
+            let converted = NativeOverviewDay(
+                date: exact.date, income: exact.income, expense: exact.expense, netSpending: exact.netSpending,
+                eventIDs: [], canSelect: true, complete: true, expenseEstimated: false, incomeEstimated: true,
+                holdsImported: false, life: exact.life)
+            let descriptor = model([converted]).makeChartDescriptor()
+            let income = OverviewPresentation.spoken(
+                try Money("45", currency: .eur), estimated: true, locale: englishLocale)
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, 7.12 euros")
+            #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, " + income)
+        }
+
         @Test("Different exact sums sharing one Double coordinate keep both original labels")
         func collidingGeometry() throws {
             let days = try [day(1, spending: "9007199254740992"), day(2, spending: "9007199254740993")]
