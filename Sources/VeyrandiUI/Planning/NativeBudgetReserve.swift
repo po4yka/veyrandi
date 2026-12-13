@@ -193,7 +193,7 @@
         @Figures private var figures
 
         var body: some View {
-            if !hidden, let spending = NativeBudgetFigure(day.spending) {
+            if !hidden, let spending = day.spendingFigure {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if let date = NativeFinancialDay.display(day.day) {
                         Text(date, format: .dateTime.day().month(.wide).locale(locale)).foregroundStyle(Color.primary)

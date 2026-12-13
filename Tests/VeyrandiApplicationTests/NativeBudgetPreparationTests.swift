@@ -27,6 +27,15 @@ struct NativeBudgetPreparationTests {
             return
         }
         #expect(try pace.remaining?.money == Money("150", currency: .eur))
+        let zero = Money(.zero, currency: .eur)
+        let zeroDraft = NativeDraftProjection.budget(input, .init(limit: zero))
+        let zeroPreview = try zeroDraft.evaluate(
+            read: read, today: fixture.day, rates: [], deviceID: fixture.device, at: fixture.instant)
+        guard case .reserve(let zeroPace) = zeroPreview else {
+            Issue.record("An explicit zero limit must still show the reserve")
+            return
+        }
+        #expect(zeroPace.remaining?.money == zero)
         #expect(read.ledger.planning.budgets.isEmpty)
         let after = try draft.evaluate(
             read: read, today: input.horizonEnd.adding(days: 1), rates: [], deviceID: fixture.device,

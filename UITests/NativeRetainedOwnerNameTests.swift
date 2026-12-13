@@ -42,6 +42,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         screenshot.name = owner.prefix + " hidden retained edit remasks replacement after keyboard Done"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+        assertConcealedPreview(owner, in: app)
         app.buttons["Cancel"].firstMatch.tap()
         let discard = app.buttons["Discard changes"]
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
@@ -99,6 +100,14 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
             app.textFields["native.debt.principal"].tap()
             app.textFields["native.debt.principal"].typeText("100")
         }
+        if owner == .budget || owner == .goal {
+            app.buttons[owner.prefix + ".inputDone"].tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+            let preview = app.shellElement(owner.prefix + ".preview")
+            showCoreControl(preview, in: app, completeFrame: true)
+            let summary = preview.label + (preview.value as? String ?? "")
+            XCTAssertTrue(summary.contains(owner == .budget ? "150.00 euros" : "0%"), summary)
+        }
         let save = app.buttons[owner.prefix + ".save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
@@ -106,6 +115,17 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement(owner.prefix + ".saved").waitForExistence(timeout: shellTimeout))
         app.buttons[owner.prefix + ".done"].tap()
+    }
+
+    private func assertConcealedPreview(_ owner: Owner, in app: XCUIApplication) {
+        guard owner == .budget || owner == .goal else { return }
+        let neighbor = owner == .budget ? "native.budget.rollover" : "native.goal.hasDeadline"
+        showCoreControl(app.shellElement(neighbor), in: app, completeFrame: true)
+        XCTAssertFalse(app.shellElement(owner.prefix + ".preview").exists)
+        let spoken = owner == .budget ? "150.00 euros" : "0%"
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", spoken)).firstMatch.exists
+        )
     }
 
     private enum Owner: Equatable {

@@ -13,7 +13,9 @@
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
         @State var input: NativeBudgetInput
-        @State private var drafts = NativeCurrencyDraft<NativeBudgetFormAmounts.Texts>()
+        @State private var drafts = NativeCurrencyDraft<NativeBudgetFormAmounts.Texts> {
+            $0.limit.isEmpty && $0.cap.isEmpty && $0.envelopes.values.allSatisfy(\.isEmpty)
+        }
         @State var limitText: String
         @State var capText: String
         @State var envelopeTexts: [EntityID<BudgetRule>: String]
@@ -160,7 +162,7 @@
                     repeats: $repeats, unit: $cycleUnit, interval: $interval, anchor: date(\.anchor),
                     horizonEnd: date(\.horizonEnd), input: input)
                 rolloverFields
-                if !hidden, let amounts, amounts.limit.isPositive {
+                if !hidden, let amounts, !amounts.limit.isNegative {
                     NativePlanningProjection(draft: .budget(checkInput, amounts))
                 }
             }

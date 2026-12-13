@@ -79,8 +79,11 @@
                     Text.shell("Budget preview")
                 }
                 .monospacedDigit()
-                LumenReserveMark(reserve: LumenReserve(pace: pace), mood: LumenHeroMood(pace: pace))
-                    .environment(\.lumenReserveStill, true)
+                let reserve = LumenReserve(pace: pace)
+                if reserve.hasData {
+                    LumenReserveMark(reserve: reserve, mood: LumenHeroMood(pace: pace))
+                        .environment(\.lumenReserveStill, true)
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: NativeBudgetPaceText.summary(pace, locale: locale)))

@@ -73,6 +73,65 @@ struct NativeBudgetPaceTests {
         #expect(run.map(\.value) == [400, 450, 450, 400])
     }
 
+    @Test func exactConversionMarksOnlyTheSelectedSpendingAndItsBalance() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let today = try fixture.day(9, 24)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
+            provenance: .init(source: "Manual", date: today, observedAt: fixture.instant, manualOverride: true))
+        let events = [try fixture.dollarExpense("10", 9, 5), try fixture.expense("2", 9, 2)]
+        func pace(_ plan: BudgetPlan) throws -> NativeBudgetPace {
+            try NativeBudgetPace.make(
+                plan: plan, period: fixture.period(plan, 9), read: fixture.read(plan, events), today: today,
+                rates: [rate])
+        }
+        let mixed = try pace(fixture.plan(limit: "100"))
+        #expect(mixed.remaining?.money == (try fixture.eur("89")))
+        #expect(mixed.remaining?.isEstimated == true)
+        #expect(mixed.spent?.isEstimated == true)
+        #expect(mixed.limit?.isEstimated == false)
+        let earlier = try #require(mixed.days.first { $0.day.day == 2 })
+        let later = try #require(mixed.days.first { $0.day.day == 5 })
+        #expect(!earlier.cumulativeFigure.isEstimated)
+        #expect(earlier.spendingFigure?.isEstimated == false)
+        #expect(later.spendingFigure?.isEstimated == true)
+        #expect(mixed.days.last?.spendingFigure?.isEstimated == false)
+        #expect(mixed.margin(after: earlier)?.isEstimated == false)
+        #expect(later.cumulativeFigure.isEstimated)
+        #expect(mixed.margin(after: later)?.isEstimated == true)
+
+        let local = try pace(fixture.plan(limit: "100", rules: [.init(accounts: [fixture.accountReference])]))
+        #expect(local.remaining?.money == (try fixture.eur("98")))
+        #expect(local.remaining?.isEstimated == false)
+        #expect(local.spent?.isEstimated == false)
+
+        let zero = try fixture.plan(limit: "0")
+        let over = try pace(zero)
+        #expect(over.overBy?.money == (try fixture.eur("11")))
+        #expect(over.overBy?.isEstimated == true)
+        let rows = NativeBudgetBarShares.rows(read: try fixture.read(zero, events), today: today, rates: [rate])
+        #expect(rows[zero.budget.id]?.overBy == over.overBy)
+    }
+
+    @Test func onlyAnActualConvertedCarryChangesTheNextLimit() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let today = try fixture.day(10, 5)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
+            provenance: .init(source: "Manual", date: today, observedAt: fixture.instant, manualOverride: true))
+        for capped in [false, true] {
+            let cap = try capped ? fixture.eur("20") : nil
+            let plan = try fixture.plan(limit: "100", rollover: BudgetRollover(mode: .positiveOnly, cap: cap))
+            let read = try fixture.read(plan, [fixture.dollarExpense("10", 9, 5)])
+            let pace = try NativeBudgetPace.make(
+                plan: plan, period: fixture.period(plan, 10), read: read, today: today, rates: [rate])
+            #expect(pace.remaining?.money == (try fixture.eur(capped ? "120" : "191")))
+            #expect(pace.limit?.isEstimated == !capped)
+            #expect(pace.remaining?.isEstimated == !capped)
+            #expect(pace.spent?.isEstimated == false)
+        }
+    }
+
     @Test func aPastPeriodCoversTheWholePeriodAndHasNoTodayMarker() throws {
         let fixture = try NativeBudgetPaceFixture()
         let plan = try fixture.plan(limit: "400")

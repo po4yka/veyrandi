@@ -16,7 +16,8 @@ struct BudgetCalculationState {
     }
     mutating func include(_ period: BudgetPeriod) throws {
         var found: [String] = []
-        let spending = try BudgetEngine.spend(input, index: index, period: period, context: context, gaps: &found)
+        let (spending, convertedDays) = try BudgetEngine.spend(
+            input, index: index, period: period, context: context, gaps: &found)
         let spendingKnown = found.isEmpty
         let cash =
             try input.budget.definition.mode == .cashAssignment
@@ -36,6 +37,7 @@ struct BudgetCalculationState {
             ? PlanningEngineArithmetic.zero(input.budget.definition.currency)
             : remaining.map { try BudgetEngine.rollover($0, policy: period.definition.rollover) }
         if let gap = provisionalGap(effective: effective) { found.append(gap) }
+        let convertedCapacity = results.last?.carryUsesConversion == true
         advanceCarry(after: period, next: next)
         let closed = input.retained.closedBases[period.id]
         if closed == nil, period.definition.closedSnapshot != nil { found.append("budget closed basis missing") }
@@ -51,7 +53,8 @@ struct BudgetCalculationState {
         if let closed { try closed.unit.requireMatching(spending.unit) }
         results.append(
             BudgetPeriodCalculation(
-                period: period.id, spending: spending, capacity: effective,
+                period: period.id, spending: spending, convertedSpendingDays: convertedDays,
+                capacityUsesConversion: convertedCapacity, capacity: effective,
                 remaining: remaining, carry: next, ratio: ratio, capacityExhausted: exhausted, closedSpending: closed,
                 closedDivergence: try spendingKnown ? closed.map { try spending.subtracting($0) } : nil,
                 gaps: periodGaps))

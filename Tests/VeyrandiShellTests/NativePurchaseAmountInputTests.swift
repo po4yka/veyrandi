@@ -22,6 +22,20 @@ struct NativePurchaseAmountInputTests {
         #expect(amounts.change(from: eur, to: gel, current: "", empty: "") == "24")
     }
 
+    @Test func freshUnassignedInputWinsOverCachedAmounts() throws {
+        let eur = try Currency(code: "EUR")
+        var amounts = NativeCurrencyDraft<String>()
+        #expect(amounts.change(from: eur, to: nil, current: "50", empty: "").isEmpty)
+        #expect(amounts.change(from: nil, to: eur, current: "", empty: "") == "50")
+        #expect(amounts.change(from: eur, to: nil, current: "50", empty: "").isEmpty)
+        #expect(amounts.change(from: nil, to: eur, current: "80,", empty: "") == "80,")
+        var parts = NativeCurrencyDraft<(String, String, String)>()
+        let empty = ("", "", "")
+        _ = parts.change(from: eur, to: nil, current: ("50", "1", "2"), empty: empty)
+        let next = parts.change(from: nil, to: eur, current: ("", "0", ""), empty: empty)
+        #expect(next.0.isEmpty && next.1 == "0" && next.2.isEmpty)
+    }
+
     @Test("A returning purchase draft retains its charges without revealing them on focus")
     func hiddenPurchaseDraft() throws {
         let euro = try Currency(code: "EUR")

@@ -87,13 +87,16 @@ extension BudgetEngine {
     static func spend(
         _ input: BudgetCalculationInput, index: BudgetSpendingIndex, period: BudgetPeriod,
         context: FinancialCalculationContext, gaps: inout [String]
-    ) throws -> ExactQuantity {
+    ) throws -> (total: ExactQuantity, convertedDays: Set<FinancialDate>) {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
+        var convertedDays: Set<FinancialDate> = []
         let spender = BudgetSpender(input: input, index: index, context: context)
         for entry in index.entries(in: period.definition.dates) {
-            try spender.accumulate(entry, total: &total, gaps: &gaps)
+            if let day = try spender.accumulate(entry, total: &total, gaps: &gaps) {
+                convertedDays.insert(day)
+            }
         }
-        return total
+        return (total, convertedDays)
     }
     public static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
         if [.expense, .fee, .retainedDeposit, .refund].contains(part.purpose) { return true }
@@ -151,10 +154,15 @@ struct BudgetSpender {
     let index: BudgetSpendingIndex
     let context: FinancialCalculationContext
 
-    func accumulate(_ entry: BudgetSpendingIndex.Entry, total: inout ExactQuantity, gaps: inout [String]) throws {
+    func accumulate(
+        _ entry: BudgetSpendingIndex.Entry, total: inout ExactQuantity, gaps: inout [String]
+    ) throws -> FinancialDate? {
+        var converted: FinancialDate?
         try each(entry, gaps: &gaps) { slice, gaps in
             try BudgetEngine.add(slice.money, refund: slice.refund, context: context, total: &total, gaps: &gaps)
+            if slice.money.currency != input.budget.definition.currency { converted = slice.day }
         }
+        return converted
     }
 
     func each(

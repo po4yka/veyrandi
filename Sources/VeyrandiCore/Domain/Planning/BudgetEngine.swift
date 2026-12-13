@@ -33,9 +33,15 @@ public struct BudgetCalculationInput: Hashable, Sendable {
 public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let period: EntityID<BudgetPeriod>
     public let spending: ExactQuantity
+    public let convertedSpendingDays: Set<FinancialDate>
+    public let capacityUsesConversion: Bool
+    public var balanceUsesConversion: Bool { capacityUsesConversion || !convertedSpendingDays.isEmpty }
     public let capacity: ExactQuantity?
     public let remaining: ExactQuantity?
     public let carry: ExactQuantity?
+    public var carryUsesConversion: Bool {
+        balanceUsesConversion && carry == remaining && carry?.value.isZero == false
+    }
     public let ratio: ExactRational?
     public let capacityExhausted: Bool
     public let closedSpending: ExactQuantity?

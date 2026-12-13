@@ -59,7 +59,7 @@
         private var today: CGFloat { place(Double(reserve.elapsed)) }
 
         var zone: CGRect {
-            guard let first = look.starts.first else { return .zero }
+            guard width.isFinite, width > 0, let first = look.starts.first else { return .zero }
             let start = place(first)
             return CGRect(x: start - 10, y: base - 2, width: today - start + 20, height: look.height - base + 2)
         }

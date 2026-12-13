@@ -37,6 +37,8 @@ struct LumenReserveTests {
         #expect(reserve.overs(spent: 1252.8) == 1)
         #expect(reserve.overs(spent: 1330) == 3)
         #expect(reserve.overs(spent: 9000) == LumenReserve.overLimit)
+        #expect(reserve.overs(spent: 1e30) == LumenReserve.overLimit)
+        #expect(reserve.lit(spent: -1e30) == Self.count)
         #expect(reserve.depth(600) == 12)
         #expect(reserve.depth(1250) == 25)
         #expect(reserve.depth(90000) == Double(Self.count + LumenReserve.overLimit))

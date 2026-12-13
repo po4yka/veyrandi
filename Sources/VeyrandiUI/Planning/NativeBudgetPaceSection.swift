@@ -185,7 +185,7 @@
                 let texts = figures.texts([
                     FigureEntry(
                         hours: time.spending, money: day.spending.value, as: .level,
-                        estimated: NativeBudgetFigure(day.spending)?.isEstimated == true),
+                        estimated: day.spendingFigure?.isEstimated == true),
                     FigureEntry(
                         hours: time.spent, money: day.cumulative.value, as: .level,
                         estimated: day.cumulativeFigure.isEstimated),
@@ -195,7 +195,7 @@
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {
-            let spending = NativeBudgetFigure(day.spending)
+            let spending = day.spendingFigure
             let time = times(day)
             let wide = textSize.isAccessibilitySize
             let layout =
