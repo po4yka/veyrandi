@@ -16,6 +16,7 @@ final class MacLedger {
     private var store: MacBookStore?
     private var entrySession: MacEntrySession?
     var pendingEntry: NativeReviewedLedgerCommand? { entrySession?.pendingEntry }
+    var retentionUnknown: Bool { entrySession?.retentionUnknown == true }
     private(set) var recoveryFailed = false
     private var engine: NativeSyncEngine?
     private(set) var care: NativeSyncCare?
@@ -100,7 +101,7 @@ final class MacLedger {
     }
 
     func select(_ space: SpaceID) async {
-        guard !changingBook, let store, let read, space != read.ledger.spaceID,
+        guard !changingBook, !retentionUnknown, let store, let read, space != read.ledger.spaceID,
             let book = books.first(where: { $0.spaceID == space })
         else { return }
         busy = true
@@ -134,7 +135,7 @@ extension MacLedger {
             return .saved
         } catch {
             guard session.pendingEntry != nil else { throw error }
-            return .retained
+            return .recovery
         }
     }
 
@@ -156,10 +157,9 @@ extension MacLedger {
     }
 
     private func scheduleEntrySync() {
-        if status.enabled {
-            syncAfterSave = true
-            Task { await sync() }
-        }
+        guard status.enabled else { return }
+        syncAfterSave = true
+        Task { await sync() }
     }
 }
 
@@ -177,7 +177,7 @@ extension MacLedger {
     }
 
     func join(_ text: String) async {
-        guard !changingBook, let store, let engine else { return }
+        guard !changingBook, !retentionUnknown, let store, let engine else { return }
         busy = true
         do {
             let kit = try NativeSyncRecoveryKit(text: text)

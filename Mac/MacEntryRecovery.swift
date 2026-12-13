@@ -15,13 +15,16 @@ struct MacEntryRecovery: View {
                 case .account(let account): Text(verbatim: account.name)
                 case .opening(let opening): MacMoneyText(money: opening.amount)
                 case .event(let event):
+                    if let note = event.content.annotations.note { Text(verbatim: note).lineLimit(3) }
                     ForEach(event.components, id: \.id) { component in
                         MacMoneyText(money: component.amount)
                     }
                 default: EmptyView()
                 }
             }
-            if ledger.recoveryFailed { Text("Could not confirm the save. Check the book and try again.") }
+            if ledger.retentionUnknown || ledger.recoveryFailed {
+                Text("Could not confirm the save. Check the book and try again.")
+            }
             HStack {
                 Button("Discard if unsaved") { resolve(discard: true) }
                 Button("Retry original save") { resolve(discard: false) }

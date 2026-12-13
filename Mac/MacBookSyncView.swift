@@ -24,7 +24,7 @@ struct MacBookSyncView: View {
                             Text(verbatim: book.name).tag(book.spaceID)
                         }
                     }
-                    .disabled(ledger.changingBook || revealed != nil)
+                    .disabled(ledger.changingBook || ledger.retentionUnknown || revealed != nil)
                     .accessibilityIdentifier("bookPicker")
                 }
                 if let revealed {
@@ -88,7 +88,7 @@ struct MacBookSyncView: View {
             input = ""
             Task { await ledger.join(kit) }
         }
-        .disabled(input.isEmpty)
+        .disabled(input.isEmpty || ledger.retentionUnknown)
     }
 
     @ViewBuilder private var enabled: some View {

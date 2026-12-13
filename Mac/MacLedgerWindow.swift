@@ -17,6 +17,7 @@ struct MacLedgerWindow: View {
     @State private var enteringExpense = false
 
     @State private var entryInput = MacEntryInput()
+    @State private var failedInputs: [UUID: MacEntryInput] = [:]
     @State private var windowID = UUID()
     private var showingSync: Bool { ledger.syncPanel == windowID }
     @State private var showingAgents = false
@@ -82,10 +83,10 @@ struct MacLedgerWindow: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
             active = false
         }
-        .onChange(of: ledger.read?.ledger.spaceID) { _, _ in
-            enteringExpense = false
-            selectedUnit = nil
-            entryInput = MacEntryInput()
+        .onChange(of: ledger.read?.basis.storeID) { previous, next in
+            entryInput.switchBook(from: previous, to: next, failedInputs: &failedInputs)
+            enteringExpense = entryInput.source != nil
+            selectedUnit = entryInput.source?.id
         }
         .onDisappear { ledger.monitoring.closeWindow(windowID, ledger: ledger) }
         .onReceive(
@@ -104,8 +105,10 @@ struct MacLedgerWindow: View {
 
     private func beginExpense() {
         guard canEnterExpense else { return }
-        let units = entryUnits
-        entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        if !entryInput.failed || entryInput.source == nil {
+            let units = entryUnits
+            entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        }
         enteringExpense = true
     }
 

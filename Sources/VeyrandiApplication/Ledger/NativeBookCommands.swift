@@ -46,19 +46,33 @@ public struct NativeBookCommands: Sendable {
             return retained
         }
         let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
-        try await retainEntry(review)
-        return review
+        switch await retainEntry(review) {
+        case .retained: return review
+        case .notRetained(let error), .unknown(let error): throw error
+        }
     }
 
-    public func retainEntry(_ review: NativeReviewedLedgerCommand) async throws {
-        let operation = review.operationID
-        let space = review.basis.spaceID
-        do { try await reviews.retain(review) } catch {
-            guard try await reviews.lookup(operationID: operation, spaceID: space) == review else { throw error }
-            return
+    public enum EntryRetention: Sendable {
+        case retained
+        case notRetained(any Error)
+        case unknown(any Error)
+    }
+
+    public func retainEntry(_ review: NativeReviewedLedgerCommand) async -> EntryRetention {
+        let failure: (any Error)?
+        do {
+            try await reviews.retain(review)
+            failure = nil
+        } catch {
+            failure = error
         }
-        guard try await reviews.lookup(operationID: operation, spaceID: space) == review else {
-            throw DomainValidationError.conflict
+        do {
+            let stored = try await reviews.lookup(operationID: review.operationID, spaceID: review.basis.spaceID)
+            if stored == review { return .retained }
+            if stored == nil, let failure { return .notRetained(failure) }
+            return .unknown(DomainValidationError.conflict)
+        } catch {
+            return .unknown(error)
         }
     }
 

@@ -8,6 +8,7 @@ final class MacEntrySession {
     private let commands: NativeBookCommands
     private let deviceID: UUID
     private(set) var pendingEntry: NativeReviewedLedgerCommand?
+    private(set) var retentionUnknown = false
 
     init(mount: MacBookStore.Mount, deviceID: UUID) {
         commands = mount.commands
@@ -51,24 +52,30 @@ final class MacEntrySession {
         }
         let command = try makeCommand(read, deviceID, instant, day)
         let review = try NativeReviewedLedgerCommand(command: command, source: read, preparedAt: instant)
-        do {
-            return try await executeEntry(review, at: instant)
-        } catch {
-            pendingEntry = review
-            throw error
-        }
+        return try await executeEntry(review, at: instant)
     }
 
     private func executeEntry(
         _ review: NativeReviewedLedgerCommand, at instant: Date
     ) async throws -> FinancialEngineRead {
-        try await commands.retainEntry(review)
+        switch await commands.retainEntry(review) {
+        case .notRetained(let error):
+            throw error
+        case .unknown(let error):
+            pendingEntry = review
+            retentionUnknown = true
+            throw error
+        case .retained:
+            retentionUnknown = false
+        }
         switch await commands.commit(review, at: instant) {
         case .accepted(let accepted):
             return accepted
         case .rejected(_, let error):
+            pendingEntry = review
             throw error
         case .changedAuthority, .unknown:
+            pendingEntry = review
             throw DomainValidationError.conflict
         }
     }
@@ -83,6 +90,7 @@ final class MacEntrySession {
             result = .init(read: accepted, disposition: .saved)
         }
         pendingEntry = try await commands.pendingEntry(in: result.read)
+        retentionUnknown = false
         return result
     }
 }

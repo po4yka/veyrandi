@@ -10,7 +10,6 @@ struct MacEntryForm: View {
     var sourceAvailable = true
     let finish: (Bool) -> Void
     @Environment(\.locale) private var locale
-    @State private var failed = false
     @FocusState private var focus: Field?
 
     private enum Field { case account, amount, note }
@@ -57,7 +56,7 @@ struct MacEntryForm: View {
             } header: {
                 Text(setup ? LocalizedStringKey("Set up your account") : "New expense").font(.title2.bold())
             }
-            if failed {
+            if input.failed {
                 Text("Could not save. Check the book and try again.").foregroundStyle(.primary)
             }
             actions
@@ -85,7 +84,7 @@ struct MacEntryForm: View {
     }
 
     private func save(_ money: Money) async {
-        failed = false
+        input.failed = false
         let submittedID = input.id
         do {
             let disposition: MacEntryInput.Submission
@@ -104,7 +103,7 @@ struct MacEntryForm: View {
             }
             if input.release(submittedID: submittedID) { finish(disposition == .saved) }
         } catch {
-            failed = true
+            if input.id == submittedID { input.failed = true }
         }
     }
 }
