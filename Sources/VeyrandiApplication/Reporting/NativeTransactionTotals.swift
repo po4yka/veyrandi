@@ -45,6 +45,10 @@ public struct NativeTransactionTotals: Hashable, Sendable {
     public let lines: [Line]
     public private(set) var life: NativeLifeTimeFlow?
 
+    #if DEBUG
+        package init(lines: [Line]) { self.lines = lines }
+    #endif
+
     public init(
         records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil, everyCurrency: Bool = false,
         lifeTime: NativeTransactionTimeBasis? = nil
