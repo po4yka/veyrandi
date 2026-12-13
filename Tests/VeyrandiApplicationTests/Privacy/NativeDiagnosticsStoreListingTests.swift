@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 @testable import VeyrandiPersistence
 
 struct NativeDiagnosticsStoreListingTests {
