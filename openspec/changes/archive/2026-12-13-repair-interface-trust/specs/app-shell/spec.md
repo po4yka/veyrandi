@@ -32,3 +32,21 @@ The app SHALL distinguish stale coverage, absent samples, failure, truncation an
 #### Scenario: Act on incomplete input
 - **WHEN** sync fails or conflicts, a shared message cannot be written, or an input is shortened
 - **THEN** the result identifies the condition without a false claim of success
+
+### Requirement: Preserve the meaning of an edit
+The app SHALL keep the source currency through manual review, keep unresolved fragments available after a save, identify the import destination, and keep each window's draft with its book.
+
+#### Scenario: Correct a mixed message
+- **WHEN** a person saves part of a message or changes the account in a correction
+- **THEN** the remaining text is available and a number cannot silently change currency
+
+#### Scenario: Switch books
+- **WHEN** a person changes the export selection or switches the active book on Mac
+- **THEN** import identifies its actual destination before file selection and returning to a book restores its unsaved input
+
+### Requirement: Consistent visible and spoken state
+The app SHALL conceal private names and notes in hidden widgets and account selectors, distinguish hidden plans, and keep day selection adjustable even with a single interval.
+
+#### Scenario: Read or adjust a view
+- **WHEN** a person reads a hidden surface, adjusts the journal, or returns from system settings
+- **THEN** private text stays hidden, the journal announces its selection only after interaction and notification status reflects current permission without changing the schedule

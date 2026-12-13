@@ -893,7 +893,7 @@ A card with no amount, several amounts, another currency, no date, or an invoice
 
 ### Requirement: Review summary sentence
 
-The review SHALL open with one sentence: up to three names with the amounts of checked ready cards, the count and two names for more, one shared category chip except for income, and "N not understood." as a second sentence. Hidden mode SHALL show no amounts.
+The review SHALL open with one sentence. It SHALL count items neutrally unless all cards are selected, ready and unplanned with an account. For ready cards it SHALL name up to three items or the first two of a longer list, with selected amounts. It SHALL hide amounts in hidden mode and show one shared category chip only for a fully selected, visible batch except income. It SHALL report unresolved passages in a second sentence, "N not understood."
 
 #### Scenario: Two expenses in one category
 
@@ -904,6 +904,11 @@ The review SHALL open with one sentence: up to three names with the amounts of c
 
 - **WHEN** five expenses are live and the language is Russian
 - **THEN** the sentence reads "5 расходов: coffee, taxi и ещё 3."
+
+#### Scenario: Review unresolved or planned items
+
+- **WHEN** the amount needs a decision, no card is selected, no account is selected or a card is planned
+- **THEN** the summary counts the items and unresolved passages without naming a completed transaction
 
 ### Requirement: Review of the data to send
 
