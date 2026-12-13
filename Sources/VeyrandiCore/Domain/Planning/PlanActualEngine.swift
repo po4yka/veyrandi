@@ -98,14 +98,14 @@ public enum PlanActualEngine {
         _ related: FinancialCalculationContext, input: PlanActualInput
     ) throws -> FinancialCalculationContext {
         return try related.capturing(
-            FinancialLedgerCapture.records(input.ledger)
-                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+            input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.links.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.exposures.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.depositSettlements.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.commitments.map {
                     FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
-                })
+                }
+        ).capturingLedger(FinancialLedgerCapture.records(input.ledger))
     }
     static func withoutInactiveLinks(
         _ input: PlanActualInput, actuals: Components

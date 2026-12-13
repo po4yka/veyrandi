@@ -18,7 +18,7 @@ struct NativeSpreadsheetDeliveryTests {
         func remove(spaceID: SpaceID) throws { throw NativeSpaceAccessError.notAllowed }
     }
 
-    private func deliver(_ fixture: NativeRecordFixture, _ book: LedgerBook, name: String = "Home") async throws
+    private func deliver(_ fixture: NativeRecordFixture, _ book: LedgerBook) async throws
         -> NativeSpreadsheetDelivered
     {
         let read = try fixture.base.read(book)
@@ -26,7 +26,7 @@ struct NativeSpreadsheetDeliveryTests {
         let request = NativeRecordExport(
             basis: read.basis, access: access, now: { fixture.base.instant }, current: { read })
         return try await NativeSpreadsheetDelivery.deliver(
-            request, from: fixture.day, through: fixture.day, name: name, to: folder)
+            request, from: fixture.day, through: fixture.day, to: folder)
     }
 
     @Test("The CSV quotes each cell and keeps a note from starting a formula")
@@ -43,11 +43,12 @@ struct NativeSpreadsheetDeliveryTests {
         let movement = try #require(event.movements.first)
         let header =
             #""Date","Kind","Amount","Currency","Account","Category","Note","Payee","EventID","ComponentID","#
-            + #""MovementID","AllocationID","AllocationAmount","AllocationCurrency","AllocationNote""#
+            + #""MovementID","AllocationID","AllocationAmount","AllocationCurrency","AllocationNote","#
+            + #""ComponentAmount","ComponentCurrency""#
         let row =
             #""2026-09-24","expense","-12.5","EUR","[text] Source","","[text] =SUM(A1)","","#
             + #""\#(event.id.rawValue.uuidString)","\#(component.id.rawValue.uuidString)","#
-            + #""\#(movement.id.rawValue.uuidString)","","","","""#
+            + #""\#(movement.id.rawValue.uuidString)","","","","","12.5","EUR""#
         #expect(csv.data == Data("\u{FEFF}\(header)\n\(row)\n".utf8))
     }
 
@@ -71,8 +72,12 @@ struct NativeSpreadsheetDeliveryTests {
     @Test func namesWithTheSameUUIDPrefixStayDistinct() throws {
         let other = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000001"))
         let mine = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000002"))
-        let first = NativeSpreadsheetDelivery.fileName(space: "Home", book: other, period: "2026-11")
-        let second = NativeSpreadsheetDelivery.fileName(space: "Home", book: mine, period: "2026-11")
+        let month = try FinancialDate(year: 2026, month: 11, day: 1)
+        let first = NativeSpreadsheetDelivery.fileName(book: other, month: month)
+        let second = NativeSpreadsheetDelivery.fileName(book: mine, month: month)
+        #expect(first == "Veyrandi 2026-11 \(other.uuidString).csv")
+        #expect(try first == NativeSpreadsheetDelivery.fileName(book: other, month: month.adding(days: 29)))
+        #expect(try first != NativeSpreadsheetDelivery.fileName(book: other, month: month.adding(days: 30)))
         #expect(first != second && first.contains(other.uuidString) && second.contains(mine.uuidString))
     }
 
@@ -89,7 +94,7 @@ struct NativeSpreadsheetDeliveryTests {
             basis: updated.basis, access: access, now: { fixture.base.instant }, current: { updated })
         await #expect(throws: NativeSpaceAccessError.notAllowed) {
             try await NativeSpreadsheetDelivery.deliver(
-                denied, from: fixture.day, through: fixture.day, name: "Home", to: folder)
+                denied, from: fixture.day, through: fixture.day, to: folder)
         }
         #expect(try Data(contentsOf: file) == bytes)
     }
@@ -116,8 +121,14 @@ struct NativeSpreadsheetDeliveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeRecordFixture()
-        let delivered = try await deliver(
-            fixture, fixture.book([fixture.event(.income, "4")]), name: "../Home/x" + String(repeating: "👨‍👩‍👧‍👦", count: 60))
+        let original = try fixture.event(.income, "4")
+        let event = try LedgerEvent(
+            metadata: original.metadata, dates: original.dates,
+            content: .init(
+                components: original.components, movements: original.movements,
+                annotations: .init(note: "../Home/x" + String(repeating: "👨‍👩‍👧‍👦", count: 60))))
+        let delivered = try await deliver(fixture, fixture.book([event]))
+        #expect(delivered.fileName == "Veyrandi 2026-09 \(fixture.space.rawValue.uuidString).csv")
         #expect(!delivered.fileName.contains("/"))
         #expect(delivered.fileName.utf8.count <= 255)
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: delivered.fileName).path))

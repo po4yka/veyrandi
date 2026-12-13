@@ -34,9 +34,8 @@ jobs:
   route:
     name: Select source checks
     if: >-
-      ${{ (github.event_name != 'pull_request' || (
-        !github.event.pull_request.draft &&
-        github.event.pull_request.head.repo.full_name == github.repository)) }}
+      ${{ github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -293,12 +292,7 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         run: |
-          if [ "$DRAFT" = true ]; then
-            echo "::error::A draft pull request runs no checks. Mark it ready for review to check it."
-            exit 1
-          fi
           if [ "$FORK" = true ]; then
             echo "::error::A fork pull request runs no Apple CI. Push the reviewed branch to this repository to check it."
             exit 1

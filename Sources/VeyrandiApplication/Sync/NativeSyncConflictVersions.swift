@@ -3,7 +3,7 @@ import Foundation
 public import VeyrandiCore
 
 public struct NativeSyncConflictVersions: Hashable, Sendable {
-    public enum Status: Hashable, Sendable { case different, same, unsupported, applied }
+    public enum Status: Hashable, Sendable { case different, same, unsupported, incompatibleCategory, applied }
 
     public struct Pair<Value: Hashable & Sendable>: Hashable, Sendable {
         public let current: Value?
@@ -60,6 +60,13 @@ public struct NativeSyncConflictVersions: Hashable, Sendable {
         do {
             proposed = try current.rebased(decoded, operationID: id)
             applied = try current.previewing(proposed, committedAt: command.committedAt)
+        } catch let error as DomainValidationError where error == .incompatibleCategory {
+            status = .incompatibleCategory
+            records = decoded.operations.compactMap { operation in
+                guard case .event(let event) = operation else { return nil }
+                return .init(current: current.event(id: event.id), rejected: event)
+            }
+            return
         } catch DomainValidationError.invalidState, DomainValidationError.missingReference {
             return
         } catch DomainValidationError.expired {
@@ -136,6 +143,20 @@ public struct NativeSyncConflictVersions: Hashable, Sendable {
                 events.contains { event in event.components.contains { $0.counterparty?.id == payee.id } }
             default: false
             }
+        }
+    }
+
+    public func displayedPayees(of event: LedgerEvent, catalog: LedgerCatalog, rejected: Bool)
+        -> [(component: EventComponent, name: String)]
+    {
+        event.components.compactMap { component in
+            guard let reference = component.counterparty else { return nil }
+            let related = payees.lazy.compactMap { rejected ? $0.rejected : $0.current }
+            guard
+                let value = related.first(where: { $0.id == reference.id })
+                    ?? catalog.counterparties.first(where: { $0.id == reference.id })
+            else { return nil }
+            return (component, value.name)
         }
     }
 

@@ -76,9 +76,11 @@
                         } label: {
                             Text.shell("Deliver this month")
                         }
-                        .disabled(busy || ledger.book == nil)
+                        .disabled(busy || ledger.book == nil || state.amountsHidden)
                         .accessibilityIdentifier("native.sheets.deliver")
-                        if let last, !last.fileName.isEmpty, last.spaceID == ledger.spaceID.rawValue {
+                        if !state.amountsHidden, let last, !last.fileName.isEmpty,
+                            last.spaceID == ledger.spaceID.rawValue
+                        {
                             LabeledContent {
                                 Text(last.deliveredAt, format: .dateTime.day().month().hour().minute())
                                     .foregroundStyle(Lumen.secondaryInk)
@@ -112,6 +114,7 @@
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
                 do {
                     preferences.set(try url.bookmarkData(), forKey: Self.folderKey)
+                    preferences.set(NativeSpreadsheetLastDelivery?.none, forKey: Self.lastKey)
                 } catch {
                     preferences.set(Data?.none, forKey: Self.folderKey)
                 }
@@ -121,7 +124,15 @@
         @ViewBuilder private var folderSection: some View {
             Section {
                 LabeledContent {
-                    if let folder { Text(verbatim: folder.lastPathComponent) } else { Text.shell("None") }
+                    if let folder {
+                        if state.amountsHidden {
+                            Text.shell("Hidden")
+                        } else {
+                            Text(verbatim: folder.lastPathComponent)
+                        }
+                    } else {
+                        Text.shell("None")
+                    }
                 } label: {
                     Text.shell("Folder")
                 }
@@ -131,6 +142,7 @@
                 } label: {
                     Text.shell(folder == nil ? "Choose folder" : "Change folder")
                 }
+                .disabled(state.amountsHidden || busy)
                 .accessibilityIdentifier("native.sheets.choose")
             }
         }
@@ -152,7 +164,7 @@
             do {
                 guard let request = exportScope.request else { throw NativeSpaceAccessError.accessUnknown }
                 let delivered = try await NativeSpreadsheetDelivery.deliver(
-                    request, from: start, through: today, name: state.space.name, to: folder)
+                    request, from: start, through: today, to: folder)
                 preferences.set(
                     NativeSpreadsheetLastDelivery(
                         fileName: delivered.fileName, deliveredAt: delivered.deliveredAt, spaceID: book.spaceID.rawValue

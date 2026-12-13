@@ -44,9 +44,8 @@
             guard let book = books.first(where: { $0.spaceID == spaceID }) else {
                 return text("Current book")
             }
-            if !hidden, case .current = book.location { return text("Personal") }
             let labels = NativeLocalBookLabels(validating: books)
-            return labels?.listedLabel(for: book, hidden: hidden, locale: locale) ?? text("Unavailable")
+            return labels?.destinationName(for: book, hidden: hidden, locale: locale) ?? text("Unavailable")
         }
 
         var body: some View {

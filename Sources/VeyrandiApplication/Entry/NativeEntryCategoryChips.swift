@@ -14,7 +14,7 @@ public enum NativeEntryCategoryChips {
                 && $0.applicability.permits(purpose, direction: kind.isIncoming ? .incoming : .outgoing)
         }
         var uses: [EntityID<VeyrandiCore.Category>: Int] = [:]
-        for event in book.events
+        for event in book.eventRows
         where event.metadata.state.isActive && (0..<periodDays).contains(event.dates.financialDate.days(to: today)) {
             for split in event.content.classifications { if let id = split.category?.id { uses[id, default: 0] += 1 } }
         }

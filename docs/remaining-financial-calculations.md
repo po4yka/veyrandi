@@ -789,7 +789,7 @@ are captured inputs.
 
 | Request | Bound |
 | --- | --- |
-| Common captured inputs | 100000 scoped inputs |
+| Captured inputs | 100000 external inputs per context and 100000 inputs per validation batch for ledger history |
 | Budget period expansion | Default 10000, requested maximum 100000 |
 | Plan cost calculation | 10000 components and 10000 variants |
 | Plan actual and completion input | 10000 records per collection |
@@ -809,8 +809,13 @@ are captured inputs.
 | Subscription access horizon | Fewer than 36600 elapsed days |
 | Evidence candidates | 4096 observations; default 10000 candidates, maximum 100000 |
 
-The common captured-input limit can bind before a family-specific limit. A large
-request must not be interpreted as successful partial execution when it fails.
+A report can select the entries in its period and accounts before it captures
+the evidence. It retains source purchases and deposits for refunds and settlements.
+The resulting source belongs to that query. A general ledger read still captures
+the whole book. Ledger evidence can span batches at the same read basis. Each
+batch checks scope and field values. Duplicate references must agree across
+all batches. The result retains every selected revision in canonical order.
+An external request that exceeds its input limit fails in full.
 
 The report read bound of 100000 events is not the practical bound for exact report
 totals. Report totals are exact rationals and are not quantized. Rows with distinct

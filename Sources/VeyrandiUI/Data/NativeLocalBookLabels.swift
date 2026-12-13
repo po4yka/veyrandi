@@ -58,6 +58,12 @@ public struct NativeLocalBookLabels: Sendable {
 }
 
 extension NativeLocalBookLabels {
+    func destinationName(for book: NativeLocalBook, hidden: Bool, locale: Locale) -> String? {
+        guard let label = listedLabel(for: book, hidden: hidden, locale: locale) else { return nil }
+        if !hidden, case .current = book.location { return Localizer(locale: locale)("Personal") }
+        return label
+    }
+
     static func spaceName(
         _ book: NativeLocalBook, labels: NativeLocalBookLabels?, hidden: Bool, locale: Locale
     ) -> String {

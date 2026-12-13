@@ -114,7 +114,7 @@ public final class NativeDataExportSession {
     }
     public func clearReview() async {
         guard !isBusy, delivery?.state != .delivering, delivery?.state != .unknown,
-            delivery?.state != .failed, delivery?.state != .cancelled
+            delivery?.state != .failed
         else { return }
         generation += 1; job = nil; delivery = nil; registryReview = nil; failed = false
         platformSaveReported = false; byteVerification = nil

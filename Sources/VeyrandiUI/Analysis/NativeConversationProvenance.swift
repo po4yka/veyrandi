@@ -14,45 +14,54 @@ enum NativeAskAISuggestionText {
         question(suggestion, hidden: true, say: say)
     }
 
-    static func question(_ suggestion: NativeAskAISuggestion, hidden: Bool, say: Localizer) -> String {
-        switch suggestion {
+    static func question(_ suggestion: NativeAskAISuggestion, hidden: Bool, say: Localizer, spoken: Bool = false)
+        -> String
+    {
+        func figure(_ amount: Money, _ estimated: Bool) -> String {
+            let text = NativeAnalysisMoneyText(amount, estimated: estimated, hidden: hidden, locale: say.locale)
+            return spoken ? text.spoken : text.shown
+        }
+        return switch suggestion {
         case .spending:
             say("What did I spend in this period?")
-        case .rose(let category, let amount):
+        case .rose(let category, let amount, let estimated):
             if hidden {
                 say("Why did \(category) rise?")
             } else {
-                say("Why did \(category) rise by \(say.money(amount))?")
+                say("Why did \(category) rise by \(figure(amount, estimated))?")
             }
-        case .fell(let category, let amount):
+        case .fell(let category, let amount, let estimated):
             if hidden {
                 say("Why did \(category) fall?")
             } else {
-                say("Why did \(category) fall by \(say.money(amount))?")
+                say("Why did \(category) fall by \(figure(amount, estimated))?")
             }
-        case .largest(let category, let amount):
+        case .largest(let category, let amount, let estimated):
             if hidden {
                 say("Why is \(category) my largest category?")
             } else {
-                say("Why is \(category) my largest category (\(say.money(amount)))?")
+                say("Why is \(category) my largest category (\(figure(amount, estimated)))?")
             }
         case .subscriptions(let amount):
             if hidden {
                 say("What do my subscriptions cost in the next 30 days?")
             } else {
-                say("What do my subscriptions cost in the next 30 days (\(say.money(amount)))?")
+                say("What do my subscriptions cost in the next 30 days (\(figure(amount, false)))?")
             }
         }
     }
 
     static func emphasis(_ suggestion: NativeAskAISuggestion, hidden: Bool, say: Localizer) -> [String] {
-        let figure: (Money) -> [String] = { hidden ? [] : [say.money($0)] }
+        func figure(_ amount: Money, _ estimated: Bool) -> [String] {
+            hidden
+                ? [] : [NativeAnalysisMoneyText(amount, estimated: estimated, hidden: hidden, locale: say.locale).shown]
+        }
         return switch suggestion {
         case .spending: []
-        case .rose(let category, let amount), .fell(let category, let amount),
-            .largest(let category, let amount):
-            [category] + figure(amount)
-        case .subscriptions(let amount): figure(amount)
+        case .rose(let category, let amount, let estimated), .fell(let category, let amount, let estimated),
+            .largest(let category, let amount, let estimated):
+            [category] + figure(amount, estimated)
+        case .subscriptions(let amount): figure(amount, false)
         }
     }
 }

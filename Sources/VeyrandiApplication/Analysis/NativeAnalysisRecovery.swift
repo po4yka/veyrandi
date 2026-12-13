@@ -16,6 +16,7 @@ extension NativeAnalysisFailure {
             .chooseRoute
         case .keyRejected: .replaceKey
         case .timedOut, .offline, .providerFailed, .routeChanged, .answeredByAnotherModel, .staleReview,
+            .missingExchangeRate,
             .invalidConsent, .invalidOutput, .generationFailed, .unverifiedAmount:
             .reviewAgain
         case .refused, .guardrail, .capacityExceeded, .invalidScope, .mixedCurrencies, .threadChanged: .changeContext

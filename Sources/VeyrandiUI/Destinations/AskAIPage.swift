@@ -11,7 +11,7 @@
         @Environment(\.nativeCurrencySession) var currencySession
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
-        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var locale
         @State private var chosenLanguage: NativeAnalysisLanguage?
         @State var draft = ""
@@ -113,18 +113,19 @@
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 takePendingReview()
                 takePendingScope()
-                takePendingQuestion()
             }
             .onChange(of: shell.pendingAIReview) { takePendingReview() }
-            .onChange(of: shell.pendingAIScope) { takePendingScope() }
-            .onChange(of: shell.pendingAIQuestion) { takePendingQuestion() }
+            .onChange(of: availableScope) { takePendingScope() }
             .navigationDestination(isPresented: $runsOpen) { NativeAnalysisRunsPage() }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
             .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
             .onChange(of: shell.path(for: .analytics)) { _, path in
-                if !path.contains(.analytics(.askAI)) { session?.cancel() }
+                if !path.contains(.analytics(.askAI)) {
+                    shell.pendingAIScope = nil
+                    session?.cancel()
+                }
             }
             .sheet(isPresented: $routeSettings, onDismiss: reload) { NativeAIRouteSheet() }
             .sheet(isPresented: $scopeSheet) {
@@ -251,7 +252,7 @@
                     NativeConversationTurn(
                         record: record, openEvidence: { evidence = $0 },
                         openPreview: { previewRun = record.prepared.request.run.id }, scope: turnScope,
-                        askAgain: last && !busy ? { askAgain(record) } : nil)
+                        askAgain: last && !busy ? { shell.askAbout(.init(restoring: record.prepared)) } : nil)
                     if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
                         let recovery = session.recovery, let failure = record.failure
                     {

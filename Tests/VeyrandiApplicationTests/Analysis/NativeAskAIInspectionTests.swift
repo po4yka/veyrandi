@@ -31,7 +31,10 @@ struct NativeAskAISuggestionTests {
         let questions = NativeAskAISuggestions.compute(
             read: try fixture.read, units: [fixture.entry.sourceUnit.id], cutoff: fixture.entry.day,
             spending: .init())
-        #expect(questions == [.spending, .rose(category: "Groceries", change: try Money("30.00", currency: .eur))])
+        #expect(
+            questions == [
+                .spending, .rose(category: "Groceries", change: try Money("30.00", currency: .eur), estimated: false),
+            ])
     }
 
     @Test("A scope without a comparison names its largest category instead")
@@ -40,7 +43,11 @@ struct NativeAskAISuggestionTests {
         let questions = NativeAskAISuggestions.compute(
             read: try fixture.read, units: [fixture.entry.sourceUnit.id], cutoff: fixture.entry.day,
             spending: .init(period: .days(20)))
-        #expect(questions == [.spending, .largest(category: "Groceries", amount: try Money("70.00", currency: .eur))])
+        #expect(
+            questions == [
+                .spending,
+                .largest(category: "Groceries", amount: try Money("70.00", currency: .eur), estimated: false),
+            ])
     }
 
     @Test("A scope that cannot be calculated still offers the total question")

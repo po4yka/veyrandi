@@ -89,6 +89,9 @@
                 Text.shell(LocalizedStringKey(reason.readinessKey))
             } else if failure == .request(.cancelled) {
                 Text.shell("Canceled. Nothing changed.").accessibilityIdentifier("native.analysis.cancelled")
+            } else if failure == .request(.missingExchangeRate) {
+                Text.shell("Some records have no exchange rate. Add the missing rates in Settings and try again.")
+                    .accessibilityIdentifier("native.analysis.missingExchangeRate")
             } else if failure == .request(.mixedCurrencies) {
                 Text.shell("Choose accounts in one currency, or set a reporting currency in Settings.")
                     .accessibilityIdentifier("native.analysis.mixedCurrencies")

@@ -2,7 +2,7 @@
 
 ### Requirement: One required merge gate
 
-Apple CI SHALL report one `Merge gate` result for each ready pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A fork pull request and a draft pull request SHALL get a failing gate with a message, because no gate result may be a skip.
+Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A fork pull request SHALL get a failing gate with a message.
 
 #### Scenario: A selected check fails or is cancelled
 
@@ -21,7 +21,7 @@ Apple CI SHALL report one `Merge gate` result for each ready pull request to `ma
 
 ### Requirement: Pull requests compile the iOS app
 
-A ready pull request and a push to `main` that change an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request.
+A same-repository pull request and a push to `main` that change an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request.
 
 #### Scenario: A preview file loses an import
 
@@ -46,13 +46,15 @@ A newer run SHALL cancel an older run only within the same workflow, pull reques
 
 ### Requirement: CI selects current validation without duplicate iteration
 
-Apple CI SHALL validate ready pull requests to main, main pushes and explicit manual requests. Draft pull requests SHALL skip heavy jobs; ready_for_review SHALL trigger normal validation. Nightly full-scope semantic coverage SHALL stay separate from changed-scope validation, and the daily Security advisory scan SHALL remain. No top-level path filter SHALL leave a required check pending. Cancellation SHALL follow the requirement on superseded runs.
+Apple CI SHALL validate same-repository pull requests to main in both draft and ready states, main pushes and explicit manual requests. The ready_for_review event SHALL trigger normal validation. Nightly full-scope semantic coverage SHALL stay separate from changed-scope validation, and the daily Security advisory scan SHALL remain. No top-level path filter SHALL leave a required check pending. Cancellation SHALL follow the requirement on superseded runs.
 
 #### Scenario: Iterate on a draft PR
 
 - **WHEN** a draft PR to main opens or changes
-- **THEN** named Apple jobs skip without running on a hosted Apple runner
-- **AND** making it ready triggers the full normal jobs with their existing trust restrictions
+- **AND** its source branch is in this repository
+- **THEN** the same route selects checks as for a ready pull request
+- **AND** the merge gate reports the result of those checks
+- **AND** making it ready triggers a new normal run
 
 #### Scenario: Validate the final revision
 
@@ -77,7 +79,7 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access, 
 
 #### Scenario: A maintainer pushes to main
 
-- **WHEN** a source change reaches `main` or a ready same-repository pull request
+- **WHEN** a source change reaches `main` or a same-repository pull request
 - **THEN** Apple CI runs on the runner labeled `xcode-27`
 - **AND** it verifies Xcode build `27B52` and SDK 27.2 before validation
 

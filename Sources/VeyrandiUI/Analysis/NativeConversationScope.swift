@@ -286,6 +286,9 @@
                 if prepared.request.spending.period.isCard {
                     cardDetails
                 } else {
+                    NativeCardScopeLabel(
+                        period: prepared.request.spending.period, current: prepared.spending.window.current,
+                        previous: prepared.spending.window.previous, accounts: prepared.request.selectedUnits.count)
                     LabeledContent {
                         let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) {
                             $0.formUnion($1.kinds)

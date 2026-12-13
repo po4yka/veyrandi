@@ -4,9 +4,6 @@ struct ReportScope {
 }
 
 struct ReportIndex {
-    let eventsByID: [EntityID<LedgerEvent>: LedgerEvent]
-    let componentIDs: Set<EntityID<EventComponent>>
-    let splitIDs: Set<EntityID<ClassificationSplit>>
     let accountByUnit: [EntityID<AccountUnit>: ScopedReference<Account>]
     let taggedTargets: Set<ClassificationTarget>
     let contextLinksByEvent: [ScopedReference<LedgerEvent>: [ContextLink]]
@@ -15,9 +12,6 @@ struct ReportIndex {
     init(_ read: FinancialReportRead) {
         let ledger = read.source.ledger
         let selection = read.query.selection
-        eventsByID = Dictionary(ledger.events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        componentIDs = Set(ledger.events.flatMap { $0.components.map(\.id) })
-        splitIDs = Set(ledger.events.flatMap { $0.content.classifications.map(\.id) })
         accountByUnit = Dictionary(ledger.units.map { ($0.id, $0.account) }, uniquingKeysWith: { first, _ in first })
         taggedTargets = Set(read.tagLinks.filter { selection.tags.contains($0.tag) }.map(\.target))
         var byEvent: [ScopedReference<LedgerEvent>: [ContextLink]] = [:]

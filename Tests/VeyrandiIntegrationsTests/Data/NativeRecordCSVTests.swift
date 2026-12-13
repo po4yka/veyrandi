@@ -122,7 +122,8 @@ struct NativeRecordCSVTests {
         #expect(try await repository.read(spaceID: initial.basis.spaceID) == actual)
     }
 
-    @Test func settingsCSVKeepsTwoAllocationsAndOneCashMovement() async throws {
+    @Test(arguments: [false, true])
+    func settingsCSVKeepsTwoAllocationsAndCountsTheComponentOnce(twoDebits: Bool) async throws {
         let fixture = try await DataDeliveryFixture.make()
         defer { fixture.dispose() }
         let initial = try #require(fixture.archive.books.first?.source)
@@ -137,9 +138,11 @@ struct NativeRecordCSVTests {
         let home = try VeyrandiCore.Category(metadata: metadata, name: "Home", applicability: .expense, color: .housing)
         let expense = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
         let component = ScopedReference<EventComponent>(spaceID: space, id: expense.id)
-        let movement = try AccountMovement(
-            metadata: metadata, component: component, unit: #require(initial.ledger.units.first),
-            amount: Money("-100", currency: .eur))
+        let unit = try #require(initial.ledger.units.first)
+        let debits = twoDebits ? ["-50", "-50"] : ["-100"]
+        let movements = try debits.map {
+            try AccountMovement(metadata: metadata, component: component, unit: unit, amount: Money($0, currency: .eur))
+        }
         let parts = [
             try ClassificationSplit(
                 metadata: metadata, component: component, amount: Money("60", currency: .eur),
@@ -150,7 +153,7 @@ struct NativeRecordCSVTests {
         ]
         let event = try LedgerEvent(
             metadata: metadata, dates: .init(financialDate: opening.date, recordedAt: metadata.createdAt),
-            content: .init(components: [expense], movements: [movement], classifications: parts))
+            content: .init(components: [expense], movements: movements, classifications: parts))
         let command = try LedgerCommand(
             identity: .init(payloadDigest: "synthetic split expense"),
             operations: [.category(food), .category(home), .event(event)], authorDeviceID: UUID())
@@ -166,9 +169,18 @@ struct NativeRecordCSVTests {
         let prepared = try fixture.preparation.prepare(archive, format: .recordCSV)
         let text = try #require(String(data: prepared.payload.bytes, encoding: .utf8))
         let rows = try CSVProjectionRows.read(text).dropFirst()
-        try #require(rows.count == 4 && rows.allSatisfy { $0.count == 25 })
-        #expect(rows.map { $0[3] } == ["opening", "movement", "classification", "classification"])
-        #expect(rows.map { $0[14] } == ["100.25", "-100", "", ""])
+        try #require(rows.count == (twoDebits ? 5 : 4) && rows.allSatisfy { $0.count == 25 })
+        if twoDebits {
+            #expect(rows.map { $0[3] } == ["opening", "movement", "movement", "classification", "classification"])
+            #expect(rows.map { $0[14] } == ["100.25", "-50", "-50", "", ""])
+            #expect(rows.map { $0[8] } == ["", "100", "", "", ""])
+            #expect(rows.map { $0[9] } == ["", "EUR", "", "", ""])
+        } else {
+            #expect(rows.map { $0[3] } == ["opening", "movement", "classification", "classification"])
+            #expect(rows.map { $0[14] } == ["100.25", "-100", "", ""])
+            #expect(rows.map { $0[8] } == ["", "100", "", ""])
+            #expect(rows.map { $0[9] } == ["", "EUR", "", ""])
+        }
         #expect(
             rows.dropFirst().allSatisfy {
                 $0[2] == event.id.rawValue.uuidString && $0[6] == expense.id.rawValue.uuidString

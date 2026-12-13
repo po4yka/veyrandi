@@ -3,64 +3,81 @@ import Foundation
 extension LedgerCommand {
     public var independentExpense: LedgerEvent? {
         guard identity.expectedRevisions.isEmpty, operations.count == 1,
-            case .event(let event) = operations[0], event.metadata.state == .active,
-            event.bankImportRow == nil, event.components.count == 1, event.components[0].purpose == .expense,
-            event.components[0].counterparty == nil, event.movements.count == 1,
-            event.components[0].amount.currency == event.movements[0].amount.currency,
-            event.content.classifications.isEmpty, event.content.tagLinks.isEmpty
-        else { return nil }
-        let annotations = event.content.annotations
-        guard annotations.transferTopology == .local, annotations.conversionRates.isEmpty,
-            annotations.refundLinks.isEmpty,
-            annotations.place == nil, annotations.settles == nil
+            case .event(let event) = operations[0], event.isLocalExpense,
+            event.components[0].counterparty == nil, event.content.classifications.isEmpty,
+            event.content.tagLinks.isEmpty, event.content.annotations.place == nil
         else { return nil }
         return event
     }
 }
 
+extension LedgerEvent {
+    fileprivate var isLocalExpense: Bool {
+        let details = content.annotations
+        return metadata.state == .active && bankImportRow == nil && components.count == 1
+            && components[0].purpose == .expense && movements.count == 1
+            && components[0].amount.currency == movements[0].amount.currency
+            && details.transferTopology == .local && details.conversionRates.isEmpty
+            && details.refundLinks.isEmpty && details.settles == nil
+    }
+}
+
 extension LedgerBook {
-    func appendingPlainExpense(_ command: LedgerCommand, at instant: Date) throws -> LedgerCommandApplication? {
-        guard !events.isEmpty, let event = command.independentExpense, capital == .init(), planning == .init(),
-            !execution.purgedEventIDs.contains(event.id),
-            index.canAppend(event, operationID: command.identity.operationID)
+    func applyingLocalExpense(_ command: LedgerCommand, at instant: Date) throws -> LedgerCommandApplication? {
+        guard !eventRows.isEmpty, command.operations.count == 1, case .event(let proposed) = command.operations[0],
+            proposed.isLocalExpense, capital == .init(), planning == .init(),
+            !execution.purgedEventIDs.contains(proposed.id), !index.imported.contains(command.identity.operationID)
         else { return nil }
-        let basis = try LedgerBook(spaceID: spaceID, accounts: accounts, units: units)
+        let previous = event(id: proposed.id)
+        guard mayIsolate(proposed, replacing: previous) else { return nil }
+        let basis = try LedgerBook(
+            spaceID: spaceID, accounts: accounts, units: units, events: previous.map { [$0] } ?? [], catalog: catalog)
         let one = try basis.applying(command, at: instant, validateCompleteBook: true)
-        guard let accepted = one.book.events.first else { throw DomainValidationError.missingReference("expense") }
+        guard let saved = one.book.events.first, let receipt = one.book.journal.first,
+            let revision = one.book.revisions.first
+        else { throw DomainValidationError.missingReference("expense") }
         var bounds = amountBounds
-        try bounds.add(accepted)
+        if let previous { try bounds.remove(previous) }
+        try bounds.add(saved)
+        let position = index.events[saved.id] ?? eventRows.count
+        var updated = index
+        updated.receipts[command.identity.operationID] = execution.journalRows.count
+        updated.record(saved, prior: eventRows, position: position)
         let book = try LedgerBook(
-            copying: self, generation: generation.advanced(), events: events + one.book.events,
-            history: (journal + one.book.journal, revisions + one.book.revisions), bounds: bounds)
+            copying: self, generation: generation.advanced(),
+            rows: LedgerPages(eventRows, writing: saved, at: position),
+            execution: .init(execution, adding: receipt, revision: revision), index: updated, bounds: bounds)
         return .init(book: book, result: one.result, replayed: false)
     }
 
+    private func mayIsolate(_ event: LedgerEvent, replacing previous: LedgerEvent?) -> Bool {
+        let component = event.components[0].id
+        let movement = event.movements[0].id
+        let priorSplits = Set(previous?.content.classifications.map(\.id) ?? [])
+        guard event.content.classifications.allSatisfy({ priorSplits.contains($0.id) || index.splits[$0.id] == nil })
+        else { return false }
+        guard let previous else { return index.components[component] == nil && index.movements[movement] == nil }
+        return previous.isLocalExpense && previous.components[0].id == component
+            && previous.movements[0].id == movement && index.refunds[component] == nil
+            && index.settlements[previous.id] == nil
+    }
+
     private init(
-        copying prior: LedgerBook, generation: Revision, events: [LedgerEvent],
-        history: (journal: [LedgerCommandRecord], revisions: [RevisionRecord]), bounds: LedgerAmountBounds
+        copying prior: LedgerBook, generation: Revision, rows: LedgerPages<LedgerEvent>,
+        execution: LedgerExecutionState, index: LedgerBookIndex, bounds: LedgerAmountBounds
     ) {
         spaceID = prior.spaceID
         self.generation = generation
         accounts = prior.accounts
         units = prior.units
         openings = prior.openings
-        self.events = events
+        eventRows = rows
         reconciliations = prior.reconciliations
         catalog = prior.catalog
         planning = prior.planning
         capital = prior.capital
-        execution = .init(
-            journal: history.journal, trash: prior.trash, revisions: history.revisions,
-            importedReceipts: prior.execution.importedReceipts, purgedEventIDs: prior.execution.purgedEventIDs,
-            purgedOperationIDs: prior.execution.purgedOperationIDs)
-        if events.count == prior.events.count + 1, let event = events.last, let record = history.journal.last {
-            var updated = prior.index
-            updated.index(event, at: prior.events.count)
-            updated.receipts[record.command.identity.operationID] = prior.journal.count
-            index = updated
-        } else {
-            index = Self.makeIndex(events: events, execution: execution)
-        }
+        self.execution = execution
+        self.index = index
         amountBounds = bounds
     }
 }
@@ -69,32 +86,40 @@ extension LedgerBook {
     public func expenseReplayCheckpoint(
         after base: LedgerBook, retaining receiptCount: Int
     ) -> LedgerBook? {
-        let start = base.journal.count
-        let added = journal.count - start
-        guard start < receiptCount, receiptCount <= journal.count,
-            added == events.count - base.events.count, added == revisions.count - base.revisions.count,
-            generation.rawValue == UInt64(journal.count), capital == .init(), planning == .init(),
+        let start = base.execution.journalRows.count
+        let added = execution.journalRows.count - start
+        guard start < receiptCount, receiptCount <= execution.journalRows.count,
+            added == eventRows.count - base.eventRows.count,
+            added == execution.revisionRows.count - base.execution.revisionRows.count,
+            generation.rawValue == UInt64(execution.journalRows.count), capital == .init(), planning == .init(),
             prefix(removing: added, bounds: base.amountBounds) == base
         else { return nil }
         let working = LedgerCommandWorkingRead(book: base)
         var bounds = base.amountBounds
         for offset in 0..<added {
-            let record = journal[start + offset]
-            let saved = events[base.events.count + offset]
-            let revision = revisions[base.revisions.count + offset]
+            let record = execution.journalRows[start + offset]
+            let saved = eventRows[base.eventRows.count + offset]
+            let revision = execution.revisionRows[base.execution.revisionRows.count + offset]
             guard record.matchesExpenseCreation(saved, revision: revision, in: working) else { return nil }
             if start + offset < receiptCount {
                 do { try bounds.add(saved) } catch { return nil }
             }
         }
-        return prefix(removing: journal.count - receiptCount, bounds: bounds)
+        return prefix(removing: execution.journalRows.count - receiptCount, bounds: bounds)
     }
 
     private func prefix(removing count: Int, bounds: LedgerAmountBounds) -> Self {
-        Self(
+        let retained = Array(eventRows.dropLast(count))
+        let history = LedgerExecutionState(
+            journal: Array(execution.journalRows.dropLast(count)), trash: trash,
+            revisions: Array(execution.revisionRows.dropLast(count)),
+            importedReceipts: execution.importedReceipts, purgedEventIDs: execution.purgedEventIDs,
+            purgedOperationIDs: execution.purgedOperationIDs)
+        return Self(
             copying: self, generation: .init(generation.rawValue - UInt64(count)),
-            events: Array(events.dropLast(count)),
-            history: (Array(journal.dropLast(count)), Array(revisions.dropLast(count))), bounds: bounds)
+            rows: LedgerPages(retained), execution: history,
+            index: Self.makeIndex(events: retained, execution: history),
+            bounds: bounds)
     }
 }
 

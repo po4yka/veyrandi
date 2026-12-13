@@ -376,3 +376,126 @@ extension NativeSyncConflictChoiceTests {
         #expect(try balance.basis == .anchored(Money("405", currency: .eur)))
     }
 }
+
+extension NativeSyncConflictChoiceTests {
+    @Test func aDamagedPayloadCannotOfferAConflictChoice() async throws {
+        let (first, second, conflict) = try await conflicted()
+        defer { first.remove(); second.remove() }
+        let before = try await second.book()
+        let original = try await second.engine.versions(of: conflict).command
+        let damaged = NativeSyncCommand(
+            operationID: original.operationID, order: original.order, committedAt: original.committedAt,
+            payload: Data([0xFF]))
+        await #expect(throws: DecodingError.self) {
+            try await second.ledger.versions(of: damaged, spaceID: records.space)
+        }
+        let unrelated = NativeSyncCommand(
+            operationID: UUID(), order: original.order, committedAt: original.committedAt, payload: original.payload)
+        await #expect(throws: NativeSyncError.damaged) {
+            try await second.ledger.versions(of: unrelated, spaceID: records.space)
+        }
+        #expect(try await second.book() == before)
+        #expect(try await second.engine.status().conflicts == [conflict])
+    }
+
+    @Test(arguments: [false, true])
+    func anIncompatibleExpenseIsReviewableAfterAnotherSync(uploadExpenseFirst: Bool) async throws {
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        let metadata = try RecordMetadata(spaceID: records.space, createdAt: records.start)
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .groceries)
+        let reference = ScopedReference<VeyrandiCore.Category>(spaceID: records.space, id: category.id)
+        try await first.commit(records.setup, at: records.start)
+        try await first.commit([.category(category)], at: records.start.addingTimeInterval(1))
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        let changed = try VeyrandiCore.Category(
+            id: category.id, metadata: metadata, name: category.name, applicability: .income, color: category.color)
+        try await first.commit(
+            [.category(changed)], expected: [.init(target: .category(reference), revision: category.metadata.revision)],
+            at: records.start.addingTimeInterval(2))
+        let read = try await second.ledger.read(spaceID: records.space)
+        var draft = NativeEntryDraft(spaceID: records.space, date: records.day)
+        draft.source = .init(spaceID: records.space, id: records.unit.id)
+        draft.category = reference
+        let instant = records.start.addingTimeInterval(3)
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("12", currency: .eur)), read: read,
+            deviceID: second.deviceID, instant: instant)
+        _ = try await second.ledger.commit(prepared.command, expectedBasis: read.basis, at: instant)
+        if uploadExpenseFirst { _ = try await second.engine.sync() }
+        _ = try await first.engine.sync()
+        let conflict = try #require(try await second.engine.sync().conflicts.first)
+        let review = try await second.engine.versions(of: conflict)
+        #expect(review.status == .incompatibleCategory && review.proposal == nil)
+        #expect(review.records.first?.rejected?.id == draft.eventID)
+        #expect(review.records.first?.rejected?.content.classifications.first?.category == reference)
+        #expect(try await second.engine.sync().conflicts.first == conflict)
+        let reopened = NativeSyncEngine(
+            spaceID: records.space,
+            services: .init(
+                ledger: second.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: second.keys,
+                state: second.state, device: .init(id: second.deviceID)), now: Date.init)
+        let again = try await reopened.versions(of: conflict)
+        #expect(again == review)
+        await #expect(throws: NativeSyncError.operationConflict) { try await reopened.keepRejected(again) }
+        try await reopened.dismiss(again)
+        #expect(try await reopened.sync().conflicts.isEmpty)
+        _ = try await first.engine.sync()
+        for device in [first, second] {
+            let book = try await device.book()
+            #expect(book.events.isEmpty && book.catalog.categories.first?.applicability == .income)
+        }
+    }
+}
+
+extension NativeSyncConflictChoiceTests {
+    @Test func theSamePayeeOnDifferentTransferComponentsCanBeDistinguished() async throws {
+        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud)
+        defer { first.remove(); second.remove() }
+        let metadata = try RecordMetadata(spaceID: records.space, createdAt: records.start)
+        let payee = try Counterparty(metadata: metadata, name: "Bank", roles: [.recipient])
+        let account = try Account(metadata: metadata, name: "Cash", type: .cash)
+        let unit = try AccountUnit(
+            metadata: metadata, account: .init(spaceID: records.space, id: account.id), currency: .eur)
+        try await first.commit(
+            records.setup + [.account(account), .unit(unit), .counterparty(payee)], at: records.start)
+        let read = try await first.ledger.read(spaceID: records.space)
+        var draft = NativeEntryDraft(spaceID: records.space, date: records.day, kind: .transfer)
+        draft.source = .init(spaceID: records.space, id: records.unit.id)
+        draft.destination = .init(spaceID: records.space, id: unit.id)
+        let instant = records.start.addingTimeInterval(1)
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("12", currency: .eur), fee: Money("1", currency: .eur)),
+            read: read, deviceID: first.deviceID, instant: instant)
+        _ = try await first.ledger.commit(prepared.command, expectedBasis: read.basis, at: instant)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        for (device, id, offset) in [(first, draft.componentID, 2.0), (second, draft.feeID, 3.0)] {
+            let source = try await device.ledger.read(spaceID: records.space)
+            let event = try #require(source.ledger.event(id: draft.eventID))
+            var input = NativeRecordMetadataInput(original: event, component: .init(spaceID: records.space, id: id))
+            input.payee = .existing(.init(spaceID: records.space, id: payee.id))
+            let editTime = records.start.addingTimeInterval(offset)
+            let command = try NativeRecordMetadataPreparation.prepare(
+                input, book: source.ledger, deviceID: device.deviceID, at: editTime)
+            _ = try await device.ledger.commit(command, expectedBasis: source.basis, at: editTime)
+        }
+        _ = try await first.engine.sync()
+        let conflict = try #require(try await second.engine.sync().conflicts.first)
+        let review = try await second.engine.versions(of: conflict)
+        #expect(review.status == .different)
+        for rejected in [true, false] {
+            let event = try #require(rejected ? review.records.first?.rejected : review.records.first?.current)
+            let assignments = review.displayedPayees(of: event, catalog: read.ledger.catalog, rejected: rejected)
+            #expect(assignments.map(\.name) == [payee.name])
+            #expect(assignments.map(\.component.purpose) == [rejected ? .fee : .transferPrincipal])
+        }
+    }
+}

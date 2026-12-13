@@ -15,7 +15,7 @@ extension LedgerBook {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
-        if !validateCompleteBook, let added = try appendingPlainExpense(command, at: instant) { return added }
+        if !validateCompleteBook, let added = try applyingLocalExpense(command, at: instant) { return added }
         try validateBatch(command, at: instant)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
