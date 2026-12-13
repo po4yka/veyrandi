@@ -46,7 +46,8 @@ check the imports of each module, frameworks included, and the
 
 The widget targets use Core and Application. They compile the shared typography
 and palette sources with their own fonts and asset catalogs. The share extension
-uses Application and Persistence for its inbox. The [build boundary tests](../../tools/tests/test_build_boundaries.py)
+links Application and compiles the inbox file adapter directly. This keeps
+book storage and device preferences out of the extension. The [build boundary tests](../../tools/tests/test_build_boundaries.py)
 check the direct imports, target order, shared inputs and Apple target folders.
 
 ### Direction inside each target

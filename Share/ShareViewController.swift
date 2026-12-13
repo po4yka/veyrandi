@@ -3,7 +3,6 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import VeyrandiApplication
-import VeyrandiPersistence
 
 final class ShareViewController: UIViewController {
     private var work: Task<Void, Never>?

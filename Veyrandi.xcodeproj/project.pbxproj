@@ -1272,6 +1272,7 @@
 		C40EB29FAEC38D196DD119D0 /* FXCacheFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08F2120E660E860C16F52739 /* FXCacheFailureTests.swift */; };
 		C431EA4B1D9B8CB359C94EE8 /* NativeLocalStoreIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD186F99349D98D09C0EED70 /* NativeLocalStoreIdentityTests.swift */; };
 		C433276EE731F7FA1829E1BE /* NativeDepositSettlementEditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F103D6829654A173CE6C8E /* NativeDepositSettlementEditTests.swift */; };
+		C4582D65065CC95942F15BA8 /* NativeCaptureEntryFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965EB4DAD6EFD95745595525 /* NativeCaptureEntryFiles.swift */; };
 		C46192A990B2DEAFD7815F28 /* PortfolioReturnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6ADD0AE2B63A5410572EB38 /* PortfolioReturnTests.swift */; };
 		C47C6681B33A905F3802128C /* BillCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E033B4D4857B1DFBE984F4 /* BillCalculationTests.swift */; };
 		C48F411F9A1E6642EA896C03 /* ShellRenderedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7573B9BAFA67FD58CE6C6F /* ShellRenderedText.swift */; };
@@ -1378,7 +1379,6 @@
 		D3F86484CB2444391B43A061 /* NativeCashBudgetCompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47528AD63147A272901001B3 /* NativeCashBudgetCompanionTests.swift */; };
 		D43A4010044A82BEB71BFDDF /* MoneyCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7ADAD3298A8EC8CFD45BD2 /* MoneyCalculationTests.swift */; };
 		D4410FD4E68804AD9372E982 /* MacLedgerWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BA62C6E7DF5B238BD4E9A2 /* MacLedgerWindow.swift */; };
-		D49D496A3D9B689A1B679B19 /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = B651A168466D6DE8A5C64338 /* VeyrandiApplication */; };
 		D4A0AA734C1D04FCCB11AC66 /* NativePlannedTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35CBAFF2C88C589C5A8AE972 /* NativePlannedTextTests.swift */; };
 		D52D4EC0C384B45411777389 /* NativeInvestmentOpeningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C68875871F45ED18B70825DC /* NativeInvestmentOpeningTests.swift */; };
 		D594656D1623C4E06FE694E8 /* NetWorthWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9CAEB361582E0CAC17D40E /* NetWorthWidget.swift */; };
@@ -1514,7 +1514,7 @@
 		EC05A38030736DE1FA149951 /* NativeEntryForeignCurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81CBD59A3E472A9AAE339CB /* NativeEntryForeignCurrencyTests.swift */; };
 		EC06C5FA558ADC2E38FCCA27 /* NativeInvestmentReversalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1639C2BC54E3265E43DA2AEC /* NativeInvestmentReversalTests.swift */; };
 		EC237FA290BD1D8A208B65B6 /* CostBasisCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010BD8BB64F65B9665397234 /* CostBasisCalculationTests.swift */; };
-		EC2F797F366CD2BFA936BD16 /* VeyrandiPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 39E41A6A0E13005996293338 /* VeyrandiPersistence */; };
+		EC2F797F366CD2BFA936BD16 /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = B651A168466D6DE8A5C64338 /* VeyrandiApplication */; };
 		EC4A29855B77A07FF907D1CB /* NativePlanFundingSubmissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE621781DE33081774EE0D17 /* NativePlanFundingSubmissionTests.swift */; };
 		EC67039934BB29BB8C78F182 /* ShellBudgetRowContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471A48E165E655C23D440AF6 /* ShellBudgetRowContext.swift */; };
 		ECA4B0D7A93E9294F7DEEF42 /* VeyrandiUI in Frameworks */ = {isa = PBXBuildFile; productRef = D7B5D89A1D7F0EF695BBE976 /* VeyrandiUI */; };
@@ -2587,6 +2587,7 @@
 		95D3DF9905197D389126B1A4 /* CardFundingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFundingTests.swift; sourceTree = "<group>"; };
 		960877A6750AA4DD39BB9E38 /* NativeInterfacePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeInterfacePreferencesTests.swift; sourceTree = "<group>"; };
 		960D79E2AF4C7587A5F636B3 /* HistoryAcquisitionRuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryAcquisitionRuleTests.swift; sourceTree = "<group>"; };
+		965EB4DAD6EFD95745595525 /* NativeCaptureEntryFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCaptureEntryFiles.swift; sourceTree = "<group>"; };
 		966FC0EAC19ADA6F64E2CF56 /* TripLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLiveActivity.swift; sourceTree = "<group>"; };
 		969A5CE593B5B7E4295B3988 /* NativeAskAIStreamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAskAIStreamTests.swift; sourceTree = "<group>"; };
 		969E79BA35E339DE3867714E /* NativeLifeRecordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLifeRecordsTests.swift; sourceTree = "<group>"; };
@@ -3325,8 +3326,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EC2F797F366CD2BFA936BD16 /* VeyrandiPersistence in Frameworks */,
-				D49D496A3D9B689A1B679B19 /* VeyrandiApplication in Frameworks */,
+				EC2F797F366CD2BFA936BD16 /* VeyrandiApplication in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4433,6 +4433,14 @@
 			path = Numerics;
 			sourceTree = "<group>";
 		};
+		6D0531E56AA8DCB28B77ADD4 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				965EB4DAD6EFD95745595525 /* NativeCaptureEntryFiles.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
 		6D5FEB96500F377F54E52540 /* Import */ = {
 			isa = PBXGroup;
 			children = (
@@ -4645,6 +4653,14 @@
 				B5B9B2C1DE80E6B38652F34F /* Sync */,
 			);
 			path = VeyrandiShellTests;
+			sourceTree = "<group>";
+		};
+		73B85F7AB6618EA589FB07A6 /* VeyrandiPersistence */ = {
+			isa = PBXGroup;
+			children = (
+				6D0531E56AA8DCB28B77ADD4 /* Store */,
+			);
+			path = VeyrandiPersistence;
 			sourceTree = "<group>";
 		};
 		73F6C755CD6E74708103E26B /* Analysis */ = {
@@ -4950,6 +4966,7 @@
 		9AA223F24868A304C9B97D7B /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				73B85F7AB6618EA589FB07A6 /* VeyrandiPersistence */,
 				99C59B8659A4901AD005CF61 /* VeyrandiUI */,
 			);
 			path = Sources;
@@ -5860,7 +5877,6 @@
 			);
 			name = VeyrandiShare;
 			packageProductDependencies = (
-				39E41A6A0E13005996293338 /* VeyrandiPersistence */,
 				B651A168466D6DE8A5C64338 /* VeyrandiApplication */,
 			);
 			productName = VeyrandiShare;
@@ -7608,6 +7624,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C4582D65065CC95942F15BA8 /* NativeCaptureEntryFiles.swift in Sources */,
 				68078EB5080FB6350380EFA9 /* NativeFailureLogSink.swift in Sources */,
 				7400F98027722AC78AA8D1E0 /* ShareViewController.swift in Sources */,
 			);
@@ -9377,10 +9394,6 @@
 		3257AD0436DD91375AC79F9B /* VeyrandiApplication */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VeyrandiApplication;
-		};
-		39E41A6A0E13005996293338 /* VeyrandiPersistence */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = VeyrandiPersistence;
 		};
 		4BFFFF52DDF63357649CDCA2 /* VeyrandiUI */ = {
 			isa = XCSwiftPackageProductDependency;

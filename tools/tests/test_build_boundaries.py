@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from swift_sources import IMPORT, code  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).parent))
+from test_repository_rules import SHARE_INPUTS, SHARE_MODULES  # noqa: E402
+
 
 def source_path(source):
     return source if isinstance(source, str) else source["path"]
@@ -67,6 +70,14 @@ class BuildBoundaries(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(imported_modules(text), {"VeyrandiCore"})
         self.assertEqual(imported_modules('let example = "import VeyrandiCore"'), set())
+
+    def test_share_privacy_check_covers_the_entire_extension(self):
+        target = self.targets["VeyrandiShare"]
+        self.assertEqual({source_path(s) for s in target["sources"]}, set(SHARE_INPUTS))
+        products = {d["product"] for d in target["dependencies"]}
+        self.assertEqual(products, {"VeyrandiApplication"})
+        self.assertEqual(products | self.edges["VeyrandiApplication"], set(SHARE_MODULES))
+        self.assertFalse(self.edges["VeyrandiCore"])
 
     def test_widget_entry_point_is_compiled_only_by_the_extension(self):
         entry = ROOT / "Widgets/VeyrandiWidgetBundle.swift"

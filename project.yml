@@ -193,9 +193,8 @@ targets:
       - path: Share
         excludes: [Info.plist]
       - path: Widgets/Shared/NativeFailureLogSink.swift
+      - path: Sources/VeyrandiPersistence/Store/NativeCaptureEntryFiles.swift
     dependencies:
-      - package: Veyrandi
-        product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiApplication
     settings:
