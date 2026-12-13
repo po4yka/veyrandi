@@ -18,7 +18,7 @@ extension BudgetEngine {
             var days: [FinancialDate: ExactQuantity] = [:]
             for entry in entries {
                 var spent = PlanningEngineArithmetic.zero(input.budget.definition.currency)
-                try spender.accumulate(entry, total: &spent, gaps: &gaps)
+                _ = try spender.accumulate(entry, total: &spent, gaps: &gaps)
                 guard let day = entry.day else { continue }
                 days[day] = try days[day].map { try $0.adding(spent) } ?? spent
             }

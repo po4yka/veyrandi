@@ -49,7 +49,9 @@ public struct NativePartPayment: Hashable, Sendable {
     }
 }
 
-public enum NativePayInPartsGap: Error, Hashable, Sendable { case enterFees, enterInterest, otherCurrency }
+public enum NativePayInPartsGap: Error, Hashable, Sendable {
+    case enterFees, enterInterest, otherCurrency, zeroPrincipal
+}
 
 public struct NativePayInPartsPreview: Hashable, Sendable {
     public let payments: [NativePartPayment]
@@ -67,6 +69,7 @@ public enum NativePayInPartsSchedule {
             return .failure(.otherCurrency)
         }
         let principal = try split(price, count: terms.count)
+        guard principal.first?.isPositive == true else { return .failure(.zeroPrincipal) }
         let feeParts = try split(fees, count: terms.count)
         let interestParts = try split(interest, count: terms.count)
         var payments: [NativePartPayment] = []

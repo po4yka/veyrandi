@@ -35,6 +35,19 @@ struct NativeGoalAssignmentPreparationTests {
             try NativeGoalAssignmentPreparation.prepare(
                 input, amount: Money("501", currency: .eur), read: read, deviceID: fixture.device, at: fixture.instant)
         }
+        let draft = NativeDraftProjection.assignment(input, try Money("100", currency: .eur))
+        let preview = try draft.evaluate(
+            read: read, today: fixture.day, rates: [], deviceID: fixture.device, at: fixture.instant)
+        guard case .progress(let percent, let estimated) = preview else {
+            Issue.record("Expected a projection of assigned cash")
+            return
+        }
+        #expect(percent == ExactDecimal(integer: 33) && !estimated)
+        #expect(read.ledger.planning.allocations.isEmpty)
+        #expect(throws: DomainValidationError.outOfRange("funding shortage")) {
+            try NativeDraftProjection.assignment(input, Money("501", currency: .eur)).evaluate(
+                read: read, today: fixture.day, rates: [], deviceID: fixture.device, at: fixture.instant)
+        }
         let prepared = try NativeGoalAssignmentPreparation.prepare(
             input, amount: Money("100", currency: .eur), read: read, deviceID: fixture.device, at: fixture.instant)
         #expect(prepared.command.identity.operationID == input.operationID)

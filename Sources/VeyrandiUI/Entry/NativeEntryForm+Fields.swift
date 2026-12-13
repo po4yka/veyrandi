@@ -114,7 +114,7 @@
             .accessibilityIdentifier(identifier)
         }
 
-        private func accountUnitLabel(_ unit: AccountUnit) -> String {
+        func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.book else { return Localizer(locale: locale)("Unavailable") }
             return
                 (NativeAccountUnitLabel.textIfInBook(
@@ -127,6 +127,7 @@
         private func formattedInput(_ raw: String, currency: Currency?, identifier: String) -> String? {
             guard !hidden, focusedField != identifier, let currency else { return nil }
             let label = LocalizedMoneyInput.grouped(raw, currency: currency, locale: inputLocale)
+            if entry.inputMode == .amountFirst && identifier == "native.entry.amount" { return label }
             return label == raw && raw.count < 9 ? nil : label
         }
 
@@ -141,6 +142,8 @@
                         choosingCurrency = true
                     } label: {
                         Text(verbatim: currency.code).font(.subheadline.weight(.medium)).fixedSize()
+                            .contentTransition(.opacity)
+                            .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: currency)
                     }
                     .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell("Currency"))
@@ -152,9 +155,21 @@
             }
         }
 
+        private func styledAmount(_ display: String, identifier: String) -> Text {
+            guard entry.inputMode == .amountFirst, identifier == "native.entry.amount",
+                !textSize.isAccessibilitySize,
+                let fraction = display.range(of: inputLocale.decimalSeparator ?? ".")
+            else { return Text(verbatim: display) }
+            var value = AttributedString(display)
+            if let range = value.range(of: String(display[fraction.lowerBound...]), options: .backwards) {
+                value[range].font = Lumen.figureFont(24, weight: .semibold, relativeTo: .title2)
+            }
+            return Text(value)
+        }
+
         private func amountDisplay(_ display: String, identifier: String, stacked: Bool) -> some View {
             ViewThatFits(in: .horizontal) {
-                Text(verbatim: display).fixedSize().allowsHitTesting(false)
+                styledAmount(display, identifier: identifier).fixedSize().allowsHitTesting(false)
                 Text(verbatim: display).font(.body).fixedSize().allowsHitTesting(false)
                 ScrollView(.horizontal) {
                     Button {
@@ -191,6 +206,16 @@
                         if currencyAbove { Spacer(); currencyLabel(currency, keyPath: \.amountText) }
                     }
                     field.frame(minHeight: 44)
+                        .overlay(alignment: .bottom) {
+                            let active = amountInvalid || focusedField == "native.entry.amount"
+                            Capsule()
+                                .fill(amountInvalid ? Lumen.overspend : Lumen.tint(palette))
+                                .frame(height: 2)
+                                .scaleEffect(x: reduceMotion || active ? 1 : 0.35, y: 1, anchor: .leading)
+                                .opacity(active ? 1 : 0)
+                                .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: focusedField)
+                                .accessibilityHidden(true)
+                        }
                 }
                 if !currencyAbove { currencyLabel(currency, keyPath: \.amountText) }
             }
@@ -243,10 +268,14 @@
             if keyPath == \.amountText { amountError }
         }
 
+        private var amountInvalid: Bool {
+            guard !hidden, let draft = entry.draft, !draft.amountText.isEmpty, unit(draft.source) != nil
+            else { return false }
+            return parsedInputAmount == nil
+        }
+
         @ViewBuilder private var amountError: some View {
-            if !hidden, let draft = entry.draft, !draft.amountText.isEmpty,
-                unit(draft.source) != nil, parsedInputAmount == nil
-            {
+            if amountInvalid {
                 Text.shell(
                     inputValue == nil
                         ? "Check the amount for the selected currency." : "Enter an amount greater than zero."

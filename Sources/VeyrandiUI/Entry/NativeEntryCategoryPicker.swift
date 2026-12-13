@@ -43,11 +43,20 @@
         let entry: NativeEntrySession
         let replace: () -> Void
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         var body: some View {
+            rows.animation(reduceMotion || hidden ? nil : Motion.settle(), value: entry.categoryNeedsReview)
+        }
+
+        @ViewBuilder private var rows: some View {
             if entry.categoryNeedsReview {
                 VStack(alignment: .leading, spacing: 8) {
                     conflictMessage
                         .font(.body.weight(.medium))
+                        .padding(.leading, 12)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(Lumen.warning).frame(width: 3)
+                        }
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("native.entry.category.conflict")
                     if !hidden { NativeEntryCategoryChipRow(entry: entry) }
@@ -59,6 +68,7 @@
                     .buttonStyle(.actionCapsule)
                 }
                 .lumenRowID("native.entry.category.conflict")
+                .transition(.opacity)
             } else if hidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)

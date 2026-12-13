@@ -65,6 +65,7 @@
     struct NativeEntryCategoryChipRow: View {
         let entry: NativeEntrySession
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
@@ -103,10 +104,13 @@
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(.quaternary, in: .capsule)
-                            .overlay {
-                                if selected { Capsule().strokeBorder(.tint, lineWidth: 2) }
+                            .background {
+                                Capsule().fill(.quaternary)
+                                Capsule().fill(OverviewColors.category(category.color).opacity(selected ? 0.16 : 0))
+                                Capsule().inset(by: 1).trim(from: 0, to: selected ? 1 : 0)
+                                    .stroke(.tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                             }
+                            .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: selected)
                             .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                     }
                     .buttonStyle(.plain)
@@ -140,6 +144,7 @@
 
         @ViewBuilder private func details(_ receipt: NativeEntryReceipt, book: LedgerBook) -> some View {
             let event = receipt.event
+            amount(receipt.sourceAmount, identifier: "native.entry.saved.amount")
             if let payee = event.components.compactMap(\.counterparty).first.flatMap({ reference in
                 book.catalog.counterparties.first { $0.id == reference.id }?.name
             }) {
@@ -152,7 +157,6 @@
             {
                 Text(verbatim: category.name).font(.subheadline)
             }
-            amount(receipt.sourceAmount, identifier: "native.entry.saved.amount")
             if let fee = receipt.fee {
                 HStack {
                     Text.shell("Fee included")
@@ -176,9 +180,15 @@
         }
 
         private func amount(_ value: Money, identifier: String) -> some View {
-            Text(verbatim: Localizer(locale: locale).money(value, signed: true))
-                .foregroundStyle(.primary).monospacedDigit().fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(identifier)
+            let formatted = Localizer(locale: locale).money(value, signed: true)
+            return ViewThatFits(in: .horizontal) {
+                Text(verbatim: formatted)
+                    .font(Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle)).fixedSize()
+                Text(verbatim: formatted)
+                    .font(.body).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(.primary)
+            .accessibilityIdentifier(identifier)
         }
     }
 

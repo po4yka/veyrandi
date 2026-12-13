@@ -37,11 +37,12 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
                 && NativeLifeTime.follows(time?.spent, calculation.spending.value) != nil
             let shown = follows ? time : nil
             let ratio = positive ? try shown.map { try $0.spent.divided(by: $0.limit) } ?? calculation.ratio : nil
-            let overBy = try over ? NativeBudgetFigure(remaining.negated()) : nil
+            let converted = calculation.balanceUsesConversion
+            let overBy = try over ? NativeBudgetFigure(remaining.negated(), converted: converted) : nil
             return NativeBudgetBarShares(
                 status: over ? .over : .within, fill: try fillShare(ratio, over: over, positive: positive),
                 overflow: try overflowShare(ratio, over: over, positive: positive),
-                spent: NativeBudgetFigure(calculation.spending), remaining: over ? nil : NativeBudgetFigure(remaining),
+                spent: calculation.spentFigure, remaining: over ? nil : calculation.remainingFigure,
                 overBy: overBy, category: category, color: color, time: shown)
         } catch {
             return .state(.unavailable, category: category, color: color)

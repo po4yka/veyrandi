@@ -8,7 +8,9 @@
         var hidden: Set<NativeEntryOptionalField> = []
         var onlyDetails = false
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.locale) var locale
         @State private var failed = false
+        @State private var expanded = false
         private var income: Bool { entry.draft?.kind == .income }
         var body: some View {
             if onlyDetails {
@@ -21,6 +23,7 @@
                 }
             } else if let book = entry.book {
                 if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
+                previousPayee(in: book)
                 if unavailablePayee(book) {
                     Text.shell(
                         income
@@ -28,19 +31,50 @@
                             : "This payee is archived or unavailable. Choose an active payee for a new record."
                     )
                 }
-                if entry.inputMode != .amountFirst { details(book) }
                 if entry.draft?.ruleChoiceConfirmed != true { suggestion(book) }
                 if failed { Text.shell("The rule result changed. Review the current details.") }
+                if entry.inputMode != .amountFirst { group(book) }
             }
+        }
+
+        private func group(_ book: LedgerBook) -> some View {
+            DisclosureGroup(isExpanded: $expanded) {
+                details(book)
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(hidden.contains(.tags) && tags.wrappedValue.isEmpty ? "Reports" : "Tags and reports")
+                    if !expanded {
+                        Text(verbatim: summary(book)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .lineLimit(2)
+                    }
+                }
+                .accessibilityIdentifier("native.entry.reports")
+            }
+            .onChange(of: entry.saveWasBlocked) { _, blocked in
+                if blocked { expanded = true }
+            }
+        }
+
+        private func summary(_ book: LedgerBook) -> String {
+            let localizer = Localizer(locale: locale)
+            let reports = localizer(
+                entry.draft?.excludedFromReports == true ? "Excluded from reports" : "Included in reports")
+            if hidden.contains(.tags), tags.wrappedValue.isEmpty { return reports }
+            let label = tagNames(tags.wrappedValue, in: book)
+            return [label, reports].joined(separator: " · ")
         }
 
         @ViewBuilder private func details(_ book: LedgerBook) -> some View {
             if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
-                DisclosureGroup {
+                if onlyDetails {
+                    DisclosureGroup {
+                        NativeCatalogTagSelection(book: book, selected: tags)
+                    } label: {
+                        Text.shell("Tags")
+                            .accessibilityIdentifier("native.entry.tags")
+                    }
+                } else {
                     NativeCatalogTagSelection(book: book, selected: tags)
-                } label: {
-                    Text.shell("Tags")
-                        .accessibilityIdentifier("native.entry.tags")
                 }
             }
             Toggle(
@@ -50,6 +84,7 @@
             ) {
                 Text.shell("Exclude from reports")
             }
+            previousReportSettings(in: book)
         }
 
         private func unavailablePayee(_ book: LedgerBook) -> Bool {

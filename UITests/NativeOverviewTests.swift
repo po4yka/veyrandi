@@ -93,23 +93,17 @@ final class NativeOverviewTests: XCTestCase {
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         guard await replaceInitialExampleBook(in: app) else { return }
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
+        app.buttons["EUR"].firstMatch.tap(); app.buttons["native.setup.continue"].tap()
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard name.exists else { return }
         name.tap(); name.typeText("Replacement example account")
         guard await typeSetupOpening("100", in: app) else { return }
         let save = app.buttons["native.setup.save"]
-        guard await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true) else {
-            XCTFail("Account review must be ready"); return
-        }; save.tap()
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
+        guard ready else { XCTFail("Account review must be ready"); return }; save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-        let currentMonth = Date().formatted(
-            .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
-        let period = app.buttons["native.overview.period"]
-        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(waitForShell(period, property: "value", equals: currentMonth))
+        assertCurrentMonth(in: app)
         app.buttons["shell.toolbar.add"].tap()
         XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.manual"].tap()
@@ -119,6 +113,8 @@ final class NativeOverviewTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         amount.tap(); amount.typeText("12.50")
         app.buttons["native.entry.inputDone"].tap()
+        let detailsGroup = app.shellElement("native.entry.details")
+        showCoreControl(detailsGroup, in: app); detailsGroup.tap()
         let note = app.textFields["native.entry.note"]
         showCoreControl(note, in: app, completeFrame: true)
         note.tap(); note.typeText("Replacement book accepted expense")
@@ -131,10 +127,9 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         await assertReplacementOverview(in: app)
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        await assertReplacementOverview(in: app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists)
         XCTAssertTrue(app.buttons["shell.toolbar.avatar"].label.contains("Replacement example book"))
-        await assertReplacementOverview(in: app)
         app.shellRootControl(.transactions).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
@@ -144,12 +139,20 @@ final class NativeOverviewTests: XCTestCase {
         capture(app, name: "Replacement example book survives relaunch without seeding")
     }
 
-    private func assertReplacementOverview(in app: XCUIApplication) async {
+    private func assertCurrentMonth(in app: XCUIApplication) {
         let currentMonth = Date().formatted(
             .dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
         let period = app.buttons["native.overview.period"]
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(period, property: "value", equals: currentMonth))
+    }
+
+    private func assertReplacementOverview(in app: XCUIApplication) async {
+        assertCurrentMonth(in: app)
+        let record = app.buttons["native.overview.firstRecord"]
+        XCTAssertTrue(record.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(record.label.contains("Replacement book accepted expense"))
+        XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
         let difference = app.buttons["summary.difference"]
         XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
         let accepted = XCTNSPredicateExpectation(

@@ -13,6 +13,9 @@
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
         @State var input: NativeBudgetInput
+        @State private var drafts = NativeCurrencyDraft<NativeBudgetFormAmounts.Texts> {
+            $0.limit.isEmpty && $0.cap.isEmpty && $0.envelopes.values.allSatisfy(\.isEmpty)
+        }
         @State var limitText: String
         @State var capText: String
         @State var envelopeTexts: [EntityID<BudgetRule>: String]
@@ -103,7 +106,6 @@
                 focused = nil; nameDisplay.reset()
             }
             .onChange(of: focused) { _, _ in clearPrivateInputPermission() }
-            .onChange(of: input.currency) { _, _ in focused = nil }
             .onChange(of: saved) { _, isSaved in
                 guard isSaved else { return }
                 notice?.postSave(original: input.original, budgetID: input.budgetID, read: ledger.financialRead)
@@ -160,6 +162,9 @@
                     repeats: $repeats, unit: $cycleUnit, interval: $interval, anchor: date(\.anchor),
                     horizonEnd: date(\.horizonEnd), input: input)
                 rolloverFields
+                if !hidden, let amounts, !amounts.limit.isNegative {
+                    NativePlanningProjection(draft: .budget(checkInput, amounts))
+                }
             }
             .disabled(busy || prepared != nil)
         }
@@ -247,6 +252,19 @@
                 reason: saveReason, done: { focused = nil }, save: save)
         }
 
+        private func chooseCurrency(_ code: String?) {
+            let next = code.flatMap(Currency.init(supportedCode:))
+            guard input.currency != next else { return }
+            let values = drafts.change(
+                from: input.currency, to: next, current: texts, empty: .init(limit: "", cap: "", envelopes: [:]))
+            focused = nil
+            clearPrivateInputPermission()
+            limitText = values.limit
+            capText = values.cap
+            envelopeTexts = values.envelopes.filter { key, _ in input.envelopes.contains { $0.ruleID == key } }
+            input.currency = next
+        }
+
         var identitySection: some View {
             Section {
                 Text(verbatim: shell.space.name)
@@ -257,9 +275,7 @@
                 Picker(
                     selection: Binding<String?>(
                         get: { input.currency?.code },
-                        set: { code in
-                            input.currency = code.flatMap(Currency.init(supportedCode:))
-                        })
+                        set: chooseCurrency)
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.budget.currency")

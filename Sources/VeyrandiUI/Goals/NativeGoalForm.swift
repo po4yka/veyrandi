@@ -23,6 +23,7 @@
         @State var askDiscard = false
         @State var nameDisplay = NativeRetainedNameInput()
         @State var typedAmount = false
+        @State var editedExtra: String?
         @FocusState var focused: String?
         @State var recovery: NativePlanningDraftSession?
         let restoring: NativePlanningDraft?
@@ -88,16 +89,6 @@
             .onChange(of: hidden) { _, _ in
                 focused = nil; typedAmount = false; nameDisplay.reset()
             }
-            .onChange(of: input.currency) { old, new in
-                (amountText, reserveText, monthlyText) = drafts.change(
-                    from: old, to: new, current: (amountText, reserveText, monthlyText), empty: ("", "", ""))
-                focused = nil
-                if let account = input.account,
-                    !savingsUnits.contains(where: { $0.id == account && $0.currency == input.currency })
-                {
-                    input.account = nil
-                }
-            }
             .onChange(of: showDeadline) { _, enabled in
                 input.deadline = enabled ? day(deadlineDate) : nil
                 if enabled { showMonthly = false }
@@ -141,6 +132,9 @@
                     currencyPicker
                     amountField
                     amountError
+                    if !hidden, let amount, amount.isPositive {
+                        NativePlanningProjection(draft: .goal(completeInput, amount))
+                    }
                     Toggle(isOn: $showDeadline) { Text.shell("Set a deadline") }
                         .accessibilityIdentifier("native.goal.hasDeadline")
                     if showDeadline {
@@ -203,7 +197,23 @@
         }
 
         var currency: Binding<String?> {
-            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
+            Binding(get: { input.currency?.code }, set: chooseCurrency)
+        }
+
+        private func chooseCurrency(_ code: String?) {
+            let next = code.flatMap(Currency.init(supportedCode:))
+            guard next != input.currency else { return }
+            focused = nil
+            typedAmount = false
+            nameDisplay.reset()
+            (amountText, reserveText, monthlyText) = drafts.change(
+                from: input.currency, to: next, current: (amountText, reserveText, monthlyText), empty: ("", "", ""))
+            input.currency = next
+            if let account = input.account,
+                !savingsUnits.contains(where: { $0.id == account && $0.currency == next })
+            {
+                input.account = nil
+            }
         }
         var amount: Money? {
             guard let currency = input.currency, !input.name.trimmingCharacters(in: .whitespaces).isEmpty,

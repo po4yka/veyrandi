@@ -260,12 +260,14 @@
                     NativeBudgetDatePicker(
                         title: level == .pause ? "Pause from" : "Last payment day", selection: $first, day: firstDay
                     )
+                    NativeScheduleWeek(selection: $first, earliest: earliest)
                 }
                 if level == .pause {
                     Toggle(isOn: $untilDate) { Text.shell("Until a date") }
                         .accessibilityIdentifier("native.repeating.until")
                     if untilDate, let lastDay = NativeFinancialDay.from(last) {
                         NativeBudgetDatePicker(title: "Pause until", selection: $last, day: lastDay)
+                        NativeScheduleWeek(selection: $last, earliest: NativeFinancialDay.from(first))
                     }
                 }
                 if invalid { Text.shell("Check the date.") }

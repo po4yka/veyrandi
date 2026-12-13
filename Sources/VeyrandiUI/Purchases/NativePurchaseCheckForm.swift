@@ -18,6 +18,7 @@
         @State private var note = ""
         @State private var amount = ""
         @State private var currency: Currency?
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var repeats: NativeRepeat?
         @State private var inParts = false
@@ -37,6 +38,7 @@
                 LumenForm {
                     inputSection
                     NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
+                        .id("parts.\(currency?.code ?? "")")
                     if let check {
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
@@ -84,10 +86,9 @@
             Section {
                 TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.check.name")
-                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.price")
-                Picker(selection: $currency) {
+                NativeLifeAmountField(title: "Price", text: $amount, identifier: "native.purchases.check.price")
+                    .id("price.\(currency?.code ?? "")")
+                Picker(selection: Binding(get: { currency }, set: chooseCurrency)) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")
@@ -158,6 +159,16 @@
             }
             .buttonStyle(.bordered)
             .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+
+    }
+
+    extension NativePurchaseCheckForm {
+        private func chooseCurrency(_ next: Currency?) {
+            guard next != currency else { return }
+            (amount, parts.fees, parts.interest) = drafts.change(
+                from: currency, to: next, current: (amount, parts.fees, parts.interest), empty: ("", "", ""))
+            currency = next
         }
 
         private var currencies: [Currency] {

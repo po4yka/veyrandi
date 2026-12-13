@@ -5,6 +5,7 @@ extension NativeBudgetBarShares {
     }
 
     public func segments(width: Double, cap: Double, gap: Double) -> Segments {
+        guard width.isFinite, width > 0 else { return Segments(limit: nil, overflow: nil) }
         switch status {
         case .incomplete, .unavailable:
             return Segments(limit: nil, overflow: nil)

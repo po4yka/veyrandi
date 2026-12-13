@@ -38,7 +38,9 @@ Income, expense, transfer, and planning records retain distinct semantics.
 - The chooser names the save destination above two manual cards. Quick entry
   starts with the amount. Full form starts with the type and account. Autofill groups receipt or
   photo, voice, text and file by source. Each method opens in one tap. Method
-  labels need no icons. Pairs stack at large text sizes and the list scrolls
+  labels need no icons. A short sample shows the amount field or the two first
+  rows of the form. It contains no data from the book. Omit samples at large
+  text sizes and in compact height. Pairs stack at large text sizes and the list scrolls
   vertically. An unavailable source shows its state and opens its explanation.
 - Repeat recent follows Drafts and shows up to three distinct recent operations
   of the space in Saves to. A tap opens an unsaved draft
@@ -70,7 +72,10 @@ keeps its order.
 **Design default:** Quick entry names the save destination. The amount has a
 persistent label and starts with the cursor in the field. The currency button
 moves above long values. An outline marks the selected category without
-covering its name.
+covering its name. At standard phone widths the quick form has a direct
+expense and income switch with the other types in More. Use the full type menu
+when space is limited or values are hidden. Keep typed digits still and show the
+formatted amount after focus leaves the field.
 
 **Design default:** for income, the field reads Payer. The field wraps and never
 truncates, and it opens the payee or payer choice.
@@ -85,6 +90,19 @@ not apply to the new type stays visible until the person clears or replaces it,
 or switches back. Group the explanation, compatible shortcuts, Replace and Remove at the
 field. Hide category names and choices when amounts are hidden. The form cannot
 save the record or a template with an incompatible category.
+
+**Design default:** Full form groups tags with report inclusion and the note
+with location. Show a summary when the group is closed. An edit shows previous
+values at the fields and offers Undo where the value can be restored on its own.
+In hidden mode, omit private summaries and comparisons. In capture review a
+unique text match can show the source words around it.
+
+**Design default:** Show the next three dates of a valid schedule and the
+amounts when available. Use rows if the dates or amounts do not fit. Preview the
+effect of budget and goal changes from the draft without writing it. Show debt
+principal and opening fees separately. A transfer connects the two accounts in
+order. Reconciliation marks indicate whether balances agree. Their distance
+does not measure the amount. All these marks have a text equivalent.
 
 **Owner decision (2026-11-29):** the Transactions list shows the day line below the
 period row while Search is off: one thread for the period, a strand below it for the

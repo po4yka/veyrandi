@@ -73,11 +73,6 @@
                     }
             }
             .onChange(of: fields) { invalid = false }
-            .onChange(of: fields.currency) { old, new in
-                focus = nil
-                (fields.amount, fields.lowest, fields.highest) = drafts.change(
-                    from: old, to: new, current: (fields.amount, fields.lowest, fields.highest), empty: ("", "", ""))
-            }
             .interactiveDismissDisabled(submission?.saved != true && (dirty || submission?.canClose == false))
             .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
@@ -139,7 +134,8 @@
                     }
                 }
             } else {
-                NativeSubscriptionEditorFields(fields: $fields, focus: $focus, now: ledger.now(), invalid: invalid)
+                NativeSubscriptionEditorFields(
+                    fields: $fields, drafts: $drafts, focus: $focus, now: ledger.now(), invalid: invalid)
                 NativeSubscriptionProfileFields(fields: $fields)
             }
         }

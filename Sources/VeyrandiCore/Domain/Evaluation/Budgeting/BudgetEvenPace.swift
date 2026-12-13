@@ -79,10 +79,11 @@ extension BudgetEvenPace {
     public static func charges(
         _ payments: [BudgetPlannedPayment], plan: BudgetPlan, period: FinancialDateRange, ledger: LedgerBook,
         context: FinancialCalculationContext
-    ) throws -> (charges: [BudgetPlannedCharge], gaps: [String]) {
+    ) throws -> (charges: [BudgetPlannedCharge], gaps: [String], usesConversion: Bool) {
         let records = Dictionary(uniqueKeysWithValues: ledger.catalog.categories.map { ($0.id, $0) })
         let unit = ExactQuantity(value: .zero, unit: .money(plan.budget.definition.currency))
         var charges: [BudgetPlannedCharge] = []
+        var usesConversion = false
         var gaps: [String] = []
         let linked = plan.rules.contains {
             $0.metadata.state.hasFinancialEffect && !($0.selection.tags.isEmpty && $0.selection.contexts.isEmpty)
@@ -103,8 +104,11 @@ extension BudgetEvenPace {
             var total = unit
             let before = gaps.count
             try BudgetEngine.add(payment.amount, refund: false, context: context, total: &total, gaps: &gaps)
-            if gaps.count == before { charges.append(.init(day: payment.day, amount: total)) }
+            if gaps.count == before {
+                charges.append(.init(day: payment.day, amount: total))
+                if payment.amount.currency != plan.budget.definition.currency { usesConversion = true }
+            }
         }
-        return (charges, gaps)
+        return (charges, gaps, usesConversion)
     }
 }

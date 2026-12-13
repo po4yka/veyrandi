@@ -44,23 +44,8 @@
                 if let entry {
                     chooser(entry)
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
-                        .navigationDestination(isPresented: $form) {
-                            Group {
-                                if entry.saved {
-                                    saved(entry)
-                                } else {
-                                    NativeEntryForm(entry: entry) {
-                                        Task { if await entry.discard() { close() } }
-                                    }
-                                }
-                            }
-                            .navigationBarBackButtonHidden()
-                            .toolbarTitleDisplayMode(.inline)
-                            .toolbar {
-                                NativeEntryToolbar(entry: entry, close: close) { returning in
-                                    requestClose(entry, returning: returning)
-                                }
-                            }
+                        .navigationDestination(isPresented: formPresentation(entry)) {
+                            entryPage(entry)
                         }
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
@@ -135,13 +120,11 @@
         private func manualMethods(_ entry: NativeEntrySession) -> some View {
             Section {
                 NativeEntryMethodPair {
-                    NativeManualMethod(
-                        title: dynamicTypeSize.isAccessibilitySize ? nil : "Quick entry", detail: "Amount first"
-                    ) {
+                    NativeManualMethod(mode: .amountFirst) {
                         startManual(entry, mode: .amountFirst)
                     }
                     .accessibilityIdentifier("native.entry.amountFirst")
-                    NativeManualMethod(title: "Full form", detail: "Type and account") {
+                    NativeManualMethod(mode: .fullForm) {
                         startManual(entry)
                     }
                     .accessibilityIdentifier("native.entry.manual")
@@ -203,43 +186,40 @@
         }
     }
 
-    private struct NativeManualMethod: View {
-        let title: LocalizedStringKey?
-        let detail: LocalizedStringKey
-        let action: () -> Void
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.isEnabled) private var enabled
-        @Environment(\.colorScheme) private var scheme
-
-        private var titleInk: Color {
-            guard enabled else { return .secondary }
-            return scheme == .dark ? .primary : Lumen.tint(palette)
+    extension AddSheet {
+        private func formPresentation(_ entry: NativeEntrySession) -> Binding<Bool> {
+            Binding(
+                get: { form },
+                set: { presented in
+                    guard !presented, form, !entry.busy else { return }
+                    if entry.saved {
+                        close()
+                    } else {
+                        requestClose(entry, returning: entry.draft?.original == nil)
+                    }
+                })
         }
 
-        var body: some View {
-            Button(action: action) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text.shell(title ?? detail).font(.body.weight(.medium))
-                        .foregroundStyle(titleInk)
-                    if !textSize.isAccessibilitySize {
-                        Text.shell(detail).font(.footnote)
-                            .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+        private func entryPage(_ entry: NativeEntrySession) -> some View {
+            Group {
+                if entry.saved {
+                    saved(entry)
+                } else {
+                    NativeEntryForm(entry: entry) {
+                        Task { if await entry.discard() { close() } }
                     }
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .lumenCard(padding: 16, hue: Lumen.tint(palette))
             }
-            .buttonStyle(.lumenPress)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text.shell(title ?? detail))
-            .accessibilityHint(Text.shell(detail), isEnabled: title != nil)
+            .nativeResultHaptic(.success, when: entry.saved)
+            .navigationBarBackButtonHidden()
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                NativeEntryToolbar(entry: entry, close: close) { returning in
+                    requestClose(entry, returning: returning)
+                }
+            }
         }
-    }
 
-    extension AddSheet {
         private func requestClose(_ entry: NativeEntrySession, returning: Bool) {
             returningToChooser = returning
             Task {

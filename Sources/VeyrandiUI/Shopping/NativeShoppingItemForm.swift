@@ -8,6 +8,7 @@
         let session: NativeLifeSession
         let list: NativeShoppingList
         let existing: NativeShoppingItem?
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @State private var name = ""
@@ -48,6 +49,7 @@
                 TextField(text: $tax) { Text.shell("User tax rate").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.tax")
+                if !hidden { estimate }
                 Toggle(isOn: $inBasket) { Text.shell("In basket") }
                 NativeLifeCategoryPicker(title: "Category", none: "None", category: $category)
             }
@@ -83,13 +85,34 @@
                 text, maximumFractionDigits: scale, localeIdentifier: locale.identifier)
         }
 
-        private func item() -> NativeShoppingItem? {
+        @ViewBuilder private var estimate: some View {
+            if let preview {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let amount = preview.tax {
+                        NativeLifeMoneyRow(title: "Before tax", value: preview.beforeTax, estimated: true)
+                        NativeLifeMoneyRow(title: "Tax", value: amount, estimated: true)
+                    }
+                    NativeLifeMoneyRow(
+                        title: "Estimated total", value: preview.total, identifier: "native.life.item.total",
+                        estimated: true
+                    )
+                    .fontWeight(.medium)
+                }
+            }
+        }
+
+        private var preview: NativeShoppingEstimate.LinePreview? {
+            guard let candidate = item(report: { _ in }) else { return nil }
+            do { return try NativeShoppingEstimate.preview(candidate) } catch { return nil }
+        }
+
+        private func item(report: (LocalizedStringKey) -> Void) -> NativeShoppingItem? {
             guard let valid = NativeLifeFormat.name(name) else {
-                error = "Enter a name of up to 80 characters."
+                report("Enter a name of up to 80 characters.")
                 return nil
             }
             guard let units = DomainText.label(unit, maximumLength: 40) else {
-                error = "Enter a unit of up to 40 characters."
+                report("Enter a unit of up to 40 characters.")
                 return nil
             }
             let count: ExactDecimal
@@ -99,16 +122,16 @@
                 }
                 count = value
             } catch {
-                self.error = "Enter a positive quantity."
+                report("Enter a positive quantity.")
                 return nil
             }
             let percent: ExactDecimal?
             do { percent = try decimal(tax, scale: 4) } catch {
-                self.error = "Enter a tax rate from 0 to 100 percent."
+                report("Enter a tax rate from 0 to 100 percent.")
                 return nil
             }
             guard percent.map({ !$0.isNegative && $0 <= ExactDecimal(integer: 100) }) ?? true else {
-                self.error = "Enter a tax rate from 0 to 100 percent."
+                report("Enter a tax rate from 0 to 100 percent.")
                 return nil
             }
             let item: NativeShoppingItem
@@ -118,18 +141,18 @@
                     unitPrice: try money(price), discount: try money(discount), taxPercent: percent,
                     inBasket: inBasket, category: category)
             } catch {
-                self.error = "Enter a valid amount."
+                report("Enter a valid amount.")
                 return nil
             }
             guard NativeShoppingEstimate.discountExceedsLineIfAvailable(item) == false else {
-                error = "The discount exceeds the line amount."
+                report("The discount exceeds the line amount.")
                 return nil
             }
             return item
         }
 
         private func save() async {
-            guard let item = item() else { return }
+            guard let item = item(report: { error = $0 }) else { return }
             let saved = await session.update { book in
                 let index = try book.shoppingPosition(list.id)
                 if let position = book.shoppingLists[index].items.firstIndex(where: { $0.id == item.id }) {
