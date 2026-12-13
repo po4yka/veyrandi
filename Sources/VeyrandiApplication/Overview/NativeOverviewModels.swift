@@ -1,4 +1,3 @@
-public import Foundation
 public import VeyrandiCore
 
 public struct NativeOverviewDay: Hashable, Sendable {

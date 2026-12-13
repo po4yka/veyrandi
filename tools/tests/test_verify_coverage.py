@@ -121,6 +121,28 @@ class CoverageFloorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Core/B.swift", result.stderr)
 
+    def test_host_functions_after_and_inside_platform_branches_are_required(self):
+        bodies = (
+            "#if os(iOS)\nimport UIKit\n#endif\nfunc after() {}",
+            "#if os(iOS)\n#if DEBUG\nfunc phone() {}\n#endif\n#else\nfunc desktop() {}\n#endif",
+            "#if os(iOS)\n#elseif os(macOS)\nstruct Value { init() {} }\n#endif",
+            "#if os(iOS) || os(macOS)\nfunc both() {}\n#endif",
+        )
+        for body in bodies:
+            with self.subTest(body=body):
+                (self.sources / "Core/B.swift").write_text(body)
+                result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Core/B.swift", result.stderr)
+
+    def test_nested_inactive_implementations_do_not_require_host_instrumentation(self):
+        (self.sources / "Core/B.swift").write_text(
+            "#if os(iOS)\n#if DEBUG\nfunc phone() {}\n#else\nfunc release() {}\n#endif\n"
+            "func stillPhone() {}\n#elseif os(macOS)\nstruct Host {}\n#else\nfunc other() {}\n#endif"
+        )
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_an_exclusion_of_an_absent_file_fails_and_names_it(self):
         report = self.report(entry(self.path("Sources/Core/A.swift"), 100, 90))
         result = self.run_check(report, 80.0, excluded=["Core/Gone.swift"])

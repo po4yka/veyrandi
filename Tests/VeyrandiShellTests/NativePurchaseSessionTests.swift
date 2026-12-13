@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiUI
 

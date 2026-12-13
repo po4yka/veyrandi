@@ -7,6 +7,9 @@ import pathlib
 import re
 import sys
 
+from analysis_platforms import host_condition
+from swift_sources import code
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
@@ -31,6 +34,36 @@ def production_lines(report, sources, excluded):
             count += lines["count"]
             covered += lines["covered"]
     return count, covered, measured
+
+
+def host_source(source):
+    """Keep each branch that can compile for the macOS host."""
+    active = True
+    branches = []
+    lines = []
+    for line in code(source).splitlines():
+        directive = re.match(r"\s*#(if|elseif|else|endif)\b(.*)", line)
+        if not directive:
+            if active:
+                lines.append(line)
+            continue
+        kind, expression = directive.groups()
+        if kind == "if":
+            branches.append((active, active))
+        if not branches:
+            raise ValueError(f"unexpected #{kind}")
+        parent, remaining = branches[-1]
+        if kind == "endif":
+            branches.pop()
+            active = parent
+        elif kind == "else":
+            active = remaining
+        else:
+            active = remaining and host_condition(expression)
+            branches[-1] = (parent, remaining and host_condition(f"!({expression})"))
+    if branches:
+        raise ValueError("missing #endif")
+    return "\n".join(lines)
 
 
 def main():
@@ -69,8 +102,10 @@ def main():
         if relative in files or relative in excluded:
             continue
         # The host compiler omits iOS bodies and files that only declare types or constants.
-        source = path.read_text()
-        host = re.split(r"(?m)^\s*#if (?:DEBUG && )?os\(iOS\)", source)[0]
+        try:
+            host = host_source(path.read_text())
+        except (OSError, ValueError) as error:
+            return fail(f"cannot check {relative}: {error}")
         if re.search(r"\b(?:func\s+\w+|init[?!]?)\s*\([^{}]*?\)[^{}]*?\{", host):
             absent.append(relative)
     if absent:
