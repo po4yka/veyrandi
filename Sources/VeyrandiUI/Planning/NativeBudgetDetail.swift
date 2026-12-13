@@ -247,13 +247,20 @@
         private func periodTimes(
             _ plan: BudgetPlan, _ results: [BudgetPeriodCalculation]
         ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
-            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate),
-                let times = figures.measure({
-                    NativeBudgetTime.periods(
-                        in: $0, plan: plan, calculations: results,
-                        at: (read, day, currency?.value?.activeRates ?? []))
-                })
-            else { return [:] }
+            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate) else { return [:] }
+            var times: [EntityID<BudgetPeriod>: NativeBudgetTime] = [:]
+            let block = figures.block { basis in
+                times = NativeBudgetTime.periods(
+                    in: basis, plan: plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
+                return FigureBlock(
+                    entries: results.flatMap { result in
+                        [
+                            FigureEntry(hours: times[result.period]?.spent, money: result.spending.value, as: .level),
+                            FigureEntry(hours: times[result.period]?.left, money: result.remaining?.value, as: .level),
+                        ]
+                    })
+            }
+            guard block != nil else { return [:] }
             return results.allSatisfy({ periodTime(times[$0.period], $0) != nil }) ? times : [:]
         }
     }

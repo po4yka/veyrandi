@@ -11,7 +11,7 @@
         var percents: [NativeOverviewCategoryKey: ExactDecimal] = [:]
     }
 
-    struct NativeAnalyticsHours {
+    struct NativeAnalyticsHours: FigureModel {
         let income: ExactRational?
         let expense: ExactRational?
         let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]

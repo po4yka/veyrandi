@@ -10,7 +10,7 @@
         @Figures private var figures
 
         var body: some View {
-            if let record = figures.measureLife({ record(using: $0) }), !record.lines.isEmpty {
+            if let record, !record.lines.isEmpty {
                 Section {
                     ForEach(record.lines) { line in
                         switch line.time {
@@ -52,9 +52,9 @@
             }
         }
 
-        private func record(using time: NativeLifeTime) -> NativeLifeTimeRecord? {
+        private var record: NativeLifeTimeRecord? {
             do {
-                return try NativeLifeTimeRecord(event: event, time: time, refunds: ledger.lifeTimeRefunds)
+                return try figures.lifeRecord(of: event, refunds: ledger.lifeTimeRefunds)
             } catch {
                 NativeFailureLog.record("transaction detail time", error)
                 return nil

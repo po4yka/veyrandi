@@ -47,8 +47,9 @@
                 lifeTime: lifeTime)
         }
 
-        private func hours(_ parts: [(amount: Money, date: FinancialDate)]) -> ExactRational? {
-            guard let lifeTime else { return nil }
+        static func hours(
+            _ parts: [(amount: Money, date: FinancialDate)], lifeTime: NativeLifeTime, today: FinancialDate
+        ) -> ExactRational? {
             var sum: ExactRational? = .zero
             for part in parts {
                 let time = lifeTime.hours(
@@ -58,14 +59,20 @@
             return sum
         }
 
-        private func hours(_ items: [NativePlannedItem]) -> ExactRational? {
-            hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
+        static func rowHours(
+            _ rows: [NativeSubscriptionMonthCostRow], lifeTime: NativeLifeTime, today: FinancialDate
+        ) -> [EntityID<Subscription>: ExactRational] {
+            rows.reduce(into: [:]) { result, row in
+                result[row.id] = hours(row.charges.map { ($0.amount, $0.date) }, lifeTime: lifeTime, today: today)
+            }
         }
 
-        private func rowHours(_ rows: [NativeSubscriptionMonthCostRow]) -> [EntityID<Subscription>: ExactRational] {
-            rows.reduce(into: [:]) { result, row in
-                result[row.id] = hours(row.charges.map { ($0.amount, $0.date) })
-            }
+        private func hours(_ parts: [(amount: Money, date: FinancialDate)]) -> ExactRational? {
+            lifeTime.flatMap { Self.hours(parts, lifeTime: $0, today: today) }
+        }
+
+        private func hours(_ items: [NativePlannedItem]) -> ExactRational? {
+            hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
         func calculate() throws -> NativePlannedCalendarData {
@@ -81,7 +88,8 @@
             let summed = NativePlannedHours(
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
                 forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
-                costRows: rowHours(cost.rows + cost.otherCurrency))
+                costRows: lifeTime.map { Self.rowHours(cost.rows + cost.otherCurrency, lifeTime: $0, today: today) }
+                    ?? [:])
             return .init(
                 today: today, items: items,
                 month: try NativePlannedCalendar.month(month, items: items, firstWeekday: firstWeekday),

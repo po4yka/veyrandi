@@ -40,31 +40,20 @@
             expense: DifferenceTotals.Side?
         ) -> DifferenceTotals.Life? {
             let life = NativeLifeTimeReportParts(report: report)
-            guard let flow = figures.measure({ $0.flow(life.parts) }) else { return nil }
-            let ranked = categories.count > 1 ? flow.largest : []
-            let top = ranked.compactMap { id in
-                categories.first { $0.categoryID == id && !$0.isOther }.map { (id, $0) }
-            }
-            guard top.count == ranked.count else { return nil }
-            let estimated = income?.isEstimated == true || expense?.isEstimated == true
-            let entries =
-                [
-                    FigureEntry(
-                        hours: life.incomeComplete ? flow.income : nil, money: report.totals.income.value,
-                        as: .level, estimated: income?.isEstimated == true),
-                    FigureEntry(
-                        hours: life.expenseComplete ? flow.expense : nil, money: report.totals.netSpending.value,
-                        as: .level, estimated: expense?.isEstimated == true),
-                    FigureEntry(
-                        hours: life.incomeComplete && life.expenseComplete ? flow.difference : nil,
-                        money: report.totals.savings.value, as: .change, estimated: estimated),
-                ]
-                + top.map { id, category in
-                    FigureEntry(
-                        hours: flow.categories[id], money: category.amount.value, as: .level,
-                        estimated: category.isEstimated, phrase: true)
-                }
-            guard let times = figures.times(entries) else { return nil }
+            var top: [(EntityID<VeyrandiCore.Category>?, NativeOverviewCategory)] = []
+            var weights: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
+            guard
+                let times = figures.block({ basis in
+                    let flow = basis.flow(life.parts)
+                    let ranked = categories.count > 1 ? flow.largest : []
+                    top = ranked.compactMap { id in
+                        categories.first { $0.categoryID == id && !$0.isOther }.map { (id, $0) }
+                    }
+                    guard top.count == ranked.count else { return nil }
+                    weights = flow.categories
+                    return FigureBlock(entries: lifeEntries(flow, life, report: report, sides: (income, expense), top))
+                })
+            else { return nil }
             let shares = zip(top, times.dropFirst(3)).map { item, time in
                 let (id, category) = item
                 let kind: SummaryChip.Kind =
@@ -76,7 +65,34 @@
             return .init(
                 income: times[0], expense: times[1], difference: times[2],
                 largest: shares.sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending },
-                categoryHours: flow.categories)
+                categoryHours: weights)
+        }
+
+        private func lifeEntries(
+            _ flow: NativeLifeTimeFlow, _ life: NativeLifeTimeReportParts, report: FinancialReport,
+            sides: (income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?),
+            _ top: [(EntityID<VeyrandiCore.Category>?, NativeOverviewCategory)]
+        ) -> [FigureEntry] {
+            let (income, expense) = sides
+            let estimated = income?.isEstimated == true || expense?.isEstimated == true
+            let totals = [
+                FigureEntry(
+                    hours: life.incomeComplete ? flow.income : nil, money: report.totals.income.value,
+                    as: .level, estimated: income?.isEstimated == true),
+                FigureEntry(
+                    hours: life.expenseComplete ? flow.expense : nil, money: report.totals.netSpending.value,
+                    as: .level, estimated: expense?.isEstimated == true),
+                FigureEntry(
+                    hours: life.incomeComplete && life.expenseComplete ? flow.difference : nil,
+                    money: report.totals.savings.value, as: .change, estimated: estimated),
+            ]
+            let tie = top.contains { $0.1.isEstimated }
+            return totals
+                + top.map { id, category in
+                    FigureEntry(
+                        hours: flow.categories[id], money: category.amount.value, as: .level, estimated: tie,
+                        phrase: true)
+                }
         }
 
         private func largestShares(locale: Locale) -> [DifferenceTotals.Share] {
@@ -158,6 +174,14 @@
 
         func overviewEstimate(_ quantity: ExactQuantity?) -> Bool {
             reportUsesConversion || OverviewPresentation.wasRounded(quantity)
+        }
+
+        var readoutEstimates: NativeOverviewReadoutTime.Estimates {
+            .init(
+                expense: expenseEstimated, income: incomeEstimated,
+                average: expenseUsesConversion
+                    || OverviewPresentation.wasRounded(report.value?.totals.averageDailySpending),
+                difference: overviewEstimate(report.value?.totals.savings))
         }
     }
 #endif

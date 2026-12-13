@@ -169,13 +169,22 @@
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
             guard
-                let flows = figures.measure({ basis in
-                    basis.expense(comparison.firstLife).flatMap { first in
-                        basis.expense(comparison.secondLife).map { (first, $0) }
-                    }
+                let times = figures.block({ basis in
+                    guard let first = basis.expense(comparison.firstLife),
+                        let second = basis.expense(comparison.secondLife)
+                    else { return nil }
+                    return FigureBlock(entries: entries(comparison, first: first, second: second))
                 })
             else { return nil }
-            let (first, second) = flows
+            let rows = comparison.contributions.enumerated().map { index, row in
+                (row, Array(times[(3 + index * 3)..<(6 + index * 3)]))
+            }
+            return .init(totals: Array(times.prefix(3)), rows: Dictionary(rows) { first, _ in first })
+        }
+
+        private static func entries(
+            _ comparison: NativeAnalyticsWeekComparison, first: NativeLifeTimeFlow, second: NativeLifeTimeFlow
+        ) -> [FigureEntry] {
             let estimates = comparison.estimates
             var entries = [
                 FigureEntry(
@@ -199,11 +208,7 @@
                         estimated: row.estimates.change),
                 ]
             }
-            guard let times = figures.times(entries) else { return nil }
-            let rows = comparison.contributions.enumerated().map { index, row in
-                (row, Array(times[(3 + index * 3)..<(6 + index * 3)]))
-            }
-            return .init(totals: Array(times.prefix(3)), rows: Dictionary(rows) { first, _ in first })
+            return entries
         }
 
         func contribution(_ row: NativeAnalyticsContribution) -> [FigureTime]? { rows[row] }

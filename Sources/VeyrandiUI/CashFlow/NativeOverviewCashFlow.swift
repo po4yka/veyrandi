@@ -232,7 +232,7 @@
                 currency: snapshot.query.reportingCurrency, size: figureSize,
                 estimated: snapshot.expenseUsesConversion
                     || OverviewPresentation.wasRounded(snapshot.report.value?.totals.averageDailySpending),
-                time: monthTime?[2])
+                time: averageTime)
         }
 
         @ViewBuilder private var monthParts: some View {
@@ -249,23 +249,23 @@
                 time: monthTime?[1])
         }
 
-        private var readoutTime: NativeOverviewReadoutTime? {
-            figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }
-        }
-
         private var dayFigures: FigureRenderer {
             NativeOverviewDailyTime(days: snapshot.days, figures: figures) == nil ? figures.inMoney : figures
         }
 
         private var readoutFigureTime: (shown: String, spoken: String)? {
             guard let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) else {
-                return monthTime?[2]
+                return averageTime
             }
             return day.time(dayFigures, parts: parts)?.spent
         }
 
+        private var averageTime: (shown: String, spoken: String)? { dayFigures.showsTime ? monthTime?[2] : nil }
+
         private var monthTime: [(shown: String, spoken: String)]? {
-            snapshot.report.value?.flowTotalsComplete == true ? readoutTime?.month(figures) : nil
+            guard snapshot.report.value?.flowTotalsComplete == true else { return nil }
+            return figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?
+                .month(figures, estimates: snapshot.readoutEstimates)
         }
 
         private var coveredPeriod: FinancialDateRange {

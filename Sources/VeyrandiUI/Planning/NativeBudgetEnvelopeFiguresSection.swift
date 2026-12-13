@@ -27,16 +27,23 @@
         private func rowTimes(
             _ figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)
         ) -> [EntityID<BudgetRule>: NativeBudgetTime] {
-            guard let read = ledger.financialRead,
-                let times = lifeFigures.measure({
-                    NativeBudgetEnvelopeAnalysis.times(
-                        plan, rows: figures.rows, at: (read, figures.today, currency?.value?.activeRates ?? []), in: $0)
-                })
-            else { return [:] }
-            let block = figures.rows.map {
-                FigureEntry(hours: times[$0.ruleID]?.left, money: $0.exactRemaining?.value, as: .level)
+            guard let read = ledger.financialRead else { return [:] }
+            var times: [EntityID<BudgetRule>: NativeBudgetTime] = [:]
+            let block = lifeFigures.block { basis in
+                times = NativeBudgetEnvelopeAnalysis.times(
+                    plan, rows: figures.rows, at: (read, figures.today, currency?.value?.activeRates ?? []), in: basis)
+                return Self.block(figures.rows, times: times)
             }
-            return lifeFigures.times(block) == nil ? [:] : times
+            return block == nil ? [:] : times
+        }
+
+        static func block(
+            _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: NativeBudgetTime]
+        ) -> FigureBlock {
+            FigureBlock(
+                entries: rows.map {
+                    FigureEntry(hours: times[$0.ruleID]?.left, money: $0.exactRemaining?.value, as: .level)
+                })
         }
 
         var body: some View {

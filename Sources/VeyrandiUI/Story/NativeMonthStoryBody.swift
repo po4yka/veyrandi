@@ -4,7 +4,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeMonthStoryHours: Hashable, Sendable {
+    struct NativeMonthStoryHours: Hashable, Sendable, FigureModel {
         let income: ExactRational?
         let spending: ExactRational?
         let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
@@ -22,11 +22,23 @@
             }
             self.weeks = weeks
         }
+
+        func busiest(_ story: NativeMonthStory) throws -> NativeMonthStory.Week? {
+            var best: (week: NativeMonthStory.Week, hours: ExactRational)?
+            for week in story.weeks where week.covered {
+                guard let value = weeks[week.firstDay], value.isPositive else { continue }
+                if try best.map({ try value.compared(to: $0.hours) == .orderedDescending }) ?? true {
+                    best = (week, value)
+                }
+            }
+            return best?.week
+        }
     }
 
     struct NativeMonthStoryLife: Hashable {
         let parts: NativeLifeTimeReportParts
         let estimated: Bool
+        var incomeEstimated = false
         var hours: NativeMonthStoryHours?
     }
 
@@ -43,8 +55,12 @@
         private var flowTimes: [(shown: String, spoken: String)]? {
             life?.hours.flatMap {
                 figures.texts([
-                    FigureEntry(hours: $0.income, money: story.income.value, as: .income),
-                    FigureEntry(hours: $0.spending, money: story.spending.value, as: .level),
+                    FigureEntry(
+                        hours: $0.income, money: story.income.value, as: .income,
+                        estimated: life?.incomeEstimated == true || OverviewPresentation.wasRounded(story.income)),
+                    FigureEntry(
+                        hours: $0.spending, money: story.spending.value, as: .level,
+                        estimated: spendingEstimated(story.spending)),
                 ])
             }
         }
@@ -85,8 +101,26 @@
             let covered = story.weeks.filter(\.covered)
             guard let weeks = life?.hours?.weeks, weeks.count == covered.count else { return nil }
             return figures.texts(
-                covered.map { FigureEntry(hours: weeks[$0.firstDay], money: $0.spending.value, as: .level) }
+                covered.map {
+                    FigureEntry(
+                        hours: weeks[$0.firstDay], money: $0.spending.value, as: .level,
+                        estimated: spendingEstimated($0.spending))
+                }
             ).map { Dictionary(uniqueKeysWithValues: zip(covered.map(\.firstDay), $0)) }
+        }
+
+        private func spendingEstimated(_ quantity: ExactQuantity) -> Bool {
+            life?.estimated == true || OverviewPresentation.wasRounded(quantity)
+        }
+
+        private var busiestWeek: NativeMonthStory.Week? {
+            guard let hours = life?.hours, weekTimes != nil else { return story.busiestWeek }
+            do {
+                return try hours.busiest(story)
+            } catch {
+                NativeFailureLog.record("story busiest week", error)
+                return nil
+            }
         }
 
         private func span(_ quantity: ExactQuantity, time: (shown: String, spoken: String)? = nil) -> Text {
@@ -104,7 +138,7 @@
             {
                 category(top, percent: percent, among: time ?? story.categories, inTime: time != nil)
             }
-            if let week = story.busiestWeek { busiest(week) }
+            if let week = busiestWeek { busiest(week) }
             if story.daysLeft > 0 { coverage }
             sources
         }
@@ -127,7 +161,7 @@
                 }
                 .padding(.vertical, 8)
                 .accessibilityIdentifier("native.story.daysCovered")
-                if let week = story.busiestWeek {
+                if let week = busiestWeek {
                     Divider()
                     NavigationLink {
                         NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")

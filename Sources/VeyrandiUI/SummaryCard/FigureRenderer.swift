@@ -89,6 +89,17 @@ public struct FigureTime: Hashable, Sendable {
     }
 }
 
+struct FigureBlock {
+    var entries: [FigureEntry]
+    var states: [FigureState] = []
+}
+
+protocol FigureModel {}
+
+extension NativeLifeTimeFlow: FigureModel {}
+extension NativeBudgetTime: FigureModel {}
+extension NativeCapTime: FigureModel {}
+
 struct FigureRenderer: Hashable, Sendable {
     private let selected: Bool
     private let lifeTime: NativeLifeTime?
@@ -110,7 +121,21 @@ struct FigureRenderer: Hashable, Sendable {
     var hasBasis: Bool { lifeTime != nil }
     var inMoney: FigureRenderer { FigureRenderer(selected: false, lifeTime: lifeTime, hidden: hidden, locale: locale) }
 
-    func measure<Value>(_ body: (NativeLifeTime) -> Value?) -> Value? { basis.flatMap(body) }
+    var modelBasis: NativeLifeTime? { basis }
+
+    func measure<Model: FigureModel>(_ build: (NativeLifeTime) -> Model?) -> Model? { basis.flatMap(build) }
+
+    func measureLife<Model: FigureModel>(_ build: (NativeLifeTime) -> Model?) -> Model? { available.flatMap(build) }
+
+    func block(_ build: (NativeLifeTime) -> FigureBlock?) -> [FigureTime]? {
+        guard let basis, let block = build(basis) else { return nil }
+        return Self.times(block.entries, states: block.states, in: basis, text: localizer)
+    }
+
+    func lifeBlock(_ build: (NativeLifeTime) -> FigureBlock?) -> [FigureTime]? {
+        guard let available, let block = build(available) else { return nil }
+        return Self.times(block.entries, states: block.states, in: available, text: localizer)
+    }
 
     func times(_ entries: [FigureEntry], states: [FigureState] = []) -> [FigureTime]? {
         guard let basis else { return nil }
@@ -140,16 +165,6 @@ struct FigureRenderer: Hashable, Sendable {
         return zip(hours, times).map { (hours: $0, time: $1) }
     }
 
-    func hours(_ money: Money, on day: FinancialDate?) -> ExactRational? {
-        day.flatMap { basis?.value(of: money, on: $0)?.hours }
-    }
-
-    func hours(spent parts: [NativeLifeTimePart]?) -> ExactRational? {
-        parts.flatMap { basis?.flow($0).expense }
-    }
-
-    func measureLife<Value>(_ body: (NativeLifeTime) -> Value?) -> Value? { available.flatMap(body) }
-
     func lifeTimes(_ entries: [FigureEntry]) -> [FigureTime]? {
         guard let available else { return nil }
         return Self.times(entries, states: [], in: available, text: localizer)
@@ -157,9 +172,18 @@ struct FigureRenderer: Hashable, Sendable {
 
     func life(_ entry: FigureEntry) -> FigureWords? { lifeTimes([entry])?.first?.life }
 
+    func lifeRecord(of event: LedgerEvent, refunds: NativeLifeTimeRefunds) throws -> NativeLifeTimeRecord? {
+        guard let available else { return nil }
+        return try NativeLifeTimeRecord(event: event, time: available, refunds: refunds)
+    }
+
     func life(hours: ExactRational?) -> String? {
         guard !hidden, let value = NativeLifeTimeValue.shown(hours) else { return nil }
         return localizer.ofYourLife(value)
+    }
+
+    func life(_ money: Money, at rate: MoneyTimeRate) -> String? {
+        life(hours: rate.shownTime(for: money)?.hours)
     }
 
     static func order(_ times: [FigureTime]) throws -> [Int] {
@@ -167,6 +191,13 @@ struct FigureRenderer: Hashable, Sendable {
             let order = try times[left].hours.compared(to: times[right].hours)
             return order == .orderedSame ? left < right : order == .orderedDescending
         }
+    }
+
+    func ranked(
+        _ categories: [NativeOverviewCategory], by hours: (NativeLifeTime) -> [ExactRational?]?
+    ) -> [(category: NativeOverviewCategory, time: FigureTime)]? {
+        guard let basis, let hours = hours(basis) else { return nil }
+        return ranked(categories, hours: hours)
     }
 
     func ranked(

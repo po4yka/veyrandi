@@ -52,7 +52,8 @@
             shown: String, spoken: String
         )]? {
             guard snapshot.report.value?.flowTotalsComplete == true else { return nil }
-            return figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?.month(figures)
+            return figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?
+                .month(figures, estimates: snapshot.readoutEstimates)
         }
         var body: some View {
             Group {

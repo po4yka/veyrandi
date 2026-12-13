@@ -117,12 +117,16 @@
             }
         }
 
+        private var spentTitle: String {
+            Localizer(locale: locale)("Spent") + " · " + (hours?.axis.unitName(locale: locale) ?? pace.currency.code)
+        }
+
         @ChartContentBuilder private var series: some ChartContent {
             let marked = Set(NativeBudgetPaceText.marked(pace).map(\.day))
             ForEach(Array(pace.days.enumerated()), id: \.element.id) { index, day in
                 if let date = NativeFinancialDay.display(day.day) {
                     LineMark(
-                        x: .value("Date", date), y: .value("Spent", plotted(index, day)),
+                        x: .value("Date", date), y: .value(spentTitle, plotted(index, day)),
                         series: .value("Series", "Spent")
                     )
                     .interpolationMethod(.stepEnd).foregroundStyle(colors.ink)
@@ -266,26 +270,19 @@
         private let money: (limit: Double, days: [Double])
 
         init?(pace: NativeBudgetPace, figures: FigureRenderer, today: FinancialDate?) {
-            guard let today, let moneyLimit = pace.limit?.plotted, let exactLimit = pace.limit?.exact.value,
-                let time = figures.measure({ pace.shownTime(in: $0, today: today) }),
-                time.cumulative.count == pace.days.count,
-                let limitHours = OverviewChartGeometry.number(time.limit)
+            guard let today, let moneyLimit = pace.limit?.plotted, let exactLimit = pace.limit?.exact.value
             else { return nil }
-            let points = pace.days.indices.map { index in
-                FigureEntry(
-                    hours: time.cumulative[index], money: pace.days[index].cumulative.value, as: .level,
-                    estimated: pace.days[index].cumulativeFigure.isEstimated)
-            }
-            let crossings = pace.days.indices.map { index in
-                FigureState(
-                    time: NativeLifeTime.difference(time.cumulative[index], time.limit),
-                    money: NativeLifeTime.difference(pace.days[index].cumulative.value, exactLimit))
-            }
+            var shown: NativeBudgetTime?
             guard
-                let times = figures.times(
-                    points + [FigureEntry(hours: time.limit, money: exactLimit, as: .level)], states: crossings)
+                let times = figures.block({ basis in
+                    guard let time = pace.shownTime(in: basis, today: today), time.cumulative.count == pace.days.count
+                    else { return nil }
+                    shown = time
+                    return Self.block(pace, time: time, limit: exactLimit)
+                }),
+                let time = shown, let last = times.last, let limitHours = OverviewChartGeometry.number(last.hours)
             else { return nil }
-            let hours = time.cumulative.compactMap(OverviewChartGeometry.number)
+            let hours = times.dropLast().compactMap { OverviewChartGeometry.number($0.hours) }
             guard hours.count == pace.days.count else { return nil }
             let scale = moneyLimit > 0 ? limitHours / moneyLimit : 0
             let evenHours = (pace.even?.line ?? []).map { $0.value * scale }
@@ -302,6 +299,23 @@
             self.scale = scale
             self.money = (moneyLimit, pace.days.map(\.plotted))
             self.domain = low...(high + (high - low) / 10)
+        }
+
+        private static func block(
+            _ pace: NativeBudgetPace, time: NativeBudgetTime, limit: ExactRational
+        ) -> FigureBlock {
+            let points = pace.days.indices.map { index in
+                FigureEntry(
+                    hours: time.cumulative[index], money: pace.days[index].cumulative.value, as: .level,
+                    estimated: pace.days[index].cumulativeFigure.isEstimated)
+            }
+            let crossings = pace.days.indices.map { index in
+                FigureState(
+                    time: NativeLifeTime.difference(time.cumulative[index], time.limit),
+                    money: NativeLifeTime.difference(pace.days[index].cumulative.value, limit))
+            }
+            let total = FigureEntry(hours: time.limit, money: limit, as: .level)
+            return FigureBlock(entries: points + [total], states: crossings)
         }
 
         func even(_ value: Double) -> Double { axis.plotted(value * scale) }

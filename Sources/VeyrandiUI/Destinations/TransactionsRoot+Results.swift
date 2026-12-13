@@ -52,6 +52,7 @@
                     .textCase(nil)
                     .lumenUnitPhase()
                 }
+                .modifier(NativeTransactionDayBlock(day: day))
             }
         }
 

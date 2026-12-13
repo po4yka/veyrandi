@@ -12,29 +12,37 @@
             OverviewPresentation.spoken(figure.money, estimated: figure.isEstimated, locale: locale)
         }
 
+        private static func phrase(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool) -> String {
+            guard isSpoken else { return shown(figure, locale: locale) }
+            return Localizer(locale: locale).spokenMoney(figure.money, estimated: figure.isEstimated, phrase: true)
+        }
+
         static func left(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
-            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
-            return Localizer(locale: locale)("\(amount) left")
+            let localizer = Localizer(locale: locale)
+            return localizer.sentence(localizer("\(phrase(figure, locale: locale, spoken: isSpoken)) left"))
         }
 
         static func over(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
-            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
-            return Localizer(locale: locale)("Over \(amount)")
+            Localizer(locale: locale)("Over \(phrase(figure, locale: locale, spoken: isSpoken))")
         }
 
         static func status(
             _ left: ExactRational?, money: ExactRational?, estimated: Bool, figures: FigureRenderer
         ) -> (shown: String, spoken: String)? {
-            guard let left,
-                let text = figures.text(
-                    FigureEntry(hours: left, money: money, as: .cost, estimated: estimated, phrase: true))
+            guard let left, let time = figures.times([margin(left, money: money, estimated: estimated)])?.first
             else { return nil }
-            let localizer = Localizer(locale: figures.locale)
-            let spoken = left.isNegative ? localizer("Over \(text.spoken)") : localizer("\(text.spoken) left")
-            return (
-                left.isNegative ? localizer("Over \(text.shown)") : localizer("\(text.shown) left"),
-                spoken.prefix(1).uppercased(with: figures.locale) + spoken.dropFirst()
-            )
+            return status(time, over: left.isNegative, locale: figures.locale)
+        }
+
+        static func margin(_ left: ExactRational?, money: ExactRational?, estimated: Bool) -> FigureEntry {
+            FigureEntry(hours: left, money: money, as: .cost, estimated: estimated, phrase: true)
+        }
+
+        static func status(_ time: FigureTime, over: Bool, locale: Locale) -> (shown: String, spoken: String) {
+            let localizer = Localizer(locale: locale)
+            let spoken = over ? localizer("Over \(time.spoken)") : localizer("\(time.spoken) left")
+            let shown = over ? localizer("Over \(time.shown)") : localizer("\(time.shown) left")
+            return (shown, localizer.sentence(spoken))
         }
 
         static func signed(_ figure: NativeBudgetFigure?, over: Bool) -> ExactRational? {
@@ -43,13 +51,11 @@
         }
 
         static func evenPace(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
-            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
-            return Localizer(locale: locale)("Even pace: \(amount)")
+            Localizer(locale: locale)("Even pace: \(phrase(figure, locale: locale, spoken: isSpoken))")
         }
 
         static func ahead(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
-            let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
-            return Localizer(locale: locale)("Ahead of even pace by \(amount)")
+            Localizer(locale: locale)("Ahead of even pace by \(phrase(figure, locale: locale, spoken: isSpoken))")
         }
 
         static func marked(_ pace: NativeBudgetPace) -> [NativeBudgetPace.Day] {
@@ -65,8 +71,9 @@
             let day = pace.days.last?.day ?? pace.period.end
             let date =
                 NativeFinancialDay.display(day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
-            let sentence = localizer(
-                "Spent \(spoken(spent, locale: locale)) of the \(spoken(limit, locale: locale)) limit through \(date)")
+            let amount = phrase(spent, locale: locale, spoken: true)
+            let total = phrase(limit, locale: locale, spoken: true)
+            let sentence = localizer("Spent \(amount) of the \(total) limit through \(date)")
             guard let overBy = pace.overBy else { return sentence }
             return sentence + ". " + over(overBy, locale: locale, spoken: true)
         }

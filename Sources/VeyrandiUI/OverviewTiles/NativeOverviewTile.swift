@@ -229,9 +229,12 @@
 
         var topSpending: (category: NativeOverviewCategory, time: FigureTime?)? {
             let money = snapshot.week.categories
-            if let flow = figures.measure({ $0.expense(snapshot.week.life) }),
-                let top = figures.ranked(money, hours: money.map { $0.hours(in: flow.categories, among: money) })?.first
-            {
+            let top = figures.ranked(money) { basis in
+                basis.expense(snapshot.week.life).map { flow in
+                    money.map { $0.hours(in: flow.categories, among: money) }
+                }
+            }
+            if let top = top?.first {
                 return (top.category, top.time)
             }
             return money.first.map { ($0, nil) }

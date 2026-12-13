@@ -101,8 +101,8 @@
         }
 
         private func timeText(_ rate: MoneyTimeRate) -> String? {
-            guard let money = entered(amount, rate.currency), let value = rate.shownTime(for: money) else { return nil }
-            return figures.life(hours: value.hours)
+            guard let money = entered(amount, rate.currency) else { return nil }
+            return figures.life(money, at: rate)
         }
 
         static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {

@@ -15,7 +15,7 @@
                 Group {
                     Section { NativePlacesSummary(report: report, access: access, session: session) }
                     if !report.places.isEmpty {
-                        let ranked = ranked
+                        let ranked = Self.ranked(report.places, figures: figures)
                         Section {
                             ForEach(ranked.places) { place in
                                 Button {
@@ -35,8 +35,9 @@
             .accessibilityIdentifier("native.places.list")
         }
 
-        private var ranked: (places: [NativePlaceRow], times: [NativePlaceRow.ID: (shown: String, spoken: String)]?) {
-            let places = report.places
+        static func ranked(
+            _ places: [NativePlaceRow], figures: FigureRenderer
+        ) -> (places: [NativePlaceRow], times: [NativePlaceRow.ID: (shown: String, spoken: String)]?) {
             guard let times = figures.spending(places.map { ($0.life, $0.total, $0.isEstimated) }) else {
                 return (places, nil)
             }

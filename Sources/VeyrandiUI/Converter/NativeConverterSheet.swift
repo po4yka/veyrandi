@@ -165,24 +165,16 @@
             return .value(value)
         }
 
-        private var lifeHours: ExactRational? {
-            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
-            do {
-                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
-                return money.isNegative ? nil : figures.measureLife { $0.value(of: money, on: today)?.hours }
-            } catch { return nil }
-        }
-
         @ViewBuilder private var lifeTimeLine: some View {
-            if let hours = lifeHours, let text = figures.life(hours: hours) {
+            if let time = lifeTime {
                 Section {
                     LabeledContent {
-                        Text(verbatim: text).monospacedDigit()
+                        Text(verbatim: time.ofYourLife).monospacedDigit()
                     } label: {
                         Text.shell("Time")
                     }
                     .accessibilityIdentifier("native.converter.lifeTime")
-                    NativeLifeShareText(hours: hours)
+                    NativeLifeShareText(hours: time.hours)
                 }
             }
         }
@@ -273,6 +265,23 @@
         private var rateText: String {
             let decimal = value.sixDigitRateText ?? "?"
             return decimal.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+        }
+    }
+
+    extension NativeConverterSheet {
+        private var lifeTime: FigureTime? {
+            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
+            do {
+                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
+                guard !money.isNegative else { return nil }
+                return figures.lifeBlock { basis in
+                    FigureBlock(entries: [
+                        FigureEntry(
+                            hours: basis.value(of: money, on: today)?.hours, money: ExactRational(money.amount),
+                            as: .level)
+                    ])
+                }?.first
+            } catch { return nil }
         }
     }
 #endif

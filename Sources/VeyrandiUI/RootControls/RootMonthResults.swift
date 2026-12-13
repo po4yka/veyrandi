@@ -55,10 +55,13 @@
                 guard let figures, let value = report.value else { return nil }
                 let parts = NativeLifeTimeReportParts(report: value)
                 guard parts.incomeComplete, parts.expenseComplete else { return nil }
-                let entry = FigureEntry(
-                    hours: figures.measure { $0.flow(parts.parts).difference }, money: value.totals.savings.value,
-                    as: .change, estimated: estimated)
-                return figures.text(entry)?.shown
+                return figures.block({ basis in
+                    FigureBlock(entries: [
+                        FigureEntry(
+                            hours: basis.flow(parts.parts).difference, money: value.totals.savings.value, as: .change,
+                            estimated: estimated)
+                    ])
+                })?.first?.shown
             }
 
             private func caption(

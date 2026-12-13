@@ -63,13 +63,15 @@
         ) -> (shown: String, spoken: String)? {
             guard let life, life.expenseComplete, let money,
                 let day = ledger.financialDay(referenceDate).map({ min($0, trip.definition.dates.end) }),
-                let texts = figures.texts([
-                    FigureEntry(
-                        hours: figures.hours(spent: life.parts), money: ExactRational(money.amount), as: .level),
-                    FigureEntry(planned, on: day, as: .cost),
-                ])
+                let times = figures.block({ basis in
+                    FigureBlock(entries: [
+                        FigureEntry(
+                            hours: basis.flow(life.parts).expense, money: ExactRational(money.amount), as: .level),
+                        FigureEntry(planned, on: day, as: .cost),
+                    ])
+                })
             else { return nil }
-            let (spent, limit) = (texts[0], texts[1])
+            let (spent, limit) = (times[0].text, times[1].text)
             return (
                 String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
                 String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)

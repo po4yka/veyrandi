@@ -172,22 +172,17 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
-            if let time = figures.trip(trip, projection, today: today),
-                let left = NativeLifeTime.difference(time.limit, time.spent)
-            {
-                guard
-                    let shown = figures.text(
-                        FigureEntry(hours: left, money: ExactRational(difference.amount), as: .cost))?.shown
-                else { return nil }
+            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
+            if let left = figures.trip(trip, projection, today: today, estimated: estimated)?.left {
+                let shown = left.shown
                 if left.isZero { return Text("Spending matches the plan.", bundle: bundle) }
-                if left.isNegative {
+                if left.hours.isNegative {
                     return Text("Spending is \(span(shown, estimated: false)) over the plan.", bundle: bundle)
                 }
                 return trip.isClosed
                     ? Text("Spending stayed \(span(shown, estimated: false)) under the plan.", bundle: bundle)
                     : Text("\(span(shown, estimated: false)) of the plan is left.", bundle: bundle)
             }
-            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }
             if difference.isNegative {

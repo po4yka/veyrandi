@@ -54,7 +54,7 @@
             guard let read = ledger.financialRead, let today, let shownMonth else { return nil }
             return .init(
                 read: read, today: today, month: shownMonth, currency: currencySession?.value?.reportingCurrency,
-                firstWeekday: firstWeekday, lifeTime: figures.measure { $0 })
+                firstWeekday: firstWeekday, lifeTime: figures.modelBasis)
         }
 
         var body: some View {

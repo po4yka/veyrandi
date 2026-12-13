@@ -89,6 +89,7 @@ public enum LumenFigureParts {
             if let time = time, !hidden {
                 Text(styled(timeParts(time.shown)))
                     .fittedLumenFigure()
+                    .contentTransition(reduceMotion ? .identity : .numericText())
                     .accessibilityLabel(Text(verbatim: time.spoken))
             } else if let currency = money?.currency ?? currency, money != nil || hidden {
                 let figure = LumenFigureParts.parts(

@@ -78,7 +78,8 @@
                 let hours = figures.measureLife { NativeMonthStoryHours(story: built, parts: parts, lifeTime: $0) }
                 story = built
                 let converted = parts.parts.contains { $0.kind != .income && $0.currency != input.currency }
-                life = .init(parts: parts, estimated: converted, hours: hours)
+                let income = parts.parts.contains { $0.kind == .income && $0.currency != input.currency }
+                life = .init(parts: parts, estimated: converted, incomeEstimated: income, hours: hours)
             } else {
                 failed = true
             }

@@ -90,9 +90,11 @@ struct FigureRendererTests {
         #expect(renderer(selected: false).text(cost) == nil)
         #expect(renderer(basis: false).text(cost) == nil)
         #expect(renderer(hidden: true).text(cost) == nil)
-        #expect(renderer(hidden: true).measureLife { $0 } == nil)
-        #expect(renderer(selected: false).measureLife { $0 } != nil)
-        #expect(renderer(selected: false).measure { $0 } == nil)
+        let one = { (_: NativeLifeTime) in FigureBlock(entries: [cost]) }
+        #expect(renderer(hidden: true).lifeBlock(one) == nil)
+        #expect(renderer(selected: false).lifeBlock(one) != nil)
+        #expect(renderer(selected: false).block(one) == nil)
+        #expect(renderer(selected: false).modelBasis == nil)
         #expect(!renderer(selected: false).showsTime)
     }
 
@@ -154,11 +156,18 @@ struct FigureRendererTests {
         #expect(renderer(selected: false).plot([]) == nil)
     }
 
-    @Test("Rows rank by time, and a tie keeps the order of the money ranking in either input order")
+    @Test("Rows rank by time, and rows tied in time keep the money ranking although their money differs")
     func timeOrder() throws {
-        let times = try #require(renderer().times([figure("60"), figure("120"), figure("60.00")]))
+        let three = ExactRational(try ExactDecimal("3"))
+        let six = ExactRational(try ExactDecimal("6"))
+        let rows = [
+            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("90")), as: .level),
+            FigureEntry(hours: six, money: ExactRational(try ExactDecimal("80")), as: .level),
+            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("60")), as: .level),
+        ]
+        let times = try #require(renderer().times(rows))
         #expect(try FigureRenderer.order(times) == [1, 0, 2])
-        #expect(try FigureRenderer.order(times.reversed()) == [1, 0, 2])
+        #expect(try FigureRenderer.order([times[2], times[1], times[0]]) == [1, 0, 2])
         #expect(try FigureRenderer.order([]) == [])
     }
 

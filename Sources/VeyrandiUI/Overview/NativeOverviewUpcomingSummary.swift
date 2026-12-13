@@ -18,11 +18,12 @@
             let parts = items.filter { $0.kind != .recorded }.compactMap { item in
                 item.amount.map { (amount: $0, date: min(item.date, today)) }
             }
-            return figures.text(
-                FigureEntry(
-                    hours: figures.measure { $0.total(parts)?.hours },
-                    money: FigureEntry.sign(of: totals.map { ExactRational($0.amount) }),
-                    as: .cost))
+            let money = FigureEntry.sign(of: totals.map { ExactRational($0.amount) })
+            return figures.block({ basis in
+                FigureBlock(entries: [
+                    FigureEntry(hours: basis.total(parts)?.hours, money: money, as: .cost, estimated: true)
+                ])
+            })?.first?.text
         }
 
         var body: some View {

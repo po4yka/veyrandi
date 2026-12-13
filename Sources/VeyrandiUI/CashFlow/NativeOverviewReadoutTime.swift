@@ -3,7 +3,14 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeOverviewReadoutTime {
+    struct NativeOverviewReadoutTime: FigureModel {
+        struct Estimates {
+            var expense = false
+            var income = false
+            var average = false
+            var difference = false
+        }
+
         private let life: NativeLifeTimeReportParts
         private let basis: NativeLifeTime
         private let query: NativeOverviewQuery
@@ -26,16 +33,19 @@
             self.totals = totals
         }
 
-        func month(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
+        func month(_ figures: FigureRenderer, estimates: Estimates = .init()) -> [(shown: String, spoken: String)]? {
             let flow = basis.flow(parts)
             let expense = life.expenseComplete ? flow.expense : nil
             let income = life.incomeComplete ? flow.income : nil
             return figures.texts([
-                FigureEntry(hours: expense, money: totals.expense, as: .level),
-                FigureEntry(hours: income, money: totals.income, as: .income),
-                FigureEntry(hours: average(expense), money: average(totals.expense), as: .level),
+                FigureEntry(hours: expense, money: totals.expense, as: .level, estimated: estimates.expense),
+                FigureEntry(hours: income, money: totals.income, as: .income, estimated: estimates.income),
                 FigureEntry(
-                    hours: NativeLifeTime.difference(income, expense), money: totals.difference, as: .change),
+                    hours: average(expense), money: average(totals.expense), as: .level,
+                    estimated: estimates.average),
+                FigureEntry(
+                    hours: NativeLifeTime.difference(income, expense), money: totals.difference, as: .change,
+                    estimated: estimates.difference),
             ])
         }
 

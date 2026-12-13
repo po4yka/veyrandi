@@ -104,20 +104,23 @@
             remaining: (shown: String, spoken: String)?
         )? {
             guard figures.showsTime, let spending, let life = spending.life, life.expenseComplete else { return nil }
-            let spent = figures.hours(spent: life.parts).map { $0.isNegative ? ExactRational.zero : $0 }
-            let recorded = FigureEntry(hours: spent, money: ExactRational(spending.recorded.amount), as: .cost)
-            guard let budget = window.budget else { return (nil, figures.text(recorded), nil) }
             let day = ledger.financialDay(referenceDate).map { min($0, window.dates.end) }
-            let limit = figures.hours(budget, on: day)
             guard
-                let texts = figures.texts([
-                    FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost), recorded,
-                    FigureEntry(
-                        hours: NativeLifeTime.difference(limit, spent),
-                        money: spending.remaining.map { ExactRational($0.amount) }, as: .level),
-                ])
+                let times = figures.block({ basis in
+                    let spent = basis.flow(life.parts).expense.map { $0.isNegative ? ExactRational.zero : $0 }
+                    let recorded = FigureEntry(hours: spent, money: ExactRational(spending.recorded.amount), as: .cost)
+                    guard let budget = window.budget else { return FigureBlock(entries: [recorded]) }
+                    let limit = day.flatMap { basis.value(of: budget, on: $0)?.hours }
+                    return FigureBlock(entries: [
+                        FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost), recorded,
+                        FigureEntry(
+                            hours: NativeLifeTime.difference(limit, spent),
+                            money: spending.remaining.map { ExactRational($0.amount) }, as: .level),
+                    ])
+                })
             else { return nil }
-            return (texts[0], texts[1], texts[2])
+            guard times.count == 3 else { return (nil, times[0].text, nil) }
+            return (times[0].text, times[1].text, times[2].text)
         }
 
         private func read(_ window: NativeWeekendWindow) -> NativeWeekendSpending? {

@@ -157,7 +157,9 @@
 
         private var lifeTime: (shown: String, spoken: String)? {
             guard let amount = item.amount, let today = ledger.financialDay(referenceDate) else { return nil }
-            return figures.text(amount, on: min(item.date, today), as: item.recordPurpose == .income ? .income : .cost)
+            return figures.text(
+                amount, on: min(item.date, today), as: item.recordPurpose == .income ? .income : .cost,
+                estimated: item.isEstimated)
         }
 
         private var rowLayout: AnyLayout {

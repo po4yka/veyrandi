@@ -52,7 +52,7 @@
             return ResultsKey(
                 query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
                 generation: book.generation, locale: locale, hidden: hidden,
-                today: today, lifeTime: figures.measure { $0 })
+                today: today, lifeTime: figures.modelBasis)
         }
 
         var recents: [String] {

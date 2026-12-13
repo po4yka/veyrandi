@@ -79,19 +79,16 @@
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
-        private func time(over: Bool) -> (spent: ExactRational, left: ExactRational)? {
-            figures.measure {
-                NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: $0)
+        private func amount(_ money: Money, over: Bool) -> (shown: String, spoken: String) {
+            let time = figures.block { basis in
+                let time = NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: basis)
+                return FigureBlock(entries: [
+                    FigureEntry(
+                        hours: over ? time?.spent : time?.left, money: ExactRational(money.amount),
+                        as: over ? .cost : .level)
+                ])
             }
-        }
-
-        private func amount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
-            shown: String, spoken: String
-        ) {
-            if let time = figures.text(FigureEntry(hours: hours, money: ExactRational(money.amount), as: meaning)) {
-                return time
-            }
-            return (text.money(money), text.money(money))
+            return time?.first?.text ?? (text.money(money), text.money(money))
         }
 
         var body: some View {
@@ -102,7 +99,7 @@
             case .over(let spent, let records)?:
                 Text.shell("Over · records: \(records.count)").font(.subheadline)
                 if !hidden {
-                    let spent = amount(spent, hours: time(over: true)?.spent, as: .cost)
+                    let spent = amount(spent, over: true)
                     Text.shell("Spent \(spent.shown)").font(.footnote)
                         .accessibilityLabel(Text.shell("Spent \(spent.spoken)"))
                 }
@@ -112,7 +109,7 @@
                 if hidden {
                     Text.shell("On track").font(.subheadline)
                 } else {
-                    let left = amount(left, hours: time(over: false)?.left, as: .level)
+                    let left = amount(left, over: false)
                     Text.shell("On track · \(left.shown) left").font(.subheadline)
                         .accessibilityLabel(Text.shell("On track · \(left.spoken) left"))
                 }

@@ -60,7 +60,7 @@
 
         private var ranks: [LumenTileRank] {
             let money = snapshot.week.categories
-            let life = figures.measure { $0.expense(snapshot.week.life)?.categories ?? [:] }
+            let life = figures.showsTime ? figures.measure { $0.expense(snapshot.week.life) }?.categories ?? [:] : nil
             let ranked = life.flatMap { life in
                 figures.ranked(money, hours: money.map { $0.hours(in: life, among: money) })?.map(\.category)
             }
