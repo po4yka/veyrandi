@@ -31,6 +31,14 @@ struct NativeSelectedFilesTests {
         }
         try Data().write(to: file)
         #expect(try await files.read(file, maximumBytes: 0).isEmpty)
+        await #expect(throws: NativeSelectedFileError.tooLarge) {
+            try await files.read(file, maximumBytes: -1)
+        }
+        try bytes.write(to: file, options: .atomic)
+        await #expect(throws: NativeSelectedFileError.tooLarge) {
+            try await files.read(file, maximumBytes: 0)
+        }
+        #expect(try await files.read(file, maximumBytes: bytes.count) == bytes)
     }
 
     @Test func aFolderBookmarkRestoresTheDestinationAndOnlyReplacesTheNamedExport() async throws {

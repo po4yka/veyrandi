@@ -69,7 +69,7 @@
             .frame(maxWidth: .infinity)
         }
 
-        static func targetsFit(_ count: Int, width: CGFloat) -> Bool {
+        nonisolated static func targetsFit(_ count: Int, width: CGFloat) -> Bool {
             guard width >= NativeRadialPlanLayout.target else { return false }
             guard count > 1 else { return true }
             let diameter = max(0, width - NativeRadialPlanLayout.target)

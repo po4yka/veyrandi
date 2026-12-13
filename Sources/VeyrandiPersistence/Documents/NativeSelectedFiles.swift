@@ -9,15 +9,18 @@ public struct NativeSelectedFiles: NativeSelectedFileReading, NativeSpreadsheetF
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         try Task.checkCancellation()
-        let attributes = try url.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey])
-        guard attributes.isDirectory != true, let size = attributes.fileSize else {
+        var selected = url
+        selected.removeCachedResourceValue(forKey: .isRegularFileKey)
+        guard try selected.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
             throw NativeSelectedFileError.unsupported
         }
-        guard size <= maximumBytes, maximumBytes >= 0 else { throw NativeSelectedFileError.tooLarge }
         let file = try FileHandle(forReadingFrom: url)
         defer {
             do { try file.close() } catch { NativeFailureLog.record("close selected file", error) }
         }
+        let size = try file.seekToEnd()
+        guard maximumBytes >= 0, size <= UInt64(maximumBytes) else { throw NativeSelectedFileError.tooLarge }
+        try file.seek(toOffset: 0)
         var data = Data()
         while let block = try file.read(upToCount: 64 * 1024), !block.isEmpty {
             try Task.checkCancellation()
