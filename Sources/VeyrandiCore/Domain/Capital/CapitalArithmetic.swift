@@ -43,7 +43,7 @@ enum CapitalArithmetic {
         }
     }
     static func scoped<T: CapitalReadRecord>(_ values: [T], space: SpaceID) throws {
-        try PlanningValidation.unique(values.map(\.id))
+        try DomainValidation.unique(values.map(\.id))
         for value in values { try value.metadata.require(spaceID: space) }
     }
 }

@@ -4,6 +4,7 @@
 
     struct NativeCatalogReviewActions: View {
         let submission: NativeCorrectionSubmission?
+        let now: @Sendable () -> Date
         var onEdit: () -> Void = {}
 
         var body: some View {
@@ -11,7 +12,7 @@
                 Button {
                     Task {
                         if submission.isRetained {
-                            await submission.submit(at: Date())
+                            await submission.submit(at: now())
                         } else {
                             _ = await submission.retryRetention()
                         }

@@ -24,11 +24,12 @@ enum NativeLockComposition {
                 return AppLockSession(
                     authenticator: NativeTestAuthenticator(results: results, method: testMethod(args)),
                     preference: args.contains("-native-test-lock-enabled") ? .immediate : preference,
-                    hidesInAppSwitcher: hidesInAppSwitcher)
+                    hidesInAppSwitcher: hidesInAppSwitcher, now: { .now })
             }
         #endif
         return AppLockSession(
-            authenticator: LocalDeviceAuthenticator(), preference: preference, hidesInAppSwitcher: hidesInAppSwitcher)
+            authenticator: LocalDeviceAuthenticator(), preference: preference, hidesInAppSwitcher: hidesInAppSwitcher,
+            now: { .now })
     }
 
     static func persist(_ preference: AppLockPreference, namespace: UUID?) {

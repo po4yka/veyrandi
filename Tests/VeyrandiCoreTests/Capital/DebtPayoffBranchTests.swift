@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -79,7 +80,7 @@ struct DebtPayoffBranchTests {
     }
 
     @Test func loanInACurrencyWithoutARateReportsAMissingFXGap() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(name: "Euro", direction: .owed, principal: Money("100", currency: .eur)))

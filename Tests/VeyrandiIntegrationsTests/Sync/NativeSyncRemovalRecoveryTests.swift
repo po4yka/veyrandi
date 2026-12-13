@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
@@ -12,6 +13,44 @@ struct NativeSyncRemovalRecoveryTests {
     var space: SpaceID { resume.space }
 
     init() throws { resume = try NativeSyncRemovalResumeTests() }
+
+    @Test(arguments: [false, true])
+    func localJoinResolvesAnUncertainRegistryWrite(acceptedBeforeInterruption: Bool) async throws {
+        let (all, kit) = try await base.devices(1)
+        let joining = try NativeSyncTestDevice(space: space, cloud: cloud)
+        defer { all.forEach { $0.remove() }; joining.remove() }
+        let owner = try LocalIdentity(displayName: "Synthetic registry owner")
+        let currentSpace = SpaceID()
+        let root = joining.directory.appending(path: "local-books", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let ledger = root.appending(path: "ledger.sqlite")
+        let registry = try SwiftDataLocalDataRegistry(
+            rootURL: root, currentLedgerURL: ledger, currentSpaceID: currentSpace, owner: owner,
+            commitObserver: { stage in
+                let interrupt =
+                    acceptedBeforeInterruption ? stage == .afterSaveBeforeAcknowledgement : stage == .beforeSave
+                if interrupt { throw LocalJoinInterruption.write }
+            })
+        let original = try await registry.read()
+        if acceptedBeforeInterruption {
+            let recovered = try await registry.joinSyncedBook(kit, using: joining.engine, now: Date.init)
+            #expect(recovered.selectedSpaceID == space)
+            #expect(recovered.books.count == original.books.count + 1)
+            #expect(try await joining.engine.status().enabled)
+            await #expect(throws: NativeSyncError.bookOnThisDevice) {
+                try await registry.joinSyncedBook(kit, using: joining.engine, now: Date.init)
+            }
+        } else {
+            await #expect(throws: LocalJoinInterruption.write) {
+                try await registry.joinSyncedBook(kit, using: joining.engine, now: Date.init)
+            }
+            #expect(try await registry.read() == original)
+            #expect(try await joining.engine.status() == .off)
+            #expect(try await joining.keys.key(spaceID: space) == nil)
+        }
+    }
+
+    private enum LocalJoinInterruption: Error { case write }
 
     @Test func oldZoneThatWasNotDeletedIsDeletedAtTheNextSync() async throws {
         let (all, _) = try await base.devices(3)

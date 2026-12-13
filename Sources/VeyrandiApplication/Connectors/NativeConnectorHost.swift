@@ -8,7 +8,7 @@ public actor NativeConnectorHost {
     private var authorizations: [UUID: ConnectorAuthorizationFlight] = [:]
     public init(
         registry: NativeConnectorRegistry, store: any NativeConnectorStore,
-        clock: @escaping @Sendable () -> Date = { Date() }
+        clock: @escaping @Sendable () -> Date
     ) {
         self.registry = registry; self.store = store; self.clock = clock
     }

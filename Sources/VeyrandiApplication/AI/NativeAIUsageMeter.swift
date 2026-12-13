@@ -39,7 +39,7 @@ public struct NativeAIMeteredService: NativeAIService {
 
     public init(
         _ base: any NativeAIService, store: any NativeAIPreferencesStore,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.base = base; self.store = store; self.now = now
     }
@@ -78,12 +78,13 @@ public struct NativeAIMeteredService: NativeAIService {
                 } else {
                     try await base.generate(request, provider: provider)
                 }
-        } catch let failure as NativeAIFailure where !failure.mayHaveCharge {
-            if let held { await release(held, provider: provider, month: month) }
-            throw failure
-        } catch let failure as NativeAIFailure {
-            await recordUnknownCharge(usageBefore: usageBefore, provider: provider, month: month)
-            throw failure
+        } catch {
+            if error is CancellationError || (error as? NativeAIFailure)?.mayHaveCharge == false {
+                if let held { await release(held, provider: provider, month: month) }
+            } else {
+                await recordUnknownCharge(usageBefore: usageBefore, provider: provider, month: month)
+            }
+            throw error
         }
         guard let usage = response.usage else { return response }
         let priced = usage.priced(pricing)

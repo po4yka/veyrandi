@@ -29,7 +29,7 @@
         @State private var timeline: NativeDebtPaymentTimeline?
         @Figures private var figures
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var position: DebtPosition? {
             guard let source, let read = ledger.financialRead, let cutoff = today else { return nil }
             return NativeDebtPositionRead.value(for: source, read: read, cutoff: cutoff)
@@ -282,17 +282,19 @@
                 switch route {
                 case .edit:
                     if let input = NativeDebtInput.value(editing: source) {
-                        NativeDebtForm(input: input, locale: locale)
+                        NativeDebtForm(input: input, locale: locale, now: ledger.now())
                     }
                 case .repay:
                     NativeDebtRepaymentForm(
                         input: .init(source: source, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier),
                         locale: locale)
-                case .fee: NativeDebtAdjustmentForm(kind: .fee, debtID: debtID, today: today)
-                case .rate: NativeDebtAdjustmentForm(kind: .rate, debtID: debtID, today: today)
-                case .waiver: NativeDebtSettlementChangeForm(kind: .waiver, debtID: debtID, today: today)
+                case .fee: NativeDebtAdjustmentForm(kind: .fee, debtID: debtID, today: today, now: ledger.now())
+                case .rate: NativeDebtAdjustmentForm(kind: .rate, debtID: debtID, today: today, now: ledger.now())
+                case .waiver:
+                    NativeDebtSettlementChangeForm(kind: .waiver, debtID: debtID, today: today, now: ledger.now())
                 case .reverse(let settlement):
-                    NativeDebtSettlementChangeForm(kind: .reversal(settlement), debtID: debtID, today: today)
+                    NativeDebtSettlementChangeForm(
+                        kind: .reversal(settlement), debtID: debtID, today: today, now: ledger.now())
                 case .scenario: NativeDebtPayoffForm(debtID: debtID, today: today)
                 }
             } else {

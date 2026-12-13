@@ -56,7 +56,7 @@ struct DebtPayoffState {
         amortizationSnapshot = try zip(balances, interests).map { try $0.adding($1) }
         acceptedReduction = Array(repeating: .zero, count: request.loans.count)
         if case .priority(let references) = request.strategy {
-            try PlanningValidation.unique(references)
+            try DomainValidation.unique(references)
             guard Set(references) == Set(request.loans.map { reference($0) }) else {
                 throw DomainValidationError.invalidValue("payoff priority")
             }
@@ -78,7 +78,7 @@ struct DebtPayoffState {
                 gaps.append("missing payoff budget"); stoppedEarly = true; break
             }
             try budget.require(currency: context.reportingCurrency)
-            try PlanningValidation.nonnegative(budget)
+            try DomainValidation.nonnegative(budget)
             let needed = try minima.reduce(ExactRational.zero) { try $0.adding($1) }
             var available = CapitalArithmetic.positive(try ExactRational(budget.amount).subtracting(acceptedCash))
             guard try available.compared(to: needed) != .orderedAscending else {

@@ -10,9 +10,9 @@ struct NativeConnectorDataCaptureTests {
         let source = try await fixture.disk.repository.read(spaceID: fixture.space)
         let store = try SwiftDataConnectorStore(
             storeURL: fixture.disk.directory.appending(path: "connections.sqlite"),
-            ledger: fixture.disk.repository, spaceID: fixture.space)
+            ledger: fixture.disk.repository, spaceID: fixture.space, options: .init(clock: Date.init))
         let adapter = try ConnectorTestAdapter(id: "one")
-        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: store)
+        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: store, clock: Date.init)
         let pending = try await host.prepareAuthorization(
             selection: .init(connectorID: "one", region: "GE", scopes: [.accounts, .balances]), source: source,
             identity: .init(operationID: UUID(), connectionID: UUID(), attemptID: UUID()))

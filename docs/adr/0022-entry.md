@@ -87,21 +87,21 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Attachments
 
-- A file added to a record that was never saved has no owner. Discard removes such files through the attachment store. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- The record of a discarded new draft never reaches the book. removeAttachments deletes its files, which would otherwise have no owner. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- A file added to a record that was never saved has no owner. Discard removes such files through the attachment store. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- The record of a discarded new draft never reaches the book. removeAttachments deletes its files, which would otherwise have no owner. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Command acceptance
 
-- The session stores the identity and the reviewed command before it crosses the financial acceptance boundary. A retry then sends the same command. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- If cleanup of a retained draft fails, the durable command receipt still makes the retained draft idempotent. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- A changed payload is enabled only after a fresh receipt lookup proves that the original command was not accepted. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- keepMine replaces a stale command only after a fresh receipt lookup proves that the stale command was not accepted. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- The session stores the identity and the reviewed command before it crosses the financial acceptance boundary. A retry then sends the same command. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- If cleanup of a retained draft fails, the durable command receipt still makes the retained draft idempotent. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- A changed payload is enabled only after a fresh receipt lookup proves that the original command was not accepted. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- keepMine replaces a stale command only after a fresh receipt lookup proves that the stale command was not accepted. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Command identity
 
-- A changed or refused attempt cannot reuse the identity of the last attempt. lastAttempt keeps it so that the review can be removed. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
-- A kept review of an earlier attempt can hold the operation identity. A new command under the same identity always conflicts, so removeKeptReview removes that review and the setup replaces the identity. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
-- After a refused save the setup drops the pending basis. The next attempt reads current data, because the old basis would conflict again. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
+- A changed or refused attempt cannot reuse the identity of the last attempt. lastAttempt keeps it so that the review can be removed. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- A kept review of an earlier attempt can hold the operation identity. A new command under the same identity always conflicts, so removeKeptReview removes that review and the setup replaces the identity. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- After a refused save the setup drops the pending basis. The next attempt reads current data, because the old basis would conflict again. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
 
 ### VeyrandiUI: Currency conversion
 
@@ -121,13 +121,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Entry dates
 
-- Last used applies only to a new form from Add. A calendar day or a seed keeps its own date. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- Last used applies only to a new form from Add. A calendar day or a seed keeps its own date. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Entry drafts
 
-- Pause keeps the exact current input. Only an explicit discard removes a draft that was not accepted. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- deleteRetained uses the same path as Discard, so a reviewed command is abandoned first. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
-- deleteRetained opens the draft only to delete it. If the delete fails, the draft must not stay as the form in progress. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- Pause keeps the exact current input. Only an explicit discard removes a draft that was not accepted. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- deleteRetained uses the same path as Discard, so a reviewed command is abandoned first. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
+- deleteRetained opens the draft only to delete it. If the delete fails, the draft must not stay as the form in progress. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Entry kinds
 
@@ -135,16 +135,16 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Entry rates
 
-- A rate depends on the currency pair. A change to an account in the same currency keeps the typed rate. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- A rate depends on the currency pair. A change to an account in the same currency keeps the typed rate. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Entry settings
 
-- Each change sets its own fields on the newest stored preferences. The settings page holds more than one session over the same row, so one session must not make the next save of another fail. (`Sources/VeyrandiUI/Entry/NativeEntrySettingsSession.swift`)
+- Each change sets its own fields on the newest stored preferences. The settings page holds more than one session over the same row, so one session must not make the next save of another fail. (`Sources/VeyrandiUI/EntryState/NativeEntrySettingsSession.swift`)
 
 ### VeyrandiUI: First-run setup
 
-- Setup has no default currency. It never creates an account optimistically. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
-- A reinstall restores its backup without a throwaway first account. The currency row follows the common currencies so that they stay on the first screen at the largest text size. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
+- Setup has no default currency. It never creates an account optimistically. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- A reinstall restores its backup without a throwaway first account. The currency row follows the common currencies so that they stay on the first screen at the largest text size. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
 
 ### VeyrandiUI: Hidden amounts
 
@@ -156,14 +156,14 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Overview links
 
-- An accepted contextual draft stays recoverable until its separate noncash link is durable. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- An accepted contextual draft stays recoverable until its separate noncash link is durable. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Planned payments
 
 - A foreign amount stays out of the planned payment seed. The plan has the currency of its account. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
 - A plan payment is an actual payment in the currency of its stage. The form offers no later day and no other currency. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
 - The picker has no selection for the planned payment. The draft keeps its kind until a plan is saved. (`Sources/VeyrandiUI/Entry/NativeEntryKindPicker.swift`)
-- The accepted record still needs its plan link. The draft stays so that the saved view can finish the link. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- The accepted record still needs its plan link. The draft stays so that the saved view can finish the link. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Rate input
 
@@ -171,12 +171,12 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Reviewed command lifecycle
 
-- A setup that closes with a refused attempt leaves no kept review of that attempt. (`Sources/VeyrandiUI/Entry/NativeSetupView.swift`)
+- A setup that closes with a refused attempt leaves no kept review of that attempt. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
 
 ### VeyrandiUI: SwiftUI bindings
 
-- A native Binding must publish each edit synchronously before its next getter is evaluated. updateInput is therefore not async. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- A native Binding must publish each edit synchronously before its next getter is evaluated. updateInput is therefore not async. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)
 
 ### VeyrandiUI: Transfers
 
-- Only a transfer has a received amount. The incoming movement of an income is its own amount. (`Sources/VeyrandiUI/Entry/NativeEntrySession.swift`)
+- Only a transfer has a received amount. The incoming movement of an income is its own amount. (`Sources/VeyrandiUI/EntryState/NativeEntrySession.swift`)

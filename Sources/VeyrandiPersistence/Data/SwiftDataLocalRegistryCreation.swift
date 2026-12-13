@@ -12,6 +12,11 @@ extension SwiftDataLocalDataRegistry {
     }
     public func prepareSyncedCreation(spaceID: SpaceID, name: String) async throws -> NativeReviewedLocalBookCreation {
         let registry = try await read()
+        guard
+            try await !NativeSyncCopyDeletionDisk(root: root).all().contains(where: {
+                $0.spaceID == spaceID && !$0.isSettled
+            })
+        else { throw DomainValidationError.conflict }
         let book = try NativeLocalBook(
             spaceID: spaceID, storeID: UUID(), name: name, location: .restored(directoryID: UUID()))
         return try .init(registry: registry, book: book)
@@ -19,10 +24,22 @@ extension SwiftDataLocalDataRegistry {
     public func create(
         _ review: NativeReviewedLocalBookCreation, at instant: Date
     ) async throws -> NativeLocalBookCreationAcceptance {
+        try await create(review, at: instant, reconnecting: false)
+    }
+    public func createSyncedBook(
+        _ review: NativeReviewedLocalBookCreation, at instant: Date
+    ) async throws -> NativeLocalBookCreationAcceptance {
+        try await create(review, at: instant, reconnecting: true)
+    }
+
+    private func create(
+        _ review: NativeReviewedLocalBookCreation, at instant: Date, reconnecting: Bool
+    ) async throws -> NativeLocalBookCreationAcceptance {
         try LedgerStoreGate.withOrderedStores([registryURL, review.book.ledgerURL(in: root)]) {
-            try acceptCreation(review, at: instant)
+            try acceptCreation(review, at: instant, reconnecting: reconnecting)
         }
     }
+
     public func creationReceipt(operationID: UUID) async throws -> NativeLocalBookCreationLookup? {
         try LedgerStoreGate.withOrderedStores([registryURL]) {
             guard let value = try load(makeContext())?.value else { return nil }
@@ -33,7 +50,7 @@ extension SwiftDataLocalDataRegistry {
         }
     }
     private func acceptCreation(
-        _ review: NativeReviewedLocalBookCreation, at instant: Date
+        _ review: NativeReviewedLocalBookCreation, at instant: Date, reconnecting: Bool
     ) throws -> NativeLocalBookCreationAcceptance {
         try Task.checkCancellation()
         let context = makeContext()
@@ -49,7 +66,7 @@ extension SwiftDataLocalDataRegistry {
             }
             return .init(receipt: prior, registry: retained.value.read)
         }
-        try requireFreshCreation(review, contents: retained.value)
+        try requireFreshCreation(review, contents: retained.value, reconnecting: reconnecting)
         let directory = review.book.directoryURL(in: root)
         var staged = false, saved = false
         do {
@@ -76,7 +93,7 @@ extension SwiftDataLocalDataRegistry {
         }
     }
     private func requireFreshCreation(
-        _ review: NativeReviewedLocalBookCreation, contents: NativeLocalRegistryContents
+        _ review: NativeReviewedLocalBookCreation, contents: NativeLocalRegistryContents, reconnecting: Bool
     ) throws {
         guard contents.read == review.registry,
             !contents.receipts.contains(where: { $0.operationID == review.operationID }),
@@ -84,11 +101,12 @@ extension SwiftDataLocalDataRegistry {
             !contents.selections.contains(where: { $0.operationID == review.operationID }),
             !contents.deletions.contains(where: { $0.receipt.operationID == review.operationID }),
             !contents.deletions.contains(where: {
-                $0.receipt.deletedSpaceID == review.book.spaceID || $0.receipt.deletedStoreID == review.book.storeID
+                ($0.receipt.deletedSpaceID == review.book.spaceID && (!reconnecting || $0.cleanupBook != nil))
+                    || $0.receipt.deletedStoreID == review.book.storeID
                     || $0.receipt.deletedDirectoryID == review.book.restoredDirectoryID
             }),
             !contents.retiredRestores.contains(where: {
-                $0.destinationSpaceIDs.contains(review.book.spaceID)
+                (!reconnecting && $0.destinationSpaceIDs.contains(review.book.spaceID))
                     || $0.destinationStoreIDs.contains(review.book.storeID)
             })
         else { throw DomainValidationError.conflict }

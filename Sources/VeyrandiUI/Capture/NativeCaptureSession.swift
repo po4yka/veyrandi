@@ -35,6 +35,13 @@ public final class NativeCaptureSession {
     var plans: [UUID: NativeOccurrencePrepared] = [:]
     public func isLocked(_ card: NativeCaptureCard) -> Bool { reviewed[card.id] != nil || plans[card.id] != nil }
     public var hasRetainedCommand: Bool { !reviewed.isEmpty || !plans.isEmpty }
+    public var book: LedgerBook? { ledger.book }
+    public var spaceID: SpaceID { ledger.spaceID }
+    public func enter(_ value: String) { text = String(value.prefix(NativeCaptureInput.textLimit)) }
+    public func isSelected(_ id: UUID) -> Bool { selected.contains(id) }
+    public func select(_ id: UUID, _ value: Bool) {
+        if value { selected.insert(id) } else { selected.remove(id) }
+    }
     fileprivate var duplicates: [UUID: NativeCaptureDuplicate] = [:]
     fileprivate var keptDuplicates: Set<UUID> = []
     @ObservationIgnored private var pendingInput: NativeCaptureInput?
@@ -91,7 +98,7 @@ public final class NativeCaptureSession {
         if ledger.book == nil { await ledger.load() }
         guard unitID == nil else { return }
         do {
-            let defaults = try await ledger.entryDefaultsStore.read()
+            let defaults = try await ledger.entryDefaults()
             if let book = ledger.book, case .available(let unit) = defaults.selection(in: book) {
                 unitID = unit.id
                 return

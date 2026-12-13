@@ -20,7 +20,7 @@ struct NativeInvestmentActionTests {
         let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
         let holding = book.capital.holdings[0]
         let value = try InvestmentEngine.evaluate(
-            holding, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            holding, read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("20")))
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("20")])
@@ -60,7 +60,7 @@ struct NativeInvestmentActionTests {
         let holding = book.capital.holdings[0]
         #expect(holding.records.lots.count == 2)
         let value = try InvestmentEngine.evaluate(
-            holding, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            holding, read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.cost.value?.inventory.lots.count == 2)
         #expect(try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space) == book)
         #expect(
@@ -146,7 +146,7 @@ struct NativeInvestmentActionTests {
         let cash = try Money("512.50", currency: .eur)
         #expect(try book.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis == .anchored(cash))
         let value = try InvestmentEngine.evaluate(
-            book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            book.capital.holdings[0], read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.distributions.map(\.value.value) == [try ExactRational(ExactDecimal("12.50"))])
         let event = try #require(book.events.first { $0.id == prepared.review.event?.id })
         #expect(event.components.map(\.purpose) == [.income])
@@ -213,7 +213,7 @@ struct NativeInvestmentActionTests {
         let priced = try read.ledger.applying(price.command, at: fixture.instant).book
         func value(_ book: LedgerBook) throws -> ExactRational? {
             try InvestmentEngine.evaluate(
-                book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant
+                book.capital.holdings[0], read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant
             ).valuation?.value?.originalValue.value
         }
         let half = try ExactRational(ExactDecimal("500"))

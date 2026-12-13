@@ -83,8 +83,8 @@ public enum NativeBudgetEnvelopeAnalysis {
                 let remaining = try spending.map { try MoneyCalculations.quantity(capacity).subtracting($0) }
                 return NativeBudgetEnvelopeFigures(
                     ruleID: rule.id, categoryID: category.id, name: names[category.id] ?? "", limit: limit,
-                    capacity: capacity, spent: try spending.map { try NativeBudgetAnalysis.displayAmount($0).money },
-                    remaining: try remaining.map { try NativeBudgetAnalysis.displayAmount($0).money },
+                    capacity: capacity, spent: try spending.map { try NativeMoneyDisplay.displayAmount($0).money },
+                    remaining: try remaining.map { try NativeMoneyDisplay.displayAmount($0).money },
                     available: try remaining.map(NativeBudgetAnalysis.availableAmount),
                     isOver: remaining?.value.isNegative ?? false, exactRemaining: remaining)
             }

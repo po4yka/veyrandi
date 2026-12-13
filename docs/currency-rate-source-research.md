@@ -280,7 +280,7 @@ reference date, optional retrieval instant and manual override.
 `ExchangeSelection` handles direct and inverse rates, date cutoffs, a source
 restriction, maximum age and manual priority. It does not fetch network data
 or traverse a pivot graph. See
-[rate models](../Sources/VeyrandiCore/Domain/Ledger/ExchangeRateModels.swift) and
+[rate models](../Sources/VeyrandiCore/Domain/Numerics/ExchangeRateModels.swift) and
 [selection](../Sources/VeyrandiCore/Domain/Calculation/ExchangeSelection.swift).
 
 For a later implementation slice:

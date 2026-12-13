@@ -88,13 +88,13 @@
             let rows = rows, record = record, device = ledger.deviceID
             Task {
                 results = await NativeConversationApply.apply(
-                    rows, record: record, deviceID: device, at: Date(),
+                    rows, record: record, deviceID: device, at: ledger.now(),
                     read: {
                         guard let read = ledger.financialRead else { throw NativeAnalysisFailure.accessChanged }
                         return read
                     },
                     commit: { command, basis in
-                        guard await ledger.commitOnce(command, expectedBasis: basis, at: Date()) else {
+                        guard await ledger.commitOnce(command, expectedBasis: basis, at: ledger.now()) else {
                             throw ledger.failure == .unknownOutcome
                                 ? NativeAnalysisFailure.unknownOutcome : NativeAnalysisFailure.accessChanged
                         }

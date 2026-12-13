@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -16,7 +17,9 @@ struct MacLedgerWindow: View {
     @State private var enteringExpense = false
 
     @State private var entryInput = MacEntryInput()
-    @State private var showingSync = false
+    @State private var failedInputs: [UUID: MacEntryInput] = [:]
+    @State private var windowID = UUID()
+    private var showingSync: Bool { ledger.syncPanel == windowID }
     @State private var showingAgents = false
     @State private var showingHistory = false
     @State private var selectedUnit: EntityID<AccountUnit>?
@@ -29,7 +32,7 @@ struct MacLedgerWindow: View {
                     .accessibilityHidden(covered)
                     .disabled(covered)
             }
-            if showingSync { panel(MacBookSyncView(ledger: ledger) { showingSync = false }) }
+            if showingSync { panel(MacBookSyncView(ledger: ledger, covered: covered) { ledger.syncPanel = nil }) }
             if showingAgents { panel(MacAgentAccessView(ledger: ledger) { showingAgents = false }) }
             if showingHistory { panel(MacHistoryImportView(ledger: ledger) { showingHistory = false }) }
             if covered {
@@ -55,7 +58,7 @@ struct MacLedgerWindow: View {
                         .disabled(!canEnterExpense)
                 }
                 if ledger.read != nil && !showingPanel && !enteringExpense {
-                    Button("iCloud sync", systemImage: "icloud") { showingSync = true }
+                    Button("iCloud sync", systemImage: "icloud") { ledger.syncPanel = windowID }
                         .accessibilityIdentifier("mac.sync.open")
                     Button("Agent access", systemImage: "terminal") { showingAgents = true }
                     if page == .review {
@@ -70,37 +73,29 @@ struct MacLedgerWindow: View {
             \.macExpenseEntry,
             canEnterExpense ? Binding(get: { enteringExpense }, set: { if $0 { beginExpense() } }) : nil
         )
-        .onAppear { active = NSApp.isActive }
+        .onAppear {
+            active = NSApp.isActive
+            ledger.monitoring.openWindow(windowID, ledger: ledger)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             active = true
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
             active = false
         }
-        .onChange(of: ledger.read?.ledger.spaceID) { _, _ in
-            enteringExpense = false
-            selectedUnit = nil
-            entryInput = MacEntryInput()
+        .onChange(of: ledger.read?.basis.storeID) { previous, next in
+            entryInput.switchBook(from: previous, to: next, failedInputs: &failedInputs)
+            enteringExpense = entryInput.source != nil
+            selectedUnit = entryInput.source?.id
         }
-        .task {
-            let changes = MacAgentSignal.changes()
-            if ledger.read == nil {
-                await ledger.open()
-            } else {
-                await ledger.reload()
-            }
-            for await _ in changes { await ledger.reload() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+        .onDisappear { ledger.monitoring.closeWindow(windowID, ledger: ledger) }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+        ) { _ in
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
-        .task(id: syncSchedule) {
-            guard syncSchedule != .inactive else { return }
-            while !Task.isCancelled {
-                await ledger.sync()
-                guard let interval = NativeSyncSchedule.pollInterval(lowPower: lowPower) else { return }
-                do { try await Task.sleep(for: interval) } catch { return }
-            }
+        .onChange(of: syncSchedule, initial: true) { _, next in
+            ledger.monitoring.scheduleSync(next, lowPower: lowPower, ledger: ledger)
         }
     }
 
@@ -110,13 +105,16 @@ struct MacLedgerWindow: View {
 
     private func beginExpense() {
         guard canEnterExpense else { return }
-        let units = entryUnits
-        entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        if !entryInput.failed || entryInput.source == nil {
+            let units = entryUnits
+            entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        }
         enteringExpense = true
     }
 
     private var canEnterExpense: Bool {
-        !covered && !showingPanel && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+        !covered && !showingPanel && !enteringExpense && !ledger.busy && ledger.pendingEntry == nil
+            && !entryUnits.isEmpty
     }
 
     private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
@@ -147,7 +145,9 @@ struct MacLedgerWindow: View {
                 }
                 .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
             } detail: {
-                if page == .review && !enteringExpense {
+                if let pending = ledger.pendingEntry {
+                    MacEntryRecovery(ledger: ledger, entry: pending)
+                } else if page == .review && !enteringExpense {
                     MacAgentReviewView(ledger: ledger).id(book.spaceID)
                 } else if page == .journal && !enteringExpense {
                     journal(book)
@@ -287,7 +287,7 @@ extension MacLedgerWindow {
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        let amounts = MacJournalAmounts.expenses(in: event.components)
+                        let amounts = JournalAmounts.expenses(in: event.components)
                         VStack(alignment: .trailing) {
                             ForEach(Array(amounts.enumerated()), id: \.offset) { _, amount in
                                 MacMoneyText(money: amount)

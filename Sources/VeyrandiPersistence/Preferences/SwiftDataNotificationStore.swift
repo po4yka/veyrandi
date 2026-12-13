@@ -27,13 +27,13 @@ public actor SwiftDataNotificationStore: NativeNotificationStore {
     }
 
     public func read() async throws -> NativeNotificationPreferences {
-        try gate.criticalSection.withLock { _ in try load(context()).value }
+        try gate.withLock { try load(context()).value }
     }
 
     public func save(
         _ proposed: NativeNotificationPreferences, expectedRevision: Revision
     ) async throws -> NativeNotificationPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = context()
             let current = try load(context)

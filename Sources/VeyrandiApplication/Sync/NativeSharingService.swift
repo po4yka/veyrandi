@@ -140,6 +140,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             var record =
                 try services.access.read(spaceID: spaceID) ?? .init(spaceID: spaceID, role: .owner, issuedAt: instant)
             record.rotationPending = true
+            record.generation += 1
             try services.access.save(record)
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
             let grants = (directory?.grants ?? [:]).filter { id, grant in
@@ -159,11 +160,12 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
 
 extension NativeSharingService {
     public func leave(spaceID: SpaceID, at instant: Date) async throws {
-        guard var record = try readAccess(spaceID), let sharedZone = record.sharedZone, record.standing == .active
+        guard let started = try readAccess(spaceID), let sharedZone = started.sharedZone, started.standing == .active
         else {
             throw NativeSharingError.notAllowed
         }
         try await mapped { try await services.authority.leave(spaceID: spaceID, sharedZone: sharedZone) }
+        guard var record = try readAccess(spaceID), record.memberID == started.memberID else { return }
         record.standing = .left
         record.generation += 1
         try services.access.save(record)
@@ -197,8 +199,12 @@ extension NativeSharingService {
     private func prepareMember(
         _ record: inout NativeSpaceAccessRecord, sharedZone: NativeSharedZone, at instant: Date
     ) async throws -> Bool {
-        guard let role = try await services.authority.currentRole(spaceID: record.spaceID, sharedZone: sharedZone)
-        else {
+        let role = try await services.authority.currentRole(spaceID: record.spaceID, sharedZone: sharedZone)
+        guard let current = try services.access.read(spaceID: record.spaceID),
+            current.memberID == record.memberID, current.standing != .left
+        else { throw NativeSyncError.accessEnded }
+        record = current
+        guard let role else {
             if record.standing == .active {
                 record.change = .init(previousRole: record.role, changedAt: instant)
                 record.standing = .removed
@@ -215,7 +221,10 @@ extension NativeSharingService {
             try services.access.save(record)
         }
         try await refreshMemberKeys(record, sharedZone: sharedZone)
-        return record.canWrite
+        guard let after = try services.access.read(spaceID: record.spaceID), after.memberID == record.memberID,
+            after.standing == .active
+        else { throw NativeSyncError.accessEnded }
+        return after.canWrite
     }
 
     public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }

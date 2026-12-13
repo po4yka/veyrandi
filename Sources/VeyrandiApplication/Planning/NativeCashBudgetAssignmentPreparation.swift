@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -102,7 +101,7 @@ public enum NativeCashBudgetAssignmentPreparation {
             day(review.cutoff), review.timeZoneIdentifier, deviceID.uuidString,
             String(review.allocation.metadata.createdAt.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     private static func day(_ value: FinancialDate) -> String { "\(value.year)-\(value.month)-\(value.day)" }

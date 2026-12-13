@@ -31,7 +31,7 @@ struct IdentityAccessTests {
 
     @Test("Current membership revocation blocks a recorded role grant")
     func revokedMember() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let member = SpaceMember(metadata: metadata, identityID: .init())
         let access = AccessRevision(spaceID: metadata.spaceID, generation: .initial)
         let issuedAt = Date(timeIntervalSince1970: 100)

@@ -12,7 +12,7 @@ struct NativeCategoryIconPersistenceTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "icons.sqlite")
         func open() throws -> SwiftDataLedgerRepository {
-            try .init(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            try .init(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         }
         var repository = try open()
         var clock = fixture.instant
@@ -57,7 +57,8 @@ struct NativeCategoryIconPersistenceTests {
 
     @Test func aCategoryWithNoChoiceUsesTheGenericIcon() throws {
         let category = try VeyrandiCore.Category(
-            metadata: RecordMetadata(spaceID: SpaceID()), name: "Other", color: .housing)
+            metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), name: "Other",
+            color: .housing)
         #expect(category.icon == .tag)
     }
 }

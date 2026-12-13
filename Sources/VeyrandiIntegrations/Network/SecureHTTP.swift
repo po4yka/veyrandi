@@ -40,7 +40,7 @@ extension SecureHTTPTransport {
         _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
     ) async throws -> SecureHTTPResponse {
         let response = try await send(request)
-        received(response.data)
+        if (200..<300).contains(response.status) { received(response.data) }
         return response
     }
 }
@@ -196,17 +196,17 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, Sendable {
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        let accepted = progress.withLock { progress in
-            guard progress.failure == nil else { return false }
+        let stream = progress.withLock { progress -> Bool? in
+            guard progress.failure == nil else { return nil }
             guard progress.body.count + data.count <= maximumBytes else {
                 progress.failure = .responseTooLarge
-                return false
+                return nil
             }
             progress.body.append(data)
-            return true
+            return progress.response.map { (200..<300).contains($0.statusCode) } ?? false
         }
-        guard accepted else { dataTask.cancel(); return }
-        received?(data)
+        guard let stream else { dataTask.cancel(); return }
+        if stream { received?(data) }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {

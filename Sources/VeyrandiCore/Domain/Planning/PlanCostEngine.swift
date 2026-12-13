@@ -146,7 +146,7 @@ public enum PlanCostEngine {
         guard input.components.count <= 10000, input.variants.count <= 10000 else {
             throw DomainValidationError.outOfRange("plan calculation size")
         }
-        try PlanningValidation.unique(input.variants.map(\.id))
+        try DomainValidation.unique(input.variants.map(\.id))
         try CostComponent.validateHierarchy(input.components)
         try validateRevisions(input, spaceID: context.basis.spaceID)
         let componentIDs = Set(input.components.map(\.id))

@@ -6,21 +6,26 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         public let assets: Money?
         public let liabilities: Money?
         public let netWorth: Money?
+        let exactNetWorth: ExactQuantity?
         public let change: Money?
-        public let isEstimated: Bool
+        public let estimates: CapitalSnapshot.Estimates
+        public let changeEstimated: Bool
         public let isCurrent: Bool
         public var id: FinancialDate { date }
 
         public init(
-            date: FinancialDate, assets: Money?, liabilities: Money?, netWorth: Money?, change: Money?,
-            isEstimated: Bool, isCurrent: Bool
+            date: FinancialDate, assets: Money?, liabilities: Money?, netWorth: Money?, exactNetWorth: ExactQuantity?,
+            change: Money?,
+            estimates: CapitalSnapshot.Estimates, changeEstimated: Bool, isCurrent: Bool
         ) {
             self.date = date
             self.assets = assets
             self.liabilities = liabilities
             self.netWorth = netWorth
+            self.exactNetWorth = exactNetWorth
             self.change = change
-            self.isEstimated = isEstimated
+            self.estimates = estimates
+            self.changeEstimated = change != nil && changeEstimated
             self.isCurrent = isCurrent
         }
 
@@ -48,15 +53,16 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
     public let rows: [Row]
 
     public init(points: [NativeOverviewCapitalPoint], today: FinancialDate) {
-        let ordered = points.sorted { $0.date < $1.date }
+        let ordered = points.filter { $0.date <= today }.sorted { $0.date < $1.date }
         self.init(
             rows: ordered.indices.map { index in
                 let point = ordered[index]
                 let previousIsComplete = index > 0 && ordered[index - 1].netWorth != nil
                 return Row(
                     date: point.date, assets: point.assets, liabilities: point.liabilities, netWorth: point.netWorth,
+                    exactNetWorth: point.exactNetWorth,
                     change: point.netWorth != nil && previousIsComplete ? point.change : nil,
-                    isEstimated: point.isEstimated, isCurrent: point.date == today)
+                    estimates: point.estimates, changeEstimated: point.changeEstimated, isCurrent: point.date == today)
             })
     }
 
@@ -100,15 +106,20 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         let complete = shown.filter(\.isComplete)
         guard let first = complete.first, let last = complete.last else { return nil }
         var change: Money?
-        if !Self.containsGap(shown), let end = last.netWorth, let start = first.netWorth {
+        var estimated = false
+        if !Self.containsGap(shown), let end = last.exactNetWorth, let start = first.exactNetWorth {
             do {
-                change = try end.subtracting(start)
+                let difference = try end.subtracting(start)
+                change = try NativeOverviewCapitalRead.money(difference)
+                estimated = try NativeOverviewCapitalRead.estimated(
+                    difference, converted: first.estimates.netWorth || last.estimates.netWorth)
             } catch {
                 NativeFailureLog.record("net worth history change", error)
             }
         }
         return Summary(
-            first: first.date, last: last.date, change: change, isEstimated: first.isEstimated || last.isEstimated)
+            first: first.date, last: last.date, change: change,
+            isEstimated: estimated)
     }
 
     private var recentRows: [Row] {

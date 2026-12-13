@@ -12,7 +12,7 @@ struct HoldingScenario {
         quantity: String, cost: String? = nil, ownership: String = "1", policy: CostBasisPolicy = .fifo,
         precision: Int = 8
     ) throws {
-        metadata = try RecordMetadata(spaceID: SpaceID())
+        metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let id = EntityID<Asset>()
         asset = ScopedReference(spaceID: metadata.spaceID, id: id)
         assetRecord = try CapitalCalculationFixture.assetRecord(metadata, id: id, precision: precision)

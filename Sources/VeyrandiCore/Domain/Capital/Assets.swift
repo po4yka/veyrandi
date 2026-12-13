@@ -10,8 +10,8 @@ public struct AssetDefinition: Hashable, Sendable {
     public let quantityPrecision: Int
 
     public init(name: String, kind: AssetKind, symbol: String? = nil, unitName: String, quantityPrecision: Int) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.name(unitName)
+        try DomainValidation.name(name)
+        try DomainValidation.name(unitName)
         guard (0...38).contains(quantityPrecision) else { throw DomainValidationError.outOfRange("asset precision") }
         self.name = name
         self.kind = kind
@@ -52,8 +52,8 @@ public struct PositionBasis: Hashable, Sendable {
         costPolicy: CostBasisPolicy = .fifo
     ) throws {
         guard !quantity.isNegative else { throw DomainValidationError.outOfRange("position quantity") }
-        try PlanningValidation.fraction(ownership)
-        if let cost { try PlanningValidation.nonnegative(cost) }
+        try DomainValidation.fraction(ownership)
+        if let cost { try DomainValidation.nonnegative(cost) }
         self.quantity = quantity
         self.ownership = ownership
         self.cost = cost
@@ -148,7 +148,7 @@ public struct TradeTerms: Hashable, Sendable {
     public init(side: TradeSide, quantity: ExactDecimal, gross: Money, fees: Money, date: FinancialDate) throws {
         guard quantity.isPositive else { throw DomainValidationError.outOfRange("trade quantity") }
         try gross.requirePositive()
-        try PlanningValidation.nonnegative(fees)
+        try DomainValidation.nonnegative(fees)
         guard gross.currency == fees.currency else { throw DomainValidationError.currencyMismatch }
         self.side = side
         self.quantity = quantity

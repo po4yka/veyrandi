@@ -31,7 +31,7 @@ struct NativeConversationDomainTests {
     private func service(
         _ read: FinancialEngineRead, model: some NativeAnalysisModel, history: SpendingHistory = SpendingHistory()
     ) -> NativeAnalysisService {
-        NativeAnalysisService(repository: SpendingRepository(read), model: model, history: history)
+        NativeAnalysisService(repository: SpendingRepository(read), model: model, history: history, now: Date.init)
     }
 
     @Test func budgetsStayOutUntilTheDomainIsOn() async throws {
@@ -98,7 +98,7 @@ struct NativeConversationDomainTests {
             return
         }
         let sentence = try #require(record.answer?.sentences.first)
-        #expect(sentence.parts.contains(.amount(budget.limit)))
+        #expect(sentence.parts.contains(.amount(budget.limit, estimated: false)))
     }
 
     @Test func aDomainChangeStartsANewThread() async throws {

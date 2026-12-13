@@ -60,7 +60,8 @@ struct CalculationBasisTests {
                 CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: .strict))
             ], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         guard case .unavailable(let reason) = evaluation.result.coverage else {
             Issue.record("strict sum with gaps was not unavailable")
             return
@@ -157,7 +158,7 @@ struct CalculationFixture {
     }
 
     func input(amount: String, read: CalculationReadBasis? = nil) throws -> ResolvedCalculationInput {
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: space, id: EntityID()))
         let record = CalculationInputRevision(
             reference: reference, revision: metadata.revision,
@@ -165,7 +166,7 @@ struct CalculationFixture {
         return try ResolvedCalculationInput(
             record: record, metadata: metadata, readBasis: read ?? readBasis,
             details: CalculationInputDetails(
-                dates: DateRoles(financialDate: day),
+                dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
                 disclosure: CalculationDisclosure(domains: [.activity])))
     }
 }

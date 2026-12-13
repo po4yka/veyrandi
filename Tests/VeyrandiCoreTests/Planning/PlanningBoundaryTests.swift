@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -40,7 +41,7 @@ struct PlanningBoundaryTests {
     }
 
     @Test func largestMonthlyIntervalExpandsToNoSlotAfterTheAnchor() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let effective = try FinancialDateRange(
             start: FinancialDate(year: 2024, month: 1, day: 1), end: FinancialDate(year: 2026, month: 12, day: 31))
         let window = try FinancialDateRange(
@@ -121,7 +122,7 @@ struct PlanningBoundaryTests {
     }
 
     @Test func pauseMustLieInsideTheEffectiveRange() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let effective = try FinancialDateRange(
             start: FinancialDate(year: 2024, month: 1, day: 10), end: FinancialDate(year: 2024, month: 1, day: 20))
         let settings = try RecurrenceSettings(
@@ -150,7 +151,7 @@ struct PlanningBoundaryTests {
     }
 
     @Test func planHierarchyRejectsCyclesAndMissingParents() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let firstID = EntityID<PlannedSpending>()
         let secondID = EntityID<PlannedSpending>()
         let first = try PlannedSpending(
@@ -169,7 +170,7 @@ struct PlanningBoundaryTests {
     }
 
     @Test func linkedPaymentCannotBeClaimedBeyondItsAmount() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let actual = ScopedReference<EventComponent>(spaceID: metadata.spaceID, id: EntityID())
         let coverage = try PaidCoverage(
             metadata: metadata, obligation: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
@@ -247,7 +248,7 @@ struct PlanningBoundaryTests {
     }
 
     @Test func crossSpaceFundingAndPlanLinksAreRejected() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let foreign = ScopedReference<FundingTarget>(spaceID: SpaceID(), id: EntityID())
         #expect(throws: DomainValidationError.self) { try SavingsGoal(metadata: metadata, target: foreign) }
         #expect(throws: DomainValidationError.self) {

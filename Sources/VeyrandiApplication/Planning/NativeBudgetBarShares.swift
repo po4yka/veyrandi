@@ -37,11 +37,12 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
                 && NativeLifeTime.follows(time?.spent, calculation.spending.value) != nil
             let shown = follows ? time : nil
             let ratio = positive ? try shown.map { try $0.spent.divided(by: $0.limit) } ?? calculation.ratio : nil
-            let overBy = try over ? NativeBudgetFigure(remaining.negated()) : nil
+            let converted = calculation.balanceUsesConversion
+            let overBy = try over ? NativeBudgetFigure(remaining.negated(), converted: converted) : nil
             return NativeBudgetBarShares(
                 status: over ? .over : .within, fill: try fillShare(ratio, over: over, positive: positive),
                 overflow: try overflowShare(ratio, over: over, positive: positive),
-                spent: NativeBudgetFigure(calculation.spending), remaining: over ? nil : NativeBudgetFigure(remaining),
+                spent: calculation.spentFigure, remaining: over ? nil : calculation.remainingFigure,
                 overBy: overBy, category: category, color: color, time: shown)
         } catch {
             return .state(.unavailable, category: category, color: color)
@@ -64,9 +65,11 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
             }
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             let calculation = calculations?.first { $0.period == period?.id }
-            let time = calculation.flatMap { current in
-                lifeTime?.budgetPeriods(plan: plan, calculations: [current], read: read, today: today, rates: rates)[
-                    current.period]
+            let time: NativeBudgetTime? = calculation.flatMap { current in
+                guard let lifeTime else { return nil }
+                return NativeBudgetTime.periods(
+                    in: lifeTime, plan: plan, calculations: [current], at: (read, today, rates))[
+                        current.period]
             }
             result[plan.budget.id] = make(
                 plan: plan, calculation: calculation, catalog: read.ledger.catalog, time: time)

@@ -22,7 +22,7 @@ enum NativeAgentWritePreview {
         let rows = NativeAgentRecordRows(book)
         var fields: [String: NativeAgentJSON] = [
             "operation": NativeAgentValue.id(operation), "status": "preview",
-            "records": .array(book.events.filter { ids.contains($0.id) }.map(rows.row)),
+            "records": .array(book.eventRows.filter { ids.contains($0.id) }.map(rows.row)),
             "balances": .array(
                 book.units.map { NativeAgentReadTools.balance(of: $0, in: book, basis: byUnit[$0.id]) }),
         ]
@@ -36,21 +36,13 @@ enum NativeAgentWritePreview {
     private static func entities(_ targets: [LedgerEntityReference], in book: LedgerBook)
         throws(NativeAgentToolError) -> NativeAgentJSON
     {
-        let canonical = try NativeAgentReadTools.canonical(book)
-        var selected: [String: Set<NativeAgentJSON>] = [:]
-        for target in targets.map(LedgerWireEntityReference.init) {
-            guard let section = sections[target.kind] else {
-                throw NativeAgentToolError(.unavailable, "An entity of the preview could not be read.")
-            }
-            selected[section, default: []].insert(NativeAgentValue.id(target.reference.id))
-        }
+        let references = targets.map(LedgerWireEntityReference.init)
+        let selected = Dictionary(grouping: references, by: \.kind).mapValues { Set($0.map(\.reference.id)) }
         var items: [NativeAgentJSON] = []
-        for section in selected.keys.sorted() {
-            guard let identifiers = selected[section], let values = canonical[section]?.items else { continue }
-            for value in values {
-                let entity = section == "debts" ? value["debt"] : value
-                guard let id = entity?["id"], identifiers.contains(id) else { continue }
-                items.append(["kind": .string(section), "value": value])
+        for section in NativeAgentSection.all.sorted(by: { $0.name < $1.name }) {
+            guard let kind = section.kind, let ids = selected[kind] else { continue }
+            for entry in try section.entries(in: book, ids: ids) {
+                items.append(["kind": .string(section.name), "value": entry.value])
             }
         }
         guard items.count == targets.count else {
@@ -58,12 +50,4 @@ enum NativeAgentWritePreview {
         }
         return .array(items)
     }
-
-    static let sections: [LedgerWireEntityReference.Kind: String] = [
-        .account: "accounts", .unit: "units", .opening: "openings", .event: "events", .category: "categories",
-        .tag: "tags", .place: "places", .rule: "rules", .template: "templates", .counterparty: "counterparties",
-        .reconciliation: "reconciliations", .budget: "budgets", .repeatingPayment: "repeatingPayments",
-        .fundingTarget: "targets", .goal: "goals", .debt: "debts", .asset: "assets", .assetPosition: "holdings",
-        .noncashPosition: "noncash", .capitalSnapshot: "capitalSnapshots",
-    ]
 }

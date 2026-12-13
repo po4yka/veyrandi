@@ -19,9 +19,7 @@
 
         @ViewBuilder var dayLineRow: some View {
             @Bindable var shell = shell
-            if let dayLine, let key = dayLineKey, dayLine.key.query == key.query, dayLine.key.period == key.period,
-                dayLine.key.spaceID == key.spaceID, let line = dayLine.line, let book = ledger.book
-            {
+            if let dayLine, dayLine.key == dayLineKey, let line = dayLine.line, let book = ledger.book {
                 NativeTransactionDayLineRow(data: line, query: $shell.transactions.query, book: book, today: today)
                     .lumenOpenRows()
             }

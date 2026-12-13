@@ -70,9 +70,11 @@ final class ShellPrivacyCoverTests: XCTestCase {
         chooserHierarchy.name = "Actual visible Add chooser hierarchy"
         chooserHierarchy.lifetime = .keepAlways
         add(chooserHierarchy)
-        let title = app.buttons["native.entry.manual"].staticTexts["Manual"]
+        let title = app.buttons["native.entry.manual"]
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        let viewport = try manualTitleViewport(title, in: app)
+        let viewport = title.frame
+        XCTAssertEqual(title.label, "Full form")
+        XCTAssertFalse(viewport.isEmpty)
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(window.contains(viewport), "The complete title must fit in the actual foreground window.")
         XCTAssertEqual(foreground.image.size.width, window.width, accuracy: 1)
@@ -85,7 +87,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
                 framePixels: window.applying(transform), viewportPixels: viewport.applying(transform)))
         let visibleChooser = try captureCard(in: app, checkpoint: "Add chooser with amounts shown", titleRegion: region)
         XCTAssertTrue(
-            visibleChooser.phrases.contains("Manual"),
+            visibleChooser.phrases.contains("Full form"),
             "The positive control must read the actual Add chooser in the app image.")
         restore(app)
         XCTAssertTrue(chooser.exists)
@@ -194,7 +196,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
         XCTAssertTrue(
-            visible.phrases.contains { $0.split(whereSeparator: \.isWhitespace).contains("Manual") },
+            visible.phrases.contains { $0.contains("Full form") },
             "The positive control must read the actual Add chooser.")
         restore(app)
         closeShellSheet(in: app)
@@ -266,6 +268,10 @@ extension ShellPrivacyCoverTests {
         amount.tap()
         amount.typeText("12.50")
         finishAddInput(in: app)
+        let details = app.shellElement("native.entry.details")
+        for _ in 0..<8 where !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
+        XCTAssertTrue(details.isHittable)
+        details.tap()
         let note = app.textFields["native.entry.note"]
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         let save = app.buttons["native.entry.save"]
@@ -290,7 +296,10 @@ extension ShellPrivacyCoverTests {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["New record"].exists)
         let note = app.textFields["native.entry.note"]
-        for _ in 0..<8 where !note.exists { slowDrag(in: app, from: 0.6, to: 0.45) }
+        let details = app.shellElement("native.entry.details")
+        for _ in 0..<8 where !note.exists && !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
+        if !note.exists { details.tap() }
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(note.value as? String, "Synthetic private note")
         let kind = app.shellElement("native.entry.kind")
         for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
@@ -343,14 +352,15 @@ extension ShellPrivacyCoverTests {
             && [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy { $0.isFinite }
         let actualWindow = try XCTUnwrap(
             valid ? window : nil, "The actual foreground window must have complete bounds.")
-        let start = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+        let start = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1 - 1 / frame.height))
         let end = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let startPoint = start.screenPoint
         let endPoint = end.screenPoint
         _ = try XCTUnwrap(
             [startPoint.x, startPoint.y, endPoint.x, endPoint.y].allSatisfy { $0.isFinite }
                 && frame.contains(startPoint) && frame.contains(endPoint) ? true : nil,
-            "The original normalized opening gesture must resolve inside the actual foreground window.")
+            "The app switcher gesture must start and end inside the actual foreground window.")
+        XCTAssertEqual(startPoint.y, frame.maxY - 1, accuracy: 0.5)
         let opening = XCTAttachment(
             string: "foreground state: \(foreground.rawValue); window: \(frame); "
                 + "start: \(startPoint); end: \(endPoint); owner: foreground AUT window"
@@ -440,7 +450,7 @@ extension ShellPrivacyCoverTests {
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: startPoint.x - windowFrame.minX, dy: startPoint.y - windowFrame.minY))
             let end = start.withOffset(CGVector(dx: distance, dy: 0))
-            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
             let framedCard = cards.firstMatch
             card = framedCard
             XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))

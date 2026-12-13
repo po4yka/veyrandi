@@ -19,14 +19,10 @@ struct NativeFirstLaunchView: View {
     @State private var exitFailed = false
     @State private var exampleNamespace: UUID?
     @State private var exampleWasReset = false
-    @State private var longevity: NativeLongevitySession?
-    @State private var offering = false
 
     var body: some View {
         Group {
-            if offering, let longevity {
-                NativeLongevityOffer(session: longevity) { offering = false }
-            } else if let selected {
+            if let selected {
                 NativeAppView(
                     configuration: selected, demoAction: exampleAction,
                     resetExample: example ? { await resetExample() } : nil
@@ -81,7 +77,9 @@ struct NativeFirstLaunchView: View {
             }
         }
         .task { if selected == nil { await open() } }
-        .nativeLongevity(longevity)
+        .environment(\.nativeSelectedFiles, NativeSelectedFiles())
+        .environment(\.nativeDiagnosticReports, NativeDiagnosticsStore.standard)
+        .modifier(NativeLongevityLaunch(personal: personal))
     }
 
     private var exampleAction: (() async throws -> Void)? {
@@ -97,7 +95,6 @@ struct NativeFirstLaunchView: View {
         do {
             let base = try NativeStoreConfiguration.current()
             personal = base
-            prepareLongevity(namespace: base.isolatedNamespace)
             let choice = UserDefaults.standard.bool(forKey: choiceKey(base))
             let existing = [base.url, base.rootURL.appending(path: "local-registry.sqlite")]
                 .contains { FileManager.default.fileExists(atPath: $0.path) }
@@ -139,7 +136,10 @@ struct NativeFirstLaunchView: View {
     private func prepareExample(_ configuration: NativeStoreConfiguration) async throws -> (day: Date, instant: Date) {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
-            deviceID: configuration.deviceID)
+            deviceID: configuration.deviceID,
+            name: { [bundle = VeyrandiTypography.localizationBundle] in
+                bundle.localizedString(forKey: $0, value: nil, table: nil)
+            })
         let completionKey = seededKey(configuration.spaceID.rawValue)
         if !UserDefaults.standard.bool(forKey: completionKey) {
             try await seedInitialExample(configuration, sample: sample)
@@ -147,13 +147,9 @@ struct NativeFirstLaunchView: View {
             UserDefaults.standard.set(true, forKey: completionKey)
         }
         try Task.checkCancellation()
-        let calendar = Calendar(identifier: .gregorian)
-        guard
-            let day = calendar.date(
-                from: .init(
-                    year: sample.referenceDate.year,
-                    month: sample.referenceDate.month, day: sample.referenceDate.day, hour: 23, minute: 59))
-        else {
+        let date = sample.referenceDate
+        let parts = DateComponents(year: date.year, month: date.month, day: date.day, hour: 23, minute: 59)
+        guard let day = Calendar(identifier: .gregorian).date(from: parts) else {
             throw DomainValidationError.invalidValue("example presentation date")
         }
         return (day, sample.referenceInstant)
@@ -349,13 +345,5 @@ struct NativeOverviewDemoBanner: View {
         }
         .buttonStyle(.borderless).disabled(disabled)
         .accessibilityIdentifier("native.overview.demo.startOwn")
-    }
-}
-
-extension NativeFirstLaunchView {
-    fileprivate func prepareLongevity(namespace: UUID?) {
-        guard longevity == nil else { return }
-        longevity = NativeLongevityComposition.session(namespace: namespace)
-        offering = NativeLongevityComposition.offers(longevity, namespace: namespace)
     }
 }

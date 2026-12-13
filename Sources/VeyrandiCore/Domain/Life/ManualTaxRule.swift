@@ -12,11 +12,11 @@ public struct ManualTaxRule: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         effective: FinancialDateRange, method: ManualTaxMethod
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         switch method {
-        case .rate(let value): try PlanningValidation.fraction(value)
+        case .rate(let value): try DomainValidation.fraction(value)
         case .fixed(let money):
-            try PlanningValidation.nonnegative(money)
+            try DomainValidation.nonnegative(money)
             try money.requireEntryPrecision()
         }
         self.id = id

@@ -47,7 +47,7 @@
             }
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private func refresh() {
             guard let read = ledger.financialRead, let today else { found = []; return }
@@ -93,7 +93,7 @@
 
         private func add() async {
             guard let today else { return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             saving = true
             defer { saving = false }
             failed = false

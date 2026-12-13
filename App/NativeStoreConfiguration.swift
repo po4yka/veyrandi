@@ -80,7 +80,7 @@ extension NativeStoreConfiguration {
                 spaceID: book.spaceID, repository: services.ledger,
                 connectors: try SwiftDataConnectorStore(
                     storeURL: book.storeURL(.connections, in: rootURL),
-                    ledger: services.ledger, spaceID: book.spaceID),
+                    ledger: services.ledger, spaceID: book.spaceID, options: .init(clock: Date.init)),
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews,
@@ -235,12 +235,25 @@ extension NativeStoreConfiguration {
         )
     }
 
+    @concurrent
+    func openOverview() async throws -> (ledger: SwiftDataLedgerRepository, overview: SwiftDataOverviewStore) {
+        guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
+            throw DomainValidationError.conflict
+        }
+        let ledger = try await openLedger(for: book)
+        let url = book.storeURL(.overview, in: rootURL)
+        let overview = try await NativeStoreLog.step("overview.sqlite") {
+            try SwiftDataOverviewStore(storeURL: url, ledger: ledger)
+        }
+        return (ledger, overview)
+    }
+
     private func openLedger(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
         try await NativeStoreLog.step(activeURL.lastPathComponent) {
             let ledger = try SwiftDataLedgerRepository(
                 storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
                 access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
-                syncRoot: rootURL)
+                syncRoot: rootURL, clock: Date.init)
             let source = try await ledger.read(spaceID: activeSpaceID)
             guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
             if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {

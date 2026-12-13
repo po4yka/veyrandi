@@ -39,11 +39,11 @@
             return ledger.book?.capital.assets.first { $0.asset.id == source.position.asset.id }
         }
         var calculation: InvestmentEvaluation? {
-            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate)
+            guard let source, let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate)
             else {
                 return nil
             }
-            return NativeInvestmentCalculation.value(source, read: read, cutoff: cutoff, at: Date())
+            return NativeInvestmentCalculation.value(source, read: read, cutoff: cutoff, at: ledger.now())
         }
         var body: some View {
             let evaluated = calculation

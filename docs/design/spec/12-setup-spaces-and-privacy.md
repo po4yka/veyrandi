@@ -3,9 +3,9 @@
 This file holds section 12 of the [Veyrandi design](../../../DESIGN.md) router.
 
 First launch selects the primary currency, creates the first account, and records
-its opening balance before showing the dashboard. Validate input. The balance field
-label names the date that the balance belongs to, for example "Balance on 24 Sep
-2026, EUR"; no help line explains it. **Design default:** start in a personal space.
+its opening balance before showing the dashboard. Validate input. Keep the
+balance label and currency visible with the value. Show the date once in the
+date control next to the field. **Design default:** start in a personal space.
 Shared-space creation and joining are accessible after setup. Each setup step has
 a docked primary button with the reason when it is off. The create action turns off
 at the first tap, so a second tap cannot create a second account. Completion shows
@@ -19,6 +19,9 @@ the app lock.
 **Owner decision (2026-10-04):** the currency step shows a fixed Common currencies
 group (EUR, GEL, RUB, USD in code order) above the A to Z list. The group is the
 same for everyone, depends on no language, region, or location, and preselects nothing.
+Search matches the currency code and localized name. Group other codes separately.
+Keep restore outside the list of currencies. Translate example names only when
+the app creates the example. Identify that book in Settings.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
 space owns categories and tags, payees, templates, Trash, and export. The person on

@@ -45,7 +45,7 @@ struct NativeStatisticsSessionTests {
     @Test("A source is read only after it is turned on; off drops its table and sends nothing more")
     func onAndOff() async throws {
         let store = MemoryStatisticsStore(), reader = CountingReader()
-        let session = NativeStatisticsSession(store: store, reader: reader)
+        let session = NativeStatisticsSession(store: store, reader: reader, now: Date.init)
         await session.load()
         await session.refreshIfOld()
         #expect(await reader.reads.isEmpty)
@@ -64,7 +64,7 @@ struct NativeStatisticsSessionTests {
     @Test("A source turned off during its read stays off; the answer is not kept")
     func offDuringRead() async throws {
         let store = MemoryStatisticsStore(), reader = HookReader()
-        let session = NativeStatisticsSession(store: store, reader: reader)
+        let session = NativeStatisticsSession(store: store, reader: reader, now: Date.init)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
         reader.during = { await session.turnOff(.geostat) }
@@ -77,7 +77,7 @@ struct NativeStatisticsSessionTests {
     @Test("A failed read keeps the last table and names the source")
     func failure() async throws {
         let reader = CountingReader()
-        let session = NativeStatisticsSession(store: MemoryStatisticsStore(), reader: reader)
+        let session = NativeStatisticsSession(store: MemoryStatisticsStore(), reader: reader, now: Date.init)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
         await reader.fail(.geostat)

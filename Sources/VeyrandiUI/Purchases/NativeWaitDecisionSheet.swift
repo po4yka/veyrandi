@@ -200,7 +200,7 @@
             Task {
                 let chosen = reasons
                 let saved = await session.change(wait.id, life: life, ledger: ledger, referenceDate: referenceDate) {
-                    try $0.decide(outcome, desire: rating, at: Date())
+                    try $0.decide(outcome, desire: rating, at: ledger.now())
                     $0.decisionReasons = chosen
                 }
                 failed = !saved

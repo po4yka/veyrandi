@@ -7,46 +7,59 @@ public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
     public let deliveredAt: Date
 }
 
+public struct NativeRecordExport: Sendable {
+    let basis: CalculationReadBasis
+    private let now: @Sendable () -> Date
+    private let access: any NativeSpaceAccessStore
+    private let current: @Sendable () async throws -> FinancialEngineRead
+
+    public init(
+        basis: CalculationReadBasis, access: any NativeSpaceAccessStore, now: @escaping @Sendable () -> Date,
+        current: @escaping @Sendable () async throws -> FinancialEngineRead
+    ) {
+        self.basis = basis
+        self.access = access
+        self.now = now
+        self.current = current
+    }
+
+    @concurrent
+    public func prepare<Value: Sendable>(_ render: @Sendable (LedgerBook) throws -> Value) async throws -> Value {
+        let book = try await checkedBook()
+        let output = try render(book)
+        _ = try await checkedBook()
+        return output
+    }
+
+    func delivered(fileName: String, rows: Int) -> NativeSpreadsheetDelivered {
+        .init(fileName: fileName, rows: rows, deliveredAt: now())
+    }
+
+    private func checkedBook() async throws -> LedgerBook {
+        try Task.checkCancellation()
+        let read = try await current()
+        guard read.basis == basis else { throw DomainValidationError.conflict }
+        try access.require(.export, spaceID: basis.spaceID, at: now())
+        try Task.checkCancellation()
+        return read.ledger
+    }
+}
+
 public enum NativeSpreadsheetDelivery {
-    public static func exportRows(
-        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore
-    ) throws -> [NativePersonalAPIRecord] {
-        try access.require(.export, spaceID: book.spaceID, at: Date())
-        return NativePersonalAPIRecords.rows(in: book, from: start, through: end)
-    }
-
-    public static func csv(_ rows: [NativePersonalAPIRecord]) -> Data {
-        let titles = ["Date", "Kind", "Amount", "Currency", "Account", "Category", "Note"]
-        let header = NativeCSVCell.row(titles.map { .scalar($0) })
-        let lines = rows.map { row in
-            NativeCSVCell.row([
-                .scalar(row.date), .scalar(row.kind), .scalar(row.amount), .scalar(row.currency), .text(row.account),
-                .text(row.category ?? ""), .text(row.note ?? ""),
-            ])
-        }
-        return NativeCSVCell.byteOrderMark + Data(([header] + lines).joined(separator: "\n").appending("\n").utf8)
-    }
-
+    @concurrent
     public static func deliver(
-        _ rows: [NativePersonalAPIRecord], book: (name: String, id: UUID), period: String, to folder: URL,
-        at instant: Date
-    ) throws -> NativeSpreadsheetDelivered {
-        let name = fileName(space: book.name, book: book.id, period: period)
-        let url = folder.appending(path: name)
-        let bytes = csv(rows)
-        try bytes.write(to: url, options: .atomic)
-        guard try Data(contentsOf: url) == bytes else { throw CocoaError(.fileWriteUnknown) }
-        return .init(fileName: name, rows: rows.count, deliveredAt: instant)
+        _ request: NativeRecordExport, from start: FinancialDate, through end: FinancialDate,
+        to folder: URL, using files: any NativeSpreadsheetFiles
+    ) async throws -> NativeSpreadsheetDelivered {
+        let file = fileName(book: request.basis.spaceID.rawValue, month: start)
+        let csv = try await request.prepare { try NativeRecordCSV.encode(from: start, through: end, book: $0) }
+        try Task.checkCancellation()
+        try files.writeVerified(csv.data, in: folder, named: file)
+        return request.delivered(fileName: file, rows: csv.rows)
     }
 
-    static func fileName(space: String, book: UUID, period: String) -> String {
-        let unsafe = CharacterSet(charactersIn: "/\\:?*\"<>|").union(.controlCharacters)
-        let clean = { (text: String) in
-            var part = String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
-                .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
-            while part.utf8.count > 100 { part.removeLast() }
-            return part
-        }
-        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString).csv"
+    static func fileName(book: UUID, month: FinancialDate) -> String {
+        let period = NativePersonalAPIRecords.dateText(month).prefix(7)
+        return "Veyrandi \(period) \(book.uuidString).csv"
     }
 }

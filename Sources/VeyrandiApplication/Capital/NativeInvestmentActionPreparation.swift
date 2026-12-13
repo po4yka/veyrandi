@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -136,7 +135,9 @@ extension NativeInvestmentActionPreparation {
     private static func quantity(
         _ source: InvestmentHoldingPlan, at day: FinancialDate, read: FinancialEngineRead, at instant: Date
     ) throws -> ExactDecimal {
-        guard let value = try InvestmentEngine.evaluate(source, read: read, cutoff: day, at: instant).holding.value
+        guard
+            let value = try InvestmentEngine.evaluate(source, read: read.investments, cutoff: day, at: instant).holding
+                .value
         else { throw DomainValidationError.investmentActionNothingHeld }
         return value.quantity
     }
@@ -155,7 +156,7 @@ extension NativeInvestmentActionPreparation {
         let held = try quantity(source, at: input.date, read: read, at: instant)
         guard target != held else { throw DomainValidationError.investmentActionNoChange }
         let start = try input.date.adding(days: -1)
-        let evaluation = try InvestmentEngine.evaluate(source, read: read, cutoff: start, at: instant)
+        let evaluation = try InvestmentEngine.evaluate(source, read: read.investments, cutoff: start, at: instant)
         guard let inventory = evaluation.cost.value?.inventory else {
             throw DomainValidationError.invalidState("investment inventory unavailable")
         }
@@ -241,6 +242,6 @@ extension NativeInvestmentActionPreparation {
             String(basis.storeGeneration.rawValue), String(basis.accessRevision.generation.rawValue),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

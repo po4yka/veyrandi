@@ -33,7 +33,7 @@ struct CoverageSides {
 
     private func isBalanced(_ movements: [AccountMovement]) throws -> Bool {
         for group in Dictionary(grouping: movements, by: { $0.amount.currency }).values {
-            guard try PlanningValidation.total(group.map(\.amount), currency: group[0].amount.currency).isZero else {
+            guard try DomainValidation.total(group.map(\.amount), currency: group[0].amount.currency).isZero else {
                 return false
             }
         }

@@ -1,6 +1,6 @@
 extension PlanningCatalog {
     func validateAllocations(spaceID: SpaceID, units: [AccountUnit]) throws {
-        try PlanningValidation.unique(allocations.map(\.id))
+        try DomainValidation.unique(allocations.map(\.id))
         let targetsByID = Dictionary(targets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let unitIDs = Set(units.map(\.id))
         var records = FundingRecords(); records.targets = targets; records.allocations = allocations

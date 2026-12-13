@@ -33,7 +33,7 @@ import VeyrandiCore
             metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: actual.id),
             unit: unit, amount: actual.amount)
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [actual], movements: [movement],
                 annotations: .init(conversionRates: [accepted])))

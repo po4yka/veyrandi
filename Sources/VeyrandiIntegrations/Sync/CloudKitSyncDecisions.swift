@@ -25,7 +25,7 @@
                 switch outcome {
                 case .success: written.insert(operation)
                 case .failure where outcome.failureCode == .serverRecordChanged: changed.insert(operation)
-                case .failure: continue
+                case .failure(let error): throw uploadError(error)
                 }
             }
             return .init(written: written, changed: changed)

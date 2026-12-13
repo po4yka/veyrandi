@@ -16,7 +16,7 @@
         @State private var amountText: String
         @State private var invalid = false
         @State private var prepared: NativeBudgetCoverPrepared?
-        @State private var submission: NativeBudgetSubmission?
+        @State private var submission: NativePlanningSubmission<NativeBudgetPrepared>?
         @FocusState private var amountFocused: Bool
         private let today: FinancialDate
 
@@ -169,7 +169,8 @@
             }
             do {
                 prepared = try NativeBudgetCoverPreparation.prepare(
-                    input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID, at: Date(),
+                    input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID,
+                    at: ledger.now(),
                     cutoff: today, rates: currency?.value?.activeRates ?? [])
                 invalid = false
             } catch {
@@ -248,10 +249,10 @@
         }
 
         private func confirm(_ value: NativeBudgetCoverPrepared) async {
-            let model = submission ?? NativeBudgetSubmission(ledger: ledger)
+            let model = submission ?? NativePlanningSubmission<NativeBudgetPrepared>(ledger: ledger)
             guard model.prepare(value.prepared) else { return }
             submission = model
-            await model.submit(at: Date())
+            await model.submit(at: ledger.now())
             guard model.saved else { return }
             notice?.post(.allocationChanged)
             dismiss()
@@ -263,7 +264,7 @@
                 await reviewAgain()
                 return
             }
-            await model.submit(at: Date())
+            await model.submit(at: ledger.now())
             if model.saved { notice?.post(.allocationChanged); dismiss() }
         }
 

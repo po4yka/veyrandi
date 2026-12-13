@@ -5,21 +5,25 @@
 
     #Preview("Shell") {
         let spaceID = SpaceID()
-        let state = ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
+        let state = ShellState(
+            space: ShellSpace.personal(locale: .init(identifier: "en_US")),
+            now: Date(timeIntervalSince1970: 1_798_761_600))
         AppShell(
             state: state,
             ledger: NativeLedgerSession(
                 repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                 entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
                 planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
-                spaceID: spaceID, deviceID: UUID())
+                spaceID: spaceID, deviceID: UUID(), now: { Date(timeIntervalSince1970: 1_798_761_600) })
         )
         .privacyCover(state: state)
     }
 
     #Preview("Settings with amounts hidden") {
         let spaceID = SpaceID()
-        let state = ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
+        let state = ShellState(
+            space: ShellSpace.personal(locale: .init(identifier: "en_US")),
+            now: Date(timeIntervalSince1970: 1_798_761_600))
         state.setAmountsHidden(true)
         return SheetScaffold { SettingsSheet() }
             .shellEnvironment(state)
@@ -28,7 +32,7 @@
                     repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                     entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
                     planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
-                    spaceID: spaceID, deviceID: UUID()))
+                    spaceID: spaceID, deviceID: UUID(), now: { Date(timeIntervalSince1970: 1_798_761_600) }))
     }
 
     #Preview("Privacy cover") {

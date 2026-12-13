@@ -13,7 +13,7 @@ struct ObligationCalendarStatusTests {
 
     func obligation() throws -> Obligation {
         try Obligation(
-            metadata: RecordMetadata(spaceID: spaceID),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             terms: ObligationTerms(direction: .payable, due: Money("100", currency: .eur), dueDate: day(2024, 1, 1)))
     }
 
@@ -158,7 +158,7 @@ struct ObligationCalendarStatusTests {
 
     func item(_ entry: Entry, date: FinancialDate) throws -> ObligationCalendarItem {
         let obligation = try Obligation(
-            metadata: RecordMetadata(spaceID: spaceID),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             terms: ObligationTerms(
                 direction: entry.direction, due: Money(entry.due, currency: entry.currency), dueDate: date))
         return try ObligationCalendar.status(

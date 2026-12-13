@@ -12,9 +12,9 @@
     "spec:check": "./tools/check-specs.sh"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.1.1",
+    "@fission-ai/openspec": "2.2.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "lsp-mcp-server": "1.1.27"
+    "lsp-mcp-server": "1.1.28"
   },
   "overrides": {
     "cross-spawn": "7.1.2",
@@ -22,7 +22,7 @@
       "zod": "4.6.7"
     },
     "skills": {
-      "tar": "8.1.3"
+      "tar": "8.1.4"
     }
   }
 }

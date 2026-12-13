@@ -168,8 +168,9 @@ struct NativeBudgetRefundTimeTests {
 
         let calculations = try #require(
             try NativeBudgetAnalysis.evaluate(plan, read: refundedRead, cutoff: today, rates: []).calculation.value)
-        let periods = time.budgetPeriods(
-            plan: plan, calculations: calculations, read: refundedRead, today: today, rates: [])
+        let periods = NativeBudgetTime.periods(
+            in: time,
+            plan: plan, calculations: calculations, at: (refundedRead, today, []))
         #expect(periods[october.id]?.spent == paced.spent)
         let september = try #require(periods[try fixture.period(plan, 9).id])
         #expect(try september.spent == hours("12"))

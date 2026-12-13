@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -72,7 +71,7 @@ public enum NativeSubscriptionPreparation {
     ) throws -> FinancialCalculationResult<SubscriptionCostCalculation> {
         var records = SubscriptionCostRecords()
         records.recurrenceTerms = plan.recurrences; records.terms = plan.terms; records.access = plan.access
-        records.actualLinks = plan.effectiveActualLinks(in: read.ledger)
+        records.actualLinks = read.ledger.effectiveActualLinks(for: plan)
         records.subscriptions =
             read.ledger.planning.subscriptions.filter { $0.subscription.id != plan.subscription.id }.map(\.subscription)
             + [plan.subscription]
@@ -129,7 +128,7 @@ public enum NativeSubscriptionPreparation {
                 state(link.metadata.state), amount(link.share),
             ]
         }
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
     private static func amount(_ money: Money?) -> String {
         money.map { $0.currency.code + ":" + $0.amount.canonicalString } ?? "?"
@@ -167,5 +166,13 @@ public enum NativeSubscriptionPreparation {
             value.website?.absoluteString ?? "",
             value.usage.map { "\($0.inUse) \(day($0.day))" } ?? "", reminder,
         ]
+    }
+}
+
+extension NativeSubscriptionPreparation {
+    public static func calculationIfAvailable(
+        _ plan: SubscriptionPlan, read: FinancialEngineRead, cutoff: FinancialDate
+    ) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
+        do { return try evaluate(plan, read: read, cutoff: cutoff) } catch { return nil }
     }
 }

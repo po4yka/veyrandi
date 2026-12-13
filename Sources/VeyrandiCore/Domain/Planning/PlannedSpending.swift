@@ -12,7 +12,7 @@ public struct PlanDefinition: Hashable, Sendable {
         name: String, kind: PlanKind, status: PlanStatus = .intended,
         parent: ScopedReference<PlannedSpending>? = nil, fundingTarget: ScopedReference<FundingTarget>? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.name = name
         self.kind = kind
         self.status = status
@@ -37,7 +37,7 @@ public struct PlannedSpending: DomainEntity, Hashable, Sendable {
     }
 
     public static func validateHierarchy(_ plans: [Self]) throws {
-        try PlanningValidation.unique(plans.map(\.id))
+        try DomainValidation.unique(plans.map(\.id))
         let byID = Dictionary(uniqueKeysWithValues: plans.map { ($0.id, $0) })
         for plan in plans {
             var seen: Set<EntityID<Self>> = [plan.id]
@@ -60,7 +60,7 @@ public struct EstimateRange: Hashable, Sendable {
 
     public init(low: Money? = nil, target: Money? = nil, high: Money? = nil) throws {
         let values = [low, target, high].compactMap { $0 }
-        for money in values { try PlanningValidation.nonnegative(money) }
+        for money in values { try DomainValidation.nonnegative(money) }
         if let first = values.first {
             guard values.allSatisfy({ $0.currency == first.currency }) else {
                 throw DomainValidationError.currencyMismatch
@@ -88,7 +88,7 @@ public struct PlanVariant: DomainEntity, Hashable, Sendable {
         name: String, exclusiveGroup: EntityID<PlanVariantGroup>? = nil
     ) throws {
         try plan.require(spaceID: metadata.spaceID)
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.id = id
         self.metadata = metadata
         self.plan = plan

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiApplication
 
@@ -33,7 +34,7 @@ struct NativeWalletInboxFileTests {
 
     @Test func aMissingFolderReadsAsEmptyAndRemovesWithoutError() throws {
         let root = folder()
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         #expect(try inbox.read().isEmpty)
         try inbox.remove([entry()])
         #expect(!FileManager.default.fileExists(atPath: root.path))
@@ -42,7 +43,7 @@ struct NativeWalletInboxFileTests {
     @Test func appendCreatesTheFolderAndARepeatedTriggerReadsAsOnePayment() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root.appending(path: "nested/inbox"))
+        let inbox = NativeWalletInbox(directory: root.appending(path: "nested/inbox"), now: Date.init)
         try inbox.append(entry())
         try inbox.append(entry(merchant: "CAFE LUMEN", after: 30))
         try inbox.append(entry(merchant: "Bakery Sol", after: 30))
@@ -57,7 +58,7 @@ struct NativeWalletInboxFileTests {
     @Test func identicalWalletPaymentsAreDeduplicatedWithinEachBook() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         let first = entry(spaceID: UUID())
         let second = entry(after: 20, spaceID: UUID())
         let unscoped = entry(after: 30)
@@ -68,7 +69,7 @@ struct NativeWalletInboxFileTests {
     @Test func entriesReadInTheOrderTheyCame() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         let payments = (1...12).map { entry("\($0).00", after: TimeInterval(-$0)) }
         for payment in payments { try inbox.append(payment) }
         #expect(try inbox.read() == payments)
@@ -77,7 +78,7 @@ struct NativeWalletInboxFileTests {
     @Test func aDamagedEntryFileIsRemovedAndDoesNotBlockTheOthers() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         try inbox.append(entry())
         try Data("not json".utf8).write(to: root.appending(path: "0-damaged.json"))
         try inbox.append(entry("7.10", merchant: "Kiosk"))
@@ -88,7 +89,7 @@ struct NativeWalletInboxFileTests {
     @Test func aDamagedEntryFileThatCannotBeRemovedDoesNotBlockTheOthers() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         try inbox.append(entry())
         try Data("not json".utf8).write(to: root.appending(path: "0-damaged.json"))
         try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: root.path)
@@ -100,7 +101,7 @@ struct NativeWalletInboxFileTests {
     @Test func aPaymentIsAppendedWhileTheStoredOnesCannotBeRead() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         try inbox.append(entry())
         let locked = try files(root)
         try setReadable(false, locked)
@@ -116,7 +117,7 @@ struct NativeWalletInboxFileTests {
     @Test func entryThatIsNotAPaymentIsStoredButNeverMerged() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         let declined = entry("0.00")
         try inbox.append(declined)
         try inbox.append(entry("0.00", after: 10))
@@ -132,7 +133,7 @@ struct NativeWalletInboxFileTests {
     @Test func removeTakesTheGivenEntriesWithTheirRepeatsAndLeavesTheOthers() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(directory: root)
+        let inbox = NativeWalletInbox(directory: root, now: Date.init)
         let otherBook = UUID()
         try inbox.append(entry(spaceID: otherBook))
         try inbox.append(entry(merchant: "Bakery Sol"))
@@ -159,7 +160,7 @@ struct NativeWalletInboxFileTests {
             #expect(keepsClasses)
         #endif
         guard keepsClasses else { return }
-        let inbox = NativeWalletInbox(directory: root.appending(path: "inbox"))
+        let inbox = NativeWalletInbox(directory: root.appending(path: "inbox"), now: Date.init)
         try inbox.append(entry())
         let file = try #require(try files(root.appending(path: "inbox")).first)
         #expect(try file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection == .completeUnlessOpen)

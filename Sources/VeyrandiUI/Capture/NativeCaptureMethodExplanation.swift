@@ -7,6 +7,14 @@
         let source: NativeCaptureSource
         let state: NativeCaptureMethodState
 
+        var sourceName: LocalizedStringKey {
+            switch source {
+            case .text: "Text"
+            case .document: "File"
+            case .receipt, .voice: title
+            }
+        }
+
         var title: LocalizedStringKey {
             switch source {
             case .text: "Text card"
@@ -17,23 +25,43 @@
         }
     }
 
+    struct NativeEntryMethodPair<Content: View>: View {
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
+        var joined = false
+        @ViewBuilder var content: Content
+
+        var body: some View {
+            let layout =
+                textSize >= .xxLarge && (height != .compact || joined)
+                ? AnyLayout(VStackLayout(spacing: joined ? 0 : 8))
+                : AnyLayout(HStackLayout(spacing: joined ? 0 : 12))
+            layout { content }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     struct NativeCaptureMethodList: View {
         let services: NativeCaptureServices
         let disabled: Bool
         let start: (NativeCaptureSource) -> Void
         let explain: (NativeCaptureExplainedMethod) -> Void
         @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.colorScheme) private var scheme
+        @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @State private var states: [NativeCaptureSource: NativeCaptureMethodState] = [:]
 
         var body: some View {
             Section {
-                row(.text, symbol: "text.bubble")
-                row(.voice, symbol: "mic")
-                row(.receipt, symbol: "doc.text.viewfinder")
-                row(.document, symbol: "doc")
+                VStack(spacing: 0) {
+                    pair(.receipt, .voice)
+                    Divider()
+                    pair(.text, .document)
+                }
+                .listRowInsets(EdgeInsets())
             } header: {
-                Text.shell("With AI")
+                Text.shell("Autofill").textCase(nil)
+                    .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
             }
             .task { await readStates() }
             .onChange(of: scenePhase) { _, phase in
@@ -47,24 +75,35 @@
             }
         }
 
-        private func row(_ source: NativeCaptureSource, symbol: String) -> some View {
+        private func pair(_ first: NativeCaptureSource, _ second: NativeCaptureSource) -> some View {
+            NativeEntryMethodPair(joined: true) {
+                row(first)
+                Divider()
+                row(second)
+            }
+        }
+
+        private func row(_ source: NativeCaptureSource) -> some View {
             let state = states[source] ?? .available
             let method = NativeCaptureExplainedMethod(source: source, state: state)
             return Button {
                 if state == .available { start(source) } else { explain(method) }
             } label: {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text.shell(method.title)
-                        if let note = note(state) {
-                            Text.shell(note).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                                .accessibilityIdentifier("native.entry.capture.\(source.rawValue).state")
-                        }
+                VStack(spacing: 4) {
+                    Text.shell(method.sourceName)
+                    if let note = note(state) {
+                        Text.shell(note).font(.footnote)
+                            .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                            .accessibilityIdentifier("native.entry.capture.\(source.rawValue).state")
                     }
-                } icon: {
-                    Image(systemName: symbol)
                 }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12).padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
+                .contentShape(.rect)
             }
+            .buttonStyle(.borderless)
+            .tint(scheme == .dark ? Color.primary : Lumen.tint(palette))
             .disabled(disabled)
             .accessibilityIdentifier("native.entry.capture.\(source.rawValue)")
         }

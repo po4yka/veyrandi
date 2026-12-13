@@ -3,9 +3,18 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeBudgetEvenPaceTests {
-    private func pace(spent: String, rentDay: Int = 5) throws -> NativeBudgetPace {
+    private func pace(
+        spent: String, rentDay: Int = 5, dollarRent: Bool = false, excludeRent: Bool = false
+    ) throws -> NativeBudgetPace {
         let fixture = try NativeBudgetPaceFixture()
-        let plan = try fixture.plan(limit: "400")
+        let rules = excludeRent ? [BudgetSelection(accounts: [fixture.accountReference])] : []
+        let plan = try fixture.plan(limit: dollarRent ? "120" : "400", rules: rules)
+        let unit = dollarRent ? fixture.dollarUnit : fixture.unit
+        let amount = try Money(dollarRent ? "50" : "100", currency: unit.currency)
+        let today = try fixture.day(9, dollarRent ? 15 : 10)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.6"),
+            provenance: .init(source: "Manual", date: today, observedAt: fixture.instant, manualOverride: true))
         let start = try fixture.day(9, 1)
         let terms = try RecurrenceTerms(
             metadata: fixture.metadata, effective: .init(start: start, end: start.adding(days: 365)),
@@ -17,8 +26,8 @@ struct NativeBudgetEvenPaceTests {
             payment: .init(metadata: fixture.metadata, rule: .init(spaceID: fixture.space, id: rule.id)), rule: rule,
             terms: [
                 .init(
-                    recurrence: .init(terms: terms, anchor: start), amount: Money("100", currency: .eur),
-                    isEstimate: false, account: .init(spaceID: fixture.space, id: fixture.unit.id), category: nil,
+                    recurrence: .init(terms: terms, anchor: start), amount: amount,
+                    isEstimate: false, account: .init(spaceID: fixture.space, id: unit.id), category: nil,
                     note: nil)
             ])
         let base = try fixture.read(plan, [try fixture.expense(spent, 9, 2)])
@@ -28,7 +37,23 @@ struct NativeBudgetEvenPaceTests {
             planning: .init(budgets: [plan], repeatingPayments: [rent]))
         let read = try FinancialEngineRead(ledger: book, basis: base.basis.with(generation: book.generation))
         return try NativeBudgetPace.make(
-            plan: plan, period: try fixture.period(plan, 9), read: read, today: try fixture.day(9, 10))
+            plan: plan, period: try fixture.period(plan, 9), read: read, today: today, rates: dollarRent ? [rate] : [])
+    }
+
+    @Test func onlySelectedConvertedRentMarksTheEvenPaceAndGap() throws {
+        let mixed = try #require(try pace(spent: "50", rentDay: 20, dollarRent: true).even)
+        #expect(mixed.amount?.money == (try Money("45", currency: .eur)))
+        #expect(mixed.amount?.isEstimated == true)
+        guard case .ahead(let gap) = mixed.status else {
+            Issue.record("Expected an advance")
+            return
+        }
+        #expect(gap.money == (try Money("5", currency: .eur)))
+        #expect(gap.isEstimated)
+        let local = try #require(try pace(spent: "50", rentDay: 20, dollarRent: true, excludeRent: true).even)
+        #expect(local.amount?.money == (try Money("60", currency: .eur)))
+        #expect(local.amount?.isEstimated == false)
+        #expect(local.status == .onPace)
     }
 
     @Test func theRentCountsOnItsDayAndTheRestSpreadsByDay() throws {

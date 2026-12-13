@@ -86,3 +86,11 @@ extension NativeOccurrenceCommands {
         }
     }
 }
+
+extension NativeOccurrenceCommands {
+    public static func undoApprovalCommandIfAvailable(
+        _ approval: NativeOccurrenceApproval, read: FinancialEngineRead, stamp: NativeOccurrenceStamp
+    ) -> LedgerCommand? {
+        do { return try undoApproval(approval, read: read, stamp: stamp).command } catch { return nil }
+    }
+}

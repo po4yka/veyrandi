@@ -3,64 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativePartsFields: Equatable {
-        var count = 4
-        var every = NativePartsInterval.month
-        var first = Date()
-        var fees = ""
-        var interest = ""
-
-        func terms(currency: Currency, locale: Locale) -> NativePayInParts? {
-            guard let day = NativeFinancialDay.from(first) else { return nil }
-            func money(_ text: String) -> Money? {
-                text.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
-            }
-            return NativePayInParts.ifValid(
-                count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
-        }
-    }
-
-    struct NativePartsSection: View {
-        @Binding var enabled: Bool
-        @Binding var fields: NativePartsFields
-
-        var body: some View {
-            Section {
-                Toggle(isOn: $enabled) { Text.shell("Pay in parts") }
-                if enabled {
-                    Stepper(value: $fields.count, in: 2...120) {
-                        switch fields.every {
-                        case .month: Text.shell("\(fields.count) monthly payments")
-                        case .week: Text.shell("\(fields.count) weekly payments")
-                        }
-                    }
-                    Picker(selection: $fields.every) {
-                        Text.shell("Every month").tag(NativePartsInterval.month)
-                        Text.shell("Every week").tag(NativePartsInterval.week)
-                    } label: {
-                        Text.shell("Repeats")
-                    }
-                    .accessibilityIdentifier("native.purchases.check.partsEvery")
-                    DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
-                    TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.check.fees")
-                    TextField(text: $fields.interest) {
-                        Text.shell("Interest in total").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.interest")
-                }
-            } footer: {
-                if enabled {
-                    Text.shell(
-                        "Enter fees and interest as stated, 0 when there are none. The app does not estimate them.")
-                }
-            }
-        }
-    }
-
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
         var similarRecords: [EntityID<LedgerEvent>] = []
@@ -73,6 +15,7 @@
         @Figures private var figures
 
         var body: some View {
+            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
             Section {
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
@@ -108,7 +51,6 @@
             } header: {
                 Text.shell("Before you buy")
             }
-            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
         }
 
         @ViewBuilder private var actions: some View {
@@ -293,12 +235,22 @@
                         } label: {
                             Text.shell("Extra cost")
                         }
-                        ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
-                            LabeledContent {
-                                Text(verbatim: text.money(payment.total)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
+                        NativeScheduleLine(
+                            points: preview.payments.prefix(3).map {
+                                NativeSchedulePoint(day: $0.day, amount: $0.total, estimated: false)
+                            })
+                        if preview.payments.count > 3 {
+                            DisclosureGroup {
+                                ForEach(preview.payments, id: \.day) { payment in
+                                    LabeledContent {
+                                        Text(verbatim: text.money(payment.total)).monospacedDigit()
+                                            .foregroundStyle(Lumen.secondaryInk)
+                                    } label: {
+                                        Text(verbatim: text.day(payment.day))
+                                    }
+                                }
                             } label: {
-                                Text(verbatim: text.day(payment.day))
+                                Text.shell("Payment schedule")
                             }
                         }
                     }
@@ -337,6 +289,7 @@
             case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
+            case .parts(.zeroPrincipal): Text.shell("The price is too low for this many payments.")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
             default: Text.shell("Not available: Set a pay basis")
             }

@@ -10,9 +10,9 @@ public struct HabitRule: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         recurrence: ScopedReference<RecurrenceRule>, baselineCost: Money? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         try recurrence.require(spaceID: metadata.spaceID)
-        if let baselineCost { try PlanningValidation.nonnegative(baselineCost) }
+        if let baselineCost { try DomainValidation.nonnegative(baselineCost) }
         self.id = id
         self.metadata = metadata
         self.name = name
@@ -42,7 +42,7 @@ public struct HabitOccurrence: DomainEntity, Hashable, Sendable {
         try rule.require(spaceID: metadata.spaceID)
         switch outcome {
         case .unknown: break
-        case .avoided(let money): if let money { try PlanningValidation.nonnegative(money) }
+        case .avoided(let money): if let money { try DomainValidation.nonnegative(money) }
         case .consumed(let actual): try actual?.require(spaceID: metadata.spaceID)
         }
         self.id = id

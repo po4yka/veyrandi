@@ -77,7 +77,7 @@
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
-            if let today = NativeFinancialDay.current(referenceDate),
+            if let today = ledger?.financialDay(referenceDate),
                 let time = figures.measure({ pace.shownTime(in: $0, today: today, after: day) }),
                 let spent = figures.text(
                     FigureEntry(
@@ -193,7 +193,7 @@
         @Figures private var figures
 
         var body: some View {
-            if !hidden, let spending = NativeBudgetFigure(day.spending) {
+            if !hidden, let spending = day.spendingFigure {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if let date = NativeFinancialDay.display(day.day) {
                         Text(date, format: .dateTime.day().month(.wide).locale(locale)).foregroundStyle(Color.primary)

@@ -12,24 +12,30 @@ public actor NativeAIClient: NativeAIService {
     private let transport: any SecureHTTPTransport
     private let keys: any NativeAIKeyStore
     private let sleep: @Sendable (Duration) async throws -> Void
+    let now: @Sendable () -> Date
 
-    public init(transport: any SecureHTTPTransport, keys: any NativeAIKeyStore) {
-        self.init(transport: transport, keys: keys) { try await Task.sleep(for: $0) }
+    public init(transport: any SecureHTTPTransport, keys: any NativeAIKeyStore, now: @escaping @Sendable () -> Date) {
+        self.init(transport: transport, keys: keys, now: now) { try await Task.sleep(for: $0) }
     }
 
     init(
         transport: any SecureHTTPTransport, keys: any NativeAIKeyStore,
-        plan: ChatGPTPlanSession? = nil, sleep: @escaping @Sendable (Duration) async throws -> Void
+        plan: ChatGPTPlanSession? = nil, now: @escaping @Sendable () -> Date,
+        sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.plan = plan ?? ChatGPTPlanSession(transport: transport)
-        self.transport = transport; self.keys = keys; self.sleep = sleep
+        self.transport = transport; self.keys = keys; self.now = now; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore) throws -> NativeAIClient {
-        NativeAIClient(
-            transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
-            plan: try livePlan.get()
-        ) { try await Task.sleep(for: $0) }
+    public static func live(
+        keys: any NativeAIKeyStore, namespace: UUID? = nil, now: @escaping @Sendable () -> Date
+    ) throws -> NativeAIClient {
+        let transport = SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60))
+        let plan =
+            try namespace.map {
+                ChatGPTPlanSession(transport: transport, vault: ChatGPTPlanVault(namespace: $0))
+            } ?? livePlan.get()
+        return NativeAIClient(transport: transport, keys: keys, plan: plan, now: now) { try await Task.sleep(for: $0) }
     }
 
     static func adapter(_ provider: NativeAIProvider, model: String? = nil) -> any NativeAIAdapter {
@@ -190,7 +196,7 @@ public actor NativeAIClient: NativeAIService {
     private func storedKey(
         _ provider: NativeAIProvider, matching handle: UUID? = nil
     ) async throws -> NativeAIStoredKey {
-        if provider == .chatGPTPlan { return try await plan.token(expected: handle) }
+        if provider == .chatGPTPlan { return try await plan.token(expected: handle, now: now) }
         let stored: NativeAIStoredKey?
         do { stored = try await keys.key(for: provider, matching: handle) } catch let error as NativeAIFailure {
             throw error
@@ -215,7 +221,7 @@ extension NativeAIClient {
         guard let credential, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
             throw failure
         }
-        do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
+        do { try await sleep(wait) } catch is CancellationError { throw NativeAIFailure.cancelledBeforeSend }
         let active = try await storedKey(adapter.provider, matching: credential.handle)
         let retryRequest: SecureHTTPRequest
         if active.secret == credential.secret {
@@ -234,8 +240,8 @@ extension NativeAIClient {
     private func transmit(
         _ request: SecureHTTPRequest, received: (@Sendable (Data) -> Void)? = nil
     ) async throws -> SecureHTTPResponse {
+        guard !Task.isCancelled else { throw NativeAIFailure.cancelledBeforeSend }
         do {
-            try Task.checkCancellation()
             if let received { return try await transport.send(request, received: received) }
             return try await transport.send(request)
         } catch is CancellationError {

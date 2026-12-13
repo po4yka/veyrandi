@@ -73,7 +73,7 @@
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
                 let added = try await store.add(
-                    content, contentType: NativeAttachmentContent.jpeg, to: owner, at: Date())
+                    content, contentType: NativeAttachmentContent.jpeg, to: owner, at: ledger.now())
                 do {
                     try await change(to: added.id, removing: image?.id, in: store)
                 } catch {
@@ -87,7 +87,7 @@
             to new: EntityID<Attachment>?, removing old: EntityID<Attachment>?, in store: any NativeAttachmentStore
         ) async throws {
             guard let read = ledger.financialRead else { throw NativeAttachmentFailure.storeUnavailable }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let prepared = try NativeOwnerImagePreparation.prepare(
                 owner: owner, image: new, read: read, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
             guard await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) else {

@@ -7,6 +7,7 @@
         let count: Int
         let totals: NativeTransactionTotals
         var days: [NativeTransactionDay] = []
+        var countOnly = false
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.locale) private var locale
@@ -45,10 +46,22 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell("\(count) records")
-                    .font(.footnote)
-                    .foregroundStyle(Lumen.secondaryInk)
-                if !hidden {
+                let countLabel = Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                if hidden || countOnly {
+                    countLabel
+                } else {
+                    let title = Text.shell("Difference").font(.subheadline)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) {
+                            title.fixedSize()
+                            Spacer(minLength: 4)
+                            countLabel.fixedSize()
+                        }
+                        VStack(alignment: .leading) {
+                            title
+                            countLabel
+                        }
+                    }
                     let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
                         .fixedSize(horizontal: false, vertical: true)
                     if let life {
@@ -79,8 +92,8 @@
             VStack(alignment: .leading, spacing: 8) {
                 LumenMoneyText(money: nil, time: time.difference.text)
                 VStack(alignment: .leading, spacing: 4) {
-                    part("Income", text: time.income.shown, stacked: false)
-                    part("Expense", text: time.expense.shown, stacked: false)
+                    part("Income", text: time.income.shown, stacked: textSize.isAccessibilitySize)
+                    part("Expense", text: time.expense.shown, stacked: textSize.isAccessibilitySize)
                 }
                 .font(.footnote).lineLimit(1)
             }
@@ -98,13 +111,13 @@
                     }
                 } else {
                     ViewThatFits(in: .horizontal) {
-                        parts(line, stacked: false)
+                        parts(line, stacked: false).fixedSize()
                         parts(line, stacked: true)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 14, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
+            .lumenCard(padding: 12, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
         }
 
         private func parts(_ line: NativeTransactionTotals.Line, stacked: Bool) -> some View {
@@ -159,8 +172,6 @@
 
     #if DEBUG
         extension NativeTransactionTotals {
-            init(lines: [Line]) { self.lines = lines }
-
             static func threeCurrencies() -> Self {
                 let sides: [(String, String, Currency)] = [
                     ("1234567.89", "234567.80", .eur), ("0", "150.71", .gel), ("98765.40", "100000", .usd),

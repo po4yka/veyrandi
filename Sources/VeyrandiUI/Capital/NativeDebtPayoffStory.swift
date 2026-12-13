@@ -27,7 +27,7 @@
             .navigationTitle(Text.shell("Repayment plan")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.debt.story")
             .sheet(isPresented: $scenario) {
-                if let today = NativeFinancialDay.current(referenceDate) {
+                if let today = ledger.financialDay(referenceDate) {
                     NativeDebtPayoffForm(debtID: debtID, today: today)
                 }
             }
@@ -105,7 +105,7 @@
                             "\(amount(payoff.remaining, as: .level)) remains after the plan ends.",
                             bundle: VeyrandiTypography.localizationBundle))
                 }
-                if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                     !NativeDebtPayoffPreparation.isCurrent(payoff, read: read, cutoff: today)
                 {
                     paragraph(
@@ -117,7 +117,7 @@
         }
 
         private func amount(_ money: Money, as meaning: NativeFigure.Meaning) -> String {
-            figures.text(money, on: NativeFinancialDay.current(referenceDate), as: meaning)?.spoken
+            figures.text(money, on: ledger.financialDay(referenceDate), as: meaning)?.spoken
                 ?? Localizer(locale: locale).money(money)
         }
 

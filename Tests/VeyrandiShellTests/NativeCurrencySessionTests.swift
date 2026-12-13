@@ -9,7 +9,7 @@ struct NativeCurrencySessionTests {
     @Test func failedInitialReadDoesNotInventReportingCurrencyAndRetryLoads() async {
         let store = CurrencyTestStore()
         await store.setReadFailure(true)
-        let session = NativeCurrencySession(store: store)
+        let session = NativeCurrencySession(store: store, now: Date.init)
         await session.load()
         #expect(session.value == nil)
         #expect(!session.hasLoaded)
@@ -23,7 +23,7 @@ struct NativeCurrencySessionTests {
     }
 
     @Test func currencyAndFactPublishOnlyAfterAcceptedSave() async throws {
-        let session = NativeCurrencySession(store: CurrencyTestStore())
+        let session = NativeCurrencySession(store: CurrencyTestStore(), now: Date.init)
         #expect(session.value == nil)
         #expect(await session.chooseReportingCurrency(.eur) == false)
         await session.load()
@@ -41,7 +41,7 @@ struct NativeCurrencySessionTests {
 
     @Test func failedWriteKeepsAcceptedStateAndExplicitRetryCanSave() async throws {
         let store = CurrencyTestStore()
-        let session = NativeCurrencySession(store: store)
+        let session = NativeCurrencySession(store: store, now: Date.init)
         await session.load()
         #expect(await session.chooseReportingCurrency(.eur))
         let accepted = session.value
@@ -68,7 +68,7 @@ struct NativeRateFeedSessionTests {
 
     @Test func aChosenFeedAddsItsRatesAndAManualRateOfTheSameDayWins() async throws {
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6"), try feedRate("EUR", "2.86")])
-        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader)
+        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader, now: Date.init)
         await session.load()
         #expect(session.value?.feed == nil, "No feed is on until the person turns one on.")
         #expect(await reader.calls == 0)
@@ -87,7 +87,7 @@ struct NativeRateFeedSessionTests {
 
     @Test func turningTheFeedOffRemovesItsRates() async throws {
         let session = NativeCurrencySession(
-            store: CurrencyTestStore(), feeds: FeedTestReader(rates: [try feedRate("USD", "2.6")]))
+            store: CurrencyTestStore(), feeds: FeedTestReader(rates: [try feedRate("USD", "2.6")]), now: Date.init)
         await session.load()
         #expect(await session.chooseFeed(.nbg, today: try day))
         #expect(await session.chooseFeed(nil, today: try day))
@@ -98,7 +98,7 @@ struct NativeRateFeedSessionTests {
 
     @Test func aFailedRefreshKeepsTheStoredRatesAndSaysSo() async throws {
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
-        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader)
+        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader, now: Date.init)
         await session.load()
         #expect(await session.chooseFeed(.nbg, today: try day))
         await reader.fail()
@@ -110,7 +110,7 @@ struct NativeRateFeedSessionTests {
 
     @Test func aFailedFeedSaveReportsFailureAndKeepsTheStoredValue() async throws {
         let store = CurrencyTestStore()
-        let session = NativeCurrencySession(store: store, feeds: FeedTestReader(rates: []))
+        let session = NativeCurrencySession(store: store, feeds: FeedTestReader(rates: []), now: Date.init)
         await session.load()
         let before = session.value
         await store.setFailure(true)
@@ -120,7 +120,7 @@ struct NativeRateFeedSessionTests {
     }
 
     @Test func aRefreshWithoutAReaderOrAFeedDoesNothing() async throws {
-        let session = NativeCurrencySession(store: CurrencyTestStore())
+        let session = NativeCurrencySession(store: CurrencyTestStore(), now: Date.init)
         await session.load()
         let today = try day
         _ = await session.chooseFeed(.nbg, today: today)
@@ -131,7 +131,7 @@ struct NativeRateFeedSessionTests {
     @Test func aFailedReadAndAFailedSaveBothReportFailure() async throws {
         let store = CurrencyTestStore()
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
-        let session = NativeCurrencySession(store: store, feeds: reader)
+        let session = NativeCurrencySession(store: store, feeds: reader, now: Date.init)
         await session.load()
         #expect(await session.chooseFeed(.nbg, today: try day))
         await reader.fail()
@@ -144,7 +144,7 @@ struct NativeRateFeedSessionTests {
     @Test func aFailedSaveAfterASuccessfulReadReportsFailureOnly() async throws {
         let store = CurrencyTestStore()
         let session = NativeCurrencySession(
-            store: store, feeds: FeedTestReader(rates: [try feedRate("USD", "2.6")]))
+            store: store, feeds: FeedTestReader(rates: [try feedRate("USD", "2.6")]), now: Date.init)
         await session.load()
         #expect(await session.chooseFeed(.nbg, today: try day))
         await store.setFailure(true)
@@ -157,7 +157,7 @@ struct NativeRateFeedSessionTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
-        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader)
+        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader, now: Date.init)
         await session.refreshIfOld(today: try day, calendar: calendar)
         #expect(await reader.calls == 0, "Nothing loaded means nothing to refresh.")
         await session.load()

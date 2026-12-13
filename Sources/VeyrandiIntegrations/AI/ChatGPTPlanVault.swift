@@ -24,6 +24,8 @@ protocol ChatGPTPlanStorage: Sendable {
 }
 
 struct ChatGPTPlanVault: ChatGPTPlanStorage {
+    var namespace: UUID?
+
     func read(_ name: String) throws -> Data? {
         var query = identity(name)
         query[kSecReturnData] = true
@@ -47,8 +49,10 @@ struct ChatGPTPlanVault: ChatGPTPlanStorage {
     }
 
     private func identity(_ name: String) -> [CFString: Any] {
-        [
-            kSecClass: kSecClassGenericPassword, kSecAttrService: "dev.po4yka.veyrandi.chatgpt", kSecAttrAccount: name,
+        let base = "dev.po4yka.veyrandi.chatgpt"
+        return [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: namespace.map { base + "." + $0.uuidString } ?? base, kSecAttrAccount: name,
             kSecUseDataProtectionKeychain: true, kSecAttrSynchronizable: false,
         ]
     }

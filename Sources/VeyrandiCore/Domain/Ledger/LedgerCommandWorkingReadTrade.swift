@@ -7,7 +7,7 @@ extension LedgerCommandWorkingRead {
         let projection = try InvestmentTradeProjection.evaluate(value, read: read)
         let position = try AssetPosition(
             id: value.source.position.id,
-            metadata: rebasedMetadata(
+            metadata: revisionRules.rebasedMetadata(
                 value.source.position.metadata, previous: value.source.position.metadata, at: instant),
             asset: value.source.position.asset, account: value.source.position.account,
             basis: value.source.position.basis, includedInNetWorth: value.source.position.includedInNetWorth,
@@ -15,7 +15,7 @@ extension LedgerCommandWorkingRead {
         let accepted = try InvestmentHoldingPlan(
             position: position, costCurrency: projection.holding.costCurrency,
             records: rebasedTradeRecords(projection.holding.records, review: value, at: instant))
-        events.append(try rebasedEvent(value.event, previous: nil, at: instant))
+        events.append(try revisionRules.rebasedEvent(value.event, previous: nil, at: instant))
         holdings.upsert(accepted, id: \.position.id)
     }
     private func rebasedTradeRecords(
@@ -23,21 +23,23 @@ extension LedgerCommandWorkingRead {
     ) throws -> InvestmentHoldingRecords {
         let trade = review.trade; let movement = review.movement
         let acceptedTrade = try Trade(
-            id: trade.id, metadata: rebasedMetadata(trade.metadata, previous: nil, at: instant),
+            id: trade.id, metadata: revisionRules.rebasedMetadata(trade.metadata, previous: nil, at: instant),
             position: trade.position, cashEvent: trade.cashEvent, terms: trade.terms)
         let acceptedMovement = try AssetMovement(
-            id: movement.id, metadata: rebasedMetadata(movement.metadata, previous: nil, at: instant),
+            id: movement.id, metadata: revisionRules.rebasedMetadata(movement.metadata, previous: nil, at: instant),
             position: movement.position, definition: movement.definition)
         let lots = try records.lots.map { lot in
             guard lot.id == review.acquisitionLotID else { return lot }
             return try CostLot(
-                id: lot.id, metadata: rebasedMetadata(lot.metadata, previous: nil, at: instant), position: lot.position,
+                id: lot.id, metadata: revisionRules.rebasedMetadata(lot.metadata, previous: nil, at: instant),
+                position: lot.position,
                 basis: lot.basis)
         }
         let disposals = try records.disposals.map { row in
             guard row.trade.id == trade.id else { return row }
             return try LotDisposal(
-                id: row.id, metadata: rebasedMetadata(row.metadata, previous: nil, at: instant), lot: row.lot,
+                id: row.id, metadata: revisionRules.rebasedMetadata(row.metadata, previous: nil, at: instant),
+                lot: row.lot,
                 trade: row.trade, quantity: row.quantity)
         }
         return .init(

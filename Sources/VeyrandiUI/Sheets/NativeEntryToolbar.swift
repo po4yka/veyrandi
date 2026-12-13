@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
 
     struct NativeEntryToolbar: ToolbarContent {
         let entry: NativeEntrySession
@@ -38,19 +39,21 @@
                     }
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        askToLeave(true)
-                    } label: {
-                        Label {
-                            Text.shell("Choose method")
-                        } icon: {
-                            NativeToolbarInkSymbol.image(
-                                systemName: "square.grid.2x2", palette: palette,
-                                colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
+                if entry.draft?.original == nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            askToLeave(true)
+                        } label: {
+                            Label {
+                                Text.shell("Choose method")
+                            } icon: {
+                                NativeToolbarInkSymbol.image(
+                                    systemName: "square.grid.2x2", palette: palette,
+                                    colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
+                            }
                         }
+                        .disabled(entry.busy)
                     }
-                    .disabled(entry.busy)
                 }
             }
         }

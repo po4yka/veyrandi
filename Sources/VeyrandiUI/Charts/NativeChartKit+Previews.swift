@@ -9,9 +9,6 @@
             ("2 percent, shorter than the cap", 0.02),
             ("A missing value", nil),
         ]
-
-        static var month: Money? { Money.ifValid("1920.00", currency: .eur) }
-        static var change: Money? { Money.ifValid("-120.00", currency: .eur) }
     }
 
     private struct ChartKitPreviewHost: View {
@@ -29,26 +26,6 @@
                     Text(verbatim: "Share track")
                 }
                 Section {
-                    NativeChartReadout(
-                        label: Text(verbatim: "Spent in September"), money: ChartKitPreviewFixture.month,
-                        caption: "1 to 24 September")
-                    NativeChartReadout(
-                        label: Text(verbatim: "Spent in September"), money: ChartKitPreviewFixture.month,
-                        estimated: true,
-                        caption: "1 to 24 September"
-                    ) {
-                        Text(verbatim: "Planned 400.00 for the month").font(.caption)
-                    }
-                    NativeChartReadout(
-                        label: Text(verbatim: "Change since August"), money: ChartKitPreviewFixture.change,
-                        signed: true,
-                        caption: "31 August to 24 September")
-                    NativeChartReadout(
-                        label: Text(verbatim: "Spent in September"), money: nil, caption: "Unavailable")
-                } header: {
-                    Text(verbatim: "Readout")
-                }
-                Section {
                     NativePlannedStripes(color: OverviewColors.secondaryLabel)
                         .frame(height: 24)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -59,7 +36,7 @@
         }
     }
 
-    #Preview("Share tracks, readouts, and stripes") {
+    #Preview("Share tracks and stripes") {
         ChartKitPreviewHost()
     }
 

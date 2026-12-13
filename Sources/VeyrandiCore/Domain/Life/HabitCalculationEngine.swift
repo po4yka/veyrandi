@@ -10,7 +10,7 @@ extension LifeCalculationEngine {
         else {
             throw DomainValidationError.missingReference("effective habit recurrence")
         }
-        try PlanningValidation.unique(read.history.occurrences.map(\.id))
+        try DomainValidation.unique(read.history.occurrences.map(\.id))
         try ObligationCalendar.validateExpansion(
             rule: read.schedule.rule, terms: read.schedule.terms,
             existing: [], overrides: [], limit: 10000)
@@ -48,14 +48,14 @@ struct HabitCalculationState {
             let expanded = try ObligationCalendar.calendarDates(entry: term, window: read.history.period, limit: 10000)
             dates += expanded.filter { day in !term.terms.pauses.contains { $0.contains(day) } }
         }
-        try PlanningValidation.unique(dates)
+        try DomainValidation.unique(dates)
         guard dates.count <= 10000 else { throw DomainValidationError.outOfRange("habit slots") }
         return dates.sorted()
     }
 
     func validateOccurrences(slots: Set<FinancialDate>) throws {
         let occurrences = read.history.occurrences
-        try PlanningValidation.unique(occurrences.filter { $0.metadata.state.hasFinancialEffect }.map(\.slot))
+        try DomainValidation.unique(occurrences.filter { $0.metadata.state.hasFinancialEffect }.map(\.slot))
         var actuals: Set<ScopedReference<LedgerEvent>> = []
         let events = Dictionary(
             read.source.ledger.events.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.id, $0) },

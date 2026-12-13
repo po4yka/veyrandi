@@ -4,19 +4,33 @@
 
     struct NativePayeeRoleFields: View {
         @Binding var roles: Set<CounterpartyRole>
+        var collapsible = false
+        private var choices: some View {
+            ForEach(CounterpartyRole.allCases, id: \.self) { role in
+                Toggle(
+                    isOn: .init(
+                        get: { roles.contains(role) },
+                        set: { enabled in
+                            if enabled { roles.insert(role) } else { roles.remove(role) }
+                        })
+                ) { Text.shell(role.nativeRoleTitle) }
+            }
+        }
+
         var body: some View {
             Section {
-                ForEach(CounterpartyRole.allCases, id: \.self) { role in
-                    Toggle(
-                        isOn: .init(
-                            get: { roles.contains(role) },
-                            set: { enabled in
-                                if enabled { roles.insert(role) } else { roles.remove(role) }
-                            })
-                    ) { Text.shell(role.nativeRoleTitle) }
+                if collapsible {
+                    DisclosureGroup {
+                        choices
+                    } label: {
+                        Text.shell("Roles")
+                    }
+                } else {
+                    choices
                 }
+
             } header: {
-                Text.shell("Roles")
+                if !collapsible { Text.shell("Roles") }
             }
         }
     }

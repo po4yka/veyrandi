@@ -86,6 +86,7 @@
                 NativeReviewedCommandContent(review: review)
                 NativeCatalogReviewActions(
                     submission: submission,
+                    now: ledger.now,
                     onEdit: {
                         operationID = UUID(); source = ledger.financialRead
                     })
@@ -109,7 +110,7 @@
                 if route.kind == .template, let book = source?.ledger {
                     NativeTemplateFields(input: $input.template, book: book, focused: $focused)
                 }
-                if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles) }
+                if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles, collapsible: route.forIncome) }
                 if route.metadata != nil {
                     Text.shell(input.archived ? "Archived" : "Active")
                         .accessibilityIdentifier("native.catalog.archiveState")
@@ -230,7 +231,7 @@
             focused = nil
             guard let source, let submission else { return }
             do {
-                let instant = Date()
+                let instant = ledger.now()
                 let command = try input.command(
                     route: route, source: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
                 invalid = false

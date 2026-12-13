@@ -8,9 +8,11 @@ struct NativeNetWorthHistoryTrendTests {
     private typealias Row = NativeNetWorthHistory.Row
 
     private func row(_ month: Int, _ day: Int, _ amount: String?, current: Bool = false) throws -> Row {
-        Row(
+        let netWorth = try amount.map { try Money($0, currency: .eur) }
+        return Row(
             date: try FinancialDate(year: 2026, month: month, day: day), assets: nil, liabilities: nil,
-            netWorth: try amount.map { try Money($0, currency: .eur) }, change: nil, isEstimated: false,
+            netWorth: netWorth, exactNetWorth: netWorth.map(MoneyCalculations.quantity), change: nil, estimates: .exact,
+            changeEstimated: false,
             isCurrent: current)
     }
 

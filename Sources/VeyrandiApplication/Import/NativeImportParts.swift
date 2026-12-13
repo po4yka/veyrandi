@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 public import VeyrandiCore
 
@@ -22,7 +21,7 @@ extension NativeImportCommand {
             let values = [
                 command.identity.operationID.uuidString, command.identity.payloadDigest, "part", String(index),
             ]
-            let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+            let digest = try CommandFingerprint.digest(values)
             return try LedgerCommand(
                 identity: .init(
                     operationID: NativeImportIdentity.uuid(values), payloadDigest: digest,

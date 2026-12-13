@@ -3,13 +3,6 @@ import SwiftData
 public import VeyrandiApplication
 public import VeyrandiCore
 
-@Model
-final class StoredNativeLocalRegistry {
-    @Attribute(.unique) var key: String
-    var contents: Data
-    init(contents: Data) { key = "registry"; self.contents = contents }
-}
-
 public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     let root: URL
     let initialURL: URL
@@ -89,23 +82,13 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     public func restore(
         _ review: NativeReviewedLocalRestore, at instant: Date
     ) async throws -> NativeLocalRestoreAcceptance {
-        switch review.authority {
-        case .selectedBook(let basis):
-            guard let source = review.registry.books.first(where: { $0.spaceID == basis.spaceID }) else {
-                throw DomainValidationError.scopeMismatch
-            }
-            let sourceURL = source.ledgerURL(in: root)
-            return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL, restoreIntentsURL]) {
-                try accept(review, sourceURL: sourceURL, at: instant)
-            }
-        case .emptyRegistry:
-            return try LedgerStoreGate.withOrderedStores([registryURL, restoreIntentsURL]) {
-                try accept(review, sourceURL: nil, at: instant)
-            }
+        let source = try NativeLocalRestoreSource(review, root: root, owner: owner)
+        return try LedgerStoreGate.withOrderedStores(restorePaths(source.url)) {
+            try accept(source, at: instant)
         }
     }
     public func lookup(operationID: UUID) async throws -> NativeLocalRestoreLookup? {
-        try LedgerStoreGate.forStore(registryURL).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(registryURL).withLock {
             guard let value = try load(makeContext())?.value else { return nil }
             if let retired = value.retiredRestores.first(where: { $0.operationID == operationID }) {
                 return .deleted(retired)

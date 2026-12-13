@@ -15,7 +15,7 @@ struct NativeAutomaticBackupSessionTests {
                 artifactID: UUID(), bytes: Data("sealed".utf8),
                 recoveryCode: NativeBackupRecoveryCode(keyMaterial: Data(repeating: 9, count: 32)))
         }
-        return (NativeAutomaticBackupSession(service: service), store)
+        return (NativeAutomaticBackupSession(service: service, now: Date.init), store)
     }
 
     @Test("A new session is off, has no backups and no failure")
@@ -119,7 +119,7 @@ actor SessionBackupStore: NativeAutomaticBackupStore {
         if unavailable { throw Failure.unavailable }
         return value
     }
-    func save(_ settings: NativeAutomaticBackupSettings) { value = settings }
+    func updateSettings(_ update: @Sendable (inout NativeAutomaticBackupSettings) -> Void) { update(&value) }
     func backups() -> [NativeAutomaticBackup] { kept.map(\.0).sorted { $0.createdAt > $1.createdAt } }
     func keep(_ backup: NativeProtectedBackup, at instant: Date) -> NativeAutomaticBackup {
         let entry = NativeAutomaticBackup(

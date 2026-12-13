@@ -1,0 +1,179 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeSubscriptionCostsScope: Hashable, Sendable {
+        let root: RootDestination
+        let spaceID: UUID
+
+        func route(to ownerID: EntityID<Subscription>) -> ShellRoute {
+            .subscription(root: root, spaceID: spaceID, ownerID: ownerID.rawValue)
+        }
+    }
+
+    struct NativeSubscriptionPlanRows: View {
+        let plan: NativeSubscriptionPlan
+        let period: NativeSubscriptionRowPeriod
+        let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
+
+        private var rows: [NativeSubscriptionPlanRow] {
+            hidden
+                ? plan.rows.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } : plan.rows
+        }
+
+        var body: some View {
+            ForEach(rows) { row in
+                NavigationLink(value: scope.route(to: row.subscriptionID)) {
+                    NativeSubscriptionPlanRowView(row: row, complete: plan.isComplete, period: period, today: today)
+                }
+                .accessibilityIdentifier("native.chart.subscriptionPlan.row.\(row.subscriptionID.rawValue.uuidString)")
+            }
+        }
+    }
+
+    struct NativeSubscriptionCostAmount: View {
+        let money: Money?
+        let today: FinancialDate?
+        var prominent = false
+        var estimated = false
+        @Figures private var figures
+
+        var body: some View {
+            OverviewAmount(
+                money: money, prominent: prominent, estimated: estimated,
+                time: money.flatMap { figures.text($0, on: today, as: .cost) })
+        }
+    }
+
+    private func nativePlanRowLayout(_ textSize: DynamicTypeSize) -> AnyLayout {
+        textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+    }
+
+    private struct NativeSubscriptionPlanRowView: View {
+        let row: NativeSubscriptionPlanRow
+        let complete: Bool
+        let period: NativeSubscriptionRowPeriod
+        let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        private var text: NativeSubscriptionPlanText { .init(locale: locale) }
+
+        private var subtitle: String {
+            var parts = [period == .month ? text.localized("Average a month") : text.charges(row.chargeCount)]
+            if let end = row.endsOn { parts.append(text.localized("Ends on \(text.fullDay(end))")) }
+            return parts.joined(separator: " · ")
+        }
+
+        var body: some View {
+            let layout = nativePlanRowLayout(textSize)
+            VStack(alignment: .leading, spacing: 8) {
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
+                        Text(verbatim: subtitle).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    }
+                    if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
+                    figures
+                }
+                NativeShareTrack(fraction: complete ? shareFraction : nil)
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private var figures: some View {
+            if !hidden {
+                VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    if row.hasGap {
+                        Text.shell("Incomplete")
+                    } else {
+                        amount
+                    }
+                    if complete, let share = text.share(row) {
+                        Text(verbatim: share).font(.caption).monospacedDigit()
+                            .foregroundStyle(OverviewColors.secondaryLabel)
+                    }
+                }
+            }
+        }
+
+        @ViewBuilder private var amount: some View {
+            switch period {
+            case .year:
+                NativeSubscriptionCostAmount(money: row.total, today: today)
+            case .month:
+                let average = row.averageMonth
+                NativeSubscriptionCostAmount(
+                    money: OverviewPresentation.money(average), today: today,
+                    estimated: OverviewPresentation.wasRounded(average))
+            }
+        }
+
+        private var shareFraction: Double? {
+            row.share.flatMap { OverviewChartGeometry.value(ExactQuantity(value: $0, unit: .scalar)) }
+        }
+    }
+
+    struct NativeSubscriptionOtherCurrencyRows: View {
+        let rows: [NativeSubscriptionOtherCurrencyRow]
+        let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            let layout = nativePlanRowLayout(textSize)
+            ForEach(rows) { row in
+                NavigationLink(value: scope.route(to: row.subscriptionID)) {
+                    layout {
+                        VStack(alignment: .leading, spacing: 2) {
+                            if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
+                            Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
+                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        }
+                        if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
+                        if !hidden { NativeSubscriptionCostAmount(money: row.total, today: today) }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                .accessibilityIdentifier(
+                    "native.chart.subscriptionPlan.other.\(row.subscriptionID.rawValue.uuidString)")
+            }
+        }
+    }
+
+    struct NativeSubscriptionMonthCharges: View {
+        let month: NativeSubscriptionPlanMonth
+        let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            let layout = nativePlanRowLayout(textSize)
+            ForEach(month.charges) { charge in
+                NavigationLink(value: scope.route(to: charge.subscriptionID)) {
+                    layout {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: charge.name)
+                            Text(verbatim: NativeSubscriptionPlanText(locale: locale).day(charge.date))
+                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        }
+                        if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
+                        NativeSubscriptionCostAmount(money: charge.amount, today: today)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+#endif

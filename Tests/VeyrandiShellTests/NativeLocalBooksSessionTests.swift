@@ -10,7 +10,9 @@ struct NativeLocalBooksSessionTests {
     @Test func emptyRegistryCreationIsReviewedAndPublishesOnlyAcknowledgedOriginal() async throws {
         let registry = try LocalBooksTestingRegistry()
         let observer = LocalBooksTestingObserver()
-        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { observer.values.append($0) }
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil, now: Date.init) {
+            observer.values.append($0)
+        }
         await session.load()
         #expect(session.value?.books.isEmpty == true)
         await session.prepareCreation(name: "Replacement")
@@ -35,7 +37,9 @@ struct NativeLocalBooksSessionTests {
     @Test func renameOfTheOpenSpacePublishesTheRenamedRegistry() async throws {
         let registry = try LocalBooksTestingRegistry()
         let observer = LocalBooksTestingObserver()
-        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { observer.values.append($0) }
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil, now: Date.init) {
+            observer.values.append($0)
+        }
         await session.load()
         #expect(await session.create(name: "Synthetic home") == false)
         #expect(await session.create(name: "Synthetic home"))
@@ -50,7 +54,7 @@ struct NativeLocalBooksSessionTests {
 
     @Test func anotherNameAfterAFailedSaveCreatesTheSpaceWithThatName() async throws {
         let registry = try LocalBooksTestingRegistry()
-        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil, now: Date.init) { _ in }
         await session.load()
         #expect(await session.create(name: "Synthetic home") == false)
         let kept = try #require(session.creationReview)
@@ -62,7 +66,7 @@ struct NativeLocalBooksSessionTests {
 
     @Test func blankReplacementNameCannotProduceAReviewedCreation() async throws {
         let registry = try LocalBooksTestingRegistry()
-        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil, now: Date.init) { _ in }
         await session.load()
         await session.prepareCreation(name: "  ")
         #expect(session.creationReview == nil)

@@ -26,6 +26,7 @@ private struct SilentTranscriber: NativeCaptureTranscriber {
 }
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct NativeCaptureSessionSaveTests {
     private let today: FinancialDate
     private let locale = Locale(identifier: "en_US")
@@ -57,7 +58,7 @@ struct NativeCaptureSessionSaveTests {
                 try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         await ledger.load()
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-capture-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -80,7 +81,7 @@ struct NativeCaptureSessionSaveTests {
             session.text = "Coffee 4.50, lunch 12.00"
             session.analyze(today: today, locale: locale)
         }
-        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        await until { session.phase != .reading && session.phase != .analyzing }
         #expect(session.phase == .review)
         #expect(session.cards.count == cards)
     }

@@ -1,4 +1,3 @@
-import Foundation
 public import VeyrandiCore
 
 public struct NativeBudgetTime: Hashable, Sendable {
@@ -40,22 +39,23 @@ extension NativeBudgetPace {
     }
 }
 
-extension NativeLifeTime {
-    public func budgetPeriods(
-        plan: BudgetPlan, calculations: [BudgetPeriodCalculation], read: FinancialEngineRead, today: FinancialDate,
-        rates: [ExchangeRateBasis]
+extension NativeBudgetTime {
+    public static func periods(
+        in lifeTime: NativeLifeTime,
+        plan: BudgetPlan, calculations: [BudgetPeriodCalculation],
+        at context: (FinancialEngineRead, FinancialDate, [ExchangeRateBasis])
     ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
         guard plan.budget.definition.mode == .expenseLimit else { return [:] }
         var result: [EntityID<BudgetPeriod>: NativeBudgetTime] = [:]
         for period in plan.periods {
             guard let calculation = calculations.first(where: { $0.period == period.id }), calculation.isComplete,
                 let capacity = calculation.capacity,
-                let parts = NativeBudgetPace.lifeParts(plan: plan, period: period, at: (read, today, rates))
+                let parts = NativeBudgetPace.lifeParts(plan: plan, period: period, at: context)
             else { continue }
             result[period.id] = NativeBudgetTime(
                 limit: capacity.value, currency: plan.budget.definition.currency,
                 days: Set(parts.map(\.date)).sorted(), parts: parts,
-                basis: min(today, period.definition.dates.end), in: self)
+                basis: min(context.1, period.definition.dates.end), in: lifeTime)
         }
         return result
     }

@@ -238,13 +238,13 @@ struct NativePlanningDraftSessionBehaviorTests {
     @Test("A command that was never retained is cleared for a new review; a retained one is abandoned")
     func reviewAgainWithoutRetainedCommand() async throws {
         let fixture = try await DraftBehaviorFixture.make()
-        let unstaged = NativeBudgetSubmission(ledger: fixture.ledger)
+        let unstaged = NativePlanningSubmission<NativeBudgetPrepared>(ledger: fixture.ledger)
         #expect(unstaged.prepare(try fixture.prepare(limit: "20")))
         #expect(await unstaged.reviewAgain())
         #expect(unstaged.pending == nil && unstaged.failure == nil && !unstaged.saved)
 
         let prepared = try await fixture.stage(limit: "20")
-        let staged = NativeBudgetSubmission(ledger: fixture.ledger)
+        let staged = NativePlanningSubmission<NativeBudgetPrepared>(ledger: fixture.ledger)
         #expect(staged.prepare(prepared))
         #expect(await staged.reviewAgain())
         #expect(staged.pending == nil && fixture.ledger.pendingReviews.isEmpty)
@@ -332,7 +332,7 @@ private struct DraftBehaviorFixture {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: store,
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         let day = try FinancialDate(year: 2026, month: 9, day: 24)
         var input = NativeBudgetInput(spaceID: space, anchor: day, horizonEnd: day)

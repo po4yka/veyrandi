@@ -4,13 +4,13 @@
     import VeyrandiCore
 
     struct NativeOverviewDayCount: View {
+        let now: Date
         @Environment(\.nativeLongevity) private var longevity
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
 
         var body: some View {
             if let longevity, let count = longevity.model.count,
-                let days = longevity.model.remainingDays(now: NativeFinancialDay.instant(referenceDate))
+                let days = longevity.model.remainingDays(now: now)
             {
                 let text = Localizer(locale: locale)
                 let figure = text.dayCount(days)
@@ -69,7 +69,8 @@
             guard let longevity, let content, content.value != nil, !content.isLoading, !content.isSaving else {
                 return false
             }
-            return longevity.model.count != nil && !longevity.model.record.overviewOffered
+            return longevity.model.storage == .loaded && longevity.model.count != nil
+                && !longevity.model.record.overviewOffered
         }
 
         func body(content view: Content) -> some View {
@@ -85,7 +86,7 @@
                         blocks: blocks, mode: state.cashFlowMode, expectedRevision: state.revision)
                 else { return }
             }
-            longevity.markOverviewOffered()
+            await longevity.markOverviewOffered()
         }
     }
 #endif

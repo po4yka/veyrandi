@@ -51,6 +51,15 @@ struct NativeBudgetBarSegmentsTests {
         #expect(segments.overflow == width - gap / 2)
     }
 
+    @Test func anInvalidTrackCannotProduceAnInfiniteOverflowFrame() throws {
+        let bar = try NativeBudgetPaceFixture().bar(limit: "0", expenses: ["10"])
+        for proposal in [Double.infinity, .nan, -1, 0] {
+            let marks = bar.segments(width: proposal, cap: cap, gap: gap)
+            #expect(marks.limit == nil)
+            #expect(marks.overflow == nil)
+        }
+    }
+
     @Test func aMissingLimitOrCalculationHasNoParts() throws {
         let fixture = try NativeBudgetPaceFixture()
         let incomplete = try fixture.bar(limit: nil, expenses: ["10"]).segments(width: width, cap: cap, gap: gap)

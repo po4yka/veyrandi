@@ -8,7 +8,7 @@ struct NativeAnalysisAuthorityTests {
     func exactUnavailableStateNeverDispatches(_ reason: NativeAnalysisFailure) async throws {
         let fixture = try AnalysisPreparationFixture(), model = UnavailableAnalysisModel(reason)
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory())
+            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory(), now: Date.init)
         await #expect(throws: reason) { try await service.prepare(fixture.request) }
         #expect(await model.calls == 0)
     }
@@ -33,7 +33,7 @@ struct NativeAnalysisAuthorityTests {
             selectedUnits: original.selectedUnits, cutoff: original.cutoff,
             conversation: original.conversation)
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory())
+            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory(), now: Date.init)
         await #expect(throws: NativeAnalysisFailure.invalidConsent) { try await service.prepare(request) }
         #expect(await model.calls == 0)
     }
@@ -41,7 +41,7 @@ struct NativeAnalysisAuthorityTests {
     @Test func preparedHeaderCannotInventAnAcceptedBalance() async throws {
         let fixture = try AnalysisPreparationFixture(), model = ExecutionModel()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory())
+            repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory(), now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let fact = try #require(prepared.facts.first)
         let forgedFact = NativeAnalysisFact(
@@ -60,7 +60,7 @@ struct NativeAnalysisAuthorityTests {
     @Test func incompatibleModelOutputRetainsFailureWithoutAcceptedNarrative() async throws {
         let fixture = try AnalysisPreparationFixture(), model = InvalidAnalysisModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         guard case .saved(let failed, .current) = try await service.perform(prepared) else {
             Issue.record("Failure receipt lost"); return

@@ -7,7 +7,7 @@ import VeyrandiUI
 @MainActor
 enum NativeRateFeedComposition {
     static func session(_ store: any NativeCurrencyStore) async -> NativeCurrencySession {
-        let session = NativeCurrencySession(store: store, feeds: reader())
+        let session = NativeCurrencySession(store: store, feeds: reader(), now: Date.init)
         await session.load()
         if let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current) {
             Task { await session.refreshIfOld(today: today) }
@@ -20,7 +20,7 @@ enum NativeRateFeedComposition {
             if arguments.contains("-native-test-store") { return NativeRateFeedTestReader() }
         #endif
         do {
-            return try NativeCentralBankRates.live()
+            return try NativeCentralBankRates.live(now: Date.init)
         } catch {
             NativeFailureLog.record("central bank rates", error)
             return nil

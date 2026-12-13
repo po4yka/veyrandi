@@ -2,39 +2,8 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-
-    struct NativePurchaseCheckEntry: View {
-        @Environment(\.nativePurchases) private var purchases
-        @Environment(ShellState.self) private var shell
-        @State private var checking = false
-
-        var body: some View {
-            if purchases != nil || shell.selection == .planning {
-                Section {
-                    if shell.selection == .planning { NativePlanAheadEntries() }
-                    if let purchases { check(purchases) }
-                } header: {
-                    Text.shell("Plan ahead")
-                }
-            }
-        }
-
-        private func check(_ purchases: NativePurchaseSession) -> some View {
-            Button {
-                checking = true
-            } label: {
-                Label {
-                    Text.shell("Check a purchase")
-                } icon: {
-                    Image(systemName: "cart")
-                }
-            }
-            .accessibilityIdentifier("native.entry.checkPurchase")
-            .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
-        }
-    }
-
     struct NativePurchaseCheckForm: View {
+        @Environment(RouteDestination.self) private var destination
         let session: NativePurchaseSession
         var plan: NativePlan?
         var prefill: NativePurchaseCheckPrefill?
@@ -49,6 +18,7 @@
         @State private var note = ""
         @State private var amount = ""
         @State private var currency: Currency?
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var repeats: NativeRepeat?
         @State private var inParts = false
@@ -67,7 +37,8 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    NativePartsSection(enabled: $inParts, fields: $parts)
+                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
+                        .id("parts.\(currency?.code ?? "")")
                     if let check {
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
@@ -92,7 +63,7 @@
                     }
                 }
                 .onAppear(perform: fill)
-                .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+                .navigationDestination(for: ShellRoute.self) { destination.render($0) }
                 .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
                 .navigationDestination(isPresented: $scenario) { NativeIndependencePage(session: session) }
             }
@@ -115,10 +86,9 @@
             Section {
                 TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.check.name")
-                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.price")
-                Picker(selection: $currency) {
+                NativeLifeAmountField(title: "Price", text: $amount, identifier: "native.purchases.check.price")
+                    .id("price.\(currency?.code ?? "")")
+                Picker(selection: Binding(get: { currency }, set: chooseCurrency)) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")
@@ -191,6 +161,16 @@
             .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
         }
 
+    }
+
+    extension NativePurchaseCheckForm {
+        private func chooseCurrency(_ next: Currency?) {
+            guard next != currency else { return }
+            (amount, parts.fees, parts.interest) = drafts.change(
+                from: currency, to: next, current: (amount, parts.fees, parts.interest), empty: ("", "", ""))
+            currency = next
+        }
+
         private var currencies: [Currency] {
             var seen: Set<String> = []
             return (ledger.book?.units ?? []).filter { $0.metadata.state.isActive }.map(\.currency)
@@ -210,7 +190,7 @@
         }
 
         private var similarRecords: [EntityID<LedgerEvent>] {
-            guard let price, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let price, let book = ledger.book, let today = ledger.financialDay(referenceDate) else {
                 return []
             }
             let payees = NativePurchaseEnvelopes.payees(named: name.trimmingCharacters(in: .whitespaces), in: book)
@@ -218,13 +198,19 @@
             return NativePurchaseChecks.similarRecordsIfAvailable(input, ledger: book, today: today)
         }
 
+        private var partsIssue: LocalizedStringKey? {
+            guard inParts, let currency else { return nil }
+            return parts.issue(currency: currency, locale: locale)
+        }
+
         private var terms: NativePayInParts? {
             guard inParts, let price else { return nil }
-            return parts.terms(currency: price.currency, locale: locale)
+            return parts.terms(currency: price.currency, locale: locale, now: ledger.now())
         }
 
         private var check: NativePurchaseCheck? {
-            guard let price, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard !inParts || terms != nil, let price, let read = ledger.financialRead,
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             let payees = NativePurchaseEnvelopes.payees(
                 named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)
@@ -236,7 +222,7 @@
                 input,
                 context: .init(
                     read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
-                    now: Date()))
+                    now: ledger.now()))
         }
     }
 
@@ -247,7 +233,7 @@
 
     extension NativePurchaseCheckForm {
         fileprivate func newBudget() -> NativeBudgetInputItem? {
-            guard let day = NativeFinancialDay.current(referenceDate), let end = day.addingDaysIfInRange(365) else {
+            guard let day = ledger.financialDay(referenceDate), let end = day.addingDaysIfInRange(365) else {
                 return nil
             }
             return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
@@ -276,7 +262,7 @@
         private func wait(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) throws
             -> NativePurchaseWait
         {
-            let now = Date()
+            let now = ledger.now()
             var wait = try NativePurchaseWait(
                 id: waitID, plan: planID, name: name, price: check.price, category: category, startedAt: now,
                 tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
@@ -310,7 +296,7 @@
             let plan: NativePlan
             do {
                 wait = try self.wait(check, outcome: .bought(event: nil), days: 0)
-                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
+                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: ledger.now())
             } catch {
                 failed = true
                 return

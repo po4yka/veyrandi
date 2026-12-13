@@ -221,3 +221,19 @@ public protocol NativePurchaseDecisionStore: Sendable {
     func read() async throws -> NativePurchaseBook
     func save(_ book: NativePurchaseBook, expectedRevision: Revision) async throws -> NativePurchaseBook
 }
+
+extension NativeLifeTime {
+    public init?(settings: NativePurchaseSettings, jobs: [NativeJob], rates: [ExchangeRateBasis]?) {
+        if let id = settings.payJob, let job = jobs.first(where: { $0.id == id && !$0.archived }) {
+            basis = .job(
+                job.terms.map {
+                    LifeTimePayTerms(starts: $0.starts, definition: $0.definition, referenceHours: $0.referenceHours)
+                })
+        } else if let rate = settings.payPerHour {
+            basis = .rate(rate)
+        } else {
+            return nil
+        }
+        self.rates = rates ?? []
+    }
+}

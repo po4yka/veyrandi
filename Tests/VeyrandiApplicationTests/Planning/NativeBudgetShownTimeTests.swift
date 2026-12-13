@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -146,7 +145,8 @@ struct NativeBudgetShownTimeTests {
         let today = try fixture.day(9, 24)
         let results = try #require(try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today).calculation.value)
         let time = try lifeTime("10", then: "20", from: fixture.day(9, 10))
-        let periods = time.budgetPeriods(plan: plan, calculations: results, read: read, today: today, rates: [])
+        let periods = NativeBudgetTime.periods(
+            in: time, plan: plan, calculations: results, at: (read, today, []))
         let september = try fixture.period(plan, 9)
         let result = try #require(results.first { $0.period == september.id })
         let shown = try #require(periods[september.id])
@@ -155,7 +155,8 @@ struct NativeBudgetShownTimeTests {
         #expect(NativeLifeTime.follows(shown.spent, result.spending.value) == nil)
         let flat = try lifeTime("20", then: "20", from: fixture.day(9, 10))
         let agreeing = try #require(
-            flat.budgetPeriods(plan: plan, calculations: results, read: read, today: today, rates: [])[september.id])
+            NativeBudgetTime.periods(in: flat, plan: plan, calculations: results, at: (read, today, []))[
+                september.id])
         #expect(NativeLifeTime.follows(agreeing.spent, result.spending.value) != nil)
     }
 

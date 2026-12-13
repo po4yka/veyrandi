@@ -128,10 +128,10 @@
                         HStack {
                             Button {
                                 var draft = NativeEntryDraft(
-                                    spaceID: session.ledger.spaceID, date: today,
+                                    spaceID: session.spaceID, date: today,
                                     inputLocaleIdentifier: locale.identifier)
                                 draft.source = session.unit.map {
-                                    .init(spaceID: session.ledger.spaceID, id: $0.id)
+                                    .init(spaceID: session.spaceID, id: $0.id)
                                 }
                                 draft.note = passage
                                 openForm(draft) { session.ignore(passage) }
@@ -163,7 +163,7 @@
         }
 
         private func accountName(_ unit: AccountUnit) -> String {
-            let name = session.ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
+            let name = session.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
             return name + " · " + unit.currency.code
         }
     }

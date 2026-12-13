@@ -33,3 +33,9 @@ extension NativeSubscriptionPlan {
         do { return try make(plans: plans, today: today, reportingCurrency: reportingCurrency) } catch { return nil }
     }
 }
+
+extension NativeMonthStep {
+    public static func stepIfAvailable(_ range: FinancialDateRange, by months: Int) -> FinancialDateRange? {
+        do { return try step(range, by: months) } catch { return nil }
+    }
+}

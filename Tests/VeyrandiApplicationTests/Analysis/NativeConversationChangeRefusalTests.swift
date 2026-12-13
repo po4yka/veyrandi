@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -22,7 +23,7 @@ struct NativeConversationChangeRefusalTests {
         let fixture = try SpendingFixture()
         let service = NativeAnalysisService(
             repository: try SpendingRepository(fixture.read), model: ChangeModel(change: change),
-            history: SpendingHistory())
+            history: SpendingHistory(), now: Date.init)
         let prepared = try await service.prepare(fixture.request())
         guard case .saved(let record, _) = try await service.perform(prepared) else {
             throw NativeAnalysisFailure.generationFailed

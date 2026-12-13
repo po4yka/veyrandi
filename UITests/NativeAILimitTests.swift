@@ -2,6 +2,40 @@ import Foundation
 import XCTest
 
 extension NativeEntryTests {
+    func testHiddenMonthlyLimitStaysPrivateOnFocus() {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-ai", "ready",
+            ])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("aiAnalysis", in: app)
+        let limit = app.buttons["native.ai.limit"]
+        for _ in 0..<6 where !limit.isHittable { app.swipeUp() }
+        limit.tap()
+        let field = app.textFields["native.ai.limit.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap()
+        field.typeText("37.42")
+        app.buttons["native.ai.limit.save"].tap()
+        XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(limit.label.contains("37.42"))
+        app.navigationBars.buttons.firstMatch.tap()
+        let hide = app.shellElement("shell.settings.amounts")
+        for _ in 0..<6 where !hide.isHittable { app.swipeDown() }
+        setShellSwitch(hide, to: "1")
+        XCTAssertTrue(waitForShell(hide, property: "value", equals: "1"))
+        openSettingsPage("aiAnalysis", in: app)
+        for _ in 0..<6 where !limit.isHittable { app.swipeUp() }
+        limit.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((field.value as? String ?? "").contains("37"))
+        field.tap()
+        XCTAssertFalse((field.value as? String ?? "").contains("37"))
+        field.typeText("9")
+        XCTAssertTrue(waitForShell(field, property: "value", equals: "9"))
+    }
+
     func testASendOverTheMonthlyLimitIsRefusedWithAClearMessage() async {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-ai", "ready"])

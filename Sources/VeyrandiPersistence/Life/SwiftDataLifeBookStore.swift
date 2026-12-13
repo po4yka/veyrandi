@@ -28,7 +28,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
         let configuration = ModelConfiguration(
             "LifeTools", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
         let gate = gate
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let opened = try ModelContainer(for: schema, configurations: [configuration])
             if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: storeURL) }
@@ -72,7 +72,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
 
     static func install(_ book: NativeLifeBook, storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataLifeBookStore(storeURL: storeURL, spaceID: spaceID)
-        try store.gate.criticalSection.withLock { _ in
+        try store.gate.withLock {
             let context = store.makeContext()
             guard try context.fetch(FetchDescriptor<StoredLifeBook>()).isEmpty else {
                 throw DomainValidationError.conflict

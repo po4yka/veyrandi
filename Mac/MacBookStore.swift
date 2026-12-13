@@ -58,11 +58,32 @@ struct MacBookStore: Sendable {
         return services.contains("CloudKit") && containers.contains(CloudKitSyncTransport.containerIdentifier)
     }
 
+    struct Mount: Sendable {
+        let repository: SwiftDataLedgerRepository
+        let read: FinancialEngineRead
+        let engine: NativeSyncEngine?
+        let commands: NativeBookCommands
+        let pending: NativeReviewedLedgerCommand?
+    }
+
+    @concurrent func mount(_ book: NativeLocalBook) async throws -> Mount {
+        let repository = try await self.repository(for: book)
+        let current = try await repository.read(spaceID: book.spaceID)
+        let engine = try self.engine(for: book.spaceID, repository: repository)
+        let reviews = try SwiftDataLedgerCommandReviewStore(
+            storeURL: book.storeURL(.reviews, in: root), spaceID: book.spaceID)
+        let commands = NativeBookCommands(
+            repository: repository, reviews: reviews,
+            executor: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews))
+        let pending = try await commands.pendingEntry(in: current)
+        return Mount(repository: repository, read: current, engine: engine, commands: commands, pending: pending)
+    }
+
     @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
         try SwiftDataLedgerRepository(
             storeURL: book.ledgerURL(in: root), spaceID: book.spaceID, localOwner: owner,
             access: NativeSpaceAccessDisk(root: root), attachmentsURL: book.storeURL(.attachments, in: root),
-            syncRoot: root)
+            syncRoot: root, clock: Date.init)
     }
 
     func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) throws -> NativeSyncEngine? {

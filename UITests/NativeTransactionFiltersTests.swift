@@ -90,6 +90,18 @@ final class NativeTransactionFiltersTests: XCTestCase {
         XCTAssertTrue(recent.firstMatch.waitForNonExistence(timeout: shellTimeout))
     }
 
+    func testIncomeOnlyDayAnnouncesTheRecordWithoutItsAmount() {
+        let app = launchPreparedShell(.filterSource.income("31.25"), ShellLaunch.english)
+        selectShellRoot(.transactions, in: app)
+        chooseRootMoreItem("shell.more.calendar", in: app)
+        let today = Calendar(identifier: .gregorian).component(.day, from: Date())
+        let cell = app.buttons["native.calendar.day.\(today)"]
+        XCTAssertTrue(cell.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(cell.value as? String, "1 record")
+        XCTAssertFalse(cell.label.contains("31.25"))
+        attach("Recorded income-only day", app)
+    }
+
     func testDraftsBlockResumesAndCalendarDayAndPlannedRowsFilter() async {
         let app = launchPreparedShell(.filterSource.expense("12.50", note: "Lunch note"), ShellLaunch.english)
         app.shellElement("shell.toolbar.add").tap()

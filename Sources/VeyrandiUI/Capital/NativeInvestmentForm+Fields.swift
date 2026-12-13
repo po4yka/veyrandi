@@ -46,7 +46,7 @@
         var completion: some View {
             LumenForm {
                 Text.shell("Holding saved").accessibilityIdentifier("native.investment.saved")
-                if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
+                if let pending, ledger.book?.accepted(pending.command) == true {
                     acceptedSummary(pending)
                 }
                 Button {
@@ -108,10 +108,10 @@
                 if pending == nil {
                     guard let opening else { return }
                     pending = try NativeInvestmentPreparation.prepare(
-                        input, opening: opening, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, opening: opening, read: read, deviceID: ledger.deviceID, at: ledger.now())
                 }
                 guard let pending else { return }
-                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
                 failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
                 focused = nil
             } catch { failed = true }

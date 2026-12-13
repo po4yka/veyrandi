@@ -24,7 +24,8 @@ public struct LifeTableProjection: Hashable, Sendable {
     public let openRates: [Double]
 
     public init(years: [Int], probabilities: [[Double]], openRates: [Double]) throws {
-        guard years.count >= 2, zip(years, years.dropFirst()).allSatisfy({ $0 < $1 }),
+        guard years.count >= 2, years.allSatisfy({ (1...9999).contains($0) }),
+            zip(years, years.dropFirst()).allSatisfy({ $0 < $1 }),
             probabilities.count == years.count, openRates.count == years.count,
             let width = probabilities.first?.count, width > 0, probabilities.allSatisfy({ $0.count == width })
         else {
@@ -107,7 +108,7 @@ public struct LifeTable: Hashable, Sendable {
         guard probabilities.allSatisfy({ $0 > 0 && $0 < 1 }) else {
             throw DomainValidationError.invalidValue("death probability between 0 and 1 required")
         }
-        guard let openRate, openRate.isFinite, openRate > 0 else {
+        guard let openRate, openRate.isFinite, openRate > 0, (1 / openRate).isFinite else {
             throw DomainValidationError.invalidValue("finite positive open-class death rate required")
         }
         guard projection.map({ $0.openAge == probabilities.count }) ?? true else {

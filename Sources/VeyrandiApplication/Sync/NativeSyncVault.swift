@@ -86,7 +86,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     public static let listLimit = 200
 
     public private(set) var format = Self.format
-    public var counter: UInt64 = 0
+    public private(set) var counter: UInt64 = 0
     private let space: UUID
     private var bookKey: Data?
     private var kitCode: Data?
@@ -96,14 +96,14 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     public private(set) var otherCopies: [Data] = []
     public private(set) var kitMarks: [Data] = []
     public private(set) var firstReads: [NativeSyncFirstRead] = []
-    public var lostCopy = false
+    public private(set) var lostCopy = false
     public private(set) var refusedZones: [NativeSyncRefusedZone] = []
     public private(set) var refusedRecords: [Data] = []
-    public var refusedDamaged = false
-    public var stop: NativeSyncStop?
-    public var stops = 0
-    public var wrongCodes = 0
-    public var turnOn: NativeSyncTurnOnMark?
+    public private(set) var refusedDamaged = false
+    public private(set) var stop: NativeSyncStop?
+    public private(set) var stops = 0
+    public private(set) var wrongCodes = 0
+    public private(set) var turnOn: NativeSyncTurnOnMark?
 
     public init(spaceID: SpaceID) { space = spaceID.rawValue }
 
@@ -136,7 +136,8 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
 
     @discardableResult
     public mutating func enter(
-        _ copy: NativeSyncLastCopy, key: NativeSyncKey, kit: NativeSyncRecoveryKit, kitMark: Data
+        _ copy: NativeSyncLastCopy, key: NativeSyncKey, kit: NativeSyncRecoveryKit, kitMark: Data,
+        turnOn record: NativeSyncKeyRecord? = nil
     ) -> Bool {
         var complete = true
         if lastCopy?.salt != copy.salt {
@@ -165,9 +166,60 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
         stop = nil
         lostCopy = false
         wrongCodes = 0
+        turnOn = record.map(NativeSyncTurnOnMark.init)
         boundParentKeys()
         return complete
     }
+
+    public func isOlder(than other: Self) -> Bool { counter < other.counter }
+
+    public func written(over current: Self?) throws -> Self {
+        guard counter == current?.counter ?? 0 else { throw NativeSyncError.operationConflict }
+        var next = self
+        next.counter = (current?.counter ?? 0) + 1
+        return next
+    }
+
+    public mutating func follow(_ current: Self?) { counter = current?.counter ?? 0 }
+
+    public var earlierCopySalts: Set<Data> {
+        Set(leftCopies.map(\.salt) + otherCopies).subtracting([lastCopy?.salt].compactMap(\.self))
+    }
+
+    public func hasLeftCopy(salt: Data) -> Bool { leftCopies.contains { $0.salt == salt } }
+
+    public static func parentList(
+        of vault: Self?, others: [NativeSyncParentKey], carriedOfOthers: [NativeSyncParentKey]
+    ) -> [NativeSyncParentKey] {
+        NativeSyncParentKey.parentList(
+            others: others, last: vault?.lastCopy?.parentKey, left: vault?.leftCopies.compactMap(\.parentKey) ?? [],
+            carriedOfLast: vault?.lastCopy?.carried ?? [], carriedOfOthers: carriedOfOthers)
+    }
+
+    public var turningOn: Bool { turnOn != nil }
+
+    public func marksTurnOn(_ record: NativeSyncKeyRecord?) -> Bool { turnOn?.marks(record) == true }
+
+    public mutating func endTurnOn() { turnOn = nil }
+
+    public mutating func storeStop(_ reason: NativeSyncStop.Reason, at date: Date) {
+        stop = .init(reason: reason, storedAt: date)
+        stops += 1
+    }
+
+    public mutating func answerNo(damaged: Bool, refusing zones: [NativeSyncRefusedZone]) {
+        if damaged { refusedDamaged = true }
+        for zone in zones { refuse(zone: zone) }
+        stop = nil
+    }
+
+    public mutating func noteAccountRecordRead() { refusedDamaged = false }
+
+    public mutating func noteCopyLost() { lostCopy = true }
+
+    public mutating func noteCopyFound() { lostCopy = false }
+
+    public mutating func countWrongCode() { wrongCodes += 1 }
 
     public mutating func addOtherCopy(_ salt: Data) -> Bool {
         guard !otherCopies.contains(salt) else { return true }

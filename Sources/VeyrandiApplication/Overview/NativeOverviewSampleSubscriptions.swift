@@ -13,10 +13,10 @@ extension NativeOverviewSampleLedger {
             id: .init(id(301 + index * 10)), metadata: metadata, effective: .init(start: first, end: horizon.end),
             settings: .init(schedule: schedules[index], clock: .init(timeZoneIdentifier: "UTC")))
         let rule = try RecurrenceRule(
-            id: .init(id(302 + index * 10)), metadata: metadata, name: names[index],
+            id: .init(id(302 + index * 10)), metadata: metadata, name: dataset.name(names[index]),
             terms: [.init(spaceID: dataset.scope.spaceID, id: terms.id)])
         let subscription = try Subscription(
-            id: .init(id(303 + index * 10)), metadata: metadata, name: names[index],
+            id: .init(id(303 + index * 10)), metadata: metadata, name: dataset.name(names[index]),
             recurrence: .init(spaceID: dataset.scope.spaceID, id: rule.id))
         let price = try SubscriptionTerms(
             id: .init(id(304 + index * 10)), metadata: metadata,

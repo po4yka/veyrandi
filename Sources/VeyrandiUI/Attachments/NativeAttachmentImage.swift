@@ -36,20 +36,18 @@ enum NativeAttachmentImage {
     }
 
     @concurrent
-    static func file(_ url: URL) async throws -> (Data, String) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    static func file(_ url: URL, using files: any NativeSelectedFileReading) async throws -> (Data, String) {
         let type = UTType(filenameExtension: url.pathExtension)
-        let isPDF = type?.conforms(to: .pdf) == true
-        guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize else {
-            throw NativeAttachmentFailure.unsupported
-        }
-        guard size <= (isPDF ? NativeAttachmentContent.byteLimit : readLimit) else {
+        let limit = type?.conforms(to: .pdf) == true ? NativeAttachmentContent.byteLimit : readLimit
+        let data: Data
+        do {
+            data = try await files.read(url, maximumBytes: limit)
+        } catch NativeSelectedFileError.tooLarge {
             throw NativeAttachmentFailure.tooLarge
-        }
-        guard let prepared = prepared(try Data(contentsOf: url), type: type) else {
+        } catch NativeSelectedFileError.unsupported {
             throw NativeAttachmentFailure.unsupported
         }
+        guard let prepared = prepared(data, type: type) else { throw NativeAttachmentFailure.unsupported }
         return prepared
     }
 

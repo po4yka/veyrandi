@@ -111,6 +111,6 @@ struct NativeAgentApprovalRecoveryTests {
         return try SwiftDataLedgerRepository(
             storeURL: fixture.folder.appending(path: "ledger.sqlite"), spaceID: fixture.space,
             localOwner: LocalIdentity(id: principal, displayName: "Local owner"),
-            commitObserver: { if $0 == stage { throw CocoaError(.fileWriteUnknown) } })
+            commitObserver: { if $0 == stage { throw CocoaError(.fileWriteUnknown) } }, clock: Date.init)
     }
 }

@@ -7,6 +7,7 @@
     struct NativePlanScenarioResultSection: View {
         let result: NativePlanScenarioResult
         let locale: Locale
+        let today: FinancialDate?
 
         var body: some View {
             Section {
@@ -18,7 +19,7 @@
                 }
                 ForEach(result.points) { point in
                     LabeledContent {
-                        NativePlanAmount(value: point.balance, meaning: .level)
+                        NativePlanAmount(value: point.balance, meaning: .level, today: today)
                     } label: {
                         Text(verbatim: NativePlanText.day(point.date, locale: locale))
                     }
@@ -38,7 +39,7 @@
 
         private func figure(_ title: LocalizedStringKey, _ value: Money, id: String) -> some View {
             LabeledContent {
-                NativePlanAmount(value: value, meaning: .level)
+                NativePlanAmount(value: value, meaning: .level, today: today)
             } label: {
                 Text.shell(title)
             }

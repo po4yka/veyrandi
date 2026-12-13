@@ -22,7 +22,8 @@ struct NativeLedgerIdentityTests {
         context.insert(header)
         try LedgerRows.write(book, replacing: LedgerBook(spaceID: fixture.space), header: header, in: context)
         try context.save()
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.invalidArchive) {
             try await repository.read(spaceID: fixture.space)
         }
@@ -36,13 +37,15 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let first = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let first = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let original = try await first.read(spaceID: fixture.space)
         #expect(original.ledger.accounts.isEmpty)
         #expect(original.ledger.events.isEmpty)
         #expect(original.basis.principal == fixture.owner.id)
         #expect(original.basis.principal.rawValue != fixture.device)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let restored = try await reopened.read(spaceID: fixture.space)
         #expect(restored == original)
     }
@@ -52,11 +55,13 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let accepted = try await writer.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let other = try LocalIdentity(displayName: "Another synthetic owner")
-        let denied = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: other)
+        let denied = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: other, clock: Date.init)
         await #expect(throws: DomainValidationError.invalidState("local ledger owner mismatch")) {
             try await denied.read(spaceID: fixture.space)
         }
@@ -73,13 +78,15 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let command = try fixture.setup()
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let accepted = try await writer.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(accepted.read.ledger == accepted.application.book)
         #expect(accepted.read.basis.storeGeneration == accepted.application.book.generation)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let replay = try await reopened.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(replay.application.replayed)
         #expect(replay.application.result == accepted.application.result)
@@ -101,7 +108,8 @@ struct NativeLedgerIdentityTests {
             let records = try ModelContext(container).fetch(FetchDescriptor<StoredLedgerRecord>())
             return Dictionary(uniqueKeysWithValues: records.map { ($0.persistentModelID, $0.payload) })
         }
-        let repo = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repo = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let setup = try await repo.commit(
             fixture.setup(), expectedBasis: repo.read(spaceID: fixture.space).basis, at: fixture.instant)
         let before = try rows()
@@ -109,11 +117,38 @@ struct NativeLedgerIdentityTests {
             fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
             at: fixture.instant)
         let after = try rows()
+        let event = try #require(result.read.ledger.events.first)
+        #expect(result.read.ledger.event(id: event.id) == event)
+        let records = try ModelContext(container).fetch(FetchDescriptor<StoredLedgerRecord>())
+        #expect(records.filter { $0.section == "events" }.map(\.rowKey) == [event.id.rawValue.uuidString])
+        #expect(
+            Set(records.filter { $0.section == "journal" }.map(\.rowKey))
+                == Set(result.read.ledger.journal.map { $0.command.identity.operationID.uuidString }))
         #expect(!before.isEmpty)
         #expect(after.count == before.count + 3)
         #expect(before.allSatisfy { after[$0.key] == $0.value })
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == result.read)
+    }
+
+    @Test func aReceiptStoredUnderAnotherOperationIDCannotBeRead() throws {
+        let fixture = try NativeLedgerFixture()
+        let schema = LedgerRows.schema
+        let container = try ModelContainer(
+            for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let context = ModelContext(container)
+        let header = StoredLedgerHead(spaceID: fixture.space.rawValue)
+        context.insert(header)
+        let empty = try LedgerBook(spaceID: fixture.space)
+        let book = try empty.applying(fixture.setup(), at: fixture.instant).book
+        try LedgerRows.write(book, replacing: empty, header: header, in: context)
+        try context.save()
+        let rows = try context.fetch(FetchDescriptor<StoredLedgerRecord>())
+        let receipt = try #require(rows.first { $0.section == "journal" })
+        receipt.rowKey = UUID().uuidString
+        try context.save()
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try LedgerRows.read(header, in: context) }
     }
 
     @Test func compressedReceiptsKeepPayloadIdentityAndRejectInvalidExpansionBounds() throws {
@@ -143,6 +178,37 @@ struct NativeLedgerIdentityTests {
 }
 
 struct NativeExpiredLedgerStorageTests {
+    @Test func failedSyncCleanupRetriesAndRejectsLateCopiesAfterRestart() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let obstruction = folder.appending(path: "sync")
+        try Data("blocked".utf8).write(to: obstruction)
+        let retirement = try #require(LedgerPayloadRetirement(attachmentsURL: nil, syncRoot: folder))
+        let event = try fixture.transfer()
+        let command = try fixture.command("expired", [.event(event)])
+        let setup = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let added = try setup.applying(command, at: fixture.instant).book
+        let held = try LedgerSyncJournal.syncCommands(added, orders: nil)
+        let stale = NativeSyncState(held: held)
+        let id = command.identity.operationID
+        let purged = try LedgerBook(
+            spaceID: fixture.space, execution: .init(purgedEventIDs: [event.id], purgedOperationIDs: [id]))
+        await #expect(throws: CocoaError.self) { try await retirement.retire(in: purged) }
+        try FileManager.default.removeItem(at: obstruction)
+        let disk = NativeSyncStateDisk(root: folder)
+        try await disk.save(stale, spaceID: fixture.space)
+        #expect(try await disk.read(spaceID: fixture.space)?.held == held)
+        try await retirement.retire(in: purged)
+        let retained = held.filter { $0.operationID != id }
+        #expect(retained.count == 1)
+        #expect(try await disk.read(spaceID: fixture.space)?.held == retained)
+        let reopened = NativeSyncStateDisk(root: folder)
+        try await reopened.save(stale, spaceID: fixture.space)
+        #expect(try await reopened.read(spaceID: fixture.space)?.held == retained)
+    }
+
     @Test func expiryRemovesStoredPayloadAndRestartCompletesAttachmentCleanup() async throws {
         let fixture = try NativeLedgerFixture()
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -191,6 +257,9 @@ struct NativeExpiredLedgerStorageTests {
 
         let compacted = try await handle(expiry).read(spaceID: fixture.space)
         #expect(compacted.ledger.events == [survivor])
+        #expect(compacted.ledger.event(id: survivor.id) == survivor)
+        #expect(compacted.ledger.event(id: event.id) == nil)
+        #expect(compacted.ledger.receipt(for: original.identity.operationID) == nil)
         #expect(compacted.ledger.trash.isEmpty)
         #expect(compacted.ledger.execution.purgedEventIDs == [event.id])
         #expect(compacted.ledger.execution.purgedOperationIDs.contains(original.identity.operationID))

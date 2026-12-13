@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -30,7 +30,12 @@ public final class NativeAnalysisSession {
     private var scope: SpaceID?
     private(set) var language: NativeAnalysisLanguage?
 
-    public init(service: NativeAnalysisService) { self.service = service }
+    private let now: @Sendable () -> Date
+
+    public init(service: NativeAnalysisService, now: @escaping @Sendable () -> Date) {
+        self.service = service
+        self.now = now
+    }
 
     @discardableResult
     public func load(spaceID: SpaceID, language: NativeAnalysisLanguage) async -> Bool {
@@ -224,6 +229,9 @@ public final class NativeAnalysisSession {
         } catch { failure = .historyUnavailable; return false }
     }
 
+}
+
+extension NativeAnalysisSession {
     private func sourceFailure(
         expected: CalculationReadBasis, current: CalculationReadBasis
     ) -> NativeAnalysisFailure {
@@ -232,13 +240,11 @@ public final class NativeAnalysisSession {
         else { return .accessChanged }
         return .staleReview
     }
-}
 
-extension NativeAnalysisSession {
     public func loadTrash() async {
         guard let scope else { return }
         do {
-            trashed = try await service.trashed(spaceID: scope, at: Date())
+            trashed = try await service.trashed(spaceID: scope, at: now())
         } catch {
             trashed = []
             failure = .historyUnavailable
@@ -248,7 +254,7 @@ extension NativeAnalysisSession {
     @discardableResult
     public func trash(runID: EntityID<AnalysisRun>) async -> Bool {
         guard let scope, !isRunning else { return false }
-        do { try await service.trash(runID: runID, spaceID: scope, at: Date()) } catch { return false }
+        do { try await service.trash(runID: runID, spaceID: scope, at: now()) } catch { return false }
         if case .saved(let record, _) = delivery, record.prepared.request.run.id == runID { delivery = nil }
         await reloadHistory(spaceID: scope)
         await loadTrash()
@@ -258,7 +264,7 @@ extension NativeAnalysisSession {
     @discardableResult
     public func restore(runID: EntityID<AnalysisRun>) async -> Bool {
         guard let scope else { return false }
-        do { try await service.restore(runID: runID, spaceID: scope, at: Date()) } catch { return false }
+        do { try await service.restore(runID: runID, spaceID: scope, at: now()) } catch { return false }
         await reloadHistory(spaceID: scope)
         await loadTrash()
         return true

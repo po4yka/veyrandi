@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Check the previous save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте предыдущее сохранение"
+          }
+        }
+      }
+    },
+    "Could not confirm the save. Check the book and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить сохранение. Проверьте книгу и повторите попытку."
+          }
+        }
+      }
+    },
+    "Discard if unsaved": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить, если не сохранено"
+          }
+        }
+      }
+    },
+    "Retry original save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить сохранение"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "ru": {
@@ -1173,6 +1213,26 @@
         }
       }
     },
+    "Replace the token file?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить файл токенов?"
+          }
+        }
+      }
+    },
+    "Replace tokens": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить токены"
+          }
+        }
+      }
+    },
     "Request for the agent": {
       "localizations": {
         "ru": {
@@ -1339,6 +1399,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать комплект восстановления"
+          }
+        }
+      }
+    },
+    "The token file cannot be read. Continue to make a new token and revoke the earlier tokens.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл токенов. Если продолжить, приложение создаст новый токен и отзовёт прежние."
           }
         }
       }
@@ -1689,6 +1759,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вероятно, на другом устройстве удалили устройство. Введите код комплекта, который оно показывает."
+          }
+        }
+      }
+    },
+    "After %@, did you remove a device or replace the iCloud copy on another device?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После %@ вы удаляли устройство или заменяли копию в iCloud на другом устройстве?"
           }
         }
       }

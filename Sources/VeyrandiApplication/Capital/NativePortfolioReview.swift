@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -187,7 +186,7 @@ public enum NativePortfolioTargetsPreparation {
                 $0.asset.id.rawValue.uuidString + ":" + String($0.asset.metadata.revision.rawValue) + ":"
                     + ($0.allocationTarget?.canonicalString ?? "")
             }
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: request.operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: owners.map { .investmentAsset($0) }, authorDeviceID: deviceID, detailedHistory: true)

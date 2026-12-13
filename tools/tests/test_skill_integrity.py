@@ -198,7 +198,7 @@ class SkillIntegrityTests(unittest.TestCase):
         self.assert_fails("Missing trigger clause: ios-build-test")
         self.edit(path, "Helps with", "Use on")
         self.assert_passes()
-        swift = (self.root / ".agents/skills/swift-concurrency/SKILL.md").read_text().split("---")[1]
+        swift = (self.root / ".agents/skills/core-data-expert/SKILL.md").read_text().split("---")[1]
         self.assertNotRegex(swift, r"\bUse (when|for)\b")
 
     def test_orphan_reference_in_a_local_skill_fails(self):
@@ -208,7 +208,7 @@ class SkillIntegrityTests(unittest.TestCase):
         self.assert_fails("Orphan reference: ios-build-test/references/extra-notes.md")
         self.edit(".agents/skills/ios-build-test/SKILL.md", "# ", "Load extra-notes.md for notes.\n\n# ")
         self.assert_passes()
-        self.assertTrue((self.root / ".agents/skills/swift-concurrency/references/_index.md").exists())
+        self.assertTrue((self.root / ".agents/skills/core-data-expert/references/_index.md").exists())
 
     def test_missing_neighbor_clause_fails(self):
         path = ".agents/skills/ios-motion-design/SKILL.md"

@@ -23,7 +23,8 @@ struct NativeBackupAttachmentTests {
         let space = original.source.basis.spaceID
         let owner = try LocalIdentity(id: original.source.basis.principal, displayName: "Synthetic restore owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init
+        )
         let unit = try #require(original.source.ledger.units.first)
         let instant = Date(timeIntervalSince1970: 200)
         let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
@@ -95,7 +96,7 @@ struct NativeBackupAttachmentTests {
 
         let repository = try SwiftDataLedgerRepository(
             storeURL: destination.ledgerURL(in: scenario.fixture.root), spaceID: destination.spaceID,
-            localOwner: scenario.owner)
+            localOwner: scenario.owner, clock: Date.init)
         let restored = try #require(try await repository.read(spaceID: destination.spaceID).ledger.events.first)
         #expect(restored.id != scenario.event.id)
         let store = try SwiftDataAttachmentStore(
@@ -131,7 +132,7 @@ struct NativeBackupAttachmentTests {
             storeURL: destination.storeURL(.attachments, in: scenario.fixture.root), spaceID: destination.spaceID)
         let repository = try SwiftDataLedgerRepository(
             storeURL: destination.ledgerURL(in: scenario.fixture.root), spaceID: destination.spaceID,
-            localOwner: scenario.owner)
+            localOwner: scenario.owner, clock: Date.init)
         let restored = try #require(try await repository.read(spaceID: destination.spaceID).ledger.events.first)
         let attachment = try #require(try await store.attachments(for: .event(restored.id)).first)
         #expect(try await store.content(of: attachment.id) == body)
@@ -145,7 +146,7 @@ struct NativeBackupAttachmentTests {
         let space = scenario.source.basis.spaceID
         let repository = try SwiftDataLedgerRepository(
             storeURL: scenario.fixture.root.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: scenario.owner)
+            localOwner: scenario.owner, clock: Date.init)
         let command = try LedgerCommand(
             identity: .init(
                 payloadDigest: "synthetic trash",
@@ -172,7 +173,7 @@ struct NativeBackupAttachmentTests {
         let destination = try #require(accepted.receipt.destinations.first?.book)
         let restoredRepository = try SwiftDataLedgerRepository(
             storeURL: destination.ledgerURL(in: scenario.fixture.root), spaceID: destination.spaceID,
-            localOwner: scenario.owner)
+            localOwner: scenario.owner, clock: Date.init)
         let restored = try await restoredRepository.read(spaceID: destination.spaceID)
         let event = try #require(restored.ledger.trash.first?.priorEvents.first)
         let store = try SwiftDataAttachmentStore(

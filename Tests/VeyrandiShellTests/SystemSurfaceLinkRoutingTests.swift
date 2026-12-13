@@ -92,8 +92,8 @@ struct SystemSurfaceLinkRoutingTests {
         let month = try FinancialDate(year: try #require(now.year), month: try #require(now.month), day: 1)
         state.overviewMonth = try #require(Calendar.current.date(byAdding: .year, value: -1, to: Date()))
         state.selection = .capital
-        state.open(.upcoming(spaceID: space), mountedSpaceID: space)
-        state.open(.overview(spaceID: space, month: month), mountedSpaceID: space)
+        state.open(.upcoming(spaceID: space), mountedSpaceID: space, at: Date())
+        state.open(.overview(spaceID: space, month: month), mountedSpaceID: space, at: Date())
         #expect(state.selection == .overview)
         #expect(state.path(for: .overview).isEmpty)
         #expect(Calendar.current.isDate(state.overviewMonth, equalTo: Date(), toGranularity: .month))
@@ -104,7 +104,7 @@ struct SystemSurfaceLinkRoutingTests {
         let state = makeShellState()
         let shown = state.overviewMonth
         let far = try FinancialDate(year: 2099, month: 1, day: 1)
-        state.open(.overview(spaceID: space, month: far), mountedSpaceID: space)
+        state.open(.overview(spaceID: space, month: far), mountedSpaceID: space, at: Date())
         #expect(state.selection == .overview)
         #expect(state.overviewMonth == shown)
     }
@@ -132,7 +132,8 @@ struct SystemSurfaceLinkRoutingTests {
             spaceID: SpaceID(space), deviceID: UUID(), instant: Date(timeIntervalSince1970: 0))
         let book = try LedgerBook(spaceID: SpaceID(space)).applying(command, at: Date(timeIntervalSince1970: 0)).book
         let state = makeShellState()
-        state.open(.account(spaceID: space, unitID: setup.unitID.rawValue), mountedSpaceID: space, book: book)
+        state.open(
+            .account(spaceID: space, unitID: setup.unitID.rawValue), mountedSpaceID: space, book: book, at: Date())
         #expect(state.selection == .capital && state.path(for: .capital).count == 1)
         let missing: [(SystemSurfaceLink, RootDestination)] = [
             (.account(spaceID: space, unitID: item), .capital),
@@ -141,7 +142,7 @@ struct SystemSurfaceLinkRoutingTests {
         ]
         for (link, root) in missing {
             state.selection = .overview
-            state.open(link, mountedSpaceID: space, book: book)
+            state.open(link, mountedSpaceID: space, book: book, at: Date())
             #expect(state.selection == root && state.path(for: root).isEmpty)
         }
     }
@@ -149,9 +150,9 @@ struct SystemSurfaceLinkRoutingTests {
     @Test("An Upcoming link returns to the root of Planning, where the agenda is")
     func upcomingOpensTheAgenda() {
         let state = makeShellState()
-        state.open(.budget(spaceID: space, budgetID: item), mountedSpaceID: space)
+        state.open(.budget(spaceID: space, budgetID: item), mountedSpaceID: space, at: Date())
         state.selection = .capital
-        state.open(.upcoming(spaceID: space), mountedSpaceID: space)
+        state.open(.upcoming(spaceID: space), mountedSpaceID: space, at: Date())
         #expect(state.selection == .planning)
         #expect(state.path(for: .planning).isEmpty)
     }
@@ -159,7 +160,7 @@ struct SystemSurfaceLinkRoutingTests {
     @Test("Opening a link pushes the route on its own stack")
     func openPushesRoute() {
         let state = makeShellState()
-        state.open(.record(spaceID: space, eventID: item), mountedSpaceID: space)
+        state.open(.record(spaceID: space, eventID: item), mountedSpaceID: space, at: Date())
         #expect(state.selection == .transactions)
         #expect(
             state.path(for: .transactions) == [.transactionEvent(root: .transactions, spaceID: space, eventID: item)])
@@ -169,7 +170,7 @@ struct SystemSurfaceLinkRoutingTests {
     func otherSpaceKeepsStacks() {
         let state = makeShellState()
         state.selection = .capital
-        state.open(.trip(spaceID: other, tripID: item), mountedSpaceID: space)
+        state.open(.trip(spaceID: other, tripID: item), mountedSpaceID: space, at: Date())
         #expect(state.selection == .capital)
         #expect(RootDestination.allCases.allSatisfy { state.path(for: $0).isEmpty })
     }
@@ -177,10 +178,10 @@ struct SystemSurfaceLinkRoutingTests {
     @Test("An Add link presents the Add sheet only when no sheet is open")
     func addKeepsAnOpenSheet() {
         let state = makeShellState()
-        state.open(.add(spaceID: nil), mountedSpaceID: space)
+        state.open(.add(spaceID: nil), mountedSpaceID: space, at: Date())
         #expect(state.sheet == .add)
         state.sheet = .settings
-        state.open(.add(spaceID: space), mountedSpaceID: space)
+        state.open(.add(spaceID: space), mountedSpaceID: space, at: Date())
         #expect(state.sheet == .settings)
     }
 }

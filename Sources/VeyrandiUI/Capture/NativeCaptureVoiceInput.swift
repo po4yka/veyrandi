@@ -16,6 +16,8 @@
         private(set) var voice = OrbVoiceLevel()
         @ObservationIgnored private var heardWords = 0
         @ObservationIgnored private var task: Task<Void, Never>?
+        @ObservationIgnored private var stopTask: Task<Void, Never>?
+        @ObservationIgnored private var generation = 0
 
         var transcript: String { (finalText + volatileText).trimmingCharacters(in: .whitespaces) }
 
@@ -33,20 +35,32 @@
         }
 
         func start(_ transcriber: any NativeCaptureTranscriber, locale: Locale) {
-            task?.cancel()
+            let previous = task
+            let stopping = stopTask
+            previous?.cancel()
+            stopping?.cancel()
+            generation &+= 1
+            let current = generation
             finalText = ""; volatileText = ""; failure = nil
             voice = OrbVoiceLevel(); heardWords = 0
             state = .listening; startedAt = Date()
             task = Task { [weak self] in
+                await previous?.value
+                await stopping?.value
+                guard !Task.isCancelled, self?.generation == current else { return }
+                guard self?.state == .listening else {
+                    self?.finishRecording(nil, generation: current)
+                    return
+                }
                 do {
                     try await transcriber.transcribe(localeIdentifier: locale.identifier) { event in
-                        await self?.apply(event)
+                        await self?.apply(event, generation: current)
                     }
-                    self?.finishRecording(nil)
+                    self?.finishRecording(nil, generation: current)
                 } catch is CancellationError {
-                    self?.finishRecording(.cancelled)
+                    self?.finishRecording(.cancelled, generation: current)
                 } catch {
-                    self?.finishRecording(error as? NativeCaptureFailure ?? .audio)
+                    self?.finishRecording(error as? NativeCaptureFailure ?? .audio, generation: current)
                 }
             }
         }
@@ -54,14 +68,22 @@
         func stop(_ transcriber: any NativeCaptureTranscriber) {
             guard state == .listening else { return }
             state = .stopping
-            Task { await transcriber.finish() }
+            stopTask = Task {
+                guard !Task.isCancelled else { return }
+                await transcriber.finish()
+            }
         }
 
         func cancel() {
-            task?.cancel(); task = nil
+            generation &+= 1
+            task?.cancel()
+            stopTask?.cancel()
+            state = .idle
+            startedAt = nil
         }
 
-        private func apply(_ event: NativeCaptureTranscriptEvent) {
+        private func apply(_ event: NativeCaptureTranscriptEvent, generation: Int) {
+            guard generation == self.generation else { return }
             switch event {
             case .volatile(let text): volatileText = text
             case .final(let text):
@@ -73,7 +95,8 @@
             heardWords = words
         }
 
-        private func finishRecording(_ failure: NativeCaptureFailure?) {
+        private func finishRecording(_ failure: NativeCaptureFailure?, generation: Int) {
+            guard generation == self.generation else { return }
             finalText += volatileText
             volatileText = ""
             if failure != .cancelled { self.failure = failure }
@@ -111,7 +134,7 @@
             .onChange(of: recorder.state) { _, state in
                 if state == .stopped, !recorder.transcript.isEmpty {
                     cut = recorder.transcript.count > NativeCaptureInput.textLimit
-                    session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit))
+                    session.enter(recorder.transcript)
                 }
             }
         }
@@ -164,9 +187,7 @@
         private var transcriptSection: some View {
             Section {
                 TextField(
-                    text: Binding(
-                        get: { session.text },
-                        set: { session.text = String($0.prefix(NativeCaptureInput.textLimit)) }),
+                    text: Binding(get: { session.text }, set: { session.enter($0) }),
                     axis: .vertical
                 ) {
                     Text.shell("Transcript").foregroundStyle(Lumen.secondaryInk)
@@ -207,7 +228,7 @@
         }
 
         private var savesTo: String? {
-            guard let unit = session.unit, let book = session.ledger.book else { return nil }
+            guard let unit = session.unit, let book = session.book else { return nil }
             return NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
         }

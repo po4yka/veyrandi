@@ -7,9 +7,9 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift",
         "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
         "Sources/VeyrandiUI/Chrome/RootChrome.swift",
-        "Sources/VeyrandiUI/DesignSystem/LumenUnitRing.swift",
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
+        "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
         "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift",
     ]
     private static let gate = "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift"

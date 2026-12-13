@@ -11,36 +11,28 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.accessibilityReduceMotion) private var reduced
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
         @State private var enteredRate = ""
+        @State private var replacement = NativeRetainedNameInput()
+        @State private var rateCleared = false
+        @FocusState private var focus: Field?
+        private enum Field { case amount, rate }
 
         init(source: Currency? = nil, target: Currency? = nil) {
-            _source = State(initialValue: source?.code ?? "EUR")
-            _target = State(initialValue: target?.code ?? "USD")
+            let destination = target?.code ?? (source?.code == "USD" ? "EUR" : "USD")
+            let other = destination == "EUR" ? "USD" : "EUR"
+            _source = State(initialValue: source?.code == destination ? other : source?.code ?? other)
+            _target = State(initialValue: destination)
         }
 
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    Section {
-                        TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.converter.amount")
-                        currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
-                        currencyPicker("To currency", selection: $target, identifier: "native.converter.to")
-                        Button {
-                            swap(&source, &target)
-                        } label: {
-                            Label {
-                                Text.shell("Swap currencies")
-                            } icon: {
-                                Image(systemName: "arrow.up.arrow.down")
-                            }
-                        }
-                        .accessibilityIdentifier("native.converter.swap")
-                    }
+                    currencies
                     result
                     lifeTimeLine
                     rateSection
@@ -56,37 +48,96 @@
                         }
                     }
                 }
+                .onChange(of: focus) { replacement.reset() }
+                .onChange(of: hidden) {
+                    focus = nil; replacement.reset()
+                }
                 .accessibilityIdentifier("native.converter")
                 .task { if session?.hasLoaded == false { await session?.load() } }
             }
         }
 
+        private func clearManualRate() {
+            guard !enteredRate.isEmpty else { return }
+            enteredRate = ""
+            rateCleared = true
+        }
+
+        private var currencies: some View {
+            Section {
+                TextField(text: input($amount, field: .amount)) {
+                    Text.shell("Amount").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.numbersAndPunctuation).focused($focus, equals: .amount)
+                .accessibilityIdentifier("native.converter.amount")
+                currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
+                currencyPicker("To currency", selection: $target, identifier: "native.converter.to")
+                Button {
+                    focus = nil
+                    clearManualRate()
+                    withAnimation(reduced || hidden ? nil : Motion.fade) {
+                        swap(&source, &target)
+                    }
+                } label: {
+                    HStack {
+                        Text.shell("Swap currencies")
+                        Spacer()
+                        if !hidden, let source, let target {
+                            NativeEntryTransferThread(from: source, to: target)
+                                .contentTransition(.opacity)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("native.converter.swap")
+            }
+        }
+
+        private func input(_ value: Binding<String>, field: Field) -> Binding<String> {
+            Binding(
+                get: { replacement.text(value.wrappedValue, hidden: hidden, focused: focus == field) },
+                set: { text in
+                    if let next = replacement.replace(text, hidden: hidden, focused: focus == field) {
+                        value.wrappedValue = next
+                    }
+                })
+        }
+
         private var rateSection: some View {
             Section {
-                TextField(text: $enteredRate) {
+                TextField(text: input($enteredRate, field: .rate)) {
                     Text.shell("Rate for this calculation").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad)
+                .keyboardType(.numbersAndPunctuation).focused($focus, equals: .rate)
+                .onChange(of: enteredRate) { if !enteredRate.isEmpty { rateCleared = false } }
                 .accessibilityIdentifier("native.converter.rate")
             } footer: {
+                if rateCleared { Text.shell("Currency pair changed. The manual rate was cleared.") }
                 Text.shell("Leave it empty to use the saved rates. An estimate adds no record.")
             }
         }
 
         private func currencyPicker(
-            _ title: LocalizedStringResource, selection: Binding<String?>, identifier: String
+            _ title: LocalizedStringKey, selection: Binding<String?>, identifier: String
         ) -> some View {
-            Picker(selection: selection) {
-                NativeCurrencyOptions(identifier: identifier)
+            let pair = Binding(
+                get: { selection.wrappedValue },
+                set: { code in
+                    guard selection.wrappedValue != code else { return }
+                    clearManualRate()
+                    selection.wrappedValue = code
+                })
+            return Picker(selection: pair) {
+                NativeCurrencyOptions(
+                    identifier: identifier, excluding: selection.wrappedValue == source ? target : source)
             } label: {
-                Text(title)
+                Text.shell(title)
             }
             .pickerStyle(.navigationLink)
             .accessibilityIdentifier(identifier)
         }
 
         private enum Outcome {
-            case empty, invalid, unavailable
+            case empty, invalidAmount, invalidRate, unavailable
             case ratesLoading, ratesUnreadable
             case value(NativeConversion)
         }
@@ -96,18 +147,18 @@
             guard let source, let target, source != target, let from = Currency(supportedCode: source),
                 let targetCurrency = Currency(supportedCode: target),
                 let money = LocalizedMoneyInput.money(amount, currency: from, locale: locale)
-            else { return .invalid }
+            else { return .invalidAmount }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let rate = NativeEntryRateInput.value(enteredRate, locale: locale),
                     let value = NativeCurrencyConverter.conversionIfAvailable(
                         money, to: targetCurrency, enteredRate: rate)
-                else { return .invalid }
+                else { return .invalidRate }
                 return .value(value)
             }
             guard let rates = session?.value?.activeRates else {
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
-            guard let today = NativeFinancialDay.current(referenceDate),
+            guard let today = ledger?.financialDay(referenceDate),
                 let value = NativeCurrencyConverter.conversionIfAvailable(
                     money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
@@ -115,7 +166,7 @@
         }
 
         private var lifeHours: ExactRational? {
-            guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
             do {
                 let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
                 return money.isNegative ? nil : figures.measureLife { $0.value(of: money, on: today)?.hours }
@@ -143,8 +194,10 @@
             case .ratesUnreadable:
                 Section { Text.shell("The saved rates could not be read. Enter a rate below.") }
                     .accessibilityIdentifier("native.converter.ratesUnreadable")
-            case .invalid:
-                Section { Text.shell("Check the amount, the two currencies, and the rate.") }
+            case .invalidAmount:
+                Section { Text.shell("Enter a valid amount.") }
+            case .invalidRate:
+                Section { Text.shell("Enter a positive rate.") }
             case .unavailable:
                 Section {
                     Text.shell("No rate").font(.headline)

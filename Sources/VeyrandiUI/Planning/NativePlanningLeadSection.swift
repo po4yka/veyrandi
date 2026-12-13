@@ -50,6 +50,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @State private var editor: BudgetEditorRoute?
 
         var body: some View {
@@ -87,7 +88,7 @@
                     } label: {
                         Text.shell("Cycle")
                     }
-                    if let today = NativeFinancialDay.current(referenceDate),
+                    if let today = ledger?.financialDay(referenceDate),
                         let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
                     {
                         LabeledContent {
@@ -116,14 +117,5 @@
         }
 
         private var envelopes: Int { plan.rules.filter { $0.metadata.state.isActive }.count }
-    }
-
-    struct NativePlanningNoBudget: View {
-        var body: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                Text.shell("No budget yet").font(.headline).accessibilityIdentifier("shell.empty.planning")
-                Text.shell("A budget shows what is left to spend in each period.").foregroundStyle(Lumen.secondaryInk)
-            }
-        }
     }
 #endif

@@ -35,6 +35,13 @@ import VeyrandiPersistence
             try NativeDataOperationalKeychain(service: service, fileKeychain: open())
         }
 
+        func automation() -> NativeAutomationKeychain {
+            NativeAutomationKeychain {
+                let keychain = try open()
+                return [kSecUseKeychain: keychain, kSecMatchSearchList: [keychain]]
+            }
+        }
+
         func remove() {
             if let keychain = try? open() { _ = Self.functions.delete(keychain) }
             try? FileManager.default.removeItem(at: folder)

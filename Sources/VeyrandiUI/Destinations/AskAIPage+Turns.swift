@@ -8,7 +8,23 @@
         var failure: some View {
             Section {
                 AskAIFailureText(failure: session?.failure)
-                if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
+                if session?.failure == .request(.missingExchangeRate) {
+                    Button {
+                        shell.present(.settings, from: "native.analysis.addRate")
+                    } label: {
+                        Text.shell("Currency and rates")
+                    }
+                    .accessibilityIdentifier("native.analysis.addRate")
+                }
+                if cardScope?.spending.period.workComparison != nil, session?.failure == .request(.staleReview) {
+                    Button {
+                        shell.setPath([], for: .overview)
+                        shell.selection = .overview
+                    } label: {
+                        Text.shell("Overview")
+                    }
+                    .disabled(busy)
+                } else if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
                     NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover).disabled(busy)
                 } else if session?.failure != .request(.cancelled), session?.failure != .request(.unsupportedLanguage) {
                     Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
@@ -21,7 +37,7 @@
             case .tryAgain: retry(retrying: true)
             case .reviewAgain: reviewAgain()
             case .changeContext:
-                if draft.isEmpty, let text = session?.retainedRequest?.conversation.question { draft = text }
+                if !hidden, draft.isEmpty, let text = session?.retainedRequest?.conversation.question { draft = text }
                 scopeSheet = true
             case .chooseRoute, .replaceKey: routeSettings = true
             case .checkAgain: reload()
@@ -34,12 +50,13 @@
             if draft.trimmingCharacters(in: .whitespacesAndNewlines) == sent { draft = "" }
             Task {
                 await session.performReviewed(disclosure: disclosure)
-                if case .request = session.failure, draft.isEmpty { draft = sent }
+                if case .request = session.failure, !hidden, draft.isEmpty { draft = sent }
             }
         }
 
         func send() {
             guard canSend else { return }
+            shell.pendingAIScope = nil
             composing = false
             submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
         }
@@ -56,72 +73,77 @@
                 return
             }
             session.startNewThread()
+            cardScope = nil
+            chosenUnits = nil
+            domains = []
             period = .since
-            periodStart = NativeFinancialDay.display(pending.period) ?? Date()
+            chosenStart = NativeFinancialDay.display(pending.period) ?? ledger.now()
             let question = Localizer(locale: locale)(
                 pending.monthly ? "Review my finances for this month." : "Review my finances for this week.")
             submit(question, retrying: false, review: mark)
         }
 
-        func takePendingQuestion() {
-            guard let question = shell.pendingAIQuestion else { return }
-            runsOpen = false
-            guard session != nil, ready, !busy else {
-                if busy { shell.pendingAIQuestion = nil }
-                return
-            }
-            shell.pendingAIQuestion = nil
-            session?.startNewThread()
-            submit(question, retrying: false)
-        }
-
-        func askAgain(_ record: NativeAnalysisRecord) {
-            submit(record.prepared.request.conversation.question, retrying: false)
+        var availableScope: ShellAIScopeRequest? {
+            guard session != nil else { return nil }
+            return shell.pendingAIScope?.available(busy: busy, ready: ready, read: ledger.financialRead, hidden: hidden)
         }
 
         func takePendingScope() {
-            guard let pending = shell.pendingAIScope, !busy else { return }
+            guard let pending = availableScope, let session else { return }
             shell.pendingAIScope = nil
-            session?.startNewThread()
-            chosenUnits = nil
-            if let start = pending.start, let date = NativeFinancialDay.display(start) {
-                period = .since; periodStart = date
-            } else {
-                period = .month
-            }
+            session.startNewThread()
+            cardScope = pending
+            chosenUnits = pending.units
+            domains = pending.domains
+            period = .month
+            chosenStart = nil
+            invalid = false
+            reviewSheet = false
             draft = ""
-            composing = true
+            composing = pending.repeatedQuestion == nil
+            if let question = pending.repeatedQuestion {
+                runsOpen = false
+                submit(question, retrying: false)
+            }
         }
 
         func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
             guard let session, let disclosure else { return }
             Task {
+                var reviewScope = false
                 let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in
-                    try request(question: text, thread: thread, review: review)
+                    let candidate = try request(question: text, thread: thread, review: review)
+                    reviewScope = try cardScope?.requiresNewReview(for: disclosure.basis) ?? false
+                    if let cardScope, cardScope.spending.rates != candidate.spending.rates { reviewScope = true }
+                    return candidate
                 }
                 sentQuestion = text
                 guard reviewed else {
-                    if draft.isEmpty { draft = text }
+                    if !hidden, draft.isEmpty { draft = text }
                     if session.failure == nil { invalid = true }
                     return
                 }
                 invalid = false
-                if session.needsReview { reviewSheet = true } else { perform() }
+                if session.needsReview || reviewScope { reviewSheet = true } else { perform() }
             }
         }
 
         func request(
             question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
-                let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
+            guard let read = ledger.financialRead,
+                let cutoff = cardScope?.cutoff ?? NativeAnalysisConsent.day(ledger.instant(referenceDate)),
+                let chosen = cardScope?.spending.period ?? period.period(start: periodStart),
+                case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value
             let choices = NativeAnalysisConsentChoices(
                 units: units, cutoff: cutoff, language: language, model: model,
-                spending: .init(
-                    period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
-                domains: domains)
+                spending: cardScope?.spendingForReview(rates: preferences?.activeRates ?? [])
+                    ?? .init(
+                        period: chosen, currency: preferences?.reportingCurrency,
+                        rates: preferences?.activeRates ?? []),
+                instant: ledger.now(), domains: domains)
             return try NativeAnalysisConsent.request(
                 read: read, choices: choices, conversation: .init(question: question), thread: thread,
                 review: review)
@@ -136,8 +158,12 @@
         }
 
         func reviewAgain() {
-            let text = session?.retainedRequest?.conversation.question
+            let text =
+                session?.retainedRequest?.conversation.question
+                ?? (draft.isEmpty ? cardScope?.repeatedQuestion : draft)
             Task {
+                await ledger.load()
+                guard ledger.failure == nil else { return }
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 if let text {
                     submit(text, retrying: false, review: session?.retainedRequest?.review)

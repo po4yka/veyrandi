@@ -76,15 +76,6 @@ public struct NativeAIReviewPolicy: Hashable, Sendable, Identifiable {
     }
 
     public func mark(_ period: NativeAIReviewPeriod) -> NativeAIReviewMark { .init(policy: id, period: period.start) }
-
-    public func completedRun(
-        for period: NativeAIReviewPeriod, in history: [NativeAnalysisRecord]
-    ) -> NativeAnalysisRecord? {
-        history.first {
-            $0.prepared.request.review == mark(period) && $0.state == .validated
-                && $0.prepared.source.spaceID == spaceID
-        }
-    }
 }
 
 public struct NativeAIReviewPeriod: Hashable, Sendable {

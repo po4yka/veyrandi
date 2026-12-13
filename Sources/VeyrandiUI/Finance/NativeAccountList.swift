@@ -24,7 +24,7 @@
         }
 
         var body: some View {
-            let cutoff = referenceDay ?? NativeFinancialDay.current(referenceDate)
+            let cutoff = referenceDay ?? ledger.financialDay(referenceDate)
             List {
                 if root == .capital { NativeRootHeader() }
                 Group {
@@ -61,7 +61,7 @@
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
             }
         }
 
@@ -169,30 +169,6 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.account.balanceDate")
             }
-        }
-    }
-
-    enum NativeFinancialDay {
-        static func current(_ reference: Date? = nil) -> FinancialDate? {
-            from(reference ?? Date())
-        }
-
-        static func instant(_ reference: Date? = nil) -> Date {
-            reference ?? Date()
-        }
-
-        static func from(_ date: Date) -> FinancialDate? {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = .current
-            let parts = calendar.dateComponents([.year, .month, .day], from: date)
-            guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return FinancialDate.ifValid(year: year, month: month, day: day)
-        }
-
-        static func display(_ day: FinancialDate) -> Date? {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = .current
-            return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
         }
     }
 #endif

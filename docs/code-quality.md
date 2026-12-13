@@ -28,6 +28,8 @@ These commands do not record images or execute UI tests.
 - **Imports:** import each module whose members a file uses. An import is
   internal unless a public declaration needs the module; then write
   `public import`.
+- **deslop-please:** the [structure](#structure) check. `.mise.toml` pins one
+  commit of the tool and the Rust that builds it.
 - **SwiftLint analyze:** type-checked `unused_import` checks from a fresh compiler
   log. Syntax lint alone does not execute analyzer rules.
 
@@ -161,6 +163,39 @@ number roll animation hint.
 When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
 
+## Structure
+
+`./tools/check.sh` runs [deslop-please](https://github.com/deterministic-machines/deslop-please)
+on the Swift code. The tool reads the types and their uses, not text patterns.
+It reports a circle of folders in one module (`module-cycle`), a circle of
+types (`tangle`), a stored property that other folders read or change
+(`field-leak`), a module whose callers use most of its functions
+(`shallow-module`), a folder with more than 15 entries (`wide-directory`), a
+long file (`long-file`), and a test that sleeps or reads the real clock
+(`time-in-test`).
+
+[config/deslop-please.allow](../config/deslop-please.allow) lists the findings
+that were present when the check started. A finding that is not in the list
+fails the check. A circle fails when it gets one more member. The list is not a
+count: an allowed field can get one more reader, and an allowed folder can get
+one more file, with no failure. A corrected finding that stays in the list does
+not fail.
+
+The allowance contains no `module-cycle` or `tangle` entries. The Apple host
+also checks the source membership from XcodeGen. It runs the folder cycle
+check on targets outside SwiftPM, including app and extension sources.
+A shared file participates in each target that compiles it.
+
+Correct the cause of a finding: decide which folder is the lower layer, or put
+the field behind one function of its type. Do not move code only to hide the
+finding, and do not add a line to the list for new code. After a correction, run
+`deslop-please --lang swift --update-allow config/deslop-please.allow` and make
+sure that the diff only removes lines.
+
+No release of the tool reads Swift at this time. `.mise.toml` pins one commit,
+and `mise install` builds it with the pinned Rust and the lock file of the tool.
+When a release reads Swift, pin that release and remove Rust.
+
 ## Python and shell tools
 
 `./tools/check.sh` runs `ruff check tools` and `shellcheck` on `tools/*.sh`.
@@ -212,11 +247,12 @@ and untracked files. A change to a `.swiftlint.yml` file,
 This scope cannot find an import that becomes unused in an unchanged file;
 the full analysis finds it. For bounded local analysis, use this scope when the
 changed inputs permit it. Shared inputs select all files automatically; broad
-acceptance and the full CI runs retain full analysis.
+acceptance, the Sunday CI run and each manual CI run retain full analysis.
 
 In CI, only the nightly and manual runs analyze. The Sunday run and each manual
-run analyze all files; the other nights analyze the files changed since the last
-analysis that passed ([CI](ci.md#validation-and-candidates)).
+run analyze all files; the other nights analyze the iOS files changed since the
+commit of the last full run whose iOS analysis passed. The Mac analysis always
+reads all of its files ([CI](ci.md)).
 Pull requests and pushes to `main` do not run semantic analysis.
 
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the

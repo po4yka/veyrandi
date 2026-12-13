@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
 
 struct NativeLongevityModelTests {
     private let store = NativeLongevityFixture.store()
@@ -51,6 +53,14 @@ struct NativeLongevityModelTests {
         #expect(estimate.unadjustedAges.isEmpty)
         #expect(relaunched.record.showsCount)
         #expect(!relaunched.saveFailed)
+    }
+
+    @Test func lifestyleLevelsSurviveReopening() throws {
+        var model = try model()
+        let profile = LongevityProfile(
+            country: "AA", birthYear: 1990, choice: .combined, levels: [.smoking: "current"])
+        #expect(model.save(profile, now: firstOfJuly(), zone: utc) == nil)
+        #expect(try self.model().profile?.levels == profile.levels)
     }
 
     @Test func changedProfileReplacesTheSavedOne() throws {
@@ -258,7 +268,9 @@ struct NativeLongevityModelTests {
         let blocked = FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
         try Data().write(to: blocked)
         var model = NativeLongevityModel(
-            store: NativeLongevityStore(url: blocked.appending(path: "profile.json")),
+            store: NativeLongevityStore(
+                url: blocked.appending(path: "profile.json"), documents: NativeProtectedDocuments(),
+                decode: NativeEurostatMortality.release),
             tables: try NativeLongevityFixture.tables())
         #expect(
             model.save(

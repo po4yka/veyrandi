@@ -27,7 +27,7 @@ public struct CostBasisInventory: Hashable, Sendable {
         position: ScopedReference<AssetPosition>, currency: Currency, lots: [CostInventoryLot],
         inputs: [CalculationInputRevision] = []
     ) throws {
-        try PlanningValidation.unique(lots.map(\.lot))
+        try DomainValidation.unique(lots.map(\.lot))
         for lot in lots {
             try lot.lot.require(spaceID: position.spaceID)
             if let cost = lot.cost { try cost.unit.requireMatching(.money(currency)) }

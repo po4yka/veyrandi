@@ -67,15 +67,18 @@ struct StatisticsRecordsTests {
         let program = try CalculationProgram(
             formula: "saved-fact-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
-        let evaluation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read, calculatedAt: Date(timeIntervalSince1970: 0))
         return CalculationSnapshot(
-            id: id, metadata: try RecordMetadata(spaceID: space, revision: revision), evaluation: evaluation)
+            id: id,
+            metadata: try RecordMetadata(spaceID: space, revision: revision, createdAt: Date(timeIntervalSince1970: 0)),
+            evaluation: evaluation)
     }
 
     @Test("A saved fact is checked against its profile, its pinned snapshot revision and the profile currency")
     func savedFactValidation() throws {
         let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let profile = ComparisonProfile(metadata: metadata, owner: .init(), definition: try definition(.income))
         let current = try snapshot(in: space)
         let euros = FormulaValue.money(Money(try ExactDecimal("100"), currency: .eur))
@@ -104,7 +107,7 @@ struct StatisticsRecordsTests {
             try fact().validate(profile: profile, snapshot: otherSnapshot)
         }
 
-        let foreign = try RecordMetadata(spaceID: SpaceID())
+        let foreign = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let foreignProfile = ComparisonProfile(
             id: profile.id, metadata: foreign, owner: profile.owner, definition: profile.definition)
         #expect(throws: DomainValidationError.scopeMismatch) {

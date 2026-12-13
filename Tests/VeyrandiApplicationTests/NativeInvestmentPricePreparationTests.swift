@@ -24,7 +24,7 @@ struct NativeInvestmentPricePreparationTests {
         let priced = try source.applying(reviewed.command, at: fixture.instant).book
         let holding = try #require(priced.capital.holdings.first)
         let evaluation = try InvestmentEngine.evaluate(
-            holding, read: fixture.read(priced), cutoff: fixture.day, at: fixture.instant)
+            holding, read: fixture.read(priced).investments, cutoff: fixture.day, at: fixture.instant)
         let value = try #require(evaluation.valuation?.value)
         #expect(value.originalValue.value == ExactRational(try ExactDecimal("100")))
         #expect(priced.events == source.events); #expect(priced.capital.holdings == source.capital.holdings)

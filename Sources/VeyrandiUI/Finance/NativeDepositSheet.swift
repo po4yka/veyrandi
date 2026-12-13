@@ -69,11 +69,15 @@
                 NativeDepositSettlementForm(
                     kind: kind, deposit: deposit,
                     amount: hidden ? "" : NativeOverviewInputText.number(state.outstanding.amount, locale: locale),
-                    date: NativeFinancialDay.display(deposit.dates.financialDate).map { max($0, Date()) } ?? Date())
+                    date: settlementDate(deposit, now: ledger.now()))
             } label: {
                 Text.shell(kind == .returned ? "Return deposit" : "Retain deposit")
             }
             .accessibilityIdentifier("native.deposit.\(kind == .returned ? "return" : "retain")")
+        }
+
+        private func settlementDate(_ deposit: LedgerEvent, now: Date) -> Date {
+            NativeFinancialDay.display(deposit.dates.financialDate).map { max($0, now) } ?? now
         }
     }
 

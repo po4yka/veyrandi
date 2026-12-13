@@ -5,7 +5,7 @@ import VeyrandiCore
 struct CalculationCompositionTests {
     @Test func recurringMoneyIsConvertedBeforeOneFinalRounding() throws {
         let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let day = try FinancialDate(year: 2026, month: 10, day: 4)
         let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: space, id: .init()))
         let read = try CalculationReadBasis(
@@ -20,7 +20,8 @@ struct CalculationCompositionTests {
                 values: [.money(name: "amount", value: Money("1", currency: .eur)), .rate(name: "FX", value: rate)]),
             metadata: metadata, readBasis: read,
             details: .init(
-                dates: DateRoles(financialDate: day), disclosure: CalculationDisclosure(domains: [.activity])))
+                dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
+                disclosure: CalculationDisclosure(domains: [.activity])))
         let query = try CalculationQuery(
             kind: .cashFlow, dates: .init(cutoff: day), reportingCurrency: .usd,
             selection: [reference])
@@ -44,7 +45,8 @@ struct CalculationCompositionTests {
                     operation: .convertMoney(
                         .step(divide), rate: .input(CalculationFieldKey(reference: reference, name: "FX")))),
             ], output: .step(round))
-        let calculation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
+        let calculation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read, calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(calculation.output == .quantity(.init(value: .one, unit: .money(.usd))))
         #expect(calculation.trace.map(\.instruction.id) == [divide, convert, round])
         #expect(
@@ -70,7 +72,9 @@ struct CalculationCompositionTests {
                 reference: secondReference, revision: .initial,
                 values: [.money(name: "amount", value: Money("8", currency: .eur))]), metadata: fixture.metadata,
             readBasis: fixture.read,
-            details: .init(dates: DateRoles(financialDate: fixture.day), disclosure: first.disclosure))
+            details: .init(
+                dates: DateRoles(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
+                disclosure: first.disclosure))
         let sum = try CalculationStepID("sum")
         let round = try CalculationStepID("round")
         let addition = try CalculationInstruction(

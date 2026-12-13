@@ -11,14 +11,14 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
     private let transport: any SecureHTTPTransport
     private let now: @Sendable () -> Date
 
-    public init(transport: any SecureHTTPTransport, now: @escaping @Sendable () -> Date = Date.init) {
+    public init(transport: any SecureHTTPTransport, now: @escaping @Sendable () -> Date) {
         self.transport = transport; self.now = now
     }
 
-    public static func live() throws -> NativeStatisticsOffices {
+    public static func live(now: @escaping @Sendable () -> Date) throws -> NativeStatisticsOffices {
         .init(
             transport: SecureURLSessionTransport(
-                limits: try SecureTransportLimits(maximumBytes: maximumBytes, timeout: 25)))
+                limits: try SecureTransportLimits(maximumBytes: maximumBytes, timeout: 25)), now: now)
     }
 
     public func latest(
@@ -27,7 +27,13 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
         guard source.hasChannel, source.geographies.contains(geography) else { throw NativeStatisticsError.noChannel }
         let request = try Self.request(source, geography: geography)
         let response: SecureHTTPResponse
-        do { response = try await transport.send(request) } catch { throw NativeStatisticsError.unavailable }
+        do {
+            response = try await transport.send(request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw NativeStatisticsError.unavailable
+        }
         guard response.status == 200 else { throw NativeStatisticsError.unavailable }
         do {
             switch source {
@@ -77,11 +83,11 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
     }
 
     static func eurostat(_ data: Data, geography: String, at instant: Date) throws -> NativeStatisticalTable {
-        let set = try JSONDecoder().decode(JSONStat.self, from: data)
+        let set = try JSONDecoder().decode(JSONStat<JSONStatNumber>.self, from: data)
         guard let quantiles = set.dimension["quant_inc"]?.category.index,
             let geo = set.dimension["geo"]?.category.index, geo.keys.sorted() == [geography],
             let time = set.dimension["time"]?.category.index, time.count == 1, let label = time.keys.first,
-            let year = Int(label), set.id.count == set.size.count, cells(set.size) == 9,
+            let year = Int(label), set.checkedCellCount == 9,
             let updated = set.updated
         else { throw NativeStatisticsError.invalidResponse }
         let cuts = try (1...9).map { decile -> ExactDecimal in
@@ -134,7 +140,7 @@ struct JSONStatNumber: Decodable {
 
 struct JSONStatCategory: Decodable { let index: [String: Int] }
 
-struct JSONStat: Decodable {
+struct JSONStat<Value: Decodable>: Decodable {
     struct Dimension: Decodable {
         let category: JSONStatCategory
     }
@@ -142,8 +148,40 @@ struct JSONStat: Decodable {
     let id: [String]
     let size: [Int]
     let updated: String?
-    let value: [String: JSONStatNumber]
+    let value: [String: Value]
     let dimension: [String: Dimension]
+
+    var checkedCellCount: Int? {
+        guard id.count == size.count, Set(id).count == id.count, Set(id) == Set(dimension.keys),
+            let total = NativeStatisticsOffices.cells(size)
+        else { return nil }
+        for (name, count) in zip(id, size) {
+            guard let index = dimension[name]?.category.index, index.count == count,
+                Set(index.values).count == count, index.values.allSatisfy({ (0..<count).contains($0) })
+            else { return nil }
+        }
+        guard
+            value.keys.allSatisfy({ key in
+                guard let offset = Int(key) else { return false }
+                return (0..<total).contains(offset) && String(offset) == key
+            })
+        else { return nil }
+        return total
+    }
+
+    func value(at labels: [String: String]) -> Value? {
+        var offset = 0
+        for (name, count) in zip(id, size) {
+            guard let label = labels[name], let position = dimension[name]?.category.index[label],
+                count > 0, (0..<count).contains(position)
+            else { return nil }
+            let (product, overflow) = offset.multipliedReportingOverflow(by: count)
+            let (next, sumOverflow) = product.addingReportingOverflow(position)
+            guard !overflow, !sumOverflow else { return nil }
+            offset = next
+        }
+        return value[String(offset)]
+    }
 }
 
 struct GeostatCategory: Decodable {

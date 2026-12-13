@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -68,7 +67,7 @@ public enum NativeDebtRepaymentPreparation {
             cutoff: input.cutoff, timeZoneIdentifier: input.timeZoneIdentifier,
             confirmedOverpayment: input.confirmedOverpayment)
         try review.requireCurrentDay(at: instant)
-        let projection = try DebtRepaymentProjection.evaluate(review, in: read.ledger)
+        let projection = try read.ledger.repaymentProjection(for: review)
         let expected = ExpectedLedgerRevision(
             target: .debt(.init(spaceID: read.basis.spaceID, id: input.source.debt.id)),
             revision: input.source.debt.metadata.revision)
@@ -137,6 +136,6 @@ extension NativeDebtRepaymentPreparation {
             input.timeZoneIdentifier, String(confirmed), deviceID.uuidString,
             String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

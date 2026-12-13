@@ -96,7 +96,9 @@ extension OpenRouterChatAdapter {
     }
 
     func streamResponse(_ events: [[String: Any]], text: String) throws -> [String: Any] {
-        if let error = events.last(where: { $0["error"] != nil }) { return ["error": error["error"] ?? [:]] }
+        if let error = events.compactMap({ $0["error"] }).last(where: { !($0 is NSNull) }) {
+            return ["error": error]
+        }
         let finish = events.compactMap { ($0["choices"] as? [[String: Any]])?.first?["finish_reason"] as? String }
             .last
         guard let finish else { throw NativeAIFailure.truncated }
@@ -104,7 +106,7 @@ extension OpenRouterChatAdapter {
             "choices": [["message": ["content": text], "finish_reason": finish]]
         ]
         for key in ["id", "model", "provider", "usage"] {
-            if let value = events.last(where: { $0[key] != nil })?[key] { body[key] = value }
+            body[key] = events.compactMap { $0[key] }.last { !($0 is NSNull) }
         }
         return body
     }

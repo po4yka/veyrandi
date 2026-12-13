@@ -32,7 +32,7 @@
 
         private var acceptedPlan: BudgetPlan? {
             guard let book = ledger.book,
-                let receipt = book.journal.first(where: { $0.command.identity.operationID == operationID }),
+                let receipt = book.receipt(for: operationID),
                 let operation = receipt.command.operations.first(where: {
                     if case .budget(let value) = $0 { value.budget.id == budgetID } else { false }
                 }), case .budget(let recorded) = operation
@@ -47,7 +47,7 @@
 
         @ViewBuilder
         private func limitText(_ limit: Money) -> some View {
-            if let time = figures.text(limit, on: NativeFinancialDay.current(referenceDate), as: .cost) {
+            if let time = figures.text(limit, on: ledger.financialDay(referenceDate), as: .cost) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 Text(verbatim: Localizer(locale: inputLocale).money(limit)).monospacedDigit()

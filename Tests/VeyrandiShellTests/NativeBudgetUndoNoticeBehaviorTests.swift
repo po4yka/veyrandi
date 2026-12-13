@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiUI
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct NativeBudgetUndoNoticeBehaviorTests {
     @Test("Undo of a created budget archives it and clears the notice")
     func undoCreated() async throws {
@@ -124,9 +125,7 @@ struct NativeBudgetUndoNoticeBehaviorTests {
         #expect(notice.message == .couldNotSave && fixture.ledger.pendingReviews.count == 1)
         notice.clear()
         #expect(notice.message == nil && notice.undo == nil)
-        for _ in 0..<200 where !fixture.ledger.pendingReviews.isEmpty {
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        await until { fixture.ledger.pendingReviews.isEmpty }
         #expect(fixture.ledger.pendingReviews.isEmpty)
         #expect(fixture.plan(id)?.budget.metadata.state.isActive == true)
     }
@@ -213,7 +212,7 @@ private struct UndoNoticeFixture {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: NativeTestPlanningDraftStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         return .init(ledger: ledger, repository: repository)
     }

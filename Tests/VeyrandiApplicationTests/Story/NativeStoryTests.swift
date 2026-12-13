@@ -56,6 +56,9 @@ struct NativeStoryTests {
         #expect(monday.leadingBlanks == 1)
         #expect(sunday.leadingBlanks == 2)
         #expect(monday.days.count == 30)
+        #expect(monday.spending?.value == (try amount("42.50")))
+        #expect(!monday.estimated)
+        #expect(sunday.spending == monday.spending)
         let day24 = monday.days[23]
         #expect(day24.spending?.value == (try amount("12.50")))
         #expect(day24.eventIDs.count == 2)

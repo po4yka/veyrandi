@@ -1,17 +1,20 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 struct ExportPresentationFixture {
+    let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    var access: NativeSpaceAccessDisk { .init(root: root) }
     let book: NativeLocalBook
     let registry: ExportPresentationRegistry
     let repository: ExportPresentationRepository
     let archive: NativeDataArchive
     let captureCalls = ExportCaptureCalls()
     let deliveryStore = ExportPresentationDeliveryStore()
-    init() throws {
-        let space = SpaceID(), owner = EntityID<LocalIdentity>()
+    init(owner: EntityID<LocalIdentity> = .init()) throws {
+        let space = SpaceID()
         let basis = try CalculationReadBasis(
             spaceID: space, principal: owner, storeID: UUID(), storeGeneration: .initial,
             accessRevision: .init(spaceID: space, generation: .initial))
@@ -34,19 +37,22 @@ struct ExportPresentationFixture {
                 presentation: .init(appearance: .init(), interface: .init(), deviceAuthenticationEnabled: false)),
             evidence: .init(protectedRestores: [], deliveryHistory: []))
     }
-    @MainActor func session(
-        verification: any NativeDataDeliveryVerifying = ExportControlledVerification(),
-        mayDisclose: @escaping @MainActor () -> Bool = { true }, captureFailure: (any Error & Sendable)? = nil
-    ) -> NativeDataExportSession {
+    func source(spaceID: SpaceID? = nil) -> NativeDataSnapshotBookSource {
         let stores = ExportEmptyInputs()
-        let source = NativeDataSnapshotBookSource(
-            spaceID: book.spaceID, repository: repository,
+        return NativeDataSnapshotBookSource(
+            spaceID: spaceID ?? book.spaceID, repository: repository,
             connectors: ExportEmptyConnectorProvenance(repository: repository),
             inputs: .init(
                 entry: stores, planning: stores, analysis: stores, reviews: stores,
                 local: .init(cancellations: stores, overview: ExportEmptyOverviewStore())))
+    }
+    @MainActor func session(
+        verification: any NativeDataDeliveryVerifying = ExportControlledVerification(),
+        mayDisclose: @escaping @MainActor () -> Bool = { true }, captureFailure: (any Error & Sendable)? = nil
+    ) -> NativeDataExportSession {
+        let source = source()
         return .init(
-            registry: registry, source: { _ in source },
+            registry: registry, access: access, source: { _ in source },
             services: .init(
                 preparation: .init(
                     encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),
@@ -56,7 +62,7 @@ struct ExportPresentationFixture {
                 await captureCalls.increment()
                 if let captureFailure { throw captureFailure }
                 return archive
-            }, mayDisclose: mayDisclose)
+            }, now: Date.init, mayDisclose: mayDisclose)
     }
 }
 

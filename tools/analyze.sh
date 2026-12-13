@@ -1,24 +1,35 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-usage='Usage: ./tools/analyze.sh [--changed-since REVISION] | --platform ios|host [--shard INDEX/COUNT]'
+usage='Usage: ./tools/analyze.sh [--changed-since REVISION] [--platform ios|host [--shard INDEX/COUNT]]'
 scope_arguments=()
 platforms=(ios host)
 platform_arguments=()
-if [ "$#" -eq 2 ] && [ "$1" = '--changed-since' ] && [ -n "$2" ]; then
-    scope_arguments=(--changed-since "$2")
-elif [ "$#" -eq 2 ] && [ "$1" = '--platform' ] && [[ "$2" == ios || "$2" == host ]]; then
-    platforms=("$2")
-    platform_arguments=(--platform "$2")
-# One hosted job cannot analyze every iOS file in its time limit, so a job takes one part.
-elif [ "$#" -eq 4 ] && [ "$1" = '--platform' ] && [[ "$2" == ios || "$2" == host ]] \
-    && [ "$3" = '--shard' ] && [[ "$4" =~ ^[1-9][0-9]?/[1-9][0-9]?$ ]] \
-    && (( ${4%/*} <= ${4#*/} && ${4#*/} <= 16 )); then
-    platforms=("$2")
-    platform_arguments=(--platform "$2" --shard "$4")
-elif [ "$#" -ne 0 ]; then
+platform=''
+part=''
+while [ "$#" -gt 0 ]; do
+    if [ "$#" -ge 2 ] && [ "$1" = '--changed-since' ] && [ -n "$2" ] && [ "${#scope_arguments[@]}" -eq 0 ]; then
+        scope_arguments=(--changed-since "$2")
+    elif [ "$#" -ge 2 ] && [ "$1" = '--platform' ] && [[ "$2" == ios || "$2" == host ]] && [ -z "$platform" ]; then
+        platform=$2
+    # One hosted job cannot analyze every iOS file in its time limit, so a job takes one part.
+    elif [ "$#" -ge 2 ] && [ "$1" = '--shard' ] && [[ "$2" =~ ^[1-9][0-9]?/[1-9][0-9]?$ ]] \
+        && (( ${2%/*} <= ${2#*/} && ${2#*/} <= 16 )) && [ -z "$part" ]; then
+        part=$2
+    else
+        echo "$usage" >&2
+        exit 2
+    fi
+    shift 2
+done
+if [ -n "$part" ] && [ -z "$platform" ]; then
     echo "$usage" >&2
     exit 2
+fi
+if [ -n "$platform" ]; then
+    platforms=("$platform")
+    platform_arguments=(--platform "$platform")
+    [ -z "$part" ] || platform_arguments+=(--shard "$part")
 fi
 test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise.' >&2; exit 1; }
 if [ "${VEYRANDI_SHARED_PROJECT_CHECK:-}" != 1 ]; then

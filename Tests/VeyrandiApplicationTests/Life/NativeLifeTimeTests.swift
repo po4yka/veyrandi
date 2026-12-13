@@ -155,6 +155,10 @@ struct NativeLifeTimeTests {
                 rates: [try fixture.rate(.eur, .usd, "1.5", on: february)]))
         let result = try time.refundValue(component: refund, on: march, refunds: refunds).get()
         #expect(try result.hours == ExactRational(ExactDecimal("6.5")))
+        let figure = NativeFigure(.refund(refund, march, refunds), as: .change)
+        #expect(figure.time(in: time) == result)
+        let withoutRates = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        #expect(figure.time(in: withoutRates) == nil)
         let half = try refunds.parts(component: refund.id, original: eur("50"), date: march)
         #expect(try time.flow(half).expense == ExactRational(ExactDecimal("-3.25")))
         let shopping = try refunds.parts(
@@ -300,6 +304,13 @@ extension NativeLifeTimeTests {
             component: refund.id, original: eur("70"), date: march, category: fixture.shopping.id)
         let food = try index.parts(
             component: refund.id, original: eur("30"), date: march, category: fixture.eatingOut.id)
+        let indexed = NativeLifeTimeRefunds(ledger: updated)
+        let indexedShopping = try indexed.parts(
+            component: refund.id, original: eur("70"), date: march, category: fixture.shopping.id)
+        let indexedFood = try indexed.parts(
+            component: refund.id, original: eur("30"), date: march, category: fixture.eatingOut.id)
+        #expect(indexedShopping == shopping)
+        #expect(indexedFood == food)
         let job = try raisedJob()
         let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
         #expect(try time.flow(shopping).expense == ExactRational(ExactDecimal("-5.5")))

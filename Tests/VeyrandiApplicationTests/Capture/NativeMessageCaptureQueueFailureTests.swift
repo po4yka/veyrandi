@@ -1,10 +1,11 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiPersistence
 
 struct NativeMessageCaptureQueueFailureTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "queue-\(UUID().uuidString)")
-    private var store: NativeMessageCaptureStore { .init(directory: directory) }
+    private var store: NativeMessageCaptureStore { .init(directory: directory, now: Date.init) }
 
     private func request(_ text: String) -> NativeMessageCaptureRequest {
         .init(spaceID: nil, text: text, receivedAt: Date(timeIntervalSince1970: 1_790_208_000))
@@ -19,6 +20,18 @@ struct NativeMessageCaptureQueueFailureTests {
             try FileManager.default.setAttributes(
                 [.posixPermissions: readable ? 0o600 : 0o000], ofItemAtPath: file.path)
         }
+    }
+
+    @Test func invalidClockDoesNotReplaceQueuedMessages() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let first = request("Coffee 3.50")
+        #expect(try store.add(first))
+        let invalid = NativeMessageCaptureStore(directory: directory) {
+            Date(timeIntervalSince1970: .greatestFiniteMagnitude)
+        }
+        #expect(throws: CocoaError.self) { try invalid.add(request("Paid 5 EUR")) }
+        #expect(store.pending() == [first])
+        #expect(try files().count == 1)
     }
 
     @Test func aMessageIsAddedWhileTheWaitingOnesCannotBeRead() throws {

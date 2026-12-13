@@ -12,7 +12,7 @@
                 guard let opening = parsed, let read = ledger.financialRead else { return }
                 guard sameAuthority(read.basis) else { failed = true; return }
                 do {
-                    let instant = NativeFinancialDay.instant(referenceDate)
+                    let instant = ledger.instant(referenceDate)
                     pending = try NativeInvestmentOpeningPreparation.prepare(
                         input, opening: opening, read: read, deviceID: ledger.deviceID, at: instant)
                     preparedAt = instant
@@ -35,7 +35,7 @@
                 return
             }
             saved = await ledger.commit(
-                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                pending.command, expectedBasis: pending.expectedBasis, at: ledger.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         func discard(close: Bool) async {
@@ -54,7 +54,7 @@
             if close { dismiss(); return }
             guard let read = ledger.financialRead, sameAuthority(read.basis),
                 let source = read.ledger.capital.holdings.first(where: { $0.position.id == input.source.position.id }),
-                let cutoff = NativeFinancialDay.current(referenceDate)
+                let cutoff = ledger.financialDay(referenceDate)
             else { failed = true; return }
             let old = input
             input = .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier)

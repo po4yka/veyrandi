@@ -338,6 +338,27 @@ class AnalyzeCommandTests(unittest.TestCase):
                 self.assertIn("--platform ios|host [--shard INDEX/COUNT]", result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_a_changed_part_of_one_platform_passes_the_argument_check(self):
+        for arguments in (["--platform", "ios", "--shard", "1/2", "--changed-since", "main"],
+                          ["--changed-since", "main", "--platform", "ios"]):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(["bash", str(ROOT / "tools/analyze.sh"), *arguments],
+                                        capture_output=True, text=True, check=False,
+                                        env={**os.environ, "PATH": "/usr/bin:/bin"})
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Use SwiftLint 0.65.1", result.stderr)
+                self.assertNotIn("Usage:", result.stderr)
+
+    def test_a_repeated_option_stops_before_tools(self):
+        for arguments in (["--platform", "ios", "--platform", "host"],
+                          ["--changed-since", "a", "--changed-since", "b"],
+                          ["--platform", "ios", "--shard", "1/2", "--shard", "2/2"]):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(["bash", str(ROOT / "tools/analyze.sh"), *arguments],
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("Usage: ./tools/analyze.sh", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

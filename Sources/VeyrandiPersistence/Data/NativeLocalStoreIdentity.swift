@@ -14,7 +14,7 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
         if FileManager.default.fileExists(atPath: url.path) { return try read(url) }
         guard createIfMissing else { throw LedgerPersistenceError.readOnly }
         try NativeBookDirectory.create(root, withParents: true)
-        return try LedgerStoreGate.forStore(url).criticalSection.withLock { _ in
+        return try LedgerStoreGate.forStore(url).withLock {
             if FileManager.default.fileExists(atPath: url.path) { return try read(url) }
             return try create(at: url, root: root)
         }

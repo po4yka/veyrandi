@@ -44,12 +44,10 @@
 
         var body: some View {
             if life != nil {
-                Section {
-                    NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
-                        Text.shell("Life tools")
-                    }
-                    .accessibilityIdentifier("native.life.open")
+                NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
+                    Text.shell("Life tools")
                 }
+                .accessibilityIdentifier("native.life.open")
             }
         }
     }
@@ -180,22 +178,24 @@
         let identifier: String
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
-        @State private var typed = false
+        @State private var display = NativeRetainedNameInput()
 
         var body: some View {
             TextField(
                 text: Binding(
-                    get: { !hidden || (focused && typed) ? text : "" },
+                    get: { display.text(text, hidden: hidden, focused: focused) },
                     set: { value in
-                        guard !hidden || focused else { return }
-                        typed = true
-                        text = value
+                        if let replacement = display.replace(value, hidden: hidden, focused: focused) {
+                            text = replacement
+                        }
                     })
             ) {
                 Text.shell(title).foregroundStyle(Lumen.secondaryInk)
             }
             .keyboardType(.decimalPad)
             .focused($focused)
+            .onChange(of: focused) { display.reset() }
+            .onChange(of: hidden) { display.reset() }
             .accessibilityIdentifier(identifier)
         }
     }

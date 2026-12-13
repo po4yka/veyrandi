@@ -37,7 +37,7 @@
                     }
                     .accessibilityIdentifier("native.sync.removal.done")
                 }
-            } else if care.pending?.confirmed == true {
+            } else if care.pending?.stepSixStarted == true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         care.closeRemoval()
@@ -87,7 +87,10 @@
                 } label: {
                     Text.shell("sync.removal.confirm")
                 }
-                .disabled(check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6)))
+                .disabled(
+                    care.pending?.confirmed != true
+                        && check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6))
+                )
                 .accessibilityIdentifier("native.sync.removal.confirm")
             default: EmptyView()
             }
@@ -190,8 +193,8 @@
 
         private func selection(_ id: UUID) -> Binding<Bool> {
             Binding(
-                get: { care.selected.contains(id) },
-                set: { if $0 { care.selected.insert(id) } else { care.selected.remove(id) } })
+                get: { care.isSelected(id) },
+                set: { care.select(id, $0) })
         }
     }
 

@@ -2,25 +2,38 @@ import UserNotifications
 import VeyrandiApplication
 
 enum NativePendingReminders {
-    static func replace(_ planned: [UNNotificationRequest], for owner: NativeNotificationBudget.Center, prefix: String)
-        async -> Bool
-    {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests()
+    struct Store: Sendable {
+        let pending: @Sendable () async -> [UNNotificationRequest]
+        let canSchedule: @Sendable () async -> Bool
+        let remove: @Sendable ([String]) -> Void
+        let add: @Sendable (UNNotificationRequest) async throws -> Void
+
+        static let local = Self(
+            pending: { await UNUserNotificationCenter.current().pendingNotificationRequests() },
+            canSchedule: {
+                let settings = await UNUserNotificationCenter.current().notificationSettings()
+                return UserNotificationsPurchaseReminderCenter.permits(settings.authorizationStatus)
+            },
+            remove: { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: $0) },
+            add: { try await UNUserNotificationCenter.current().add($0) })
+    }
+
+    static func replace(
+        _ planned: [UNNotificationRequest], for owner: NativeNotificationBudget.Center, prefix: String,
+        store: Store = .local
+    ) async -> Bool {
+        let pending = await store.pending()
         let owned = pending.filter { $0.identifier.hasPrefix(prefix) }
-        let settings = await center.notificationSettings()
-        guard UserNotificationsPurchaseReminderCenter.permits(settings.authorizationStatus) else {
-            center.removePendingNotificationRequests(withIdentifiers: owned.map(\.identifier))
+        guard await store.canSchedule() else {
+            store.remove(owned.map(\.identifier))
             return false
         }
         let upcoming = planned.compactMap { request in
             (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate().map { (request: request, date: $0) }
         }
-        let held = NativeNotificationBudget.held(pending.map(\.identifier), dueNamespace: nil)
+        let held = NativeNotificationBudget.held(pending.map(\.identifier))
         let desired = NativeNotificationBudget.kept(upcoming, for: owner, pending: held, fireDate: \.date)
-        return await reconcile(desired.map(\.request), owned: owned, remove: center.removePendingNotificationRequests) {
-            try await center.add($0)
-        }
+        return await reconcile(desired.map(\.request), owned: owned, remove: store.remove, add: store.add)
     }
 
     static func reconcile(

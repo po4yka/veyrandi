@@ -3,11 +3,6 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-
-    enum NativeCalendarWeekStart {
-        static func firstWeekday(_ locale: Locale) -> Int { locale.calendar.firstWeekday }
-    }
-
     enum NativeCalendarMode: Hashable { case planned, recorded }
 
     struct NativeCalendarPage: View {
@@ -39,7 +34,7 @@
             self.leave = leave
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var shownMonth: NativeStoryMonth? { month ?? today.map(NativeStoryMonth.init(containing:)) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
 
@@ -93,23 +88,42 @@
             }
         }
 
-        private var modeControl: some View {
+        @ViewBuilder private var modeControl: some View {
+            if textSize.isAccessibilitySize {
+                modePicker.pickerStyle(.menu).frame(minHeight: 44)
+            } else {
+                modePicker.pickerStyle(.segmented)
+            }
+        }
+
+        private var modePicker: some View {
             Picker(selection: $mode) {
                 Text.shell("Planned").tag(NativeCalendarMode.planned)
                 Text.shell("Recorded").tag(NativeCalendarMode.recorded)
             } label: {
                 Text.shell("View")
             }
-            .pickerStyle(.segmented)
             .accessibilityIdentifier("native.calendar.mode")
         }
 
         @ViewBuilder private var recorded: some View {
-            if let model {
+            if let model, model.month == shownMonth {
                 Section {
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
-                    NativeCalendarGrid(model: model, selected: $selected, firstWeekday: firstWeekday)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Expense").font(.subheadline)
+                        LumenMoneyText(
+                            money: OverviewPresentation.money(model.spending), currency: input?.currency,
+                            estimated: model.estimated,
+                            time: figures.spending(model.life, money: model.spending, estimated: model.estimated)
+                        )
+                        .accessibilityIdentifier("native.calendar.recorded.total")
+                    }
+                    VStack {
+                        NativeCalendarGrid(
+                            model: model, selected: $selected, firstWeekday: firstWeekday, now: ledger.now())
+                    }.padding(.vertical, 8)
                 }
                 if let day = model.days.first(where: { $0.date == selected }) {
                     NativeCalendarDaySection(day: day, book: ledger.book, leave: leave)
@@ -134,8 +148,10 @@
                     NativeCalendarHeader(month: planned.month.month, move: move)
                     modeControl
                     plannedLead(planned, text: text)
-                    NativePlannedGrid(
-                        month: planned.month, today: planned.today, selected: $selected, firstWeekday: firstWeekday)
+                    VStack {
+                        NativePlannedGrid(
+                            month: planned.month, today: planned.today, selected: $selected, firstWeekday: firstWeekday)
+                    }.padding(.vertical, 8)
                     if let selected, planned.month.days.first(where: { $0.date == selected })?.items.isEmpty == true {
                         Text.shell("Nothing planned on this day")
                             .accessibilityIdentifier("native.calendar.planned.dayEmpty")
@@ -266,7 +282,7 @@
         let firstWeekday: Int
 
         var body: some View {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<month.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
                 ForEach(month.days) { day in

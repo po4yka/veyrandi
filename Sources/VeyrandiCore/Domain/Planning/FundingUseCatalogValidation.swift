@@ -1,7 +1,7 @@
 extension PlanningCatalog {
     func validateUses(spaceID: SpaceID, events: [LedgerEvent]) throws {
         guard !uses.isEmpty else { return }
-        try PlanningValidation.unique(uses.map(\.id))
+        try DomainValidation.unique(uses.map(\.id))
         let allocationIDs = Set(allocations.map(\.id))
         let components = Set(events.flatMap { $0.components.map(\.id) })
         for use in uses {

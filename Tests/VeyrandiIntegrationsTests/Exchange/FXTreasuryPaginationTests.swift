@@ -24,7 +24,7 @@ struct FXTreasuryPaginationTests {
     @Test func latestSnapshotCollectsEveryPage() async throws {
         let transport = FXPagedTransport()
         let client = FXProviderClient(
-            source: .treasury, dependencies: FXDependencies(transport: transport),
+            source: .treasury, dependencies: FXDependencies(transport: transport, now: Date.init),
             options: try FXProviderOptions())
         let table = try await client.fetch(FXQuery(source: .treasury))
         #expect(Set(table.observations.map(\.quote.quote)) == ["EUR", "GEL"])

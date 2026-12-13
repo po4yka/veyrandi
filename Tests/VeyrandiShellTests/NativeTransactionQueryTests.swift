@@ -2,10 +2,24 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 
 @Suite("Native transaction investigation")
 struct NativeTransactionQueryTests {
+    @Test("Only a single day with one currency and one direction can share its summary with the date")
+    func singleDayTotal() throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        var query = NativeTransactionQuery()
+        let locale = Locale(identifier: "en_US")
+        let all = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(!all.hasSingleDayTotal)
+        query.text = "CAFÉ"
+        let cafe = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(cafe.hasSingleDayTotal)
+        #expect(cafe.totals.lines == cafe.days.first?.totals.lines)
+    }
+
     @Test("Search accepted notes without changing the ledger")
     func noteSearch() throws {
         let fixture = try TransactionQueryFixture()
@@ -31,6 +45,22 @@ struct NativeTransactionQueryTests {
         var planned = NativeTransactionQuery()
         planned.state = .planned
         #expect(planned.scoped(to: month, searching: false) == planned)
+    }
+
+    @Test("A new month replaces date filters and preserves the investigation")
+    func replaceDateFilters() throws {
+        var presentation = TransactionsPresentation()
+        let day = try FinancialDate(year: 2026, month: 9, day: 24)
+        presentation.query.day = day
+        presentation.query.start = day
+        presentation.query.end = day
+        presentation.query.currency = .eur
+        presentation.query.text = "Coffee"
+        presentation.selectMonth(Date(timeIntervalSince1970: 0))
+        var expected = NativeTransactionQuery()
+        expected.currency = .eur
+        expected.text = "Coffee"
+        #expect(presentation.query == expected)
     }
 
     @Test("Mixed text remains searchable with amounts hidden")

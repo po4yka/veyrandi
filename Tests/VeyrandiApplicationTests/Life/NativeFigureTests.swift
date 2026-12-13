@@ -38,4 +38,42 @@ struct NativeFigureTests {
         let foreign = NativeFigure(.dated(try Money("50", currency: .usd), day), as: .cost)
         #expect(NativeFigure.block([limit, foreign, spent], in: time) == nil)
     }
+
+    @Test func aPartsFigureAddsTheTimeOfEachPart() throws {
+        let parts = [
+            NativeLifeTimePart(kind: .expense, amount: try amount("240"), currency: .eur, date: day),
+            NativeLifeTimePart(kind: .expense, amount: try amount("160"), currency: .eur, date: day),
+        ]
+        let value = try #require(NativeFigure(.parts(.success(parts)), as: .cost).time(in: time))
+        #expect(try value.number == ExactDecimal("20"))
+    }
+
+    @Test func aPartsFigureWithAPartOfNoEquivalentHasNoTime() throws {
+        let parts = [
+            NativeLifeTimePart(kind: .expense, amount: try amount("240"), currency: .eur, date: day),
+            NativeLifeTimePart(kind: .expense, amount: try amount("50"), currency: .usd, date: day),
+        ]
+        #expect(NativeFigure(.parts(.success(parts)), as: .cost).time(in: time) == nil)
+    }
+
+    @Test func aPartsFigureThatFailedToLoadHasNoTime() {
+        let figure = NativeFigure(.parts(.failure(CancellationError())), as: .cost)
+        #expect(figure.time(in: time) == nil)
+        #expect(NativeFigure.block([figure], in: time) == nil)
+    }
+
+    @Test func aSharedPartTakesTheShareOfTheSizeOfItsAmount() throws {
+        let half = try ExactRational(ExactDecimal("0.5"))
+        let part = try #require(
+            NativeLifeTimePart(kind: .expense, original: try Money("-480", currency: .eur), share: half, date: day))
+        #expect(try part.amount == amount("240"))
+        #expect(part.currency == .eur)
+        #expect(part.valuation == day)
+        let value = try #require(NativeFigure(.parts(.success([part])), as: .cost).time(in: time))
+        #expect(try value.number == ExactDecimal("12"))
+    }
+
+    private func amount(_ text: String) throws -> ExactRational {
+        ExactRational(try ExactDecimal(text))
+    }
 }

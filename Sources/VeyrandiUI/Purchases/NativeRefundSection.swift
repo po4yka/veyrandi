@@ -12,7 +12,7 @@
         @State private var credited = ""
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var chosenDate: Date?
-        private var date: Date { chosenDate ?? NativeFinancialDay.instant(referenceDate) }
+        private var date: Date { chosenDate ?? ledger.instant(referenceDate) }
         @State private var saving = false
         @State private var failed = false
         @State private var saved = false
@@ -89,7 +89,7 @@
                     of: expense, amount: money,
                     credited: creditCurrency.flatMap {
                         LocalizedMoneyInput.money(credited, currency: $0, locale: locale)
-                    }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier)
+                    }, on: day, read: read, stamp: (ledger.deviceID, ledger.now()), earlier: earlier)
             } catch {
                 failed = true
                 return
@@ -100,7 +100,7 @@
             }
             saving = true
             defer { saving = false }
-            guard await ledger.commitOnce(command, expectedBasis: read.basis, at: Date()) else {
+            guard await ledger.commitOnce(command, expectedBasis: read.basis, at: ledger.now()) else {
                 failed = true
                 return
             }

@@ -8,6 +8,8 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @State private var text = ""
+        @FocusState private var focused: Bool
+        @State private var replacement = NativeRetainedNameInput()
         @State private var loaded = false
 
         private var dollars: NativeAIDollars { .init(hidden: hidden, locale: locale) }
@@ -16,14 +18,27 @@
 
         private var value: Decimal? { NativeAILimit.parse(text) }
 
+        private var limit: Binding<String> {
+            Binding(
+                get: { replacement.text(text, hidden: hidden, focused: focused) },
+                set: { value in
+                    if let updated = replacement.replace(value, hidden: hidden, focused: focused) { text = updated }
+                })
+        }
+
         var body: some View {
             LumenForm {
                 Section {
-                    TextField(text: $text, prompt: Text.shell("No limit").foregroundStyle(Lumen.secondaryInk)) {
+                    LabeledContent {
+                        TextField(text: limit) {
+                            Text.shell(hidden && !text.isEmpty ? "Hidden value; enter a replacement" : "No limit")
+                                .foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .keyboardType(.numbersAndPunctuation).focused($focused).multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("native.ai.limit.field")
+                    } label: {
                         Text.shell("Limit in US dollars")
                     }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.ai.limit.field")
                     LabeledContent {
                         Text(verbatim: dollars(session.monthSpentUSD)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
@@ -34,7 +49,7 @@
                     Text.shell(
                         """
                         Before each cloud request, Veyrandi adds its highest possible charge to this month's charges \
-                        on this iPhone and refuses a request over the limit. A request without a known charge counts \
+                        on this device and refuses a request over the limit. A request without a known charge counts \
                         at its highest possible charge.
                         """
                     )
@@ -60,6 +75,10 @@
                     .disabled(value == nil)
                     .accessibilityIdentifier("native.ai.limit.save")
                 }
+            }
+            .onChange(of: focused) { replacement.reset() }
+            .onChange(of: hidden) {
+                focused = false; replacement.reset()
             }
             .task { await session.refreshAllUsage() }
             .onAppear {

@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Combine
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -27,12 +28,13 @@
                 if ledger.book == nil {
                     startup
                 } else if ledger.book?.accounts.isEmpty == true {
-                    NativeSetupView(purpose: .firstAccount, onAccepted: {})
+                    NativeSetupView(purpose: .firstAccount, now: ledger.instant(nil), onAccepted: {})
                 } else {
                     tabs
                 }
             }
             .nativePurchaseCheckRequests()
+            .environment(RouteDestination { AnyView(ShellRouteView(route: $0)) })
             .environment(ledger)
             .environment(budgetNotice)
             .environment(recordNotice)
@@ -41,7 +43,7 @@
             }
             .overlay { NativeUnitRing(state: state) }
             .shellEnvironment(state)
-            .modifier(ShellClockModifier(state: state))
+            .modifier(ShellClockModifier(state: state, ledger: ledger))
             .modifier(NativeWindowWidthReader())
             #if DEBUG
                 .preferredColorScheme(LumenLaunchArgument.string("overview-probe-scheme") == "dark" ? .dark : nil)
@@ -52,14 +54,14 @@
         private var addRequested: Binding<Bool> {
             Binding(
                 get: { state.sheet == .add && writable && !settingsPresentationActive },
-                set: { if !$0, state.sheet == .add { state.sheet = nil } }
+                set: { if !$0 { state.dismiss(.add) } }
             )
         }
 
         private var settingsRequested: Binding<Bool> {
             Binding(
                 get: { state.sheet == .settings && !addPresentationActive },
-                set: { if !$0, state.sheet == .settings { state.sheet = nil } }
+                set: { if !$0 { state.dismiss(.settings) } }
             )
         }
 
@@ -168,7 +170,10 @@
                     \.animatesUnitRing,
                     !reduceMotion && !lowPower && !state.amountsHidden && shaderAvailable
                 )
-                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                .onReceive(
+                    NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(
+                        on: DispatchQueue.main)
+                ) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
                 }
                 .tint(ShellTint.color(for: palette))
@@ -177,6 +182,7 @@
 
     private struct ShellClockModifier: ViewModifier {
         let state: ShellState
+        let ledger: NativeLedgerSession
         @Environment(\.scenePhase) private var scenePhase
         private static let timeChange = NotificationCenter.default.publisher(
             for: UIApplication.significantTimeChangeNotification)
@@ -184,9 +190,9 @@
         func body(content: Content) -> some View {
             content
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { state.setClock(Date()) }
+                    if phase == .active { state.setClock(ledger.instant(nil)) }
                 }
-                .onReceive(Self.timeChange) { _ in state.setClock(Date()) }
+                .onReceive(Self.timeChange) { _ in state.setClock(ledger.instant(nil)) }
         }
     }
 #endif

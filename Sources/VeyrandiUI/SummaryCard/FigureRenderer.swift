@@ -197,10 +197,15 @@ struct FigureRenderer: Hashable, Sendable {
         return text(FigureEntry(hours: hours, money: money?.value, as: .level, estimated: estimated))
     }
 
-    func spending(_ rows: [(life: NativeLifeTimeReportParts, money: ExactQuantity?)]) -> [FigureTime]? {
+    func spending(
+        _ rows: [(life: NativeLifeTimeReportParts, money: ExactQuantity?, estimated: Bool)]
+    ) -> [FigureTime]? {
         guard let basis, !rows.isEmpty else { return nil }
         return times(
-            rows.map { FigureEntry(hours: basis.expense($0.life)?.expense, money: $0.money?.value, as: .level) })
+            rows.map {
+                FigureEntry(
+                    hours: basis.expense($0.life)?.expense, money: $0.money?.value, as: .level, estimated: $0.estimated)
+            })
     }
 
     private static func times(

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -33,7 +34,7 @@ extension DebtBalancedSettlementTests {
     private func foreignPayment(
         sources: (String, String, String), targets: (String, String, String)
     ) throws -> DebtCalculationInput {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(name: "Loan", direction: .owed, principal: Money("100", currency: .usd)))
@@ -54,7 +55,7 @@ extension DebtBalancedSettlementTests {
         }
         let date = try CapitalCalculationFixture.date(2)
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: date),
+            metadata: metadata, dates: DateRoles(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: components, movements: movements))
         let actual = try components.reduce(Money("0", currency: .eur)) { try $0.adding($1.amount) }
         let rate = try ExchangeRateBasis(

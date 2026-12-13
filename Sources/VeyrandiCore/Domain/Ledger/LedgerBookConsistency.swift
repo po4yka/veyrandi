@@ -12,17 +12,8 @@ extension LedgerBook {
         }
     }
 
-    func validateCommitted(_ record: LedgerCommandRecord) throws {
-        guard case .committed(let committed) = record.result.outcome else {
-            throw DomainValidationError.invalidState("command outcome")
-        }
-        guard explicitTargets(of: record.command).isSubset(of: committed) else {
-            throw DomainValidationError.invalidState("command result targets")
-        }
-    }
-
     func validateRevisionRecords() throws {
-        var committed: [EntityID<CommandResult>: Set<LedgerEntityReference>] = [:]
+        var committed: [EntityID<CommandReceipt>: Set<LedgerEntityReference>] = [:]
         for record in journal {
             if case .committed(let targets) = record.result.outcome { committed[record.result.id] = Set(targets) }
         }
@@ -31,9 +22,8 @@ extension LedgerBook {
         }
         var revisionKeys = Set<RevisionKey>()
         var commandKeys = Set<CommandTargetKey>()
-        let entities = metadataIndex()
         for record in revisions {
-            guard let entity = entities[record.target] else {
+            guard let entity = metadata(for: record.target) else {
                 throw DomainValidationError.missingReference("revision entity")
             }
             guard record.revision <= entity.revision else {
@@ -53,19 +43,6 @@ extension LedgerBook {
         }
     }
 
-    private func explicitTargets(of command: LedgerCommand) -> Set<LedgerEntityReference> {
-        var targets = Set(command.operations.compactMap(\.directTarget))
-        for operation in command.operations {
-            switch operation {
-            case .reconciliation(let record):
-                if let event = record.adjustment { targets.insert(.event(event)) }
-            case .trashEvents(let ids):
-                for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
-            default: break
-            }
-        }
-        return targets
-    }
 }
 
 private struct RevisionKey: Hashable {
@@ -74,6 +51,6 @@ private struct RevisionKey: Hashable {
 }
 
 private struct CommandTargetKey: Hashable {
-    let command: EntityID<CommandResult>
+    let command: EntityID<CommandReceipt>
     let target: LedgerEntityReference
 }

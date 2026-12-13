@@ -193,7 +193,7 @@ extension NativeLifeBook {
 
 extension NativeLifeRules {
     static func validate(_ habit: NativeHabit) throws {
-        try name(habit.name)
+        try NativeRecordChecks.name(habit.name)
         try habit.schedule.validate()
         guard habit.ends.map({ $0 >= habit.starts }) ?? true else {
             throw DomainValidationError.outOfRange("habit dates")
@@ -203,20 +203,20 @@ extension NativeLifeRules {
         }
         if let baseline = habit.baseline {
             try baseline.require(currency: habit.currency)
-            try notNegative(baseline)
+            try NativeRecordChecks.notNegative(baseline)
         }
-        try unique(habit.occurrences.map(\.id))
-        try unique(habit.occurrences.map(\.slot))
+        try NativeRecordChecks.unique(habit.occurrences.map(\.id))
+        try NativeRecordChecks.unique(habit.occurrences.map(\.slot))
         var actuals: [EntityID<LedgerEvent>] = []
         for occurrence in habit.occurrences {
             switch occurrence.outcome {
             case .avoided(let estimate?):
                 try estimate.require(currency: habit.currency)
-                try notNegative(estimate)
+                try NativeRecordChecks.notNegative(estimate)
             case .consumed(let actual?): actuals.append(actual)
             case .avoided(nil), .consumed(nil): break
             }
         }
-        try unique(actuals)
+        try NativeRecordChecks.unique(actuals)
     }
 }

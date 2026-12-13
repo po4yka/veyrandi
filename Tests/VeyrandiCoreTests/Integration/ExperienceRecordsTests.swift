@@ -105,14 +105,15 @@ struct ExperienceRecordsTests {
             .cashFlow, .accounts, .upcomingPayments, .categories, .context, .insights,
         ]
         let layout = try DashboardLayout(
-            metadata: RecordMetadata(spaceID: SpaceID()), owner: EntityID<LocalIdentity>(),
+            metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)),
+            owner: EntityID<LocalIdentity>(),
             blocks: kinds.map { DashboardBlock(kind: $0) })
         #expect(layout.blocks.map(\.kind) == kinds)
     }
 
     @Test("A layout holds each block kind once and may be empty or fully hidden")
     func layoutValidation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let owner = EntityID<LocalIdentity>()
         let id = EntityID<DashboardLayout>()
         func layout(_ blocks: [DashboardBlock]) throws -> DashboardLayout {

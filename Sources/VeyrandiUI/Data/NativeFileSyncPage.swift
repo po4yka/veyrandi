@@ -59,6 +59,7 @@
                 } label: {
                     Text.shell(session.folder == nil ? "Choose folder" : "Change folder")
                 }
+                .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.choose")
                 if session.folderFailed { Text.shell("Could not open the folder. Choose it again.") }
             } footer: {
@@ -106,6 +107,7 @@
                 } label: {
                     Text.shell("Replace the file with this device")
                 }
+                .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.replace")
                 NativeDataRestoreLink()
             } else {

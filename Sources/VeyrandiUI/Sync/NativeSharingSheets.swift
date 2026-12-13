@@ -12,7 +12,7 @@
         @State private var role = NativeSpaceRole.viewer
         @State private var copied = false
 
-        private var expiry: Date { Date().addingTimeInterval(NativeSharingService.invitationLifetime) }
+        private var expiry: Date { session.now().addingTimeInterval(NativeSharingService.invitationLifetime) }
 
         var body: some View {
             NavigationStack {
@@ -79,7 +79,7 @@
                 Button {
                     UIPasteboard.general.setItems(
                         [[UTType.utf8PlainText.identifier: link.text]],
-                        options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                        options: [.localOnly: true, .expirationDate: session.now().addingTimeInterval(120)])
                     copied = true
                 } label: {
                     Text.shell(copied ? "Copied" : "Copy link")

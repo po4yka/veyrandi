@@ -15,7 +15,7 @@ struct NativeAgentFixture {
     let repository: SwiftDataLedgerRepository
     let today: FinancialDate
 
-    init() throws {
+    init(clock: @escaping @Sendable () -> Date = Date.init) throws {
         folder = FileManager.default.temporaryDirectory.appending(path: "agent-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         grants = NativePersonalAPIStore(
@@ -27,7 +27,7 @@ struct NativeAgentFixture {
         ).grant.id
         repository = try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(id: .init(UUID()), displayName: "Local owner"))
+            localOwner: LocalIdentity(id: .init(UUID()), displayName: "Local owner"), clock: clock)
         today = try FinancialDate(year: 2026, month: 11, day: 27)
     }
 

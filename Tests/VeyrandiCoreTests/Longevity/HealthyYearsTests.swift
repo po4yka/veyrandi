@@ -38,6 +38,12 @@ struct HealthyYearsTests {
         #expect(abs(banded - (0.8 * before + 0.5 * after)) < 1e-9)
     }
 
+    @Test func theYearsAtAnAgeDoNotDependOnEarlierUnderflow() throws {
+        let life = try LongevityFixture.table(probabilities: Array(repeating: 0.999, count: 110), openRate: 0.5)
+        let years = HealthyYearsEngine.sullivan(life: life, healthy: try healthy(prevalence: [0, 0]), age: 109)
+        #expect(abs(years - 0.5025) < 1e-12)
+    }
+
     @Test func ageInTheOpenClassUsesItsRate() throws {
         let life = try LongevityFixture.table()
         let years = HealthyYearsEngine.sullivan(life: life, healthy: try healthy(), age: 105)

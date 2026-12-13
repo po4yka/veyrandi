@@ -29,19 +29,21 @@ enum NativeAIComposition {
             {
                 service = controlled
             } else {
-                service = try NativeAIClient.live(keys: keys)
+                service = try NativeAIClient.live(keys: keys, namespace: keyNamespace, now: Date.init)
             }
         #else
-            service = try NativeAIClient.live(keys: keys)
+            service = try NativeAIClient.live(keys: keys, namespace: keyNamespace, now: Date.init)
         #endif
-        let metered = NativeAIMeteredService(service, store: preferences)
-        let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice)
+        let metered = NativeAIMeteredService(service, store: preferences, now: Date.init)
+        let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice, now: Date.init)
         return Stack(
-            service: metered, router: router, settings: NativeAISettingsSession(store: preferences, service: service),
+            service: metered, router: router,
+            settings: NativeAISettingsSession(store: preferences, service: service, now: Date.init),
             capture: NativeCaptureComposition.services(cloud: router),
             analysis: NativeAnalysisSession(
                 service: NativeAnalysisService(
-                    repository: repository.ledger, model: router, history: repository.history)))
+                    repository: repository.ledger, model: router, history: repository.history, now: Date.init),
+                now: Date.init))
     }
 }
 
@@ -55,7 +57,8 @@ enum NativeAIComposition {
                 let flag = arguments.firstIndex(of: "-native-test-ai"), arguments.indices.contains(flag + 1),
                 let mode = Mode(rawValue: arguments[flag + 1])
             else { return nil }
-            return NativeAIClient(transport: NativeAITestTransport(mode: mode), keys: NativeAITestKeys(preferences))
+            return NativeAIClient(
+                transport: NativeAITestTransport(mode: mode), keys: NativeAITestKeys(preferences), now: Date.init)
         }
     }
 

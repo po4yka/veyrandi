@@ -33,7 +33,7 @@ struct NativeLocalRegistryDeletionRecoveryTests {
         #expect(throws: DomainValidationError.invalidState("retired local book")) {
             try SwiftDataLedgerRepository(
                 storeURL: fixture.disk.directory.appending(path: "ledger.sqlite"),
-                spaceID: fixture.source.basis.spaceID, localOwner: fixture.owner)
+                spaceID: fixture.source.basis.spaceID, localOwner: fixture.owner, clock: Date.init)
         }
         #expect(!FileManager.default.fileExists(atPath: fixture.disk.directory.appending(path: "ledger.sqlite").path))
     }

@@ -17,14 +17,16 @@ public final class NativeAISettingsSession {
     private static var connectingHandles: Set<UUID> = []
     private let store: any NativeAIPreferencesStore
     private let service: any NativeAIService
-    private let now: @Sendable () -> Date
+    private let clock: @Sendable () -> Date
 
     public init(
         store: any NativeAIPreferencesStore, service: any NativeAIService,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
-        self.store = store; self.service = service; self.now = now
+        self.store = store; self.service = service; self.clock = now
     }
+
+    func now() -> Date { clock() }
 
     public func load() async {
         do {

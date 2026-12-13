@@ -15,7 +15,7 @@
         }
 
         private var estimate: LongevityEstimate {
-            session.estimate(on: NativeFinancialDay.current(referenceDate)) ?? shown
+            session.estimate(on: session.financialDay(referenceDate)) ?? shown
         }
 
         var body: some View {
@@ -36,7 +36,7 @@
                 tableNotes
                 riskFactors
                 method
-                if case .success = session.healthyYears(on: NativeFinancialDay.current(referenceDate)) {
+                if case .success = session.healthyYears(on: session.financialDay(referenceDate)) {
                     Section {
                         Text.shell("life.healthy.source").accessibilityIdentifier("native.longevity.healthy.source")
                     } header: {

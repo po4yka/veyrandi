@@ -35,7 +35,9 @@ public enum NativeCapitalGrowthProjection {
     ) throws -> NativeCapitalGrowthResult {
         let currency = input.start.currency
         try input.monthlyContribution.require(currency: currency)
-        let contribution = input.withdraws ? input.monthlyContribution.negated() : input.monthlyContribution
+        let contribution =
+            input.withdraws && !input.monthlyContribution.isNegative
+            ? input.monthlyContribution.negated() : input.monthlyContribution
         let hundred = ExactDecimal(integer: 100)
         let signed = ExactDecimal(integer: -100)...hundred
         guard years.contains(input.years), !input.start.isNegative,
@@ -81,7 +83,9 @@ public enum NativeCapitalGrowthProjection {
         let month = index % 12 + 1
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        let first = calendar.date(from: DateComponents(year: year, month: month, day: 1)) ?? Date()
+        guard let first = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
+            throw DomainValidationError.invalidValue("growth month")
+        }
         let length = calendar.range(of: .day, in: .month, for: first)?.count ?? 28
         return try FinancialDate(year: year, month: month, day: min(day.day, length))
     }

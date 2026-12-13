@@ -44,7 +44,7 @@ private struct NoTranscriber: NativeCaptureTranscriber {
 }
 
 @MainActor
-@Suite("Entry and capture session logic")
+@Suite("Entry and capture session logic", .timeLimit(.minutes(1)))
 struct NativeEntryCaptureLogicTests {
     private let today: FinancialDate
     private let locale = Locale(identifier: "en_US")
@@ -73,7 +73,7 @@ struct NativeEntryCaptureLogicTests {
                 try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         await ledger.load()
         return .init(ledger: ledger, repository: repository, drafts: drafts)
     }
@@ -108,7 +108,8 @@ struct NativeEntryCaptureLogicTests {
     func eachPageOfAScanIsRead() async throws {
         let session = await capture(try await book(), source: .receipt)
         session.readImages([Data([1]), Data([2])], today: today, locale: locale)
-        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.phase == .review)
         #expect(session.pageCount == 2)
         #expect(session.text == "Cafe Lumen\nTotal 16.50\nCafe Lumen\nTotal 16.50")
         #expect(session.image == Data([1]))
@@ -120,7 +121,8 @@ struct NativeEntryCaptureLogicTests {
         let session = await capture(book, source: .text)
         session.text = "Coffee 4.50, lunch 12.00"
         session.analyze(today: today, locale: locale)
-        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.phase == .review)
         #expect(session.cards.count == 2)
         await book.repository.rejectOriginalSave(true)
         await session.save(today: today, locale: locale)
@@ -159,6 +161,17 @@ struct NativeEntryCaptureLogicTests {
         #expect(entry.retained.isEmpty)
     }
 
+    @Test func aPendingAttachmentPreventsAutomaticDiscardBeforeStorageFinishes() async throws {
+        let book = try await book()
+        let entry = NativeEntrySession(ledger: book.ledger)
+        await entry.loadDrafts()
+        await entry.start(date: today, locale: locale)
+        #expect(await entry.canCloseWithoutConfirmation())
+        entry.attachmentsWillChange()
+        #expect(await entry.canCloseWithoutConfirmation() == false)
+        #expect(await entry.discard())
+    }
+
     @Test("Discarding a new record removes the files that were added to it")
     func discardRemovesTheAttachmentsOfANewRecord() async throws {
         let book = try await book()
@@ -171,10 +184,26 @@ struct NativeEntryCaptureLogicTests {
         await entry.loadDrafts()
         await entry.start(date: today, locale: locale)
         let event = try #require(entry.draft).eventID
+        #expect(await entry.canCloseWithoutConfirmation())
         _ = try await store.add(try jpeg(), contentType: NativeAttachmentContent.jpeg, to: .event(event), at: instant)
+        #expect(await entry.canCloseWithoutConfirmation() == false)
         #expect(try await store.attachments(for: .event(event)).count == 1)
         #expect(await entry.discard())
         #expect(try await store.attachments(for: .event(event)).isEmpty)
+    }
+
+    @Test("A grouped field keeps the fractional digits of the input")
+    func groupedEntryAmount() throws {
+        let english = Locale(identifier: "en_US")
+        let russian = Locale(identifier: "ru_RU")
+        #expect(LocalizedMoneyInput.grouped("123456789.12", currency: .eur, locale: english) == "123,456,789.12")
+        let label = try #require(LocalizedMoneyInput.grouped("123456789,12", currency: .eur, locale: russian))
+        #expect(label == "123\u{00A0}456\u{00A0}789,12")
+        #expect(
+            try LocalizedMoneyInput.parse(label, currency: .eur, locale: russian)
+                == Money("123456789.12", currency: .eur))
+        #expect(LocalizedMoneyInput.grouped("12.50", currency: .eur, locale: english) == "12.50")
+        #expect(LocalizedMoneyInput.grouped("12.501", currency: .eur, locale: english) == nil)
     }
 
     @Test("An amount that a form fills in reads back in a locale with other group sizes")

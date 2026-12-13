@@ -8,6 +8,7 @@
         let model: NativeCalendarMonth
         @Binding var selected: FinancialDate?
         let firstWeekday: Int
+        let now: Date
 
         private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 4), count: 7) }
 
@@ -16,7 +17,7 @@
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
                 ForEach(model.days, id: \.date) { day in
-                    NativeCalendarCell(day: day, isSelected: day.date == selected) { selected = day.date }
+                    NativeCalendarCell(day: day, isSelected: day.date == selected, now: now) { selected = day.date }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -27,13 +28,14 @@
     private struct NativeCalendarCell: View {
         let day: NativeCalendarDay
         let isSelected: Bool
+        let now: Date
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
 
         private var time: (shown: String, spoken: String)? {
-            money == nil ? nil : figures.spending(day.life, money: day.spending)
+            money == nil ? nil : figures.spending(day.life, money: day.spending, estimated: day.estimated)
         }
 
         private var money: Money? {
@@ -45,10 +47,18 @@
             Button(action: select) {
                 VStack(spacing: 2) {
                     Text(verbatim: String(day.date.day)).font(.body.monospacedDigit())
-                    Text(verbatim: amountText).font(.caption2).lineLimit(1).minimumScaleFactor(0.5)
-                        .foregroundStyle(Lumen.secondaryInk)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    ViewThatFits(in: .horizontal) {
+                        if !hidden, money != nil {
+                            Text(verbatim: amountText).font(.caption).fixedSize().foregroundStyle(Color.primary)
+                                .padding(.horizontal, 4)
+                        }
+                        Circle().fill(Color.primary).frame(width: 5, height: 5)
+                            .opacity(day.eventIDs.isEmpty ? 0 : 1)
+                    }
+                    .frame(minHeight: 16)
                 }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 56)
                 .background(
                     isSelected ? Color.accentColor.opacity(0.18) : Color.clear,
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -58,20 +68,25 @@
             .buttonStyle(.plain)
             .foregroundStyle(day.isFuture ? Lumen.secondaryInk : Color.primary)
             .accessibilityLabel(label)
+            .accessibilityValue(
+                day.eventIDs.isEmpty || (!hidden && money != nil)
+                    ? Text(verbatim: "") : Text.shell("\(day.eventIDs.count) records")
+            )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.day.\(day.date.day)")
         }
 
         private var amountText: String {
             guard !hidden, let money else { return " " }
-            return time?.shown ?? Localizer(locale: locale).money(money)
+            return time?.shown ?? ((day.estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
         }
 
         private var label: Text {
-            let date = NativeFinancialDay.display(day.date) ?? Date()
+            let date = NativeFinancialDay.display(day.date) ?? now
             let name = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
             guard !hidden, let money else { return name }
-            return Text("\(name), \(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))")
+            let amount = time?.spoken ?? OverviewPresentation.spoken(money, estimated: day.estimated, locale: locale)
+            return Text("\(name), \(Text(verbatim: amount))")
         }
     }
 
@@ -92,7 +107,7 @@
 
         private var total: (shown: String, spoken: String)? {
             guard OverviewPresentation.money(day.spending) != nil else { return nil }
-            return figures.spending(day.life, money: day.spending)
+            return figures.spending(day.life, money: day.spending, estimated: day.estimated)
         }
 
         private var rowsFollow: Bool {
@@ -116,7 +131,9 @@
                     HStack {
                         Text.shell("Day total")
                         Spacer()
-                        OverviewAmount(money: OverviewPresentation.money(day.spending), time: time ? total : nil)
+                        OverviewAmount(
+                            money: OverviewPresentation.money(day.spending), estimated: day.estimated,
+                            time: time ? total : nil)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")

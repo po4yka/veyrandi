@@ -24,9 +24,21 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         return try JSONDecoder().decode(NativeAutomaticBackupSettings.self, from: Data(contentsOf: settingsURL))
     }
 
-    public func save(_ settings: NativeAutomaticBackupSettings) throws {
+    public func updateSettings(_ update: @Sendable (inout NativeAutomaticBackupSettings) -> Void) throws {
         try prepareDirectory()
-        try JSONEncoder().encode(settings).write(to: settingsURL, options: Self.writeOptions)
+        let file = settingsURL
+        var failure: NSError?
+        var outcome: Result<Void, any Error>?
+        NSFileCoordinator().coordinate(writingItemAt: file, options: .forMerging, error: &failure) { url in
+            outcome = Result {
+                var value = try settings()
+                update(&value)
+                try JSONEncoder().encode(value).write(to: url, options: Self.writeOptions)
+            }
+        }
+        if let failure { throw failure }
+        guard let outcome else { throw CocoaError(.fileWriteUnknown) }
+        try outcome.get()
     }
 
     public func backups() async throws -> [NativeAutomaticBackup] {

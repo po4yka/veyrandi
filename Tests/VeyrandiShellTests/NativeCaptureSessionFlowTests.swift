@@ -200,7 +200,7 @@ struct NativeCaptureSessionFlowTests {
             repository: repository, draftStore: drafts, entryDefaultsStore: defaults, reviewStore: reviews,
             planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews), spaceID: space,
-            deviceID: UUID())
+            deviceID: UUID(), now: Date.init)
         let onDeviceScript = ExtractionScript(onDevice), cloudScript = ExtractionScript(cloudOutcomes)
         let routing = cloud.map { cloud in
             NativeCaptureFixedRouting(

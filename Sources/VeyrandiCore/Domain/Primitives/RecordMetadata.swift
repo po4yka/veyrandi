@@ -26,7 +26,7 @@ public struct RecordMetadata: Hashable, Sendable {
     public let state: LifecycleState
 
     public init(
-        spaceID: SpaceID, revision: Revision = .initial, createdAt: Date = Date(),
+        spaceID: SpaceID, revision: Revision = .initial, createdAt: Date,
         updatedAt: Date? = nil, state: LifecycleState = .active
     ) throws {
         let update = updatedAt ?? createdAt
@@ -47,33 +47,5 @@ public struct RecordMetadata: Hashable, Sendable {
 
     public func require(spaceID: SpaceID) throws {
         guard self.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
-    }
-}
-
-public enum SpaceMode: Hashable, Sendable {
-    case privateBook
-    case sharedBook
-}
-
-public struct Space: Hashable, Sendable, DomainEntity {
-    public static let stableTag = "Space"
-    public let id: SpaceID
-    public let name: String
-    public let mode: SpaceMode
-    public let ownerID: EntityID<LocalIdentity>
-    public let revision: Revision
-
-    public init(
-        id: SpaceID = .init(), name: String, mode: SpaceMode = .privateBook,
-        ownerID: EntityID<LocalIdentity>, revision: Revision = .initial
-    ) throws {
-        guard let label = DomainText.label(name, maximumLength: 100) else {
-            throw DomainValidationError.invalidValue("space name")
-        }
-        self.id = id
-        self.name = label
-        self.mode = mode
-        self.ownerID = ownerID
-        self.revision = revision
     }
 }

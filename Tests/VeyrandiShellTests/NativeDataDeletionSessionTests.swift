@@ -17,7 +17,7 @@ struct NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in invalidations += 1 }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in invalidations += 1 }, onContinue: { _ in })
         await session.load()
         await session.prepare(replacementSpaceID: nil)
         #expect(session.review?.registry == current)
@@ -36,7 +36,7 @@ struct NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { gate.allowed }, onRetired: { _ in }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { gate.allowed }, onRetired: { _ in }, onContinue: { _ in })
         await session.load()
         await fixture.repository.onNextRead { await MainActor.run { gate.allowed = false } }
         await session.prepare(replacementSpaceID: nil)
@@ -57,7 +57,8 @@ extension NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in retired += 1 }, onContinue: { _ in continued += 1 })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in retired += 1 },
+            onContinue: { _ in continued += 1 })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         let original = try #require(session.review)
         #expect(await session.accept())
@@ -79,7 +80,7 @@ extension NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in invalidations += 1 }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in invalidations += 1 }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(!(await session.accept()))
         #expect(session.accepted == nil && invalidations == 0)
@@ -97,7 +98,7 @@ extension NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in retired += 1 }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in retired += 1 }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         let original = try #require(session.review)
         #expect(!(await session.accept()))
@@ -118,7 +119,7 @@ extension NativeDataDeletionSessionTests {
             services: .init(
                 registry: store, cleanup: store,
                 source: { space in try await fixture.repository.read(spaceID: space) }),
-            mayDisclose: { gate.allowed }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { gate.allowed }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         let original = try #require(session.review)
         #expect(!(await session.accept()))
@@ -142,7 +143,7 @@ extension NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await first.load(); await first.prepare(replacementSpaceID: nil)
         let original = try #require(first.review)
         #expect(await first.accept())
@@ -152,7 +153,7 @@ extension NativeDataDeletionSessionTests {
                 registry: store, cleanup: store,
                 source: { space in
                     try await fixture.repository.read(spaceID: space)
-                }), mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+                }), now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await resumed.load()
         #expect(resumed.review == nil && resumed.pendingCleanup.map(\.operationID) == [original.operationID])
         #expect(await resumed.retryCleanup(operationID: original.operationID))
@@ -169,7 +170,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         #expect(session.canDisclose)
         await session.load(); await session.prepare(replacementSpaceID: nil)
         session.cancelReview()
@@ -188,7 +189,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(!(await session.accept()))
         #expect(session.unknown && session.accepted == nil)
@@ -205,7 +206,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(session.failed && session.review == nil)
     }
@@ -218,7 +219,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(!(await session.accept()))
         #expect(session.failed && session.accepted?.cleanup == .deferred && !session.unknown)
@@ -232,7 +233,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(!(await session.accept()))
         #expect(session.failed && session.accepted?.cleanup == .deferred)
@@ -245,7 +246,7 @@ extension NativeDataDeletionSessionTests {
         let session = NativeDataDeletionSession(
             services: .init(
                 registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load()
         await store.failRegistryReads()
         await session.retryCloudCopy(operationID: UUID())

@@ -4,7 +4,7 @@
     import VeyrandiCore
 
     struct NativeAnalyticsCategoriesPage: View {
-        @Bindable var session: NativeAnalyticsSession
+        let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -20,6 +20,7 @@
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        NativeAnalyticsReportNotice(report: report, showsShares: true)
                         if report.holdsImported { NativeImportedHistoryLine() }
                         if figures.showsTime { lifeTotal(total, report: report) }
                         NativeOverviewCategoryBreakdown(
@@ -38,20 +39,20 @@
             }
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
-            .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
+            .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session, now: ledger.now()) }
         }
 
         private func accounts(_ report: NativeAnalyticsReport) -> some View {
             Section {
                 ForEach(report.accounts, id: \.accountID) { row in
                     Button {
-                        session.filter.account = row.accountID
+                        session.select(account: row.accountID)
                     } label: {
                         LabeledContent {
                             OverviewAmount(
                                 money: OverviewPresentation.money(row.expense),
                                 estimated: row.isEstimated,
-                                time: figures.spending(row.life, money: row.expense))
+                                time: figures.spending(row.life, money: row.expense, estimated: row.isEstimated))
                         } label: {
                             Text(verbatim: row.name)
                         }
@@ -84,14 +85,14 @@
                     .accessibilityIdentifier("native.analytics.filters")
                     if let period = session.filter.period {
                         chip(OverviewPresentation.period(period, locale: locale), id: "period") {
-                            session.filter.period = nil
+                            session.select(period: nil)
                         }
                     }
-                    if let name = accountName {
-                        chip(name, id: "account") { session.filter.account = nil }
+                    if let name = session.selectedAccountName(in: ledger.book) {
+                        chip(name, id: "account") { session.select(account: nil) }
                     }
-                    if let name = categoryName {
-                        chip(name, id: "category") { session.filter.category = nil }
+                    if let name = session.selectedCategoryName(in: ledger.book) {
+                        chip(name, id: "category") { session.select(category: nil) }
                     }
                 }
             }
@@ -119,14 +120,6 @@
             .accessibilityIdentifier("native.analytics.categories.lifeTotal")
         }
 
-        private var accountName: String? {
-            session.filter.account.flatMap { id in ledger.book?.accounts.first { $0.id == id }?.name }
-        }
-
-        private var categoryName: String? {
-            session.filter.category.flatMap { id in ledger.book?.catalog.categories.first { $0.id == id }?.name }
-        }
-
         private func chip(_ name: String, id: String, remove: @escaping () -> Void) -> some View {
             Button(action: remove) {
                 HStack(spacing: 4) {
@@ -141,18 +134,24 @@
     }
 
     struct NativeAnalyticsFilterSheet: View {
-        @Bindable var session: NativeAnalyticsSession
+        let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var start = Date()
-        @State private var end = Date()
+        @State private var start: Date
+        @State private var end: Date
+
+        init(session: NativeAnalyticsSession, now: Date) {
+            self.session = session
+            _start = State(initialValue: now)
+            _end = State(initialValue: now)
+        }
 
         private var custom: Binding<Bool> {
             Binding(
                 get: { session.filter.period != nil },
                 set: { isCustom in
-                    session.filter.period = isCustom ? range : nil
+                    session.select(period: isCustom ? range : nil)
                 })
         }
 
@@ -182,7 +181,7 @@
                     }
                 }
                 Section {
-                    Picker(selection: $session.filter.account) {
+                    Picker(selection: session.accountSelection) {
                         Text.shell("All accounts").tag(EntityID<Account>?.none)
                         ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
                             Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
@@ -191,7 +190,7 @@
                         Text.shell("Account")
                     }
                     .accessibilityIdentifier("native.analytics.filter.accountPicker")
-                    Picker(selection: $session.filter.category) {
+                    Picker(selection: session.categorySelection) {
                         Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
                             Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
@@ -215,14 +214,14 @@
             .onAppear(perform: adoptDates)
             .onChange(of: start) {
                 if end < start { end = start }
-                if session.filter.period != nil { session.filter.period = range }
+                if session.filter.period != nil { session.select(period: range) }
             }
-            .onChange(of: end) { if session.filter.period != nil { session.filter.period = range } }
+            .onChange(of: end) { if session.filter.period != nil { session.select(period: range) } }
 
         }
 
         private func adoptDates() {
-            let now = referenceDate ?? Date()
+            let now = ledger.instant(referenceDate)
             if let period = session.filter.period ?? session.report?.covered,
                 let first = NativeFinancialDay.display(period.start), let last = NativeFinancialDay.display(period.end)
             {

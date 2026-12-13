@@ -14,12 +14,14 @@
         let template: EntryTemplate?
         let prefill: EntryTemplate?
         let inputLocaleIdentifier: String
+        var forIncome = false
+        var suggestedName = ""
         var isCategory: Bool { kind == .category }
         var title: LocalizedStringKey {
             switch kind {
             case .category: "Category"
             case .tag: "Tag"
-            case .payee: "Payee"
+            case .payee: forIncome ? "Payer" : "Payee"
             case .template: "Template"
             }
         }
@@ -58,9 +60,11 @@
         var roles: Set<CounterpartyRole>
         var template: NativeTemplateEditorValues
         init(route: NativeCatalogEditorRoute) {
-            name = route.category?.name ?? route.tag?.name ?? route.counterparty?.name ?? route.template?.name ?? ""
+            name =
+                route.category?.name ?? route.tag?.name ?? route.counterparty?.name ?? route.template?.name
+                ?? route.suggestedName
             parent = route.category?.parent
-            applicability = route.category?.applicability ?? .expense
+            applicability = route.category?.applicability ?? (route.forIncome ? .income : .expense)
             icon = route.category?.icon ?? .tag
             color = route.category?.color
             archived = route.metadata?.state == .archived

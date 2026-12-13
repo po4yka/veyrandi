@@ -2,6 +2,31 @@ import Foundation
 import XCTest
 
 extension NativeEntryTests {
+    func testHiddenTextReviewConcealsSourceAndAmounts() {
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let privacy = shellContextItem(.overview, in: app)
+        XCTAssertEqual(privacy.label, "Hide amounts")
+        privacy.tap()
+        XCTAssertTrue(waitForShell(privacy, property: "label", equals: "Show amounts"))
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        XCTAssertTrue(app.buttons["native.capture.example"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.example"].tap()
+        app.buttons["native.capture.analyze"].tap()
+        let selected = app.shellElement("native.capture.selected")
+        XCTAssertTrue(selected.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(selected.label, "Selected 2 of 2")
+        let card = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.capture.card."))
+            .firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(card.label.contains("Amount hidden"))
+        XCTAssertFalse(app.buttons["native.capture.sourceExcerpt"].firstMatch.exists)
+        let exposed = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "4.50", "12.00")
+        XCTAssertFalse(app.descendants(matching: .any).matching(exposed).firstMatch.exists)
+    }
+
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
@@ -15,6 +40,14 @@ extension NativeEntryTests {
         XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(summary.label, "Two expenses: Coffee €4.50 and lunch €12.00.")
         XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        let source = app.buttons["native.capture.sourceExcerpt"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        showCoreControl(source, in: app)
+        source.tap()
+        XCTAssertTrue(
+            app.staticTexts["From: Coffee 4.50, lunch 12.00"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        source.tap()
         capture(app, name: "Native Capture review drafts EN")
         let save = app.buttons["native.capture.save"]
         XCTAssertEqual(save.label, "Save selected (2)")

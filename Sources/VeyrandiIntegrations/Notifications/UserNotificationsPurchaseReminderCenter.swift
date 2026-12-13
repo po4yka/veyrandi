@@ -8,10 +8,16 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
     static let fireHour = NativePurchaseReminders.fireHour
     private let locale: Locale
     private let timeZone: TimeZone
+    private let store: NativePendingReminders.Store
 
     public init(locale: Locale, timeZone: TimeZone = .current) {
+        self.init(locale: locale, timeZone: timeZone, store: .local)
+    }
+
+    init(locale: Locale, timeZone: TimeZone, store: NativePendingReminders.Store) {
         self.locale = locale
         self.timeZone = timeZone
+        self.store = store
     }
 
     private var last: Task<Bool, Never>?
@@ -39,7 +45,7 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
             content.userInfo = ["link": request.link.url.absoluteString]
             return UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger)
         }
-        return await NativePendingReminders.replace(planned, for: .purchase, prefix: Self.prefix)
+        return await NativePendingReminders.replace(planned, for: .purchase, prefix: Self.prefix, store: store)
     }
 
     static func fire(_ request: NativePurchaseReminderRequest, timeZone: TimeZone) -> DateComponents? {

@@ -12,10 +12,10 @@ struct NativeLedgerAuthorityTests {
         let fixture = try NativeLedgerFixture()
         let left = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("left.sqlite"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let right = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("right.sqlite"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let source = try await left.read(spaceID: fixture.space)
         let other = try await right.read(spaceID: fixture.space)
         let command = try fixture.setup()

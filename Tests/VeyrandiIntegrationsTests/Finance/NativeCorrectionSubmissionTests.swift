@@ -183,7 +183,7 @@ struct NativeCorrectionSubmissionTests {
             planningDraftStore: SwiftDataPlanningDraftStore(
                 storeURL: fixture.root.appending(path: "planning.sqlite"), spaceID: fixture.session.spaceID),
             executor: SwiftDataReviewedCommandExecutor(ledger: fixture.repository, reviews: reviews),
-            spaceID: fixture.session.spaceID, deviceID: fixture.device)
+            spaceID: fixture.session.spaceID, deviceID: fixture.device, now: Date.init)
         await session.load()
         return session
     }

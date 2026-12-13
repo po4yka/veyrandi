@@ -115,7 +115,7 @@
                     (session.value?.books.count ?? 0) > 1
                 {
                     NavigationLink {
-                        NativeBookTransferForm(transfers: transfers, device: device) {
+                        NativeBookTransferForm(transfers: transfers, device: device, now: session.now) {
                             await session.refreshAfterTransfer()
                         }
                     } label: {

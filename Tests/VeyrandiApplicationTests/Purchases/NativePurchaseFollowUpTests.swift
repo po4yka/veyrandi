@@ -10,6 +10,20 @@ struct NativePurchaseFollowUpTests {
 
     init() throws { fixture = try NativePurchaseFixture() }
 
+    @Test func installmentPreviewRequiresPositivePayments() throws {
+        let zero = try fixture.money("0")
+        let terms = try NativePayInParts(count: 3, firstPayment: fixture.day(11, 5), fees: zero, interest: zero)
+        let invalid = try NativePayInPartsSchedule.preview(price: fixture.money("0.02"), terms: terms)
+        #expect(invalid == .failure(.zeroPrincipal))
+        let fees = try NativePayInParts(
+            count: 3, firstPayment: terms.firstPayment, fees: fixture.money("0.03"), interest: zero)
+        let withFees = try NativePayInPartsSchedule.preview(price: fixture.money("0.02"), terms: fees)
+        #expect(withFees == .failure(.zeroPrincipal))
+        let valid = try NativePayInPartsSchedule.preview(price: fixture.money("0.03"), terms: terms).get()
+        let penny = try fixture.money("0.01")
+        #expect(valid.payments.map(\.total) == [penny, penny, penny])
+    }
+
     @Test("600.00 in four monthly parts with 24.00 fees; 100.00 in three; no interest is not available")
     func payInParts() throws {
         let price = try fixture.money("600.00")

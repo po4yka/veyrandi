@@ -21,8 +21,7 @@ struct NativeSubscriptionPlanFixture {
     let metadata: RecordMetadata
     let today: FinancialDate
 
-    init() throws {
-        let space = SpaceID()
+    init(space: SpaceID = SpaceID()) throws {
         self.space = space
         metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 1_790_208_000))
         today = try FinancialDate(year: 2026, month: 9, day: 24)

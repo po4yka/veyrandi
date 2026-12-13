@@ -20,7 +20,7 @@
             guard !busy else { return }
             focused = nil; nameDisplay.reset()
             do {
-                let model = submission ?? NativeBudgetSubmission(ledger: ledger)
+                let model = submission ?? NativePlanningSubmission<NativeBudgetPrepared>(ledger: ledger)
                 guard model.ledger === ledger else { invalid = true; return }
                 submission = model
                 if prepared == nil {
@@ -28,17 +28,18 @@
                     input.cycle = effectiveCycle(input)
                     let review = try NativeBudgetPreparation.prepare(
                         input, amounts: amounts, read: read,
-                        deviceID: ledger.deviceID, at: Date())
+                        deviceID: ledger.deviceID, at: ledger.now())
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = nil; invalid = false
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: ledger.now())
+                    else {
                         invalid = true; return
                     }
-                    await model.submit(at: Date())
+                    await model.submit(at: ledger.now())
                     guard model.saved else { return }
                     await recovery.finishAccepted()
                 }
@@ -53,7 +54,7 @@
 
         func date(_ path: WritableKeyPath<NativeBudgetInput, FinancialDate>) -> Binding<Date> {
             Binding(
-                get: { NativeFinancialDay.display(input[keyPath: path]) ?? Date() },
+                get: { NativeFinancialDay.display(input[keyPath: path]) ?? ledger.now() },
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }

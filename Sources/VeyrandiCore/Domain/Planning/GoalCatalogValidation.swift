@@ -1,8 +1,8 @@
 extension PlanningCatalog {
     func validateGoals(spaceID: SpaceID, units: [AccountUnit]) throws {
         try validateAllocations(spaceID: spaceID, units: units)
-        try PlanningValidation.unique(targets.map(\.id))
-        try PlanningValidation.unique(goals.map(\.id))
+        try DomainValidation.unique(targets.map(\.id))
+        try DomainValidation.unique(goals.map(\.id))
         let targetIDs = Set(targets.map(\.id))
         let unitIDs = Set(units.map(\.id))
         for target in targets {

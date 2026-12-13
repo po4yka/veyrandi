@@ -34,7 +34,7 @@ extension InstallmentEngine {
             balance = try balance.subtracting(repaid)
             let fee = fees.isEmpty ? Money(.zero, currency: principal.currency) : fees[index]
             try fee.require(currency: principal.currency)
-            try PlanningValidation.nonnegative(fee)
+            try DomainValidation.nonnegative(fee)
             try fee.requireEntryPrecision()
             lines.append(
                 AmortizationInstallment(

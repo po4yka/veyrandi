@@ -114,7 +114,7 @@ struct AssetHoldingState {
         switch input.basisTreatments[action.id] {
         case .preserve: break
         case .fraction(let fraction):
-            try PlanningValidation.fraction(fraction)
+            try DomainValidation.fraction(fraction)
             basis = try basis.map { try $0.scaled(by: ExactRational(fraction)) }
         case .replacement(let cost):
             if let cost {
@@ -141,7 +141,7 @@ struct AssetHoldingState {
                 gaps.append("unknown adjustment basis")
                 return
             }
-            try PlanningValidation.nonnegative(cost)
+            try DomainValidation.nonnegative(cost)
             let added = MoneyCalculations.quantity(cost)
             if let previous = basis, !old.isZero { basis = try previous.adding(added) } else { basis = added }
         } else if quantity.isZero {

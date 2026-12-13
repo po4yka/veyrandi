@@ -18,7 +18,7 @@ struct NativeRepeatingPaymentTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             url = folder.appending(path: "repeating.sqlite")
             repository = try SwiftDataLedgerRepository(
-                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
             clock = fixture.instant
             _ = try await repository.commit(
                 fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: clock)
@@ -38,7 +38,7 @@ struct NativeRepeatingPaymentTests {
 
         func relaunch() async throws -> FinancialEngineRead {
             repository = try SwiftDataLedgerRepository(
-                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
             return try await read()
         }
 

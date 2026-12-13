@@ -1,29 +1,4 @@
-public import Foundation
 public import VeyrandiCore
-
-public struct NativeOverviewQuery: Hashable, Sendable {
-    public let period: FinancialDateRange
-    public let today: FinancialDate
-    public let firstWeekday: Int
-    public let reportingCurrency: Currency
-    public let rates: [ExchangeRateBasis]
-    public let valuationInstant: Date
-    public let timeZone: TimeZone
-    public let includesImported: Bool
-
-    public init(
-        period: FinancialDateRange, today: FinancialDate, firstWeekday: Int = 1,
-        reportingCurrency: Currency, rates: [ExchangeRateBasis] = [], valuationInstant: Date, timeZone: TimeZone,
-        includesImported: Bool = true
-    ) throws {
-        guard (1...7).contains(firstWeekday), period.start.days(to: period.end) < 366,
-            valuationInstant.timeIntervalSinceReferenceDate.isFinite
-        else { throw DomainValidationError.invalidValue("overview query") }
-        self.period = period; self.today = today; self.firstWeekday = firstWeekday
-        self.reportingCurrency = reportingCurrency; self.rates = rates; self.valuationInstant = valuationInstant
-        self.timeZone = timeZone; self.includesImported = includesImported
-    }
-}
 
 public struct NativeOverviewDay: Hashable, Sendable {
     public let date: FinancialDate
@@ -33,7 +8,8 @@ public struct NativeOverviewDay: Hashable, Sendable {
     public let eventIDs: [EntityID<LedgerEvent>]
     public let canSelect: Bool
     public let complete: Bool
-    public let isEstimated: Bool
+    public let expenseEstimated: Bool
+    public let incomeEstimated: Bool
     public let holdsImported: Bool
     public let life: NativeLifeTimeReportParts
 }
@@ -53,6 +29,17 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public var color: CategoryColor?
 }
 
+public struct NativeSpendingEstimates: Hashable, Sendable {
+    public let previous: Bool
+    public let current: Bool
+    public var change: Bool { previous || current }
+
+    public init(previous: Bool, current: Bool) {
+        self.previous = previous
+        self.current = current
+    }
+}
+
 public struct NativeOverviewWeek: Hashable, Sendable {
     public let period: FinancialDateRange
     public let comparisonPeriod: FinancialDateRange
@@ -61,7 +48,7 @@ public struct NativeOverviewWeek: Hashable, Sendable {
     public let change: ExactQuantity?
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
-    public let isEstimated: Bool
+    public let estimates: NativeSpendingEstimates
     public let life: NativeLifeTimeReportParts
     public let previousLife: NativeLifeTimeReportParts
 }
@@ -97,7 +84,9 @@ public struct NativeOverviewSnapshot: Hashable, Sendable {
     public let query: NativeOverviewQuery
     public let basis: CalculationReadBasis
     public let report: FinancialCalculationResult<FinancialReport>
-    public let reportUsesConversion: Bool
+    public let incomeUsesConversion: Bool
+    public let expenseUsesConversion: Bool
+    public var reportUsesConversion: Bool { incomeUsesConversion || expenseUsesConversion }
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
     public let week: NativeOverviewWeek

@@ -13,14 +13,18 @@ import VeyrandiCore
     @Test func repeatedRequestsAreSeparatePartialReservesLimitedByTheActual() throws {
         let fixture = try CardFundingFixture()
         let part = try request(fixture, amount: "20")
-        let first = try CardFundingEngine.accept(part, read: fixture.read, currentReadBasis: fixture.base.basis)
+        let first = try CardFundingEngine.accept(
+            part, read: fixture.read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.conflict) {
-            try CardFundingEngine.accept(part, read: fixture.read, currentReadBasis: first.funding.basis)
+            try CardFundingEngine.accept(
+                part, read: fixture.read, currentReadBasis: first.funding.basis, at: Date(timeIntervalSince1970: 0))
         }
-        let second = try CardFundingEngine.accept(part, read: first, currentReadBasis: first.funding.basis)
+        let second = try CardFundingEngine.accept(
+            part, read: first, currentReadBasis: first.funding.basis, at: Date(timeIntervalSince1970: 0))
         #expect(second.links.count == 2)
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
-            try CardFundingEngine.accept(part, read: second, currentReadBasis: second.funding.basis)
+            try CardFundingEngine.accept(
+                part, read: second, currentReadBasis: second.funding.basis, at: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -59,14 +63,16 @@ import VeyrandiCore
             allocation: .init(spaceID: fixture.base.metadata.spaceID, id: second.reserve.id),
             actual: fixture.request.actual, adjustment: fixture.request.adjustment)
         #expect(throws: DomainValidationError.invalidValue("card purchase backing")) {
-            try CardFundingEngine.accept(request, read: read, currentReadBasis: fixture.base.basis)
+            try CardFundingEngine.accept(
+                request, read: read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
         }
     }
 
     @Test func existingPurchaseLinkWithAReserveSourceIsAConflict() throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         let second = try withSecondCardReserve(fixture)
         var records = accepted.funding.records
         records.accounts = second.records.accounts; records.units = second.records.units
@@ -104,7 +110,7 @@ import VeyrandiCore
             metadata: trashedMetadata(fixture), card: other.card, target: other.target)
         let read = CardFundingRead(funding: fixture.read.funding, bindings: fixture.read.bindings + [trashed])
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == 1)
         let result = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: read, currentReadBasis: fixture.base.basis)
@@ -118,14 +124,15 @@ import VeyrandiCore
             metadata: trashedMetadata(fixture), card: active.card, target: active.target)
         let read = CardFundingRead(funding: fixture.read.funding, bindings: [trashed, active])
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == 1)
     }
 
     @Test func trashedLinkNeitherCountsNorFails() throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         let link = try #require(accepted.links.first)
         let trashed = CardReserveLink(
             metadata: try trashedMetadata(fixture), request: link.request, use: link.use)
@@ -135,14 +142,16 @@ import VeyrandiCore
             binding: fixture.request.binding, read: read, currentReadBasis: read.funding.basis)
         #expect(result.value != nil)
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
-            try CardFundingEngine.accept(fixture.request, read: read, currentReadBasis: read.funding.basis)
+            try CardFundingEngine.accept(
+                fixture.request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
         }
     }
 
     @Test func existingLinkDatedAfterAnEarlierCutoffStillSummarizes() throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         let earlier = try CardFundingRead(
             funding: .init(
                 basis: accepted.funding.basis, cutoff: fixture.base.day.adding(days: -1),
@@ -152,7 +161,9 @@ import VeyrandiCore
             binding: fixture.request.binding, read: earlier, currentReadBasis: earlier.funding.basis)
         #expect(result.value != nil)
         #expect(throws: DomainValidationError.missingReference("card actual")) {
-            try CardFundingEngine.accept(fixture.request, read: earlier, currentReadBasis: earlier.funding.basis)
+            try CardFundingEngine.accept(
+                fixture.request, read: earlier, currentReadBasis: earlier.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -169,14 +180,17 @@ import VeyrandiCore
             bindings: fixture.read.bindings)
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
-                request(fixture, amount: "20"), read: read, currentReadBasis: fixture.base.basis)
+                request(fixture, amount: "20"), read: read, currentReadBasis: fixture.base.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
         let accepted = try CardFundingEngine.accept(
-            request(fixture, amount: "10"), read: read, currentReadBasis: fixture.base.basis)
+            request(fixture, amount: "10"), read: read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == 1)
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
-                request(fixture, amount: "0.01"), read: accepted, currentReadBasis: accepted.funding.basis)
+                request(fixture, amount: "0.01"), read: accepted, currentReadBasis: accepted.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -199,7 +213,8 @@ import VeyrandiCore
                 metadata: metadata, component: ref, unit: fixture.cardUnit, amount: Money("-1", currency: .usd))
             records.events.append(
                 try LedgerEvent(
-                    metadata: metadata, dates: .init(financialDate: fixture.base.day),
+                    metadata: metadata,
+                    dates: .init(financialDate: fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [component], movements: [movement])))
             guard links.count < count else { continue }
             let request = CardFundingRequest(
@@ -223,7 +238,8 @@ import VeyrandiCore
         let request = CardFundingRequest(
             binding: fixture.request.binding, allocation: fixture.request.allocation,
             actual: .init(spaceID: space, id: last.id), adjustment: try .init(amount: cent, action: .purchase))
-        let accepted = try CardFundingEngine.accept(request, read: read, currentReadBasis: fixture.base.basis)
+        let accepted = try CardFundingEngine.accept(
+            request, read: read, currentReadBasis: fixture.base.basis, at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == count + 1)
         let result = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: accepted, currentReadBasis: accepted.funding.basis)
@@ -292,7 +308,8 @@ import VeyrandiCore
         let movementIDs = (EntityID<AccountMovement>(), EntityID<AccountMovement>())
         func purchase(first: String, second: String) throws -> LedgerEvent {
             try LedgerEvent(
-                id: eventID, metadata: metadata, dates: .init(financialDate: fixture.base.day),
+                id: eventID, metadata: metadata,
+                dates: .init(financialDate: fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component],
                     movements: [
@@ -319,7 +336,8 @@ import VeyrandiCore
         let secondCard = try #require(second.bindings.last)
         for (binding, amount) in [(firstCard, "30"), (firstCard, "30"), (secondCard, "40")] {
             read = try CardFundingEngine.accept(
-                request(binding, amount), read: read, currentReadBasis: read.funding.basis)
+                request(binding, amount), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
         #expect(read.links.count == 3)
         let result = try CardFundingEngine.summary(
@@ -327,7 +345,8 @@ import VeyrandiCore
         #expect(result.value?.reserve == MoneyCalculations.quantity(try Money("60", currency: .usd)))
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
-                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis)
+                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
         records = read.funding.records
         records.events = [try purchase(first: "-50", second: "-50")]
@@ -351,11 +370,13 @@ import VeyrandiCore
             bindings: second.bindings)
         for (binding, amount) in [(firstCard, "30"), (secondCard, "40")] {
             read = try CardFundingEngine.accept(
-                request(binding, amount), read: read, currentReadBasis: read.funding.basis)
+                request(binding, amount), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
             try CardFundingEngine.accept(
-                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis)
+                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 }

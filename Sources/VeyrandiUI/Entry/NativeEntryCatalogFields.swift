@@ -6,72 +6,114 @@
     struct NativeEntryCatalogFields: View {
         let entry: NativeEntrySession
         var hidden: Set<NativeEntryOptionalField> = []
+        var onlyDetails = false
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.locale) var locale
         @State private var failed = false
+        @State private var expanded = false
+        private var income: Bool { entry.draft?.kind == .income }
         var body: some View {
-            if amountsHidden {
+            if onlyDetails {
+                if !amountsHidden, let book = entry.book { details(book) }
+            } else if amountsHidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Payee and tags")
                 }
-            } else if let book = entry.ledger.book {
+            } else if let book = entry.book {
                 if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
+                previousPayee(in: book)
                 if unavailablePayee(book) {
                     Text.shell(
-                        "This payee is archived or unavailable. Choose an active payee for a new record."
+                        income
+                            ? "This payer is archived or unavailable. Choose an active payer for a new record."
+                            : "This payee is archived or unavailable. Choose an active payee for a new record."
                     )
                 }
-                if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
+                if entry.draft?.ruleChoiceConfirmed != true { suggestion(book) }
+                if failed { Text.shell("The rule result changed. Review the current details.") }
+                if entry.inputMode != .amountFirst { group(book) }
+            }
+        }
+
+        private func group(_ book: LedgerBook) -> some View {
+            DisclosureGroup(isExpanded: $expanded) {
+                details(book)
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(hidden.contains(.tags) && tags.wrappedValue.isEmpty ? "Reports" : "Tags and reports")
+                    if !expanded {
+                        Text(verbatim: summary(book)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .lineLimit(2)
+                    }
+                }
+                .accessibilityIdentifier("native.entry.reports")
+            }
+            .onChange(of: entry.saveWasBlocked) { _, blocked in
+                if blocked { expanded = true }
+            }
+        }
+
+        private func summary(_ book: LedgerBook) -> String {
+            let localizer = Localizer(locale: locale)
+            let reports = localizer(
+                entry.draft?.excludedFromReports == true ? "Excluded from reports" : "Included in reports")
+            if hidden.contains(.tags), tags.wrappedValue.isEmpty { return reports }
+            let label = tagNames(tags.wrappedValue, in: book)
+            return [label, reports].joined(separator: " · ")
+        }
+
+        @ViewBuilder private func details(_ book: LedgerBook) -> some View {
+            if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
+                if onlyDetails {
                     DisclosureGroup {
                         NativeCatalogTagSelection(book: book, selected: tags)
                     } label: {
                         Text.shell("Tags")
                             .accessibilityIdentifier("native.entry.tags")
                     }
+                } else {
+                    NativeCatalogTagSelection(book: book, selected: tags)
                 }
-                Toggle(
-                    isOn: .init(
-                        get: { entry.draft?.excludedFromReports ?? false },
-                        set: { value in entry.updateInput { $0.excludedFromReports = value } })
-                ) {
-                    Text.shell("Exclude from reports")
-                }
-                if entry.draft?.ruleChoiceConfirmed != true { suggestion(book) }
-                if failed { Text.shell("The rule result changed. Review the current details.") }
             }
+            Toggle(
+                isOn: .init(
+                    get: { entry.draft?.excludedFromReports ?? false },
+                    set: { value in entry.updateInput { $0.excludedFromReports = value } })
+            ) {
+                Text.shell("Exclude from reports")
+            }
+            previousReportSettings(in: book)
         }
+
         private func unavailablePayee(_ book: LedgerBook) -> Bool {
             guard let selected = entry.draft?.counterparty else { return false }
             return book.catalog.counterparties.first { $0.id == selected.id }?.metadata.state.isActive != true
-        }
-        private func missingPayee(_ book: LedgerBook) -> ScopedReference<Counterparty>? {
-            guard let selected = entry.draft?.counterparty,
-                !book.catalog.counterparties.contains(where: { $0.id == selected.id })
-            else { return nil }
-            return selected
         }
         private var tags: Binding<Set<ScopedReference<Tag>>> {
             .init(get: { entry.draft?.tags ?? [] }, set: { value in entry.updateInput { $0.tags = value } })
         }
         private func payee(_ book: LedgerBook) -> some View {
-            Picker(
-                selection: Binding(
-                    get: { entry.draft?.counterparty }, set: { value in entry.updateInput { $0.counterparty = value } })
-            ) {
-                Text.shell("Not set").tag(Optional<ScopedReference<Counterparty>>.none)
-                ForEach(
-                    book.catalog.counterparties.filter {
-                        $0.metadata.state.isActive || $0.id == entry.draft?.counterparty?.id
-                    }, id: \.id
-                ) { value in
-                    Text(verbatim: value.name).tag(Optional(ScopedReference(spaceID: book.spaceID, id: value.id)))
-                }
-                if let reference = missingPayee(book) {
-                    Text.shell("Unavailable payee").tag(Optional(reference)).disabled(true)
-                }
+            let selected = book.catalog.counterparties.first { $0.id == entry.draft?.counterparty?.id }
+            return NavigationLink {
+                NativeEntryPartyList(entry: entry, income: income)
             } label: {
-                Text.shell("Payee")
+                LabeledContent {
+                    Group {
+                        if let selected {
+                            Text(verbatim: selected.name)
+                        } else if entry.draft?.counterparty != nil {
+                            Text.shell(income ? "Unavailable payer" : "Unavailable payee")
+                        } else {
+                            Text.shell(entry.inputMode == .amountFirst ? "Optional" : "Not set")
+                        }
+                    }
+                    .foregroundStyle(Lumen.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                } label: {
+                    Text.shell(income ? "Payer" : "Payee")
+                }
+                .font(entry.inputMode == .amountFirst ? .footnote : .body)
             }
             .accessibilityIdentifier("native.entry.payee")
         }

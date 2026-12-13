@@ -8,7 +8,7 @@ Status: a dated design record. It is not a rule. Parts 1 to 7 are the history of
 - **Open, owner:** the owner rejected the glass bead of [7.2](#72-the-glass-bead) and has not yet said if the solid disc that replaced it agrees with the style of the app. The owner has not seen the chip on a device in motion.
 - **Open, not built:** the light that fills the capsule while the hero is held, the continue rule of an interrupted cast, and a response to the device tilt (the chip reads the `lumenLight` environment value, and nothing sets it).
 - **Removed from the code:** `SummaryChipTreatment` and its environment value, `lumenGemBoost`, the gem paint functions of `LumenGemPaint` (the file keeps only `lumenLight`), the typography styles `summaryChip` and `summaryCardChip`, and the lab files `LumenLabChip.swift`, `LumenLabChipSentence.swift`, `LumenLabChipGlass.swift`, and `LumenLabChipMotion.swift`. The parts below name them as they were.
-- **Code:** `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift` (the view and the cast) and `Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `LumenChipPaint.swift`, and `LumenChipRenderer.swift`. The reasons of the code decisions are in [ADR 0053](../adr/0053-summary-card.md) and [ADR 0019](../adr/0019-design-system.md). The lab page `gem` (`-lumen-lab gem`) shows the production sentence with synthetic chips and two controls that change the category.
+- **Code:** `Sources/VeyrandiUI/DesignSystem/SummarySentence.swift` (the view and the cast) and `Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `LumenChipPaint.swift`, and `LumenChipRenderer.swift`. The reasons of the code decisions are in [ADR 0053](../adr/0053-summary-card.md) and [ADR 0019](../adr/0019-design-system.md). The lab page `gem` (`-lumen-lab gem`) shows the production sentence with synthetic chips and two controls that change the category.
 
 ## Question
 
@@ -16,7 +16,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 
 ## Method and limits
 
-- Read: `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift`, `SummaryChip.swift`, `DifferenceSentence+Text.swift`, `Localizer.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGemPaint.swift`, `LumenSurface.swift` (`LumenBadge`, `lumenCard(hue:)`), `Sources/VeyrandiUI/Marks/NativeEntityMark.swift`, the gem page of `LumenLabGallery.swift`, each call site of `SummarySentence`, the sticker paragraph of section 9, the Summary sentence card rules of section 4, and Part 1.3, R1, 3.5, and 4.4 of the plan.
+- Read: `Sources/VeyrandiUI/DesignSystem/SummarySentence.swift`, `SummaryChip.swift`, `DifferenceSentence+Text.swift`, `Localizer.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGemPaint.swift`, `LumenSurface.swift` (`LumenBadge`, `lumenCard(hue:)`), `Sources/VeyrandiUI/Marks/NativeEntityMark.swift`, the gem page of `LumenLabGallery.swift`, each call site of `SummarySentence`, the sticker paragraph of section 9, the Summary sentence card rules of section 4, and Part 1.3, R1, 3.5, and 4.4 of the plan.
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.

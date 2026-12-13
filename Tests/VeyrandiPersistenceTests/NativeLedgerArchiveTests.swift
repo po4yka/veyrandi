@@ -110,7 +110,8 @@ struct NativeStatementComparisonTests {
         let fixture = try NativeLedgerFixture()
         func repository() throws -> SwiftDataLedgerRepository {
             try .init(
-                storeURL: folder.appendingPathComponent("ledger"), spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: folder.appendingPathComponent("ledger"), spaceID: fixture.space, localOwner: fixture.owner,
+                clock: Date.init)
         }
         let first = try repository()
         let prepared = try await first.commit(

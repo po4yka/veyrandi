@@ -188,7 +188,7 @@ extension GoalProgressBoundaryTests {
         contextRates: [ExchangeRateBasis] = [], goalState: LifecycleState = .active
     ) throws -> GoalProgress.Result {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let account = try Account(metadata: metadata, name: "Bank", type: .bank)
         let unit = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id),

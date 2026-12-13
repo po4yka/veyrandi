@@ -5,25 +5,25 @@ final class NativePurchaseRateTests: XCTestCase {
     func testCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
+            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
     }
 
     func testRussianCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.russian, caption: "Недоступно: нет курса USD к EUR на 24 сентября",
-            editor: "Добавить курс вручную", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
+            editor: "Курс", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
     }
 
     func testCheckAtTheLargestTextSize() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
+            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
     }
 
     func testCheckWithHiddenAmountsNamesTheRateAndHidesTheResult() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "Add a manual rate", pair: "USD to EUR", rate: "0.92", result: "Amounts are hidden", hidden: true)
+            editor: "Rate", pair: "USD to EUR", rate: "0.92", result: "Amounts are hidden", hidden: true)
     }
 
     func testWaitFormNamesTheRateAndOffersTheWaitAfterSave() async {
@@ -37,7 +37,7 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         retain("Wait form without a rate", in: app)
 
-        await addRate("0.92", editor: "Add a manual rate", pair: "USD to EUR", in: app)
+        await addRate("0.92", editor: "Rate", pair: "USD to EUR", in: app)
         let result = text(containing: "Wait 1 day.", in: app)
         revealInSheet(result, in: app)
         XCTAssertTrue(result.exists)
@@ -57,7 +57,7 @@ final class NativePurchaseRateTests: XCTestCase {
         fill(app, "native.purchases.check", currency: "USD")
         let category = app.shellElement("native.purchases.check.category")
         category.tap()
-        app.buttons["Groceries"].firstMatch.tap()
+        app.buttons[groceries(language)].firstMatch.tap()
         let gap = text(containing: caption, in: app)
         revealInSheet(gap, in: app)
         XCTAssertTrue(gap.exists)
@@ -138,7 +138,7 @@ final class NativePurchaseRateTests: XCTestCase {
         save.tap()
 
         selectShellRoot(.planning, in: app)
-        await createBudget(in: app)
+        await createBudget(in: app, category: groceries(language))
         if hidden {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             let control = app.switches["shell.settings.amounts"]
@@ -158,7 +158,11 @@ final class NativePurchaseRateTests: XCTestCase {
         return app
     }
 
-    private func createBudget(in app: XCUIApplication) async {
+    private func groceries(_ language: [String]) -> String {
+        language == ShellLaunch.russian ? "Продукты" : "Groceries"
+    }
+
+    private func createBudget(in app: XCUIApplication, category: String) async {
         let create = revealRootMoreItem("native.budget.new", in: app)
         let ready = await waitForNativeAction(create, in: app)
         XCTAssertTrue(ready)
@@ -175,7 +179,7 @@ final class NativePurchaseRateTests: XCTestCase {
         add.tap()
         let option = app.buttons.matching(
             NSPredicate(
-                format: "identifier BEGINSWITH %@ AND label == %@", "native.budget.envelope.category.", "Groceries")
+                format: "identifier BEGINSWITH %@ AND label == %@", "native.budget.envelope.category.", category)
         ).firstMatch
         XCTAssertTrue(option.waitForExistence(timeout: shellTimeout)); option.tap()
         let limit = app.textFields.matching(

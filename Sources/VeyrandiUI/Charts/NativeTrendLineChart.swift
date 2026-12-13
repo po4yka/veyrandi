@@ -42,7 +42,7 @@
         }
 
         private var dateDomain: ClosedRange<Date> {
-            let dates = points.compactMap { NativeFinancialDay.display($0.day) }
+            let dates = points.compactMap { $0.day.chartDate }
             let first = dates.min() ?? Date.distantPast
             let last = dates.max() ?? first
             return first...max(last, first.addingTimeInterval(86400))
@@ -93,7 +93,7 @@
                     mark(endPoint, diameter: NativeChartStyle.endDotDiameter, style: AnyShapeStyle(.tint))
                 }
                 if let selectedPoint, let value = selectedPoint.value,
-                    let date = NativeFinancialDay.display(selectedPoint.day)
+                    let date = selectedPoint.day.chartDate
                 {
                     RuleMark(
                         x: .value("Date", date), yStart: .value("Value", value),
@@ -147,7 +147,7 @@
             _ points: [NativeTrendPoint], series: String, current: Bool, spoken: Bool
         ) -> some ChartContent {
             ForEach(Array(points.enumerated()), id: \.element.id) { index, point in
-                if let value = point.value, let date = NativeFinancialDay.display(point.day) {
+                if let value = point.value, let date = point.day.chartDate {
                     LineMark(x: .value("Date", date), y: .value("Value", value), series: .value("Series", series))
                         .foregroundStyle(current ? AnyShapeStyle(.tint) : AnyShapeStyle(colors.neutral))
                         .lineStyle(
@@ -169,7 +169,7 @@
         @ChartContentBuilder private func mark(
             _ point: NativeTrendPoint, diameter: CGFloat, style: AnyShapeStyle
         ) -> some ChartContent {
-            if let value = point.value, let date = NativeFinancialDay.display(point.day) {
+            if let value = point.value, let date = point.day.chartDate {
                 PointMark(x: .value("Date", date), y: .value("Value", value))
                     .symbol {
                         Circle().fill(style).frame(width: diameter, height: diameter)
@@ -181,7 +181,7 @@
 
         private func selectedDate(_ selection: Binding<FinancialDate?>) -> Binding<Date?> {
             .init(
-                get: { selectedPoint.flatMap { NativeFinancialDay.display($0.day) } },
+                get: { selectedPoint.flatMap { $0.day.chartDate } },
                 set: { raw in
                     guard !hidden, let raw, let nearest = nearestPoint(to: raw) else { return }
                     selection.wrappedValue = nearest.day
@@ -202,12 +202,12 @@
         private func nearestPoint(to date: Date) -> NativeTrendPoint? {
             NativeChartGeometry.nearest(to: date.timeIntervalSinceReferenceDate, in: points) { point in
                 point.value == nil
-                    ? nil : NativeFinancialDay.display(point.day).map(\.timeIntervalSinceReferenceDate)
+                    ? nil : point.day.chartDate.map(\.timeIntervalSinceReferenceDate)
             }
         }
 
         private var xAxis: some AxisContent {
-            AxisMarks(values: axisDays.compactMap(NativeFinancialDay.display)) { _ in
+            AxisMarks(values: axisDays.compactMap(\.chartDate)) { _ in
                 AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
@@ -249,7 +249,7 @@
 
         private func markerCenter(proxy: ChartProxy, geometry: GeometryProxy) -> CGPoint? {
             guard let selectedPoint, let value = selectedPoint.value,
-                let date = NativeFinancialDay.display(selectedPoint.day), let plotFrame = proxy.plotFrame,
+                let date = selectedPoint.day.chartDate, let plotFrame = proxy.plotFrame,
                 let across = proxy.position(forX: date), let down = proxy.position(forY: value)
             else { return nil }
             let origin = geometry[plotFrame].origin
@@ -257,22 +257,14 @@
         }
     }
 
-    struct NativeChartValueMarker: View {
-        static let diameter: CGFloat = 24
-        static let dotDiameter: CGFloat = 7
-        nonisolated static let guideDash: [CGFloat] = [1, 3]
-
-        var body: some View {
-            Circle().fill(.tint)
-                .frame(width: Self.dotDiameter, height: Self.dotDiameter)
-                .frame(width: Self.diameter, height: Self.diameter)
-                .lumenFloating(in: .circle)
-                .accessibilityHidden(true)
+    extension FinancialDate {
+        var chartDate: Date? {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            return calendar.date(from: DateComponents(year: year, month: month, day: day))
         }
-    }
 
-    private extension FinancialDate {
-        var accessibleDate: Date { NativeFinancialDay.display(self) ?? Date.distantPast }
+        fileprivate var accessibleDate: Date { chartDate ?? Date.distantPast }
     }
 
     private struct NativeTrendDescriptor: AXChartDescriptorRepresentable {

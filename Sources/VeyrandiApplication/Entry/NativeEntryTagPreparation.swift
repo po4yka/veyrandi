@@ -15,7 +15,7 @@ enum NativeEntryTagPreparation {
             case .event: continue
             case .component(let reference):
                 let purpose = context?.components.first { $0.id == reference.id }?.purpose
-                guard let component = components.first(where: { $0.purpose == purpose }) else {
+                guard let component = NativeEntryPreparation.matchingComponent(for: purpose, in: components) else {
                     throw DomainValidationError.invalidState("review tagged component")
                 }
                 target = .component(.init(spaceID: draft.spaceID, id: component.id))

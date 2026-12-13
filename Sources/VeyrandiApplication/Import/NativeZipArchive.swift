@@ -87,6 +87,7 @@ final class NativeZipEntryStream: InputStream {
     private let deflated: Bool
     private var remaining: Int
     private var consumed = 0
+    private var finished = false
     private var decoder: UnsafeMutablePointer<compression_stream>?
     private var status: Stream.Status = .notOpen
     private var failure: (any Error)?
@@ -162,9 +163,12 @@ final class NativeZipEntryStream: InputStream {
 
     private func inflate(into buffer: UnsafeMutablePointer<UInt8>, length: Int) -> Int? {
         guard let decoder else { return nil }
-        guard remaining > 0 else { return 0 }
+        if finished { return 0 }
         return packed.withUnsafeBytes { raw -> Int? in
             guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return nil }
+            if remaining == 0 {
+                return finishInflate(decoder, source: base + consumed, length: raw.count - consumed) ? 0 : nil
+            }
             let left = raw.count - consumed
             decoder.pointee.src_ptr = base + consumed
             decoder.pointee.src_size = left
@@ -174,10 +178,33 @@ final class NativeZipEntryStream: InputStream {
             consumed += left - decoder.pointee.src_size
             let written = min(length, remaining) - decoder.pointee.dst_size
             switch result {
-            case COMPRESSION_STATUS_OK where written > 0: return written
-            case COMPRESSION_STATUS_END where written == remaining: return written
+            case COMPRESSION_STATUS_OK where written > 0:
+                if written == remaining,
+                    !finishInflate(decoder, source: base + consumed, length: raw.count - consumed)
+                {
+                    return nil
+                }
+                return written
+            case COMPRESSION_STATUS_END where written == remaining && consumed == raw.count:
+                finished = true
+                return written
             default: return nil
             }
         }
+    }
+
+    private func finishInflate(
+        _ decoder: UnsafeMutablePointer<compression_stream>, source: UnsafePointer<UInt8>, length: Int
+    ) -> Bool {
+        var extra: UInt8 = 0
+        finished = withUnsafeMutablePointer(to: &extra) { destination in
+            decoder.pointee.src_ptr = source
+            decoder.pointee.src_size = length
+            decoder.pointee.dst_ptr = destination
+            decoder.pointee.dst_size = 1
+            return compression_stream_process(decoder, Int32(COMPRESSION_STREAM_FINALIZE.rawValue))
+                == COMPRESSION_STATUS_END && decoder.pointee.dst_size == 1 && decoder.pointee.src_size == 0
+        }
+        return finished
     }
 }

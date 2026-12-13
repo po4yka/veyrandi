@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 struct CostDisposalFixture {
@@ -5,7 +6,7 @@ struct CostDisposalFixture {
     let reference: ScopedReference<AssetPosition>
 
     init() throws {
-        metadata = try RecordMetadata(spaceID: SpaceID())
+        metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         reference = ScopedReference(spaceID: metadata.spaceID, id: try CapitalCalculationFixture.position(metadata).id)
     }
 

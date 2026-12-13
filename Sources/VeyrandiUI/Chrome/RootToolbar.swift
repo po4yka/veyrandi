@@ -7,8 +7,7 @@
         let isSearchPresented: Binding<Bool>
         let isRegularWidth: Bool
         let isHeaderVisible: Bool
-        let titleWidth: CGFloat
-        let barWidth: CGFloat
+        let showsAddWord: Bool
         @Binding var itemWidths: RootBarItemWidths
 
         var body: some ToolbarContent {
@@ -31,15 +30,13 @@
             }
             if writable {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(destination: destination, showsWord: isHeaderVisible || wordFits)
+                    AddButton(destination: destination, showsWord: showsAddWord)
                         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
-                            if isHeaderVisible || wordFits { itemWidths.addWord = width }
+                            if showsAddWord { itemWidths.addWord = width }
                         }
                 }
             }
         }
-
-        private var wordFits: Bool { itemWidths.wordFits(titleWidth: titleWidth, barWidth: barWidth) }
     }
 
     struct RootBarItemWidths: Equatable {

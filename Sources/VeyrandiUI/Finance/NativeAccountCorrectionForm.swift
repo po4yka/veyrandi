@@ -28,14 +28,14 @@
         @State private var newlyTyped = false
         @FocusState private var focused: String?
 
-        init(source: NativeAccountCorrectionSource, locale: Locale) {
+        init(source: NativeAccountCorrectionSource, locale: Locale, now: Date) {
             _source = State(initialValue: source); inputLocale = locale
             _name = State(initialValue: source.account.name)
             _expires = State(initialValue: source.account.expiry != nil)
             _funding = State(initialValue: source.account.inclusion.liquidFunding)
-            _expiry = State(initialValue: source.account.expiry.flatMap(NativeFinancialDay.display) ?? Date())
+            _expiry = State(initialValue: source.account.expiry.flatMap(NativeFinancialDay.display) ?? now)
             _amount = State(initialValue: LocalizedMoneyInput.text(source.opening.amount, locale: locale))
-            _date = State(initialValue: NativeFinancialDay.display(source.opening.date) ?? Date())
+            _date = State(initialValue: NativeFinancialDay.display(source.opening.date) ?? now)
         }
 
         var body: some View {
@@ -180,7 +180,7 @@
                         guard let opening = parsed, let day = NativeFinancialDay.from(date) else {
                             invalid = true; return
                         }
-                        let instant = Date()
+                        let instant = ledger.now()
                         let command = try action.prepare(
                             source: source,
                             terms: .init(
@@ -192,7 +192,7 @@
                         _ = await model.retryRetention(); return
                     }
                     invalid = false
-                    await model.submit(at: Date())
+                    await model.submit(at: ledger.now())
                 } catch { invalid = true }
             }
         }

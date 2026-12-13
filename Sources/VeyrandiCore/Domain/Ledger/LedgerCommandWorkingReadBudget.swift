@@ -23,12 +23,13 @@ extension LedgerCommandWorkingRead {
         }
         let owner = Budget(
             id: value.budget.id,
-            metadata: try rebasedMetadata(value.budget.metadata, previous: old?.budget.metadata, at: instant),
+            metadata: try revisionRules.rebasedMetadata(
+                value.budget.metadata, previous: old?.budget.metadata, at: instant),
             definition: value.budget.definition)
         let periods = try value.periods.map { period in
             try BudgetPeriod(
                 id: period.id,
-                metadata: rebasedMetadata(
+                metadata: revisionRules.rebasedMetadata(
                     period.metadata,
                     previous: old?.periods.first { $0.id == period.id }?.metadata, at: instant),
                 budget: period.budget, definition: period.definition)
@@ -36,7 +37,7 @@ extension LedgerCommandWorkingRead {
         let rules = try value.rules.map { rule in
             try BudgetRule(
                 id: rule.id,
-                metadata: rebasedMetadata(
+                metadata: revisionRules.rebasedMetadata(
                     rule.metadata,
                     previous: old?.rules.first { $0.id == rule.id }?.metadata, at: instant),
                 budget: rule.budget, rank: rule.rank, selection: rule.selection, limit: rule.limit)
@@ -51,7 +52,7 @@ extension LedgerCommandWorkingRead {
         try value.limitMoves.map { move in
             try BudgetLimitMove(
                 id: move.id,
-                metadata: rebasedMetadata(
+                metadata: revisionRules.rebasedMetadata(
                     move.metadata, previous: old?.limitMoves.first { $0.id == move.id }?.metadata, at: instant),
                 budget: move.budget, period: move.period, source: move.source, destination: move.destination,
                 money: move.money)

@@ -9,12 +9,10 @@
 
         var body: some View {
             if life != nil {
-                Section {
-                    NavigationLink(value: ShellRoute.plans(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                        Text.shell("Plans")
-                    }
-                    .accessibilityIdentifier("native.plans.open")
+                NavigationLink(value: ShellRoute.plans(root: .planning, spaceID: ledger.spaceID.rawValue)) {
+                    Text.shell("Plans")
                 }
+                .accessibilityIdentifier("native.plans.open")
             }
         }
     }

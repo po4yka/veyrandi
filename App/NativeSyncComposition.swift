@@ -71,7 +71,7 @@ enum NativeSyncComposition {
             #endif
         }
         let session = NativeSharingSession(
-            spaceID: selected.activeSpaceID, bookName: bookName, service: service
+            spaceID: selected.activeSpaceID, bookName: bookName, service: service, now: Date.init
         ) { link in
             await joinSharedBook(link, service: service, registry: registry, open: open)
         }
@@ -94,9 +94,16 @@ enum NativeSyncComposition {
         _ link: NativeSharingInvitationLink, service: NativeSharingService, registry: SwiftDataLocalDataRegistry,
         open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) async -> NativeSharingError? {
+        let creation: NativeReviewedLocalBookCreation?
+        let joinedCloud: Bool
         do {
             let held = try await registry.read().books.contains { $0.spaceID == link.spaceID }
-            try await service.join(link, localBook: held, at: Date())
+            creation =
+                held
+                ? nil
+                : try await registry.prepareSyncedCreation(
+                    spaceID: link.spaceID, name: link.bookName)
+            joinedCloud = try await service.join(link, localBook: held, at: Date())
         } catch {
             return error as? NativeSharingError ?? .transport
         }
@@ -104,14 +111,20 @@ enum NativeSyncComposition {
             let books = try await registry.read()
             if books.books.contains(where: { $0.spaceID == link.spaceID }) {
                 await open(books)
+            } else if let creation {
+                await open(try await registry.createSyncedBook(creation, at: Date()).registry)
             } else {
-                let review = try await registry.prepareSyncedCreation(spaceID: link.spaceID, name: link.bookName)
-                await open(try await registry.create(review, at: Date()).registry)
+                throw DomainValidationError.conflict
             }
             return nil
         } catch {
             do {
-                try await service.leave(spaceID: link.spaceID, at: Date())
+                let current = try await registry.read()
+                if current.books.contains(where: { $0.spaceID == link.spaceID }) {
+                    await open(current)
+                    return nil
+                }
+                try await service.discardJoin(link, leaveCloud: joinedCloud)
             } catch {
                 NativeFailureLog.record("leave after failed join", error)
             }
@@ -147,7 +160,7 @@ enum NativeSyncComposition {
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
         do {
             let engine = try engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
-            return .success(try await registry.joinSyncedBook(kit, using: engine))
+            return .success(try await registry.joinSyncedBook(kit, using: engine, now: Date.init))
         } catch {
             return .failure(error as? NativeSyncError ?? .transport)
         }
@@ -277,7 +290,7 @@ enum NativeLedgerComposition {
             planningDraftStore: NativePlanningDraftWriteComposition.store(
                 repository.planningDrafts, configuration: configuration),
             executor: repository.executor,
-            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID)
+            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID, now: Date.init)
     }
 
     static func exportServices(deliveries: SwiftDataDeferredDeliveryStore) -> NativeDataExportServices {

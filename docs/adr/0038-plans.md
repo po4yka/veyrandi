@@ -42,10 +42,10 @@ the decisions here. Each entry names the file that holds the code.
 - The floor is entered in the reporting currency of that day. After a change of that currency, rates convert it. A floor of zero needs no rate. (`Sources/VeyrandiApplication/Plans/NativePlanScenarioRun.swift`)
 - A plan with no stage has no schedule, so its amount still to pay is one payment on its target date. (`Sources/VeyrandiApplication/Plans/NativePlanScenarioRun.swift`)
 - A subscription payment appears once, from its own schedule. An unknown price leaves the path incomplete. (`Sources/VeyrandiApplication/Plans/NativePlanScenarioRun.swift`)
-- A nil cost price keeps the cost visible with an unknown amount. It is never read as zero. (`Sources/VeyrandiApplication/Plans/NativePlanStructure.swift`)
-- A refundable stage is a deposit. It counts as cash needed, not as spending. (`Sources/VeyrandiApplication/Plans/NativePlanStructure.swift`)
-- Booked never means paid. (`Sources/VeyrandiApplication/Plans/NativePlanStructure.swift`)
-- The record owns the money. A plan link states only the share of it. (`Sources/VeyrandiApplication/Plans/NativePlanStructure.swift`)
+- A nil cost price keeps the cost visible with an unknown amount. It is never read as zero. (`Sources/VeyrandiApplication/PlanValues/NativePlanStructure.swift`)
+- A refundable stage is a deposit. It counts as cash needed, not as spending. (`Sources/VeyrandiApplication/PlanValues/NativePlanStructure.swift`)
+- Booked never means paid. (`Sources/VeyrandiApplication/PlanValues/NativePlanStructure.swift`)
+- The record owns the money. A plan link states only the share of it. (`Sources/VeyrandiApplication/PlanValues/NativePlanStructure.swift`)
 
 ### VeyrandiUI: Accessibility
 
@@ -53,12 +53,12 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hidden amounts
 
-- Hidden amounts leave the amount of the entry form seed empty. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
-- Hidden amounts leave the amount of the purchase entry seed empty. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
+- Hidden amounts leave the amount of the entry form seed empty. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
+- Hidden amounts leave the amount of the purchase entry seed empty. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
 
 ### VeyrandiUI: Money input
 
-- An editable amount has no group separator. The strict parser must read the text back. (`Sources/VeyrandiUI/Plans/NativePlanText.swift`)
+- An editable amount has no group separator. The strict parser must read the text back. (`Sources/VeyrandiUI/PlanFields/NativePlanText.swift`)
 
 ### VeyrandiUI: Plan commands
 
@@ -82,10 +82,10 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Plans
 
 - An empty price on a plan cost is a known cost with an unknown price. (`Sources/VeyrandiUI/Plans/NativePlanEditors.swift`)
-- A draft that still waits for this stage comes first. A second record would pay the stage twice. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
-- startFilled links nothing. The saved record gets a match card on its page, and the person confirms the link there. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
-- finishPlanLink keeps the draft recoverable until the plan link is durable. A retry changes nothing that already saved. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
-- A plan link that saved before its funding use failed is removed together with that use when the person keeps the record without the plan. (`Sources/VeyrandiUI/Plans/NativePlanEntry.swift`)
+- A draft that still waits for this stage comes first. A second record would pay the stage twice. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
+- startFilled links nothing. The saved record gets a match card on its page, and the person confirms the link there. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
+- finishPlanLink keeps the draft recoverable until the plan link is durable. A retry changes nothing that already saved. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
+- A plan link that saved before its funding use failed is removed together with that use when the person keeps the record without the plan. (`Sources/VeyrandiUI/EntryState/NativePlanEntry.swift`)
 - The revision applies to the stored plan, so payments or links saved meanwhile stay. (`Sources/VeyrandiUI/Plans/NativePlanEstimateSheet.swift`)
 - The current stored plan keeps links and payments that changed while the form was open. (`Sources/VeyrandiUI/Plans/NativePlanForm.swift`)
 

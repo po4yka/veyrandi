@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 import VeyrandiCore
-import VeyrandiPersistence
 
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
@@ -59,7 +58,8 @@ struct NativeSyncDevicesTests {
             spaceID: records.space,
             services: .init(
                 ledger: other.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: other.keys,
-                state: other.state, device: .init(id: second.deviceID, name: "Forged", participant: { nil })))
+                state: other.state, device: .init(id: second.deviceID, name: "Forged", participant: { nil })),
+            now: Date.init)
         try await forged.join(kit)
         _ = try await forged.sync(at: records.start.addingTimeInterval(150))
         await cloud.signIn("account-a")

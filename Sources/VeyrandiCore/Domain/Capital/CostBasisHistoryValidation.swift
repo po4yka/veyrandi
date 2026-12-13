@@ -33,10 +33,10 @@ enum CostBasisHistoryValidation {
         try CapitalArithmetic.scoped(records.disposals, space: space)
         try CapitalArithmetic.scoped(records.events, space: space)
         try CapitalArithmetic.scoped(records.accountUnits, space: space)
-        try PlanningValidation.unique(records.events.flatMap { $0.components.map(\.id) })
+        try DomainValidation.unique(records.events.flatMap { $0.components.map(\.id) })
         try CapitalArithmetic.scoped(records.actions, space: space)
-        try PlanningValidation.unique(records.cashSelections.map(\.trade))
-        try PlanningValidation.unique(records.corporateLots.map(\.action))
+        try DomainValidation.unique(records.cashSelections.map(\.trade))
+        try DomainValidation.unique(records.corporateLots.map(\.action))
         let index = CostBasisRecordIndex(records)
         for selection in records.cashSelections {
             try selection.trade.require(spaceID: space)
@@ -154,7 +154,7 @@ enum CostBasisHistoryValidation {
             }
             let known = lots.compactMap(\.basis.cost)
             if !known.isEmpty {
-                let costs = try PlanningValidation.total(known, currency: trade.terms.gross.currency)
+                let costs = try DomainValidation.total(known, currency: trade.terms.gross.currency)
                 let remainder = try trade.terms.gross.adding(trade.terms.fees).subtracting(costs)
                 guard known.count == lots.count ? remainder.isZero : !remainder.isNegative else {
                     throw DomainValidationError.invalidValue("acquisition fee basis")

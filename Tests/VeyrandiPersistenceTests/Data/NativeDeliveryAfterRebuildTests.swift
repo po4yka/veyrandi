@@ -27,7 +27,7 @@ struct NativeDeliveryAfterRebuildTests {
         let before = try await fixture.disk.repository.read(spaceID: space)
         let earlierInstant = Date(timeIntervalSince1970: 1_000_000)
         let other = try SwiftDataLedgerRepository(
-            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
         let earlier = try Account(
             metadata: RecordMetadata(spaceID: space, createdAt: earlierInstant), name: "Earlier", type: .cash)
         _ = try await other.commit(

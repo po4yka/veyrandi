@@ -7,19 +7,35 @@
     struct NativeBookTransferForm: View {
         let transfers: any NativeBookTransfers
         let device: UUID
+        let now: @Sendable () -> Date
         let refresh: () async -> Void
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduced
         @State private var books: [NativeTransferBook] = []
         @State private var source: ScopedReference<AccountUnit>?
         @State private var destination: ScopedReference<AccountUnit>?
+        @State private var debits = NativeCurrencyDraft<String>()
+        @State private var credits = NativeCurrencyDraft<String>()
+        @State private var invalid = false
         @State private var amount = ""
         @State private var credited = ""
-        @State private var date = Date()
+        @State private var date: Date
         @State private var reviewed: NativeBookTransfer?
         @State private var busy = false
         @State private var failed = false
+
+        init(
+            transfers: any NativeBookTransfers, device: UUID, now: @escaping @Sendable () -> Date,
+            refresh: @escaping () async -> Void
+        ) {
+            self.transfers = transfers
+            self.device = device
+            self.now = now
+            self.refresh = refresh
+            _date = State(initialValue: now())
+        }
 
         private struct Choice: Identifiable {
             let account: NativeBookTransfer.Account
@@ -44,17 +60,11 @@
                 if !hidden {
                     if let reviewed {
                         LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.source.amount))
-                                .foregroundStyle(Lumen.secondaryInk)
+                            Text(date, style: .date)
                         } label: {
-                            Text(verbatim: label(source))
+                            Text.shell("Date")
                         }
-                        LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(reviewed.correlation.destination.amount))
-                                .foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text(verbatim: label(destination))
-                        }
+                        reviewSummary(reviewed)
                         Button {
                             Task { await post(reviewed) }
                         } label: {
@@ -69,37 +79,72 @@
                         inputs
                     }
                     if failed { Text.shell("The change could not be saved. Try again.") }
+                } else {
+                    Text.shell("Amounts are hidden")
                 }
             }
-            .onChange(of: source) {
-                if source?.spaceID == destination?.spaceID { destination = nil }
-            }
+            .onChange(of: hidden) { if hidden { reviewed = nil } }
             .disabled(busy)
-            .task { do { books = try await transfers.transferBooks(at: Date()) } catch { failed = true } }
+            .task { do { books = try await transfers.transferBooks(at: now()) } catch { failed = true } }
             .navigationTitle(Text.shell("Transfer between books"))
         }
 
         @ViewBuilder private var inputs: some View {
-            picker("Source", selection: $source, choices: choices)
+            picker("Source", selection: sourceBinding, choices: choices)
             picker(
-                "Destination account", selection: $destination,
+                "Destination account", selection: destinationBinding,
                 choices: choices.filter { $0.id.spaceID != source?.spaceID })
-            TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }.keyboardType(
-                .decimalPad)
-            if let source = chosen(source), let destination = chosen(destination),
-                source.unit.currency != destination.unit.currency
-            {
-                TextField(text: $credited) { Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(
-                        .decimalPad)
+            if let fromCurrency, let toCurrency {
+                Button {
+                    swapAccounts()
+                } label: {
+                    HStack {
+                        Text.shell("Swap accounts")
+                        Spacer()
+                        NativeEntryTransferThread(from: fromCurrency.code, to: toCurrency.code)
+                    }
+                }
+                .accessibilityIdentifier("native.bookTransfer.swap")
             }
+            if let fromCurrency {
+                moneyField("Amount", text: $amount, currency: fromCurrency)
+                if let toCurrency, fromCurrency != toCurrency {
+                    moneyField("Credited to the account", text: $credited, currency: toCurrency)
+                }
+            }
+            if invalid { Text.shell("Check the transfer date and accounts.") }
             DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
             Button {
                 review()
             } label: {
                 Text.shell("Review transfer")
             }
-            .disabled(source == nil || destination == nil || amount.isEmpty)
+            .disabled(!ready)
+        }
+
+        private var fromCurrency: Currency? { chosen(source)?.unit.currency }
+        private var toCurrency: Currency? { chosen(destination)?.unit.currency }
+        private var ready: Bool {
+            guard let fromCurrency, let toCurrency, positive(amount, fromCurrency) else { return false }
+            return fromCurrency == toCurrency || positive(credited, toCurrency)
+        }
+        private func positive(_ text: String, _ currency: Currency) -> Bool {
+            LocalizedMoneyInput.money(text, currency: currency, locale: locale)?.isPositive == true
+        }
+        @ViewBuilder private func moneyField(_ label: LocalizedStringKey, text: Binding<String>, currency: Currency)
+            -> some View
+        {
+            LabeledContent {
+                HStack(spacing: 8) {
+                    TextField(text: text) { Text(verbatim: "0") }
+                        .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                        .accessibilityLabel(Text.shell(label))
+                    Text(verbatim: currency.code)
+                }
+            } label: {
+                Text.shell(label)
+            }
+            if !positive(text.wrappedValue, currency) { Text.shell("Enter a positive amount.").font(.footnote) }
         }
 
         private func picker(
@@ -135,23 +180,88 @@
                     ? money : LocalizedMoneyInput.parse(credited, currency: target.unit.currency, locale: locale)
                 reviewed = try .init(
                     source: from, destination: target, amount: money, received: received, date: day,
-                    device: device, at: Date())
+                    device: device, at: now())
                 failed = false
-            } catch { failed = true }
+            } catch { invalid = true }
         }
 
         private func post(_ review: NativeBookTransfer) async {
-            guard !busy else { return }
+            guard !busy, !hidden else { return }
             busy = true
             defer { busy = false }
             do {
-                try await transfers.commitTransfer(review, at: Date())
+                try await transfers.commitTransfer(review, at: now())
                 await refresh()
                 dismiss()
             } catch {
                 failed = true
-                do { books = try await transfers.transferBooks(at: Date()) } catch { failed = true }
+                do { books = try await transfers.transferBooks(at: now()) } catch { failed = true }
             }
         }
+    }
+
+    extension NativeBookTransferForm {
+        private var sourceBinding: Binding<ScopedReference<AccountUnit>?> {
+            Binding(
+                get: { source },
+                set: { value in
+                    let old = fromCurrency
+                    source = value
+                    if source?.spaceID == destination?.spaceID { destinationBinding.wrappedValue = nil }
+                    if fromCurrency != old {
+                        amount = debits.change(from: old, to: fromCurrency, current: amount, empty: "")
+                        credited = ""
+                        credits = .init()
+                    }
+                    invalid = false
+                })
+        }
+
+        private var destinationBinding: Binding<ScopedReference<AccountUnit>?> {
+            Binding(
+                get: { destination },
+                set: { value in
+                    let old = toCurrency
+                    destination = value
+                    credited = credits.change(from: old, to: toCurrency, current: credited, empty: "")
+                    invalid = false
+                })
+        }
+
+        private func swapAccounts() {
+            guard !hidden, !busy, source != nil, destination != nil else { return }
+            withAnimation(reduced ? nil : Motion.fade) {
+                if fromCurrency != toCurrency { swap(&amount, &credited) }
+                swap(&source, &destination)
+                debits = .init()
+                credits = .init()
+                invalid = false
+            }
+        }
+
+        private func reviewSummary(_ transfer: NativeBookTransfer) -> some View {
+            let debit = transfer.correlation.source.amount
+            let credit = transfer.correlation.destination.amount
+            return VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Source").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: label(source))
+                Text(verbatim: Localizer(locale: locale).money(debit))
+                    .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
+                if let basis = transfer.correlation.terms.conversionBasis {
+                    let rate = basis.rate.canonicalString.replacingOccurrences(
+                        of: ".", with: locale.decimalSeparator ?? ".")
+                    Text(verbatim: "1 \(basis.pair.source.code) ≈\u{00A0}\(rate) \(basis.pair.destination.code)")
+                        .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                }
+                NativeEntryTransferThread(from: debit.currency.code, to: credit.currency.code)
+                    .padding(.vertical, 4)
+                Text.shell("Destination account").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: label(destination))
+                Text(verbatim: Localizer(locale: locale).money(credit))
+                    .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
     }
 #endif

@@ -37,7 +37,7 @@ public final class AppLockSession {
 
     public init(
         authenticator: any DeviceAuthenticator, preference: AppLockPreference = .disabled,
-        hidesInAppSwitcher: Bool = false, now: @escaping @MainActor () -> ContinuousClock.Instant = { .now }
+        hidesInAppSwitcher: Bool = false, now: @escaping @MainActor () -> ContinuousClock.Instant
     ) {
         self.authenticator = authenticator
         self.preference = preference

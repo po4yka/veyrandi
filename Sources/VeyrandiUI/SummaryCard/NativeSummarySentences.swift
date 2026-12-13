@@ -101,28 +101,36 @@
                 return Text("Net worth: amounts as of \(asOf) are hidden.", bundle: bundle)
             }
             guard capital.netWorth != nil else {
-                let price = (capital.assets + capital.liabilities).contains { $0.amount == nil && $0.holdingID != nil }
+                let positions = capital.assets + capital.liabilities
+                let price = positions.contains { $0.gap == .price }
+                guard price || positions.contains(where: { $0.gap == .rate }) else {
+                    return Text("Some values are unavailable. Open the source to check its basis.", bundle: bundle)
+                }
                 return price
                     ? Text("Your net worth is incomplete: a current price is unavailable.", bundle: bundle)
                     : Text("Your net worth is incomplete: a current rate is unavailable.", bundle: bundle)
             }
+            if capital.comparisonGap == .future { return Text("This period has not started.", bundle: bundle) }
             guard period.contains(capital.asOf), let baseline = period.start.addingDaysIfInRange(-1) else { return nil }
             guard let change = capital.monthChange else {
+                if capital.comparisonGap == .incomplete {
+                    return Text("Some values are unavailable. Open the source to check its basis.", bundle: bundle)
+                }
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            let end = span(day(baseline, locale: locale))
+            let end = span(day(baseline, locale: locale, ends: true))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
                 money.money(change.isNegative ? change.negated() : change),
-                estimated: capital.isEstimated)
+                estimated: capital.changeEstimated)
             guard let flow = capital.cashFlow, let valuation = capital.valuationChange else {
                 return change.isNegative
                     ? Text("Your net worth fell by \(gap) since \(end).", bundle: bundle)
                     : Text("Your net worth grew by \(gap) since \(end).", bundle: bundle)
             }
-            let cash = span(money.money(flow, signed: true), estimated: capital.isEstimated)
-            let val = span(money.money(valuation, signed: true))
+            let cash = span(money.money(flow, signed: true), estimated: capital.cashFlowEstimated)
+            let val = span(money.money(valuation, signed: true), estimated: capital.valuationEstimated)
             return change.isNegative
                 ? Text(
                     "Your net worth fell by \(gap) since \(end): \(cash) from cash flow and \(val) from valuation.",
@@ -136,9 +144,9 @@
     struct NativeTripSentence: View {
         let trip: NativeOverviewTrip
         let projection: NativeOverviewTripProjection?
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
@@ -151,7 +159,7 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
-            if let time = figures.trip(trip, projection, referenceDate: referenceDate),
+            if let time = figures.trip(trip, projection, today: today),
                 let left = NativeLifeTime.difference(time.limit, time.spent)
             {
                 guard

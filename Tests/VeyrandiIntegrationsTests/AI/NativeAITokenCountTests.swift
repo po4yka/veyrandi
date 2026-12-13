@@ -20,7 +20,7 @@ private func counting(
     let queue = ResponseQueue(responses)
     let transport = FXScriptedTransport { _ in queue.next() }
     let keys = NativeAIMemoryKeys([.openAI: "sk-test-1234", .anthropic: "sk-ant-5678", .openRouter: "sk-or-9012"])
-    return (NativeAIClient(transport: transport, keys: keys) { _ in }, transport)
+    return (NativeAIClient(transport: transport, keys: keys, now: Date.init) { _ in }, transport)
 }
 
 private func count(_ value: Int) -> SecureHTTPResponse {

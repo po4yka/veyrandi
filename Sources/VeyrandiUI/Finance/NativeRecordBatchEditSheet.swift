@@ -232,7 +232,7 @@
             do {
                 plan = try NativeRecordEdit.prepare(
                     change, records: selected.map { .init(spaceID: read.ledger.spaceID, id: $0) }, book: read.ledger,
-                    deviceID: ledger.deviceID, operationID: UUID(), at: Date())
+                    deviceID: ledger.deviceID, operationID: UUID(), at: ledger.now())
             } catch { failed = true }
         }
 

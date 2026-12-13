@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import VeyrandiCore
 
@@ -43,7 +42,7 @@ extension NativeOccurrenceCommands {
             event?.id.rawValue.uuidString ?? "", String(stamp.instant.timeIntervalSinceReferenceDate),
             String(describing: next.overrides.count), String(next.coverage.count), String(next.occurrences.count),
         ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(payload)
         let command = try LedgerCommand(
             identity: .init(
                 operationID: stamp.operationID, payloadDigest: digest, expectedRevisions: expected ?? []),

@@ -18,7 +18,7 @@
         var body: some View {
             LumenList {
                 if let model, let book = ledger.book {
-                    NativeSubscriptionDecisionSection(points: model.decisions, accounts: book.accounts)
+                    NativeSubscriptionDecisionSection(points: model.decisions, accounts: book.accounts, today: today)
                     NativeSubscriptionChargeCheckSection(checks: model.checks)
                     usageSection(model.usageDue)
                     NativeSubscriptionSavingsSections(model: model, accounts: book.accounts)
@@ -35,7 +35,7 @@
             }
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         @ViewBuilder private func usageSection(_ due: [SubscriptionPlan]) -> some View {
             if !due.isEmpty {
@@ -76,7 +76,7 @@
             answering.insert(plan.subscription.id)
             Task {
                 let saved = await NativeSubscriptionQuickSave.answerUsage(
-                    plan, inUse: inUse, ledger: ledger, today: today, at: NativeFinancialDay.instant(referenceDate))
+                    plan, inUse: inUse, ledger: ledger, today: today, at: ledger.instant(referenceDate))
                 answerFailed = !saved
                 answering.remove(plan.subscription.id)
             }

@@ -9,6 +9,7 @@
     struct NativeSyncKitSheet: View {
         let kit: NativeSyncRecoveryKit
         let care: NativeSyncCare
+        let now: @Sendable () -> Date
         let done: () -> Void
         @State private var check = ""
         @State private var code: CGImage?
@@ -77,7 +78,7 @@
                 Button {
                     UIPasteboard.general.setItems(
                         [[UIPasteboard.typeAutomatic: kit.text]],
-                        options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                        options: [.localOnly: true, .expirationDate: now().addingTimeInterval(120)])
                 } label: {
                     Text.shell("Copy")
                 }

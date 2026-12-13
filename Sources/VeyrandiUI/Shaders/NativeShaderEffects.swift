@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Combine
     import SwiftUI
     import VeyrandiApplication
 
@@ -102,27 +103,47 @@
         }
     }
 
+    @MainActor
+    private struct ShaderPlayback: DynamicProperty {
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
+        @Environment(\.scenePhase) private var phase
+        @Environment(\.applicationLockSession) private var lock
+        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+        var foreground: Bool { phase == .active && lock?.shouldCover != true && !lowPower }
+        var canAnimate: Bool { foreground && !reduceMotion }
+
+        func observe(_ view: some View) -> some View {
+            view.onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)
+                    .receive(on: DispatchQueue.main)
+            ) { _ in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        }
+    }
+
     private struct ScanSweepModifier: ViewModifier {
         let active: Bool
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        private var playback = ShaderPlayback()
 
         func body(content: Content) -> some View {
-            content.overlay {
-                if active {
-                    TimelineView(.animation(paused: reduceMotion)) { timeline in
-                        let phase: Double = NativeShaderPlan.sweepPhase(
-                            elapsed: timeline.date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion)
-                        GeometryReader { geometry in
-                            Color.black.colorEffect(
-                                NativeShaderLibrary.library.veyrandiSweep(
-                                    .float(phase), .float2(geometry.size), .color(.primary),
-                                    .float(NativeShaderPlan.sweepOpacity)))
+            playback.observe(
+                content.overlay {
+                    if active, playback.foreground {
+                        TimelineView(.animation(paused: playback.reduceMotion)) { timeline in
+                            let phase: Double = NativeShaderPlan.sweepPhase(
+                                elapsed: timeline.date.timeIntervalSinceReferenceDate,
+                                reduceMotion: playback.reduceMotion)
+                            GeometryReader { geometry in
+                                Color.black.colorEffect(
+                                    NativeShaderLibrary.library.veyrandiSweep(
+                                        .float(phase), .float2(geometry.size), .color(.primary),
+                                        .float(NativeShaderPlan.sweepOpacity)))
+                            }
                         }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                     }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                }
-            }
+                })
         }
     }
 
@@ -134,25 +155,32 @@
         let effect: (AnyView, Double) -> AnyView
         @State private var start: Date?
         @State private var waits = false
+        private var playback = ShaderPlayback()
 
         func body(content: Content) -> some View {
-            TimelineView(.animation(paused: start == nil)) { timeline in
-                effect(
-                    AnyView(content),
-                    waits
-                        ? 0
-                        : NativeShaderPlan.fraction(
-                            elapsed: start.map { timeline.date.timeIntervalSince($0) }, duration: duration))
-            }
+            playback.observe(
+                TimelineView(.animation(paused: start == nil || !playback.canAnimate)) { timeline in
+                    effect(
+                        AnyView(content),
+                        waits && playback.canAnimate
+                            ? 0
+                            : NativeShaderPlan.fraction(
+                                elapsed: playback.canAnimate ? start.map { timeline.date.timeIntervalSince($0) } : nil,
+                                duration: duration))
+                }
+            )
             .onChange(of: trigger) { old, new in
-                let run = NativeShaderPlan.run(plays: plays(old, new), held: held)
+                let run = NativeShaderPlan.run(plays: playback.canAnimate && plays(old, new), held: held)
                 waits = run == .held
                 start = run == .now ? Date() : nil
             }
             .onChange(of: held) { _, held in
-                guard waits, !held else { return }
+                guard waits, !held, playback.canAnimate else { return }
                 waits = false
                 start = Date()
+            }
+            .onChange(of: playback.canAnimate) { _, canAnimate in
+                if !canAnimate { start = nil; waits = false }
             }
             .task(id: start) {
                 guard start != nil else { return }

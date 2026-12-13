@@ -10,6 +10,7 @@ import sys
 
 
 SHA = re.compile(r"[0-9a-f]{40}")
+SOURCE_EPOCH = 946684800
 PROPOSAL = re.compile(
     rb"openspec/changes/(?!archive/)[a-z0-9][a-z0-9-]*/"
     rb"(?:\.openspec\.yaml|proposal\.md|design\.md|tasks\.md|specs/(?:[a-z0-9][a-z0-9-]*/)+spec\.md)"
@@ -47,17 +48,25 @@ def event_range():
         return None
 
 
-def mac_build_changed(revisions):
+MAC_BUILD_INPUTS = (
+    "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+    "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
+    "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift",
+    "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoin.icon",
+    "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
+    ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
+    "tools/verify-test-results.py",
+)
+IOS_BUILD_INPUTS = (
+    "App", "Widgets", "Share", "Sources", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+    "config", ".mise.toml", ".gitattributes", ".github/workflows/ci.yml", ".github/actions/apple-setup",
+    "tools/ci-source.py", "tools/build.sh", "tools/verify-project.py",
+)
+
+
+def inputs_changed(revisions, paths):
     if not revisions:
         return True
-    paths = (
-        "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
-        "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
-        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiCoin.icon",
-        "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
-        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
-        "tools/verify-test-results.py",
-    )
     return bool(git("diff", "--name-only", "--no-renames", "-z", *revisions, "--", *paths))
 
 
@@ -111,12 +120,27 @@ def package_key():
     files = git("ls-tree", "-r", "-z", "HEAD", "--", *paths)
     if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
         return "disabled"
-    identity = [str(root).encode(), files, json.dumps(graph, sort_keys=True).encode()]
+    # The prefix names compatible products; the restore of an older source tree with it builds incrementally.
+    identity = [str(root).encode(), json.dumps(graph, sort_keys=True).encode()]
     for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
                     ["sw_vers", "-buildVersion"], ["uname", "-m"]):
         identity.append(subprocess.check_output(command).strip())
-    return "swift-package-" + hashlib.sha256(b"\0".join(identity)).hexdigest()
+    return ("swift-package-" + hashlib.sha256(b"\0".join(identity)).hexdigest()
+            + "-" + hashlib.sha256(files).hexdigest())
+
+
+def align_source_times():
+    # A checkout gives each file a new time, and SwiftPM then rebuilds all products. A time from
+    # the content keeps restored products current for the same bytes and stale for other bytes.
+    for row in git("ls-files", "-s", "-z").split(b"\0"):
+        if not row:
+            continue
+        entry, path = row.split(b"\t", 1)
+        mode, blob, _ = entry.split(b" ")
+        if mode != b"160000":
+            stamp = SOURCE_EPOCH + int(blob[:7], 16)
+            os.utime(os.fsdecode(path), (stamp, stamp), follow_symlinks=False)
 
 
 def github(path):
@@ -176,7 +200,9 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["scope"]:
         print(source_scope(event_range()))
     elif sys.argv[1:] == ["mac-build"]:
-        print("yes" if mac_build_changed(event_range()) else "no")
+        print("yes" if inputs_changed(event_range(), MAC_BUILD_INPUTS) else "no")
+    elif sys.argv[1:] == ["ios-build"]:
+        print("yes" if inputs_changed(event_range(), IOS_BUILD_INPUTS) else "no")
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
     elif sys.argv[1:] == ["host-key"]:
@@ -192,5 +218,8 @@ if __name__ == "__main__":
         except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
             print("Cannot establish the package product identity. Build from source.", file=sys.stderr)
             print("disabled")
+    elif sys.argv[1:] == ["align-source-times"]:
+        align_source_times()
     else:
-        sys.exit("Usage: python3 tools/ci-source.py {scope|mac-build|secrets|host-key|reuse-host KEY|package-key}")
+        sys.exit("Usage: python3 tools/ci-source.py "
+                 "{scope|mac-build|ios-build|secrets|host-key|reuse-host KEY|package-key|align-source-times}")

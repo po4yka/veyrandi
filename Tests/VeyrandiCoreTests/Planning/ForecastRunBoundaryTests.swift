@@ -19,7 +19,7 @@ struct ForecastRunBoundaryTests {
 
     @Test func sameDayNetProducesOneEndOfDayDeficitAndFloor() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = ForecastRecords()
         let incoming = try ForecastAssumption(
             metadata: metadata, money: Money("100", currency: .eur), date: executionDay(5))
@@ -45,7 +45,7 @@ struct ForecastRunBoundaryTests {
     @Test func inputPermutationDoesNotChangeFlowsOrPaths() throws {
         let read = try coveredForecastRead()
         var records = read.records
-        let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let income = try ForecastAssumption(
             metadata: metadata, money: Money("20", currency: .eur), date: executionDay(6))
         let cost = try ForecastAssumption(
@@ -161,7 +161,7 @@ struct ForecastRunBoundaryTests {
 
     @Test func startingBasisNetsEveryFinancialUnitIncludingLiabilities() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = ForecastRecords()
         for amount in ["500", "-200"] {
             let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
@@ -179,7 +179,7 @@ struct ForecastRunBoundaryTests {
 
     @Test func movementOnUnitWithoutFinancialEffectIsRejected() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let trashed = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 50),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
@@ -192,7 +192,8 @@ struct ForecastRunBoundaryTests {
         records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("500", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(5)),
+            metadata: metadata,
+            dates: DateRoles(financialDate: executionDay(5), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [movement]))
         records.events = [event]
         let read = try ForecastRead(
@@ -225,7 +226,8 @@ struct ForecastRunBoundaryTests {
         let absent = ScopedReference<Obligation>(spaceID: read.basis.spaceID, id: EntityID())
         records.assumptions.append(
             try ForecastAssumption(
-                metadata: RecordMetadata(spaceID: read.basis.spaceID), money: Money("-900", currency: .usd),
+                metadata: RecordMetadata(spaceID: read.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                money: Money("-900", currency: .usd),
                 date: executionDay(5), replacedBy: absent))
         let run = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
         #expect(run.gaps.contains(.replacement(absent)))
@@ -243,7 +245,8 @@ struct ForecastRunBoundaryTests {
         let absent = ScopedReference<Obligation>(spaceID: read.basis.spaceID, id: EntityID())
         records.assumptions.append(
             try ForecastAssumption(
-                metadata: RecordMetadata(spaceID: read.basis.spaceID), money: nil, date: nil, replacedBy: absent))
+                metadata: RecordMetadata(spaceID: read.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                money: nil, date: nil, replacedBy: absent))
         let run = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
         for currency in [Currency.eur, .usd] {
             if case .partial(let missing) = try coverage(of: currency, in: run) {
@@ -257,7 +260,7 @@ struct ForecastRunBoundaryTests {
     @Test func coverageOutsideHorizonMarksObligationAndActualCurrencies() throws {
         let base = try forecastReadWithUSDUnit()
         var records = base.records
-        let metadata = try RecordMetadata(spaceID: base.basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: base.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let usdUnit = try #require(records.units.first { $0.currency == .usd })
         let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .usd))
         let actual = ScopedReference(spaceID: base.basis.spaceID, id: component.id)
@@ -265,7 +268,8 @@ struct ForecastRunBoundaryTests {
             metadata: metadata, component: actual, unit: usdUnit, amount: Money("-100", currency: .usd))
         records.events.append(
             try LedgerEvent(
-                metadata: metadata, dates: DateRoles(financialDate: executionDay(8)),
+                metadata: metadata,
+                dates: DateRoles(financialDate: executionDay(8), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: LedgerEventContent(components: [component], movements: [movement])))
         let obligation = try #require(records.obligations.first)
         let rate = try ExchangeRateBasis(
@@ -293,7 +297,7 @@ struct ForecastRunBoundaryTests {
 extension ForecastRunBoundaryTests {
     @Test func inverseOnlyRateConvertsTheReportingPathAndCountsAsConversionPath() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = ForecastRecords()
         for currency in [Currency.usd, .eur] {
             let unit = try forecastUnit(&records, metadata: metadata, currency: currency)
@@ -324,7 +328,7 @@ extension ForecastRunBoundaryTests {
     @Test func idleCurrencyWithoutRateAddsNoConversionGap() throws {
         let read = try coveredForecastRead()
         var records = read.records
-        let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
         let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
         records.startingBalances[reference] = .anchored(try Money("0", currency: .usd))
@@ -340,7 +344,9 @@ extension ForecastRunBoundaryTests {
 private func forecastUnit(
     _ records: inout ForecastRecords, metadata: RecordMetadata, currency: Currency
 ) throws -> AccountUnit {
-    let account = try Account(metadata: RecordMetadata(spaceID: metadata.spaceID), name: "Cash", type: .cash)
+    let account = try Account(
+        metadata: RecordMetadata(spaceID: metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0)), name: "Cash",
+        type: .cash)
     records.accounts.append(account)
     let unit = try AccountUnit(
         metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: currency)
@@ -357,7 +363,7 @@ private func forecastRead(_ read: ForecastRead, records: ForecastRecords) throws
 private func forecastReadWithUSDUnit() throws -> ForecastRead {
     let read = try coveredForecastRead()
     var records = read.records
-    let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
+    let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
     let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
     records.startingBalances[ScopedReference(spaceID: read.basis.spaceID, id: unit.id)] = .anchored(
         try Money("100", currency: .usd))
@@ -370,7 +376,7 @@ private func coverage(of currency: Currency, in run: ForecastRun) throws -> Calc
 
 private func disputedForecastRead(disputed: Money) throws -> ForecastRead {
     let basis = try executionBasis()
-    let metadata = try RecordMetadata(spaceID: basis.spaceID)
+    let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
     var records = ForecastRecords()
     let unit = try forecastUnit(&records, metadata: metadata, currency: .eur)
     let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
@@ -384,7 +390,8 @@ private func disputedForecastRead(disputed: Money) throws -> ForecastRead {
     records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
         try Money("500", currency: .eur))
     let event = try LedgerEvent(
-        metadata: metadata, dates: DateRoles(financialDate: executionDay(9)),
+        metadata: metadata,
+        dates: DateRoles(financialDate: executionDay(9), recordedAt: Date(timeIntervalSince1970: 0)),
         content: LedgerEventContent(components: [component], movements: [movement]))
     records.events = [event]
     records.obligations = [obligation]

@@ -37,7 +37,9 @@
 
         private var ranked: (places: [NativePlaceRow], times: [NativePlaceRow.ID: (shown: String, spoken: String)]?) {
             let places = report.places
-            guard let times = figures.spending(places.map { ($0.life, $0.total) }) else { return (places, nil) }
+            guard let times = figures.spending(places.map { ($0.life, $0.total, $0.isEstimated) }) else {
+                return (places, nil)
+            }
             let order: [Int]
             do {
                 order = try FigureRenderer.order(times)
@@ -102,7 +104,7 @@
                     LabeledContent {
                         OverviewAmount(
                             money: OverviewPresentation.money(value.total), estimated: value.isEstimated,
-                            time: figures.spending(value.life, money: value.total))
+                            time: figures.spending(value.life, money: value.total, estimated: value.isEstimated))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             title
@@ -124,7 +126,7 @@
         @Environment(\.dismiss) private var dismiss
 
         private var range: Binding<NativeAnalyticsRange> {
-            Binding(get: { analytics.range }, set: { analytics.range = $0 })
+            analytics.rangeSelection
         }
 
         var body: some View {
@@ -192,7 +194,7 @@
         private func step(_ scope: NativeAnalyticsScope, by delta: Int) -> some View {
             Button {
                 do {
-                    analytics.anchor = try scope.stepped(by: delta).period.start
+                    analytics.select(anchor: try scope.stepped(by: delta).period.start)
                 } catch {
                     return
                 }

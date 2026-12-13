@@ -20,7 +20,8 @@
           },
           "name": "Source",
           "type": "bank",
-          "liquid": true
+          "liquid": true,
+          "inTotals": true
         }
       }
     },

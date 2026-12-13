@@ -8,10 +8,11 @@
         let title: LocalizedStringKey
         let value: Money
         let id: String
+        let today: FinancialDate?
 
         var body: some View {
             LabeledContent {
-                NativePlanAmount(value: value, meaning: .cost)
+                NativePlanAmount(value: value, meaning: .cost, today: today)
             } label: {
                 Text.shell(title)
             }
@@ -22,17 +23,17 @@
 
     struct NativePlanQuoteRows: View {
         let plan: NativePlan
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             let quote = plan.quote
             if let low = quote.low, let high = quote.high {
                 LabeledContent {
                     HStack(spacing: 4) {
-                        NativePlanAmount(value: low, meaning: .cost)
+                        NativePlanAmount(value: low, meaning: .cost, today: today)
                         Text(verbatim: "–")
-                        NativePlanAmount(value: high, meaning: .cost)
+                        NativePlanAmount(value: high, meaning: .cost, today: today)
                     }
                 } label: {
                     Text.shell("Range")
@@ -51,7 +52,7 @@
             if let until = quote.validUntil {
                 let date = NativePlanText.day(until, locale: locale)
                 Group {
-                    if let today = NativeFinancialDay.current(referenceDate), quote.expired(on: today) {
+                    if let today, quote.expired(on: today) {
                         Text.shell("Quote expired \(date)")
                     } else {
                         Text.shell("Valid until \(date)")
@@ -84,6 +85,7 @@
     struct NativePlanCostSection: View {
         let plan: NativePlan
         let figures: NativePlanFigures?
+        let today: FinancialDate?
         @Binding var sheet: NativePlanSheet?
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.locale) private var locale
@@ -93,7 +95,7 @@
         var body: some View {
             Section {
                 if plan.usesStatedEstimate { estimateRow }
-                NativePlanQuoteRows(plan: plan)
+                NativePlanQuoteRows(plan: plan, today: today)
                 ForEach(plan.costs) { costRow($0, figures: figures, option: nil) }
                 if let chosen = plan.options.first(where: { $0.id == plan.selectedOption }) {
                     ForEach(chosen.costs) { costRow($0, figures: figures, option: chosen.id) }
@@ -117,7 +119,7 @@
             } label: {
                 LabeledContent {
                     if let estimate = plan.estimate {
-                        NativePlanAmount(value: estimate, meaning: .cost)
+                        NativePlanAmount(value: estimate, meaning: .cost, today: today)
                     } else {
                         Text.shell("Price not set")
                     }
@@ -157,9 +159,9 @@
                     if cost.includedInPrice {
                         Text.shell("Included in price")
                     } else if let line = figures?.cost.lines[cost.id] {
-                        NativePlanAmount(value: line, meaning: .cost)
+                        NativePlanAmount(value: line, meaning: .cost, today: today)
                     } else if let price = cost.price {
-                        NativePlanAmount(value: price, meaning: .cost)
+                        NativePlanAmount(value: price, meaning: .cost, today: today)
                     } else {
                         Text.shell("Price not set")
                     }
@@ -186,12 +188,18 @@
         }
 
         @ViewBuilder private func totals(_ cost: NativePlanCostFigures) -> some View {
-            if let value = cost.required { NativePlanFigureRow(title: "Required", value: value, id: "required") }
-            if let value = cost.optional { NativePlanFigureRow(title: "Optional", value: value, id: "optional") }
-            if let value = cost.refundable {
-                NativePlanFigureRow(title: "Refundable deposits", value: value, id: "refundable")
+            if let value = cost.required {
+                NativePlanFigureRow(title: "Required", value: value, id: "required", today: today)
             }
-            if let value = cost.cash { NativePlanFigureRow(title: "Estimated", value: value, id: "estimated") }
+            if let value = cost.optional {
+                NativePlanFigureRow(title: "Optional", value: value, id: "optional", today: today)
+            }
+            if let value = cost.refundable {
+                NativePlanFigureRow(title: "Refundable deposits", value: value, id: "refundable", today: today)
+            }
+            if let value = cost.cash {
+                NativePlanFigureRow(title: "Estimated", value: value, id: "estimated", today: today)
+            }
             if !cost.complete {
                 Text.shell("Partial: a price or a rate is missing.")
                     .foregroundStyle(Lumen.secondaryInk)

@@ -16,9 +16,9 @@ public enum DifferenceCardIntent: Hashable, Sendable {
 
 public enum DifferenceSentence: Hashable, Sendable {
     case flow(income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?)
-    case largest(SummaryChip, Money)
-    case tie(String, String, Money)
-    case tieCount(Int, Money)
+    case largest(SummaryChip, Money, estimated: Bool)
+    case tie(String, String, Money, estimated: Bool)
+    case tieCount(Int, Money, estimated: Bool)
     case lifeFlow(income: FigureTime?, expense: FigureTime?)
     case lifeLargest(SummaryChip, FigureTime)
     case lifeTie(String, String, FigureTime)
@@ -70,6 +70,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
     public let chipTrailing: String
     public let action: Action?
     public let menu: [Action]
+    let accessibilityHeading: String
     public let accessibilityLabel: String
 
     public init(summary: DifferenceSummary, locale: Locale) {
@@ -86,6 +87,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
         chipTrailing = assembly.chipTrailing
         action = assembly.action
         menu = assembly.menu
+        accessibilityHeading = assembly.accessibilityHeading
         accessibilityLabel = assembly.accessibilityLabel
     }
 }

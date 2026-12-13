@@ -4,6 +4,14 @@ import VeyrandiCore
 @testable import VeyrandiApplication
 
 struct NativeSubscriptionFoundIdentityTests {
+    @Test func februaryDoesNotMoveAMonthEndSubscription() throws {
+        let january = try FinancialDate(year: 2026, month: 1, day: 31)
+        let february = try FinancialDate(year: 2026, month: 2, day: 28)
+        let schedule = NativeSubscriptionDiscoveryReview.schedule(
+            .months(1), dates: [january, february], last: february)
+        #expect(schedule == .monthly(every: 1, day: 31))
+    }
+
     @Test func aFoundSubscriptionIsIdentifiedByItsPattern() throws {
         let engine = try SubscriptionReviewEngineTests()
         let fixture = engine.fixture

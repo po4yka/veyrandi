@@ -1,6 +1,8 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
 
 enum NativeLongevityFixture {
     static func terms() throws -> LifeTableTerms {
@@ -43,7 +45,8 @@ enum NativeLongevityFixture {
     static func store() -> NativeLongevityStore {
         NativeLongevityStore(
             url: FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
-                .appending(path: "profile.json"))
+                .appending(path: "profile.json"), documents: NativeProtectedDocuments(),
+            decode: NativeEurostatMortality.release)
     }
 
     static func instant(

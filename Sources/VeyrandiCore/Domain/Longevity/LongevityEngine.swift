@@ -68,9 +68,9 @@ public enum LongevityEngine: Sendable {
         let age = profile.age(on: date)
         guard (0...LifeTable.maximumEntryAge).contains(age) else { return .failure(.ageOutsideTable) }
         let matching = models.filter { $0.isEnabled(for: table) && $0.levels == profile.levels }
-        return .success(
-            Survival(table: table, models: matching, stated: !profile.levels.isEmpty, year: date.year).estimate(
-                from: age))
+        let survival = Survival(table: table, models: matching, stated: !profile.levels.isEmpty, year: date.year)
+        guard let estimate = survival.estimate(from: age) else { return .failure(.ageOutsideTable) }
+        return .success(estimate)
     }
 }
 
@@ -82,7 +82,7 @@ private struct Survival {
     let stated: Bool
     let year: Int
 
-    func estimate(from age: Int) -> LongevityEstimate {
+    func estimate(from age: Int) -> LongevityEstimate? {
         var alive = 1.0
         var years: [Int?] = [nil, nil, nil]
         var used: [LongevityModel] = []
@@ -108,8 +108,15 @@ private struct Survival {
             if !years.contains(nil) { break }
         }
         let rate = table.openRate(year: year + current - age)
-        let reached = years.enumerated().map { index, value in
-            value ?? current - age + Int((Foundation.log(alive / Self.thresholds[index]) / rate).rounded(.up))
+        var reached: [Int] = []
+        for (index, value) in years.enumerated() {
+            if let value {
+                reached.append(value)
+            } else {
+                let tail = (Foundation.log(alive / Self.thresholds[index]) / rate).rounded(.up)
+                guard let count = Int(exactly: tail), (0...9999).contains(count) else { return nil }
+                reached.append(current - age + count)
+            }
         }
         let last = age + reached[2] - 1
         if stated, years.contains(nil), last >= current { unadjusted.append(contentsOf: current...last) }

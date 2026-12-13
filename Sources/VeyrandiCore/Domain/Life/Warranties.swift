@@ -9,7 +9,7 @@ public struct OwnedItemDefinition: Hashable, Sendable {
         name: String, quantity: ExactDecimal = .one, purchase: ScopedReference<EventComponent>? = nil,
         assetPosition: ScopedReference<AssetPosition>? = nil, acquired: FinancialDate? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         guard quantity.isPositive else { throw DomainValidationError.outOfRange("owned item quantity") }
         self.name = name
         self.quantity = quantity
@@ -45,8 +45,8 @@ public struct WarrantyCoverage: Hashable, Sendable {
         documents: [ScopedReference<Attachment>] = []
     ) throws {
         guard expires.map({ $0 >= starts }) ?? true else { throw DomainValidationError.outOfRange("warranty expiry") }
-        try PlanningValidation.name(conditions)
-        try PlanningValidation.unique(documents)
+        try DomainValidation.name(conditions)
+        try DomainValidation.unique(documents)
         self.starts = starts
         self.expires = expires
         self.conditions = conditions

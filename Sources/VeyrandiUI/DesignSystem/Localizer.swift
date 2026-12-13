@@ -1,0 +1,65 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+struct Localizer {
+    let locale: Locale
+
+    func callAsFunction(_ value: String.LocalizationValue) -> String {
+        String(localized: LocalizedStringResource(value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+    }
+
+    func callAsFunction(key: StaticString, _ value: String.LocalizationValue) -> String {
+        String(
+            localized: LocalizedStringResource(
+                key, defaultValue: value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+    }
+
+    static func endingOnce(_ head: String) -> String {
+        head.hasSuffix("..") ? String(head.dropLast()) : head
+    }
+
+    func ownershipPercent(_ value: ExactDecimal) -> String {
+        value.decimalValue.formatted(.percent.locale(locale).precision(.fractionLength(0...128)))
+            .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
+    }
+
+    func capitalAmount(_ money: Money) -> String {
+        let parts = money.amount.canonicalString.split(separator: ".", omittingEmptySubsequences: false)
+        let scale = max(money.currency.minorUnits, parts.count == 2 ? parts[1].count : 0)
+        let style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
+            .precision(.fractionLength(scale))
+        return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
+    func capitalAmount(_ quantity: ExactQuantity) -> String? {
+        guard case .money(let currency) = quantity.unit else { return nil }
+        if let finite = quantity.finiteQuantizedMoney, !finite.quantization.wasRounded {
+            return capitalAmount(finite.money)
+        }
+        let value = quantity.value
+        return value.canonicalNumerator + "/" + value.canonicalDenominator + " " + currency.code
+    }
+
+    func money(_ money: Money, signed: Bool = false) -> String {
+        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed))
+            .replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
+    func spokenMoney(_ money: Money, signed: Bool = false) -> String {
+        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed).presentation(.fullName))
+            .replacingOccurrences(of: "-", with: "\u{2212}", options: .anchored)
+    }
+
+    func spokenMoney(_ money: Money, estimated: Bool, signed: Bool = false) -> String {
+        let value = spokenMoney(money, signed: signed)
+        return estimated ? self("About \(value)") : value
+    }
+
+    private func moneyStyle(_ currency: Currency, signed: Bool) -> Decimal.FormatStyle.Currency {
+        var style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
+            .precision(.fractionLength(currency.minorUnits))
+        if signed { style = style.sign(strategy: .always(showZero: false)) }
+        return style
+    }
+}

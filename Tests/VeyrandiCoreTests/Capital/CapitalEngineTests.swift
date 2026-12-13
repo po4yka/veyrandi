@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct CapitalEngineTests {
     @Test func installmentCannotUseReceivablePrincipal() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try FinancialDate(year: 2026, month: 1, day: 1)
         let agreementID = EntityID<InstallmentAgreement>()
         let obligation = try Obligation(

@@ -7,7 +7,7 @@
         let select: () -> Void
         let filters: () -> Void
         let importStatement: () -> Void
-        let export: (records: [LedgerEvent], book: LedgerBook)?
+        let export: NativeCSVDocument?
     }
 
     struct NativeCapitalMenu {
@@ -40,14 +40,13 @@
             rootMenuItem(
                 "Filters", symbol: "line.3.horizontal.decrease", id: "native.transactions.filters", menu.filters)
             rootMenuItem(
-                "Import statement", symbol: "square.and.arrow.down", id: "native.transactions.import",
+                "Import a bank file", symbol: "square.and.arrow.down", id: "native.transactions.import",
                 menu.importStatement
             )
             .nativeWriteControl()
             if let export = menu.export {
                 ShareLink(
-                    item: NativeCSVDocument(
-                        fileName: Localizer(locale: locale)("Records"), records: export.records, book: export.book),
+                    item: export,
                     preview: SharePreview(Localizer(locale: locale)("Records"))
                 ) {
                     Label {
@@ -93,18 +92,5 @@
                 .nativeWriteControl()
             }
         }
-    }
-
-    @MainActor func rootMenuItem(
-        _ title: LocalizedStringKey, symbol: String, id: String, _ action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Label {
-                Text.shell(title)
-            } icon: {
-                Image(systemName: symbol)
-            }
-        }
-        .accessibilityIdentifier(id)
     }
 #endif

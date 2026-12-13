@@ -30,7 +30,7 @@
                 spaceID: spaceID,
                 services: .init(
                     ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncMemoryKeys(),
-                    state: NativeSyncStateDisk(root: root), device: .init(id: deviceID, name: name)))
+                    state: NativeSyncStateDisk(root: root), device: .init(id: deviceID, name: name)), now: Date.init)
         }
 
         static func prepare(_ engine: NativeSyncEngine, stage: Stage) async throws -> String? {
@@ -94,12 +94,13 @@
                 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
                 let ledger = try SwiftDataLedgerRepository(
                     storeURL: root.appending(path: "ledger.sqlite"), spaceID: spaceID,
-                    localOwner: try LocalIdentity(displayName: name), syncRoot: root)
+                    localOwner: try LocalIdentity(displayName: name), syncRoot: root, clock: Date.init)
                 engine = NativeSyncEngine(
                     spaceID: spaceID,
                     services: .init(
                         ledger: ledger, transport: NativeSyncSyntheticScene.cloud, crypto: CryptoKitSyncCrypto(),
-                        keys: keys, state: NativeSyncStateDisk(root: root), device: .init(id: UUID(), name: name)))
+                        keys: keys, state: NativeSyncStateDisk(root: root), device: .init(id: UUID(), name: name)),
+                    now: Date.init)
             }
 
             func recordID() async throws -> UUID {
@@ -118,10 +119,7 @@
 
         func vault(spaceID: SpaceID) -> NativeSyncVault? { vaults[spaceID] }
         func write(_ vault: NativeSyncVault) throws {
-            guard vault.counter == vaults[vault.spaceID]?.counter ?? 0 else { throw NativeSyncError.operationConflict }
-            var next = vault
-            next.counter = (vaults[vault.spaceID]?.counter ?? 0) + 1
-            vaults[vault.spaceID] = next
+            vaults[vault.spaceID] = try vault.written(over: vaults[vault.spaceID])
         }
         func removeVault(spaceID: SpaceID) { vaults[spaceID] = nil }
         func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { grants[spaceID] }

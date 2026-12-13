@@ -9,6 +9,10 @@
 
         private var record: NativeLongevityRecord { session.model.record }
 
+        private var widget: Binding<Bool> {
+            Binding(get: { record.widget }, set: { value in Task { await session.setWidget(value) } })
+        }
+
         private var calendar: Calendar {
             var calendar = locale.calendar
             calendar.locale = locale
@@ -17,11 +21,13 @@
 
         var body: some View {
             Section {
-                Toggle(isOn: Binding(get: { record.widget }, set: { session.setWidget($0) })) {
+                Toggle(isOn: widget) {
                     Text.shell("Show in widget")
                 }
                 .accessibilityIdentifier("native.longevity.widget")
-                Toggle(isOn: Binding(get: { record.reminder != nil }, set: setReminder)) {
+                Toggle(
+                    isOn: Binding(get: { record.reminder != nil }, set: { value in Task { await setReminder(value) } })
+                ) {
                     Text.shell("Weekly reminder")
                 }
                 .accessibilityIdentifier("native.longevity.reminder")
@@ -57,30 +63,35 @@
             }
         }
 
-        private func setReminder(_ enabled: Bool) {
-            guard enabled else { return session.setReminder(nil) }
-            session.setReminder(.init(weekday: calendar.firstWeekday, hour: 9, minute: 0))
-            Task {
-                if notifications?.status == nil { await notifications?.load() }
-                await notifications?.requestPermission()
-            }
+        private func setReminder(_ enabled: Bool) async {
+            guard enabled else { return await session.setReminder(nil) }
+            await session.setReminder(.init(weekday: calendar.firstWeekday, hour: 9, minute: 0))
+            guard record.reminder != nil else { return }
+            if notifications?.status == nil { await notifications?.load() }
+            await notifications?.requestPermission()
         }
 
         private func weekday(_ schedule: SystemSurfaceLifeTimeSource.Schedule) -> Binding<Int> {
             Binding(
                 get: { schedule.weekday },
-                set: { session.setReminder(.init(weekday: $0, hour: schedule.hour, minute: schedule.minute)) })
+                set: { day in
+                    Task {
+                        await session.setReminderWeekday(day)
+                    }
+                })
         }
 
         private func time(_ schedule: SystemSurfaceLifeTimeSource.Schedule) -> Binding<Date> {
             Binding(
                 get: {
-                    calendar.date(from: DateComponents(hour: schedule.hour, minute: schedule.minute)) ?? .now
+                    calendar.date(from: DateComponents(hour: schedule.hour, minute: schedule.minute))
+                        ?? session.instant(nil)
                 },
                 set: {
                     let parts = calendar.dateComponents([.hour, .minute], from: $0)
-                    session.setReminder(
-                        .init(weekday: schedule.weekday, hour: parts.hour ?? 9, minute: parts.minute ?? 0))
+                    Task {
+                        await session.setReminderTime(hour: parts.hour ?? 9, minute: parts.minute ?? 0)
+                    }
                 })
         }
     }

@@ -13,7 +13,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         basis: CalculationReadBasis, cutoff: FinancialDate, reportingCurrency: Currency,
         rates: [ExchangeRateBasis] = [], inputs: [CalculationInputRevision] = []
     ) throws {
-        try PlanningValidation.unique(rates.map(\.id))
+        try DomainValidation.unique(rates.map(\.id))
         self.basis = basis
         self.cutoff = cutoff
         self.reportingCurrency = reportingCurrency
@@ -21,24 +21,56 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         self.rates = orderedRates
         rateIndex = ExchangeRateIndex(orderedRates)
         exchangePolicy = nil
+        self.inputs = try Self.ordered(Self.checked(inputs[...], spaceID: basis.spaceID))
+    }
+
+    private static func checked(
+        _ inputs: ArraySlice<CalculationInputRevision>, spaceID: SpaceID
+    ) throws -> [CalculationInputRevision] {
         guard inputs.count <= 100000 else { throw DomainValidationError.outOfRange("financial inputs") }
-        try PlanningValidation.unique(inputs.map(\.reference))
+        try DomainValidation.unique(inputs.map(\.reference))
         for input in inputs {
-            try input.reference.require(spaceID: basis.spaceID)
-            try PlanningValidation.unique(input.values.map(\.fieldName))
-            for field in input.values { try field.datum?.requireScope(basis.spaceID) }
+            try input.reference.require(spaceID: spaceID)
+            try DomainValidation.unique(input.values.map(\.fieldName))
+            for field in input.values { try field.datum?.requireScope(spaceID) }
         }
-        self.inputs = inputs.map { (key: $0.reference.calculationOrder, input: $0) }.sorted { $0.key < $1.key }.map {
+        return inputs.map {
             CalculationInputRevision(
-                reference: $0.input.reference, revision: $0.input.revision,
-                values: $0.input.values.sorted { $0.fieldName < $1.fieldName })
+                reference: $0.reference, revision: $0.revision,
+                values: $0.values.sorted { $0.fieldName < $1.fieldName })
         }
     }
 
     public func capturing(_ records: [CalculationInputRevision]) throws -> Self {
+        guard records.count <= 100000 else { throw DomainValidationError.outOfRange("financial inputs") }
+        let captured = try capturingLedger(records)
+        guard captured.inputs.count <= 100000 || captured.inputs.count == inputs.count else {
+            throw DomainValidationError.outOfRange("financial inputs")
+        }
+        return captured
+    }
+
+    private static func ordered(_ inputs: [CalculationInputRevision]) -> [CalculationInputRevision] {
+        inputs.map { (key: $0.reference.calculationOrder, input: $0) }.sorted { $0.key < $1.key }.map(\.input)
+    }
+
+    func capturingLedger(_ records: [CalculationInputRevision]) throws -> Self {
+        guard !records.isEmpty else { return self }
+        let validated = try mergedInputs(records)
+        var checked: [CalculationInputRevision] = []
+        checked.reserveCapacity(validated.count)
+        for start in stride(from: 0, to: validated.count, by: 100000) {
+            try Task.checkCancellation()
+            let batch = validated[start..<min(start + 100000, validated.count)]
+            checked += try Self.checked(batch, spaceID: basis.spaceID)
+        }
+        return Self(base: self, exchangePolicy: exchangePolicy, inputs: Self.ordered(checked))
+    }
+
+    private func mergedInputs(_ records: [CalculationInputRevision]) throws -> [CalculationInputRevision] {
         var merged = Dictionary(uniqueKeysWithValues: inputs.map { ($0.reference, $0) })
         for record in records {
-            try PlanningValidation.unique(record.values.map(\.fieldName))
+            try DomainValidation.unique(record.values.map(\.fieldName))
             if let retained = merged[record.reference] {
                 guard retained.revision == record.revision else { throw DomainValidationError.conflict }
                 var fields = Dictionary(uniqueKeysWithValues: retained.values.map { ($0.fieldName, $0) })
@@ -53,19 +85,16 @@ public struct FinancialCalculationContext: Hashable, Sendable {
                 merged[record.reference] = record
             }
         }
-        return try Self(
-            basis: basis, cutoff: cutoff, reportingCurrency: reportingCurrency, rates: rates,
-            inputs: Array(merged.values)
-        ).applying(exchangePolicy: exchangePolicy)
+        return Array(merged.values)
     }
 
     public func applying(exchangePolicy: ExchangeSelectionPolicy?) -> Self {
-        Self(base: self, exchangePolicy: exchangePolicy)
+        Self(base: self, exchangePolicy: exchangePolicy, inputs: inputs)
     }
 
-    private init(base: Self, exchangePolicy: ExchangeSelectionPolicy?) {
+    private init(base: Self, exchangePolicy: ExchangeSelectionPolicy?, inputs: [CalculationInputRevision]) {
         basis = base.basis; cutoff = base.cutoff; reportingCurrency = base.reportingCurrency
-        rates = base.rates; rateIndex = base.rateIndex; inputs = base.inputs; self.exchangePolicy = exchangePolicy
+        rates = base.rates; rateIndex = base.rateIndex; self.inputs = inputs; self.exchangePolicy = exchangePolicy
     }
 
     public func requireCurrent(_ current: CalculationReadBasis) throws {
@@ -100,7 +129,7 @@ public struct FinancialCalculationResult<Value: Hashable & Sendable>: Hashable, 
         context: FinancialCalculationContext, formula: String, version: Revision = .initial,
         value: Value?, gaps: [String] = []
     ) throws {
-        try PlanningValidation.name(formula)
+        try DomainValidation.name(formula)
         self.context = context
         self.formula = formula
         self.version = version

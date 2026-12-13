@@ -31,7 +31,10 @@ struct NativeAskAISuggestionTests {
         let questions = NativeAskAISuggestions.compute(
             read: try fixture.read, units: [fixture.entry.sourceUnit.id], cutoff: fixture.entry.day,
             spending: .init())
-        #expect(questions == [.spending, .rose(category: "Groceries", change: try Money("30.00", currency: .eur))])
+        #expect(
+            questions == [
+                .spending, .rose(category: "Groceries", change: try Money("30.00", currency: .eur), estimated: false),
+            ])
     }
 
     @Test("A scope without a comparison names its largest category instead")
@@ -40,7 +43,11 @@ struct NativeAskAISuggestionTests {
         let questions = NativeAskAISuggestions.compute(
             read: try fixture.read, units: [fixture.entry.sourceUnit.id], cutoff: fixture.entry.day,
             spending: .init(period: .days(20)))
-        #expect(questions == [.spending, .largest(category: "Groceries", amount: try Money("70.00", currency: .eur))])
+        #expect(
+            questions == [
+                .spending,
+                .largest(category: "Groceries", amount: try Money("70.00", currency: .eur), estimated: false),
+            ])
     }
 
     @Test("A scope that cannot be calculated still offers the total question")
@@ -148,6 +155,27 @@ struct NativeAnalysisApprovalTests {
         #expect(NativeAnalysisApproval.needsReview(next, pricing: nil, reviewsBeforeSending: false, approval: nil))
         #expect(
             !NativeAnalysisApproval.needsReview(next, pricing: nil, reviewsBeforeSending: false, approval: approval))
+    }
+
+    @Test("A work comparison needs confirmation even if the book and previous approval still match")
+    func confirmWorkSnapshot() async throws {
+        let fixture = try SpendingFixture()
+        let day = fixture.entry.day
+        let work = try NativeWorkAnalysis(
+            cost: Money("125", currency: .eur), hours: ExactDecimal("6.25"), pay: .net,
+            converted: false, rounded: false)
+        let period = try NativeSpendingRequest.Period.work(.init(start: day, end: day), work)
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: fixture.entry.space, period: period)
+        let request = try fixture.request(
+            units: [], scope: scope, spending: .init(period: period, currency: .eur),
+            conversation: "How many hours?")
+        let prepared = try await fixture.service().prepare(request)
+        #expect(NativeAnalysisApproval.needsReview(prepared, pricing: nil, reviewsBeforeSending: false, approval: nil))
+        let remote = cloud(prepared, key: UUID())
+        let approval = try #require(NativeAnalysisApproval(remote, pricing: nil))
+        #expect(approval.covers(remote, pricing: nil))
+        #expect(
+            NativeAnalysisApproval.needsReview(remote, pricing: nil, reviewsBeforeSending: false, approval: approval))
     }
 
     @Test("A changed key, scope or price date opens the review again")

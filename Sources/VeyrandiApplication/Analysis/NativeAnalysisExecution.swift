@@ -11,7 +11,7 @@ public extension NativeAnalysisService {
         pending.insert(id)
         defer { pending.remove(id); cancelled.remove(id); tasks.removeValue(forKey: id) }
         let current = try await repository.read(spaceID: prepared.source.spaceID)
-        try NativeAnalysisValidation.authorize(prepared.request, source: current.basis, at: Date())
+        try NativeAnalysisValidation.authorize(prepared.request, source: current.basis, at: now())
         guard prepared.source.sameAuthority(as: current.basis) else { throw NativeAnalysisFailure.accessChanged }
         let existing = try await history.records(
             spaceID: current.basis.spaceID, principal: current.basis.principal, storeID: current.basis.storeID)
@@ -35,7 +35,7 @@ public extension NativeAnalysisService {
         }
         do {
             let latest = try await repository.read(spaceID: prepared.source.spaceID)
-            try NativeAnalysisValidation.authorize(prepared.request, source: latest.basis, at: Date())
+            try NativeAnalysisValidation.authorize(prepared.request, source: latest.basis, at: now())
             try validateFresh(prepared, read: latest)
         } catch {
             let failure = error as? NativeAnalysisFailure ?? .accessChanged
@@ -50,7 +50,7 @@ public extension NativeAnalysisService {
         guard record.state != .generating, record.state != .unknown else { throw NativeAnalysisFailure.unknownOutcome }
         let prepared = record.prepared
         let read = try await repository.read(spaceID: prepared.source.spaceID)
-        try NativeAnalysisValidation.authorize(prepared.request, source: read.basis, at: Date())
+        try NativeAnalysisValidation.authorize(prepared.request, source: read.basis, at: now())
         guard prepared.source.sameAuthority(as: read.basis) else { throw NativeAnalysisFailure.accessChanged }
         let originals = try await history.records(
             spaceID: read.basis.spaceID, principal: read.basis.principal, storeID: read.basis.storeID)
@@ -117,7 +117,7 @@ extension NativeAnalysisService {
         guard original.prepared == prepared else { throw NativeAnalysisFailure.staleReview }
         guard original.state != .unknown, original.state != .generating else { return .withheld(id, .unknownOutcome) }
         let latest = try await repository.read(spaceID: prepared.source.spaceID)
-        try NativeAnalysisValidation.authorize(prepared.request, source: latest.basis, at: Date())
+        try NativeAnalysisValidation.authorize(prepared.request, source: latest.basis, at: now())
         guard prepared.source.sameAuthority(as: latest.basis) else { return .withheld(id, .accessChanged) }
         return .saved(original, prepared.source.freshness(comparedTo: latest.basis))
     }
@@ -178,7 +178,7 @@ extension NativeAnalysisService {
             let current: FinancialEngineRead
             do {
                 current = try await repository.read(spaceID: prepared.source.spaceID)
-                try NativeAnalysisValidation.authorize(prepared.request, source: current.basis, at: Date())
+                try NativeAnalysisValidation.authorize(prepared.request, source: current.basis, at: now())
                 guard prepared.source.sameAuthority(as: current.basis) else {
                     return NativeAnalysisDelivery.withheld(id, .accessChanged)
                 }

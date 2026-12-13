@@ -75,7 +75,7 @@
                     Text.shell(answer.inUse ? "In use" : "Not used")
                 }
             }
-            if plan.isLive(on: NativeFinancialDay.current(referenceDate) ?? answerDay) {
+            if plan.isLive(on: ledger.financialDay(referenceDate) ?? answerDay) {
                 HStack {
                     Text.shell("Still using this?")
                     Spacer()
@@ -130,11 +130,11 @@
         }
 
         private func answer(_ inUse: Bool) {
-            guard let today = NativeFinancialDay.current(referenceDate) else { return }
+            guard let today = ledger.financialDay(referenceDate) else { return }
             answering = true
             Task {
                 let saved = await NativeSubscriptionQuickSave.answerUsage(
-                    plan, inUse: inUse, ledger: ledger, today: today, at: NativeFinancialDay.instant(referenceDate))
+                    plan, inUse: inUse, ledger: ledger, today: today, at: ledger.instant(referenceDate))
                 answerFailed = !saved
                 answering = false
             }

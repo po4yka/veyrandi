@@ -16,8 +16,8 @@ enum NativeOverviewReportProjection {
             group.rows.allSatisfy { !($0.expense || $0.refund) || $0.value != nil }
         }
         let weights = groups.map(\.netSpending.value)
-        let compact = try complete ? NativeOverviewShares.allocate(weights, scale: 0) : nil
-        let full = try complete ? NativeOverviewShares.allocate(weights, scale: 2) : nil
+        let compact = try complete ? PercentageAllocation.allocate(weights, scale: 0) : nil
+        let full = try complete ? PercentageAllocation.allocate(weights, scale: 2) : nil
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         let canShare = compact != nil && total.isPositive
         let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
@@ -32,9 +32,7 @@ enum NativeOverviewReportProjection {
                 percent: full?[index], compactPercent: compact?[index],
                 eventIDs: sources(group.rows.filter { $0.expense || $0.refund }),
                 complete: group.rows.allSatisfy { !($0.expense || $0.refund) || $0.value != nil },
-                isEstimated: NativeOverviewQualification.usesConversion(
-                    group.rows, currency: report.read.source.context.reportingCurrency)
-                    || NativeOverviewQualification.wasRounded(group.netSpending),
+                isEstimated: ReportQualification.spending(group.netSpending, rows: group.rows),
                 icon: category.flatMap { stored[$0]?.icon }, color: category.flatMap { stored[$0]?.color })
         }
     }
@@ -59,7 +57,7 @@ extension NativeOverviewReportProjection {
                 return nil
             })
         let zero = ExactQuantity(value: .zero, unit: report.totals.expenses.unit)
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: report.read.source.ledger)
         let imported: Set<EntityID<LedgerEvent>> =
             report.holdsImported
             ? Set(report.read.source.ledger.events.filter { $0.origin?.imported != nil }.map(\.id)) : []
@@ -71,10 +69,10 @@ extension NativeOverviewReportProjection {
                 date: day, income: group?.income ?? zero, expense: group?.expenses ?? zero,
                 netSpending: group?.netSpending ?? zero, eventIDs: sources(relevant), canSelect: day <= today,
                 complete: relevant.allSatisfy { $0.value != nil },
-                isEstimated: NativeOverviewQualification.usesConversion(
-                    relevant, currency: report.read.source.context.reportingCurrency)
-                    || [group?.income, group?.expenses, group?.netSpending].compactMap { $0 }
-                        .contains(where: NativeOverviewQualification.wasRounded),
+                expenseEstimated: ReportQualification.spending(group?.netSpending, rows: relevant),
+                incomeEstimated: relevant.contains {
+                    $0.income && $0.original.currency != report.read.source.context.reportingCurrency
+                } || ReportQualification.wasRounded(group?.income ?? zero),
                 holdsImported: relevant.contains { ($0.expense || $0.refund) && imported.contains($0.event.id) },
                 life: NativeLifeTimeReportParts(rows: relevant, refunds: refunds)
             )
@@ -96,15 +94,17 @@ extension NativeOverviewReportProjection {
             throw DomainValidationError.invalidState("overview week report")
         }
         let total = coveredEnd >= start && current.flowTotalsComplete ? current.totals.netSpending : nil
-        let prior = coveredEnd >= start && last.flowTotalsComplete ? last.totals.netSpending : nil
+        let prior =
+            coveredEnd >= start && last.flowTotalsComplete && last.rows.contains { $0.expense || $0.refund }
+            ? last.totals.netSpending : nil
         return try .init(
             period: period, comparisonPeriod: previous, total: total, previousTotal: prior,
             change: total.flatMap { value in try prior.map { try value.subtracting($0) } },
             days: days(report: current, period: period, today: query.today),
             categories: categories(report: current, book: read.ledger),
-            isEstimated: NativeOverviewQualification.usesConversion(
-                current.rows + last.rows, currency: query.reportingCurrency)
-                || [total, prior].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded),
+            estimates: .init(
+                previous: ReportQualification.spending(prior, rows: last.rows),
+                current: ReportQualification.spending(total, rows: current.rows)),
             life: .init(report: current), previousLife: .init(report: last))
     }
 }

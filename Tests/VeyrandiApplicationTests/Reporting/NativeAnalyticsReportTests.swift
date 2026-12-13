@@ -182,6 +182,28 @@ struct NativeAnalyticsReportTests {
         let food = try NativeAnalyticsProjection.calculate(
             history.input(.month, today: today, filter: filter, includesImported: false))
         #expect(food.expense?.value == (try rational("124")))
+        let input = try history.input(.month, today: today, includesImported: false)
+        let answer = try NativeAnalyticsResult(input: input, instant: history.fixture.instant)
+        #expect(answer.holdsImportedHistory)
+        #expect(!answer.input.includesImported)
+        #expect(answer.report == expected)
+        #expect(try answer.filtered(by: filter) == food)
+    }
+
+    @Test func aPlacesFailureDoesNotReplaceSpendingOrSwallowCancellation() throws {
+        let ledger = try twoWeeks()
+        let input = try ledger.input(.month, today: day(9, 22))
+        let answer = try NativeAnalyticsResult(input: input, instant: ledger.fixture.instant) { _, _ in
+            throw DomainValidationError.invalidState("places report")
+        }
+        #expect(answer.input == input)
+        #expect(answer.places == nil)
+        #expect(answer.report.expense?.value == (try rational("204")))
+        #expect(throws: CancellationError.self) {
+            try NativeAnalyticsResult(input: input, instant: ledger.fixture.instant) { _, _ in
+                throw CancellationError()
+            }
+        }
     }
 
     @Test func chartWithoutImportedHistoryEqualsTheChartOfTheBookWithoutTheImport() throws {
@@ -240,6 +262,10 @@ struct NativeAnalyticsReportTests {
         #expect(report.comparison == nil)
         #expect(report.expense == nil)
         #expect(!report.gaps.isEmpty)
+        #expect(report.missingRateRows.count == 5)
+        #expect(report.missingRateRows.allSatisfy { $0.expense && $0.original.currency == .eur })
+        #expect(report.missingRateRows.filter { $0.category?.id == ledger.food.id }.count == 3)
+        #expect(!report.hasUndatedRecords)
     }
 
     @Test func periodRowsAreWeeksInAMonthAndDaysInAWeek() throws {
@@ -333,6 +359,7 @@ struct NativeAnalyticsReportTests {
     @Test func aConvertedIncomeDoesNotMarkAnExactExpense() throws {
         var ledger = try Ledger()
         try ledger.expense("10", on: day(9, 8), category: ledger.food)
+        try ledger.expense("15", on: day(9, 16), category: ledger.food)
         let dollars = try AccountUnit(
             metadata: ledger.fixture.source.metadata,
             account: .init(spaceID: ledger.fixture.space, id: ledger.fixture.destination.id), currency: .usd)
@@ -344,17 +371,31 @@ struct NativeAnalyticsReportTests {
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
             provenance: .init(
                 source: "Manual", date: day(9, 1), observedAt: ledger.fixture.instant, manualOverride: true))
-        let report = try NativeAnalyticsProjection.calculate(
-            .init(
-                read: ledger.fixture.read(ledger.book),
-                scope: .init(range: .month, containing: day(9, 22), firstWeekday: 1), today: day(9, 22),
-                reportingCurrency: .eur, rates: [rate]))
+        func calculate(_ ledger: Ledger) throws -> NativeAnalyticsReport {
+            try NativeAnalyticsProjection.calculate(
+                .init(
+                    read: ledger.fixture.read(ledger.book),
+                    scope: .init(range: .month, containing: day(9, 22), firstWeekday: 1), today: day(9, 22),
+                    reportingCurrency: .eur, rates: [rate]))
+        }
+        let report = try calculate(ledger)
         #expect(report.estimate == .init(income: true, expense: false, difference: true))
         let incomeWeek = try #require(report.rows.first { $0.period.contains(try day(9, 15)) })
         let expenseWeek = try #require(report.rows.first { $0.period.contains(try day(9, 8)) })
         #expect(incomeWeek.estimate == .init(income: true, expense: false, difference: true))
         #expect(expenseWeek.estimate == .init(income: false, expense: false, difference: false))
         #expect(try #require(report.accounts.first).isEstimated == false)
+        let exact = try #require(report.comparison)
+        #expect(!exact.estimates.previous)
+        #expect(!exact.estimates.current)
+        #expect(!exact.estimates.change)
+
+        try ledger.expense("1", on: day(9, 9), category: ledger.food, currency: .usd, unit: dollars)
+        let mixed = try #require(try calculate(ledger).comparison)
+        #expect(mixed.estimates.previous)
+        #expect(!mixed.estimates.current)
+        #expect(mixed.estimates.change)
+        #expect(try #require(mixed.contributions.first).estimates == mixed.estimates)
     }
 
     @Test func boundsComeFromTheEarliestAndLatestRecords() throws {

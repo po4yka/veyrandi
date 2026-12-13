@@ -41,6 +41,8 @@ public struct FinancialDate: Hashable, Comparable, Sendable, Codable {
         return try GregorianDay.date(at: index)
     }
 
+    public var daysInMonth: Int { GregorianDay.monthLength(year: year, month: month) }
+
     public func days(to other: Self) -> Int { GregorianDay.index(other) - GregorianDay.index(self) }
 
     public static func < (lhs: Self, rhs: Self) -> Bool {

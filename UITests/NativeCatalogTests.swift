@@ -141,9 +141,12 @@ final class NativePayeeRuleTests: XCTestCase {
         showCoreControl(selectedAccount, in: app, searchUpward: true)
         XCTAssertTrue(selectedAccount.label.contains("Shell fixture account"))
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
-        let tags = app.buttons.matching(NSPredicate(format: "label == %@", captureName == "EN" ? "Tags" : "Теги"))
+        let tags = app.staticTexts.matching(identifier: "native.entry.reports")
+            .matching(NSPredicate(format: "label == %@", captureName == "EN" ? "Tags and reports" : "Теги и отчёты"))
             .firstMatch
         showCoreControl(tags, in: app)
+        XCTAssertEqual(tags.label, captureName == "EN" ? "Tags and reports" : "Теги и отчёты")
+        XCTAssertTrue(tags.isHittable)
         tags.tap()
         let selectedTag = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.tag."))
             .firstMatch

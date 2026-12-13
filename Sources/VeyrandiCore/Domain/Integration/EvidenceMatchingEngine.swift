@@ -160,7 +160,7 @@ public enum EvidenceMatchingEngine {
     }
 
     private static func validate(_ records: EvidenceMatchingRecords, spaceID: SpaceID) throws {
-        try PlanningValidation.unique(records.evidence.map(\.id))
+        try DomainValidation.unique(records.evidence.map(\.id))
         let ids = Set(records.evidence.map(\.id))
         guard Set(records.merchantLabels.keys).isSubset(of: ids) else {
             throw DomainValidationError.missingReference("evidence merchant")
@@ -171,7 +171,7 @@ public enum EvidenceMatchingEngine {
         }
         for decision in records.decisions {
             try IntegrationValidation.requireFinite(decision.reviewedAt, field: "evidence decision")
-            try PlanningValidation.name(decision.basis)
+            try DomainValidation.name(decision.basis)
             for reference in decision.evidence {
                 try reference.require(spaceID: spaceID)
                 guard ids.contains(reference.id) else {
@@ -180,7 +180,7 @@ public enum EvidenceMatchingEngine {
             }
         }
         try requireConsistent(records.decisions)
-        try PlanningValidation.unique(records.accountBindings.map(\.id))
+        try DomainValidation.unique(records.accountBindings.map(\.id))
         for binding in records.accountBindings { try binding.metadata.require(spaceID: spaceID) }
         try ExternalAccountBinding.requireUnique(records.accountBindings)
         for link in records.correctionLinks {

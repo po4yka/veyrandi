@@ -41,10 +41,6 @@
         let session: NativeAccessSession
         @State private var managesSubscriptions = false
 
-        private var hasLapsed: Bool {
-            session.access.contains { !$0.isGranted(at: Date()) }
-        }
-
         var body: some View {
             ScrollViewReader { proxy in
                 LumenForm {
@@ -72,7 +68,7 @@
                         NativeAccessStatusText(status: access.status)
                     } label: {
                         VStack(alignment: .leading) {
-                            if let offer = session.offers.first(where: { $0.id == access.id }) {
+                            if let offer = session.offer(for: access) {
                                 Text(verbatim: offer.name)
                             } else {
                                 Text.shell("Purchase")
@@ -86,7 +82,7 @@
                     .accessibilityIdentifier("native.access.status.\(access.id)")
                 }
             } footer: {
-                if hasLapsed { Text.shell("Your records, entries and exports stay available.") }
+                if session.hasLapsedAccess { Text.shell("Your records, entries and exports stay available.") }
             }
         }
 
@@ -152,7 +148,7 @@
         private static let restoreID = "native.access.restore"
         private static let manageID = "native.access.manage"
 
-        private var managesAccess: Bool { session.access.contains(where: \.isSubscription) }
+        private var managesAccess: Bool { session.hasSubscription }
         private var lastActionID: String { managesAccess ? Self.manageID : Self.restoreID }
     }
 

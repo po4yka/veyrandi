@@ -14,7 +14,8 @@ struct FinancialLinkedLifecycleTests {
         #expect(today.calendar.first?.remaining == (try Money("100", currency: .usd)))
         #expect(today.calendar.first?.status == .unpaid)
         let read = try fixture.read(ledger: ledger)
-        let tomorrow = try read.validatePlanning(
+        let tomorrow = try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: read,
             read: .init(basis: read.basis, records: records), cutoff: fixture.day.adding(days: 1),
             reportingCurrency: .usd, currentReadBasis: read.basis)
         #expect(tomorrow.calendar.first?.status == .paid)
@@ -103,12 +104,14 @@ struct FinancialLinkedLifecycleTests {
         let read = try fixture.read(ledger: updated)
         let stale = FinancialPlanningRead(basis: fixture.basis, records: try planning(fixture, event: event))
         #expect(throws: DomainValidationError.conflict) {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: stale, cutoff: fixture.day, reportingCurrency: .usd, currentReadBasis: read.basis)
         }
         let captured = FinancialPlanningRead(basis: read.basis, records: stale.records)
         #expect(throws: DomainValidationError.conflict) {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: captured, cutoff: fixture.day, reportingCurrency: .usd, currentReadBasis: fixture.basis)
         }
     }
@@ -156,7 +159,8 @@ struct FinancialLinkedLifecycleTests {
         _ fixture: FinancialEngineFixture, ledger: LedgerBook, records: FinancialPlanningRecords
     ) throws -> FinancialPlanningEvaluation {
         let read = try fixture.read(ledger: ledger)
-        return try read.validatePlanning(
+        return try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: read,
             read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
             reportingCurrency: .usd, currentReadBasis: read.basis)
     }

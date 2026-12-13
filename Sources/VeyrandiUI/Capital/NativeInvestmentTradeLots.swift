@@ -55,7 +55,7 @@
         private var inventory: [CostInventoryLot] {
             guard let read = ledger.financialRead,
                 let calculation = NativeInvestmentCalculation.value(
-                    input.source, read: read, cutoff: input.date, at: Date())
+                    input.source, read: read, cutoff: input.date, at: ledger.now())
             else { return [] }
             return calculation.cost.value?.inventory.lots ?? []
         }

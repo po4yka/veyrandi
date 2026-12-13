@@ -64,23 +64,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
     }
 
     func testSavedPartsBecomePlanPaymentsAndRecordPaymentOpensTheFirst() async {
-        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
-        let app = launchPreparedShell(book, ShellLaunch.english)
-
-        selectShellRoot(.planning, in: app)
-        openPlanningLink("native.plans.open", page: "native.plans", in: app)
-        lifeTap(app.buttons["native.plans.checkEmpty"], in: app)
-        await fillCheck(name: "Bike", price: "600", in: app)
-        let parts = app.switches["Pay in parts"]
-        nudge(to: parts, in: app)
-        setShellSwitch(parts, to: "1")
-        XCTAssertFalse(
-            app.buttons["native.purchases.check.saveParts"].exists, "Saving waits for the stated fees and interest.")
-        for (field, text) in [("fees", "24"), ("interest", "0")] {
-            let input = app.textFields["native.purchases.check.\(field)"]
-            nudge(to: input, in: app)
-            input.tap(); input.typeText(text)
-        }
+        let app = await enterParts(price: "600", fees: "24")
         let saveParts = app.buttons["native.purchases.check.saveParts"]
         nudge(to: saveParts, in: app)
         lifeRetain("Pay in parts ready to save", in: app)
@@ -102,6 +86,39 @@ final class NativePurchasePlanFlowTests: XCTestCase {
             (amount.value as? String)?.contains("156") == true,
             "A payment is the part of the price with its part of the fees.")
         XCTAssertTrue(app.staticTexts["Bike · Payment 1 of 4"].exists)
+    }
+
+    func testFeesCannotHideAZeroPrincipalPayment() async {
+        let app = await enterParts(price: "0.03", fees: "0.04")
+        let message = "The price is too low for this many payments."
+        let issue = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", message, message)
+        ).firstMatch
+        nudge(to: issue, in: app)
+        XCTAssertTrue(issue.exists)
+        XCTAssertFalse(app.buttons["native.purchases.check.saveParts"].exists)
+        lifeRetain("No zero principal payments", in: app)
+    }
+
+    private func enterParts(price: String, fees: String) async -> XCUIApplication {
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+
+        selectShellRoot(.planning, in: app)
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        lifeTap(app.buttons["native.plans.checkEmpty"], in: app)
+        await fillCheck(name: "Bike", price: price, in: app)
+        let parts = app.switches["Pay in parts"]
+        nudge(to: parts, in: app)
+        setShellSwitch(parts, to: "1")
+        XCTAssertFalse(
+            app.buttons["native.purchases.check.saveParts"].exists, "Saving waits for the stated fees and interest.")
+        for (field, text) in [("fees", fees), ("interest", "0")] {
+            let input = app.textFields["native.purchases.check.\(field)"]
+            nudge(to: input, in: app)
+            input.tap(); input.typeText(text)
+        }
+        return app
     }
 
     private func nudge(to element: XCUIElement, in app: XCUIApplication) {

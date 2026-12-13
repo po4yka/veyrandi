@@ -35,12 +35,12 @@ public struct FundingRecords: Hashable, Sendable {
     public init() {}
 
     func validate(spaceID: SpaceID) throws {
-        try PlanningValidation.unique(accounts.map(\.id))
+        try DomainValidation.unique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
-        try PlanningValidation.unique(targets.map(\.id))
-        try PlanningValidation.unique(allocations.map(\.id))
-        try PlanningValidation.unique(uses.map(\.id))
-        try PlanningValidation.unique(events.map(\.id))
+        try DomainValidation.unique(targets.map(\.id))
+        try DomainValidation.unique(allocations.map(\.id))
+        try DomainValidation.unique(uses.map(\.id))
+        try DomainValidation.unique(events.map(\.id))
         let metadata =
             accounts.map(\.metadata) + units.map(\.metadata) + targets.map(\.metadata)
             + allocations.map(\.metadata) + uses.map(\.metadata) + events.map(\.metadata)

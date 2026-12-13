@@ -8,7 +8,7 @@ public struct PayAdjustments: Hashable, Sendable {
 
     public init(overtimeMultiplier: ExactDecimal = .one, userDeductionRate: ExactDecimal = .zero) throws {
         guard overtimeMultiplier >= .one else { throw DomainValidationError.outOfRange("overtime multiplier") }
-        try PlanningValidation.fraction(userDeductionRate)
+        try DomainValidation.fraction(userDeductionRate)
         self.overtimeMultiplier = overtimeMultiplier
         self.userDeductionRate = userDeductionRate
     }
@@ -25,8 +25,8 @@ public struct Job: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         incomeComponents: [ScopedReference<EventComponent>] = []
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.unique(incomeComponents)
+        try DomainValidation.name(name)
+        try DomainValidation.unique(incomeComponents)
         for reference in incomeComponents { try reference.require(spaceID: metadata.spaceID) }
         self.id = id
         self.metadata = metadata
@@ -65,7 +65,7 @@ public struct PayDefinition: Hashable, Sendable {
         case .hourly(let money), .fixed(let money): try money.requirePositive()
         case .piece(let money, let unitName):
             try money.requirePositive()
-            try PlanningValidation.name(unitName)
+            try DomainValidation.name(unitName)
         }
         self.basis = basis
         self.adjustments = adjustments
@@ -132,7 +132,7 @@ public struct WorkEstimate: DomainEntity, Hashable, Sendable {
         period: FinancialDateRange, estimatedPay: Money? = nil
     ) throws {
         try job.require(spaceID: metadata.spaceID)
-        if let estimatedPay { try PlanningValidation.nonnegative(estimatedPay) }
+        if let estimatedPay { try DomainValidation.nonnegative(estimatedPay) }
         self.id = id
         self.metadata = metadata
         self.job = job

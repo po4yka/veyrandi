@@ -185,7 +185,7 @@ public enum NativePlanScenarioRun {
         }
         if let option = scenario.option { next.selectedOption = option }
         next.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(next)
+        try NativePlanRules.validate(next)
         return next
     }
 }

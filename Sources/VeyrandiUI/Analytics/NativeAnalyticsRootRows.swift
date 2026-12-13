@@ -5,6 +5,7 @@
 
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
+        @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -27,9 +28,14 @@
                             {
                                 let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
                                 let amount = NativeAnalyticsText.amount(
-                                    money, estimated: largest.isEstimated, signed: true, locale: locale)
+                                    money, estimated: largest.estimates.change, signed: true, locale: locale)
                                 let time = hours?.contribution(largest)?[2].text
-                                let change = time ?? (shown: amount, spoken: amount)
+                                let change =
+                                    time ?? (
+                                        shown: amount,
+                                        spoken: OverviewPresentation.spoken(
+                                            money, estimated: largest.estimates.change, locale: locale, signed: true)
+                                    )
                                 Text(verbatim: "\(name) \(change.shown)")
                                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                                     .accessibilityLabel(Text(verbatim: "\(name) \(change.spoken)"))
@@ -39,11 +45,12 @@
                 }
                 .accessibilityIdentifier("native.analytics.weekOverWeek")
                 Button {
-                    shell.askAbout(start: comparison.second.start)
+                    if let input = analytics?.input { shell.askAbout(.init(weeks: comparison, input: input)) }
                 } label: {
                     Text.shell("Ask about this")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(analytics?.input == nil)
                 .accessibilityHint(Text.shell("Week over week"))
                 .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
             }
@@ -69,34 +76,46 @@
         var body: some View {
             Section {
                 NativeOverviewInsightSection(showsTitle: false, marksNew: true)
-                NavigationLink(
-                    value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
-                ) {
-                    LabeledContent {
-                        let total = yearly.flatMap { $0.isComplete ? $0.total : nil }
-                        OverviewAmount(
-                            money: total,
-                            time: total.flatMap { figures.text($0, on: today, as: .cost) })
-                    } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text.shell("Subscriptions a year")
-                            NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
+                if let plan = yearly, plan.hasPlottedCharges || !plan.otherCurrency.isEmpty || !plan.isComplete {
+                    let total = plan.isComplete && plan.otherCurrency.isEmpty ? plan.total : nil
+                    subscriptions(plan, total: total)
+                    if let total, let basis = ledger.financialRead?.basis, let today {
+                        Button {
+                            shell.askAbout(
+                                .init(year: plan.window, basis: basis, cutoff: today, currency: total.currency))
+                        } label: {
+                            Text.shell("Ask about this")
                         }
-                        Text.shell("Next 12 months").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityHint(Text.shell("Subscriptions a year"))
+                        .accessibilityIdentifier("native.analytics.subscriptions.ask")
                     }
                 }
-                .accessibilityIdentifier("native.analytics.subscriptions")
-                Button {
-                    shell.askAbout(start: nil)
-                } label: {
-                    Text.shell("Ask about this")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityHint(Text.shell("Subscriptions a year"))
-                .accessibilityIdentifier("native.analytics.subscriptions.ask")
             } header: {
                 Text.shell("Insights").foregroundStyle(Lumen.secondaryInk)
             }
+        }
+
+        private func subscriptions(_ plan: NativeSubscriptionPlan, total: Money?) -> some View {
+            NavigationLink(
+                value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
+            ) {
+                LabeledContent {
+                    if let total {
+                        OverviewAmount(money: total, time: figures.text(total, on: today, as: .cost))
+                    } else {
+                        Text.shell(plan.isComplete ? "Other currencies" : "Incomplete")
+                            .foregroundStyle(OverviewColors.secondaryLabel)
+                    }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text.shell("Subscriptions a year")
+                        NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
+                    }
+                    Text.shell("Next 12 months").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                }
+            }
+            .accessibilityIdentifier("native.analytics.subscriptions")
         }
     }
 
@@ -105,10 +124,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
-
-        private var caption: String? {
-            report.map { OverviewPresentation.period($0.covered, locale: locale) }
-        }
 
         private var difference: String? {
             guard !hidden, let report else { return nil }
@@ -123,7 +138,8 @@
         }
 
         private var leader: String? {
-            guard !hidden, let report, let first = report.categories.first, first.complete,
+            guard !hidden, let report, report.expense != nil, report.categories.count > 1,
+                let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
             let text = Localizer(locale: locale)
@@ -139,18 +155,19 @@
         }
 
         var body: some View {
-            row("Cash flow", detail: [caption, difference], route: .cashFlow, id: "cashFlow")
-            row("Categories", detail: [caption, leader], route: .categories, id: "categories")
+            row("Cash flow", detail: difference, route: .cashFlow, id: "cashFlow")
+            row("Categories", detail: leader, route: .categories, id: "categories")
         }
 
         private func row(
-            _ title: LocalizedStringKey, detail: [String?], route: AnalyticsRoute, id: String
+            _ title: LocalizedStringKey, detail: String?, route: AnalyticsRoute, id: String
         ) -> some View {
             NavigationLink(value: ShellRoute.analytics(route)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell(title)
-                    Text(verbatim: detail.compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    if let detail {
+                        Text(verbatim: detail).font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    }
                 }
             }
             .accessibilityIdentifier("native.analytics.report.\(id)")
@@ -165,7 +182,7 @@
 
         private var due: Int? {
             guard let purchases, purchases.loaded, let book = ledger.book,
-                let today = NativeFinancialDay.from(referenceDate ?? Date())
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             let due = NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,

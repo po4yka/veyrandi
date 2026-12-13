@@ -3,13 +3,17 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
+import VeyrandiPersistence
 
 struct NativeLongevityBoundaryTests {
     private static let markers = ["birthYear", "medianYears", "lowYears", "highYears", "overviewOffered", "showsCount"]
 
     private func saveProfile(in folder: URL) throws -> NativeLongevityStore {
-        let store = NativeLongevityStore(url: folder.appending(path: "Longevity").appending(path: "profile.json"))
-        var model = NativeLongevityModel(store: store, tables: try NativeLifeTables.bundled())
+        let store = NativeLongevityStore(
+            url: folder.appending(path: "Longevity").appending(path: "profile.json"),
+            documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release)
+        var model = NativeLongevityModel(
+            store: store, tables: try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release))
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         let now = Date(timeIntervalSince1970: 1_790_208_000)
         #expect(
@@ -62,9 +66,11 @@ struct NativeLongevityBoundaryTests {
         for file in received { expectNoProfile(in: try Data(contentsOf: file), file.lastPathComponent) }
 
         let other = NativeLongevityStore(
-            url: second.directory.appending(path: "Longevity").appending(path: "profile.json"))
+            url: second.directory.appending(path: "Longevity").appending(path: "profile.json"),
+            documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release)
         #expect(!FileManager.default.fileExists(atPath: other.url.path))
-        let joined = NativeLongevityModel(store: other, tables: try NativeLifeTables.bundled())
+        let joined = NativeLongevityModel(
+            store: other, tables: try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release))
         #expect(joined.profile == nil)
         #expect(joined.estimate(on: records.day) == .failure(.noProfile))
     }

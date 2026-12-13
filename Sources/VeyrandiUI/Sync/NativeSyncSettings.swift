@@ -37,7 +37,7 @@
             .accessibilityIdentifier("native.sync")
             .sheet(isPresented: kitShown) {
                 if let kit = session.revealedKit {
-                    NativeSyncKitSheet(kit: kit, care: session.care) { session.hideKit() }
+                    NativeSyncKitSheet(kit: kit, care: session.care, now: session.now) { session.hideKit() }
                 }
             }
             .sheet(isPresented: $joining) { NativeSyncJoinSheet(session: session) }

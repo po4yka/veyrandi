@@ -264,19 +264,6 @@ public struct NativeSyncConflict: Hashable, Sendable, Identifiable {
     }
 }
 
-public struct NativeSyncConflictVersions: Hashable, Sendable {
-    public struct Record: Hashable, Sendable {
-        public let current: LedgerEvent?
-        public let rejected: LedgerEvent?
-        public init(current: LedgerEvent?, rejected: LedgerEvent?) {
-            self.current = current
-            self.rejected = rejected
-        }
-    }
-    public let records: [Record]
-    public init(records: [Record]) { self.records = records }
-}
-
 public struct NativeSyncMerge: Hashable, Sendable {
     public let held: [NativeSyncCommand]
     public var rejected: [UUID] { held.map(\.operationID) }

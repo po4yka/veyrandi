@@ -22,14 +22,15 @@ extension LedgerCommandWorkingRead {
         }
         let asset = Asset(
             id: value.asset.id,
-            metadata: try rebasedMetadata(value.asset.metadata, previous: old?.asset.metadata, at: instant),
+            metadata: try revisionRules.rebasedMetadata(
+                value.asset.metadata, previous: old?.asset.metadata, at: instant),
             definition: value.asset.definition)
         let quotes = try value.quotes.map { quote in
             let prior = old?.quotes.first { $0.id == quote.id }
             if prior == quote { return quote }
             return try PriceObservation(
                 id: quote.id,
-                metadata: rebasedMetadata(quote.metadata, previous: prior?.metadata, at: instant),
+                metadata: revisionRules.rebasedMetadata(quote.metadata, previous: prior?.metadata, at: instant),
                 asset: quote.asset, basis: quote.basis)
         }
         let updated = try InvestmentAsset(
@@ -62,7 +63,8 @@ extension LedgerCommandWorkingRead {
         }
         let position = try AssetPosition(
             id: value.position.id,
-            metadata: rebasedMetadata(value.position.metadata, previous: old?.position.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(
+                value.position.metadata, previous: old?.position.metadata, at: instant),
             asset: value.position.asset, account: value.position.account, basis: value.position.basis,
             includedInNetWorth: value.position.includedInNetWorth, image: value.position.image)
         holdings.upsert(

@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -76,6 +75,6 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             String(source.account.metadata.revision.rawValue), String(source.opening.metadata.revision.rawValue),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(fields)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(fields)
     }
 }

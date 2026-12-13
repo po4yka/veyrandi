@@ -177,29 +177,62 @@ struct AnalysisWireRequest: Codable {
 }
 
 struct AnalysisWireSpendingRequest: Codable {
-    let period: String
-    let days: Int?
-    let start: LedgerWireDay?
+    struct Work: Codable {
+        let cost: LedgerWireMoney
+        let hours: String
+        let gross: Bool
+        let converted: Bool
+        let rounded: Bool
+    }
+
+    enum Period: Codable {
+        case month
+        case days(Int)
+        case since(LedgerWireDay)
+        case weeks(ending: LedgerWireDay, includesImported: Bool, category: UUID?)
+        case work(LedgerWireDay, LedgerWireDay, Work)
+        case subscriptionYear(LedgerWireDay, LedgerWireDay)
+    }
+    let period: Period
     let currency: String?
     let rates: [LedgerWireRate]
 
     init(_ value: NativeSpendingRequest) {
-        switch value.period {
-        case .month: period = "month"; days = nil; start = nil
-        case .days(let count): period = "days"; days = count; start = nil
-        case .since(let day): period = "since"; days = nil; start = .init(day)
-        }
+        period =
+            switch value.period {
+            case .month: .month
+            case .days(let count): .days(count)
+            case .since(let day): .since(.init(day))
+            case .weeks(let end, let imported, let category):
+                .weeks(ending: .init(end), includesImported: imported, category: category?.rawValue)
+            case .work(let range, let work):
+                .work(
+                    .init(range.start), .init(range.end),
+                    .init(
+                        cost: .init(work.cost), hours: work.hours.canonicalString, gross: work.pay == .gross,
+                        converted: work.converted, rounded: work.rounded))
+            case .subscriptionYear(let range): .subscriptionYear(.init(range.start), .init(range.end))
+            }
         currency = value.currency?.code; rates = value.rates.map(LedgerWireRate.init)
     }
 
     func value() throws -> NativeSpendingRequest {
-        let period: NativeSpendingRequest.Period
-        switch (self.period, days, start) {
-        case ("month", nil, nil): period = .month
-        case ("days", let count?, nil): period = .days(count)
-        case ("since", nil, let day?): period = .since(try day.value())
-        default: throw LedgerPersistenceError.invalidArchive
-        }
+        let period: NativeSpendingRequest.Period =
+            switch self.period {
+            case .month: .month
+            case .days(let count): .days(count)
+            case .since(let day): .since(try day.value())
+            case .weeks(let end, let imported, let category):
+                .weeks(ending: try end.value(), includesImported: imported, category: category.map { .init($0) })
+            case .work(let start, let end, let work):
+                .work(
+                    try .init(start: start.value(), end: end.value()),
+                    try .init(
+                        cost: work.cost.value(), hours: ExactDecimal(work.hours), pay: work.gross ? .gross : .net,
+                        converted: work.converted, rounded: work.rounded))
+            case .subscriptionYear(let start, let end):
+                .subscriptionYear(try .init(start: start.value(), end: end.value()))
+            }
         return .init(
             period: period, currency: try currency.map { try Currency(code: $0) },
             rates: try rates.map { try $0.value() })

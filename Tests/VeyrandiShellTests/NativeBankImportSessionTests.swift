@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
@@ -73,7 +74,7 @@ struct NativeBankImportSessionTests {
             entryDefaultsStore: EntryTestDefaultsStore(try .init(defaultUnits: [])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: base),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-import-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -83,7 +84,7 @@ struct NativeBankImportSessionTests {
     @Test func openedFileProposesTheOnlyAccountAndItsCurrency() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         #expect(session.step == .map)
         #expect(session.readFailure == nil)
@@ -104,7 +105,7 @@ struct NativeBankImportSessionTests {
     @Test func severalAccountsAreSortedByNameAndLeaveTheTargetOpen() async throws {
         let harness = try await harness([("Travel", "GEL"), ("Everyday", "EUR")])
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         #expect(session.units.map(\.name) == ["Everyday", "Travel"])
         #expect(session.units.map(\.unit.currency.code) == ["EUR", "GEL"])
         await session.open(try harness.file())
@@ -116,7 +117,7 @@ struct NativeBankImportSessionTests {
     @Test func unloadedLedgerOffersNoAccountsAndNoPreview() async throws {
         let harness = try await harness(load: false)
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         #expect(session.units.isEmpty)
         await session.open(try harness.file())
         #expect(session.file != nil)
@@ -130,7 +131,7 @@ struct NativeBankImportSessionTests {
     @Test func unreadableFilesKeepTheFileStepWithTheirReason() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file("x", named: "notes.pdf"))
         #expect(session.readFailure == .unsupportedFormat)
         await session.open(harness.folder.appending(path: "missing.csv"))
@@ -156,7 +157,7 @@ struct NativeBankImportSessionTests {
     @Test func choosingASheetSuggestsTheMapAgainAndKeepsTheAccountChoices() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         session.selectSheet(1)
         #expect(session.settings == NativeImportSettings(), "Without a file there is no sheet to choose")
         await session.open(try harness.file())
@@ -180,7 +181,7 @@ struct NativeBankImportSessionTests {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
         let rows = (1...4_000).map { "2026-10-01,-\($0),Shop \($0)" }.joined(separator: "\n")
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file("Date,Amount,Payee\n" + rows + "\n"))
         #expect(session.preview?.readyRows.count == 4_000)
         session.settings.excluded = ["row 1"]
@@ -195,7 +196,7 @@ struct NativeBankImportSessionTests {
     @Test func commitWaitsForTheRowsOfTheLatestMapChoice() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         session.settings.excluded = ["row 2"]
         await session.commit()
@@ -210,7 +211,7 @@ struct NativeBankImportSessionTests {
         let url = harness.folder.appending(path: "Legacy.csv")
         let text = "Date,Amount,Payee\n2026-10-01,-12.50,Müller Café\n"
         try #require(text.data(using: .windowsCP1252)).write(to: url)
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(url)
         #expect(session.file?.encodings.prefix(2) == [.windows1252, .windows1250])
         #expect(session.file?.encodings.contains(.windows1251) == true)
@@ -229,7 +230,7 @@ struct NativeBankImportSessionTests {
     @Test func commitWritesTheReviewedRowsOnce() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.commit()
         await session.retry()
         #expect(session.submission == nil, "Nothing commits before a file is open")
@@ -250,7 +251,7 @@ struct NativeBankImportSessionTests {
     @Test func undoMovesTheImportToTrashOnceAndCanBeRetried() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.undo()
         #expect(!session.undone, "Nothing to undo before an import")
         await session.open(try harness.file())
@@ -278,7 +279,7 @@ struct NativeBankImportSessionTests {
     @Test func undoSavesAtOnceAndReportsAnImportThatIsAlreadyGone() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         await session.commit()
         await session.undo()
@@ -293,7 +294,7 @@ struct NativeBankImportSessionTests {
     @Test func theResultKeepsTheBalanceLinesOfTheReview() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         session.balanceDate = try FinancialDate(year: 2026, month: 10, day: 31)
         await session.open(try harness.file())
         let line = try #require(session.balanceLines.first)
@@ -308,8 +309,8 @@ struct NativeBankImportSessionTests {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
         let url = try harness.file()
-        let first = NativeBankImportSession(ledger: harness.ledger)
-        let second = NativeBankImportSession(ledger: harness.ledger)
+        let first = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
+        let second = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await first.open(url)
         await second.open(url)
         await second.commit()
@@ -325,7 +326,7 @@ struct NativeBankImportSessionTests {
     @Test func selectionWithoutReadyRowsFailsToPrepareUntilTheMapChanges() async throws {
         let harness = try await harness([("Travel", "GEL"), ("Everyday", "EUR")])
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         await session.commit()
         #expect(session.prepareFailed)
@@ -342,7 +343,7 @@ struct NativeBankImportSessionTests {
     @Test func failedRetentionWaitsForRetryAndThenCommits() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         await harness.reviews.failRetention(true)
         await session.commit()
@@ -361,7 +362,7 @@ struct NativeBankImportSessionTests {
     @Test func failedSaveKeepsTheReviewForRetryOrForAnotherMap() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         await harness.repository.rejectOriginalSave(true)
         await session.commit()
@@ -383,7 +384,7 @@ struct NativeBankImportSessionTests {
     @Test func unknownOutcomeBlocksClosingUntilTheSavedReviewIsFound() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }
-        let session = NativeBankImportSession(ledger: harness.ledger)
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
         await session.open(try harness.file())
         let reviewed = session.preview
         await harness.repository.setFailures(acknowledgement: true, read: true)

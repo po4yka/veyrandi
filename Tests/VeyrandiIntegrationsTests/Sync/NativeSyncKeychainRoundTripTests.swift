@@ -7,6 +7,8 @@ import VeyrandiPersistence
 @testable import VeyrandiIntegrations
 
 #if os(macOS)
+    import Security
+
     struct NativeSyncKeychainRoundTripTests {
         private let service = "dev.po4yka.veyrandi.tests.sync.\(UUID().uuidString.lowercased())"
         private let crypto = CryptoKitSyncCrypto()
@@ -98,20 +100,51 @@ import VeyrandiPersistence
             #expect(try await store.slots(book).map(\.slot) == [0])
             let newKey = try crypto.newKey()
             var new = try entered(book, key: newKey, kit: try crypto.newRecoveryKit(spaceID: book), vault: old)
-            new.counter = old.counter + 1
+            new = try new.written(over: old)
             try await store.writeSlot(new, slot: 1)
             #expect(try await store.slots(book).count == 2)
             #expect(try await store.key(spaceID: book) == newKey)
             #expect(try await store.vault(spaceID: book)?.leftCopies.count == 1)
             var stale = old
-            stale.counter = new.counter + 1
+            stale.follow(new)
+            stale = try stale.written(over: new)
             try await store.writeSlot(stale, slot: 0)
             #expect(try await store.key(spaceID: book) == oldKey)
             await #expect(throws: NativeSyncError.operationConflict) { try await store.write(new) }
-            new.counter = stale.counter
+            new.follow(stale)
             try await store.write(new)
             #expect(try await store.slots(book).count == 1)
             #expect(try await store.key(spaceID: book) == newKey)
+        }
+
+        @Test(arguments: [false, true])
+        func anUnreadableAlternateSlotDoesNotHideTheReadableVault(wrongBook: Bool) async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            let key = try crypto.newKey()
+            try await store.write(try entered(book, key: key, kit: try crypto.newRecoveryKit(spaceID: book)))
+            let malformed =
+                wrongBook ? try JSONEncoder().encode(NativeSyncVault(spaceID: SpaceID())) : Data("truncated".utf8)
+            try insertSlot(malformed, book: book, in: keychain)
+            #expect(try await store.vault(spaceID: book)?.key() == key)
+
+            try await store.removeVault(spaceID: book)
+            try insertSlot(malformed, book: book, in: keychain)
+            await #expect(throws: NativeSyncError.missingKey) { try await store.vault(spaceID: book) }
+        }
+
+        private func insertSlot(_ bytes: Data, book: SpaceID, in keychain: TemporaryKeychain) throws {
+            let attributes: [CFString: Any] = [
+                kSecClass: kSecClassGenericPassword,
+                kSecAttrService: service,
+                kSecAttrAccount: book.rawValue.uuidString + ".item.1",
+                kSecAttrSynchronizable: false,
+                kSecUseKeychain: try keychain.open(),
+                kSecValueData: bytes,
+            ]
+            try #require(SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess)
         }
 
         @Test func theItemsAreNotSynchronizable() async throws {
@@ -166,11 +199,13 @@ struct CloudKitSyncTransportBoundaryTests {
             spaceID: space,
             services: .init(
                 ledger: nil, transport: CloudKitSyncTransport(containerIdentifier: "iCloud.dev.po4yka.veyrandi.tests"),
-                crypto: CryptoKitSyncCrypto(), keys: keys, state: NativeSyncStateDisk(root: directory)))
+                crypto: CryptoKitSyncCrypto(), keys: keys, state: NativeSyncStateDisk(root: directory)), now: Date.init)
         #expect(try await engine.status() == .off)
         #expect(try await engine.sync(at: Date(timeIntervalSince1970: 1_790_208_000)) == .off)
         #expect(try await engine.recoveryKit() == nil)
-        try await engine.dismiss(.init(operationID: UUID(), origin: .otherDevice, committedAt: .distantPast))
+        await #expect(throws: NativeSyncError.operationConflict) {
+            try await engine.versions(of: .init(operationID: UUID(), origin: .otherDevice, committedAt: .distantPast))
+        }
         try await engine.disable()
         #expect(try await engine.status() == .off)
         #expect(try await keys.key(spaceID: space) == nil)

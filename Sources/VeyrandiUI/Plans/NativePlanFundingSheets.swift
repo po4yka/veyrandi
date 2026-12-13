@@ -69,7 +69,7 @@
         }
 
         var unassigned: Money? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let currency
             else { return nil }
             return NativePlanFundingPreparation.unassigned(read: read, cutoff: today, currency: currency)
@@ -80,8 +80,13 @@
             return LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [amount, releasing]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: "Assign money", message: message,
                 canSave: entered.map { $0.amount > .zero } == true && !ledger.isSaving, save: save
             ) {
@@ -130,10 +135,10 @@
         }
 
         func save() async -> Bool {
-            guard let entered, let today = NativeFinancialDay.current(referenceDate) else { return false }
+            guard let entered, let today = ledger.financialDay(referenceDate) else { return false }
             let model = submission ?? NativePlanFundingSubmission(ledger: ledger)
             submission = model
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             if model.pending == nil {
@@ -163,7 +168,7 @@
                 }
             }
             message = nil
-            if await model.submit(at: NativeFinancialDay.instant(referenceDate)) { return true }
+            if await model.submit(at: ledger.instant(referenceDate)) { return true }
             if model.failure != .unknownOutcome, await model.reviewAgain() {
                 message = "The numbers changed. Check them and save again."
             }

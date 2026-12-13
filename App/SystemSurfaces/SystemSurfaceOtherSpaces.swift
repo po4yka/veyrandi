@@ -17,12 +17,13 @@ struct SystemSurfaceOtherSpaces: Sendable {
         }
         var result: [SystemSurfaceSnapshotBuilder.OtherSpace] = []
         for book in books where book.spaceID != mounted {
+            if Task.isCancelled { break }
             var selected = configuration
             selected.selectedBook = book
-            let services: NativeLocalServices
+            let services: (ledger: SwiftDataLedgerRepository, overview: SwiftDataOverviewStore)
             let read: FinancialEngineRead
             do {
-                services = try await selected.open()
+                services = try await selected.openOverview()
                 read = try await services.ledger.read(spaceID: book.spaceID)
             } catch {
                 NativeFailureLog.record("system surface other space open", error)

@@ -23,7 +23,7 @@
                         }
                     } else if let review = submission?.pending {
                         NativeReviewedCommandContent(review: review)
-                        NativeCatalogReviewActions(submission: submission, onEdit: { dismiss() })
+                        NativeCatalogReviewActions(submission: submission, now: ledger.now, onEdit: { dismiss() })
                     } else if invalid {
                         Text.shell("Category order changed. Close and review the current list.")
                     } else {
@@ -53,7 +53,7 @@
             submission = model
             guard let read = ledger.financialRead else { invalid = true; return }
             do {
-                let instant = Date()
+                let instant = ledger.now()
                 let command = try NativeCatalogPreparation.prepare(
                     .categoryOrder(ids), read: read, deviceID: ledger.deviceID, at: instant, operationID: UUID())
                 if await !model.prepare(command, source: read, at: instant), model.pending == nil { invalid = true }

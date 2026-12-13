@@ -33,7 +33,8 @@
 
         static func summary(
             name: String, intervals: [Double], expected: [Double], cpu: Double, conditions: LumenLabConditions
-        ) -> LumenLabMeasurement {
+        ) -> LumenLabMeasurement? {
+            guard !intervals.isEmpty, !expected.isEmpty else { return nil }
             let seconds = max(intervals.reduce(0, +), 0.001)
             let sorted = intervals.sorted()
             let target = max(expected.sorted()[expected.count / 2], 0.001)
@@ -81,16 +82,21 @@
             if intervals.reduce(0, +) >= seconds { finish() }
         }
 
-        private func finish() {
+        func cancel() {
             link?.invalidate()
             link = nil
             running = false
-            guard !intervals.isEmpty else { return }
-            let measurement = LumenLabMeasurement.summary(
-                name: name, intervals: intervals, expected: expected, cpu: Self.cpuSeconds - cpuStart,
-                conditions: LumenLabConditions(
-                    thermalStart: thermalStart, thermalEnd: ProcessInfo.processInfo.thermalState.rawValue,
-                    lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled))
+        }
+
+        private func finish() {
+            cancel()
+            guard
+                let measurement = LumenLabMeasurement.summary(
+                    name: name, intervals: intervals, expected: expected, cpu: Self.cpuSeconds - cpuStart,
+                    conditions: LumenLabConditions(
+                        thermalStart: thermalStart, thermalEnd: ProcessInfo.processInfo.thermalState.rawValue,
+                        lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled))
+            else { return }
             result = measurement
             Self.save(measurement)
         }

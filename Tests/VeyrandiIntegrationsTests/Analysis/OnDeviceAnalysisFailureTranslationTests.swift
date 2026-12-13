@@ -28,7 +28,7 @@ struct OnDeviceAnalysisFailureTranslationTests {
                 .unsupportedLanguageOrLocale(.init(languageCode: .init("xx"), debugDescription: "synthetic")),
                 .unsupportedLanguage
             ),
-            (.timeout(.init(debugDescription: "synthetic")), .generationFailed),
+            (.timeout(.init(debugDescription: "synthetic")), .timedOut),
             (.rateLimited(.init(resetDate: nil, debugDescription: "synthetic")), .generationFailed),
         ]
         for (error, expected) in cases {

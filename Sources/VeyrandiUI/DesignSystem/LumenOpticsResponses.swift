@@ -33,6 +33,12 @@
         static let limit = 0.5
         static let ring = 2.0
 
+        func update(motion: (any LumenOpticsMotion)?, isOn: Bool, running: Bool) {
+            self.motion = motion
+            self.isOn = isOn
+            if running { start() } else { stop() }
+        }
+
         init(motion: (any LumenOpticsMotion)?) {
             self.motion = motion
         }

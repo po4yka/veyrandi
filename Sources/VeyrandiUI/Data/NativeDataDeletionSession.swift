@@ -29,17 +29,19 @@ public final class NativeDataDeletionSession {
     public private(set) var failed = false
     public private(set) var unknown = false
     let services: NativeDataDeletionServices
+    private let now: @Sendable () -> Date
     let mayDisclose: @MainActor () -> Bool
     let onRetired: @MainActor (NativeLocalRegistryRead) async -> Void
     let onContinue: @MainActor (NativeLocalRegistryRead) async -> Void
     private var retiredOperation: UUID?
     private var originalReceiptAbsent = false
     public init(
-        services: NativeDataDeletionServices, mayDisclose: @escaping @MainActor () -> Bool,
+        services: NativeDataDeletionServices, now: @escaping @Sendable () -> Date,
+        mayDisclose: @escaping @MainActor () -> Bool,
         onRetired: @escaping @MainActor (NativeLocalRegistryRead) async -> Void,
         onContinue: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) {
-        self.services = services; self.mayDisclose = mayDisclose
+        self.services = services; self.now = now; self.mayDisclose = mayDisclose
         self.onRetired = onRetired; self.onContinue = onContinue
     }
     public var canDisclose: Bool { mayDisclose() }
@@ -111,7 +113,7 @@ extension NativeDataDeletionSession {
                 spaceName: review.registry.books.first { $0.spaceID == review.source.spaceID }?.name ?? "",
                 deleteCloudCopy: deletesCloudCopy)
             dispatched = true
-            let result = try await services.registry.delete(review, at: Date())
+            let result = try await services.registry.delete(review, at: now())
             try requireReceipt(result.receipt, review: review)
             try requireIdentity(result.registry, original: review.registry)
             await publish(.init(receipt: result.receipt, registry: result.registry, cleanup: .deferred))

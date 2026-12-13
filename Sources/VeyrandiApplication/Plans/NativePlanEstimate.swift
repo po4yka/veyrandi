@@ -1,56 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-public enum NativePlanConfidence: String, Hashable, Sendable, CaseIterable { case low, medium, high }
-public enum NativePlanPriority: String, Hashable, Sendable, CaseIterable { case low, normal, high }
-
-public struct NativePlanQuote: Hashable, Sendable {
-    public var source: String?
-    public var observed: FinancialDate?
-    public var validUntil: FinancialDate?
-    public var low: Money?
-    public var high: Money?
-    public var confidence: NativePlanConfidence?
-
-    public init(
-        source: String? = nil, observed: FinancialDate? = nil, validUntil: FinancialDate? = nil, low: Money? = nil,
-        high: Money? = nil, confidence: NativePlanConfidence? = nil
-    ) {
-        self.source = source
-        self.observed = observed
-        self.validUntil = validUntil
-        self.low = low
-        self.high = high
-        self.confidence = confidence
-    }
-
-    public func expired(on day: FinancialDate) -> Bool { validUntil.map { $0 < day } ?? false }
-}
-
-public struct NativePlanEstimateRevision: Hashable, Sendable {
-    public let previous: Money?
-    public let revised: Money?
-    public let reason: String?
-    public let changedAt: Date
-
-    public init(previous: Money?, revised: Money?, reason: String?, at changedAt: Date) {
-        self.previous = previous
-        self.revised = revised
-        self.reason = reason
-        self.changedAt = changedAt
-    }
-
-    public var change: Money? {
-        guard let previous, let revised, previous.currency == revised.currency else { return nil }
-        do {
-            return try revised.subtracting(previous)
-        } catch {
-            NativeFailureLog.record("plan estimate change", error)
-            return nil
-        }
-    }
-}
-
 public enum NativePlanEstimates {
     public static func revise(
         _ plan: NativePlan, estimate: Money?, quote: NativePlanQuote, reason: String?, at instant: Date
@@ -64,7 +14,7 @@ public enum NativePlanEstimates {
             revised.revisions.append(.init(previous: plan.estimate, revised: estimate, reason: reason, at: instant))
         }
         revised.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(revised)
+        try NativePlanRules.validate(revised)
         return revised
     }
 }
@@ -119,32 +69,6 @@ public struct NativePlanPurchase: Hashable, Sendable {
     }
 }
 
-public struct NativePlanTemplate: Hashable, Sendable, Identifiable {
-    public let id: UUID
-    public var name: String
-    public var kind: PlanKind
-    public var category: EntityID<VeyrandiCore.Category>?
-    public var estimate: Money?
-    public var costs: [NativePlanCost]
-    public var priority: NativePlanPriority
-    public var note: String?
-
-    public init(
-        id: UUID = UUID(), name: String, kind: PlanKind, category: EntityID<VeyrandiCore.Category>? = nil,
-        estimate: Money? = nil, costs: [NativePlanCost] = [], priority: NativePlanPriority = .normal,
-        note: String? = nil
-    ) {
-        self.id = id
-        self.name = name
-        self.kind = kind
-        self.category = category
-        self.estimate = estimate
-        self.costs = costs
-        self.priority = priority
-        self.note = note
-    }
-}
-
 public enum NativePlanTemplates {
     public enum Failure: Error, Hashable, Sendable { case nameTaken }
 
@@ -172,7 +96,7 @@ public enum NativePlanTemplates {
             selectedOption: plan.selectedOption.flatMap { options[$0] }, horizonMonths: plan.horizonMonths,
             history: [.init(status: status, reason: "Copied from \(plan.name)", at: instant)],
             quote: plan.quote, priority: plan.priority, createdAt: instant, updatedAt: instant)
-        try NativeLifeRules.validate(copy)
+        try NativePlanRules.validate(copy)
         return copy
     }
 
@@ -196,7 +120,7 @@ public enum NativePlanTemplates {
             category: template.category, note: template.note,
             wishlist: template.kind == .purchase ? .wanted : nil, costs: template.costs.map(renewed),
             priority: template.priority, createdAt: instant, updatedAt: instant)
-        try NativeLifeRules.validate(plan)
+        try NativePlanRules.validate(plan)
         return plan
     }
 

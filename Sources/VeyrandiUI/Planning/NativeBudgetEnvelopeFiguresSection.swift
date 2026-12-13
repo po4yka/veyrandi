@@ -16,7 +16,7 @@
 
         private var figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)? {
             guard plan.hasEnvelopes, plan.budget.metadata.state.isActive, let read = ledger.financialRead,
-                let today = NativeFinancialDay.current(referenceDate),
+                let today = ledger.financialDay(referenceDate),
                 let period = NativeBudgetEnvelopeAnalysis.currentPeriod(plan, today: today),
                 let rows = NativeBudgetEnvelopeAnalysis.envelopesIfAvailable(
                     plan, period: period, read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])

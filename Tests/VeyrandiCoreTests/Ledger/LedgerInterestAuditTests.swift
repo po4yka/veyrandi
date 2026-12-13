@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -22,7 +23,9 @@ struct LedgerInterestAuditTests {
         #expect(throws: DomainValidationError.invalidValue("mixed interest direction")) {
             try LedgerEvent(
                 metadata: fixture.metadata,
-                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+                dates: DateRoles(
+                    financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                    recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: movements))
         }
     }

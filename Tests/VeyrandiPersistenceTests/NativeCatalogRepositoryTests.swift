@@ -11,7 +11,8 @@ struct NativeCatalogRepositoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("catalog.store")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initial = try await store.read(spaceID: fixture.space)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
@@ -22,7 +23,8 @@ struct NativeCatalogRepositoryTests {
         let tagCommand = try NativeCatalogPreparation.prepare(
             .tag(tag), read: created.read, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
         let denied = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init
+        )
         await #expect(throws: (any Error).self) {
             try await denied.commit(tagCommand, expectedBasis: created.read.basis, at: fixture.instant)
         }
@@ -40,7 +42,8 @@ struct NativeCatalogRepositoryTests {
         let edit = try NativeCatalogPreparation.prepare(
             .tag(archived), read: accepted.read, deviceID: fixture.device, at: instant, operationID: UUID())
         let edited = try await store.commit(edit, expectedBasis: accepted.read.basis, at: instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == edited.read)
         #expect(edited.read.ledger.catalog.tags.first?.name == "Reviewed work")
         #expect(edited.read.ledger.catalog.tags.first?.metadata.state == .archived)

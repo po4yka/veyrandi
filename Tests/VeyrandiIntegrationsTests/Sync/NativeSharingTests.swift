@@ -646,7 +646,8 @@ struct NativeSharingSessionTests {
         join: @escaping @MainActor (NativeSharingInvitationLink) async -> NativeSharingError? = { _ in nil }
     ) -> NativeSharingSession {
         NativeSharingSession(
-            spaceID: records.space, bookName: "Synthetic book", service: device.service, joinBook: join)
+            spaceID: records.space, bookName: "Synthetic book", service: device.service, now: Date.init,
+            joinBook: join)
     }
 
     private func ownerBook() async throws {

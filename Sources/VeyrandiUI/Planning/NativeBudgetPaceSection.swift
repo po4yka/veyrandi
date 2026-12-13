@@ -33,7 +33,7 @@
         }
 
         private var current: BudgetPeriod? {
-            NativeFinancialDay.current(referenceDate).flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
+            ledger.financialDay(referenceDate).flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
         }
 
         private var period: BudgetPeriod? {
@@ -54,14 +54,14 @@
             }
             .task(
                 id: LoadKey(
-                    basis: ledger.financialRead?.basis, period: nil, today: NativeFinancialDay.current(referenceDate))
+                    basis: ledger.financialRead?.basis, period: nil, today: ledger.financialDay(referenceDate))
             ) {
                 await loadBounds()
             }
             .task(
                 id: LoadKey(
                     basis: ledger.financialRead?.basis, period: period?.id,
-                    today: NativeFinancialDay.current(referenceDate), rates: currency?.value?.activeRates ?? [])
+                    today: ledger.financialDay(referenceDate), rates: currency?.value?.activeRates ?? [])
             ) {
                 await load()
             }
@@ -71,7 +71,7 @@
             if slow || (pace == nil && !failed) {
                 ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("native.chart.budgetPace.loading")
             } else if let pace {
-                NativeBudgetPaceChart(pace: pace)
+                NativeBudgetPaceChart(pace: pace, today: ledger.financialDay(referenceDate))
                 daysLink(pace)
             } else {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -98,7 +98,7 @@
                 failed = false
                 return
             }
-            guard let today = NativeFinancialDay.current(referenceDate), let period else {
+            guard let today = ledger.financialDay(referenceDate), let period else {
                 pace = nil
                 paceID = nil
                 failed = true
@@ -134,7 +134,7 @@
         }
 
         private func loadBounds() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 bounds = nil
                 return
             }
@@ -146,10 +146,10 @@
 
     struct NativeBudgetPaceDaysList: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var spendingDays: [NativeBudgetPace.Day] {
@@ -180,12 +180,12 @@
         private func times(
             _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
-            guard let today = NativeFinancialDay.current(referenceDate),
+            guard let today,
                 let time = figures.measure({ pace.shownTime(in: $0, today: today, after: day) }),
                 let texts = figures.texts([
                     FigureEntry(
                         hours: time.spending, money: day.spending.value, as: .level,
-                        estimated: NativeBudgetFigure(day.spending)?.isEstimated == true),
+                        estimated: day.spendingFigure?.isEstimated == true),
                     FigureEntry(
                         hours: time.spent, money: day.cumulative.value, as: .level,
                         estimated: day.cumulativeFigure.isEstimated),
@@ -195,7 +195,7 @@
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {
-            let spending = NativeBudgetFigure(day.spending)
+            let spending = day.spendingFigure
             let time = times(day)
             let wide = textSize.isAccessibilitySize
             let layout =

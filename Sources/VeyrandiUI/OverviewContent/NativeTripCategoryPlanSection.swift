@@ -51,7 +51,7 @@
         }
 
         private var spending: NativeTripCategorySpending? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeTripCategorySpending.readIfAvailable(
@@ -62,7 +62,7 @@
             spent life: NativeLifeTimeReportParts?, money: Money?, planned: Money
         ) -> (shown: String, spoken: String)? {
             guard let life, life.expenseComplete, let money,
-                let day = NativeFinancialDay.current(referenceDate).map({ min($0, trip.definition.dates.end) }),
+                let day = ledger.financialDay(referenceDate).map({ min($0, trip.definition.dates.end) }),
                 let texts = figures.texts([
                     FigureEntry(
                         hours: figures.hours(spent: life.parts), money: ExactRational(money.amount), as: .level),

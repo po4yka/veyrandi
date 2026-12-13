@@ -100,6 +100,7 @@ extension NativeEntryDraftTests {
         let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
         #expect(try await reopened.read(spaceID: fixture.space) == [draft])
         let retained = try #require(try await reopened.read(spaceID: fixture.space).first)
+        #expect(retained.destinationCurrency == fixture.destinationUnit.currency)
         let prepared = try #require(retained.prepared)
         let accepted = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1))
         #expect(accepted.book.events.count == 1)

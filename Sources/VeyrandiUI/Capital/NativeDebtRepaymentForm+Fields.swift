@@ -31,7 +31,7 @@
             do {
                 if prepared == nil {
                     guard let parsed else { return }
-                    let instant = NativeFinancialDay.instant(referenceDate)
+                    let instant = ledger.instant(referenceDate)
                     prepared = try NativeDebtRepaymentPreparation.prepare(
                         input, amounts: try .init(principal: parsed.0, interest: parsed.1, fees: parsed.2),
                         read: read, deviceID: ledger.deviceID, at: instant)
@@ -51,7 +51,7 @@
                     prepared = review
                 }
                 saved = await ledger.commit(
-                    review.command, expectedBasis: review.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                    review.command, expectedBasis: review.expectedBasis, at: ledger.instant(referenceDate))
                 failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
             } catch { failed = true }
         }
@@ -73,7 +73,7 @@
             }
             if close {
                 dismiss()
-            } else if let day = NativeFinancialDay.current(referenceDate), let source = currentDebt {
+            } else if let day = ledger.financialDay(referenceDate), let source = currentDebt {
                 var fresh = NativeDebtRepaymentInput(
                     source: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
                 fresh.unit = input.unit; fresh.date = input.date; input = fresh

@@ -21,47 +21,56 @@
                 set: { draft = $0 })
         }
 
-        public var body: some View {
-            NavigationStack {
-                LumenForm {
-                    Section {
-                        Text.shell("life.offer")
-                    }
-                    if session.model.saveFailed {
-                        Section {
-                            Text.shell("The profile was not saved.")
-                                .accessibilityIdentifier("native.longevity.saveFailed")
-                        }
-                    }
+        private var form: some View {
+            LumenForm {
+                Section {
+                    Text.shell("life.offer")
+                }
+                if session.model.storage == .unavailable {
+                    NativeLongevityRetry(session: session)
+                } else {
                     Section {
                         NativeLongevityFields(draft: fields, session: session, invalid: invalid)
                     } footer: {
                         Text.shell("life.storage")
                     }
                 }
-                .longevityChoiceFollowsCountry(fields, session: session)
-                .accessibilityIdentifier("native.longevity.offer")
-                .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            session.answerOffer()
-                            done()
-                        } label: {
-                            Text.shell("Skip")
-                        }
-                        .accessibilityIdentifier("native.longevity.offer.skip")
+            }
+        }
+
+        public var body: some View {
+            NavigationStack {
+                form
+                    .longevityChoiceFollowsCountry(fields, session: session)
+                    .onChange(of: session.model.record.offerAnswered) {
+                        if session.model.record.offerAnswered { done() }
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            invalid = fields.wrappedValue.save(in: session, now: Date())
-                            if invalid == nil, !session.model.saveFailed { done() }
-                        } label: {
-                            Text.shell("Save")
+                    .accessibilityIdentifier("native.longevity.offer")
+                    .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                Task {
+                                    await session.answerOffer()
+                                    if session.model.saveFailed { done() }
+                                }
+                            } label: {
+                                Text.shell("Skip")
+                            }
+                            .accessibilityIdentifier("native.longevity.offer.skip")
                         }
-                        .accessibilityIdentifier("native.longevity.offer.save")
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                Task {
+                                    invalid = await fields.wrappedValue.save(in: session, now: session.instant(nil))
+                                }
+                            } label: {
+                                Text.shell("Save")
+                            }
+                            .disabled(session.model.storage == .unavailable)
+                            .accessibilityIdentifier("native.longevity.offer.save")
+                        }
                     }
-                }
             }
         }
     }

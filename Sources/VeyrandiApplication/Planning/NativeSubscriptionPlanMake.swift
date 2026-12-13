@@ -90,7 +90,7 @@ extension NativeSubscriptionPlan {
         }
         let weights = ranked.map { ExactRational($0.1.amount) }
         let grand = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
-        let percents = try NativeOverviewShares.allocate(weights, scale: 0)
+        let percents = try PercentageAllocation.allocate(weights, scale: 0)
         return try ranked.indices.map { index in
             let (expansion, total) = ranked[index]
             let priced = !expansion.charges.isEmpty

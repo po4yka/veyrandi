@@ -8,10 +8,10 @@
 
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
@@ -19,7 +19,7 @@
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var hours: NativeBudgetPaceHours? {
-            NativeBudgetPaceHours(pace: pace, figures: figures, today: NativeFinancialDay.current(referenceDate))
+            NativeBudgetPaceHours(pace: pace, figures: figures, today: today)
         }
         private var domain: ClosedRange<Double> { hidden ? 0...1 : hours?.domain ?? pace.yDomain }
         private var limitValue: Double { hours?.limit ?? pace.limit?.plotted ?? 0 }
@@ -39,6 +39,11 @@
         private static let hiddenGridlines: [Double] = [0.5, 1.0]
         private var todayDate: Date? { pace.today.flatMap(NativeFinancialDay.display) }
 
+        private struct PlotScale: Hashable {
+            let dates: ClosedRange<Date>
+            let values: ClosedRange<Double>
+        }
+
         private var xDomain: ClosedRange<Date>? {
             guard let first = NativeFinancialDay.display(pace.period.start),
                 let last = NativeFinancialDay.display(pace.period.end)
@@ -49,6 +54,8 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
+                    .id(PlotScale(dates: xDomain, values: domain))
+                    .transition(.identity)
                     .frame(height: max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }

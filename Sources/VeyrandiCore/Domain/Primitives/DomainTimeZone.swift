@@ -15,8 +15,8 @@ public enum DomainTimeZone {
     public static func day(of instant: Date, in zone: TimeZone) throws -> FinancialDate? {
         guard instant.timeIntervalSinceReferenceDate.isFinite else { return nil }
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
+        let parts = calendar.dateComponents([.era, .year, .month, .day], from: instant)
+        guard parts.era == 1, let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
         return try FinancialDate(year: year, month: month, day: day)
     }
 }

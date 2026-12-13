@@ -6,11 +6,13 @@
 
     struct NativeDebtForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dynamicTypeSize) private var typeSize
         @Environment(\.dismiss) private var dismiss
         private let locale: Locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @State var input: NativeDebtInput
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var principalText = ""
         @State private var terms: NativeDebtTermDraft
         @State private var pending: NativeDebtPrepared?
@@ -23,11 +25,11 @@
         @State private var typed = false
         @FocusState private var focused: String?
 
-        init(input: NativeDebtInput, locale: Locale) {
+        init(input: NativeDebtInput, locale: Locale, now: Date) {
             _input = State(initialValue: input); self.locale = locale
-            _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale))
+            _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale, now: now))
             _principalText = State(
-                initialValue: input.original?.debt.definition.principal.amount.decimalValue.formatted(
+                initialValue: input.originalPrincipal?.amount.decimalValue.formatted(
                     .number.locale(locale).grouping(.never)
                         .precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
         }
@@ -37,7 +39,7 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New debt" : "Edit debt"))
+                .navigationTitle(Text.shell(input.isNew ? "New debt" : "Edit debt"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
@@ -64,13 +66,18 @@
                 }
             }
             .interactiveDismissDisabled(!saved)
+            .onChange(of: input.currency) { old, new in
+                focused = nil
+                (principalText, terms.openingFees, terms.minimum) = drafts.change(
+                    from: old, to: new, current: (principalText, terms.openingFees, terms.minimum), empty: ("", "", ""))
+            }
             .onChange(of: focused) { _, _ in
                 typed = false; nameDisplay.reset()
             }
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed = false; nameDisplay.reset()
             }
-            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
+            .alert(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
                     Task { await discard() }
                 } label: {
@@ -101,60 +108,74 @@
                 Section {
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
-                    Picker(selection: direction) {
-                        Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
-                        Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
-                        Text.shell("Money owed to me").tag(Optional(DebtDirection.receivable))
-                    } label: {
-                        Text.shell("Direction")
-                    }
-                    .disabled(settled).accessibilityIdentifier("native.debt.direction")
-                    Picker(selection: currency) {
-                        Text.shell("Choose currency").tag(Optional<String>.none)
-                        NativeCurrencyOptions(identifier: "native.debt.currency")
-                    } label: {
-                        Text.shell("Currency")
-                    }
-                    .disabled(input.original != nil).accessibilityIdentifier("native.debt.currency")
-                    Picker(selection: accrual) {
-                        Text.shell("Choose accrual policy").tag(DebtAccrualPolicy?.none)
-                        Text.shell("Interest-free").tag(Optional(DebtAccrualPolicy.interestFree))
-                        Text.shell("Interest-bearing").tag(Optional(DebtAccrualPolicy.datedTerms))
-                    } label: {
-                        Text.shell("Accrual policy")
-                    }
-                    .disabled(settled)
-                    .accessibilityIdentifier("native.debt.accrual")
-                    principalField.disabled(settled)
+                    choices
+                    principalField.disabled(input.isSettled)
+                    if let issue { Text.shell(issue).font(.footnote).foregroundStyle(Lumen.secondaryInk) }
                     DatePicker(selection: opened, displayedComponents: .date) { Text.shell("Opened on") }
-                        .disabled(settled)
+                        .disabled(input.isSettled)
                     Text.shell("Saving a debt does not change account cash.").font(.footnote)
                 }
                 .disabled(busy || pending != nil)
                 Group {
                     NativeDebtTermFields(
                         input: $input, draft: $terms, focused: $focused, linkableUnits: linkableUnits,
-                        settled: settled)
+                        settled: input.isSettled)
                 }
                 .disabled(busy || pending != nil)
+                if !hidden, let principal, principal.isPositive, let composed {
+                    NativeDebtOpening(principal: principal, input: composed)
+                }
                 if failed { failureRows }
+                if typeSize.isAccessibilitySize { saveButton }
             }
             .accessibilityIdentifier("native.debt.form")
             .safeAreaBar(edge: .bottom) {
-                Button {
-                    Task { await save() }
-                } label: {
-                    Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .lumenPrimaryAction()
-                .disabled(
-                    busy || ledger.isLoading || ledger.isSaving
-                        || (pending == nil && (principal == nil || composed == nil))
-                )
-                .accessibilityIdentifier("native.debt.save").padding()
+                if !typeSize.isAccessibilitySize && (focused == nil || issue == nil) { saveButton }
             }
+        }
+
+        private var saveButton: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
+                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .lumenPrimaryAction()
+            .disabled(
+                busy || ledger.isLoading || ledger.isSaving
+                    || (pending == nil && issue != nil)
+            )
+            .accessibilityIdentifier("native.debt.save").padding()
+        }
+
+        @ViewBuilder private var choices: some View {
+            Picker(selection: direction) {
+                Text.shell(hidden && input.direction != nil ? "Selected" : "Choose").tag(
+                    Optional<DebtDirection>.none)
+                Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
+                Text.shell("Money owed to me").tag(Optional(DebtDirection.receivable))
+            } label: {
+                Text.shell("Direction")
+            }
+            .disabled(input.isSettled).accessibilityIdentifier("native.debt.direction")
+            Picker(selection: currency) {
+                Text.shell("Choose").tag(Optional<String>.none)
+                NativeCurrencyOptions(identifier: "native.debt.currency")
+            } label: {
+                Text.shell("Currency")
+            }
+            .disabled(!input.isNew).accessibilityIdentifier("native.debt.currency")
+            Picker(selection: accrual) {
+                Text.shell("Choose").tag(DebtAccrualPolicy?.none)
+                Text.shell("Interest-free").tag(Optional(DebtAccrualPolicy.interestFree))
+                Text.shell("Interest-bearing").tag(Optional(DebtAccrualPolicy.datedTerms))
+            } label: {
+                Text.shell("Accrual policy")
+            }
+            .disabled(input.isSettled)
+            .accessibilityIdentifier("native.debt.accrual")
         }
 
         private var nameText: Binding<String> {
@@ -181,12 +202,25 @@
                         }
                     )
                 ) { Text.shell(hidden ? "Amounts are hidden" : "Principal").foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").accessibilityIdentifier(
+                .keyboardType(.numbersAndPunctuation).focused($focused, equals: "native.debt.principal")
+                .accessibilityIdentifier(
                     "native.debt.principal")
             } label: {
                 Text.shell("Principal")
             }
         }
+    }
+
+    extension NativeDebtForm {
+        private var issue: LocalizedStringKey? {
+            if input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name." }
+            if input.direction == nil { return "Choose who owes the money." }
+            if input.currency == nil { return "Choose currency" }
+            if input.policy == nil { return "Choose accrual policy" }
+            guard let principal, principal.isPositive else { return "Enter a positive principal." }
+            return composed == nil ? "Check the interest, fees and payment terms." : nil
+        }
+
         private var principal: Money? {
             guard let currency = input.currency else { return nil }
             return LocalizedMoneyInput.money(principalText, currency: currency, locale: locale)
@@ -195,7 +229,8 @@
             .init(get: { hidden ? nil : input.direction }, set: { input.direction = $0 })
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
+            .init(
+                get: { input.currency?.code }, set: { input.selectCurrency($0.flatMap(Currency.init(supportedCode:))) })
         }
         private var accrual: Binding<DebtAccrualPolicy?> {
             .init(
@@ -210,9 +245,6 @@
     }
 
     extension NativeDebtForm {
-        private var settled: Bool {
-            input.original?.settlements.contains { $0.settlement.metadata.state.hasFinancialEffect } ?? false
-        }
         private var linkableUnits: [(unit: AccountUnit, name: String)] {
             guard let book = ledger.book, let currency = input.currency else { return [] }
             return book.units.compactMap { unit in
@@ -221,12 +253,17 @@
                         $0.id == unit.account.id && $0.type == .credit && $0.metadata.state.isActive
                     })
                 else { return nil }
-                return (unit, hidden ? Localizer(locale: locale)("Account") : account.name)
+                guard hidden else { return (unit, account.name) }
+                guard
+                    let label = NativeAccountUnitLabel.textIfInBook(
+                        for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: true, locale: locale)
+                else { return nil }
+                return (unit, label)
             }
         }
         private var opened: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.opened) ?? Date() },
+                get: { NativeFinancialDay.display(input.opened) ?? ledger.now() },
                 set: {
                     if let day = NativeFinancialDay.from($0) { input.opened = day }
                 })
@@ -254,10 +291,10 @@
                 if pending == nil {
                     guard let principal, let composed else { return }
                     pending = try NativeDebtPreparation.prepare(
-                        composed, principal: principal, read: read, deviceID: ledger.deviceID, at: Date())
+                        composed, principal: principal, read: read, deviceID: ledger.deviceID, at: ledger.now())
                 }
                 guard let pending else { return }
-                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
                 failed = !saved; unknown = ledger.failure == .unknownOutcome && !saved
             } catch { failed = true }
         }
@@ -277,20 +314,7 @@
             if close {
                 dismiss()
             } else {
-                let old = input
-                let current = old.original.map { plan in
-                    ledger.book?.capital.debts.first { $0.debt.id == plan.debt.id } ?? plan
-                }
-                if let original = current, var fresh = NativeDebtInput.value(editing: original) {
-                    fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
-                    fresh.opened = old.opened; fresh.policy = old.policy; fresh.annualRate = old.annualRate
-                    fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
-                } else if old.original == nil {
-                    var fresh = NativeDebtInput(spaceID: old.spaceID, opened: old.opened)
-                    fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
-                    fresh.policy = old.policy; fresh.annualRate = old.annualRate
-                    fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
-                }
+                input = input.continued(among: ledger.book?.capital.debts ?? [])
             }
         }
     }

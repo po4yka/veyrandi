@@ -6,10 +6,6 @@ extension NativeBudgetAnalysis {
     ) -> NativeBudgetEvaluation? {
         do { return try evaluate(plan, read: read, cutoff: cutoff, rates: rates) } catch { return nil }
     }
-
-    public static func displayAmountIfAvailable(_ quantity: ExactQuantity) -> QuantizedMoney? {
-        do { return try displayAmount(quantity) } catch { return nil }
-    }
 }
 
 extension NativeBudgetEnvelopeAnalysis {

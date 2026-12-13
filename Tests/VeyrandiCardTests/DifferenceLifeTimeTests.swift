@@ -53,6 +53,18 @@ struct DifferenceLifeTimeTests {
         #expect(content.accessibilityLabel.hasPrefix("Difference, +5 hours, "))
     }
 
+    @Test("A converted largest category shows its time with the estimate mark and speaks it with about")
+    func estimatedLargest() throws {
+        let largest = try time("4", estimated: true)
+        let totals = try totals(
+            income: "200.00", expense: "100.00",
+            life: .init(
+                income: time("10"), expense: time("5"), difference: time("5"),
+                largest: [.init(chip: Fixture.housing, value: largest)]))
+        #expect(largest.phrase.shown == "\u{2248}\u{00A0}4 hours")
+        #expect(try content(totals).text.contains("Most of the time went to Housing: about 4 hours."))
+    }
+
     @Test("The summary gives the income equivalent, the time spent, the largest category and the question")
     func summary() throws {
         let content = try content(housing())

@@ -80,9 +80,18 @@ struct NativeOverviewSampleDatasetTests {
         #expect(rate.pair == CurrencyPair(source: Currency.gel, destination: Currency.eur))
         #expect(rate.rate == (try ExactDecimal("0.35")))
         #expect(snapshot.reportUsesConversion)
+        #expect(!snapshot.incomeUsesConversion)
+        #expect(snapshot.expenseUsesConversion)
         let converted = try #require(
             snapshot.days.first { $0.date == (try? FinancialDate(year: 2026, month: 9, day: 22)) })
-        #expect(converted.isEstimated)
+        #expect(converted.expenseEstimated)
+        #expect(!converted.incomeEstimated)
+        let calendar = try NativeCalendarCalculation.make(
+            report: #require(snapshot.report.value), month: NativeStoryMonth(year: 2026, month: 9),
+            today: sample.referenceDate, firstWeekday: 2)
+        #expect(calendar.estimated)
+        #expect(calendar.days[21].estimated)
+        #expect(!calendar.days[23].estimated)
         let trip = try #require(seeded.state.trips.first)
         let tripResult = try NativeOverviewTripProjection.calculate(
             trip: trip, read: seeded.read, today: sample.referenceDate)

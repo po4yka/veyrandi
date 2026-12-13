@@ -23,7 +23,7 @@ struct NativeBudgetCoverTests {
     @Test func availableRoundsDownSoTheShownAmountCanMove() throws {
         let fixture = try NativeBudgetEnvelopeFixture()
         let tie = MoneyCalculations.quantity(try Money("6.915", currency: .eur))
-        #expect(try NativeBudgetAnalysis.displayAmount(tie).money == (try fixture.eur("6.92")))
+        #expect(try NativeMoneyDisplay.displayAmount(tie).money == (try fixture.eur("6.92")))
         #expect(try NativeBudgetAnalysis.availableAmount(tie) == (try fixture.eur("6.91")))
         let below = MoneyCalculations.quantity(try Money("0.004", currency: .eur))
         #expect(try NativeBudgetAnalysis.availableAmount(below) == (try fixture.eur("0")))

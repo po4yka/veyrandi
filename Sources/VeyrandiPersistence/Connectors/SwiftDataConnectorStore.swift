@@ -20,7 +20,7 @@ public actor SwiftDataConnectorStore: NativeConnectorStore {
     private let receiptLimit: Int
     public init(
         storeURL: URL, ledger: SwiftDataLedgerRepository, spaceID: SpaceID,
-        options: NativeConnectorStoreOptions = .init()
+        options: NativeConnectorStoreOptions
     ) throws {
         url = storeURL.standardizedFileURL.resolvingSymlinksInPath(); self.ledger = ledger; self.spaceID = spaceID
         self.observer = options.observer; self.clock = options.clock; receiptLimit = options.receiptLimit
@@ -151,7 +151,7 @@ public struct NativeConnectorStoreOptions: Sendable {
     var receiptLimit = ConnectorState.receiptLimit
     public init(
         storageAllowsSave: Bool = true, observer: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,
-        clock: @escaping @Sendable () -> Date = { Date() }
+        clock: @escaping @Sendable () -> Date
     ) {
         self.storageAllowsSave = storageAllowsSave; self.observer = observer; self.clock = clock
     }
