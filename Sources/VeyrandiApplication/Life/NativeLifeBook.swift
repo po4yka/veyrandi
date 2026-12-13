@@ -82,7 +82,7 @@ public struct NativeLifeBook: Hashable, Sendable {
         try NativeRecordChecks.unique(planTemplates.map(\.id))
         try NativeRecordChecks.unique(planTemplates.map { $0.name.lowercased() })
         for template in planTemplates {
-            try NativeLifeRules.validate(
+            try NativePlanRules.validate(
                 NativePlan(
                     name: template.name, kind: template.kind, estimate: template.estimate, category: template.category,
                     note: template.note, costs: template.costs, priority: template.priority, createdAt: .distantPast,

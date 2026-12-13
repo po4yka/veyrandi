@@ -1,6 +1,7 @@
 # 0073. The folder order of VeyrandiApplication
 
-Status: Accepted
+Status: Historical. The [current folder order](../architecture/module-contracts.md#direction-inside-each-target)
+supersedes the remaining cycles and proposals below.
 
 ## Context
 

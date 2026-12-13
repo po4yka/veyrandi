@@ -44,6 +44,34 @@ App. This keeps the graph free of cycles. The [source rules](../code-quality.md#
 check the imports of each module, frameworks included, and the
 [module-graph](../rules.md#repository-rules) check keeps this diagram equal to `Package.swift`.
 
+The widget targets use Core and Application. They compile the shared typography
+and palette sources with their own fonts and asset catalogs. The share extension
+uses Application and Persistence for its inbox. The [build boundary tests](../../tools/tests/test_build_boundaries.py)
+check the direct imports, target order, shared inputs and Apple target folders.
+
+### Direction inside each target
+
+- **Core.** `Records/Journal` owns event values. `Records/Commitments` owns
+  shared obligation and funding values. The book combines planning and capital
+  rules in `Ledger`. Evaluation reads only the values each calculation needs.
+  `LedgerMonetaryIndex` supplies account balances and refund links. The expense
+  path checks references before it selects local validation. Other commands
+  still pass through full book validation.
+- **Application.** `PlanValues` holds the plan data. Planning consumes the life
+  time basis to calculate budget periods. Calendar and Overview use the same
+  exact percentage allocation. Report totals and agent policy stay independent
+  of display and storage. File, profile and provider interfaces face outward
+  from Application.
+- **UI.** `Navigation` holds route values. `AppShell` supplies the destination
+  renderer to the view hierarchy and the separate entry sheet host. Shared
+  controls, state and query results sit below the screens that present them.
+  One revision of the ledger session owns a read and its refund projection.
+- **Persistence.** The repository owns the transaction and receipt checks.
+  Replay and attachment cleanup consume journal and storage operations.
+  A retained command keeps the same operation ID through a retry. A newer
+  access revision permits inspection of a matching receipt in the same store.
+  It does not authorize execution of an earlier command.
+
 Add a module only when an authorized vertical slice needs it. Platform
 declarations alone do not prove another app exists.
 

@@ -7,4 +7,8 @@ public enum NativeMoneyDisplay {
         }
         return try MoneyCalculations.quantize(quantity, using: DecimalQuantization(scale: currency.minorUnits))
     }
+
+    public static func displayAmountIfAvailable(_ quantity: ExactQuantity) -> QuantizedMoney? {
+        do { return try displayAmount(quantity) } catch { return nil }
+    }
 }
