@@ -181,6 +181,11 @@ count: an allowed field can get one more reader, and an allowed folder can get
 one more file, with no failure. A corrected finding that stays in the list does
 not fail.
 
+The allowance contains no `module-cycle` or `tangle` entries. The Apple host
+also checks the source membership from XcodeGen. It runs the folder cycle
+check on targets outside SwiftPM, including app and extension sources.
+A shared file participates in each target that compiles it.
+
 Correct the cause of a finding: decide which folder is the lower layer, or put
 the field behind one function of its type. Do not move code only to hide the
 finding, and do not add a line to the list for new code. After a correction, run

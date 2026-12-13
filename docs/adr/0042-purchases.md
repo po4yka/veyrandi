@@ -15,7 +15,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Money rounding
 
-- NativePayInParts.split gives equal parts in whole minor units and puts the remainder in the last part, so 100.00 in 3 is 33.33, 33.33, 33.34. (`Sources/VeyrandiApplication/Purchases/NativePayInParts.swift`)
+- NativePayInParts.split gives equal parts in whole minor units and puts the remainder in the last part, so 100.00 in 3 is 33.33, 33.33, 33.34. (`Sources/VeyrandiApplication/Planning/NativePayInParts.swift`)
 - NativeSavingTime.months rounds half to even to one place. (`Sources/VeyrandiApplication/Purchases/NativePurchaseCheck.swift`)
 - The allowance divides the exact remainder, and only the shown value rounds, so there is one rounding. (`Sources/VeyrandiApplication/Purchases/NativePurchaseCheck.swift`)
 - hours keeps the price exact in the pay currency until the quotient rounds, so there is one rounding. (`Sources/VeyrandiApplication/Purchases/NativePurchaseCheck.swift`)
@@ -56,9 +56,9 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Purchase pay in parts
 
-- NativePayInParts fees and interest are totals. Nil means not entered yet, and zero is a valid value. The app never estimates them. (`Sources/VeyrandiApplication/Purchases/NativePayInParts.swift`)
-- NativePayInParts.preview splits each part into whole minor units. The last payment takes the remainder, so the principal parts add up to the price and the purchase cost counts once. (`Sources/VeyrandiApplication/Purchases/NativePayInParts.swift`)
-- NativePayInParts.month clamps to the last day of a month that lacks the day. (`Sources/VeyrandiApplication/Purchases/NativePayInParts.swift`)
+- NativePayInParts fees and interest are totals. Nil means not entered yet, and zero is a valid value. The app never estimates them. (`Sources/VeyrandiApplication/Planning/NativePayInParts.swift`)
+- NativePayInParts.preview splits each part into whole minor units. The last payment takes the remainder, so the principal parts add up to the price and the purchase cost counts once. (`Sources/VeyrandiApplication/Planning/NativePayInParts.swift`)
+- NativePayInParts.month clamps to the last day of a month that lacks the day. (`Sources/VeyrandiApplication/Planning/NativePayInParts.swift`)
 
 ### VeyrandiApplication: Purchase plans
 

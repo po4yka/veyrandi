@@ -250,8 +250,9 @@
             guard let basis = figures.basis, let read = ledger.financialRead,
                 let day = ledger.financialDay(referenceDate)
             else { return [:] }
-            return basis.budgetPeriods(
-                plan: plan, calculations: results, read: read, today: day, rates: currency?.value?.activeRates ?? [])
+            return NativeBudgetTime.periods(
+                in: basis,
+                plan: plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
         }
     }
 

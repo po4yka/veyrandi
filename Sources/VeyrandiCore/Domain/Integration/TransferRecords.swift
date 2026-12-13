@@ -190,8 +190,9 @@ public struct RestoreReview: Hashable, DomainEntity {
             throw DomainValidationError.invalidState("new-space restore targets archive space")
         }
         for reference in selection.references {
-            guard !reference.isNonRestorableTarget,
-                descriptor.manifest.families.contains(where: { $0.contains(reference) }),
+            let coverage = RecordFamilyCoverage(reference: reference)
+            guard !coverage.isNonRestorableTarget,
+                descriptor.manifest.families.contains(where: coverage.includes),
                 !reference.isTarget(Draft.self) || descriptor.manifest.includesDrafts
             else { throw DomainValidationError.scopeMismatch }
         }

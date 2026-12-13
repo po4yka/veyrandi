@@ -11,7 +11,7 @@
         @Environment(\.locale) private var locale
 
         private var base: Binding<LifeTimeBase> {
-            Binding(get: { session.model.base }, set: { session.setBase($0) })
+            Binding(get: { session.model.base }, set: { value in Task { await session.setBase(value) } })
         }
 
         var body: some View {
@@ -35,7 +35,7 @@
                         .accessibilityIdentifier("native.longevity.base.source")
                 }
             }
-            .task(id: session.model.base) { await session.loadSleep() }
+            .task(id: session.model.base == .wakingHours ? session.model.profile : nil) { await session.loadSleep() }
         }
 
         @ViewBuilder

@@ -173,8 +173,6 @@
 
     #if DEBUG
         extension NativeTransactionTotals {
-            init(lines: [Line]) { self.lines = lines }
-
             static func threeCurrencies() -> Self {
                 let sides: [(String, String, Currency)] = [
                     ("1234567.89", "234567.80", .eur), ("0", "150.71", .gel), ("98765.40", "100000", .usd),

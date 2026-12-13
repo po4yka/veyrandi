@@ -50,6 +50,7 @@ struct ReviewedExecutorFixture {
     let base: NativeLedgerFixture
     let folder: URL
     let ledgerURL: URL
+    let ledger: SwiftDataLedgerRepository
     let reviewURL: URL
     let reviews: SwiftDataLedgerCommandReviewStore
     let executor: SwiftDataReviewedCommandExecutor
@@ -60,7 +61,7 @@ struct ReviewedExecutorFixture {
         folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         ledgerURL = folder.appending(path: "ledger.sqlite"); reviewURL = folder.appending(path: "reviews.sqlite")
-        let ledger = try SwiftDataLedgerRepository(
+        ledger = try SwiftDataLedgerRepository(
             storeURL: ledgerURL, spaceID: base.space, localOwner: base.owner, clock: Date.init)
         reviews = try .init(storeURL: reviewURL, spaceID: base.space)
         executor = .init(ledger: ledger, reviews: reviews)

@@ -80,33 +80,33 @@ struct NativePlanRefusalTests {
         var wrongOption = plan()
         wrongOption.selectedOption = .init()
         #expect(throws: DomainValidationError.missingReference("selected plan option")) {
-            try NativeLifeRules.validate(wrongOption)
+            try NativePlanRules.validate(wrongOption)
         }
         var wrongPayment = plan()
         wrongPayment.payments = [
             .init(event: .init(), component: .init(), amount: try eur("1"), stage: unknownStage, role: .payment)
         ]
         #expect(throws: DomainValidationError.missingReference("plan payment stage")) {
-            try NativeLifeRules.validate(wrongPayment)
+            try NativePlanRules.validate(wrongPayment)
         }
         var wrongHorizon = plan()
         wrongHorizon.scenarios = [.init(name: "Long", horizonMonths: 25, floor: try eur("0"))]
         #expect(throws: DomainValidationError.outOfRange("plan scenario horizon")) {
-            try NativeLifeRules.validate(wrongHorizon)
+            try NativePlanRules.validate(wrongHorizon)
         }
         var wrongScenarioOption = plan()
         var scenario = NativePlanScenario(name: "Other", floor: try eur("0"))
         scenario.option = .init()
         wrongScenarioOption.scenarios = [scenario]
         #expect(throws: DomainValidationError.missingReference("scenario plan option")) {
-            try NativeLifeRules.validate(wrongScenarioOption)
+            try NativePlanRules.validate(wrongScenarioOption)
         }
         var wrongScenarioStage = plan()
         wrongScenarioStage.scenarios = [
             .init(name: "Moved", floor: try eur("0"), stageDates: [unknownStage: fixture.day])
         ]
         #expect(throws: DomainValidationError.missingReference("scenario plan stage")) {
-            try NativeLifeRules.validate(wrongScenarioStage)
+            try NativePlanRules.validate(wrongScenarioStage)
         }
     }
 

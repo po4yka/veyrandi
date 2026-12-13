@@ -29,6 +29,7 @@ struct NativeRecordCsvPayeeTests {
         #expect(rows[0][7] == "[text] Corner Market")
         #expect(rows[0][11] == split.id.rawValue.uuidString)
         #expect(Array(rows[0][12...13]) == ["12.5", "EUR"])
+        #expect(Array(rows[0][15...16]) == ["12.5", "EUR"])
     }
 
     @Test func splitAllocationsKeepOneCashMovementAndTwoExactCategories() throws {
@@ -53,6 +54,8 @@ struct NativeRecordCsvPayeeTests {
         #expect(rows.map { $0[12] } == ["", "60", "40"])
         #expect(rows.map { $0[13] } == ["", "EUR", "EUR"])
         #expect(rows[1][14] == "[text] =SUM(A1)")
+        #expect(rows.map { $0[15] } == ["100", "", ""])
+        #expect(rows.map { $0[16] } == ["EUR", "", ""])
         #expect(Set(rows.map { $0[8] }) == [event.id.rawValue.uuidString])
         #expect(Set(rows.map { $0[9] }).count == 1)
     }

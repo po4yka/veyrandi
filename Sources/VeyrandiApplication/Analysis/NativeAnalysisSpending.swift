@@ -235,7 +235,6 @@ enum NativeSpendingCalculation {
             return try forecast(window: window, currency: currency, cutoff: cutoff, read: read)
         }
         guard !ids.isEmpty, let previous = window.previous else { throw NativeAnalysisFailure.invalidScope }
-        let rates = options.period.isCard || currencies != [currency] ? options.rates : []
         var selection = FinancialReportSelection()
         selection.units = Set(ids.map { .init(spaceID: read.basis.spaceID, id: $0) })
         if case .weeks(_, let imported, let category) = options.period {
@@ -245,8 +244,9 @@ enum NativeSpendingCalculation {
         func report(_ period: FinancialDateRange) throws -> FinancialReport {
             let result = try NativeFinancialReport.calculate(
                 read: read, query: .init(period: period, selection: selection), cutoff: cutoff,
-                reportingCurrency: currency, rates: rates)
+                reportingCurrency: currency, rates: options.rates)
             guard let value = result.value else { throw NativeAnalysisFailure.invalidScope }
+            guard value.flowTotalsComplete else { throw NativeAnalysisFailure.missingExchangeRate }
             return value
         }
         return try spendingFacts(
@@ -262,23 +262,20 @@ enum NativeSpendingCalculation {
         let totals = try NativeSpendingTotals(
             current: current.totals.netSpending, previous: previous.totals.netSpending,
             estimates: .init(
-                previous: NativeOverviewQualification.spending(previous.totals.netSpending, rows: previous.rows),
-                current: NativeOverviewQualification.spending(current.totals.netSpending, rows: current.rows)),
+                previous: ReportQualification.spending(previous.totals.netSpending, rows: previous.rows),
+                current: ReportQualification.spending(current.totals.netSpending, rows: current.rows)),
             rounded: &rounded)
         let now = try spending(current), before = try spending(previous)
         let zero = ExactQuantity(value: .zero, unit: .money(currency))
         let keys = Set(now.keys).union(before.keys)
-        let categories = try keys.compactMap { key -> NativeSpendingCategoryFact? in
+        let categories = try keys.map { key -> NativeSpendingCategoryFact in
             let currentValue = now[key]?.amount ?? zero, previousValue = before[key]?.amount ?? zero
-            guard !currentValue.value.isZero || !previousValue.value.isZero else { return nil }
             let amounts = try NativeSpendingTotals(
                 current: currentValue, previous: previousValue,
                 estimates: .init(previous: before[key]?.estimated ?? false, current: now[key]?.estimated ?? false),
                 rounded: &rounded)
-            var events: [ScopedReference<LedgerEvent>] = []
-            for event in (now[key]?.events ?? []) + (before[key]?.events ?? []) where !events.contains(event) {
-                events.append(event)
-            }
+            var seen = Set<ScopedReference<LedgerEvent>>()
+            let events = ((now[key]?.events ?? []) + (before[key]?.events ?? [])).filter { seen.insert($0).inserted }
             let name = key.flatMap { key in read.ledger.catalog.categories.first { $0.id == key.id }?.name } ?? ""
             return .init(category: key, name: name, amounts: amounts, events: events)
         }
@@ -288,7 +285,7 @@ enum NativeSpendingCalculation {
         }
         return .init(
             window: window, currency: currency, categories: ranked,
-            complete: current.flowTotalsComplete && previous.flowTotalsComplete && !rounded,
+            complete: !rounded,
             totals: totals, converted: converted(current) || converted(previous))
     }
 
@@ -314,11 +311,12 @@ enum NativeSpendingCalculation {
         var result: [ScopedReference<VeyrandiCore.Category>?: Group] = [:]
         for group in try report.grouped(by: .category) {
             guard case .category(let key) = group.key else { continue }
-            var events: [ScopedReference<LedgerEvent>] = []
-            for row in group.rows where (row.expense || row.refund) && !events.contains(row.event) {
-                events.append(row.event)
+            var seen = Set<ScopedReference<LedgerEvent>>()
+            let events = group.rows.compactMap { row in
+                (row.expense || row.refund) && seen.insert(row.event).inserted ? row.event : nil
             }
-            let estimated = try NativeOverviewQualification.spending(group.netSpending, rows: group.rows)
+            guard !events.isEmpty else { continue }
+            let estimated = try ReportQualification.spending(group.netSpending, rows: group.rows)
             result[key] = (group.netSpending, events, estimated)
         }
         return result

@@ -7,7 +7,8 @@ extension LedgerCommandWorkingRead {
         let proposed = projection.holding.position
         let position = try AssetPosition(
             id: proposed.id,
-            metadata: rebasedMetadata(proposed.metadata, previous: review.source.position.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(
+                proposed.metadata, previous: review.source.position.metadata, at: instant),
             asset: proposed.asset, account: proposed.account, basis: proposed.basis,
             includedInNetWorth: proposed.includedInNetWorth, image: proposed.image)
         let records = projection.holding.records
@@ -15,7 +16,7 @@ extension LedgerCommandWorkingRead {
             guard records.acquisitionTrades[lot.id] == nil, lot.id == review.openingLotID else { return lot }
             return try CostLot(
                 id: lot.id,
-                metadata: rebasedMetadata(
+                metadata: revisionRules.rebasedMetadata(
                     lot.metadata, previous: review.source.records.openingLot?.metadata, at: instant,
                     state: lot.metadata.state),
                 position: lot.position, basis: lot.basis)

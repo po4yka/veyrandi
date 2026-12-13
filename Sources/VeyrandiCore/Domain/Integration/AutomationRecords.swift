@@ -160,11 +160,11 @@ public struct AutomationOutcome: Hashable, DomainEntity {
     public let metadata: RecordMetadata
     public let invocation: ScopedReference<ActionInvocation>
     public let state: AutomationOutcomeState
-    public let command: ScopedReference<CommandResult>?
+    public let command: ScopedReference<CommandReceipt>?
 
     public init(
         id: EntityID<Self> = .init(), metadata: RecordMetadata, invocation: ScopedReference<ActionInvocation>,
-        state: AutomationOutcomeState, command: ScopedReference<CommandResult>? = nil
+        state: AutomationOutcomeState, command: ScopedReference<CommandReceipt>? = nil
     ) throws {
         try invocation.require(spaceID: metadata.spaceID)
         try command?.require(spaceID: metadata.spaceID)

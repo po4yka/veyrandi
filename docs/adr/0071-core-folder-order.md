@@ -1,6 +1,7 @@
 # 0071. Folder order in VeyrandiCore Domain
 
-Status: Accepted
+Status: Historical. The [current folder order](../architecture/module-contracts.md#direction-inside-each-target)
+supersedes the remaining cycles and proposals below.
 
 ## Context
 

@@ -6,7 +6,9 @@ public enum FinancialReportEngine {
     ) throws -> FinancialCalculationResult<FinancialReport> {
         try read.source.context.requireCurrent(currentReadBasis)
         let index = try ReportSelectionValidation.validate(read)
-        let ordered = read.source.ledger.events.sorted { precedes($0, $1, basis: read.query.dateBasis) }
+        let ordered = read.query.candidates(in: read.source.ledger).sorted {
+            precedes($0, $1, basis: read.query.dateBasis)
+        }
         let context = try ReportAssociationValidation.capturedContext(read)
         return try calculate(read, index: index, ordered: ordered, context: context)
     }
@@ -77,7 +79,7 @@ public enum FinancialReportEngine {
             return first.dates.financialDate < second.dates.financialDate
         }
         if first.dates.recordedAt != second.dates.recordedAt { return first.dates.recordedAt < second.dates.recordedAt }
-        return first.id.rawValue.uuidString < second.id.rawValue.uuidString
+        return first.id.rawValue < second.id.rawValue
     }
 
     public static func compare(
@@ -106,7 +108,7 @@ public enum FinancialReportEngine {
             sameDuration: old.query.period.start.days(to: old.query.period.end)
                 == next.query.period.start.days(to: next.query.period.end))
         return try .init(
-            context: current.context.capturing(previous.context.inputs),
+            context: current.context.capturingLedger(previous.context.inputs),
             formula: "period-comparison", value: value,
             gaps: previous.gaps.map { "previous:" + $0 } + current.gaps.map { "current:" + $0 })
     }

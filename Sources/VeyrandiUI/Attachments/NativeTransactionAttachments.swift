@@ -11,6 +11,7 @@
         let now: @Sendable () -> Date
         var willChange: () -> Void = {}
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
+        @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
         @Environment(\.amountsHidden) private var hidden
@@ -111,7 +112,8 @@
 
         private func add(_ url: URL, to store: any NativeAttachmentStore) {
             run(store) {
-                let (content, type) = try await NativeAttachmentImage.file(url)
+                guard let files else { throw NativeAttachmentFailure.storeUnavailable }
+                let (content, type) = try await NativeAttachmentImage.file(url, using: files)
                 _ = try await store.add(content, contentType: type, to: .event(event), at: now())
             }
         }

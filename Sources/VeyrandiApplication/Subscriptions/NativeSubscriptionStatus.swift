@@ -97,7 +97,7 @@ public enum NativeSubscriptionStatus {
         let result = try NativeSubscriptionPreparation.evaluate(
             plan, read: read, cutoff: day, period: .init(start: start, end: day), rates: rates)
         guard !result.gaps.contains("subscription actual FX"), let paid = result.value?.actual else { return nil }
-        return try NativeBudgetAnalysis.displayAmount(paid).money
+        return try NativeMoneyDisplay.displayAmount(paid).money
     }
 
     public static func chargeChoices(

@@ -40,7 +40,7 @@ struct LedgerCaptureTests {
     @Test("Ready-for-review and accepted drafts need a complete candidate")
     func reviewedStatesNeedCompleteCandidate() throws {
         let fixture = try LedgerFixture()
-        let result = ScopedReference<CommandResult>(spaceID: fixture.metadata.spaceID, id: .init())
+        let result = ScopedReference<CommandReceipt>(spaceID: fixture.metadata.spaceID, id: .init())
         for state in [DraftState.readyForReview, .accepted(result)] {
             #expect(throws: DomainValidationError.invalidValue("incomplete draft")) {
                 try Draft(metadata: fixture.metadata, candidate: .init(), review: .init(state: state))
@@ -117,7 +117,7 @@ struct LedgerCaptureTests {
     @Test("A row accepted under the same digest and row identity returns its earlier result")
     func priorAcceptanceIsFound() throws {
         let fixture = try LedgerFixture()
-        let earlier = ScopedReference<CommandResult>(spaceID: fixture.metadata.spaceID, id: .init())
+        let earlier = ScopedReference<CommandReceipt>(spaceID: fixture.metadata.spaceID, id: .init())
         let prior = [
             try PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: earlier),
             try PriorImportAcceptance(contentDigest: "digest-B", stableSourceRowID: "row2", result: earlier),
@@ -125,7 +125,7 @@ struct LedgerCaptureTests {
         let current = try batch(fixture, digest: "digest-A", rowIDs: ["row1", "row2", "row3"])
         #expect(try current.priorResults(in: prior) == ["row1": earlier])
         #expect(try current.priorResults(in: []).isEmpty)
-        let otherSpace = ScopedReference<CommandResult>(spaceID: SpaceID(), id: .init())
+        let otherSpace = ScopedReference<CommandReceipt>(spaceID: SpaceID(), id: .init())
         #expect(throws: DomainValidationError.scopeMismatch) {
             try current.priorResults(in: [
                 PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: otherSpace)
@@ -136,7 +136,7 @@ struct LedgerCaptureTests {
     @Test("A row already accepted in an earlier batch cannot be selected again")
     func acceptedRowCannotBeSelectedAgain() throws {
         let fixture = try LedgerFixture()
-        let earlier = ScopedReference<CommandResult>(spaceID: fixture.metadata.spaceID, id: .init())
+        let earlier = ScopedReference<CommandReceipt>(spaceID: fixture.metadata.spaceID, id: .init())
         let prior = [try PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: earlier)]
         let current = try batch(fixture, digest: "digest-A", rowIDs: ["row1", "row2"])
         let accepted = try #require(current.rows.first { $0.stableSourceRowID == "row1" })

@@ -74,7 +74,7 @@ struct NativeDebtRepaymentTests {
         guard case .reviewedDebtSettlement(let review) = unconfirmed.operations[0] else {
             Issue.record("review missing"); return
         }
-        let projection = try DebtRepaymentProjection.evaluate(review, in: source.ledger)
+        let projection = try source.ledger.repaymentProjection(for: review)
         #expect(projection.requiresOverpaymentConfirmation)
         await #expect(throws: DomainValidationError.invalidState("debt overpayment confirmation required")) {
             try await repository.commit(unconfirmed, expectedBasis: source.basis, at: fixture.instant)

@@ -10,7 +10,7 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case modelUnavailable, providerFailed, routeChanged
     case answeredByAnotherModel
     case modelListOutdated
-    case mixedCurrencies
+    case mixedCurrencies, missingExchangeRate
     case unverifiedAmount
     case threadChanged
     case planUsageUnavailable, planLimitReached

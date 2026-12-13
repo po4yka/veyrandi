@@ -5,7 +5,8 @@ extension LedgerCommandWorkingRead {
         let old = templates.first { $0.id == value.id }
         templates.upsert(
             try .init(
-                id: value.id, metadata: rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
+                id: value.id,
+                metadata: revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
                 name: value.name, currency: value.currency, candidate: value.candidate, details: value.details),
             id: \.id)
     }

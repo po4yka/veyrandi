@@ -159,6 +159,14 @@ struct NativeAnalysisSessionFixture {
             selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff, conversation: .init(question: "How much?"))
     }
 
+    func prepared() async throws -> NativeAnalysisPrepared {
+        let service = NativeAnalysisService(
+            repository: AnalysisSessionRepository(read), model: AnalysisSessionModel(),
+            history: AnalysisSessionHistory(),
+            now: Date.init)
+        return try await service.prepare(request)
+    }
+
     func anotherRun() throws -> NativeAccountAnalysisRequest {
         let parts = request.authorization, space = read.basis.spaceID
         let metadata = try RecordMetadata(spaceID: space, createdAt: Date())

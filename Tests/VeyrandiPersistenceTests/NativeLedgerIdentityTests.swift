@@ -178,6 +178,37 @@ struct NativeLedgerIdentityTests {
 }
 
 struct NativeExpiredLedgerStorageTests {
+    @Test func failedSyncCleanupRetriesAndRejectsLateCopiesAfterRestart() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let obstruction = folder.appending(path: "sync")
+        try Data("blocked".utf8).write(to: obstruction)
+        let retirement = try #require(LedgerPayloadRetirement(attachmentsURL: nil, syncRoot: folder))
+        let event = try fixture.transfer()
+        let command = try fixture.command("expired", [.event(event)])
+        let setup = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let added = try setup.applying(command, at: fixture.instant).book
+        let held = try LedgerSyncJournal.syncCommands(added, orders: nil)
+        let stale = NativeSyncState(held: held)
+        let id = command.identity.operationID
+        let purged = try LedgerBook(
+            spaceID: fixture.space, execution: .init(purgedEventIDs: [event.id], purgedOperationIDs: [id]))
+        await #expect(throws: CocoaError.self) { try await retirement.retire(in: purged) }
+        try FileManager.default.removeItem(at: obstruction)
+        let disk = NativeSyncStateDisk(root: folder)
+        try await disk.save(stale, spaceID: fixture.space)
+        #expect(try await disk.read(spaceID: fixture.space)?.held == held)
+        try await retirement.retire(in: purged)
+        let retained = held.filter { $0.operationID != id }
+        #expect(retained.count == 1)
+        #expect(try await disk.read(spaceID: fixture.space)?.held == retained)
+        let reopened = NativeSyncStateDisk(root: folder)
+        try await reopened.save(stale, spaceID: fixture.space)
+        #expect(try await reopened.read(spaceID: fixture.space)?.held == retained)
+    }
+
     @Test func expiryRemovesStoredPayloadAndRestartCompletesAttachmentCleanup() async throws {
         let fixture = try NativeLedgerFixture()
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

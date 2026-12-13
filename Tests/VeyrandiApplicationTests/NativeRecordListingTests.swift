@@ -85,6 +85,8 @@ struct NativeRecordListingTests {
         #expect(Set(rows.map { $0[8] }).count == 1)
         #expect(rows[0][9] == rows[1][9] && rows[1][9] != rows[2][9])
         #expect(Set(rows.map { $0[10] }).count == 3)
+        #expect(rows.map { $0[15] } == ["100", "", "2"])
+        #expect(rows.map { $0[16] } == ["EUR", "", "EUR"])
     }
 
     @Test func aMissingOrDuplicateRecordCannotProduceAPartialFile() throws {

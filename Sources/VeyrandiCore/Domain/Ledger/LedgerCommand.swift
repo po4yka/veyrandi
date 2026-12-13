@@ -149,7 +149,7 @@ public struct LedgerTrashEntry: Hashable, Sendable {
     public let priorEvents: [LedgerEvent]
 
     public init(group: TrashGroup, priorEvents: [LedgerEvent]) throws {
-        guard Set(priorEvents.flatMap(\.ownedReferences)) == group.members,
+        guard Set(priorEvents.flatMap(LedgerEntityReference.owned)) == group.members,
             Set(priorEvents.map(\.id)).count == priorEvents.count,
             priorEvents.allSatisfy({ $0.metadata.state.hasFinancialEffect })
         else { throw DomainValidationError.invalidState("trash prior effects") }
@@ -168,9 +168,11 @@ public struct LedgerExecutionState: Hashable, Sendable {
     public let purgedEventIDs: Set<EntityID<LedgerEvent>>
     public let purgedOperationIDs: Set<UUID>
     public let importedReceipts: [ImportedLedgerReceipt]
-    public let journal: [LedgerCommandRecord]
+    public let journalRows: LedgerPages<LedgerCommandRecord>
+    public var journal: [LedgerCommandRecord] { journalRows.array }
     public let trash: [LedgerTrashEntry]
-    public let revisions: [RevisionRecord]
+    public let revisionRows: LedgerPages<RevisionRecord>
+    public var revisions: [RevisionRecord] { revisionRows.array }
 
     public init(
         journal: [LedgerCommandRecord] = [], trash: [LedgerTrashEntry] = [], revisions: [RevisionRecord] = [],
@@ -180,29 +182,17 @@ public struct LedgerExecutionState: Hashable, Sendable {
         self.purgedEventIDs = purgedEventIDs
         self.purgedOperationIDs = purgedOperationIDs
         self.importedReceipts = importedReceipts
-        self.journal = journal
+        journalRows = LedgerPages(journal)
         self.trash = trash
-        self.revisions = revisions
+        revisionRows = LedgerPages(revisions)
     }
-}
 
-public struct LedgerCatalog: Hashable, Sendable {
-    public let categories: [Category]
-    public let counterparties: [Counterparty]
-    public let tags: [Tag]
-    public let rules: [ClassificationRule]
-    public let templates: [EntryTemplate]
-    public let places: [Place]
-
-    public init(
-        categories: [Category] = [], counterparties: [Counterparty] = [], tags: [Tag] = [],
-        rules: [ClassificationRule] = [], templates: [EntryTemplate] = [], places: [Place] = []
-    ) {
-        self.categories = categories
-        self.counterparties = counterparties
-        self.tags = tags
-        self.rules = rules
-        self.templates = templates
-        self.places = places
+    init(_ prior: Self, adding record: LedgerCommandRecord, revision: RevisionRecord) {
+        purgedEventIDs = prior.purgedEventIDs
+        purgedOperationIDs = prior.purgedOperationIDs
+        importedReceipts = prior.importedReceipts
+        trash = prior.trash
+        journalRows = LedgerPages(prior.journalRows, writing: record, at: prior.journalRows.count)
+        revisionRows = LedgerPages(prior.revisionRows, writing: revision, at: prior.revisionRows.count)
     }
 }

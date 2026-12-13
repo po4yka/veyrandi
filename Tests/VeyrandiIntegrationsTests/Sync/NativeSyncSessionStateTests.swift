@@ -90,3 +90,71 @@ struct NativeSyncSessionStateTests {
         #expect(try await phone.engine.recoveryKit() == nil)
     }
 }
+
+extension NativeSyncSessionStateTests {
+    @Test(arguments: [false, true])
+    func anEntryInterruptedBeforeReviewCanBeEditedOrDiscarded(discard: Bool) async throws {
+        let phone = try await device()
+        defer { phone.remove() }
+        let read = try #require(phone.books.financialRead)
+        let amounts = try NativeEntryAmounts(amount: Money("25", currency: .eur))
+        var draft = NativeEntryDraft(spaceID: records.space, date: records.day)
+        draft.source = .init(spaceID: records.space, id: records.unit.id)
+        draft.amountText = "25"
+        draft.prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: amounts, read: read, deviceID: phone.device.deviceID,
+            instant: records.start.addingTimeInterval(1))
+        try await phone.books.saveDraft(draft)
+        try await phone.device.commit([.event(records.expense("3"))], at: records.start.addingTimeInterval(2))
+
+        let reopened = try NativeSyncSessionDevice.books(for: phone.device)
+        let entry = NativeEntrySession(ledger: reopened)
+        #expect(await entry.resumeSavedDraft(id: draft.id))
+        await entry.save(amounts: nil)
+        #expect(!entry.saved && entry.failure == .changedSource)
+        if discard {
+            #expect(await entry.discard())
+            #expect(entry.draft == nil)
+        } else {
+            await entry.reviewAgain()
+            let next = try #require(entry.draft)
+            #expect(next.prepared == nil && next.amountText == draft.amountText)
+            #expect(next.operationID != draft.operationID && next.eventID == draft.eventID)
+            await entry.change { $0.note = "Reviewed" }
+            await entry.save(amounts: amounts)
+            #expect(entry.saved && reopened.book?.event(id: draft.eventID)?.content.note == "Reviewed")
+        }
+        let current = try await phone.device.book()
+        #expect(current.receipt(for: draft.operationID) == nil)
+        #expect(current.events.count == (discard ? 1 : 2))
+        #expect(try await reopened.entryDrafts().isEmpty)
+        let reviews = try SwiftDataLedgerCommandReviewStore(
+            storeURL: phone.device.directory.appending(path: "reviews.sqlite"), spaceID: records.space)
+        let executor = SwiftDataReviewedCommandExecutor(ledger: phone.device.ledger, reviews: reviews)
+        let cancelled = try await executor.cancelledCommands(spaceID: records.space)
+        #expect(cancelled.map(\.operationID) == [draft.operationID])
+    }
+
+    @Test func anEntryDoesNotUseTheSameCommandInAnotherStoreAsItsReceipt() async throws {
+        let first = try await device()
+        defer { first.remove() }
+        let second = try await device()
+        defer { second.remove() }
+        let read = try #require(first.books.financialRead)
+        var draft = NativeEntryDraft(spaceID: records.space, date: records.day)
+        draft.source = .init(spaceID: records.space, id: records.unit.id)
+        let instant = records.start.addingTimeInterval(1)
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("25", currency: .eur)), read: read,
+            deviceID: first.device.deviceID, instant: instant)
+        draft.prepared = prepared
+        let basis = try #require(second.books.financialRead?.basis)
+        _ = try await second.device.ledger.commit(prepared.command, expectedBasis: basis, at: instant)
+        let entry = NativeEntrySession(ledger: second.books)
+        await entry.resume(draft)
+        #expect(second.books.book?.accepted(prepared.command) == true)
+        #expect(!entry.saved)
+        #expect(await entry.discard() == false)
+        #expect(entry.failure == .unresolved && entry.draft?.prepared == prepared)
+    }
+}

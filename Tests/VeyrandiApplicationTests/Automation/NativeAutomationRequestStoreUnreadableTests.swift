@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 struct NativeAutomationRequestUnreadableTests {
     private let url = FileManager.default.temporaryDirectory

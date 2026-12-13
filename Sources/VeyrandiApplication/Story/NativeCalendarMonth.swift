@@ -23,7 +23,7 @@ public enum NativeCalendarCalculation {
     public static func make(
         report: FinancialReport, month: NativeStoryMonth, today: FinancialDate, firstWeekday: Int
     ) throws -> NativeCalendarMonth {
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: report.read.source.ledger)
         var groups: [FinancialDate: FinancialReportGroup] = [:]
         for group in try report.grouped(by: .day) {
             if case .day(let day) = group.key { groups[day] = group }
@@ -47,7 +47,7 @@ public enum NativeCalendarCalculation {
             let value: ExactQuantity? = future ? nil : (spending[date] ?? zero)
             let rows = groups[date]?.rows ?? []
             return .init(
-                date: date, spending: value, estimated: try NativeOverviewQualification.spending(value, rows: rows),
+                date: date, spending: value, estimated: try ReportQualification.spending(value, rows: rows),
                 isFuture: future, eventIDs: ordered.map(\.id),
                 life: NativeLifeTimeReportParts(rows: future ? [] : rows, refunds: refunds))
         }
@@ -60,7 +60,7 @@ public enum NativeCalendarCalculation {
         }
         return .init(
             month: month, leadingBlanks: blanks, days: days, spending: covered.isEmpty ? nil : total,
-            estimated: try NativeOverviewQualification.spending(total, rows: rows),
+            estimated: try ReportQualification.spending(total, rows: rows),
             life: NativeLifeTimeReportParts(rows: rows, refunds: refunds))
     }
 }

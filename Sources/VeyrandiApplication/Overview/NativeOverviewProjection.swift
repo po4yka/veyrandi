@@ -57,8 +57,8 @@ public enum NativeOverviewProjection {
         let grouped = Array(categories.prefix(4)) + [other]
         let weights = grouped.map(\.amount.value)
         let complete = grouped.allSatisfy(\.complete)
-        let full = try complete ? NativeOverviewShares.allocate(weights, scale: 2) : nil
-        let compact = try complete ? NativeOverviewShares.allocate(weights, scale: 0) : nil
+        let full = try complete ? PercentageAllocation.allocate(weights, scale: 2) : nil
+        let compact = try complete ? PercentageAllocation.allocate(weights, scale: 0) : nil
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         return try grouped.enumerated().map { index, item in
             try .init(

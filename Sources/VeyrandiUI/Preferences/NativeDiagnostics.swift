@@ -1,12 +1,17 @@
 #if os(iOS)
-    import SwiftUI
-    import VeyrandiApplication
+    public import SwiftUI
+    public import VeyrandiApplication
+
+    extension EnvironmentValues {
+        @Entry public var nativeDiagnosticReports: (any NativeDiagnosticReports)?
+    }
 
     struct NativeDiagnosticsLink: View {
+        @Environment(\.nativeDiagnosticReports) private var store
         @State private var enabled = false
 
         var body: some View {
-            if let store = NativeDiagnosticsStore.standard {
+            if let store {
                 NavigationLink {
                     NativeDiagnosticsPage(store: store)
                 } label: {
@@ -23,9 +28,9 @@
     }
 
     private struct NativeDiagnosticsPage: View {
-        let store: NativeDiagnosticsStore
+        let store: any NativeDiagnosticReports
         @State private var enabled = false
-        @State private var reports: [NativeDiagnosticsStore.Report] = []
+        @State private var reports: [NativeDiagnosticReport] = []
         @State private var failed = false
 
         var body: some View {
@@ -45,7 +50,7 @@
                         }
                         ForEach(reports) { report in
                             NavigationLink {
-                                NativeDiagnosticsReport(report: report)
+                                NativeDiagnosticsReport(report: report, store: store)
                             } label: {
                                 Text(report.receivedAt, format: .dateTime.day().month().year().hour().minute())
                             }
@@ -74,32 +79,38 @@
     }
 
     private struct NativeDiagnosticsReport: View {
-        let report: NativeDiagnosticsStore.Report
-
-        private var contents: String {
-            do {
-                return try String(contentsOf: report.url, encoding: .utf8)
-            } catch {
-                return ""
-            }
-        }
+        let report: NativeDiagnosticReport
+        let store: any NativeDiagnosticReports
+        @State private var contents: String?
+        @State private var failed = false
 
         var body: some View {
             ScrollView {
-                Text(verbatim: contents)
-                    .font(.caption.monospaced()).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding()
+                if let contents {
+                    Text(verbatim: contents)
+                        .font(.caption.monospaced()).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding()
+                } else if failed {
+                    Text.shell("The file could not be read.")
+                } else {
+                    ProgressView()
+                }
+            }
+            .task(id: report.id) {
+                do { contents = try await store.contents(of: report) } catch { failed = true }
             }
             .lumenPage()
             .navigationTitle(Text(report.receivedAt, format: .dateTime.day().month().hour().minute()))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: report.url) {
-                        Label {
-                            Text.shell("Send")
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
+                if contents != nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: report.url) {
+                            Label {
+                                Text.shell("Send")
+                            } icon: {
+                                Image(systemName: "square.and.arrow.up")
+                            }
                         }
                     }
                 }

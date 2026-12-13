@@ -66,9 +66,9 @@ the decisions here. Each entry names the file that holds the code.
 - Two requests with the same values are two requests, because the person sent the action twice. The id is the identity. (`Sources/VeyrandiApplication/Automation/NativeAutomationEntryRequest.swift`)
 - A name never replaces a missing identifier when validate checks the request. (`Sources/VeyrandiApplication/Automation/NativeAutomationEntryRequest.swift`)
 - draft(in:locale:) checks the current book again, because the catalog can be older than the ledger. (`Sources/VeyrandiApplication/Automation/NativeAutomationEntryRequest.swift`)
-- The request file has complete protection, so it cannot be read while the device is locked. A request stays until the host saves its draft. (`Sources/VeyrandiApplication/Automation/NativeAutomationRequestStore.swift`)
-- An unreadable file gives no requests, because a request that cannot be read cannot be reviewed. (`Sources/VeyrandiApplication/Automation/NativeAutomationRequestStore.swift`)
-- A file that exists but cannot be read stops the change. A write would replace the waiting requests with the new list. (`Sources/VeyrandiApplication/Automation/NativeAutomationRequestStore.swift`)
+- The request file has complete protection, so it cannot be read while the device is locked. A request stays until the host saves its draft. (`Sources/VeyrandiPersistence/Store/NativeAutomationRequestStore.swift`)
+- An unreadable file gives no requests, because a request that cannot be read cannot be reviewed. (`Sources/VeyrandiPersistence/Store/NativeAutomationRequestStore.swift`)
+- A file that exists but cannot be read stops the change. A write would replace the waiting requests with the new list. (`Sources/VeyrandiPersistence/Store/NativeAutomationRequestStore.swift`)
 
 ### VeyrandiUI: First-release scope
 

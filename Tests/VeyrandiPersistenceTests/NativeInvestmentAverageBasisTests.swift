@@ -52,7 +52,7 @@ struct NativeInvestmentAverageBasisTests {
         _ fixture: NativeLedgerFixture, read: FinancialEngineRead, on day: FinancialDate
     ) throws -> (holding: ExactRational?, history: ExactRational?) {
         let value = try InvestmentEngine.evaluate(
-            read.ledger.capital.holdings[0], read: read, cutoff: day, at: instant(fixture, day))
+            read.ledger.capital.holdings[0], read: read.investments, cutoff: day, at: instant(fixture, day))
         let lots = value.cost.value?.inventory.lots ?? []
         let history = try lots.reduce(ExactRational.zero) { try $0.adding($1.cost?.value ?? .zero) }
         return (value.holding.value?.currentBasis?.value, history)
@@ -198,7 +198,7 @@ struct NativeInvestmentOpeningReversalTests {
         let read = try reversed(.split(numerator: .init("2"), denominator: .init("1")), fixture: fixture)
         let book = try correct(read, fixture: fixture)
         let value = try InvestmentEngine.evaluate(
-            book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            book.capital.holdings[0], read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("12")))
         #expect(book.capital.assets[0].actions.map(\.metadata.state.hasFinancialEffect) == [false])
     }
@@ -213,7 +213,7 @@ struct NativeInvestmentOpeningReversalTests {
         #expect(removedLots.count == 1)
         let book = try correct(read, fixture: fixture)
         let value = try InvestmentEngine.evaluate(
-            book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            book.capital.holdings[0], read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("12")))
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("12")])
         let kept = book.capital.holdings[0].records.lots.filter { !$0.metadata.state.hasFinancialEffect }

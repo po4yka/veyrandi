@@ -2,9 +2,9 @@ public import VeyrandiCore
 
 public enum NativeAskAISuggestion: Hashable, Sendable {
     case spending
-    case rose(category: String, change: Money)
-    case fell(category: String, change: Money)
-    case largest(category: String, amount: Money)
+    case rose(category: String, change: Money, estimated: Bool)
+    case fell(category: String, change: Money, estimated: Bool)
+    case largest(category: String, amount: Money, estimated: Bool)
     case subscriptions(Money)
 
     public var domain: NativeConversationDomain? {
@@ -41,12 +41,14 @@ public enum NativeAskAISuggestions {
             guard let top = named.first else { return nil }
             let change = top.change
             guard !change.isZero else { return nil }
-            guard change.isNegative else { return .rose(category: top.name, change: change) }
-            return .fell(category: top.name, change: change.negated())
+            guard change.isNegative else {
+                return .rose(category: top.name, change: change, estimated: top.amounts.estimates.change)
+            }
+            return .fell(category: top.name, change: change.negated(), estimated: top.amounts.estimates.change)
         }
         guard let top = named.filter({ !$0.current.isZero }).max(by: { $0.current.amount < $1.current.amount })
         else { return nil }
-        return .largest(category: top.name, amount: top.current)
+        return .largest(category: top.name, amount: top.current, estimated: top.amounts.estimates.current)
     }
 
     private static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) throws -> Money? {

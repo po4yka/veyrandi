@@ -1,8 +1,4 @@
-public enum NativeAgentLevel: Int, Hashable, Sendable, Comparable {
-    case read, propose, edit
-
-    public static func < (left: Self, right: Self) -> Bool { left.rawValue < right.rawValue }
-}
+public import VeyrandiApplication
 
 public enum NativeAgentEffect: Hashable, Sendable {
     case read, additive, destructive

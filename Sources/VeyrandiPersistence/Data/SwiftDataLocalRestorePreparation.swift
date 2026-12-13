@@ -6,17 +6,11 @@ extension SwiftDataLocalDataRegistry {
     public func inspectRestorePreparation(
         _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
     ) async throws -> NativeLocalRestorePreparationLookup {
-        let sourceURL = try restoreSourceURL(original)
-        return try LedgerStoreGate.withOrderedStores(restorePaths(sourceURL)) {
+        let source = try NativeLocalRestoreSource(original, root: root, owner: owner)
+        return try LedgerStoreGate.withOrderedStores(restorePaths(source.url)) {
             try Task.checkCancellation()
-            guard let current = try load(makeContext())?.value, current.read.basis == expected,
-                expected.storeID == original.registry.basis.storeID,
-                expected.principal == original.registry.basis.principal,
-                expected.revision >= original.registry.basis.revision,
-                expected != original.registry.basis || current.read == original.registry
-            else { throw DomainValidationError.conflict }
-            _ = try requireRestoreAuthority(original, current: current.read, sourceURL: sourceURL)
-            try requireAbandonmentSource(original, current: current.read, sourceURL: sourceURL)
+            guard let current = try load(makeContext())?.value else { throw DomainValidationError.conflict }
+            try source.requireRecovery(current.read, expected: expected)
             let digest = try NativeLocalRestoreReviewWire(original).digest()
             if let accepted = current.receipts.first(where: { $0.operationID == original.operationID }) {
                 guard accepted.canonicalDigest == digest, accepted.destinations == original.destinations else {

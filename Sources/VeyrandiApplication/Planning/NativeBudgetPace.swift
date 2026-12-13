@@ -10,7 +10,7 @@ public struct NativeBudgetFigure: Hashable, Sendable {
         guard let quantity else { return nil }
         let shown: QuantizedMoney
         do {
-            shown = try NativeBudgetAnalysis.displayAmount(quantity)
+            shown = try NativeMoneyDisplay.displayAmount(quantity)
         } catch {
             NativeFailureLog.record("budget figure display", error)
             return nil
@@ -288,7 +288,7 @@ extension NativeBudgetPace {
             let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates, rules: rules)
             let slices = try BudgetEngine.dailySlices(input, period: period, context: context, current: read.basis)
             guard slices.gaps.isEmpty, let value = slices.value else { return nil }
-            let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+            let refunds = NativeLifeTimeRefunds(ledger: read.ledger)
             return try value.flatMap { slice -> [NativeLifeTimePart] in
                 if let split = slice.split, slice.refund { return try refunds.parts(split: split, date: slice.day) }
                 if slice.refund {

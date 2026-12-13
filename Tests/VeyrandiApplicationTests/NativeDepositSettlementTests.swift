@@ -36,6 +36,26 @@ struct NativeDepositSettlementTests {
         #expect(Set(purposes) == [.depositReturn, .retainedDeposit])
     }
 
+    @Test func exportKeepsRetainedValueAndForeignCostSeparateFromCash() throws {
+        let fixture = try NativeRecordFixture()
+        let deposit = try foreignDeposit(fixture)
+        let book = try settleUSD(fixture, .retained, deposit, "50", fixture.book([deposit]), step: 1)
+        let retained = try #require(book.linkedRecords(of: deposit.id).first)
+        let csv = try NativeRecordCSV.encode([deposit.id, retained.id], book: book)
+        let rows = try NativeBankFileReader.read(csv.data, fileName: "Records.csv").sheets[0].rows
+        try #require(rows.count == 2 && rows.allSatisfy { $0.count == 17 })
+        #expect(rows.map { $0[1] } == ["depositExposure", "retainedDeposit"])
+        #expect(rows.map { $0[2] } == ["-91.5", "0"])
+        #expect(rows.map { $0[3] } == ["EUR", "EUR"])
+        #expect(rows.map { $0[15] } == ["100", "50"])
+        #expect(rows.map { $0[16] } == ["USD", "USD"])
+        let statement = try NativeRecordListing.statement(
+            .init(spaceID: fixture.space, id: fixture.base.sourceUnit.id), book: book, through: fixture.day)
+        let originals = statement.lines.flatMap { NativeRecordListing.originalAmounts(in: $0.event, for: $0.movements) }
+        #expect(try originals.map(\.amount) == [Money("100", currency: .usd), Money("50", currency: .usd)])
+        #expect(NativeRecordListing.originalAmounts(in: retained, for: []).isEmpty)
+    }
+
     @Test func settlementLimitsAreEnforced() throws {
         let fixture = try NativeRecordFixture()
         let deposit = try fixture.event(.depositExposure, "200")

@@ -3,7 +3,7 @@ import Foundation
 extension LedgerCommandWorkingRead {
     mutating func updateRule(_ value: ClassificationRule, at instant: Date) throws {
         let old = rules.first { $0.id == value.id }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         rules.upsert(
             try .init(
                 id: value.id, metadata: metadata, rank: value.rank, conditions: value.conditions, action: value.action),

@@ -105,8 +105,7 @@
         }
 
         private func ask(_ record: NativeAnalysisRecord) {
-            shell.askAgain(
-                record.prepared.request.conversation.question, card: ShellAIScopeRequest(restoring: record.prepared))
+            shell.askAbout(.init(restoring: record.prepared))
         }
 
         @ViewBuilder private func actions(_ record: NativeAnalysisRecord) -> some View {

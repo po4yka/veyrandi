@@ -49,26 +49,17 @@ public enum NativeSpreadsheetDelivery {
     @concurrent
     public static func deliver(
         _ request: NativeRecordExport, from start: FinancialDate, through end: FinancialDate,
-        name: String, to folder: URL
+        to folder: URL, using files: any NativeSpreadsheetFiles
     ) async throws -> NativeSpreadsheetDelivered {
-        let period = String(NativePersonalAPIRecords.dateText(start).prefix(7))
-        let file = fileName(space: name, book: request.basis.spaceID.rawValue, period: period)
-        let url = folder.appending(path: file)
+        let file = fileName(book: request.basis.spaceID.rawValue, month: start)
         let csv = try await request.prepare { try NativeRecordCSV.encode(from: start, through: end, book: $0) }
         try Task.checkCancellation()
-        try csv.data.write(to: url, options: .atomic)
-        guard try Data(contentsOf: url) == csv.data else { throw CocoaError(.fileWriteUnknown) }
+        try files.writeVerified(csv.data, in: folder, named: file)
         return request.delivered(fileName: file, rows: csv.rows)
     }
 
-    static func fileName(space: String, book: UUID, period: String) -> String {
-        let unsafe = CharacterSet(charactersIn: "/\\:?*\"<>|").union(.controlCharacters)
-        let clean = { (text: String) in
-            var part = String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
-                .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
-            while part.utf8.count > 100 { part.removeLast() }
-            return part
-        }
-        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString).csv"
+    static func fileName(book: UUID, month: FinancialDate) -> String {
+        let period = NativePersonalAPIRecords.dateText(month).prefix(7)
+        return "Veyrandi \(period) \(book.uuidString).csv"
     }
 }

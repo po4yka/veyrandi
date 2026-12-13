@@ -1,5 +1,5 @@
 extension LedgerBook {
-    func validateRead() throws -> LedgerAmountBounds {
+    func validateRead() throws -> LedgerMonetaryIndex {
         try validateCatalog()
         try validateSubscriptions()
         try validateRepeatingPayments()
@@ -19,11 +19,13 @@ extension LedgerBook {
         try requireUniqueBilateralSides()
         try validateBalancedDebtAccounts()
         try validateCurrencies()
-        var bounds = LedgerAmountBounds()
+        var bounds = LedgerMonetaryIndex(units: units)
         for opening in openings where opening.metadata.state.hasFinancialEffect {
-            try bounds.add(opening.amount, to: opening.accountUnit.id)
+            try bounds.start(opening)
         }
-        for event in events where event.metadata.state.hasFinancialEffect { try bounds.add(event) }
+        for position in index.byDate.reversed() where eventRows[position].metadata.state.hasFinancialEffect {
+            try bounds.add(eventRows[position])
+        }
         try validateDepositSettlements()
         return bounds
     }
@@ -138,6 +140,20 @@ extension LedgerBook {
 }
 
 private struct BilateralSideKey: Hashable {
-    let correlation: EntityID<CrossSpaceTransfer>
+    let correlation: EntityID<TransferCorrelation>
     let direction: TransferDirection
+}
+
+extension LedgerBook {
+    func validateEventTags() throws {
+        let tags = Dictionary(uniqueKeysWithValues: catalog.tags.map { ($0.id, $0) })
+        for event in events {
+            for link in event.content.tagLinks {
+                guard let tag = tags[link.tag.id] else { throw DomainValidationError.missingReference("event tag") }
+                if event.metadata.state.hasFinancialEffect, !tag.metadata.state.hasFinancialEffect {
+                    throw DomainValidationError.invalidState("removed event tag")
+                }
+            }
+        }
+    }
 }

@@ -1,6 +1,7 @@
 # 0072. The folder order of VeyrandiUI
 
-Status: Accepted for the moves; Proposed for the navigation seams
+Status: Historical. The [current folder order](../architecture/module-contracts.md#direction-inside-each-target)
+supersedes the remaining cycles and proposals below.
 
 ## Context
 

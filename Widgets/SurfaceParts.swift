@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiUI
 import WidgetKit
 
 struct SurfaceHeader: View {
@@ -134,7 +133,11 @@ struct SurfaceRow: View {
             Circle().fill(.quaternary)
             if isPlanned { Circle().strokeBorder(glyphColor, lineWidth: 1.5) }
             Group {
-                if let asset { Image(asset, bundle: SummaryChip.glyphBundle) } else { Image(systemName: symbol) }
+                if let asset {
+                    Image(asset, bundle: VeyrandiTypography.localizationBundle)
+                } else {
+                    Image(systemName: symbol)
+                }
             }
             .font(.caption2.weight(.semibold)).foregroundStyle(glyphColor)
         }

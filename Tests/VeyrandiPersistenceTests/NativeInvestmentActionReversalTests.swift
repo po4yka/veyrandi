@@ -18,7 +18,8 @@ struct NativeInvestmentActionReversalTests {
         #expect(prepared.projection.balances == prepared.projection.beforeBalances)
         let reversed = try book.applying(prepared.command, at: fixture.instant).book
         let value = try InvestmentEngine.evaluate(
-            reversed.capital.holdings[0], read: fixture.read(reversed), cutoff: fixture.day, at: fixture.instant)
+            reversed.capital.holdings[0], read: fixture.read(reversed).investments, cutoff: fixture.day,
+            at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("10")))
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
         let action = try #require(reversed.capital.assets[0].actions.first)
@@ -72,7 +73,8 @@ struct NativeInvestmentActionReversalTests {
         #expect(prepared.quantityAfter == (try ExactDecimal("10")))
         let reversed = try book.applying(prepared.command, at: fixture.instant).book
         let value = try InvestmentEngine.evaluate(
-            reversed.capital.holdings[0], read: fixture.read(reversed), cutoff: fixture.day, at: fixture.instant)
+            reversed.capital.holdings[0], read: fixture.read(reversed).investments, cutoff: fixture.day,
+            at: fixture.instant)
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
         #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("10")])
         #expect(try LedgerRestore.rebuild(reversed, destination: SpaceID()).book.capital.holdings.count == 1)
@@ -111,7 +113,8 @@ struct NativeInvestmentActionReversalTests {
             #expect(prepared.quantityAfter == (try ExactDecimal("10")))
             let reversed = try book.applying(prepared.command, at: fixture.instant).book
             let value = try InvestmentEngine.evaluate(
-                reversed.capital.holdings[0], read: fixture.read(reversed), cutoff: fixture.day, at: fixture.instant)
+                reversed.capital.holdings[0], read: fixture.read(reversed).investments, cutoff: fixture.day,
+                at: fixture.instant)
             #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
             #expect(value.cost.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("10")])
             #expect(reversed.capital.holdings[0].records.basisTreatments.isEmpty)

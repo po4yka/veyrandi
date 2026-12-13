@@ -4,10 +4,13 @@ import ImageIO
 import Testing
 import UniformTypeIdentifiers
 import VeyrandiApplication
+import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
 struct NativeAttachmentImageFileTests {
+    private let files = NativeSelectedFiles()
+
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appending(path: "veyrandi-attachment-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -51,7 +54,7 @@ struct NativeAttachmentImageFileTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let url = root.appending(path: "receipt.png")
         try png(width: 300, height: 120).write(to: url)
-        let (data, contentType) = try await NativeAttachmentImage.file(url)
+        let (data, contentType) = try await NativeAttachmentImage.file(url, using: files)
         #expect(contentType == "image/jpeg")
         let image = try pixels(data)
         #expect(image.type == UTType.jpeg.identifier)
@@ -65,7 +68,7 @@ struct NativeAttachmentImageFileTests {
         let url = root.appending(path: "statement.pdf")
         let pdf = Data("%PDF-1.7 synthetic statement".utf8)
         try pdf.write(to: url)
-        let (data, contentType) = try await NativeAttachmentImage.file(url)
+        let (data, contentType) = try await NativeAttachmentImage.file(url, using: files)
         #expect(contentType == "application/pdf")
         #expect(data == pdf)
     }
@@ -76,8 +79,10 @@ struct NativeAttachmentImageFileTests {
         let atLimit = root.appending(path: "at-limit.pdf"), over = root.appending(path: "over.pdf")
         try sparseFile(atLimit, size: NativeAttachmentContent.byteLimit)
         try sparseFile(over, size: NativeAttachmentContent.byteLimit + 1)
-        #expect(try await NativeAttachmentImage.file(atLimit).0.count == 10 * 1024 * 1024)
-        await #expect(throws: NativeAttachmentFailure.tooLarge) { try await NativeAttachmentImage.file(over) }
+        #expect(try await NativeAttachmentImage.file(atLimit, using: files).0.count == 10 * 1024 * 1024)
+        await #expect(throws: NativeAttachmentFailure.tooLarge) {
+            try await NativeAttachmentImage.file(over, using: files)
+        }
     }
 
     @Test func photoFileIsReadUpToItsOwnLimitBeforeConversion() async throws {
@@ -85,10 +90,14 @@ struct NativeAttachmentImageFileTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let notAnImage = root.appending(path: "large.jpg")
         try sparseFile(notAnImage, size: NativeAttachmentContent.byteLimit + 1)
-        await #expect(throws: NativeAttachmentFailure.unsupported) { try await NativeAttachmentImage.file(notAnImage) }
+        await #expect(throws: NativeAttachmentFailure.unsupported) {
+            try await NativeAttachmentImage.file(notAnImage, using: files)
+        }
         let tooLarge = root.appending(path: "huge.jpg")
         try sparseFile(tooLarge, size: NativeAttachmentImage.readLimit + 1)
-        await #expect(throws: NativeAttachmentFailure.tooLarge) { try await NativeAttachmentImage.file(tooLarge) }
+        await #expect(throws: NativeAttachmentFailure.tooLarge) {
+            try await NativeAttachmentImage.file(tooLarge, using: files)
+        }
     }
 
     @Test func fileThatIsNotAnImageOrHasNoSizeIsUnsupported() async throws {
@@ -96,17 +105,21 @@ struct NativeAttachmentImageFileTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let text = root.appending(path: "notes.txt")
         try Data("Coffee 4.50".utf8).write(to: text)
-        await #expect(throws: NativeAttachmentFailure.unsupported) { try await NativeAttachmentImage.file(text) }
+        await #expect(throws: NativeAttachmentFailure.unsupported) {
+            try await NativeAttachmentImage.file(text, using: files)
+        }
         let directory = root.appending(path: "photos.png")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        await #expect(throws: NativeAttachmentFailure.unsupported) { try await NativeAttachmentImage.file(directory) }
+        await #expect(throws: NativeAttachmentFailure.unsupported) {
+            try await NativeAttachmentImage.file(directory, using: files)
+        }
     }
 
     @Test func missingFileReportsTheReadError() async throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
         await #expect(throws: CocoaError.self) {
-            try await NativeAttachmentImage.file(root.appending(path: "missing.pdf"))
+            try await NativeAttachmentImage.file(root.appending(path: "missing.pdf"), using: files)
         }
     }
 

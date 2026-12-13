@@ -40,6 +40,11 @@
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .disabled(!enabled)
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: NativeAskAISuggestionText.question(
+                                suggestion, hidden: hidden, say: say, spoken: true))
+                    )
                     .accessibilityIdentifier("native.analysis.suggestion.\(index)")
                 }
             }

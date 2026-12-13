@@ -7,7 +7,8 @@ struct FinancialPlanningReferenceTests {
         -> FinancialPlanningEvaluation
     {
         let read = try fixture.read()
-        return try read.validatePlanning(
+        return try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: read,
             read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
             reportingCurrency: .usd, currentReadBasis: read.basis)
     }
@@ -78,7 +79,8 @@ struct FinancialPlanningReferenceTests {
         records.obligations = [trashed]
         records.coverage = [coverage]
         #expect(throws: DomainValidationError.invalidState("active coverage without active obligation")) {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
                 reportingCurrency: .usd, currentReadBasis: read.basis)
         }

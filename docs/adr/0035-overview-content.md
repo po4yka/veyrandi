@@ -11,13 +11,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Amount display
 
-- The percent style places the sign for the locale. Russian keeps the narrow no-break space of DESIGN.md. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift`)
-- The Double is an animation hint only. The shown text stays exact. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift`)
+- The percent style places the sign for the locale. Russian keeps the narrow no-break space of DESIGN.md. (`Sources/VeyrandiUI/WorkInsights/NativeOverviewInsightSection.swift`)
+- The Double is an animation hint only. The shown text stays exact. (`Sources/VeyrandiUI/WorkInsights/NativeOverviewInsightSection.swift`)
 - The share has two decimals and shows as a whole percent. Russian keeps the narrow no-break space. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsSection.swift`)
 
 ### VeyrandiUI: Hidden amounts
 
-- A hidden input exposes only the replacement that the person types into the focused field. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewPrivateField.swift`)
+- A hidden input exposes only the replacement that the person types into the focused field. (`Sources/VeyrandiUI/WorkInsights/NativeOverviewPrivateField.swift`)
 
 ### VeyrandiUI: Money rounding
 
@@ -25,13 +25,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Overview content
 
-- The session publishes only durable accepted content. Forms keep their own drafts after a rejection. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewContentSession.swift`)
+- The session publishes only durable accepted content. Forms keep their own drafts after a rejection. (`Sources/VeyrandiUI/TripState/NativeOverviewContentSession.swift`)
 
 ### VeyrandiUI: Trips
 
-- A batch change leaves the records of closed trips where they are. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewContentSession.swift`)
-- assign(records:to:) links records to one trip, or to none, in one save. A record keeps at most one trip. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewContentSession.swift`)
-- linkAcceptedEntry accepts only the record identity that the current accepted command receipt proves. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewContentSession.swift`)
+- A batch change leaves the records of closed trips where they are. (`Sources/VeyrandiUI/TripState/NativeOverviewContentSession.swift`)
+- assign(records:to:) links records to one trip, or to none, in one save. A record keeps at most one trip. (`Sources/VeyrandiUI/TripState/NativeOverviewContentSession.swift`)
+- linkAcceptedEntry accepts only the record identity that the current accepted command receipt proves. (`Sources/VeyrandiUI/TripState/NativeOverviewContentSession.swift`)
 - An editor owns its input until the scoped store acknowledges the save. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewTripEditor.swift`)
 - The editor keeps links that were added since the last explicit review. It does not restore a link that the person removed. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewTripEditor.swift`)
 - A category plan in another currency than the new trip budget leaves the trip when extras are saved. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewTripEditor.swift`)
@@ -46,6 +46,6 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Work-time fact
 
-- The hours fraction is geometry only. The hours figure comes from the exact values. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewHoursFraction.swift`)
-- A share above one fills the track and a negative share fills nothing. nil means the net pay or exchange rate is missing, which differs from the valid zero of a purchase that takes no hours. (`Sources/VeyrandiUI/OverviewContent/NativeOverviewHoursFraction.swift`)
-- Owner decision 2026-10-16: the Planning entry opens the same page as the Overview insight. The comparison uses the viewer's own jobs and pay. (`Sources/VeyrandiUI/OverviewContent/NativeWorkComparisonLink.swift`)
+- The hours fraction is geometry only. The hours figure comes from the exact values. (`Sources/VeyrandiUI/WorkInsights/NativeOverviewHoursFraction.swift`)
+- A share above one fills the track and a negative share fills nothing. nil means the net pay or exchange rate is missing, which differs from the valid zero of a purchase that takes no hours. (`Sources/VeyrandiUI/WorkInsights/NativeOverviewHoursFraction.swift`)
+- Owner decision 2026-10-16: the Planning entry opens the same page as the Overview insight. The comparison uses the viewer's own jobs and pay. (`Sources/VeyrandiUI/WorkInsights/NativeWorkComparisonLink.swift`)

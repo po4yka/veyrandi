@@ -85,7 +85,6 @@ targets:
     sources:
       - Tests/VeyrandiMacTests
       - Mac/MacEntryInput.swift
-      - Mac/MacJournalAmounts.swift
       - Mac/MacFinancialDateText.swift
     dependencies:
       - package: Veyrandi
@@ -118,6 +117,8 @@ targets:
       # widget extension.
       - Widgets/Shared
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
       - package: Veyrandi
@@ -160,15 +161,20 @@ targets:
     sources:
       - path: Widgets
         excludes: [Info.plist]
+      - Sources/VeyrandiUI/VeyrandiTypography.swift
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Sources/VeyrandiUI/Resources/Colors.xcassets
+      - Sources/VeyrandiUI/Resources/Symbols.xcassets
+      - Sources/VeyrandiUI/Resources/Fonts
+      - Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt
     dependencies:
-      - package: Veyrandi
-        product: VeyrandiUI
       - package: Veyrandi
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiCore
     settings:
       base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) VEYRANDI_WIDGET"
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgets
         PRODUCT_NAME: VeyrandiWidgets
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -187,6 +193,7 @@ targets:
       - path: Share
         excludes: [Info.plist]
       - path: Widgets/Shared/NativeFailureLogSink.swift
+      - path: Sources/VeyrandiPersistence/Store/NativeCaptureEntryFiles.swift
     dependencies:
       - package: Veyrandi
         product: VeyrandiApplication
@@ -222,6 +229,10 @@ targets:
       - Tests/VeyrandiMotionTests
     dependencies:
       - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+      - package: Veyrandi
         product: VeyrandiUI
     settings:
       base:
@@ -246,6 +257,8 @@ targets:
       - Tests/VeyrandiCardTests
     dependencies:
       - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
         product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
@@ -259,6 +272,12 @@ targets:
     sources:
       - Tests/VeyrandiShellTests
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiIntegrations
       - package: Veyrandi
         product: VeyrandiUI
       - package: Veyrandi
@@ -274,6 +293,12 @@ targets:
       - Tests/VeyrandiApplicationTests
     dependencies:
       - package: Veyrandi
+        product: VeyrandiCore
+      - package: Veyrandi
+        product: VeyrandiIntegrations
+      - package: Veyrandi
+        product: VeyrandiPersistence
+      - package: Veyrandi
         product: VeyrandiApplication
     settings:
       base:
@@ -285,6 +310,8 @@ targets:
     sources:
       - Tests/VeyrandiIntegrationsTests
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiIntegrations
       - package: Veyrandi
@@ -320,15 +347,20 @@ targets:
       - Tests/VeyrandiWidgetTests
       - path: Widgets
         excludes: [Info.plist, VeyrandiWidgetBundle.swift, VeyrandiWidgets.entitlements, PrivacyInfo.xcprivacy, InfoPlist.xcstrings]
+      - Sources/VeyrandiUI/VeyrandiTypography.swift
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Sources/VeyrandiUI/Resources/Colors.xcassets
+      - Sources/VeyrandiUI/Resources/Symbols.xcassets
+      - Sources/VeyrandiUI/Resources/Fonts
+      - Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt
     dependencies:
-      - package: Veyrandi
-        product: VeyrandiUI
       - package: Veyrandi
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiCore
     settings:
       base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) VEYRANDI_WIDGET"
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgettests
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: ""
@@ -343,6 +375,8 @@ targets:
       - path: Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit
         buildPhase: resources
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
       - target: Veyrandi
       - package: Veyrandi
         product: VeyrandiIntegrations
@@ -419,6 +453,10 @@ targets:
       - path: SnapshotTests
         excludes: [Baselines, README.md, .swiftlint.yml]
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
       - package: SnapshotTesting

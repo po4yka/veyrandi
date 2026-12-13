@@ -18,42 +18,48 @@ public struct NativeRecordCSVEncoder: NativeRecordCSVEncoding {
             for event in snapshot.source.ledger.events.sorted(by: {
                 $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
             }) {
-                let components = Dictionary(uniqueKeysWithValues: event.components.map { ($0.id, $0) })
-                for movement in event.movements.sorted(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) {
-                    try Task.checkCancellation()
-                    guard let component = components[movement.component.id] else {
-                        throw DomainValidationError.missingReference("CSV component")
-                    }
-                    let account = try index.account(movement.accountUnit)
-                    let counterparty = try index.counterparty(component.counterparty)
-                    let fields =
-                        prefix(
-                            snapshot, id: event.id.rawValue, kind: "movement", date: event.dates.financialDate,
-                            state: event.metadata.state)
-                        + [
-                            .scalar(component.id.rawValue.uuidString), .scalar(component.purpose.rawValue),
-                            .scalar(component.amount.amount.canonicalString), .scalar(component.amount.currency.code),
-                            .scalar(movement.id.rawValue.uuidString),
-                            .scalar(movement.accountUnit.id.rawValue.uuidString),
-                            .scalar(account.id.rawValue.uuidString), .text(account.name),
-                            .scalar(movement.amount.amount.canonicalString),
-                            .scalar(movement.amount.currency.code), .scalar(counterparty?.id.rawValue.uuidString ?? ""),
-                            .text(counterparty?.name ?? ""), .text(event.content.note ?? ""),
-                        ]
-                    try append(fields + Self.noAllocation, to: &bytes)
-                }
-                for part in event.content.classifications {
-                    try Task.checkCancellation()
-                    guard let component = components[part.component.id] else {
-                        throw DomainValidationError.missingReference("CSV component")
-                    }
-                    let fields = try allocationFields(
-                        part, component: component, event: event, snapshot: snapshot, index: index)
-                    try append(fields, to: &bytes)
-                }
+                try append(event, snapshot: snapshot, index: index, to: &bytes)
             }
         }
         return bytes
+    }
+    private func append(
+        _ event: LedgerEvent, snapshot: NativeDataBookSnapshot, index: NativeCSVBookIndex, to bytes: inout Data
+    ) throws {
+        let components = Dictionary(uniqueKeysWithValues: event.components.map { ($0.id, $0) })
+        var emitted = Set<EntityID<EventComponent>>()
+        for movement in event.movements.sorted(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) {
+            try Task.checkCancellation()
+            guard let component = components[movement.component.id] else {
+                throw DomainValidationError.missingReference("CSV component")
+            }
+            let amount = emitted.insert(component.id).inserted ? component.amount : nil
+            let account = try index.account(movement.accountUnit)
+            let counterparty = try index.counterparty(component.counterparty)
+            let fields =
+                prefix(
+                    snapshot, id: event.id.rawValue, kind: "movement", date: event.dates.financialDate,
+                    state: event.metadata.state)
+                + [
+                    .scalar(component.id.rawValue.uuidString), .scalar(component.purpose.rawValue),
+                    .scalar(amount?.amount.canonicalString ?? ""), .scalar(amount?.currency.code ?? ""),
+                    .scalar(movement.id.rawValue.uuidString), .scalar(movement.accountUnit.id.rawValue.uuidString),
+                    .scalar(account.id.rawValue.uuidString), .text(account.name),
+                    .scalar(movement.amount.amount.canonicalString),
+                    .scalar(movement.amount.currency.code), .scalar(counterparty?.id.rawValue.uuidString ?? ""),
+                    .text(counterparty?.name ?? ""), .text(event.content.note ?? ""),
+                ]
+            try append(fields + Self.noAllocation, to: &bytes)
+        }
+        for part in event.content.classifications {
+            try Task.checkCancellation()
+            guard let component = components[part.component.id] else {
+                throw DomainValidationError.missingReference("CSV component")
+            }
+            try append(
+                allocationFields(part, component: component, event: event, snapshot: snapshot, index: index),
+                to: &bytes)
+        }
     }
     private func allocationFields(
         _ part: ClassificationSplit, component: EventComponent, event: LedgerEvent,

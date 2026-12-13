@@ -285,18 +285,24 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.backup.confirm")
                 }
-                Button {
-                    Task { await session.clearReview() }
-                } label: {
-                    Text.shell("Keep review for later")
-                }
-                .buttonStyle(.actionCapsule)
+                keepReview
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
     }
 
     private extension NativeDataExport {
+        private var keepReview: some View {
+            Button {
+                Task { await session.clearReview() }
+            } label: {
+                Text.shell("Keep review for later")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(session.isBusy)
+            .accessibilityIdentifier("native.data.export.defer")
+        }
+
         private func result(_ delivery: NativeDataDeliverySnapshot) -> some View {
             Section {
                 NativeDataDeliveryStatus(state: delivery.state)
@@ -330,6 +336,9 @@
                     .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy || !session.canDisclose)
                     .accessibilityIdentifier("native.data.export.save")
+                    if delivery.state == .ready || delivery.state == .cancelled {
+                        keepReview
+                    }
                 }
             }
         }

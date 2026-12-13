@@ -12,7 +12,7 @@
 
     extension View {
         func nativeAddSheet(
-            isPresented: Binding<Bool>, initial: AddSheet.InitialSource? = nil,
+            isPresented: Binding<Bool>, initial: EntrySource? = nil,
             onDismiss: @escaping () -> Void = {}, onPresentationChange: @escaping (Bool) -> Void = { _ in }
         ) -> some View {
             background {
@@ -26,9 +26,10 @@
 
     private struct NativeAddSheetPresentation: UIViewControllerRepresentable {
         @Binding var isPresented: Bool
-        let initial: AddSheet.InitialSource?
+        let initial: EntrySource?
         let onDismiss: () -> Void
         let onPresentationChange: (Bool) -> Void
+        @Environment(RouteDestination.self) private var routes
         @Environment(\.self) private var environment
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -42,7 +43,7 @@
         ) {
             controller.request(
                 isPresented: $isPresented, initial: initial,
-                environment: NativeAddSheetEnvironment(environment, ledger: ledger, shell: shell),
+                environment: NativeAddSheetEnvironment(environment, ledger: ledger, shell: shell, routes: routes),
                 onDismiss: onDismiss, onPresentationChange: onPresentationChange
             )
         }
@@ -56,7 +57,7 @@
     private final class NativeAddSheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
         private var binding: Binding<Bool>?
         private var environment: NativeAddSheetEnvironment?
-        private var initial: AddSheet.InitialSource?
+        private var initial: EntrySource?
         private var onDismiss: () -> Void = {}
         private var onPresentationChange: (Bool) -> Void = { _ in }
         private var pending: Task<Void, Never>?
@@ -86,7 +87,7 @@
         }
 
         func request(
-            isPresented: Binding<Bool>, initial: AddSheet.InitialSource?, environment: NativeAddSheetEnvironment,
+            isPresented: Binding<Bool>, initial: EntrySource?, environment: NativeAddSheetEnvironment,
             onDismiss: @escaping () -> Void, onPresentationChange: @escaping (Bool) -> Void
         ) {
             guard mounted else { return }
@@ -245,6 +246,7 @@
     @MainActor
     private struct NativeAddSheetEnvironment {
         let ledger: NativeLedgerSession
+        let routes: RouteDestination
         let shell: ShellState
         let locale: Locale
         let dynamicTypeSize: DynamicTypeSize
@@ -256,12 +258,14 @@
         let currency: NativeCurrencySession?
         let referenceDate: Date?
         let capture: NativeCaptureServices?
+        let selectedFiles: (any NativeSelectedFileReading & NativeSpreadsheetFiles)?
         let attachments: (any NativeAttachmentStore)?
         let attachmentsUnavailable: Bool
         let writable: Bool
         let lock: AppLockSession?
 
-        init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState) {
+        init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState, routes: RouteDestination) {
+            self.routes = routes
             self.ledger = ledger
             self.shell = shell
             locale = values.locale
@@ -274,6 +278,7 @@
             currency = values.nativeCurrencySession
             referenceDate = values.nativeOverviewReferenceDate
             capture = values.nativeCaptureServices
+            selectedFiles = values.nativeSelectedFiles
             attachments = values.nativeAttachmentStore
             attachmentsUnavailable = values.nativeAttachmentsUnavailable
             writable = values.nativeBookWritable
@@ -282,7 +287,7 @@
 
         func content(_ sheet: AddSheet) -> AnyView {
             AnyView(
-                sheet.environment(ledger).environment(shell)
+                sheet.environment(ledger).environment(shell).environment(routes)
                     .environment(\.locale, locale)
                     .environment(\.dynamicTypeSize, dynamicTypeSize)
                     .environment(\.amountsHidden, hidden)
@@ -293,6 +298,7 @@
                     .environment(\.nativeCurrencySession, currency)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeCaptureServices, capture)
+                    .environment(\.nativeSelectedFiles, selectedFiles)
                     .environment(\.nativeAttachmentStore, attachments)
                     .environment(\.nativeAttachmentsUnavailable, attachmentsUnavailable)
                     .environment(\.nativeBookWritable, writable)

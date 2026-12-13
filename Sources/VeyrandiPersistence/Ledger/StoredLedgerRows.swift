@@ -111,11 +111,12 @@ enum LedgerRows {
             "importedReceipts", old.execution.importedReceipts, book.execution.importedReceipts,
             LedgerWireImportedReceipt.init)
         try writer.identified(
-            "journal", (old.journal, book.journal), appendOnly: command != nil,
+            "journal", (old.execution.journalRows, book.execution.journalRows), appendOnly: command != nil,
             key: { $0.command.identity.operationID }, LedgerWireJournal.init)
         try writer.update("trash", old.trash, book.trash, LedgerWireTrash.init)
         try writer.update(
-            "revisions", old.revisions, book.revisions, from: command == nil ? 0 : old.revisions.count,
+            "revisions", old.execution.revisionRows, book.execution.revisionRows,
+            from: command == nil ? 0 : old.execution.revisionRows.count,
             LedgerWireRevision.init)
         header.generation = book.generation.rawValue
         header.token = UUID()
@@ -128,7 +129,19 @@ private struct LedgerRowWriter {
     let encoder = JSONEncoder()
 
     func events(from old: LedgerBook, to book: LedgerBook, command: LedgerCommand?) throws {
-        let addedEvents = book.events.count - old.events.count
+        let addedEvents = book.eventRows.count - old.eventRows.count
+        if addedEvents == 0, let command, command.operations.count == 1,
+            case .event(let event) = command.operations[0], let offset = old.position(of: event.id),
+            offset == book.position(of: event.id)
+        {
+            let row = try stored("events", id: event.id.rawValue)
+            guard row.position == offset else { throw LedgerPersistenceError.invalidArchive }
+            let packed = LedgerHistoryPayload.pack(
+                try encoder.encode(LedgerWireEvent(book.eventRows[offset])), section: "events")
+            row.payload = packed.bytes
+            row.expandedSize = packed.expandedSize
+            return
+        }
         let appendedEvents =
             command.map { command in
                 addedEvents == command.operations.count
@@ -137,12 +150,22 @@ private struct LedgerRowWriter {
                     }
             } ?? false
         try identified(
-            "events", (old.events, book.events), appendOnly: appendedEvents,
+            "events", (old.eventRows, book.eventRows), appendOnly: appendedEvents,
             key: { $0.id.rawValue }, LedgerWireEvent.init)
     }
 
-    func identified<Value: Equatable, Wire: Encodable>(
-        _ section: String, _ change: ([Value], [Value]), appendOnly: Bool,
+    func stored(_ section: String, id: UUID) throws -> StoredLedgerRecord {
+        let space = header.spaceID
+        let name = id.uuidString
+        let rows = try context.fetch(
+            FetchDescriptor<StoredLedgerRecord>(
+                predicate: #Predicate { $0.spaceID == space && $0.section == section && $0.rowKey == name }))
+        guard rows.count == 1, let row = rows.first else { throw LedgerPersistenceError.invalidArchive }
+        return row
+    }
+
+    func identified<Value, Wire: Encodable>(
+        _ section: String, _ change: (LedgerPages<Value>, LedgerPages<Value>), appendOnly: Bool,
         key: (Value) -> UUID, _ wire: (Value) throws -> Wire
     ) throws {
         let space = header.spaceID
@@ -153,21 +176,13 @@ private struct LedgerRowWriter {
         if !appendOnly {
             for (offset, item) in before.enumerated() { previous[key(item)] = offset }
         }
-        func stored(_ id: UUID) throws -> StoredLedgerRecord {
-            let name = id.uuidString
-            let rows = try context.fetch(
-                FetchDescriptor<StoredLedgerRecord>(
-                    predicate: #Predicate { $0.spaceID == space && $0.section == section && $0.rowKey == name }))
-            guard rows.count == 1, let row = rows.first else { throw LedgerPersistenceError.invalidArchive }
-            return row
-        }
         for position in start..<after.count {
             let item = after[position]
             let id = key(item)
             if let offset = previous.removeValue(forKey: id) {
                 let changed = before[offset] != item
                 guard changed || position != offset else { continue }
-                let row = try stored(id)
+                let row = try stored(section, id: id)
                 row.position = position
                 if changed {
                     let packed = LedgerHistoryPayload.pack(try encoder.encode(wire(item)), section: section)
@@ -183,7 +198,7 @@ private struct LedgerRowWriter {
             }
         }
         for id in previous.keys {
-            context.delete(try stored(id))
+            context.delete(try stored(section, id: id))
             header.rowCount -= 1
         }
     }
@@ -195,9 +210,9 @@ private struct LedgerRowWriter {
         try update(section, previous, current) { $0 }
     }
 
-    func update<Value: Equatable, Wire: Encodable>(
-        _ section: String, _ before: [Value], _ after: [Value], from position: Int = 0, _ wire: (Value) throws -> Wire
-    ) throws {
+    func update<Rows: RandomAccessCollection, Wire: Encodable>(
+        _ section: String, _ before: Rows, _ after: Rows, from position: Int = 0, _ wire: (Rows.Element) throws -> Wire
+    ) throws where Rows.Index == Int, Rows.Element: Equatable {
         let space = header.spaceID
         for position in position..<max(before.count, after.count) {
             let hadValue = position < before.count

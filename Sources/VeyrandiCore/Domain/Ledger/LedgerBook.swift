@@ -4,13 +4,16 @@ public struct LedgerBook: Hashable, Sendable {
     public let accounts: [Account]
     public let units: [AccountUnit]
     public let openings: [AccountOpening]
-    public let events: [LedgerEvent]
+    public let eventRows: LedgerPages<LedgerEvent>
+    public var events: [LedgerEvent] { eventRows.array }
     public let reconciliations: [Reconciliation]
     public let catalog: LedgerCatalog
     public let planning: PlanningCatalog
     public let capital: LedgerCapitalCatalog
+    var owners: [LedgerEntityReference: RecordMetadata] = [:]
     let index: LedgerBookIndex
-    var amountBounds = LedgerAmountBounds()
+    let expenseLinks: LedgerExpenseLinks
+    var amounts = LedgerMonetaryIndex()
     public let execution: LedgerExecutionState
     public var journal: [LedgerCommandRecord] { execution.journal }
     public var trash: [LedgerTrashEntry] { execution.trash }
@@ -28,12 +31,13 @@ public struct LedgerBook: Hashable, Sendable {
         self.accounts = accounts
         self.units = units
         self.openings = openings
-        self.events = events
+        eventRows = LedgerPages(events)
         self.reconciliations = reconciliations
         self.catalog = catalog
         self.planning = planning
         self.capital = capital
         self.execution = execution
+        expenseLinks = LedgerExpenseLinks(planning: planning, capital: capital)
         index = Self.makeIndex(events: events, execution: execution)
         for account in accounts { try account.metadata.require(spaceID: spaceID) }
         let accountIDs = Set(accounts.map(\.id))
@@ -45,59 +49,19 @@ public struct LedgerBook: Hashable, Sendable {
         }
         for opening in openings { try opening.metadata.require(spaceID: spaceID) }
         for event in events { try event.metadata.require(spaceID: spaceID) }
-        amountBounds = try validateRead()
+        owners = ownerMetadata()
+        amounts = try validateRead()
     }
 
     public func balance(
         for unit: ScopedReference<AccountUnit>, asOf cutoff: FinancialDate
     ) throws -> LedgerUnitBalance {
         try unit.require(spaceID: spaceID)
-        guard units.contains(where: { $0.id == unit.id }) else {
-            throw DomainValidationError.missingReference("balance unit")
-        }
-        guard let opening = openings.first(where: { $0.accountUnit == unit && $0.metadata.state.hasFinancialEffect })
-        else {
-            return LedgerUnitBalance(unit: unit, cutoff: cutoff, basis: .unavailableOpening, deficit: nil)
-        }
-        let basis = try LedgerBalance.asOf(cutoff, opening: opening, events: events)
-        let deficit: Money?
-        if case .anchored(let money) = basis {
-            deficit = money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
-        } else {
-            deficit = nil
-        }
-        return LedgerUnitBalance(unit: unit, cutoff: cutoff, basis: basis, deficit: deficit)
+        return try amounts.balance(for: unit, asOf: cutoff)
     }
 
     public func balances(asOf cutoff: FinancialDate) throws -> [LedgerUnitBalance] {
-        guard Set(events.map(\.id)).count == events.count else { throw DomainValidationError.duplicateIdentity }
-        var openingByUnit: [ScopedReference<AccountUnit>: AccountOpening] = [:]
-        for opening in openings where opening.metadata.state.hasFinancialEffect {
-            if openingByUnit[opening.accountUnit] == nil { openingByUnit[opening.accountUnit] = opening }
-        }
-        var totals: [ScopedReference<AccountUnit>: Money] = [:]
-        for (unit, opening) in openingByUnit where cutoff >= opening.date { totals[unit] = opening.amount }
-        for event in events {
-            try event.metadata.require(spaceID: spaceID)
-            if case .trashed = event.metadata.state { continue }
-            for movement in event.movements {
-                guard let opening = openingByUnit[movement.accountUnit], let total = totals[movement.accountUnit],
-                    event.dates.financialDate >= opening.date, event.dates.financialDate <= cutoff
-                else { continue }
-                totals[movement.accountUnit] = try total.adding(movement.amount)
-            }
-        }
-        return units.map { unit in
-            let reference = ScopedReference<AccountUnit>(spaceID: spaceID, id: unit.id)
-            guard let opening = openingByUnit[reference] else {
-                return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unavailableOpening, deficit: nil)
-            }
-            guard cutoff >= opening.date, let money = totals[reference] else {
-                return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unknownBeforeOpening, deficit: nil)
-            }
-            let deficit = money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
-            return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .anchored(money), deficit: deficit)
-        }
+        try units.map { try amounts.balance(for: .init(spaceID: spaceID, id: $0.id), asOf: cutoff) }
     }
 }
 

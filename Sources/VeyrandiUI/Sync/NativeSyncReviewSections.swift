@@ -62,17 +62,25 @@
                         comparison(versions, rejected: false)
                         choices(versions)
                     }
-                case .unsupported, .same, .applied:
+                case .unsupported, .same, .applied, .incompatibleCategory:
+                    if versions.status == .incompatibleCategory, !hidden {
+                        comparison(versions, rejected: true)
+                        if versions.records.contains(where: { $0.current != nil }) {
+                            comparison(versions, rejected: false)
+                        }
+                    }
                     Section {
                         switch versions.status {
                         case .unsupported: Text.shell("This change cannot be compared here.")
+                        case .incompatibleCategory: Text.shell("The category no longer applies to this transaction.")
                         case .applied: Text.shell("Changes saved")
                         default: Text.shell("Both devices have the same version now.")
                         }
                         Button {
                             Task { await keep(versions, rejected: false) }
                         } label: {
-                            Text.shell(versions.status == .unsupported ? "Keep the current version" : "OK")
+                            let keep = versions.status == .unsupported || versions.status == .incompatibleCategory
+                            Text.shell(keep ? "Keep the current version" : "OK")
                         }
                         .disabled(session.busy)
                         .accessibilityIdentifier("native.sync.conflict.close")
@@ -146,7 +154,7 @@
                 related(review, rejected: rejected)
                 ForEach(Array(review.records.enumerated()), id: \.offset) { _, pair in
                     if let value = rejected ? pair.rejected : pair.current {
-                        record(value)
+                        record(value, review: review, rejected: rejected)
                     } else {
                         Text.shell("Deleted")
                     }
@@ -186,7 +194,9 @@
             }
         }
 
-        @ViewBuilder private func record(_ event: LedgerEvent) -> some View {
+        @ViewBuilder private func record(
+            _ event: LedgerEvent, review: NativeSyncConflictVersions, rejected: Bool
+        ) -> some View {
             NativeTransactionRow(event: event)
             lifecycle(event.metadata.state)
             if event.content.annotations.excludedFromReports { Text.shell("Excluded from reports") }
@@ -223,15 +233,14 @@
                         Text.shell("Location")
                     }
                 }
-                ForEach(event.components, id: \.id) { component in
-                    if let payee = component.counterparty,
-                        let name = catalog.counterparties.first(where: { $0.id == payee.id })?.name
-                    {
-                        LabeledContent {
-                            Text(verbatim: name)
-                        } label: {
-                            Text.shell("Payee")
-                        }
+                let assignments = review.displayedPayees(of: event, catalog: catalog, rejected: rejected)
+                ForEach(assignments, id: \.component.id) { component, name in
+                    LabeledContent {
+                        Text(verbatim: name)
+                    } label: {
+                        let text = Localizer(locale: locale)
+                        let role = text(String.LocalizationValue(component.purpose.nativeTitle))
+                        Text(verbatim: event.components.count == 1 ? text("Payee") : text("Payee") + " · " + role)
                     }
                 }
                 splits(event.content.classifications, catalog: catalog)

@@ -17,10 +17,9 @@ public final class NativeLedgerSession {
     private let planningDraftStore: any NativePlanningDraftStore
     public let entryDefaultsStore: any NativeEntryDefaultsStore
     public let now: @Sendable () -> Date
-    public private(set) var financialRead: FinancialEngineRead? {
-        didSet { lifeTimeRefunds = NativeLifeTimeRefunds(events: financialRead?.ledger.events ?? []) }
-    }
-    private(set) var lifeTimeRefunds: NativeLifeTimeRefunds = NativeLifeTimeRefunds(events: [])
+    private var projection: LedgerProjection?
+    public var financialRead: FinancialEngineRead? { projection?.read }
+    var lifeTimeRefunds: NativeLifeTimeRefunds { projection?.refunds ?? .init(events: []) }
     public var book: LedgerBook? { financialRead?.ledger }
     public private(set) var isLoading = false
     public private(set) var isSaving = false
@@ -80,13 +79,18 @@ public final class NativeLedgerSession {
         do {
             let accepted = try await repository.read(spaceID: spaceID)
             try Task.checkCancellation()
-            financialRead = accepted
+            await install(accepted)
             failure = nil
             await reconcileReviews(accepted)
         } catch is CancellationError {
         } catch {
             if failure != .unknownOutcome { failure = .open }
         }
+    }
+
+    private func install(_ read: FinancialEngineRead) async {
+        guard projection?.read.basis != read.basis else { return }
+        projection = await LedgerProjection.make(read)
     }
 
     private func waitForLoad() async {
@@ -105,7 +109,7 @@ public final class NativeLedgerSession {
         var retaining = false
         do {
             let source = try await commands.source(for: expectedBasis, in: spaceID)
-            financialRead = source
+            await install(source)
             if source.ledger.accepted(command) {
                 await reconcileReviews(source)
                 failure = nil
@@ -147,13 +151,13 @@ public final class NativeLedgerSession {
     private func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Bool {
         switch await commands.commit(review, at: instant) {
         case .accepted(let read):
-            financialRead = read
+            await install(read)
             failure = nil
             storageFull = false
             await reconcileReviews(read)
             return true
         case .rejected(let read, let error):
-            financialRead = read
+            await install(read)
             failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
             storageFull = NativeStorageFull.matches(error)
         case .changedAuthority:
@@ -228,7 +232,7 @@ extension NativeLedgerSession {
             let review = try await retain(command, expectedBasis: expectedBasis, source: source, at: instant)
             retaining = false
             try Task.checkCancellation()
-            financialRead = source
+            await install(source)
             failure = nil
             return review
         } catch {
@@ -254,7 +258,7 @@ extension NativeLedgerSession {
                     operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
                 : try await executor.abandon(
                     operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
-            financialRead = accepted.read
+            await install(accepted.read)
             await reconcileReviews(accepted.read)
             failure = nil
             return accepted.disposition == .saved ? .saved : .discarded
@@ -289,5 +293,14 @@ extension NativeLedgerSession {
 
     public func discardPlanningDraft(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
         try await planningDraftStore.discard(draft, expectedRevision: expectedRevision)
+    }
+}
+
+private struct LedgerProjection: Sendable {
+    let read: FinancialEngineRead
+    let refunds: NativeLifeTimeRefunds
+
+    @concurrent static func make(_ read: FinancialEngineRead) async -> Self {
+        .init(read: read, refunds: .init(ledger: read.ledger))
     }
 }

@@ -186,8 +186,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Budget pace
 
-- Owner decision 2026-11-09: each planned payment counts in full on its due day. The rest of the capacity, never below zero, spreads evenly over the calendar days. Values are exact; the caller rounds for display. (`Sources/VeyrandiCore/Domain/Planning/BudgetEvenPace.swift`)
-- Charges follow the budget rules with descendant categories (F-035). The lowest rank wins and an excluding rule drops the payment. A payment without a rate adds a gap and no charge. A planned payment has no tags or contexts, so a rule that selects by them adds a gap. An estimated payment counts at its planned amount. (`Sources/VeyrandiCore/Domain/Planning/BudgetEvenPace.swift`)
+- Owner decision 2026-11-09: each planned payment counts in full on its due day. The rest of the capacity, never below zero, spreads evenly over the calendar days. Values are exact; the caller rounds for display. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEvenPace.swift`)
+- Charges follow the budget rules with descendant categories (F-035). The lowest rank wins and an excluding rule drops the payment. A payment without a rate adds a gap and no charge. A planned payment has no tags or contexts, so a rule that selects by them adds a gap. An estimated payment counts at its planned amount. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEvenPace.swift`)
 
 ### VeyrandiCore: Budget periods
 
@@ -196,32 +196,32 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Budgets
 
-- A card purchase moves funding to the repayment reserve while spending counts it in full. The move must not shrink the capacity a second time. (`Sources/VeyrandiCore/Domain/Planning/BudgetCashFunding.swift`)
-- An allocation counts when its period lies inside the budget period, or when it has no period and the budget period contains the cutoff. A disjoint allocation belongs to another period. Anything else cannot be attributed without inventing a split. (`Sources/VeyrandiCore/Domain/Planning/BudgetCashFunding.swift`)
-- Outstanding and assigned amounts depend only on the target allocations, their uses and rates. A gap blocks only when it concerns the source unit or a target allocation currency. (`Sources/VeyrandiCore/Domain/Planning/BudgetCashFunding.swift`)
-- dailySpending uses the same index and per-entry function as evaluate, so the days add up to the period spending and a gap is the same gap. A day appears only with nonzero net spending. Days after the cutoff are absent. An inactive budget or period gives no value. (`Sources/VeyrandiCore/Domain/Planning/BudgetDailySpending.swift`)
-- The stored period decides the dates and state, not the copy that the caller holds. (`Sources/VeyrandiCore/Domain/Planning/BudgetDailySpending.swift`)
-- The context captures every input revision of the input, so a result names exactly what it read. (`Sources/VeyrandiCore/Domain/Planning/BudgetEngine.swift`)
-- A threshold needs a positive stated capacity. Carry alone gives no ratio. (`Sources/VeyrandiCore/Domain/Planning/BudgetEngineState.swift`)
-- Carry is provisional when the period ends after the cutoff or when the carry it received was provisional. (`Sources/VeyrandiCore/Domain/Planning/BudgetEngineState.swift`)
+- A card purchase moves funding to the repayment reserve while spending counts it in full. The move must not shrink the capacity a second time. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetCashFunding.swift`)
+- An allocation counts when its period lies inside the budget period, or when it has no period and the budget period contains the cutoff. A disjoint allocation belongs to another period. Anything else cannot be attributed without inventing a split. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetCashFunding.swift`)
+- Outstanding and assigned amounts depend only on the target allocations, their uses and rates. A gap blocks only when it concerns the source unit or a target allocation currency. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetCashFunding.swift`)
+- dailySpending uses the same index and per-entry function as evaluate, so the days add up to the period spending and a gap is the same gap. A day appears only with nonzero net spending. Days after the cutoff are absent. An inactive budget or period gives no value. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetDailySpending.swift`)
+- The stored period decides the dates and state, not the copy that the caller holds. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetDailySpending.swift`)
+- The context captures every input revision of the input, so a result names exactly what it read. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEngine.swift`)
+- A threshold needs a positive stated capacity. Carry alone gives no ratio. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEngineState.swift`)
+- Carry is provisional when the period ends after the cutoff or when the carry it received was provisional. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEngineState.swift`)
 - A move counts only between two live envelopes. The capacities of a period then add up to the limits. (`Sources/VeyrandiCore/Domain/Planning/BudgetEnvelopes.swift`)
 - A rule without financial effect is no envelope. The engine ignores it, so the total ignores it too. (`Sources/VeyrandiCore/Domain/Planning/BudgetEnvelopes.swift`)
 - An envelope of a category counts its descendants. No envelope category may be an ancestor of another in the same budget. Otherwise the child spending counts twice. (`Sources/VeyrandiCore/Domain/Planning/BudgetEnvelopes.swift`)
-- Cash assignment mode takes its capacity only from funding. An expense-limit mode takes none. (`Sources/VeyrandiCore/Domain/Planning/BudgetSpending.swift`)
-- Budget spending counts expense, fee, retained deposit, refund (which reduces spending) and paid interest (F-035). Interest that is both paid and received throws. (`Sources/VeyrandiCore/Domain/Planning/BudgetSpending.swift`)
-- A budget has no share rule. A match through an apportioned link cannot be counted. (`Sources/VeyrandiCore/Domain/Planning/BudgetSpending.swift`)
-- The period total and the per-day spending both sum through accumulate. The days add up to the period total and a gap is the same gap. (`Sources/VeyrandiCore/Domain/Planning/BudgetSpending.swift`)
-- An entry without a day on the selected date basis adds a gap instead of spending. (`Sources/VeyrandiCore/Domain/Planning/BudgetSpending.swift`)
+- Cash assignment mode takes its capacity only from funding. An expense-limit mode takes none. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetSpending.swift`)
+- Budget spending counts expense, fee, retained deposit, refund (which reduces spending) and paid interest (F-035). Interest that is both paid and received throws. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetSpending.swift`)
+- A budget has no share rule. A match through an apportioned link cannot be counted. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetSpending.swift`)
+- The period total and the per-day spending both sum through accumulate. The days add up to the period total and a gap is the same gap. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetSpending.swift`)
+- An entry without a day on the selected date basis adds a gap instead of spending. (`Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetSpending.swift`)
 - The allowance divides capacity over the days left, today included. A negative capacity counts as zero and its deficit is kept apart. Before the period all days count. After it there is no allowance. (`Sources/VeyrandiCore/Domain/Planning/DailyAllowance.swift`)
 
 ### VeyrandiCore: Card funding
 
 - readFundingShortage is the shortage of the whole funding read, not of this card reserve. (`Sources/VeyrandiCore/Domain/Planning/CardFundingModels.swift`)
-- A duplicate ID keeps the first record, as a linear search would. (`Sources/VeyrandiCore/Domain/Planning/CardFundingValidation.swift`)
-- A binding needs an effective debt repayment target. The reserve rules of an allocation accept any target. (`Sources/VeyrandiCore/Domain/Planning/CardFundingValidation.swift`)
-- The failure stays unthrown until a purchase-side check needs it. Link checks then keep their earlier errors. (`Sources/VeyrandiCore/Domain/Planning/CardFundingValidation.swift`)
-- Coverage runs after every link matches its use. A wrong link then reports a conflict before a cap error. (`Sources/VeyrandiCore/Domain/Planning/CardFundingValidation.swift`)
-- A foreign payment has a paid part and a separate received part with no record tying them. It is unambiguous only when the event has a single paid principal part. (`Sources/VeyrandiCore/Domain/Planning/CardPaymentEvidence.swift`)
+- A duplicate ID keeps the first record, as a linear search would. (`Sources/VeyrandiCore/Domain/Evaluation/CardFunding/CardFundingValidation.swift`)
+- A binding needs an effective debt repayment target. The reserve rules of an allocation accept any target. (`Sources/VeyrandiCore/Domain/Evaluation/CardFunding/CardFundingValidation.swift`)
+- The failure stays unthrown until a purchase-side check needs it. Link checks then keep their earlier errors. (`Sources/VeyrandiCore/Domain/Evaluation/CardFunding/CardFundingValidation.swift`)
+- Coverage runs after every link matches its use. A wrong link then reports a conflict before a cap error. (`Sources/VeyrandiCore/Domain/Evaluation/CardFunding/CardFundingValidation.swift`)
+- A foreign payment has a paid part and a separate received part with no record tying them. It is unambiguous only when the event has a single paid principal part. (`Sources/VeyrandiCore/Domain/Evaluation/CardFunding/CardPaymentEvidence.swift`)
 
 ### VeyrandiCore: Classification
 
@@ -246,16 +246,16 @@ the decisions here. Each entry names the file that holds the code.
 - inactive names records whose accepted consumption does not count: a removed record, or a record that a correction lowered below its consumed total. Their money stays allocated. (`Sources/VeyrandiCore/Domain/Planning/FundingUseResolution.swift`)
 - A retained deposit is cash-neutral. The deposit exposure already consumed the funding. (`Sources/VeyrandiCore/Domain/Planning/FundingUseResolution.swift`)
 - A removed record spent nothing. Its consumption does not count and the money stays allocated. (`Sources/VeyrandiCore/Domain/Planning/FundingUseResolution.swift`)
-- Uses accepted earlier in the command count. One command can therefore draw on several allocations of a plan. (`Sources/VeyrandiCore/Domain/Planning/ReviewedPlanFundingUse.swift`)
+- Uses accepted earlier in the command count. One command can therefore draw on several allocations of a plan. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedPlanFundingUse.swift`)
 
 ### VeyrandiCore: Goals
 
-- A goal release ends only the reservation for the goal. The cash stays in its account. (`Sources/VeyrandiCore/Domain/Planning/ReviewedGoalRelease.swift`)
+- A goal release ends only the reservation for the goal. The cash stays in its account. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedGoalRelease.swift`)
 
 ### VeyrandiCore: Money rounding
 
 - Coverage is evidence for one aggregate native posting. Quantization occurs once after exact conversion and addition. (`Sources/VeyrandiCore/Domain/Planning/FundingActualCoverage.swift`)
-- The total is quantized once, half-even, to the minor unit. It is then comparable with a declared Money amount. (`Sources/VeyrandiCore/Domain/Planning/PlanActualDeposit.swift`)
+- The total is quantized once, half-even, to the minor unit. It is then comparable with a declared Money amount. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanActualDeposit.swift`)
 
 ### VeyrandiCore: Obligation calendar
 
@@ -302,11 +302,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Plans
 
-- Entries sort by actual identifier. The first defect found then does not depend on hashing. (`Sources/VeyrandiCore/Domain/Planning/PlanActualDeposit.swift`)
-- The returns and retentions of a cost with an exposure are valued from its accepted settlements. (`Sources/VeyrandiCore/Domain/Planning/PlanActualEngine.swift`)
-- A removed record, or a record corrected below the total of its links, keeps its links, but they pay nothing. The function removes them and adds one gap for each. (`Sources/VeyrandiCore/Domain/Planning/PlanActualEngine.swift`)
-- A refund beyond the payments of its cost is data that the totals cannot explain. The code reports it and does not clamp it. (`Sources/VeyrandiCore/Domain/Planning/PlanActualState.swift`)
-- Completion uses the same rule as the plan cost engine: an effective plan cannot select a variant without effect. (`Sources/VeyrandiCore/Domain/Planning/PlanCompletionEngine.swift`)
+- Entries sort by actual identifier. The first defect found then does not depend on hashing. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanActualDeposit.swift`)
+- The returns and retentions of a cost with an exposure are valued from its accepted settlements. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanActualEngine.swift`)
+- A removed record, or a record corrected below the total of its links, keeps its links, but they pay nothing. The function removes them and adds one gap for each. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanActualEngine.swift`)
+- A refund beyond the payments of its cost is data that the totals cannot explain. The code reports it and does not clamp it. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanActualState.swift`)
+- Completion uses the same rule as the plan cost engine: an effective plan cannot select a variant without effect. (`Sources/VeyrandiCore/Domain/Evaluation/PlanActuals/PlanCompletionEngine.swift`)
 
 ### VeyrandiCore: Recurrence
 
@@ -345,7 +345,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Subscription discovery
 
-- dominantCadence takes the cadence of all dates, or of the longest run that has one. A one-off purchase of a similar size must not break the series. The run must hold more than half of the dates and at least three, so three chance-spaced purchases are no subscription. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionDiscoveryCadence.swift`)
+- dominantCadence takes the cadence of all dates, or of the longest run that has one. A one-off purchase of a similar size must not break the series. The run must hold more than half of the dates and at least three, so three chance-spaced purchases are no subscription. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionDiscoveryCadence.swift`)
 
 ### VeyrandiCore: Subscription overlap
 
@@ -353,14 +353,14 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Subscriptions
 
-- Forecast clock and original facts are independent of later display settings. (`Sources/VeyrandiCore/Domain/Planning/ReviewedSubscriptionOwner.swift`)
-- A link without financial effect, or a link of another subscription, needs only a known owner and actual. The other subscription own evaluation checks its association. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionActualValidation.swift`)
-- A record with an active subscription link is already matched. It is not a candidate. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionChargeCheck.swift`)
-- The calendar expands only an active rule and active terms. Anything else would read as a known zero. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionCostEngine.swift`)
-- The nominal slot date selects the price term and is the reported date. A moved due date changes neither. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionCostEngine.swift`)
-- Terms that all ended before the date mean the subscription costs nothing then. A hole or a start after the date stays unknown. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionCostState.swift`)
-- A charge starts a new amount cluster when it is more than four times the smallest amount of the current cluster. A variable price stays together and a one-off purchase of a very different size does not. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionDiscovery.swift`)
-- A monthly series sits on its largest observed day, or on the last day of a month that is shorter. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionDiscovery.swift`)
+- Forecast clock and original facts are independent of later display settings. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedSubscriptionOwner.swift`)
+- A link without financial effect, or a link of another subscription, needs only a known owner and actual. The other subscription own evaluation checks its association. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionActualValidation.swift`)
+- A record with an active subscription link is already matched. It is not a candidate. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionChargeCheck.swift`)
+- The calendar expands only an active rule and active terms. Anything else would read as a known zero. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionCostEngine.swift`)
+- The nominal slot date selects the price term and is the reported date. A moved due date changes neither. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionCostEngine.swift`)
+- Terms that all ended before the date mean the subscription costs nothing then. A hole or a start after the date stays unknown. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionCostState.swift`)
+- A charge starts a new amount cluster when it is more than four times the smallest amount of the current cluster. A variable price stays together and a one-off purchase of a very different size does not. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionDiscovery.swift`)
+- A monthly series sits on its largest observed day, or on the last day of a month that is shorter. (`Sources/VeyrandiCore/Domain/Evaluation/SubscriptionAnalysis/SubscriptionDiscovery.swift`)
 
 ### VeyrandiCore: Time zones
 
@@ -382,13 +382,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Accessibility contrast
 
-- The destructive role alone draws system red at 3.5:1 on a light row. The token color meets the 4.5 floor. (`Sources/VeyrandiUI/Planning/NativeBudgetRemoveSection.swift`)
+- The destructive role alone draws system red at 3.5:1 on a light row. The token color meets the 4.5 floor. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
 
 ### VeyrandiUI: Accessibility layout
 
-- At an accessibility text size one line has no room, and the Expand label would break between its letters. (`Sources/VeyrandiUI/Planning/NativePlanningAgendaSection.swift`)
+- At an accessibility text size one line has no room, and the Expand label would break between its letters. (`Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift`)
 - The 44 pt target reaches over the card padding through a negative padding, so the header line keeps the height of its text. (`Sources/VeyrandiUI/Planning/NativePlanningLeadSection.swift`)
-- The spoke label keeps its 44 pt target. Its text stops growing at the first accessibility Dynamic Type size. (`Sources/VeyrandiUI/Planning/NativeRadialPlanChart.swift`)
+- The spoke label keeps its 44 pt target. Its text stops growing at the first accessibility Dynamic Type size. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanChart.swift`)
 
 ### VeyrandiUI: Amount display
 
@@ -396,26 +396,26 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Budget Undo
 
-- The notice has no timer. It stays until the next budget write or a dismiss. An Undo with an unknown save outcome keeps the notice until a retry settles it. (`Sources/VeyrandiUI/Planning/NativeBudgetUndoNotice.swift`)
-- A retry of an Undo sends the same command, so it cannot apply twice. (`Sources/VeyrandiUI/Planning/NativeBudgetUndoNotice.swift`)
-- A failed Undo stays a reviewed command that Unfinished changes can save later. A notice that goes away takes the command back, so an Undo that the person no longer sees cannot apply. (`Sources/VeyrandiUI/Planning/NativeBudgetUndoNotice.swift`)
-- A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong write. (`Sources/VeyrandiUI/Planning/NativeCashBudgetAssignmentForm.swift`)
-- A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong write. (`Sources/VeyrandiUI/Planning/NativeCashBudgetUseForm.swift`)
+- The notice has no timer. It stays until the next budget write or a dismiss. An Undo with an unknown save outcome keeps the notice until a retry settles it. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetUndoNotice.swift`)
+- A retry of an Undo sends the same command, so it cannot apply twice. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetUndoNotice.swift`)
+- A failed Undo stays a reviewed command that Unfinished changes can save later. A notice that goes away takes the command back, so an Undo that the person no longer sees cannot apply. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetUndoNotice.swift`)
+- A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong write. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetAssignmentForm.swift`)
+- A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong write. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetUseForm.swift`)
 
 ### VeyrandiUI: Budget commands
 
-- Removing a budget uses one reviewed command. A retry sends the same command, so it cannot apply twice. While the save outcome is unknown, the page cannot close. (`Sources/VeyrandiUI/Planning/NativeBudgetRemoveSection.swift`)
-- A failed or unknown removal stays a reviewed command that Unfinished changes can save later. The page settles it first when it leaves. (`Sources/VeyrandiUI/Planning/NativeBudgetRemoveSection.swift`)
-- The settle task keeps the session and the notice after the page closes, so a stored removal still posts its Undo. (`Sources/VeyrandiUI/Planning/NativeBudgetRemoveSection.swift`)
+- Removing a budget uses one reviewed command. A retry sends the same command, so it cannot apply twice. While the save outcome is unknown, the page cannot close. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
+- A failed or unknown removal stays a reviewed command that Unfinished changes can save later. The page settles it first when it leaves. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
+- The settle task keeps the session and the notice after the page closes, so a stored removal still posts its Undo. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained, for example when its stage failed. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeBudgetSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetAssignmentSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetReviewSubmission.swift`)
+- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetReviewSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetUseSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeGoalAssignmentSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeGoalSubmission.swift`)
-- A failed Undo keeps its command, and a retry sends that command again. Only a conflict, which the store can never apply, is taken back and prepared again from the current read. (`Sources/VeyrandiUI/Planning/NativeSubscriptionLifecycleForm.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeSubscriptionSubmission.swift`)
+- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningSubmission.swift`)
+- A failed Undo keeps its command, and a retry sends that command again. Only a conflict, which the store can never apply, is taken back and prepared again from the current read. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionLifecycleForm.swift`)
+- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionSubmission.swift`)
 
 ### VeyrandiUI: Budget pace
 
@@ -467,44 +467,44 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Cash budget
 
-- An allocation that was used, released, or moved in full has nothing left to act on. The row shows what remains, not what was first assigned. (`Sources/VeyrandiUI/Planning/NativeCashBudgetDetail.swift`)
-- The pool never counts expected income and credit. (`Sources/VeyrandiUI/Planning/NativeCashBudgetDetail.swift`)
-- A new move review takes the current records and the current financial day. Core refuses a move whose review day is not today, and a changed source record makes the stored review a conflict. (`Sources/VeyrandiUI/Planning/NativeCashBudgetMoveForm.swift`)
-- A new proposal review takes the current financial day. Core refuses a proposal whose review day is not today, so a draft resumed on a later day could never save with its stored day. (`Sources/VeyrandiUI/Planning/NativeCashBudgetProposalForm.swift`)
+- An allocation that was used, released, or moved in full has nothing left to act on. The row shows what remains, not what was first assigned. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetDetail.swift`)
+- The pool never counts expected income and credit. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetDetail.swift`)
+- A new move review takes the current records and the current financial day. Core refuses a move whose review day is not today, and a changed source record makes the stored review a conflict. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetMoveForm.swift`)
+- A new proposal review takes the current financial day. Core refuses a proposal whose review day is not today, so a draft resumed on a later day could never save with its stored day. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetProposalForm.swift`)
 
 ### VeyrandiUI: Charts accessibility
 
-- Two subscriptions can share a name. The audio graph needs one category for each spoke, so the names are made unique. (`Sources/VeyrandiUI/Planning/NativeRadialPlanChart.swift`)
+- Two subscriptions can share a name. The audio graph needs one category for each spoke, so the names are made unique. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanChart.swift`)
 
 ### VeyrandiUI: Goal commands
 
-- A save with an unknown outcome keeps its command. A retry sends the same command again, not a new one. (`Sources/VeyrandiUI/Planning/NativeGoalContributionSection.swift`)
-- Each Save prepares a new command under the operation of the sheet. A refused command must leave no kept review, so commitOnce takes it back. Only an unknown outcome keeps its command, and the next Save sends it again. (`Sources/VeyrandiUI/Planning/NativeGoalContributionSection.swift`)
+- A save with an unknown outcome keeps its command. A retry sends the same command again, not a new one. (`Sources/VeyrandiUI/Goals/NativeGoalContributionSection.swift`)
+- Each Save prepares a new command under the operation of the sheet. A refused command must leave no kept review, so commitOnce takes it back. Only an unknown outcome keeps its command, and the next Save sends it again. (`Sources/VeyrandiUI/Goals/NativeGoalContributionSection.swift`)
 
 ### VeyrandiUI: Goal reached moment
 
-- The goal page owns the trigger of the moment, not the lead card. The card is a row of a lazy list, and on a phone the Assign cash control is one screen below it, so at the time of the funding the row is off screen and can hold no state. The page records the percent as the funding surface opens and compares it as the surface closes. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
-- The page scrolls to the lead card before the moment, for the same reason: without the scroll the moment plays off screen. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
-- Only a funding on the goal page gives the moment. A goal that another cause brings to its target (a sync, a change of the target, a new rate) shows the still reached state, because the person did nothing at that time. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
-- Hidden amounts give no moment. The mark shows no share there, and a moment would tell that the goal is reached. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
-- The card keeps the picture from before the funding while the surface is open, while the earlier percent is recorded, and while the moment is pending. The three conditions make one value, frozen: between the close of the surface and the start of the moment the page has one update in which only one of them is true. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
-- The card holds the shown percent in its own state. The value of the page changes at the save, before the surface closes, and the card must show the earlier percent until the light closes the way. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
-- finish puts the card in the still reached state at the end of the moment and at each cancel, so a cancelled task leaves no mark that is half closed and no pending moment. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
-- Reduce Motion shows the reached state at once. Dim Flashing Lights, Increase Contrast, and a stopped loop gate (Low Power Mode, a hot thermal state, a scene that is not active) keep the close of the light and the check, with no film. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
+- The goal page owns the trigger of the moment, not the lead card. The card is a row of a lazy list, and on a phone the Assign cash control is one screen below it, so at the time of the funding the row is off screen and can hold no state. The page records the percent as the funding surface opens and compares it as the surface closes. (`Sources/VeyrandiUI/Goals/NativeGoalDetail.swift`)
+- The page scrolls to the lead card before the moment, for the same reason: without the scroll the moment plays off screen. (`Sources/VeyrandiUI/Goals/NativeGoalDetail.swift`)
+- Only a funding on the goal page gives the moment. A goal that another cause brings to its target (a sync, a change of the target, a new rate) shows the still reached state, because the person did nothing at that time. (`Sources/VeyrandiUI/Goals/NativeGoalDetail.swift`)
+- Hidden amounts give no moment. The mark shows no share there, and a moment would tell that the goal is reached. (`Sources/VeyrandiUI/Goals/NativeGoalDetail.swift`)
+- The card keeps the picture from before the funding while the surface is open, while the earlier percent is recorded, and while the moment is pending. The three conditions make one value, frozen: between the close of the surface and the start of the moment the page has one update in which only one of them is true. (`Sources/VeyrandiUI/Goals/NativeGoalDetail.swift`)
+- The card holds the shown percent in its own state. The value of the page changes at the save, before the surface closes, and the card must show the earlier percent until the light closes the way. (`Sources/VeyrandiUI/Goals/NativeGoalLead.swift`)
+- finish puts the card in the still reached state at the end of the moment and at each cancel, so a cancelled task leaves no mark that is half closed and no pending moment. (`Sources/VeyrandiUI/Goals/NativeGoalLead.swift`)
+- Reduce Motion shows the reached state at once. Dim Flashing Lights, Increase Contrast, and a stopped loop gate (Low Power Mode, a hot thermal state, a scene that is not active) keep the close of the light and the check, with no film. (`Sources/VeyrandiUI/Goals/NativeGoalLead.swift`)
 
 ### VeyrandiUI: Hidden amounts
 
-- NativeBudgetMoneyField shows no saved text in hidden mode. It shows only what the person typed while the field has focus. (`Sources/VeyrandiUI/Planning/NativeBudgetMoneyField.swift`)
+- NativeBudgetMoneyField shows no saved text in hidden mode. It shows only what the person typed while the field has focus. (`Sources/VeyrandiUI/PlanningFields/NativeBudgetMoneyField.swift`)
 - The over-budget summary sentence does not exist in hidden mode, because the category chip is chosen by rank and would disclose amounts. (`Sources/VeyrandiUI/Planning/NativeBudgetOverSentence.swift`)
 - Hidden mode uses the fixed domain 0...1, so the gridlines say nothing about the amounts. (`Sources/VeyrandiUI/Planning/NativeBudgetPacePlot.swift`)
 - The limit and today rules are guides of the amounts. They hide with the amounts, and only the baseline stays. (`Sources/VeyrandiUI/Planning/NativeBudgetPacePlot.swift`)
-- Each warning, and its absence, tells a comparison of amounts. Hidden mode shows one row instead. (`Sources/VeyrandiUI/Planning/NativeBudgetWarningText.swift`)
-- The deficit row stays at zero in hidden mode, so hidden amounts do not tell that the net cash is negative. (`Sources/VeyrandiUI/Planning/NativeCashBudgetDetail.swift`)
-- Hidden mode masks status comparisons, so the shortfall rows do not appear there. (`Sources/VeyrandiUI/Planning/NativeCashBudgetMoveForm.swift`)
+- Each warning, and its absence, tells a comparison of amounts. Hidden mode shows one row instead. (`Sources/VeyrandiUI/PlanningFields/NativeBudgetWarningText.swift`)
+- The deficit row stays at zero in hidden mode, so hidden amounts do not tell that the net cash is negative. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetDetail.swift`)
+- Hidden mode masks status comparisons, so the shortfall rows do not appear there. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetMoveForm.swift`)
 - Hidden amounts hide the budget name in the lead header too, as the budget rows do. (`Sources/VeyrandiUI/Planning/NativePlanningLeadSection.swift`)
-- A repeating payment name can contain an amount. Hidden mode uses a neutral word, as for budgets and goals. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentText.swift`)
-- The section names do not depend on the amounts. A name that appeared only when the month has a base would reveal that base. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostViews.swift`)
-- Hidden mode orders the plan rows by name, so the order does not describe the amounts. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanRows.swift`)
+- A repeating payment name can contain an amount. Hidden mode uses a neutral word, as for budgets and goals. (`Sources/VeyrandiUI/PlanningFields/NativeRepeatingPaymentText.swift`)
+- The section names do not depend on the amounts. A name that appeared only when the month has a base would reveal that base. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionCostViews.swift`)
+- Hidden mode orders the plan rows by name, so the order does not describe the amounts. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionPlanRows.swift`)
 
 ### VeyrandiUI: Keyboard layout
 
@@ -512,91 +512,91 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Localization
 
-- One localized phrase keeps number agreement in both supported languages. (`Sources/VeyrandiUI/Planning/NativeBudgetCycleLabel.swift`)
-- Each budget warning is one catalog sentence with its amounts as arguments, because Russian puts the words around the amounts in another order. (`Sources/VeyrandiUI/Planning/NativeBudgetWarningText.swift`)
-- NativeSubscriptionCostPhrases is in a platform-neutral file, so host tests read the assembled text in both languages. The caller formats what only the platform can format and passes the text. An amount comes as Money, so this type decides the approximate sign. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostPhrases.swift`)
-- Price changes follow as one list joined by the list format of the language, so the clause is not repeated for each change. Each sentence is a whole phrase of the catalog. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostPhrases.swift`)
-- A Russian date ends with an abbreviation. Localizer.endingOnce keeps the final period of the plan-end sentence from doubling. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanReadout.swift`)
-- The system interval format keeps the month names in the grammatical case of the language. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanReadout.swift`)
+- One localized phrase keeps number agreement in both supported languages. (`Sources/VeyrandiUI/PlanningFields/NativeBudgetCycleLabel.swift`)
+- Each budget warning is one catalog sentence with its amounts as arguments, because Russian puts the words around the amounts in another order. (`Sources/VeyrandiUI/PlanningFields/NativeBudgetWarningText.swift`)
+- NativeSubscriptionCostPhrases is in a platform-neutral file, so host tests read the assembled text in both languages. The caller formats what only the platform can format and passes the text. An amount comes as Money, so this type decides the approximate sign. (`Sources/VeyrandiUI/SubscriptionCharts/NativeSubscriptionCostPhrases.swift`)
+- Price changes follow as one list joined by the list format of the language, so the clause is not repeated for each change. Each sentence is a whole phrase of the catalog. (`Sources/VeyrandiUI/SubscriptionCharts/NativeSubscriptionCostPhrases.swift`)
+- A Russian date ends with an abbreviation. Localizer.endingOnce keeps the final period of the plan-end sentence from doubling. (`Sources/VeyrandiUI/SubscriptionCharts/NativeSubscriptionPlanReadout.swift`)
+- The system interval format keeps the month names in the grammatical case of the language. (`Sources/VeyrandiUI/SubscriptionCharts/NativeSubscriptionPlanReadout.swift`)
 
 ### VeyrandiUI: Money formatting
 
 - Every amount in the pace chart text comes from the amount formatter of the exact value (Localizer.money, OverviewPresentation.spoken). The plotted Double never reaches a text. (`Sources/VeyrandiUI/Planning/NativeBudgetPaceText.swift`)
-- Every spoken value of the charge stream audio graph is the formatter text of the exact amount. The Double that places the point is never spoken. (`Sources/VeyrandiUI/Planning/NativeChargeStream.swift`)
-- NativeRadialPlanItem.value is geometry only. The texts come from the amount formatter of the exact value. (`Sources/VeyrandiUI/Planning/NativeRadialPlanChart.swift`)
-- Every spoken value of the radial plan audio graph is the formatter text of the exact amount. The Double is never spoken. (`Sources/VeyrandiUI/Planning/NativeRadialPlanChart.swift`)
-- NativeRadialPlanGeometry holds renderer numbers only. A Double here never becomes a shown or spoken amount. (`Sources/VeyrandiUI/Planning/NativeRadialPlanGeometry.swift`)
-- A shown ring amount comes from an exact decimal, never from the Double that places the ring. (`Sources/VeyrandiUI/Planning/NativeRadialPlanText.swift`)
-- The ring step is 1, 2, 2.5, or 5 times a power of ten, and at least 1. Every ring amount is then a multiple of one half and exact. A plan too large for that has no ring amounts instead of an inexact one. (`Sources/VeyrandiUI/Planning/NativeRadialPlanText.swift`)
-- The word "about" in the what-if headline already hedges the monthly amount, so that amount carries no approximate sign. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostPhrases.swift`)
+- Every spoken value of the charge stream audio graph is the formatter text of the exact amount. The Double that places the point is never spoken. (`Sources/VeyrandiUI/SubscriptionCharts/NativeChargeStream.swift`)
+- NativeRadialPlanItem.value is geometry only. The texts come from the amount formatter of the exact value. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanChart.swift`)
+- Every spoken value of the radial plan audio graph is the formatter text of the exact amount. The Double is never spoken. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanChart.swift`)
+- NativeRadialPlanGeometry holds renderer numbers only. A Double here never becomes a shown or spoken amount. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanGeometry.swift`)
+- A shown ring amount comes from an exact decimal, never from the Double that places the ring. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanText.swift`)
+- The ring step is 1, 2, 2.5, or 5 times a power of ten, and at least 1. Every ring amount is then a multiple of one half and exact. A plan too large for that has no ring amounts instead of an inexact one. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanText.swift`)
+- The word "about" in the what-if headline already hedges the monthly amount, so that amount carries no approximate sign. (`Sources/VeyrandiUI/SubscriptionCharts/NativeSubscriptionCostPhrases.swift`)
 
 ### VeyrandiUI: Money input
 
-- The shared input text has no grouping separators. The parser reads it in each locale. (`Sources/VeyrandiUI/Planning/NativeCashBudgetForm.swift`)
-- The shared input text has no grouping separators. The parser reads it in each locale. (`Sources/VeyrandiUI/Planning/NativeGoalForm.swift`)
-- An amount from the entry form is cleared, not relabelled, when the currency changes. The stored amount of an edited rule behaves the same until the person types an amount. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
+- The shared input text has no grouping separators. The parser reads it in each locale. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetForm.swift`)
+- The shared input text has no grouping separators. The parser reads it in each locale. (`Sources/VeyrandiUI/Goals/NativeGoalForm.swift`)
+- An amount from the entry form is cleared, not relabelled, when the currency changes. The stored amount of an edited rule behaves the same until the person types an amount. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
 
 ### VeyrandiUI: Money rounding
 
-- The monthly amount of a row is a twelfth of the 12-month amount. It is quantized to the currency scale with half-even rounding, and it carries the approximate sign when quantization rounded it. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanRows.swift`)
+- The monthly amount of a row is a twelfth of the 12-month amount. It is quantized to the currency scale with half-even rounding, and it carries the approximate sign when quantization rounded it. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionPlanRows.swift`)
 
 ### VeyrandiUI: Planned payments
 
-- The Undo banner of an Approve shows only for the command that the ledger now holds. The receipt refuses any other saved command, so no other change gets this banner. (`Sources/VeyrandiUI/Planning/NativeOccurrenceSheet.swift`)
-- One sheet owns its prepared command. A retry uses the same command, so the change applies once. (`Sources/VeyrandiUI/Planning/NativeOccurrenceSubmission.swift`)
-- NativeOccurrenceSubmission.clear takes back only a failed command. A saved outcome stays saved. An unknown outcome and a running save block, because the command can still apply. (`Sources/VeyrandiUI/Planning/NativeOccurrenceSubmission.swift`)
-- A conflict means that the store cannot apply the command: it was never kept, or its basis moved. (`Sources/VeyrandiUI/Planning/NativeOccurrenceSubmission.swift`)
+- The Undo banner of an Approve shows only for the command that the ledger now holds. The receipt refuses any other saved command, so no other change gets this banner. (`Sources/VeyrandiUI/ScheduledPayments/NativeOccurrenceSheet.swift`)
+- One sheet owns its prepared command. A retry uses the same command, so the change applies once. (`Sources/VeyrandiUI/ScheduledPayments/NativeOccurrenceSubmission.swift`)
+- NativeOccurrenceSubmission.clear takes back only a failed command. A saved outcome stays saved. An unknown outcome and a running save block, because the command can still apply. (`Sources/VeyrandiUI/ScheduledPayments/NativeOccurrenceSubmission.swift`)
+- A conflict means that the store cannot apply the command: it was never kept, or its basis moved. (`Sources/VeyrandiUI/ScheduledPayments/NativeOccurrenceSubmission.swift`)
 
 ### VeyrandiUI: Planning drafts
 
-- Relaunch resolves the original common review. The app never rebuilds a prepared command from raw text. (`Sources/VeyrandiUI/Planning/NativePlanningDraftRestore.swift`)
-- Raw input is recoverable provenance. Only the common reviewed-command boundary can authorize dispatch. (`Sources/VeyrandiUI/Planning/NativePlanningDraftSession.swift`)
-- stored is the draft as the store last accepted it. draft can be ahead of it after a failed input write, and the store removes only the value that it holds. (`Sources/VeyrandiUI/Planning/NativePlanningDraftSession.swift`)
-- Bindings publish complete raw edits synchronously. One writer then compares accepted revisions. (`Sources/VeyrandiUI/Planning/NativePlanningDraftSession.swift`)
-- stage never dispatches. A failed pointer write leaves the exact common review recoverable. (`Sources/VeyrandiUI/Planning/NativePlanningDraftSession.swift`)
-- When the review of a pointer is lost, the executor checks the receipt under the store lock. It cancels only a command with no financial outcome, and the draft can then go. (`Sources/VeyrandiUI/Planning/NativePlanningDraftSession.swift`)
+- Relaunch resolves the original common review. The app never rebuilds a prepared command from raw text. (`Sources/VeyrandiUI/PlanningDashboard/NativePlanningDraftRestore.swift`)
+- Raw input is recoverable provenance. Only the common reviewed-command boundary can authorize dispatch. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningDraftSession.swift`)
+- stored is the draft as the store last accepted it. draft can be ahead of it after a failed input write, and the store removes only the value that it holds. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningDraftSession.swift`)
+- Bindings publish complete raw edits synchronously. One writer then compares accepted revisions. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningDraftSession.swift`)
+- stage never dispatches. A failed pointer write leaves the exact common review recoverable. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningDraftSession.swift`)
+- When the review of a pointer is lost, the executor checks the receipt under the store lock. It cancels only a command with no financial outcome, and the draft can then go. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningDraftSession.swift`)
 
 ### VeyrandiUI: Repeating payments
 
-- An edit that keeps the frequency keeps its day, so a new amount does not move the payments. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
-- A plan with one date keeps a schedule, and its one payment ends the rule. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
-- An edit keeps the time zone of the rule. The device zone applies to a new rule only. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
-- The rule stays editable on its account when that account is archived. A new rule takes an active account only. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
-- A plan looks ahead, so an earlier date of the record draft moves to today. Hidden amounts stay out of the fields. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
-- When an earlier command made the rule, a new rule closes the form. One more save would make a second, equal rule with a new identity. An edit stays open and names the state. (`Sources/VeyrandiUI/Planning/NativeRepeatingPaymentForm.swift`)
+- An edit that keeps the frequency keeps its day, so a new amount does not move the payments. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
+- A plan with one date keeps a schedule, and its one payment ends the rule. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
+- An edit keeps the time zone of the rule. The device zone applies to a new rule only. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
+- The rule stays editable on its account when that account is archived. A new rule takes an active account only. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
+- A plan looks ahead, so an earlier date of the record draft moves to today. Hidden amounts stay out of the fields. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
+- When an earlier command made the rule, a new rule closes the form. One more save would make a second, equal rule with a new identity. An edit stays open and names the state. (`Sources/VeyrandiUI/ScheduledPayments/NativeRepeatingPaymentForm.swift`)
 
 ### VeyrandiUI: Subscription costs
 
-- A plan with a charge date that has no price shows no cost views, because a gap is not a zero. Hidden amounts hide every view and keep the section names. The what-if state belongs to the page and writes nothing. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostViews.swift`)
-- A month report that cannot be calculated removes the share rows only. The plan does not depend on it. (`Sources/VeyrandiUI/Planning/NativeSubscriptionCostsPage.swift`)
-- The share track fills only when the whole plan is complete, because an incomplete plan has no reliable share. Every track is then the dashed empty track. A hidden amount keeps the plain track. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanRows.swift`)
-- A subscription with price terms in another currency shows its original 12-month amount outside the plot and the total. The app invents no conversion. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPlanRows.swift`)
-- The geometry values are plot geometry only, and the texts come from the exact amounts. Each run ends with its last price term, and an uncovered day breaks the runs, so a price that does not apply is not drawn. (`Sources/VeyrandiUI/Planning/NativeSubscriptionPriceHistory.swift`)
-- A plan that costs nothing, or a plan with everything left out, is a valid zero. Its what-if bar is the track only. (`Sources/VeyrandiUI/Planning/NativeSubscriptionWhatIf.swift`)
+- A plan with a charge date that has no price shows no cost views, because a gap is not a zero. Hidden amounts hide every view and keep the section names. The what-if state belongs to the page and writes nothing. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionCostViews.swift`)
+- A month report that cannot be calculated removes the share rows only. The plan does not depend on it. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionCostsPage.swift`)
+- The share track fills only when the whole plan is complete, because an incomplete plan has no reliable share. Every track is then the dashed empty track. A hidden amount keeps the plain track. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionPlanRows.swift`)
+- A subscription with price terms in another currency shows its original 12-month amount outside the plot and the total. The app invents no conversion. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionPlanRows.swift`)
+- The geometry values are plot geometry only, and the texts come from the exact amounts. Each run ends with its last price term, and an uncovered day breaks the runs, so a price that does not apply is not drawn. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionPriceHistory.swift`)
+- A plan that costs nothing, or a plan with everything left out, is a valid zero. Its what-if bar is the track only. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionWhatIf.swift`)
 
 ### VeyrandiUI: Subscription terms
 
-- The form holds the terms in effect on the day that Apply from starts with, the next charge. A later announced price stays a later price: datedChange keeps it, so it must not load into the form as the current price. (`Sources/VeyrandiUI/Planning/NativeSubscriptionFields.swift`)
-- A charge today starts a paid period. Access therefore lasts until the day before the charge after today. (`Sources/VeyrandiUI/Planning/NativeSubscriptionLifecycleForm.swift`)
+- The form holds the terms in effect on the day that Apply from starts with, the next charge. A later announced price stays a later price: datedChange keeps it, so it must not load into the form as the current price. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionFields.swift`)
+- A charge today starts a paid period. Access therefore lasts until the day before the charge after today. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionLifecycleForm.swift`)
 
 ### VeyrandiUI: SwiftUI animation
 
-- NativeRadialFractions is VectorArithmetic. A Shape that animates it gets every intermediate set of radii, so the area reshapes from the old to the new values. (`Sources/VeyrandiUI/Planning/NativeRadialPlanCanvas.swift`)
+- NativeRadialFractions is VectorArithmetic. A Shape that animates it gets every intermediate set of radii, so the area reshapes from the old to the new values. (`Sources/VeyrandiUI/SubscriptionCharts/NativeRadialPlanCanvas.swift`)
 
 ### VeyrandiUI: SwiftUI platform
 
-- The confirmation dialog attaches to the button, because it does not present reliably on a list section. (`Sources/VeyrandiUI/Planning/NativeBudgetRemoveSection.swift`)
-- The ViewBuilder is explicit here because Swift does not infer it when the View conformance is on the type declaration. (`Sources/VeyrandiUI/Planning/NativeCashBudgetDetail.swift`)
-- A sheet cannot share tile geometry with the screen under it, so the native zoom transition links the week strip and the month sheet. Reduce Motion keeps the default sheet transition. (`Sources/VeyrandiUI/Planning/NativePlanningAgendaSection.swift`)
+- The confirmation dialog attaches to the button, because it does not present reliably on a list section. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
+- The ViewBuilder is explicit here because Swift does not infer it when the View conformance is on the type declaration. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetDetail.swift`)
+- A sheet cannot share tile geometry with the screen under it, so the native zoom transition links the week strip and the month sheet. Reduce Motion keeps the default sheet transition. (`Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift`)
 
 ### VeyrandiUI: UI test fixtures
 
-- The example book reads a fixed day, so the instant of the plan follows that day. (`Sources/VeyrandiUI/Planning/NativeSubscriptionForm.swift`)
-- The example book reads a fixed day, so the instant of the action follows that day. (`Sources/VeyrandiUI/Planning/NativeSubscriptionLifecycleForm.swift`)
+- The example book reads a fixed day, so the instant of the plan follows that day. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionForm.swift`)
+- The example book reads a fixed day, so the instant of the action follows that day. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionLifecycleForm.swift`)
 
 ### VeyrandiUI: VoiceOver
 
-- Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/Planning/NativeBudgetUndoNotice.swift`)
+- Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetUndoNotice.swift`)
 
 ### VeyrandiUI: Surface layers
 

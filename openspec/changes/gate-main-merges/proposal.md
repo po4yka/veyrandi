@@ -4,8 +4,8 @@ On 2026-12-09, `main` became red five times in one day, and each time a later pu
 
 ## What Changes
 
-- One job, `Merge gate`, gives one result for each ready pull request and each push to `main`. It runs with `always()` and passes only when each selected check passed. The owner makes it the one required status check of the ruleset.
-- Dependabot and Renovate pull requests run the same checks as a maintainer pull request, the Apple jobs included. A fork or draft pull request runs no Apple CI, and its gate fails with a message.
+- One job, `Merge gate`, gives one result for each pull request and each push to `main`. It runs with `always()` and passes only when each selected check passed. The owner makes it the one required status check of the ruleset.
+- Dependabot and Renovate pull requests run the same checks as a maintainer pull request, the Apple jobs included. Same-repository draft pull requests use the same checks as ready pull requests. A fork pull request runs no Apple CI, and its gate fails with a message.
 - Each push to `main` has its own concurrency group, so the next merge does not cancel it. A pull request groups by its number.
 - A pull request or a push to `main` that changes an input of the iOS app compiles it with `./tools/build.sh` in a separate job.
 
