@@ -4,7 +4,7 @@
     import VeyrandiCore
 
     struct NativeEntryPriorValue: View {
-        let value: String
+        let prior: Text
         let field: String
         var undo: (() -> Void)?
         @Environment(\.dynamicTypeSize) private var textSize
@@ -15,18 +15,24 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(spacing: 12))
             layout {
-                Text.shell("Was \(value)").foregroundStyle(Lumen.secondaryInk)
+                prior.foregroundStyle(Lumen.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("native.entry.previous.\(field)")
                 if let undo {
                     Button(action: undo) { Text.shell("Undo change") }
                         .buttonStyle(.actionCapsule)
-                        .accessibilityHint(Text.shell("Was \(value)"))
+                        .accessibilityHint(prior)
                         .accessibilityIdentifier("native.entry.undo.\(field)")
                 }
             }
             .font(.footnote)
+        }
+    }
+
+    extension NativeEntryPriorValue {
+        init(value: String, field: String, undo: (() -> Void)? = nil) {
+            self.init(prior: Text.shell("Was \(value)"), field: field, undo: undo)
         }
     }
 
@@ -57,6 +63,32 @@
                     }
                 } else {
                     NativeEntryPriorValue(value: shown, field: "amount")
+                }
+            }
+        }
+
+        @ViewBuilder var previousFee: some View {
+            if !hidden, let draft = entry.draft, let original = draft.original {
+                let localizer = Localizer(locale: locale)
+                if let fee = original.components.first(where: { $0.purpose == .fee })?.amount {
+                    let currency = unit(draft.source)?.currency
+                    let current = currency.flatMap {
+                        LocalizedMoneyInput.money(draft.feeText, currency: $0, locale: inputLocale)
+                    }
+                    if fee != current {
+                        let shown = localizer.capitalAmount(fee)
+                        if fee.currency == currency, fee.hasEntryPrecision {
+                            NativeEntryPriorValue(value: shown, field: "fee") {
+                                entry.updateInput { $0.feeText = LocalizedMoneyInput.text(fee, locale: inputLocale) }
+                            }
+                        } else {
+                            NativeEntryPriorValue(value: shown, field: "fee")
+                        }
+                    }
+                } else if !draft.feeText.isEmpty {
+                    NativeEntryPriorValue(prior: Text.shell("No previous fee"), field: "fee") {
+                        entry.updateInput { $0.feeText = "" }
+                    }
                 }
             }
         }

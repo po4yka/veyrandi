@@ -189,7 +189,7 @@
                 Circle().strokeBorder(lineWidth: 2).frame(width: 14, height: 14)
                     .offset(x: matches ? 0 : 44)
             }
-            .foregroundStyle(.tint)
+            .foregroundStyle(Lumen.secondaryInk)
             .animation(reduced ? nil : Motion.settle(Motion.fast), value: matches)
             .accessibilityHidden(true)
         }

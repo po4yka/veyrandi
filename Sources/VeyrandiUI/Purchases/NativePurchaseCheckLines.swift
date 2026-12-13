@@ -288,6 +288,7 @@
             case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
+            case .parts(.zeroPrincipal): Text.shell("The price is too low for this many payments.")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
             default: Text.shell("Not available: Set a pay basis")
             }

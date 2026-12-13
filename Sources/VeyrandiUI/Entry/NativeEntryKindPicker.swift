@@ -51,9 +51,9 @@
                 Menu {
                     actions(kinds.filter { $0 != .expense && $0 != .income })
                 } label: {
-                    Text.shell("More").fixedSize().frame(minWidth: 44, minHeight: 44)
+                    Text.shell("More").fixedSize()
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.entry.kind")
             }
         }

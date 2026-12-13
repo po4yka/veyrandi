@@ -76,7 +76,7 @@
 
         var body: some View {
             Check(progress: complete || reduceMotion ? 1 : 0)
-                .stroke(.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                .stroke(Color.primary, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 .frame(width: 54, height: 44)
                 .accessibilityHidden(true)
                 .onAppear {

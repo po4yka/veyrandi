@@ -143,14 +143,15 @@ final class ShellSheetTests: XCTestCase {
     func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "Full form", spaceName: "Saves to Personal",
+            title: "Full form", detail: "Type and account", spaceName: "Saves to Personal",
             language: "en-US")
     }
 
     func testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
-            title: "Полная форма", spaceName: "Сохранится в «Личное»", language: "ru-RU")
+            title: "Полная форма", detail: "Тип и счёт", spaceName: "Сохранится в «Личное»",
+            language: "ru-RU")
     }
 
     private func assertCurrentVoiceOverSpeech(
@@ -211,7 +212,7 @@ final class ShellSheetTests: XCTestCase {
     }
 
     private func assertAddFits(
-        _ arguments: [String], title: String, spaceName: String, language: String
+        _ arguments: [String], title: String, detail: String, spaceName: String, language: String
     ) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer {
@@ -249,7 +250,8 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(window.contains(renderedTitle.frame), "The complete card must fit in the window.")
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance)
+                    renderedTitle, iconFrame: nil, equals: "\(title) \(detail)", language: language,
+                    appearance: appearance)
                 let space = chooser.staticTexts[spaceName].firstMatch
                 XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(space.label, spaceName)

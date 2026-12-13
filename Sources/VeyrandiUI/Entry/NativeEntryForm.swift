@@ -278,6 +278,7 @@
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
+                previousFee
             }
         }
 

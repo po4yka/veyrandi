@@ -28,7 +28,7 @@
                         Rectangle().frame(minWidth: 16, maxWidth: 44, maxHeight: 1)
                         Image(systemName: "chevron.forward").font(.footnote.weight(.medium)).padding(.leading, -4)
                     }
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityHidden(true)
                 }
                 Text(verbatim: destination)

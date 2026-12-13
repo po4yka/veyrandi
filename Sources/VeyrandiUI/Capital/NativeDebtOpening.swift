@@ -23,7 +23,7 @@
                         GeometryReader { bounds in
                             Capsule().fill(.secondary)
                                 .overlay(alignment: .leading) {
-                                    Rectangle().fill(.tint).frame(width: share * bounds.size.width)
+                                    Rectangle().fill(Lumen.secondaryInk).frame(width: share * bounds.size.width)
                                 }
                                 .clipShape(.capsule)
                                 .animation(reduceMotion ? nil : Motion.settle(), value: share)
