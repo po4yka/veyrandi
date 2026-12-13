@@ -7,6 +7,7 @@ struct MacSyncCareView: View {
     let message: (NativeSyncError) -> LocalizedStringKey
     @State private var entry = ""
     @State private var answering = false
+    @FocusState private var enteringCode: Bool
     @State private var deletingEarlier = false
     @State private var startingAgain = false
 
@@ -62,6 +63,7 @@ struct MacSyncCareView: View {
         } else {
             Text("Did you remove a device or replace the iCloud copy on another device?")
         }
+        if answering { entryField }
         LabeledContent("Stops of this device", value: question.stops.formatted())
         HStack {
             Button("Yes") { answering = true }.accessibilityLabel(Text("Yes, I removed a device or replaced the copy"))
@@ -76,12 +78,14 @@ struct MacSyncCareView: View {
             """
         )
         .foregroundStyle(.secondary)
-        if answering { entryField }
     }
 
     private var entryField: some View {
         HStack {
-            SecureField("Kit or kit code", text: $entry).accessibilityIdentifier("mac.sync.entryText")
+            SecureField("Kit or kit code", text: $entry)
+                .focused($enteringCode)
+                .onAppear { enteringCode = true }
+                .accessibilityIdentifier("mac.sync.entryText")
             Button("Enter") {
                 let text = entry
                 entry = ""

@@ -1763,6 +1763,16 @@
         }
       }
     },
+    "After %@, did you remove a device or replace the iCloud copy on another device?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После %@ вы удаляли устройство или заменяли копию в iCloud на другом устройстве?"
+          }
+        }
+      }
+    },
     "Did you remove a device or replace the iCloud copy on another device?": {
       "localizations": {
         "ru": {
