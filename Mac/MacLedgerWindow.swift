@@ -16,7 +16,11 @@ struct MacLedgerWindow: View {
     @State private var page: MacPage? = .overview
     @State private var enteringExpense = false
 
-    @State private var entryInput = MacEntryInput()
+    @State private var drafts = MacWindowDrafts()
+    private var hasDraft: Bool {
+        guard let space = ledger.read?.ledger.spaceID else { return false }
+        return drafts[space].hasExpenseDraft
+    }
     @State private var windowID = UUID()
     private var showingSync: Bool { ledger.syncPanel == windowID }
     @State private var showingAgents = false
@@ -52,10 +56,10 @@ struct MacLedgerWindow: View {
         }
         .toolbar {
             if !covered {
-                if !entryUnits.isEmpty || entryInput.hasExpenseDraft {
+                if !entryUnits.isEmpty || hasDraft {
                     Button(
-                        entryInput.hasExpenseDraft ? LocalizedStringKey("Resume expense") : "New expense",
-                        systemImage: entryInput.hasExpenseDraft ? "pencil" : "plus"
+                        hasDraft ? LocalizedStringKey("Resume expense") : "New expense",
+                        systemImage: hasDraft ? "pencil" : "plus"
                     ) { beginExpense() }
                     .disabled(!canEnterExpense)
                 }
@@ -73,7 +77,7 @@ struct MacLedgerWindow: View {
         }
         .focusedSceneValue(
             \.macExpenseEntry,
-            canEnterExpense ? Binding(get: { entryInput.hasExpenseDraft }, set: { if $0 { beginExpense() } }) : nil
+            canEnterExpense ? Binding(get: { hasDraft }, set: { if $0 { beginExpense() } }) : nil
         )
         .onAppear {
             active = NSApp.isActive
@@ -88,7 +92,6 @@ struct MacLedgerWindow: View {
         .onChange(of: ledger.read?.ledger.spaceID) { _, _ in
             enteringExpense = false
             selectedUnit = nil
-            entryInput = MacEntryInput()
         }
         .onDisappear { ledger.monitoring.closeWindow(windowID, ledger: ledger) }
         .onReceive(
@@ -106,15 +109,15 @@ struct MacLedgerWindow: View {
     }
 
     private func beginExpense() {
-        guard canEnterExpense else { return }
+        guard canEnterExpense, let space = ledger.read?.ledger.spaceID else { return }
         let units = entryUnits
-        entryInput.beginExpense(from: units.first { $0.id == selectedUnit } ?? units.first)
+        drafts[space].beginExpense(from: units.first { $0.id == selectedUnit } ?? units.first)
         enteringExpense = true
     }
 
     private var canEnterExpense: Bool {
         !covered && !showingPanel && !enteringExpense && !ledger.busy
-            && (!entryUnits.isEmpty || entryInput.hasExpenseDraft)
+            && (!entryUnits.isEmpty || hasDraft)
     }
 
     private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
@@ -169,8 +172,10 @@ struct MacLedgerWindow: View {
 extension MacLedgerWindow {
     @ViewBuilder private func accountPage(_ book: LedgerBook) -> some View {
         let units = entryUnits
-        if enteringExpense, let source = entryInput.source {
-            let available = entryInput.availableSource(in: units)
+        let space = book.spaceID
+        let input = Binding(get: { drafts[space] }, set: { drafts[space] = $0 })
+        if enteringExpense, let source = drafts[space].source {
+            let available = drafts[space].availableSource(in: units)
             VStack(spacing: 0) {
                 if units.isEmpty {
                     Text("No accounts available").foregroundStyle(.secondary)
@@ -182,7 +187,7 @@ extension MacLedgerWindow {
                             set: { id in
                                 if let unit = units.first(where: { $0.id == id }) {
                                     selectedUnit = unit.id
-                                    entryInput.source = unit
+                                    drafts[space].source = unit
                                 }
                             })
                     ) {
@@ -192,8 +197,8 @@ extension MacLedgerWindow {
                     .padding(.horizontal)
                 }
                 MacEntryForm(
-                    ledger: ledger, unit: source, input: $entryInput, sourceAvailable: available != nil,
-                    finish: finishExpense)
+                    ledger: ledger, unit: source, input: input, sourceAvailable: available != nil,
+                    finish: { finishExpense($0, in: space) })
             }
         } else if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
             let account = book.accounts.first(where: { $0.id == unit.account.id })
@@ -208,7 +213,7 @@ extension MacLedgerWindow {
                 overview(book, unit: unit, account: account)
             }
         } else if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
-            MacEntryForm(ledger: ledger, unit: nil, input: $entryInput) { _ in entryInput = MacEntryInput() }
+            MacEntryForm(ledger: ledger, unit: nil, input: input) { _ in drafts.finish(in: space) }
         } else if book.accounts.isEmpty {
             Button("Sync now") { Task { await ledger.sync() } }
         } else {
@@ -216,9 +221,10 @@ extension MacLedgerWindow {
         }
     }
 
-    private func finishExpense(_ saved: Bool) {
+    private func finishExpense(_ saved: Bool, in space: SpaceID) {
+        drafts.finish(in: space)
+        guard ledger.read?.ledger.spaceID == space else { return }
         enteringExpense = false
-        entryInput = MacEntryInput()
         if saved { page = .journal }
     }
 
@@ -265,10 +271,7 @@ extension MacLedgerWindow {
     }
 
     @ViewBuilder private func journal(_ book: LedgerBook) -> some View {
-        let events = book.events.filter {
-            $0.metadata.state.hasFinancialEffect && $0.components.contains { $0.purpose == .expense }
-        }
-        .sorted { ($0.dates.financialDate, $0.metadata.createdAt) > ($1.dates.financialDate, $1.metadata.createdAt) }
+        let events = MacJournalAmounts.expenseEvents(in: book.events)
         let names = MacJournalNames(book)
         Group {
             if events.isEmpty {
