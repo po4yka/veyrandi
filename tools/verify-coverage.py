@@ -13,6 +13,20 @@ from swift_sources import code
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+PARAMETERS = r"\s*(?:<[^{}]*?>\s*)?\([^{}]*?\)[^{}]*?"
+# An accessor requirement such as `{ get set }` has no executable body.
+ACCESSOR_BODY = r"\{(?!\s*get\s*(?:async\s*)?(?:throws\s*)?(?:set\s*)?\})"
+HOST_IMPLEMENTATION = re.compile(
+    r"\b(?:"
+    rf"(?:func\s+(?:`?\w+`?|[-+*/%=<>!&|^~?.]+)|init[?!]?){PARAMETERS}\{{"
+    r"|deinit\s*\{"
+    rf"|subscript{PARAMETERS}{ACCESSOR_BODY}"
+    rf"|var\s+`?\w+`?\s*:[^{{}}=;\n]*\s*{ACCESSOR_BODY}"
+    r"|(?:var|let)\s+\w+[^{}=;\n]*=\s*\{"
+    r")"
+)
+
+
 def fail(message):
     print(f"Coverage check failed: {message}", file=sys.stderr)
     return 1
@@ -106,7 +120,7 @@ def main():
             host = host_source(path.read_text())
         except (OSError, ValueError) as error:
             return fail(f"cannot check {relative}: {error}")
-        if re.search(r"\b(?:func\s+\w+|init[?!]?)\s*\([^{}]*?\)[^{}]*?\{", host):
+        if HOST_IMPLEMENTATION.search(host):
             absent.append(relative)
     if absent:
         return fail("missing host implementations: " + ", ".join(sorted(absent)))

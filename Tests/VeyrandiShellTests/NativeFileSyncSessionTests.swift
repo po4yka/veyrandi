@@ -35,7 +35,7 @@ struct NativeFileSyncSessionTests {
     ) throws -> NativeFileSyncSession.Services {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         return .init(
-            stage: NativeRestoreStaging.copy,
+            files: NativeSelectedFiles(), stage: NativeRestoreStaging.copy,
             seal: { _ in
                 if failSeal { throw SealFailure() }
                 return sealed
@@ -70,7 +70,7 @@ struct NativeFileSyncSessionTests {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         let session = NativeFileSyncSession(
             services: .init(
-                stage: NativeRestoreStaging.copy,
+                files: NativeSelectedFiles(), stage: NativeRestoreStaging.copy,
                 seal: { _ in
                     await MainActor.run { box.session?.forget() }
                     return Data("sealed".utf8)
@@ -259,7 +259,7 @@ struct NativeFileSyncSessionTests {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         let session = NativeFileSyncSession(
             services: .init(
-                stage: NativeRestoreStaging.copy,
+                files: NativeSelectedFiles(), stage: NativeRestoreStaging.copy,
                 seal: { _ in
                     await counter.increment()
                     await gate.wait()

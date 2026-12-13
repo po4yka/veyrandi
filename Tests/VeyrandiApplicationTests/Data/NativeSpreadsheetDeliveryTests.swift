@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiApplication
 
@@ -26,7 +27,7 @@ struct NativeSpreadsheetDeliveryTests {
         let request = NativeRecordExport(
             basis: read.basis, access: access, now: { fixture.base.instant }, current: { read })
         return try await NativeSpreadsheetDelivery.deliver(
-            request, from: fixture.day, through: fixture.day, to: folder)
+            request, from: fixture.day, through: fixture.day, to: folder, using: NativeSelectedFiles())
     }
 
     @Test("The CSV quotes each cell and keeps a note from starting a formula")
@@ -94,7 +95,7 @@ struct NativeSpreadsheetDeliveryTests {
             basis: updated.basis, access: access, now: { fixture.base.instant }, current: { updated })
         await #expect(throws: NativeSpaceAccessError.notAllowed) {
             try await NativeSpreadsheetDelivery.deliver(
-                denied, from: fixture.day, through: fixture.day, to: folder)
+                denied, from: fixture.day, through: fixture.day, to: folder, using: NativeSelectedFiles())
         }
         #expect(try Data(contentsOf: file) == bytes)
     }

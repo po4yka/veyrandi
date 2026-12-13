@@ -68,6 +68,10 @@ check the direct imports, target order, shared inputs and Apple target folders.
   One revision of the ledger session owns a read and its refund projection.
 - **Persistence.** The repository owns the transaction and receipt checks.
   Replay and attachment cleanup consume journal and storage operations.
+  `NativeSelectedFiles` opens selected documents, checks each block against
+  the byte limit, resolves folder bookmarks and verifies spreadsheet writes.
+  It checks the sync file again inside the coordinated write. Application
+  decides whether a changed file can be replaced.
   A retained command keeps the same operation ID through a retry. A newer
   access revision permits inspection of a matching receipt in the same store.
   It does not authorize execution of an earlier command.

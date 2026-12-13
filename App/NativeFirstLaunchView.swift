@@ -77,6 +77,7 @@ struct NativeFirstLaunchView: View {
             }
         }
         .task { if selected == nil { await open() } }
+        .environment(\.nativeSelectedFiles, NativeSelectedFiles())
         .environment(\.nativeDiagnosticReports, NativeDiagnosticsStore.standard)
         .modifier(NativeLongevityLaunch(personal: personal))
     }

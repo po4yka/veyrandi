@@ -258,6 +258,7 @@
         let currency: NativeCurrencySession?
         let referenceDate: Date?
         let capture: NativeCaptureServices?
+        let selectedFiles: (any NativeSelectedFileReading & NativeSpreadsheetFiles)?
         let attachments: (any NativeAttachmentStore)?
         let attachmentsUnavailable: Bool
         let writable: Bool
@@ -277,6 +278,7 @@
             currency = values.nativeCurrencySession
             referenceDate = values.nativeOverviewReferenceDate
             capture = values.nativeCaptureServices
+            selectedFiles = values.nativeSelectedFiles
             attachments = values.nativeAttachmentStore
             attachmentsUnavailable = values.nativeAttachmentsUnavailable
             writable = values.nativeBookWritable
@@ -296,6 +298,7 @@
                     .environment(\.nativeCurrencySession, currency)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeCaptureServices, capture)
+                    .environment(\.nativeSelectedFiles, selectedFiles)
                     .environment(\.nativeAttachmentStore, attachments)
                     .environment(\.nativeAttachmentsUnavailable, attachmentsUnavailable)
                     .environment(\.nativeBookWritable, writable)

@@ -58,8 +58,8 @@ extension ShellState {
         setPath(root + pages, for: .transactions)
     }
 
-    func closeOpenRecord(unlessActive active: Set<UUID>) {
-        guard let openRecordID, !active.contains(openRecordID) else { return }
+    func closeOpenRecord(unlessActive isActive: (UUID) -> Bool) {
+        guard let openRecordID, !isActive(openRecordID) else { return }
         setPath(recordPanePath, for: .transactions)
     }
 }

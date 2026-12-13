@@ -79,15 +79,17 @@ struct MacSyncCareView: View {
         if answering { entryField }
     }
 
-    @ViewBuilder private var entryField: some View {
-        SecureField("Kit or kit code", text: $entry).accessibilityIdentifier("mac.sync.entryText")
-        Button("Enter") {
-            let text = entry
-            entry = ""
-            Task { if await care.enter(text) { answering = false } }
+    private var entryField: some View {
+        HStack {
+            SecureField("Kit or kit code", text: $entry).accessibilityIdentifier("mac.sync.entryText")
+            Button("Enter") {
+                let text = entry
+                entry = ""
+                Task { if await care.enter(text) { answering = false } }
+            }
+            .disabled(entry.isEmpty)
+            .accessibilityIdentifier("mac.sync.entryConfirm")
         }
-        .disabled(entry.isEmpty)
-        .accessibilityIdentifier("mac.sync.entryConfirm")
     }
 
     @ViewBuilder private func otherCopy(_ copy: NativeSyncOtherCopy) -> some View {

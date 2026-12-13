@@ -35,8 +35,7 @@
             }
             .onChange(of: ledger.book?.generation, initial: true) { _, _ in
                 guard let book = ledger.book else { return }
-                shell.closeOpenRecord(
-                    unlessActive: Set(book.events.filter { $0.metadata.state.isActive }.map(\.id.rawValue)))
+                shell.closeOpenRecord { book.event(id: .init($0))?.metadata.state.isActive == true }
             }
         }
 

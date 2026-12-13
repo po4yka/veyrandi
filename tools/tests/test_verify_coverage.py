@@ -121,6 +121,34 @@ class CoverageFloorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Core/B.swift", result.stderr)
 
+    def test_omitted_generic_functions_accessors_and_closures_fail_together(self):
+        implementations = {
+            "Function": "func value(get: Int) -> Int { get }",
+            "Generic": "func withLock<Value: Sendable>(_ body: () -> Value) -> Value { body() }",
+            "Computed": "var restoreKind: Int { 3 }",
+            "Accessor": "var value: Int { get { 42 } }",
+            "Subscript": "subscript(index: Int) -> Int { index }",
+            "Deinit": "deinit { print(0) }",
+            "Operator": "static func == (lhs: Operator, rhs: Operator) -> Bool { true }",
+            "Closure": "static let now: @Sendable () -> Date = { Date() }",
+        }
+        for name, implementation in implementations.items():
+            (self.sources / f"Core/{name}.swift").write_text(f"final class {name} {{ {implementation} }}")
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertNotEqual(result.returncode, 0)
+        for name in implementations:
+            self.assertIn(f"Core/{name}.swift", result.stderr)
+
+    def test_protocol_requirements_and_stored_values_need_no_coverage(self):
+        (self.sources / "Core/Contract.swift").write_text(
+            "protocol Contract {\nvar name: String { get set }\n"
+            "var level: Int { get async throws }\nsubscript(key: Int) -> Int { get }\n"
+            "func transform<T>(_ value: T) -> T\n}\n"
+            "struct Constants { let name = \"var value: Int { 1 }\" }"
+        )
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_host_functions_after_and_inside_platform_branches_are_required(self):
         bodies = (
             "#if os(iOS)\nimport UIKit\n#endif\nfunc after() {}",

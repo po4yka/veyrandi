@@ -13,7 +13,9 @@ extension XCTestCase {
         ]
         app.launch()
         app.activate()
-        let window = app.windows.firstMatch
+        let bookWindow = app.windows.containing(.textField, identifier: "accountName").firstMatch
+        XCTAssertTrue(bookWindow.waitForExistence(timeout: 12))
+        let window = app.windows[bookWindow.identifier]
         let account = window.textFields["accountName"]
         XCTAssertTrue(account.waitForExistence(timeout: 12))
         guard createAccount else { return window }

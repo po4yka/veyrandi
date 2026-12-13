@@ -156,7 +156,7 @@ struct NativeAgentReadToolsTests {
     }
 
     @Test func listAndGetMatchTheCanonicalSectionsOfTheBook() async throws {
-        let fixture = try NativeAgentFixture()
+        let fixture = try NativeAgentFixture(clock: { NativeAgentFixture.instant })
         defer { fixture.remove() }
         let (unit, _) = try await fixture.setUp()
         try await fixture.expense("12.50", day: 20, unit: unit)
@@ -165,6 +165,7 @@ struct NativeAgentReadToolsTests {
         let removal = NativeAgentFixture.add(NativeAgentFixture.refs(records))
         let trashed = try #require(try await NativeAgentFixture.call(server, "trash_records", removal).value)
         #expect(trashed["status"] == "committed")
+        try await fixture.populateReadSections(unit: unit)
         let book = try await fixture.repository.read(spaceID: fixture.space).ledger
         let archive = try JSONDecoder().decode(NativeAgentJSON.self, from: LedgerArchive.encode(book))
         let kinds = [
@@ -172,17 +173,35 @@ struct NativeAgentReadToolsTests {
             "counterparties", "debts", "assets", "holdings", "noncash", "capitalSnapshots", "subscriptions",
             "repeatingPayments", "budgets", "targets", "goals", "trash",
         ]
+        let tools = NativeAgentReadTools.tools(fixture.book)
+        for (name, sections) in [("list", kinds), ("get", kinds + ["events"])] {
+            let tool = try #require(tools.first { $0.name == name })
+            let allowed = try #require(tool.input["properties"]?["kind"]?["enum"]?.items)
+            #expect(Set(allowed.compactMap(\.text)) == Set(sections))
+            #expect(allowed.count == sections.count)
+        }
         for kind in kinds {
             let list = try #require(
                 try await NativeAgentFixture.call(server, "list", #"{"kind":"\#(kind)"}"#).value)
+            #expect(list["kind"]?.text == kind)
             #expect(list["items"] == archive[kind])
             let items = try #require(list["items"]?.items)
+            try #require(!items.isEmpty, "Missing test data for \(kind)")
             for item in items {
-                let id = try #require(item["id"]?.text)
+                let owner = kind == "debts" ? item["debt"] : item
+                let id = try #require(owner?["id"]?.text)
                 let get = try #require(
                     try await NativeAgentFixture.call(server, "get", #"{"kind":"\#(kind)","id":"\#(id)"}"#).value)
+                #expect(get["kind"]?.text == kind)
                 #expect(get["item"] == item)
             }
+            let missing = UUID().uuidString
+            let failure = try #require(
+                try await NativeAgentFixture.call(
+                    server, "get", #"{"kind":"\#(kind)","id":"\#(missing)"}"#
+                ).failure)
+            #expect(failure["code"] == "invalid")
+            #expect(failure["items"] == [.string(missing)])
         }
     }
 

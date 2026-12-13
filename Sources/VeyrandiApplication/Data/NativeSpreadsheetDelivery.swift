@@ -49,14 +49,12 @@ public enum NativeSpreadsheetDelivery {
     @concurrent
     public static func deliver(
         _ request: NativeRecordExport, from start: FinancialDate, through end: FinancialDate,
-        to folder: URL
+        to folder: URL, using files: any NativeSpreadsheetFiles
     ) async throws -> NativeSpreadsheetDelivered {
         let file = fileName(book: request.basis.spaceID.rawValue, month: start)
-        let url = folder.appending(path: file)
         let csv = try await request.prepare { try NativeRecordCSV.encode(from: start, through: end, book: $0) }
         try Task.checkCancellation()
-        try csv.data.write(to: url, options: .atomic)
-        guard try Data(contentsOf: url) == csv.data else { throw CocoaError(.fileWriteUnknown) }
+        try files.writeVerified(csv.data, in: folder, named: file)
         return request.delivered(fileName: file, rows: csv.rows)
     }
 

@@ -27,7 +27,12 @@ final class NativeBankImportSession {
     @ObservationIgnored private var bytes: Data?
     var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
-    init(ledger: NativeLedgerSession) { self.ledger = ledger }
+    private let files: any NativeSelectedFileReading
+
+    init(ledger: NativeLedgerSession, files: any NativeSelectedFileReading) {
+        self.ledger = ledger
+        self.files = files
+    }
 
     var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
 
@@ -48,7 +53,7 @@ final class NativeBankImportSession {
         defer { isReading = false }
         readFailure = nil
         do {
-            let data = try await Self.load(url)
+            let data = try await files.read(url, maximumBytes: NativeBankFileReader.maximumBytes)
             let opened = try await Self.read(data, name: url.lastPathComponent, encoding: nil)
             bytes = data
             file = opened
@@ -186,17 +191,6 @@ final class NativeBankImportSession {
             imported = preview
             step = .done
         }
-    }
-
-    @concurrent
-    private static func load(_ url: URL) async throws -> Data {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size <= NativeBankFileReader.maximumBytes else { throw NativeBankFileError.unreadable }
-        let data = try Data(contentsOf: url)
-        try Task.checkCancellation()
-        return data
     }
 
     @concurrent
