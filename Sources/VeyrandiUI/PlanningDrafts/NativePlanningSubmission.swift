@@ -1,6 +1,7 @@
 public import Foundation
 public import Observation
 public import VeyrandiApplication
+import VeyrandiCore
 
 @MainActor @Observable
 public final class NativePlanningSubmission<Review: NativePlanningReview> {

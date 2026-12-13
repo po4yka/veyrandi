@@ -50,7 +50,7 @@ final class MacEntrySession {
             throw DomainValidationError.invalidValue("financial date")
         }
         let command = try makeCommand(read, deviceID, instant, day)
-        let review = try await commands.prepare(command, expectedBasis: read.basis, source: read, at: instant)
+        let review = try NativeReviewedLedgerCommand(command: command, source: read, preparedAt: instant)
         do {
             return try await executeEntry(review, at: instant)
         } catch {
@@ -62,6 +62,7 @@ final class MacEntrySession {
     private func executeEntry(
         _ review: NativeReviewedLedgerCommand, at instant: Date
     ) async throws -> FinancialEngineRead {
+        try await commands.retainEntry(review)
         switch await commands.commit(review, at: instant) {
         case .accepted(let accepted):
             return accepted

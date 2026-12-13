@@ -46,14 +46,20 @@ public struct NativeBookCommands: Sendable {
             return retained
         }
         let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
+        try await retainEntry(review)
+        return review
+    }
+
+    public func retainEntry(_ review: NativeReviewedLedgerCommand) async throws {
+        let operation = review.operationID
+        let space = review.basis.spaceID
         do { try await reviews.retain(review) } catch {
             guard try await reviews.lookup(operationID: operation, spaceID: space) == review else { throw error }
-            return review
+            return
         }
         guard try await reviews.lookup(operationID: operation, spaceID: space) == review else {
             throw DomainValidationError.conflict
         }
-        return review
     }
 
     public func commit(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Outcome {
@@ -90,7 +96,12 @@ extension NativeBookCommands {
     public func settleEntry(_ review: NativeReviewedLedgerCommand, at instant: Date) async throws
         -> NativeReviewedCommandAbandonment
     {
-        try await executor.abandon(
+        if try await reviews.lookup(operationID: review.operationID, spaceID: review.basis.spaceID) == nil {
+            return try await executor.cancelLostReview(
+                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+                expectedBasis: review.basis, at: instant)
+        }
+        return try await executor.abandon(
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
             expectedBasis: review.basis, at: instant)
     }

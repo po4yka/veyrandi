@@ -1,5 +1,8 @@
+import Foundation
+
 public enum PercentageAllocation: Sendable {
     public static func allocate(_ weights: [ExactRational], scale: Int) throws -> [ExactDecimal]? {
+        guard scale == 0 || scale == 2 else { throw DomainValidationError.outOfRange("percentage scale") }
         guard !weights.isEmpty, weights.allSatisfy({ !$0.isNegative }) else { return nil }
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         guard total.isPositive else { return nil }

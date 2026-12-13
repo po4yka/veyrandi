@@ -79,13 +79,18 @@ public final class NativeLedgerSession {
         do {
             let accepted = try await repository.read(spaceID: spaceID)
             try Task.checkCancellation()
-            projection = await LedgerProjection.make(accepted)
+            await install(accepted)
             failure = nil
             await reconcileReviews(accepted)
         } catch is CancellationError {
         } catch {
             if failure != .unknownOutcome { failure = .open }
         }
+    }
+
+    private func install(_ read: FinancialEngineRead) async {
+        guard projection?.read.basis != read.basis else { return }
+        projection = await LedgerProjection.make(read)
     }
 
     private func waitForLoad() async {
@@ -104,7 +109,7 @@ public final class NativeLedgerSession {
         var retaining = false
         do {
             let source = try await commands.source(for: expectedBasis, in: spaceID)
-            projection = await LedgerProjection.make(source)
+            await install(source)
             if source.ledger.accepted(command) {
                 await reconcileReviews(source)
                 failure = nil
@@ -146,13 +151,13 @@ public final class NativeLedgerSession {
     private func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Bool {
         switch await commands.commit(review, at: instant) {
         case .accepted(let read):
-            projection = await LedgerProjection.make(read)
+            await install(read)
             failure = nil
             storageFull = false
             await reconcileReviews(read)
             return true
         case .rejected(let read, let error):
-            projection = await LedgerProjection.make(read)
+            await install(read)
             failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
             storageFull = NativeStorageFull.matches(error)
         case .changedAuthority:
@@ -227,7 +232,7 @@ extension NativeLedgerSession {
             let review = try await retain(command, expectedBasis: expectedBasis, source: source, at: instant)
             retaining = false
             try Task.checkCancellation()
-            projection = await LedgerProjection.make(source)
+            await install(source)
             failure = nil
             return review
         } catch {
@@ -253,7 +258,7 @@ extension NativeLedgerSession {
                     operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
                 : try await executor.abandon(
                     operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
-            projection = await LedgerProjection.make(accepted.read)
+            await install(accepted.read)
             await reconcileReviews(accepted.read)
             failure = nil
             return accepted.disposition == .saved ? .saved : .discarded

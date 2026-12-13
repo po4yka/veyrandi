@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiPersistence
-import VeyrandiUI
+@testable import VeyrandiUI
 
 @MainActor
 @Suite("File sync session")
@@ -292,4 +292,52 @@ private actor UploadGate {
         await withCheckedContinuation { waiter = $0 }
     }
     func open() { opened = true; waiter?.resume(); waiter = nil }
+}
+
+extension NativeFileSyncSessionTests {
+    @Test func onlyTheLatestCompletedSelectionCanStartRestore() async throws {
+        let scratch = try Scratch()
+        var selection = NativeRestoreSelection()
+        let original = selection.begin()
+        selection.complete(original, file: .init(url: scratch.file), code: "original")
+        #expect(selection.canReview)
+        let earlier = selection.begin()
+        #expect(!selection.canReview && selection.file == nil && selection.code.isEmpty)
+        try Data([1]).write(to: scratch.file)
+        let first = try await NativeRestoreStaging.copy(from: scratch.folder)
+        let later = selection.begin()
+        try Data([2]).write(to: scratch.file)
+        let second = try await NativeRestoreStaging.copy(from: scratch.folder)
+        selection.complete(later, file: second, code: "second")
+        selection.complete(earlier, file: first, code: "first")
+        selection.cancel(earlier)
+        #expect(selection.file === second && selection.code == "second" && selection.canReview)
+        let manual = selection.begin()
+        selection.complete(manual, file: .init(url: scratch.file))
+        #expect(selection.code.isEmpty && !selection.canReview)
+        selection.code = "manual"
+        #expect(selection.canReview)
+    }
+
+    @Test func cancelledHiddenAndFailedSelectionsCannotReviveAnEarlierBackup() throws {
+        let scratch = try Scratch()
+        var selection = NativeRestoreSelection()
+        let cancelled = selection.begin()
+        selection.cancel(cancelled)
+        selection.complete(cancelled, file: .init(url: scratch.file), code: "cancelled")
+        #expect(!selection.canReview && !selection.failed && selection.request == nil)
+        let hidden = selection.begin()
+        selection.conceal()
+        selection.complete(hidden, file: .init(url: scratch.file), code: "hidden")
+        #expect(selection.file == nil && selection.code.isEmpty)
+        let failed = selection.begin()
+        selection.complete(failed, file: nil)
+        #expect(selection.failed && !selection.canReview)
+        let pending = UUID()
+        selection = .init(pendingID: pending)
+        selection.code = "resume"
+        #expect(selection.pendingID == pending && selection.canReview && !selection.failed)
+        selection.conceal()
+        #expect(!selection.canReview && selection.code.isEmpty)
+    }
 }
