@@ -109,3 +109,58 @@ struct NativeLongevitySessionTests {
         #expect(none.personalSleepMinutes == nil)
     }
 }
+
+private actor DelayedNights: NativeSleepSource {
+    nonisolated let isAvailable = true
+    private var resume: CheckedContinuation<Void, Never>?
+    private var started: CheckedContinuation<Void, Never>?
+
+    func waitUntilReading() async {
+        if resume == nil { await withCheckedContinuation { started = $0 } }
+    }
+
+    func accessRequested() async -> Bool { true }
+    func requestAccess() async throws {}
+    func asleep(since start: Date) async throws -> [DateInterval] {
+        await withCheckedContinuation {
+            resume = $0
+            started?.resume()
+            started = nil
+        }
+        return try await NightsSource().asleep(since: start)
+    }
+    func finish() { resume?.resume(); resume = nil }
+}
+
+extension NativeLongevitySessionTests {
+    @Test func reminderChangesPreserveOtherFieldsAndRespectOptOut() async throws {
+        let profile = try await session()
+        await profile.setReminder(.init(weekday: 1, hour: 9, minute: 0))
+        async let weekday: Void = profile.setReminderWeekday(3)
+        async let time: Void = profile.setReminderTime(hour: 11, minute: 30)
+        _ = await (weekday, time)
+        #expect(profile.model.record.reminder == .init(weekday: 3, hour: 11, minute: 30))
+        await profile.setReminder(nil)
+        await profile.setReminderWeekday(4)
+        await profile.setReminderTime(hour: 8, minute: 15)
+        #expect(profile.model.record.reminder == nil)
+        await profile.delete()
+        await profile.setReminder(.init(weekday: 7, hour: 7, minute: 30))
+        await profile.setWidget(true)
+        #expect(profile.model.record.reminder == nil)
+        #expect(!profile.model.record.widget)
+    }
+
+    @Test func delayedSleepCannotRepopulateADeletedProfile() async throws {
+        let nights = DelayedNights()
+        let profile = try await session(base: .wakingHours, sleep: nights)
+        let load = Task { await profile.loadSleep() }
+        await nights.waitUntilReading()
+        await profile.delete()
+        await nights.finish()
+        await load.value
+        #expect(profile.model.profile == nil)
+        #expect(profile.personalSleepMinutes == nil)
+        #expect(!profile.sleepRequested)
+    }
+}

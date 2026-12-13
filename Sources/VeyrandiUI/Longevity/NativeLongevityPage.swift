@@ -10,6 +10,7 @@
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
         @State private var deleting = false
+        @State private var saving = false
 
         private var today: FinancialDate? { session.financialDay(referenceDate) }
         private var now: Date { session.instant(referenceDate) }
@@ -47,8 +48,11 @@
                 Section {
                     NativeLongevityFields(draft: fields, session: session, invalid: invalid, showsSources: true)
                     Button {
+                        saving = true
+                        let submitted = fields.wrappedValue
                         Task {
-                            invalid = await fields.wrappedValue.save(in: session, now: now)
+                            defer { saving = false }
+                            invalid = await submitted.save(in: session, now: now)
                             if invalid == nil, !session.model.saveFailed { draft = nil }
                         }
                     } label: {
@@ -70,11 +74,14 @@
                     }
                 }
             }
+            .disabled(saving)
             .confirmationDialog(
                 Text.shell("Delete the life-time profile?"), isPresented: $deleting, titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
+                    saving = true
                     Task {
+                        defer { saving = false }
                         await session.delete()
                         if !session.model.saveFailed { draft = nil; invalid = nil }
                     }

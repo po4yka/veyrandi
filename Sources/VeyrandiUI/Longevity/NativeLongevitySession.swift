@@ -12,6 +12,7 @@ public final class NativeLongevitySession {
     public private(set) var personalSleepMinutes: Int?
     public private(set) var sleepRequested = false
     private let retrieve: (@Sendable (FinancialDate) async throws -> NativeEurostatRelease)?
+    @ObservationIgnored private var sleepRevision = 0
     private let sleep: (any NativeSleepSource)?
     private let now: @Sendable () -> Date
 
@@ -36,12 +37,24 @@ public final class NativeLongevitySession {
         let (version, snapshot, result) = await writer.apply(edit)
         if revision < version {
             revision = version
+            if snapshot.profile != model.profile || snapshot.base != model.base || snapshot.storage != model.storage {
+                sleepRevision += 1
+                sleepRequested = false
+                personalSleepMinutes = nil
+            }
             model = snapshot
         }
         return result
     }
 
-    public func setBase(_ base: LifeTimeBase) async { await update { $0.setBase(base) } }
+    private func updateProfile(_ edit: @Sendable (inout NativeLongevityModel) -> Void) async {
+        await update { model in
+            guard model.profile != nil else { return }
+            edit(&model)
+        }
+    }
+
+    public func setBase(_ base: LifeTimeBase) async { await updateProfile { $0.setBase(base) } }
 
     public func reload() async {
         await update { $0.reload() }
@@ -51,20 +64,34 @@ public final class NativeLongevitySession {
         }
     }
 
+    private var activeSleepSource: (any NativeSleepSource)? {
+        guard model.profile != nil, model.storage == .loaded, model.base == .wakingHours else { return nil }
+        return sleep
+    }
+
     public func requestSleep() async {
-        guard let sleep, model.base == .wakingHours else { return }
+        guard let sleep = activeSleepSource else { return }
+        sleepRevision += 1
+        let request = sleepRevision
         do {
             try await sleep.requestAccess()
         } catch {
             NativeFailureLog.record("sleep access", error)
         }
+        guard request == sleepRevision, !Task.isCancelled else { return }
         await loadSleep()
     }
 
     public func loadSleep() async {
-        guard let sleep, model.base == .wakingHours else { return }
-        sleepRequested = await sleep.accessRequested()
-        personalSleepMinutes = await NativePersonalSleep.meanMinutes(from: sleep, now: now())
+        guard let sleep = activeSleepSource else { return }
+        sleepRevision += 1
+        let request = sleepRevision
+        let requested = await sleep.accessRequested()
+        guard request == sleepRevision, !Task.isCancelled else { return }
+        let minutes = requested ? await NativePersonalSleep.meanMinutes(from: sleep, now: now()) : nil
+        guard request == sleepRevision, !Task.isCancelled else { return }
+        sleepRequested = requested
+        personalSleepMinutes = minutes
     }
 
     public func denominator(on day: FinancialDate?) -> Result<LifeTimeDenominator, TimeUseGap>? {
@@ -101,15 +128,28 @@ public final class NativeLongevitySession {
 
     public func delete() async {
         await update { $0.delete() }
-        if model.profile == nil { personalSleepMinutes = nil }
     }
 
-    public func setShowsCount(_ shows: Bool) async { await update { $0.setShowsCount(shows) } }
+    public func setShowsCount(_ shows: Bool) async { await updateProfile { $0.setShowsCount(shows) } }
 
-    public func setWidget(_ enabled: Bool) async { await update { $0.setWidget(enabled) } }
+    public func setWidget(_ enabled: Bool) async { await updateProfile { $0.setWidget(enabled) } }
 
     public func setReminder(_ schedule: SystemSurfaceLifeTimeSource.Schedule?) async {
-        await update { $0.setReminder(schedule) }
+        await updateProfile { $0.setReminder(schedule) }
+    }
+
+    public func setReminderWeekday(_ weekday: Int) async {
+        await updateProfile { model in
+            guard let current = model.record.reminder else { return }
+            model.setReminder(.init(weekday: weekday, hour: current.hour, minute: current.minute))
+        }
+    }
+
+    public func setReminderTime(hour: Int, minute: Int) async {
+        await updateProfile { model in
+            guard let current = model.record.reminder else { return }
+            model.setReminder(.init(weekday: current.weekday, hour: hour, minute: minute))
+        }
     }
 
     public func answerOffer() async { await update { $0.answerOffer() } }

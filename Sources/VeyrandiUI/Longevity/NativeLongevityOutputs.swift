@@ -76,7 +76,7 @@
                 get: { schedule.weekday },
                 set: { day in
                     Task {
-                        await session.setReminder(.init(weekday: day, hour: schedule.hour, minute: schedule.minute))
+                        await session.setReminderWeekday(day)
                     }
                 })
         }
@@ -90,8 +90,7 @@
                 set: {
                     let parts = calendar.dateComponents([.hour, .minute], from: $0)
                     Task {
-                        await session.setReminder(
-                            .init(weekday: schedule.weekday, hour: parts.hour ?? 9, minute: parts.minute ?? 0))
+                        await session.setReminderTime(hour: parts.hour ?? 9, minute: parts.minute ?? 0)
                     }
                 })
         }

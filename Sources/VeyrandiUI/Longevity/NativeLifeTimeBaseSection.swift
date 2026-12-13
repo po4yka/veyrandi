@@ -35,7 +35,7 @@
                         .accessibilityIdentifier("native.longevity.base.source")
                 }
             }
-            .task(id: session.model.base) { await session.loadSleep() }
+            .task(id: session.model.base == .wakingHours ? session.model.profile : nil) { await session.loadSleep() }
         }
 
         @ViewBuilder
