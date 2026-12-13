@@ -7,10 +7,12 @@
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var bannerHeight: CGFloat = 0
+        @State private var listScroll = LumenScroll()
 
         var body: some View {
             NavigationSplitView(columnVisibility: .constant(.all)) {
                 TransactionsRoot(besideRecordPane: true)
+                    .lumenScrollSource(listScroll)
                     .environment(\.horizontalSizeClass, .regular)
                     .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
                     .toolbar(removing: .sidebarToggle)
@@ -23,7 +25,7 @@
                 .environment(\.inRecordPane, true)
             }
             .navigationSplitViewStyle(.balanced)
-            .lumenSplitPage()
+            .lumenSplitPage(scroll: listScroll)
             .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) { NativeRecordUndoBanner() }
