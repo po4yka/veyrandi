@@ -12,6 +12,12 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         self.receivedAt = receivedAt
     }
 
+    public static func sharedText(_ items: [String?]) -> String? {
+        let loaded = items.compactMap { $0 }
+        guard !loaded.isEmpty, loaded.count == items.count else { return nil }
+        return loaded.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func limited(_ text: String) -> String {
         let head = text.prefix(NativeCaptureInput.textLimit)
         guard head.endIndex != text.endIndex else { return text }
@@ -85,6 +91,26 @@ public struct NativeMessageCaptureStore: Sendable {
         } catch {
             NativeFailureLog.record("message capture queue read", error)
             return []
+        }
+    }
+
+    public enum Submission: Hashable, Sendable {
+        case saved(shortened: Bool)
+        case noAmount(shortened: Bool)
+        case unavailable
+    }
+
+    public static func submit(
+        _ text: String, spaceID: UUID?, receivedAt: Date, to store: Self?
+    ) -> Submission {
+        guard let store else { return .unavailable }
+        let request = NativeMessageCaptureRequest(spaceID: spaceID, text: text, receivedAt: receivedAt)
+        let shortened = request.text != text
+        do {
+            return try store.add(request) ? .saved(shortened: shortened) : .noAmount(shortened: shortened)
+        } catch {
+            NativeFailureLog.record("message capture save", error)
+            return .unavailable
         }
     }
 

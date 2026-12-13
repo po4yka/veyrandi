@@ -96,6 +96,7 @@
         @ViewBuilder private func stateLabels(_ capital: NativeOverviewCapital, stacked: Bool) -> some View {
             Text.shell("Net worth").fontWeight(.medium)
             if capital.netWorth == nil || capital.estimates.netWorth {
+                if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
                 HStack(spacing: 4) {
                     Text.shell(capital.netWorth == nil ? "Incomplete" : "Estimate")
                         .accessibilityIdentifier("native.capital.state")

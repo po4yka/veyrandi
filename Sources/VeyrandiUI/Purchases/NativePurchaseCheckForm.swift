@@ -8,21 +8,22 @@
         var plan: NativePlan?
         var prefill: NativePurchaseCheckPrefill?
         @Environment(\.nativeLifeSession) private var life
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) var hidden
+        @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.locale) private var locale
+        @Environment(\.locale) var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
-        @State private var name = ""
-        @State private var note = ""
-        @State private var amount = ""
-        @State private var currency: Currency?
+        @State var initial: Fields?
+        @State var name = ""
+        @State var note = ""
+        @State var amount = ""
+        @State var currency: Currency?
+        @State var category: EntityID<VeyrandiCore.Category>?
+        @State var repeats: NativeRepeat?
+        @State var inParts = false
+        @State var parts = NativePartsFields()
         @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
-        @State private var category: EntityID<VeyrandiCore.Category>?
-        @State private var repeats: NativeRepeat?
-        @State private var inParts = false
-        @State private var parts = NativePartsFields()
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var waitID = UUID()
@@ -51,15 +52,13 @@
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
+                .accessibilityIdentifier("native.purchases.inputForm")
                 .navigationTitle(Text.shell("Check a purchase"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Close")
-                        }
+                        NativePurchaseCancel(edited: edited, saving: session.isSaving)
+                            .accessibilityIdentifier("native.purchases.check.cancel")
                     }
                 }
                 .onAppear(perform: fill)
@@ -67,7 +66,7 @@
                 .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
                 .navigationDestination(isPresented: $scenario) { NativeIndependencePage(session: session) }
             }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(edited || session.isSaving)
             .sheet(item: $budgetEditor) { input in
                 NativeBudgetForm(input: input.value, locale: locale, draft: nil)
             }
@@ -78,43 +77,6 @@
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
-                }
-            }
-        }
-
-        private var inputSection: some View {
-            Section {
-                TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
-                    .accessibilityIdentifier("native.purchases.check.name")
-                NativeLifeAmountField(title: "Price", text: $amount, identifier: "native.purchases.check.price")
-                    .id("price.\(currency?.code ?? "")")
-                Picker(selection: Binding(get: { currency }, set: chooseCurrency)) {
-                    ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
-                } label: {
-                    Text.shell("Currency")
-                }
-                .accessibilityIdentifier("native.purchases.check.currency")
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.purchases.check.category")
-                TextField(text: $note, axis: .vertical) {
-                    Text.shell("Link or note").foregroundStyle(Lumen.secondaryInk)
-                }
-                .textContentType(.URL)
-                .accessibilityIdentifier("native.purchases.check.note")
-                Picker(selection: $repeats) {
-                    Text.shell("Does not repeat").tag(NativeRepeat?.none)
-                    Text.shell("Every week").tag(Optional(NativeRepeat.weekly))
-                    Text.shell("Every month").tag(Optional(NativeRepeat.monthly))
-                    Text.shell("Every year").tag(Optional(NativeRepeat.yearly))
-                } label: {
-                    Text.shell("Repeats")
                 }
             }
         }
@@ -144,8 +106,11 @@
                     switch check.waitDays {
                     case .value(0): Text.shell("No wait is needed at this price.")
                     case .value: EmptyView()
+                    case .unavailable(.missingRate(let rate))
+                    where hidden && check.missingRate(includingTotal: false) == rate:
+                        EmptyView()
                     case .unavailable(let reason):
-                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: false))
+                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: hidden))
                     }
                 }
             }
@@ -164,14 +129,14 @@
     }
 
     extension NativePurchaseCheckForm {
-        private func chooseCurrency(_ next: Currency?) {
+        func chooseCurrency(_ next: Currency?) {
             guard next != currency else { return }
             (amount, parts.fees, parts.interest) = drafts.change(
                 from: currency, to: next, current: (amount, parts.fees, parts.interest), empty: ("", "", ""))
             currency = next
         }
 
-        private var currencies: [Currency] {
+        var currencies: [Currency] {
             var seen: Set<String> = []
             return (ledger.book?.units ?? []).filter { $0.metadata.state.isActive }.map(\.currency)
                 .filter { seen.insert($0.code).inserted }
@@ -242,22 +207,6 @@
         private var planID: UUID { plan?.id ?? newPlan }
 
         private var canSaveParts: Bool { plan.map { $0.costs.isEmpty && $0.stages.isEmpty } ?? true }
-
-        private func fill() {
-            if let prefill, name.isEmpty {
-                name = prefill.name
-                category = prefill.category
-                if let price = prefill.price {
-                    currency = price.currency
-                    if !hidden { amount = LocalizedMoneyInput.text(price, locale: locale) }
-                }
-            }
-            currency = currency ?? plan?.currency ?? currencies.first
-            guard let plan, name.isEmpty else { return }
-            name = plan.name
-            category = plan.category
-            if !hidden, let estimate = plan.estimate { amount = LocalizedMoneyInput.text(estimate, locale: locale) }
-        }
 
         private func wait(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) throws
             -> NativePurchaseWait

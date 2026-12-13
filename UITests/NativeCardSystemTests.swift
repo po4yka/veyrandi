@@ -12,6 +12,21 @@ final class NativeCardSystemTests: XCTestCase {
             appearance: .dark, name: "RU dark xxxL")
     }
 
+    func testCapitalShowsTheChangeComponentsOnDemand() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.capital, in: app)
+        let change = app.shellElement("native.capital.sentence")
+        XCTAssertTrue(change.waitForExistence(timeout: shellTimeout))
+        let valuation = app.staticTexts["Valuation change"]
+        XCTAssertFalse(valuation.exists)
+        change.tap()
+        XCTAssertTrue(valuation.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Cash flow"].exists)
+        change.tap()
+        XCTAssertTrue(valuation.waitForNonExistence(timeout: shellTimeout))
+    }
+
     func testHiddenModeKeepsTheSentencesWithoutAmounts() async throws {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))

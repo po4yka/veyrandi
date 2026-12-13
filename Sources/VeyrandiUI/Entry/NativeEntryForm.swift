@@ -15,7 +15,6 @@
         @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.locale) var locale
         @Environment(\.verticalSizeClass) var verticalSizeClass
-        @Environment(ShellState.self) var shell
         @Environment(\.amountsHidden) var hidden
         @FocusState var focusedField: String?
         @State private var typedFields: Set<String> = []
@@ -179,10 +178,10 @@
             return layout {
                 Group {
                     if !hidden || entry.inputMode == .amountFirst {
-                        Text.shell("Saves to \(shell.space.name)")
+                        NativeBookDestination(spaceID: entry.spaceID, context: .entry)
                             .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     } else {
-                        Text(verbatim: shell.space.name)
+                        NativeBookDestination(spaceID: entry.spaceID, context: .name)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)

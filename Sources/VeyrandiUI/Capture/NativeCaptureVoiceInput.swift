@@ -113,7 +113,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var recorder = NativeCaptureVoiceRecorder()
-        @State private var cut = false
         @FocusState private var editing: Bool
 
         var body: some View {
@@ -133,7 +132,6 @@
             .onDisappear { recorder.cancel() }
             .onChange(of: recorder.state) { _, state in
                 if state == .stopped, !recorder.transcript.isEmpty {
-                    cut = recorder.transcript.count > NativeCaptureInput.textLimit
                     session.enter(recorder.transcript)
                 }
             }
@@ -213,10 +211,6 @@
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    if cut {
-                        Text.shell("The recording was longer than 600 characters. The end was not kept.")
-                            .accessibilityIdentifier("native.capture.voice.cut")
-                    }
                     if let saves = savesTo {
                         Text.shell("Saves to \(saves)").accessibilityIdentifier("native.capture.voice.savesTo")
                     }
@@ -238,7 +232,7 @@
             case .needsDownload:
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(
-                        "The speech model for this language is not on this iPhone. The download comes from Apple.")
+                        "The speech model for this language is not on this device. The download comes from Apple.")
                     Button {
                         if let transcriber = services?.transcriber {
                             Task { await recorder.download(transcriber, locale: locale) }
@@ -270,12 +264,16 @@
                 }
             } else if showsTranscript {
                 NativeCaptureDock(
-                    enabled: !session.busy && !session.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    enabled: session.canAnalyzeText,
                     identifier: "native.capture.analyze"
                 ) {
                     session.analyze(today: today, locale: locale)
                 } label: {
-                    Text.shell("Analyze · \(NativeCaptureParser.heardAmountCount(in: session.text)) heard")
+                    if session.canAnalyzeText {
+                        Text.shell("Analyze · \(NativeCaptureParser.heardAmountCount(in: session.text)) heard")
+                    } else {
+                        Text.shell("Analyze")
+                    }
                 }
             } else {
                 NativeCaptureDock(

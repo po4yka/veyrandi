@@ -9,7 +9,7 @@
             Group {
                 LabeledContent {
                     if hidden {
-                        Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                        HiddenCapitalValue()
                     } else {
                         Text(verbatim: Localizer(locale: locale).capitalAmount(selected.basis.unitPrice))
                             .foregroundStyle(Color.primary)
@@ -155,7 +155,7 @@
         func number(_ title: LocalizedStringKey, _ value: ExactDecimal?, id: String) -> some View {
             LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                    HiddenCapitalValue()
                 } else if let value {
                     Text(
                         verbatim: value.decimalValue.formatted(
@@ -176,7 +176,7 @@
             let projected = value?.quantizedMoney
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                    HiddenCapitalValue()
                 } else if let projected {
                     Text(
                         verbatim: (projected.quantization.wasRounded ? "≈ " : "")

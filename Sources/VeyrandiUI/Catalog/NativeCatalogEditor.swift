@@ -16,12 +16,16 @@
         @State private var operationID = UUID()
         @State private var invalid = false
         @State private var discard = false
+        @State private var previousFocus: NativeCatalogInputField?
+        @State private var initial: NativeCatalogEditorValues?
         @FocusState private var focused: NativeCatalogInputField?
 
         init(route: NativeCatalogEditorRoute) {
             self.route = route
             _input = State(initialValue: .init(route: route))
         }
+
+        private var edited: Bool { submission?.pending != nil || initial.map { input != $0 } == true }
 
         var body: some View {
             NavigationStack {
@@ -45,9 +49,9 @@
                         .toolbar { controls }
                 }
             }
-            .interactiveDismissDisabled(submission?.saved != true)
+            .interactiveDismissDisabled(submission?.saved != true && (edited || submission?.canClose == false))
             .onDisappear { Task { await submission?.close() } }
-            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
+            .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await submission?.reviewAgain() == true { dismiss() } }
                 } label: {
@@ -55,6 +59,7 @@
                 }
                 .accessibilityIdentifier("native.catalog.discard")
                 Button(role: .cancel) {
+                    if previousFocus != .amount || !hidden { focused = previousFocus }
                 } label: {
                     Text.shell("Keep editing")
                 }
@@ -62,6 +67,7 @@
             .task {
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
                 if route.isCategory, input.color == nil { input.color = source?.ledger.catalog.nextCategoryColor }
+                if initial == nil { initial = input }
             }
             .onChange(of: hidden) { focused = nil }
         }
@@ -205,7 +211,13 @@
             if submission?.saved != true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        focused = nil; discard = true
+                        if edited {
+                            previousFocus = focused
+                            focused = nil
+                            discard = true
+                        } else {
+                            dismiss()
+                        }
                     } label: {
                         Text.shell("Cancel")
                     }

@@ -10,6 +10,7 @@ struct MacEntryForm: View {
     var sourceAvailable = true
     let finish: (Bool) -> Void
     @Environment(\.locale) private var locale
+    @State private var discard = false
     @FocusState private var focus: Field?
 
     private enum Field { case account, amount, note }
@@ -70,7 +71,14 @@ struct MacEntryForm: View {
         HStack {
             Spacer()
             if !setup {
-                Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
+                Button("Cancel") {
+                    if input.hasExpenseDraft { discard = true } else { finish(false) }
+                }
+                .keyboardShortcut(.cancelAction)
+                .confirmationDialog("Discard this expense?", isPresented: $discard) {
+                    Button("Discard", role: .destructive) { finish(false) }
+                    Button("Keep editing", role: .cancel) {}
+                }
             }
             Button(setup ? LocalizedStringKey("Create account") : "Save expense") {
                 guard sourceAvailable, let money else { return }

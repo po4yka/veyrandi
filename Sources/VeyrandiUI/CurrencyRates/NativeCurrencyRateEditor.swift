@@ -65,7 +65,7 @@
                         date = today
                         originalDate = today
                     }
-                    .navigationTitle(Text.shell("Rate"))
+                    .navigationTitle(Text.shell(selection.previous == nil ? "New rate" : "Edit rate"))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar { toolbarItems }
                     .interactiveDismissDisabled(dirty || session.isSaving)
@@ -108,7 +108,7 @@
                         Text.shell("The manual rate could not be saved. Your entries are kept.")
                     }
                 }
-                if prepared == nil {
+                if prepared == nil && dirty && (!rate.isEmpty || (sourceCode != nil && sourceCode == destinationCode)) {
                     Section {
                         if sourceCode == nil || destinationCode == nil {
                             Text.shell("Select both currencies.")

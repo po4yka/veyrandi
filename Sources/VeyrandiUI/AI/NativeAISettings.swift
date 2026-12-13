@@ -134,14 +134,12 @@
     struct NativeAIUnavailableRoutes: View {
         var body: some View {
             Section {
-                row("Apple Private Cloud Compute", "Needs an Apple entitlement for this app and iOS 27.", id: "pcc")
-                row(
-                    "Anthropic, paid by Veyrandi", "Needs a registered App Attest workspace that Veyrandi pays for.",
-                    id: "appAttest")
-            } header: {
-                Text.shell("Not available yet")
-            } footer: {
-                Text.shell("These routes stay off until their registration is complete.")
+                DisclosureGroup {
+                    row("Apple Private Cloud Compute", "Apple has not enabled this service for Veyrandi.", id: "pcc")
+                    row("Anthropic, paid by Veyrandi", "Veyrandi has not enabled this plan.", id: "appAttest")
+                } label: {
+                    Text.shell("Not available yet")
+                }
             }
         }
 

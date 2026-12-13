@@ -288,8 +288,10 @@ records and indicate missing or stale valuation/rate inputs.
   the save succeeds; a failed save keeps them and offers Retry. A protected reserve
   is a source only after a reviewed release.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
-  the month grid. Selecting a day scrolls the list; list scroll does not change the
-  selected day.
+  the month grid. At accessibility sizes, show the seven dates as rows below the
+  week controls. Selecting a day scrolls the list. Scrolling leaves the selection
+  unchanged. In the agenda, show a day total only for multiple payments. Keep
+  the total in the month grid list.
 - **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
   runway: fourteen day tiles from today under the weekday initials, above its
   rows. A tile uses the month grid tile language. The runway is one accessibility

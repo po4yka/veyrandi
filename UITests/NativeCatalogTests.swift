@@ -169,7 +169,14 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Focus remains")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
         XCTAssertFalse(app.buttons["native.catalog.review"].exists)
+        app.buttons["native.catalog.cancel"].tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Focus remains")
         let done = app.buttons["native.catalog.inputDone"]
+        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(done.exists && done.isHittable); done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.catalog.review"].exists)

@@ -83,7 +83,6 @@ public enum NativeCaptureReview {
     ) throws -> (NativeEntryDraft, NativeEntryAmounts) {
         guard let money = money(card, unit: unit) else { throw DomainValidationError.invalidValue("capture amount") }
         var draft = formDraft(card, spaceID: unit.metadata.spaceID, unit: unit, today: today, locale: locale)
-        draft.amountCurrency = unit.currency
         draft.amountText = money.amount.decimalValue.formatted(
             .number.locale(locale).precision(.fractionLength(unit.currency.minorUnits)))
         return (draft, .init(amount: money))
@@ -98,11 +97,16 @@ public enum NativeCaptureReview {
         draft.source = unit.map { .init(spaceID: spaceID, id: $0.id) }
         draft.category = card.category
         draft.note = card.item.name
-        let amount = card.item.amount.map { $0.decimalValue.formatted(.number.locale(locale)) }
-        if issues(card, unit: unit).contains(.otherCurrency), let amount {
+        let amount = card.item.amount.map {
+            $0.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
+        }
+        let currency = card.item.currencyCode.flatMap(Currency.init(isoCode:))
+        let unsupported = card.item.currencyCode != nil && currency == nil
+        if unsupported || issues(card, unit: unit).contains(.otherCurrency), let amount {
             let original = amount + " " + (card.item.currencyCode ?? "")
             draft.note = draft.note.isEmpty ? original : draft.note + " · " + original
         } else {
+            draft.amountCurrency = unit?.currency ?? currency
             draft.amountText = amount ?? ""
         }
         return draft
@@ -111,17 +115,25 @@ public enum NativeCaptureReview {
     public static func summary(
         _ cards: [NativeCaptureCard], selected: Set<UUID>, unit: AccountUnit?, hidden: Bool, notUnderstood: Int
     ) -> NativeCaptureSummary {
-        let kinds = Set(cards.map(\.item.kind))
-        let noun: NativeCaptureSummary.Noun =
-            cards.contains { $0.item.repeatRule != nil }
-            ? .item : kinds == [.expense] ? .expense : kinds == [.income] ? .income : .item
+        if selected.isEmpty || unit == nil
+            || cards.contains(where: {
+                $0.planned || !$0.item.issues.isEmpty || money($0, unit: unit) == nil
+            })
+        {
+            return .init(
+                count: cards.count, noun: .item, entries: [], remaining: 0, categoryName: nil,
+                notUnderstood: notUnderstood)
+        }
+        let complete = cards.allSatisfy { selected.contains($0.id) }
+        let kinds = complete ? Set(cards.map(\.item.kind)) : []
+        let noun: NativeCaptureSummary.Noun = kinds == [.expense] ? .expense : kinds == [.income] ? .income : .item
         let named = cards.count > 3 ? Array(cards.prefix(2)) : cards
         let entries = named.map { card in
             let shown = cards.count <= 3 && !hidden && selected.contains(card.id)
             return NativeCaptureSummary.Entry(name: card.item.name, amount: shown ? money(card, unit: unit) : nil)
         }
         let names = Set(cards.map(\.categoryName))
-        let chip = names.count == 1 && noun != .income ? names.first ?? nil : nil
+        let chip = complete && !hidden && names.count == 1 && noun != .income ? names.first ?? nil : nil
         return .init(
             count: cards.count, noun: noun, entries: entries, remaining: cards.count > 3 ? cards.count - 2 : 0,
             categoryName: cards.isEmpty ? nil : chip, notUnderstood: notUnderstood)

@@ -83,7 +83,7 @@ final class ShellAccessibilityTests: XCTestCase {
                 row.exists && row.isHittable && viewport.contains(row.frame),
                 "Every original action must fit in the large content viewport: \(row.frame).")
         }
-        let space = chooser.staticTexts["Saves to Personal"].firstMatch
+        let space = chooser.staticTexts["Saves to Example book"].firstMatch
         XCTAssertTrue(space.exists && viewport.contains(space.frame), "Keep the complete current-space text.")
         attachAddDetent(in: app, grabber: grabber, phase: "Complete populated large chooser")
         let light = try await waitForShellCanvas(in: space, appearance: .light)

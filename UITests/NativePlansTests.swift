@@ -178,6 +178,11 @@ final class NativePlansTests: XCTestCase {
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         let row = lifeRow("native.plans.row.", containing: "Bike repair", in: app)
         XCTAssertFalse(row.waitForExistence(timeout: 2), "Current plans hide an archived plan.")
+        XCTAssertEqual(app.shellElement("native.plans.empty").label, "No current plans")
+        XCTAssertFalse(app.shellElement("native.plans.summary").exists)
+        XCTAssertTrue(app.buttons["native.plans.new.purchase"].exists)
+        XCTAssertTrue(app.buttons["native.plans.new.expense"].exists)
+        XCTAssertFalse(app.buttons["native.plans.showAll"].exists)
         lifeTap(app.buttons["native.plans.filters"], in: app)
         lifeChoose(
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Archive visibility")).firstMatch,
@@ -189,11 +194,21 @@ final class NativePlansTests: XCTestCase {
         figure("assigned", "€0.00", in: app)
         history("Found a cheaper fix", in: app)
         history("Completed", in: app)
-        planTap(app.buttons["native.plan.restore"], in: app)
+        let window = app.windows.firstMatch
+        let banner = app.staticTexts["native.overview.demo.label"]
+        let restore = app.buttons["native.plan.restore"]
+        let visible = CGRect(
+            x: window.frame.minX, y: window.frame.minY, width: window.frame.width,
+            height: banner.frame.minY - window.frame.minY - 8)
+        revealInForm(restore, in: window, attempts: 16) { visible }
+        planTap(restore, in: app)
+        XCTAssertTrue(app.buttons["native.plan.archive"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(archived.waitForNonExistence(timeout: shellTimeout), "Restore clears the archive state.")
         let reopen = app.buttons["native.plan.status.reopen"]
-        lifeReveal(reopen, in: app)
-        XCTAssertTrue(reopen.exists, "A restored completed plan can reopen again.")
+        revealInForm(reopen, in: window, upward: true, attempts: 16) { visible.insetBy(dx: 0, dy: 44) }
+        XCTAssertTrue(reopen.exists && reopen.isHittable, "A restored completed plan can reopen again.")
+        reopen.tap()
+        XCTAssertTrue(app.textFields["native.plan.status.reason"].waitForExistence(timeout: shellTimeout))
     }
 
     func testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch() {

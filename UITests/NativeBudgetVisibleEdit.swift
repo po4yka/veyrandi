@@ -494,11 +494,9 @@ private extension NativeBudgetVisibleEdit {
             throw failure("Native Cancel unavailable.")
         }
         cancel.tap()
-        let discard = app.buttons["Discard changes"]
-        guard discard.waitForExistence(timeout: shellTimeout), discard.isEnabled, discard.isHittable else {
-            throw failure("Native explicit discard is unavailable.")
+        guard !app.buttons["Discard changes"].exists else {
+            throw failure("An unchanged budget must close without asking to discard changes.")
         }
-        discard.tap()
         guard app.shellElement("native.budget.form").waitForNonExistence(timeout: shellTimeout) else {
             throw failure("Cancellation did not close the editor.")
         }

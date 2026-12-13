@@ -18,7 +18,6 @@
                 } label: {
                     Text.shell("Add commitment")
                 }
-                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.commitment.add").nativeWriteControl()
                 ForEach(visible) { commitment in row(commitment) }
             } header: {
@@ -72,7 +71,10 @@
             case .waitAtOrAbove(let amount, let days):
                 return Text.shell("Wait \(days) days at or above \(shown(amount, spoken: spoken))")
             case .cap(let category, let period, let limit):
-                let name = NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
+                let name =
+                    hidden
+                    ? Localizer(locale: text.locale)("Category")
+                    : NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
                 return period == .weekly
                     ? Text.shell("\(name): at most \(shown(limit, spoken: spoken)) a week")
                     : Text.shell("\(name): at most \(shown(limit, spoken: spoken)) a month")

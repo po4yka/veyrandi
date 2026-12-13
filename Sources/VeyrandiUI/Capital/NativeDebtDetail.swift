@@ -125,7 +125,7 @@
                     ForEach(visible, id: \.date) { step in
                         LabeledContent {
                             if hidden {
-                                Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                                HiddenCapitalValue()
                             } else {
                                 amount(step.amount, on: today)
                             }
@@ -255,7 +255,7 @@
             return VStack(alignment: .leading, spacing: 4) {
                 LabeledContent {
                     if hidden {
-                        Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                        HiddenCapitalValue()
                     } else if let total {
                         amount(total, on: value.date)
                     }
@@ -300,6 +300,12 @@
             } else {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
             }
+        }
+    }
+    struct HiddenCapitalValue: View {
+        var body: some View {
+            Text(verbatim: "••••").foregroundStyle(Color.primary)
+                .accessibilityLabel(Text.shell("Amounts are hidden"))
         }
     }
 #endif

@@ -13,7 +13,6 @@ extension NativeCaptureSession {
             guard NativeCaptureReview.money(card, unit: unit) != nil, !needsDecision(card) else { continue }
             guard await saveCard(card, unit: unit, today: today, locale: locale) else { return }
         }
-        if cards.isEmpty { phase = .saved }
     }
 
     private func saveCard(
@@ -36,7 +35,7 @@ extension NativeCaptureSession {
         if await finishTripLink(draft) {
             await removeSavedDraft(draft)
         }
-        remove(card); savedCount += 1
+        savedCount += 1; remove(card)
         return true
     }
 
@@ -74,7 +73,7 @@ extension NativeCaptureSession {
             }
         }
         plans[card.id] = nil
-        remove(card); savedCount += 1; savedPlanCount += 1
+        savedCount += 1; savedPlanCount += 1; remove(card)
         return true
     }
 

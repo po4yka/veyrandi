@@ -23,6 +23,7 @@
 
         var body: some View {
             let found = rows
+            let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
             if !found.isEmpty {
                 Section {
                     ForEach(found) { row in
@@ -30,7 +31,7 @@
                             selected = .init(id: row.id)
                         } label: {
                             NativeRepeatingPaymentRowLabel(
-                                row: row,
+                                row: row, name: hidden ? numbers.payment(row.id, locale: locale) : row.name,
                                 text: .init(
                                     locale: locale, hidden: hidden, figures: figures,
                                     today: ledger.financialDay(referenceDate)))
@@ -47,11 +48,12 @@
 
     private struct NativeRepeatingPaymentRowLabel: View {
         let row: NativeRepeatingPaymentRow
+        let name: String
         let text: NativeRepeatingPaymentText
 
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: text.name(row.name))
+                Text(verbatim: name)
                 if !row.isOnce {
                     Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)

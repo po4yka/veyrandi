@@ -67,10 +67,10 @@
                         selection: Binding(get: { fields.first ?? now }, set: { fields.first = $0 }),
                         displayedComponents: .date
                     ) { Text.shell("First payment") }
-                    NativeLifeAmountField(
-                        title: "Fees in total", text: $fields.fees, identifier: "native.purchases.check.fees")
-                    NativeLifeAmountField(
-                        title: "Interest in total", text: $fields.interest,
+                    NativePurchaseInputField(
+                        label: "Fees in total", value: $fields.fees, identifier: "native.purchases.check.fees")
+                    NativePurchaseInputField(
+                        label: "Interest in total", value: $fields.interest,
                         identifier: "native.purchases.check.interest")
                 }
             } footer: {

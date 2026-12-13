@@ -206,14 +206,14 @@
 
         private var budgetsBlock: some View {
             Section {
-                if let lead {
-                    NativePlanningLeadBlock(lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID })
+                if let lead, let plan = budgets.first(where: { $0.budget.id == lead.budgetID }) {
+                    NativePlanningLeadBlock(lead: lead, plan: plan)
                 } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
                 } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativePlanningNoBudget()
                 }
-                ForEach(budgets, id: \.budget.id) { plan in
+                ForEach(budgets.filter { $0.budget.id != lead?.budgetID }, id: \.budget.id) { plan in
                     NavigationLink(
                         value: ShellRoute.budget(
                             root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
@@ -252,12 +252,13 @@
         private var subscriptionsBlock: some View {
             Section {
                 subscriptionLinks
+                let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
                 ForEach(activeSubscriptions, id: \.subscription.id) { owner in
                     NavigationLink(
                         value: ShellRoute.subscription(
                             root: .planning, spaceID: ledger.spaceID.rawValue, ownerID: owner.subscription.id.rawValue)
                     ) {
-                        SubscriptionOwnerLabel(owner: owner)
+                        SubscriptionOwnerLabel(owner: owner, numbers: numbers)
                     }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
                 }
                 subscriptionListLinks

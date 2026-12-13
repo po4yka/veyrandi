@@ -73,7 +73,9 @@
                         Text.shell("Planned payments are not paid yet")
                             .font(.footnote).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
                     }
-                    NativePlannedDaySections(groups: groups, today: today, focus: $focusedDay) { item in
+                    NativePlannedDaySections(
+                        groups: groups, showsSingleTotal: false, today: today, focus: $focusedDay
+                    ) { item in
                         let destination = NativePlannedDestination(
                             source: item.source, root: .planning, spaceID: ledger.spaceID.rawValue)
                         switch destination {
@@ -103,17 +105,8 @@
                 stepper("chevron.forward", "Next week", id: "next", step: 1)
                     .disabled(week.days.last.map { $0 >= agenda.window.end } ?? true)
             }
-            return Group {
-                if textSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 8) {
-                        range
-                        HStack(spacing: 12) {
-                            steppers
-                            Spacer(minLength: 0)
-                            expandButton
-                        }
-                    }
-                } else {
+            return ViewThatFits(in: .horizontal) {
+                if !textSize.isAccessibilitySize {
                     HStack(spacing: 12) {
                         range
                         Spacer(minLength: 0)
@@ -121,6 +114,12 @@
                         expandButton
                     }
                 }
+                VStack(alignment: .leading, spacing: 8) {
+                    range.fixedSize(horizontal: false, vertical: true)
+                    steppers
+                    expandButton
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
 
@@ -130,7 +129,7 @@
                 routes.showsCalendar = true
             } label: {
                 HStack(spacing: 4) {
-                    Text.shell("Expand").lineLimit(1).fixedSize()
+                    Text.shell("Expand").fixedSize(horizontal: false, vertical: true)
                     Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
                 }
                 .font(.subheadline.weight(.semibold))
@@ -143,6 +142,7 @@
         private func stepper(_ symbol: String, _ title: LocalizedStringKey, id: String, step: Int) -> some View {
             Button {
                 weekOffset += step
+                selected = nil
             } label: {
                 Label {
                     Text.shell(title)
@@ -157,10 +157,12 @@
         }
 
         private func strip(_ tiles: [NativePlannedDay], today: FinancialDate) -> some View {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 7), spacing: 4) {
-                NativeWeekdayHeader(firstWeekday: firstWeekday)
+            let stacked = textSize.isAccessibilitySize
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: stacked ? 1 : 7)
+            return LazyVGrid(columns: columns, spacing: 4) {
+                if !stacked { NativeWeekdayHeader(firstWeekday: firstWeekday) }
                 ForEach(tiles) { day in
-                    NativeCalendarDayTile(day: day, today: today, isSelected: day.date == selected) {
+                    NativeCalendarDayTile(day: day, today: today, isSelected: day.date == selected, stacked: stacked) {
                         selected = day.date
                         routes.scrollTarget = day.date
                         focusedDay = day.items.isEmpty ? nil : day.date

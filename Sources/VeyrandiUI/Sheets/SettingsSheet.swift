@@ -101,11 +101,15 @@
             }
             if let dataExport {
                 NavigationLink {
-                    NativeDataExport(session: dataExport)
+                    NativeDataExport(session: dataExport, isExample: exampleNotice != nil) {
+                        NativeSettingsImportButton()
+                    }
                 } label: {
                     Text.shell("Import and export")
                 }
                 .accessibilityIdentifier("native.settings.data")
+            } else {
+                NativeSettingsImportButton()
             }
             Button {
                 pendingReviews = true
@@ -114,6 +118,7 @@
             }
             .accessibilityIdentifier("native.settings.reviews")
             if let localBooks { SettingsRenameSpaceRow(session: localBooks) }
+            NativeDataDeletionLink()
         }
 
         private var personSettings: some View {
@@ -133,7 +138,6 @@
                 }
                 .accessibilityIdentifier("native.settings.connections")
                 preferenceLink(.aiAnalysis)
-                NativeSettingsImportButton()
                 if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)
@@ -142,7 +146,6 @@
                     }
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
-                NativeDataDeletionLink()
             } header: {
                 Text.shell("You across all spaces").foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.settings.scope.personAll")

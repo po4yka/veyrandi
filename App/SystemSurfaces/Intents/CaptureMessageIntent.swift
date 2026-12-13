@@ -17,25 +17,26 @@ struct CaptureMessageIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let store = NativeMessageCaptureLocation.store else {
-            return .result(
-                dialog: IntentDialog(LocalizedStringResource("The message could not be saved.", table: "AppIntents")))
+        let submission = NativeMessageCaptureStore.submit(
+            text, spaceID: NativeWalletInboxLocation.activeSpace(namespace: nil), receivedAt: Date(),
+            to: NativeMessageCaptureLocation.store)
+        let dialog: LocalizedStringResource
+        switch submission {
+        case .unavailable:
+            dialog = LocalizedStringResource("The message could not be saved.", table: "AppIntents")
+        case .noAmount(false):
+            dialog = LocalizedStringResource("Amount not available. Nothing was saved.", table: "AppIntents")
+        case .noAmount(true):
+            dialog = LocalizedStringResource(
+                "The message was too long. No amount was found in the part read. Nothing was saved.",
+                table: "AppIntents")
+        case .saved(false):
+            dialog = LocalizedStringResource("Saved for review in Veyrandi. Not confirmed.", table: "AppIntents")
+        case .saved(true):
+            dialog = LocalizedStringResource(
+                "Only the start of the message was saved for review in Veyrandi. Not confirmed.", table: "AppIntents")
         }
-        let request = NativeMessageCaptureRequest(
-            spaceID: NativeWalletInboxLocation.activeSpace(namespace: nil), text: text, receivedAt: Date())
-        do {
-            guard try store.add(request) else {
-                return .result(
-                    dialog: IntentDialog(
-                        LocalizedStringResource("Amount not available. Nothing was saved.", table: "AppIntents")))
-            }
-        } catch {
-            return .result(
-                dialog: IntentDialog(LocalizedStringResource("The message could not be saved.", table: "AppIntents")))
-        }
-        return .result(
-            dialog: IntentDialog(
-                LocalizedStringResource("Saved for review in Veyrandi. Not confirmed.", table: "AppIntents")))
+        return .result(dialog: IntentDialog(dialog))
     }
 }
 

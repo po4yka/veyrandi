@@ -19,16 +19,21 @@
         let scope: NativeSubscriptionCostsScope
         let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
-
-        private var rows: [NativeSubscriptionPlanRow] {
-            hidden
-                ? plan.rows.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } : plan.rows
-        }
+        @Environment(\.locale) private var locale
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         var body: some View {
+            let numbers = NativePlanNumbers(hidden ? ledger?.book?.planning : nil)
+            let sequence = numbers.subscriptions
+            let rows =
+                hidden
+                ? plan.rows.sorted { sequence[$0.subscriptionID, default: 0] < sequence[$1.subscriptionID, default: 0] }
+                : plan.rows
             ForEach(rows) { row in
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
-                    NativeSubscriptionPlanRowView(row: row, complete: plan.isComplete, period: period, today: today)
+                    NativeSubscriptionPlanRowView(
+                        row: row, name: hidden ? numbers.subscription(row.subscriptionID, locale: locale) : row.name,
+                        complete: plan.isComplete, period: period, today: today)
                 }
                 .accessibilityIdentifier("native.chart.subscriptionPlan.row.\(row.subscriptionID.rawValue.uuidString)")
             }
@@ -57,6 +62,7 @@
 
     private struct NativeSubscriptionPlanRowView: View {
         let row: NativeSubscriptionPlanRow
+        let name: String
         let complete: Bool
         let period: NativeSubscriptionRowPeriod
         let today: FinancialDate?
@@ -77,7 +83,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
-                        if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
+                        Text(verbatim: name)
                         Text(verbatim: subtitle).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
@@ -123,6 +129,7 @@
     }
 
     struct NativeSubscriptionOtherCurrencyRows: View {
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         let rows: [NativeSubscriptionOtherCurrencyRow]
         let scope: NativeSubscriptionCostsScope
         let today: FinancialDate?
@@ -132,11 +139,16 @@
 
         var body: some View {
             let layout = nativePlanRowLayout(textSize)
+            let numbers = NativePlanNumbers(hidden ? ledger?.book?.planning : nil)
             ForEach(rows) { row in
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
                     layout {
                         VStack(alignment: .leading, spacing: 2) {
-                            if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
+                            if hidden {
+                                Text(verbatim: numbers.subscription(row.subscriptionID, locale: locale))
+                            } else {
+                                Text(verbatim: row.name)
+                            }
                             Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }

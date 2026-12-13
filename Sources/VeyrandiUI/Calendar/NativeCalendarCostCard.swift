@@ -28,6 +28,7 @@
 
     struct NativeCalendarCostCard: View {
         let data: NativePlannedCalendarData
+        @Environment(NativeLedgerSession.self) private var ledger
         let open: (EntityID<Subscription>) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -67,6 +68,7 @@
 
         var body: some View {
             if !rows.isEmpty || !cost.gaps.isEmpty || plan.hasPlottedCharges {
+                let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Localizer(locale: locale)("Subscriptions in \(monthName)"))
@@ -82,14 +84,14 @@
                         Button {
                             open(row.subscriptionID)
                         } label: {
-                            rowLabel(row)
+                            rowLabel(row, numbers: numbers)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("native.calendar.cost.row.\(row.subscriptionID.rawValue.uuidString)")
                     }
                     ForEach(cost.gaps, id: \.self) { gap in
                         NativePlannedAmountRow {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : gap.name)
+                            Text(verbatim: hidden ? numbers.subscription(gap.subscriptionID, locale: locale) : gap.name)
                         } amount: {
                             Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
                         }
@@ -102,10 +104,10 @@
             }
         }
 
-        private func rowLabel(_ row: NativeSubscriptionMonthCostRow) -> some View {
+        private func rowLabel(_ row: NativeSubscriptionMonthCostRow, numbers: NativePlanNumbers) -> some View {
             NativePlannedAmountRow {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : row.name)
+                    Text(verbatim: hidden ? numbers.subscription(row.subscriptionID, locale: locale) : row.name)
                     Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             } amount: {

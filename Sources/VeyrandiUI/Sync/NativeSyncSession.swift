@@ -7,6 +7,10 @@ public import VeyrandiCore
 public final class NativeSyncSession {
     public private(set) var status: NativeSyncStatus = .off
     public var busy: Bool { running || turningOff }
+    public var showsEmptyOutbox: Bool {
+        status.enabled && !busy && failure == nil && status.waitingCommands == 0 && status.waitingEvents.isEmpty
+            && status.conflicts.isEmpty && status.contested == 0 && status.damaged == 0 && status.notices.isEmpty
+    }
     public private(set) var failure: NativeSyncError?
     public private(set) var revealedKit: NativeSyncRecoveryKit?
     public var spaceID: SpaceID { engine.spaceID }

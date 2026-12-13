@@ -7,11 +7,6 @@
         let close: () -> Void
         let askToLeave: (_ returningToChooser: Bool) -> Void
 
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.displayScale) private var displayScale
-        @Environment(\.colorSchemeContrast) private var contrast
-
         @ToolbarContentBuilder var body: some ToolbarContent {
             if entry.saved {
                 ToolbarItem(placement: .confirmationAction) {
@@ -40,18 +35,18 @@
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
                 }
                 if entry.draft?.original == nil {
-                    ToolbarItem(placement: .confirmationAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             askToLeave(true)
                         } label: {
                             Label {
-                                Text.shell("Choose method")
+                                Text.shell("Entry method")
                             } icon: {
-                                NativeToolbarInkSymbol.image(
-                                    systemName: "square.grid.2x2", palette: palette,
-                                    colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
+                                Image(systemName: "square.grid.2x2")
                             }
+                            .labelStyle(.titleOnly)
                         }
+                        .accessibilityIdentifier("native.entry.method")
                         .disabled(entry.busy)
                     }
                 }

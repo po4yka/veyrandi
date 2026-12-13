@@ -37,7 +37,17 @@ public final class NativeCaptureSession {
     public var hasRetainedCommand: Bool { !reviewed.isEmpty || !plans.isEmpty }
     public var book: LedgerBook? { ledger.book }
     public var spaceID: SpaceID { ledger.spaceID }
-    public func enter(_ value: String) { text = String(value.prefix(NativeCaptureInput.textLimit)) }
+    private var inputLength: Int { text.trimmingCharacters(in: .whitespacesAndNewlines).count }
+    public var canAnalyzeText: Bool { !busy && (1...NativeCaptureInput.textLimit).contains(inputLength) }
+
+    public func enter(_ value: String) {
+        text = value
+        if inputLength > NativeCaptureInput.textLimit {
+            failure = .capture(.tooLong)
+        } else if failure == .capture(.tooLong) {
+            failure = nil
+        }
+    }
     public func isSelected(_ id: UUID) -> Bool { selected.contains(id) }
     public func select(_ id: UUID, _ value: Bool) {
         if value { selected.insert(id) } else { selected.remove(id) }
@@ -96,18 +106,15 @@ public final class NativeCaptureSession {
             if cloud?.isDefault == true, phase == .input, envelope == nil { route = .cloud }
         }
         if ledger.book == nil { await ledger.load() }
-        guard unitID == nil else { return }
+        guard unit == nil else { return }
         do {
             let defaults = try await ledger.entryDefaults()
-            if let book = ledger.book, case .available(let unit) = defaults.selection(in: book) {
-                unitID = unit.id
-                return
-            }
+            guard unit == nil, let book = ledger.book, case .available(let account) = defaults.selection(in: book)
+            else { return }
+            unitID = account.id
         } catch {
-            unitID = units.first?.id
-            return
+            failure = .noAccount
         }
-        unitID = units.first?.id
     }
 
     public func analyze(today: FinancialDate, locale: Locale) {
@@ -217,10 +224,16 @@ extension NativeCaptureSession {
         cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
         plans[card.id] = nil
         refreshDuplicates()
+        finishIfResolved()
     }
 
     public func ignore(_ passage: String) {
         if let index = notUnderstood.firstIndex(of: passage) { notUnderstood.remove(at: index) }
+        finishIfResolved()
+    }
+
+    private func finishIfResolved() {
+        if savedCount > 0, cards.isEmpty, notUnderstood.isEmpty { phase = .saved }
     }
 
     public func setCategory(_ category: VeyrandiCore.Category?, for card: NativeCaptureCard) {
@@ -230,9 +243,16 @@ extension NativeCaptureSession {
     }
 
     public func selectUnit(_ id: EntityID<AccountUnit>?) {
-        guard !hasRetainedCommand else { return }
+        guard !busy, !hasRetainedCommand, id != unitID else { return }
+        let firstChoice = unit == nil
         unitID = id
+        if unit != nil, failure == .noAccount { failure = nil }
+        keptDuplicates.removeAll()
         refreshDuplicates()
+        if firstChoice {
+            selected = NativeCaptureReview.initialSelection(cards, unit: unit).subtracting(duplicates.keys)
+            return
+        }
         let ready = Set(
             cards.filter { NativeCaptureReview.money($0, unit: unit) != nil && !needsDecision($0) }.map(\.id))
         selected = selected.intersection(ready)

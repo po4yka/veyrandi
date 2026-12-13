@@ -49,7 +49,8 @@ final class NativePlannedCalendarTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(row.label.hasPrefix("Repeating payment, Planned, not paid"), row.label)
+        XCTAssertTrue(row.label.hasPrefix("Repeating payment 1, "), row.label)
+        XCTAssertTrue(row.label.hasSuffix(", Planned, not paid"), row.label)
         XCTAssertFalse(row.label.contains("100"), row.label)
         XCTAssertFalse(app.staticTexts["Rent 900"].exists)
         attach(app, "Hidden agenda")
@@ -106,6 +107,33 @@ final class NativePlannedCalendarTests: XCTestCase {
             XCTAssertEqual(firstTileWeekday(tiles), weekday, choice)
             XCTAssertTrue(tiles.allElementsBoundByIndex.contains { $0.label.contains("Today") }, choice)
         }
+    }
+
+    func testRussianLargestTextFitsTheWeekAndItsNavigationAfterStepping() {
+        let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.russian + ShellLaunch.largestText + store)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let range = app.shellElement("native.planning.agenda.range")
+        XCTAssertTrue(range.waitForExistence(timeout: shellTimeout))
+        let first = range.label
+        let next = app.buttons["native.planning.agenda.next"]
+        let previous = app.buttons["native.planning.agenda.previous"]
+        let expand = app.buttons["native.planning.agenda.expand"]
+        let bounds = app.windows.firstMatch.frame
+        for control in [range, previous, next, expand] {
+            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+            XCTAssertGreaterThanOrEqual(control.frame.minX, bounds.minX)
+            XCTAssertLessThanOrEqual(control.frame.maxX, bounds.maxX)
+        }
+        next.tap()
+        expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: range)
+        waitForExpectations(timeout: shellTimeout)
+        XCTAssertGreaterThanOrEqual(range.frame.minX, bounds.minX)
+        XCTAssertLessThanOrEqual(range.frame.maxX, bounds.maxX)
+        XCTAssertTrue(previous.isHittable)
+        previous.tap()
+        XCTAssertTrue(waitForShell(range, property: "label", equals: first))
     }
 
     func testLargestTextKeepsTheAgendaAndTheMonthUsable() {
