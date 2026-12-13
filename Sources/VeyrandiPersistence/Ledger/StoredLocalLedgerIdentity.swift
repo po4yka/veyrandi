@@ -30,15 +30,3 @@ final class StoredLocalLedgerIdentity {
             accessRevision: .init(spaceID: space, generation: .init(accessGeneration)))
     }
 }
-
-extension CalculationReadBasis {
-    func isSameStoreNotNewer(than current: CalculationReadBasis) -> Bool {
-        guard spaceID == current.spaceID, storeID == current.storeID, principal == current.principal,
-            accessRevision.spaceID == current.accessRevision.spaceID
-        else { return false }
-        if accessRevision.generation != current.accessRevision.generation {
-            return accessRevision.generation < current.accessRevision.generation
-        }
-        return storeGeneration <= current.storeGeneration
-    }
-}

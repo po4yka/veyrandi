@@ -25,7 +25,7 @@ extension LedgerCommandWorkingRead {
         let value = review.use
         mutation.uses = [
             try FundingUse(
-                id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
+                id: value.id, metadata: revisionRules.rebasedMetadata(value.metadata, previous: nil, at: instant),
                 allocation: value.allocation, money: value.money, kind: value.kind, reason: value.reason)
         ]
         mutation.allocations = [try rebased(review.destination, at: instant)]
@@ -37,7 +37,7 @@ extension LedgerCommandWorkingRead {
 
     private func rebased(_ value: FundingAllocation, at instant: Date) throws -> FundingAllocation {
         try FundingAllocation(
-            id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
+            id: value.id, metadata: revisionRules.rebasedMetadata(value.metadata, previous: nil, at: instant),
             target: value.target, assignment: value.assignment, period: value.period)
     }
 

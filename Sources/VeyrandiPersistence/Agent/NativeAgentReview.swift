@@ -65,7 +65,7 @@ extension NativeAgentProposalReview {
         return try zip(targets, references).map { target, wire in
             let prior = old[wire]
             let next = new[wire]
-            guard let value = next ?? prior, let section = NativeAgentWritePreview.sections[wire.kind] else {
+            guard let value = next ?? prior, let section = NativeAgentSection.section(for: wire.kind)?.name else {
                 throw DomainValidationError.missingReference("proposal review value")
             }
             var changes = fields(from: prior?.value, to: next?.value)

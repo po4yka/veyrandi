@@ -89,7 +89,7 @@ public enum NativePlacesProjection {
         let known = Dictionary(uniqueKeysWithValues: places.map { ($0.id, $0) })
         let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
         let stored = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0) })
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: report.read.source.ledger)
         var rows: [NativePlaceRow] = []
         var withoutPosition: [FinancialReportRow] = []
         var withoutPlace: [FinancialReportRow] = []
@@ -120,7 +120,7 @@ public enum NativePlacesProjection {
             noPlace: unmapped(withoutPlace, unit: unit, currency: input.reportingCurrency, refunds: refunds),
             noMapPosition: unmapped(withoutPosition, unit: unit, currency: input.reportingCurrency, refunds: refunds),
             expense: netSpending(spending, unit: unit),
-            usesConversion: NativeOverviewQualification.usesConversion(spending, currency: input.reportingCurrency),
+            usesConversion: ReportQualification.usesConversion(spending, currency: input.reportingCurrency),
             status: input.scope.status(today: input.today),
             filterAccounts: accountOptions(scope, selected: input.filter.account, book: book),
             filterCategories: categoryOptions(scope, selected: input.filter.category, names: names),
@@ -154,8 +154,8 @@ public enum NativePlacesProjection {
         }
         return try .init(
             id: place.id, name: place.name, address: place.address, location: location, total: total,
-            isEstimated: NativeOverviewQualification.usesConversion(spending, currency: currency)
-                || NativeOverviewQualification.wasRounded(group.netSpending),
+            isEstimated: ReportQualification.usesConversion(spending, currency: currency)
+                || ReportQualification.wasRounded(group.netSpending),
             recordCount: events.count,
             latestRecord: latest,
             category: leading, hasOtherCategories: Set(spending.map(\.category?.id)).count > 1, events: events,
@@ -204,8 +204,8 @@ public enum NativePlacesProjection {
     private static func isEstimated(
         _ rows: [FinancialReportRow], unit: NumericUnit, currency: Currency
     ) throws -> Bool {
-        try NativeOverviewQualification.usesConversion(rows, currency: currency)
-            || NativeOverviewQualification.wasRounded(knownNet(rows, unit: unit))
+        try ReportQualification.usesConversion(rows, currency: currency)
+            || ReportQualification.wasRounded(knownNet(rows, unit: unit))
     }
 
     private static func unmapped(

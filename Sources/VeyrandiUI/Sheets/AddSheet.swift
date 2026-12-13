@@ -6,18 +6,12 @@
     import VeyrandiCore
 
     struct AddSheet: View {
-        enum InitialSource {
-            case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
-            case planPayment(NativePlanEntrySeed)
-            case purchase(NativePurchaseEntrySeed)
-            case account(ScopedReference<AccountUnit>, cover: Money?)
-        }
-        var initial: InitialSource?
+        var initial: EntrySource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
 
         init(
-            initial: InitialSource? = nil, close: @escaping () -> Void,
+            initial: EntrySource? = nil, close: @escaping () -> Void,
             configurePresentation: @escaping (NativeAddSheetOptions) -> Void
         ) {
             self.initial = initial

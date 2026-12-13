@@ -46,6 +46,6 @@ public struct NativeSubscriptionMonthShare: Hashable, Sendable {
         guard let report = calculated.value, report.flowTotalsComplete else { return nil }
         return try make(
             averageMonth: averageMonth, spending: report.totals.netSpending, income: report.totals.income,
-            month: first, baseIsEstimated: NativeOverviewQualification.usesConversion(report.rows, currency: currency))
+            month: first, baseIsEstimated: ReportQualification.usesConversion(report.rows, currency: currency))
     }
 }

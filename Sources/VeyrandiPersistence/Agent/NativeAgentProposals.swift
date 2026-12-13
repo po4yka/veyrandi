@@ -23,7 +23,6 @@ public struct NativeAgentProposal: Codable, Hashable, Sendable, Identifiable {
 }
 
 public struct NativeAgentProposalStore: Sendable {
-    public static let waitingLimit = 50
     public static let retention: TimeInterval = 7 * 86_400
 
     let folder: URL
@@ -69,8 +68,9 @@ public struct NativeAgentProposalStore: Sendable {
             let waiting = try await entries(at: proposal.createdAt).filter {
                 $0.grant == proposal.grant && $0.state == .waiting
             }
-            guard waiting.count < Self.waitingLimit else {
-                throw NativeAgentToolError(.rate, "The grant has 50 proposals that wait for review.")
+            guard waiting.count < NativeAgentWritePolicy.waitingLimit else {
+                throw NativeAgentToolError(
+                    .rate, "The grant has \(NativeAgentWritePolicy.waitingLimit) proposals that wait for review.")
             }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try save(proposal)

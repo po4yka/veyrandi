@@ -3,6 +3,19 @@ import Testing
 import VeyrandiCore
 
 struct MacEntryInputTests {
+    @Test func transferToRecoveryReleasesOnlyTheSubmittedDraftOnce() {
+        var origin = MacEntryInput(amount: "12.34", note: "Lunch")
+        var other = MacEntryInput(amount: "8", note: "Taxi")
+        let submitted = origin.id
+        #expect(origin.release(submittedID: submitted))
+        #expect(origin.amount.isEmpty && origin.note.isEmpty)
+        #expect(!other.release(submittedID: submitted))
+        #expect(other.amount == "8" && other.note == "Taxi")
+        origin.amount = "7"
+        #expect(!origin.release(submittedID: submitted))
+        #expect(origin.amount == "7")
+    }
+
     @Test func losingTheDraftSourceRequiresAnExplicitReplacement() throws {
         let space = SpaceID()
         let metadata = try RecordMetadata(spaceID: space, createdAt: Date())

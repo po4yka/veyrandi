@@ -5,7 +5,7 @@
     import VeyrandiCore
 
     struct NativeAnalyticsLead: View {
-        @Bindable var session: NativeAnalyticsSession
+        let session: NativeAnalyticsSession
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -30,7 +30,7 @@
         }
 
         @ViewBuilder private var rangePicker: some View {
-            let picker = Picker(selection: $session.range) {
+            let picker = Picker(selection: session.rangeSelection) {
                 Text.shell("Week").tag(NativeAnalyticsRange.week)
                 Text.shell("Month").tag(NativeAnalyticsRange.month)
                 Text.shell("Year").tag(NativeAnalyticsRange.year)
@@ -217,61 +217,6 @@
         }
     }
 
-    enum NativeAnalyticsText {
-        static func name(of scope: NativeAnalyticsScope, locale: Locale) -> String {
-            guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
-            switch scope.range {
-            case .week: return OverviewPresentation.period(scope.period, locale: locale)
-            case .month: return first.formatted(Date.FormatStyle(locale: locale).year().month(.abbreviated))
-            case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
-            }
-        }
-
-        static func caption(
-            status: NativeAnalyticsStatus, covered: FinancialDateRange, locale: Locale
-        ) -> String {
-            let localizer = Localizer(locale: locale)
-            let dates = OverviewPresentation.period(covered, locale: locale)
-            switch status {
-            case .inProgress:
-                let status = localizer("in progress")
-                return status.prefix(1).localizedUppercase + status.dropFirst() + " · " + dates
-            case .ended: return dates
-            case .upcoming: return localizer("Upcoming") + " · " + dates
-            }
-        }
-
-        static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
-            (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
-        }
-
-        static func sentence(
-            _ comparison: NativeAnalyticsWeekComparison, change time: NativeLifeTimeValue?, locale: Locale
-        ) -> (shown: String, spoken: String) {
-            let localizer = Localizer(locale: locale)
-            let first = OverviewPresentation.period(comparison.first, locale: locale)
-            let second = OverviewPresentation.period(comparison.second, locale: locale)
-            guard !comparison.change.value.isZero else {
-                let text = Localizer.endingOnce(localizer("Expense did not change from \(first) to \(second)."))
-                return (text, text)
-            }
-            let rose = comparison.change.value.isPositive
-            let magnitude = comparison.change.negatedIfRepresentable
-            let money =
-                OverviewPresentation.money(rose ? comparison.change : magnitude)
-                .map { localizer.money($0, signed: false) } ?? ""
-            let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
-            let text = { (amount: String) in
-                Localizer.endingOnce(
-                    rose
-                        ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                        : localizer("Expense fell \(amount) from \(first) to \(second)."))
-            }
-            guard comparison.estimates.change else { return (text(value.shown), text(value.spoken)) }
-            return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))
-        }
-    }
-
     struct NativeAnalyticsRootPeriodRow: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
@@ -298,11 +243,11 @@
                         RootPeriodItem(id: offset, name: NativeAnalyticsText.name(of: item, locale: locale))
                     },
                     selection: scopes.firstIndex(of: scope) ?? 0,
-                    select: { session.anchor = scopes[$0].period.start },
+                    select: { session.select(anchor: scopes[$0].period.start) },
                     label: Text.shell("Period"), value: name, subtitle: name, inset: 0,
                     choices: {
                         Button {
-                            session.anchor = today
+                            session.select(anchor: today)
                         } label: {
                             Label {
                                 Text.shell("Current period")
@@ -315,7 +260,7 @@
                             ForEach(scopes.indices, id: \.self) { index in
                                 let item = scopes[index]
                                 Button {
-                                    session.anchor = item.period.start
+                                    session.select(anchor: item.period.start)
                                 } label: {
                                     Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
                                 }

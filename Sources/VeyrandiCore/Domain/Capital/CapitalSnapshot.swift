@@ -1,5 +1,3 @@
-import Foundation
-
 public enum CapitalSnapshotOrigin: String, Hashable, Sendable, CaseIterable {
     case monthEnd
     case saved
@@ -44,33 +42,5 @@ public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
         self.estimates = estimates
         self.id = id; self.metadata = metadata; self.date = date; self.origin = origin; self.currency = currency
         self.assets = assets; self.liabilities = liabilities; self.netWorth = netWorth
-    }
-}
-
-extension LedgerCommandWorkingRead {
-    var capitalCatalog: LedgerCapitalCatalog {
-        .init(debts: debts, assets: assets, holdings: holdings, noncash: noncash, snapshots: snapshots)
-    }
-
-    mutating func insertCapitalSnapshot(_ value: CapitalSnapshot, at instant: Date) throws {
-        guard !snapshots.contains(where: { $0.id == value.id }) else {
-            throw DomainValidationError.invalidState("capital snapshot is retained")
-        }
-        switch value.origin {
-        case .monthEnd:
-            guard !snapshots.contains(where: { $0.origin == .monthEnd && $0.date == value.date }) else {
-                throw DomainValidationError.duplicateIdentity
-            }
-        case .imported:
-            guard !snapshots.contains(where: { $0.date == value.date }) else {
-                throw DomainValidationError.duplicateIdentity
-            }
-        case .saved: break
-        }
-        snapshots.append(
-            try .init(
-                id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant), date: value.date,
-                origin: value.origin, currency: value.currency, assets: value.assets, liabilities: value.liabilities,
-                netWorth: value.netWorth, estimates: value.estimates))
     }
 }

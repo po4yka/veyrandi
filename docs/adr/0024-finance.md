@@ -12,19 +12,19 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Accessibility
 
 - A scroll view is its own accessibility container, so the combine of the row would drop the amount. The row uses an explicit label. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)
-- Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
-- The stack under a sheet shows the same banner. claimAnnouncement is true one time per notice text, so only one banner speaks. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
+- Every new notice text, also an equal one, changes token. VoiceOver then hears each post. (`Sources/VeyrandiUI/RecordUndo/NativeRecordUndoNotice.swift`)
+- The stack under a sheet shows the same banner. claimAnnouncement is true one time per notice text, so only one banner speaks. (`Sources/VeyrandiUI/RecordUndo/NativeRecordUndoNotice.swift`)
 - A scroll view is its own accessibility container, so the combine of the row would drop the amount. The row uses an accessibility representation. (`Sources/VeyrandiUI/Records/NativeTransactionRow.swift`)
 
 ### VeyrandiUI: Amount filter
 
 - Amount bounds use the chosen currency, then the currency of an applied bound, then the first currency of the space. A record never converts, and an applied bound keeps its currency. (`Sources/VeyrandiUI/Finance/NativeTransactionFilters.swift`)
-- Amount bounds are original amounts of one currency. A record in another currency never matches, because the query does no conversion. (`Sources/VeyrandiUI/Finance/NativeTransactionQuery.swift`)
+- Amount bounds are original amounts of one currency. A record in another currency never matches, because the query does no conversion. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionQuery.swift`)
 
 ### VeyrandiUI: Amount search
 
-- An unsigned lookup finds either original side of a movement. A signed lookup keeps the movement direction. (`Sources/VeyrandiUI/Finance/NativeTransactionQuery.swift`)
-- A currency symbol with letters, such as kr, is not search text. isAmountText takes the symbols of the book in the locale. (`Sources/VeyrandiUI/Finance/NativeTransactionQuery.swift`)
+- An unsigned lookup finds either original side of a movement. A signed lookup keeps the movement direction. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionQuery.swift`)
+- A currency symbol with letters, such as kr, is not search text. isAmountText takes the symbols of the book in the locale. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionQuery.swift`)
 
 ### VeyrandiUI: Balance history
 
@@ -55,7 +55,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Export files
 
-- CSV and PDF shares use generic, localized file names. Account names and record notes stay out of share previews and file names. The system receives the bytes directly, so concurrent shares have no common temporary path. (`Sources/VeyrandiUI/Finance/NativePDFDocument.swift`)
+- CSV and PDF shares use generic, localized file names. Account names and record notes stay out of share previews and file names. The system receives the bytes directly, so concurrent shares have no common temporary path. (`Sources/VeyrandiUI/RecordsExport/NativePDFDocument.swift`)
 
 ### VeyrandiUI: Hidden amounts
 
@@ -63,7 +63,7 @@ the decisions here. Each entry names the file that holds the code.
 - While amounts are hidden, the amount field shows only what the person types now. The stored amount stays. (`Sources/VeyrandiUI/Finance/NativeRecordAmountForm.swift`)
 - While amounts are hidden, a field shows only what the person types while it has focus. (`Sources/VeyrandiUI/Finance/NativeRecordRefundForm.swift`)
 - While amounts are hidden, a field shows only what the person types while it has focus. (`Sources/VeyrandiUI/Finance/NativeRecordSplitEditor.swift`)
-- Hidden mode must not disclose amounts through the result set or the result count. A numeric search returns no records. (`Sources/VeyrandiUI/Finance/NativeTransactionQuery.swift`)
+- Hidden mode must not disclose amounts through the result set or the result count. A numeric search returns no records. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionQuery.swift`)
 
 ### VeyrandiUI: Ledger session
 
@@ -79,7 +79,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Money rounding
 
-- Presentation quantization follows the Core currency policy. It runs after the exact totals are calculated. (`Sources/VeyrandiUI/Finance/NativeDifferenceProjection.swift`)
+- Presentation quantization follows the Core currency policy. It runs after the exact totals are calculated. (`Sources/VeyrandiUI/AccountFigures/NativeDifferenceProjection.swift`)
 
 ### VeyrandiUI: Purchase decisions
 
@@ -98,8 +98,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Report totals
 
-- Totals keep original amounts, one line per currency, and never convert. ReportFlow decides the side, so a refund lowers the expense and a record left out of reports does not count. (`Sources/VeyrandiUI/Finance/NativeTransactionResults.swift`)
-- With a Category filter, a split record counts only its shares in that category, as the reports do (ReportRowSelection). The total of Food is not the whole receipt. (`Sources/VeyrandiUI/Finance/NativeTransactionResults.swift`)
+- Totals keep original amounts, one line per currency, and never convert. ReportFlow decides the side, so a refund lowers the expense and a record left out of reports does not count. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionResults.swift`)
+- With a Category filter, a split record counts only its shares in that category, as the reports do (ReportRowSelection). The total of Food is not the whole receipt. (`Sources/VeyrandiUI/RecordQuery/NativeTransactionResults.swift`)
 
 ### VeyrandiUI: Reviewed command lifecycle
 
@@ -115,19 +115,19 @@ the decisions here. Each entry names the file that holds the code.
 - abandonReviewedCommand with lostReview is for a form that holds only the pointer of a command whose review is gone. The executor then cancels a command with no receipt, where it otherwise refuses. (`Sources/VeyrandiUI/Ledger/NativeLedgerSession.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordAmountForm.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordBatchEditSheet.swift`)
-- A retry sends the exact prepared command, so it cannot add a second record. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
-- While the outcome is unknown, only Retry of the original operation can go on. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
-- A new attempt replaces the command of a failed one, so the kept review of that command is removed. The receipt is checked first, because an earlier attempt can have been saved after all. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
-- A later edit replaces a failed save, so Retry cannot send the older input. An unknown outcome stays. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
-- When the form closes, a command that was not saved leaves no kept review. An unknown outcome keeps it. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
-- A save that the busy ledger refused changed nothing. It still needs a visible outcome, so failure falls back to save. (`Sources/VeyrandiUI/Finance/NativeRecordCommit.swift`)
+- A retry sends the exact prepared command, so it cannot add a second record. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
+- While the outcome is unknown, only Retry of the original operation can go on. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
+- A new attempt replaces the command of a failed one, so the kept review of that command is removed. The receipt is checked first, because an earlier attempt can have been saved after all. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
+- A later edit replaces a failed save, so Retry cannot send the older input. An unknown outcome stays. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
+- When the form closes, a command that was not saved leaves no kept review. An unknown outcome keeps it. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
+- A save that the busy ledger refused changed nothing. It still needs a visible outcome, so failure falls back to save. (`Sources/VeyrandiUI/RecordUndo/NativeRecordCommit.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordFieldSheet.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordLocation.swift`)
 - A review that was not saved does not stay in Unfinished changes after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordMetadataForm.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordRefundForm.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordSplitEditor.swift`)
 - A refused save leaves no kept review after the form closes. (`Sources/VeyrandiUI/Finance/NativeRecordSplitEditor.swift`)
-- A failed Undo stays as a reviewed command that Unfinished changes can save later. A notice that goes away takes the command back, so an Undo that the person no longer sees cannot apply. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
+- A failed Undo stays as a reviewed command that Unfinished changes can save later. A notice that goes away takes the command back, so an Undo that the person no longer sees cannot apply. (`Sources/VeyrandiUI/RecordUndo/NativeRecordUndoNotice.swift`)
 
 ### VeyrandiUI: Row amount sign
 
@@ -168,11 +168,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Undo banner
 
-- The banner has no timer. VoiceOver hears the text and then lands on the action. (`Sources/VeyrandiUI/Finance/NativeRecordUndoBanner.swift`)
+- The banner has no timer. VoiceOver hears the text and then lands on the action. (`Sources/VeyrandiUI/RecordUndo/NativeRecordUndoBanner.swift`)
 
 ### VeyrandiUI: Undo notice
 
-- The notice has no timer (DESIGN.md section 2). It stays until the next write or a dismiss. A retry sends the same command, so it cannot apply twice, and an unknown outcome keeps the notice until the retry settles it. (`Sources/VeyrandiUI/Finance/NativeRecordUndoNotice.swift`)
+- The notice has no timer (DESIGN.md section 2). It stays until the next write or a dismiss. A retry sends the same command, so it cannot apply twice, and an unknown outcome keeps the notice until the retry settles it. (`Sources/VeyrandiUI/RecordUndo/NativeRecordUndoNotice.swift`)
 
 ### VeyrandiUI: Surface layers
 

@@ -35,6 +35,7 @@ struct NativeFileSyncSessionTests {
     ) throws -> NativeFileSyncSession.Services {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         return .init(
+            stage: NativeRestoreStaging.copy,
             seal: { _ in
                 if failSeal { throw SealFailure() }
                 return sealed
@@ -47,6 +48,21 @@ struct NativeFileSyncSessionTests {
 
     @MainActor private final class SessionBox { var session: NativeFileSyncSession? }
 
+    @Test func restoreCopiesRetainTheirOwnBytesAndReleaseOnlyTheirDirectory() async throws {
+        let scratch = try Scratch()
+        let source = scratch.folder.appending(path: NativeFileSync.fileName)
+        try Data([1]).write(to: source)
+        var first: NativeRestoreFile? = try await NativeRestoreStaging.copy(from: scratch.folder)
+        let firstURL = try #require(first?.url)
+        try Data([2]).write(to: source)
+        let second = try await NativeRestoreStaging.copy(from: scratch.folder)
+        #expect(try Data(contentsOf: firstURL) == Data([1]))
+        first = nil
+        #expect(!FileManager.default.fileExists(atPath: firstURL.path))
+        #expect(try Data(contentsOf: second.url) == Data([2]))
+        #expect(try Data(contentsOf: source) == Data([2]))
+    }
+
     @Test("A folder that is forgotten during the seal gets no file and leaves no state")
     func forgetDuringSeal() async throws {
         let scratch = try Scratch()
@@ -54,6 +70,7 @@ struct NativeFileSyncSessionTests {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         let session = NativeFileSyncSession(
             services: .init(
+                stage: NativeRestoreStaging.copy,
                 seal: { _ in
                     await MainActor.run { box.session?.forget() }
                     return Data("sealed".utf8)
@@ -242,6 +259,7 @@ struct NativeFileSyncSessionTests {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         let session = NativeFileSyncSession(
             services: .init(
+                stage: NativeRestoreStaging.copy,
                 seal: { _ in
                     await counter.increment()
                     await gate.wait()

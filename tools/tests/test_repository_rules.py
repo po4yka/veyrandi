@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import swift_rules  # noqa: E402
+import swift_sources  # noqa: E402
 
 Finding = list[str]
 RULES: dict[str, Callable[[Path], Finding]] = {}
@@ -436,7 +437,7 @@ def privacy_reasons(root: Path) -> Finding:
         declared = text(root, manifest)
         for folder in folders:
             for path in sorted((root / folder).rglob("*.swift")):
-                source = swift_rules.code(path.read_text(encoding="utf-8"))
+                source = swift_sources.code(path.read_text(encoding="utf-8"))
                 if source.lstrip().startswith("#if DEBUG") or "/VeyrandiCLI/" in str(path):
                     continue
                 findings += [f"{path.relative_to(root)}: it uses a required-reason API; declare {category} in "

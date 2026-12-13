@@ -8,7 +8,7 @@
         let book: LedgerBook
         let unit: AccountUnit
         let deficit: Money?
-        @Binding var add: AddSheet.InitialSource?
+        @Binding var add: EntrySource?
         @Environment(ShellState.self) private var shell
         @State private var showsAll = false
 

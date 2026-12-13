@@ -2,6 +2,7 @@ import AppIntents
 import Foundation
 import Observation
 import VeyrandiApplication
+import VeyrandiPersistence
 
 @MainActor
 @Observable
@@ -10,9 +11,9 @@ final class NativeAutomationEntryInbox {
 
     private(set) var pending: [NativeAutomationEntryRequest]
     @ObservationIgnored private var inFlight: Set<UUID> = []
-    @ObservationIgnored private let store: NativeAutomationRequestStore?
+    @ObservationIgnored private let store: (any NativeAutomationRequests)?
 
-    init(store: NativeAutomationRequestStore?) {
+    init(store: (any NativeAutomationRequests)?) {
         self.store = store
         pending = store?.pending() ?? []
     }

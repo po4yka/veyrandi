@@ -12,7 +12,7 @@ extension LedgerBook {
         guard let current = event(id: proposed.id), current.metadata.state == proposed.metadata.state else {
             return false
         }
-        let unchanged = try LedgerCommandWorkingRead(book: self).rebasedEvent(
+        let unchanged = try LedgerRevisionRules(spaceID: spaceID, units: units, agentCommand: false).rebasedEvent(
             current, previous: current, at: proposed.metadata.updatedAt)
         return unchanged == proposed
     }

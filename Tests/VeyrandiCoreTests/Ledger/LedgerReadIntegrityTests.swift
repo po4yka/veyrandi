@@ -188,7 +188,7 @@ extension LedgerReadIntegrityTests {
 }
 
 extension LedgerReadIntegrityTests {
-    func createResultReference(_ book: LedgerBook) -> ScopedReference<CommandResult> {
+    func createResultReference(_ book: LedgerBook) -> ScopedReference<CommandReceipt> {
         .init(spaceID: book.spaceID, id: book.journal[0].result.id)
     }
 

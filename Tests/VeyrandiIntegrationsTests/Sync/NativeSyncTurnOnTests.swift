@@ -140,7 +140,7 @@ struct NativeSyncTurnOnTests {
     @Test func turnOnThatCannotSaveTheKeyRecordLeavesNoKeys() async throws {
         let first = try await device()
         defer { first.remove() }
-        await cloud.changeKeyRecordBeforeSaves(NativeSyncEngine.keySaveLimit)
+        await cloud.changeKeyRecordBeforeSaves(NativeSyncServices.keySaveLimit)
         await #expect(throws: NativeSyncError.keyRecordChanged) { _ = try await first.engine.enable() }
         #expect(await first.keys.vault(spaceID: records.space) == nil)
         #expect(await first.keys.grantKey(spaceID: records.space) == nil)

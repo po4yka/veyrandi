@@ -115,6 +115,12 @@ class CoverageFloorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("90/100", result.stdout)
 
+    def test_missing_implementation_with_a_measured_sibling_fails(self):
+        (self.sources / "Core/B.swift").write_text("func amount() -> Int { 42 }")
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Core/B.swift", result.stderr)
+
     def test_an_exclusion_of_an_absent_file_fails_and_names_it(self):
         report = self.report(entry(self.path("Sources/Core/A.swift"), 100, 90))
         result = self.run_check(report, 80.0, excluded=["Core/Gone.swift"])

@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @Suite("Personal data API rows and the grant file")
 struct NativePersonalAPIRowsAndFileTests {

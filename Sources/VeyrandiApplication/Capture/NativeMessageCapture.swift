@@ -73,10 +73,10 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
 }
 
 public struct NativeMessageCaptureStore: Sendable {
-    private let files: NativeCaptureEntryFiles<NativeMessageCaptureRequest>
+    private let files: any NativeCaptureEntries<NativeMessageCaptureRequest>
 
-    public init(directory: URL, now: @escaping @Sendable () -> Date) {
-        files = .init(directory: directory, stage: "message capture queue read", now: now)
+    public init(files: any NativeCaptureEntries<NativeMessageCaptureRequest>) {
+        self.files = files
     }
 
     public func pending() -> [NativeMessageCaptureRequest] {
@@ -100,22 +100,14 @@ public struct NativeMessageCaptureStore: Sendable {
         else { return nil }
         let scoped = NativeMessageCaptureRequest(
             spaceID: spaceID, text: held.entry.text, receivedAt: held.entry.receivedAt, id: id)
-        if held.entry.spaceID == nil { try files.write(scoped, to: held.url) }
+        if held.entry.spaceID == nil { try files.write(scoped, to: held.id) }
         return scoped
     }
 
     public func remove(_ done: [NativeMessageCaptureRequest]) throws {
         let removed = Set(done.map(\.id))
         for held in try files.stored() where removed.contains(held.entry.id) {
-            try FileManager.default.removeItem(at: held.url)
-        }
-    }
-}
-
-extension NativeMessageCaptureStore {
-    public static func shared(now: @escaping @Sendable () -> Date) -> NativeMessageCaptureStore? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.dev.po4yka.veyrandi").map {
-            NativeMessageCaptureStore(directory: $0.appending(path: "Capture").appending(path: "Messages"), now: now)
+            try files.remove(held.id)
         }
     }
 }

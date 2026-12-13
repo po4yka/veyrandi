@@ -6,11 +6,12 @@
 
     struct NativeRestoreChoices: View {
         let session: NativeDataRestoreSession
-        @Binding var file: URL?
+        @Binding var file: NativeRestoreFile?
         @Binding var code: String
         @Binding var name: String
         @Binding var pendingID: UUID?
         @Binding var fileFailed: Bool
+        @Binding var selection: UUID
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeLocalBooksSession) private var localBooks
@@ -27,7 +28,7 @@
                         Task { await choose(backup) }
                     } label: {
                         LabeledContent {
-                            if file == backup.url { Image(systemName: "checkmark") }
+                            if file?.url == backup.url { Image(systemName: "checkmark") }
                         } label: {
                             Text.shell(
                                 "Backup of \(backup.createdAt, format: .dateTime.day().month().year().hour().minute())")
@@ -69,29 +70,30 @@
         }
 
         private func choose(_ backup: NativeAutomaticBackup) async {
-            guard let value = await automatic?.recoveryCode(for: backup) else { fileFailed = true; return }
-            file = backup.url; code = value.displayText; pendingID = nil; fileFailed = false
+            let request = UUID()
+            selection = request
+            let value = await automatic?.recoveryCode(for: backup)
+            guard selection == request, session.canDisclose, !session.isBusy, !session.hasOriginalPreparation else {
+                return
+            }
+            guard let value else { fileFailed = true; return }
+            file = NativeRestoreFile(url: backup.url); code = value.displayText; pendingID = nil; fileFailed = false
         }
 
         private func chooseFileSync(_ fileSync: NativeFileSyncSession) async {
-            guard let folder = fileSync.folder, let url = fileSync.fileURL, let value = await fileSync.code(),
-                fileSync.folder == folder, let copy = await Self.copyFileSync(url, in: folder)
-            else { fileFailed = true; return }
-            file = copy; code = value.displayText; pendingID = nil; fileFailed = false
-        }
-
-        @concurrent
-        private static func copyFileSync(_ url: URL, in folder: URL) async -> URL? {
-            let access = folder.startAccessingSecurityScopedResource()
-            defer { if access { folder.stopAccessingSecurityScopedResource() } }
-            let copy = FileManager.default.temporaryDirectory.appending(path: NativeFileSync.fileName)
+            let request = UUID()
+            selection = request
             do {
-                if FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
-                try FileManager.default.copyItem(at: url, to: copy)
+                let staged = try await fileSync.restoreFile()
+                guard selection == request, session.canDisclose, !session.isBusy, !session.hasOriginalPreparation
+                else { return }
+                file = staged.file
+                code = staged.code.displayText
+                pendingID = nil
+                fileFailed = false
             } catch {
-                return nil
+                if selection == request { fileFailed = true }
             }
-            return copy
         }
 
         private var replaceable: NativeLocalBook? {

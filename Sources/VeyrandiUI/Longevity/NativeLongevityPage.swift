@@ -23,14 +23,34 @@
 
         var body: some View {
             LumenForm {
+                if session.model.storage == .unavailable {
+                    NativeLongevityRetry(session: session)
+                } else {
+                    profileForm
+                }
+            }
+            .longevityChoiceFollowsCountry(fields, session: session)
+            .onChange(of: profile) {
+                draft = nil; invalid = nil
+            }
+            .accessibilityIdentifier("native.longevity")
+            .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
+            .settingsSheetClose()
+            .task { await session.refresh(now: now) }
+        }
+
+        @ViewBuilder private var profileForm: some View {
+            Group {
                 if profile != nil {
                     NativeLongevityEstimateSection(session: session, today: today, now: now)
                 }
                 Section {
                     NativeLongevityFields(draft: fields, session: session, invalid: invalid, showsSources: true)
                     Button {
-                        invalid = fields.wrappedValue.save(in: session, now: now)
-                        if invalid == nil { draft = nil }
+                        Task {
+                            invalid = await fields.wrappedValue.save(in: session, now: now)
+                            if invalid == nil, !session.model.saveFailed { draft = nil }
+                        }
                     } label: {
                         Text.shell("Save")
                     }
@@ -38,11 +58,6 @@
                     .accessibilityIdentifier("native.longevity.save")
                 } footer: {
                     Text.shell("life.storage")
-                }
-                if session.model.saveFailed {
-                    Section {
-                        Text.shell("The profile was not saved.").accessibilityIdentifier("native.longevity.saveFailed")
-                    }
                 }
                 if profile != nil {
                     Section {
@@ -55,17 +70,14 @@
                     }
                 }
             }
-            .longevityChoiceFollowsCountry(fields, session: session)
-            .accessibilityIdentifier("native.longevity")
-            .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
             .confirmationDialog(
                 Text.shell("Delete the life-time profile?"), isPresented: $deleting, titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
-                    session.delete()
-                    draft = nil
-                    invalid = nil
+                    Task {
+                        await session.delete()
+                        if !session.model.saveFailed { draft = nil; invalid = nil }
+                    }
                 } label: {
                     Text.shell("Delete profile")
                 }
@@ -73,7 +85,26 @@
             } message: {
                 Text.shell("This also removes the estimate, the day count, and each life-time share.")
             }
-            .task { session.refresh(now: now) }
+        }
+    }
+
+    struct NativeLongevityRetry: View {
+        let session: NativeLongevitySession
+
+        var body: some View {
+            Section {
+                if session.model.saveFailed {
+                    Text.shell("The profile was not saved.").accessibilityIdentifier("native.longevity.saveFailed")
+                } else {
+                    Text.shell("Life tools could not be loaded.")
+                }
+                Button {
+                    Task { await session.reload() }
+                } label: {
+                    Text.shell("Retry")
+                }
+                .accessibilityIdentifier("native.longevity.retry")
+            }
         }
     }
 
@@ -121,7 +152,8 @@
                 Section {
                     Toggle(
                         isOn: Binding(
-                            get: { session.model.record.showsCount }, set: { session.setShowsCount($0) })
+                            get: { session.model.record.showsCount },
+                            set: { value in Task { await session.setShowsCount(value) } })
                     ) {
                         Text.shell("Show day count in Personal facts")
                     }

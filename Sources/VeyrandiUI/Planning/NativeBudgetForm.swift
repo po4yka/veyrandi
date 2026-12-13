@@ -20,7 +20,7 @@
         @State var interval: Int
         @State var cycleUnit: BudgetCycleUnit
         @State var repeats: Bool
-        @State var submission: NativeBudgetSubmission?
+        @State var submission: NativePlanningSubmission<NativeBudgetPrepared>?
         @State var invalid = false
         @State var askDiscard = false
         @State var nameDisplay = NativeRetainedNameInput()

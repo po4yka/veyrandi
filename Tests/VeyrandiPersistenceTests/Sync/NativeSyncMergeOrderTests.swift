@@ -719,7 +719,7 @@ struct NativeExpenseReplayTests {
                 operationID: command.identity.operationID, order: UInt64(index + 2), committedAt: instant,
                 payload: NativeSyncPayloadWire.encode(command, units: start.units))
         }
-        let replayed = try SwiftDataLedgerRepository.apply(wire, to: start, after: 1)
+        let replayed = try LedgerSyncJournal.apply(wire, to: start, after: 1)
         #expect(refused == rejected.map(\.identity.operationID))
         #expect(replayed.rejected == refused)
         #expect(replayed.book == expected)

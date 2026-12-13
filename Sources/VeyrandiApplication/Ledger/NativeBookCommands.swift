@@ -72,3 +72,26 @@ public struct NativeBookCommands: Sendable {
         }
     }
 }
+
+extension NativeBookCommands {
+    public func pendingEntry(in current: FinancialEngineRead) async throws -> NativeReviewedLedgerCommand? {
+        let retained = try await reviews.read(spaceID: current.basis.spaceID)
+        for review in retained {
+            guard review.basis.isSameStoreNotNewer(than: current.basis) else { throw DomainValidationError.conflict }
+            if review.hasAcceptedReceipt(in: current) {
+                try await reviews.acknowledge(review, accepted: current)
+            } else {
+                return review
+            }
+        }
+        return nil
+    }
+
+    public func settleEntry(_ review: NativeReviewedLedgerCommand, at instant: Date) async throws
+        -> NativeReviewedCommandAbandonment
+    {
+        try await executor.abandon(
+            operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+            expectedBasis: review.basis, at: instant)
+    }
+}

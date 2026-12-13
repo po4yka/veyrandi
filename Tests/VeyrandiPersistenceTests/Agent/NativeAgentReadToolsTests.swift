@@ -155,6 +155,37 @@ struct NativeAgentReadToolsTests {
         #expect(NativeAgentFixture.conforms(event, to: try #require(schemas["get"])))
     }
 
+    @Test func listAndGetMatchTheCanonicalSectionsOfTheBook() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        try await fixture.expense("12.50", day: 20, unit: unit)
+        let server = fixture.writer()
+        let records = try await fixture.records(server)
+        let removal = NativeAgentFixture.add(NativeAgentFixture.refs(records))
+        let trashed = try #require(try await NativeAgentFixture.call(server, "trash_records", removal).value)
+        #expect(trashed["status"] == "committed")
+        let book = try await fixture.repository.read(spaceID: fixture.space).ledger
+        let archive = try JSONDecoder().decode(NativeAgentJSON.self, from: LedgerArchive.encode(book))
+        let kinds = [
+            "accounts", "units", "openings", "reconciliations", "categories", "tags", "places", "rules", "templates",
+            "counterparties", "debts", "assets", "holdings", "noncash", "capitalSnapshots", "subscriptions",
+            "repeatingPayments", "budgets", "targets", "goals", "trash",
+        ]
+        for kind in kinds {
+            let list = try #require(
+                try await NativeAgentFixture.call(server, "list", #"{"kind":"\#(kind)"}"#).value)
+            #expect(list["items"] == archive[kind])
+            let items = try #require(list["items"]?.items)
+            for item in items {
+                let id = try #require(item["id"]?.text)
+                let get = try #require(
+                    try await NativeAgentFixture.call(server, "get", #"{"kind":"\#(kind)","id":"\#(id)"}"#).value)
+                #expect(get["item"] == item)
+            }
+        }
+    }
+
     @Test func anUnknownIdentifierOrKindIsAnInvalidCallThatNamesIt() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

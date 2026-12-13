@@ -36,7 +36,8 @@
         let session: NativeDataRestoreSession
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var file: URL?
+        @State private var file: NativeRestoreFile?
+        @State private var selection = UUID()
         @State private var code = ""
         @State private var name = ""
         @State private var pendingID: UUID?
@@ -79,7 +80,8 @@
                 isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false,
                 onCompletion: { result in
                     switch result {
-                    case .success(let urls): file = urls.first; fileFailed = file == nil; pendingID = nil
+                    case .success(let urls):
+                        file = urls.first.map { NativeRestoreFile(url: $0) }; fileFailed = file == nil; pendingID = nil
                     case .failure: fileFailed = true
                     }
                 }, onCancellation: { importing = false }
@@ -98,9 +100,10 @@
                 }
             }
             .onChange(of: session.canDisclose) { _, permitted in
-                if !permitted { importing = false; code = ""; editingCode = false }
+                if !permitted { selection = UUID(); importing = false; code = ""; editingCode = false }
             }
             .onDisappear {
+                selection = UUID()
                 code = ""; editingCode = false
             }
             .confirmationDialog(Text.shell("Discard restore review?"), isPresented: $askDiscard) {
@@ -150,7 +153,8 @@
                         if let pendingID {
                             await session.resume(operationID: pendingID, recoveryText: code)
                         } else if let file {
-                            await session.prepare(atURL: file, recoveryText: code, name: name)
+                            defer { withExtendedLifetime(file) {} }
+                            await session.prepare(atURL: file.url, recoveryText: code, name: name)
                         }
                         if session.review != nil { code = "" }
                     }
@@ -166,6 +170,7 @@
         private var backupFields: some View {
             Group {
                 Button {
+                    selection = UUID()
                     importing = true
                 } label: {
                     Text.shell("Choose backup file")
@@ -176,7 +181,7 @@
                 if let file {
                     Text(
                         verbatim: hidden
-                            ? Localizer(locale: locale)("Backup file") : file.lastPathComponent
+                            ? Localizer(locale: locale)("Backup file") : file.url.lastPathComponent
                     ).font(.footnote)
                 }
                 TextField(text: nameBinding) { Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk) }
@@ -184,7 +189,7 @@
                     .accessibilityIdentifier("native.data.restore.name")
                 NativeRestoreChoices(
                     session: session, file: $file, code: $code, name: $name, pendingID: $pendingID,
-                    fileFailed: $fileFailed)
+                    fileFailed: $fileFailed, selection: $selection)
             }
         }
 
@@ -192,7 +197,7 @@
             Section {
                 ForEach(session.pending, id: \.identity.operationID) { intent in
                     Button {
-                        pendingID = intent.identity.operationID; code = ""; file = nil
+                        selection = UUID(); pendingID = intent.identity.operationID; code = ""; file = nil
                     } label: {
                         VStack(alignment: .leading) {
                             Text.shell("Resume original restore")

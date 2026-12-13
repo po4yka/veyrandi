@@ -64,9 +64,11 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
             }
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             let calculation = calculations?.first { $0.period == period?.id }
-            let time = calculation.flatMap { current in
-                lifeTime?.budgetPeriods(plan: plan, calculations: [current], read: read, today: today, rates: rates)[
-                    current.period]
+            let time: NativeBudgetTime? = calculation.flatMap { current in
+                guard let lifeTime else { return nil }
+                return NativeBudgetTime.periods(
+                    in: lifeTime, plan: plan, calculations: [current], at: (read, today, rates))[
+                        current.period]
             }
             result[plan.budget.id] = make(
                 plan: plan, calculation: calculation, catalog: read.ledger.catalog, time: time)

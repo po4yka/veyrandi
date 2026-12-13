@@ -17,7 +17,7 @@ extension LedgerBook {
         -> LedgerBook
     {
         let expiring = events.filter { eventIDs.contains($0.id) }
-        let members = Set(expiring.flatMap(\.ownedReferences))
+        let members = Set(expiring.flatMap(LedgerEntityReference.owned))
         let components = Set(expiring.flatMap(\.components).map(\.id))
         let removedUses = planning.uses.filter { use in
             if case .consumed(let component) = use.kind { return members.contains(.component(component)) }
@@ -72,7 +72,7 @@ extension LedgerBook {
             return try .init(
                 group: .init(
                     id: group.id, metadata: group.metadata,
-                    members: Set(retained.flatMap(\.ownedReferences)), removedAt: group.removedAt,
+                    members: Set(retained.flatMap(LedgerEntityReference.owned)), removedAt: group.removedAt,
                     removalCommand: group.removalCommand), priorEvents: retained)
         }
     }

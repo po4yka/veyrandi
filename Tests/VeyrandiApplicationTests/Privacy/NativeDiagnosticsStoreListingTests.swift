@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import VeyrandiApplication
+@testable import VeyrandiPersistence
 
 struct NativeDiagnosticsStoreListingTests {
     @Test func aDirectoryThatIsAFileListsNoReports() throws {

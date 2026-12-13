@@ -5,6 +5,24 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeReviewExecutorRecoveryTests {
+    @Test func reopenedEntryKeepsItsIdentityAndRecognizesAnAcceptedSave() async throws {
+        let fixture = try await ReviewedExecutorFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        try await fixture.reviews.retain(fixture.review)
+        let other = try ExecutorRecoveryStores(fixture: fixture)
+        let commands = NativeBookCommands(repository: other.ledger, reviews: other.reviews, executor: other.executor)
+        let original = try #require(try await commands.pendingEntry(in: fixture.source))
+        #expect(original == fixture.review)
+        let source = try refreshedAccess(in: fixture.source)
+        #expect(try await commands.pendingEntry(in: source) == original)
+        _ = try await other.ledger.commit(original.command, expectedBasis: original.basis, at: fixture.base.instant)
+        let current = try await other.ledger.read(spaceID: fixture.base.space)
+        #expect(try await commands.pendingEntry(in: refreshedAccess(in: current)) == nil)
+        #expect(try await other.reviews.read(spaceID: fixture.base.space).isEmpty)
+        #expect(current.ledger.accounts.count == 1)
+        #expect(current.ledger.journal.count == fixture.source.ledger.journal.count + 1)
+    }
+
     @Test func concurrentExecuteAndDiscardAcceptExactlyOneOriginalOutcome() async throws {
         let fixture = try await ReviewedExecutorFixture()
         defer { try? FileManager.default.removeItem(at: fixture.folder) }
@@ -238,4 +256,15 @@ extension NativeReviewExecutorRecoveryTests {
             operationID: review.operationID, payloadDigest: digest, expectedBasis: review.basis, at: base.instant)
         #expect(outcome.disposition == .saved && outcome.read == current)
     }
+}
+
+private func refreshedAccess(in read: FinancialEngineRead) throws -> FinancialEngineRead {
+    let basis = read.basis
+    return try FinancialEngineRead(
+        ledger: read.ledger,
+        basis: .init(
+            spaceID: basis.spaceID, principal: basis.principal, storeID: basis.storeID,
+            storeGeneration: basis.storeGeneration,
+            accessRevision: .init(
+                spaceID: basis.spaceID, generation: .init(basis.accessRevision.generation.rawValue + 1))))
 }

@@ -3,7 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 enum NativeAgentRecordWrites {
-    static let rowLimit = 500
+    static let rowLimit = NativeAgentWritePolicy.entityLimit
 
     static func add(
         _ arguments: NativeAgentJSON, read: FinancialEngineRead, agent: String, device: UUID, instant: Date

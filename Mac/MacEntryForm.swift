@@ -86,15 +86,23 @@ struct MacEntryForm: View {
 
     private func save(_ money: Money) async {
         failed = false
+        let submittedID = input.id
         do {
+            let disposition: MacEntryInput.Submission
             if setup {
-                try await ledger.saveAccount(name: name, opening: money)
+                disposition = try await ledger.saveEntry {
+                    try await $0.saveAccount(in: $1, name: name, opening: money)
+                }
             } else if let unit {
-                try await ledger.saveExpense(
-                    amount: money, note: input.note.trimmingCharacters(in: .whitespacesAndNewlines),
-                    source: .init(spaceID: unit.metadata.spaceID, id: unit.id))
+                disposition = try await ledger.saveEntry { session, read in
+                    try await session.saveExpense(
+                        in: read, amount: money, note: input.note.trimmingCharacters(in: .whitespacesAndNewlines),
+                        source: .init(spaceID: unit.metadata.spaceID, id: unit.id))
+                }
+            } else {
+                return
             }
-            finish(true)
+            if input.release(submittedID: submittedID) { finish(disposition == .saved) }
         } catch {
             failed = true
         }

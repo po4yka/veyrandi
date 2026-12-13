@@ -50,12 +50,12 @@ public struct NativeLifeTables: Sendable {
         self.init(tables: tables)
     }
 
-    public static func bundled() throws -> NativeLifeTables {
+    public static func bundled(decoding decode: NativeEurostatRelease.Decoder) throws -> NativeLifeTables {
         var tables: [LifeTable] = []
         for name in bundledDocuments {
             tables += try NativeLifeTables(data: Data(contentsOf: try required(name))).tables
         }
-        tables += try NativeEurostatRelease(data: Data(contentsOf: try required("LifeTablesEurostat")), retrieved: nil)
+        tables += try decode(Data(contentsOf: try required("LifeTablesEurostat")), nil)
             .tables
         return NativeLifeTables(tables: tables)
     }

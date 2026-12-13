@@ -7,10 +7,13 @@ public final class NativeFileSyncSession {
     public struct Services: Sendable {
         let seal: @Sendable (NativeBackupRecoveryCode) async throws -> Data
         let code: @Sendable () async throws -> NativeBackupRecoveryCode
+        let stage: @Sendable (URL) async throws -> NativeRestoreFile
         public init(
+            stage: @escaping @Sendable (URL) async throws -> NativeRestoreFile,
             seal: @escaping @Sendable (NativeBackupRecoveryCode) async throws -> Data,
             code: @escaping @Sendable () async throws -> NativeBackupRecoveryCode
         ) {
+            self.stage = stage
             self.seal = seal; self.code = code
         }
     }
@@ -153,6 +156,15 @@ public final class NativeFileSyncSession {
         let access = folder.startAccessingSecurityScopedResource()
         defer { if access { folder.stopAccessingSecurityScopedResource() } }
         return try NativeFileSync.upload(sealed, to: folder, after: previous, at: now(), replacing: replacing)
+    }
+
+    public func restoreFile() async throws -> (file: NativeRestoreFile, code: NativeBackupRecoveryCode) {
+        guard let folder else { throw NativeFileSyncError.unreadable }
+        let code = try await services.code()
+        let copy = try await services.stage(folder)
+        guard self.folder == folder else { throw NativeFileSyncError.changedElsewhere }
+        try Task.checkCancellation()
+        return (copy, code)
     }
 
     public func code() async -> NativeBackupRecoveryCode? {

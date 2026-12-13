@@ -110,7 +110,8 @@ struct MacLedgerWindow: View {
     }
 
     private var canEnterExpense: Bool {
-        !covered && !showingPanel && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+        !covered && !showingPanel && !enteringExpense && !ledger.busy && ledger.pendingEntry == nil
+            && !entryUnits.isEmpty
     }
 
     private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
@@ -141,7 +142,9 @@ struct MacLedgerWindow: View {
                 }
                 .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
             } detail: {
-                if page == .review && !enteringExpense {
+                if let pending = ledger.pendingEntry {
+                    MacEntryRecovery(ledger: ledger, entry: pending)
+                } else if page == .review && !enteringExpense {
                     MacAgentReviewView(ledger: ledger).id(book.spaceID)
                 } else if page == .journal && !enteringExpense {
                     journal(book)
@@ -281,7 +284,7 @@ extension MacLedgerWindow {
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        let amounts = MacJournalAmounts.expenses(in: event.components)
+                        let amounts = JournalAmounts.expenses(in: event.components)
                         VStack(alignment: .trailing) {
                             ForEach(Array(amounts.enumerated()), id: \.offset) { _, amount in
                                 MacMoneyText(money: amount)

@@ -47,6 +47,21 @@ public struct NativeLongevityRecord: Codable, Hashable, Sendable {
     public init() {}
 }
 
+extension NativeLongevityRecord {
+    var profileValue: LongevityProfile? {
+        guard let stored = profile, let choice = LifeTableChoice(rawValue: stored.choice),
+            let source = LifeTableSource(rawValue: stored.source), let basis = LifeTableBasis(rawValue: stored.basis)
+        else { return nil }
+        var levels: [LongevityFactor: String] = [:]
+        for (name, level) in stored.levels {
+            if let factor = LongevityFactor(rawValue: name) { levels[factor] = level }
+        }
+        return LongevityProfile(
+            country: stored.country, birthYear: stored.birthYear, choice: choice, source: source, basis: basis,
+            levels: levels)
+    }
+}
+
 public struct NativeLifeTableSnapshot: Codable, Hashable, Sendable {
     public var retrieved: FinancialDate
     public var response: Data
@@ -57,44 +72,55 @@ public struct NativeLifeTableSnapshot: Codable, Hashable, Sendable {
     }
 }
 
+public protocol NativePrivateDocuments: Sendable {
+    var support: URL? { get }
+    func read<Value: Decodable>(_ type: Value.Type, at url: URL) throws -> Value?
+    func replace<Value: Codable & Equatable>(_ value: Value, expecting prior: Value?, at url: URL) throws
+    func write<Value: Encodable>(_ value: Value, to url: URL) throws
+}
+
 public struct NativeLongevityStore: Sendable {
     public let url: URL
-    public init(url: URL) { self.url = url }
+    private let documents: any NativePrivateDocuments
+    private let decode: NativeEurostatRelease.Decoder
 
-    public func load() throws -> NativeLongevityRecord {
-        guard FileManager.default.fileExists(atPath: url.path) else { return NativeLongevityRecord() }
-        return try JSONDecoder().decode(NativeLongevityRecord.self, from: Data(contentsOf: url))
+    public init(url: URL, documents: any NativePrivateDocuments, decode: @escaping NativeEurostatRelease.Decoder) {
+        self.url = url
+        self.documents = documents
+        self.decode = decode
     }
 
-    public func save(_ record: NativeLongevityRecord) throws {
-        try write(JSONEncoder().encode(record), to: url)
+    public func load() throws -> NativeLongevityRecord? {
+        try documents.read(NativeLongevityRecord.self, at: url)
     }
 
-    public var snapshotURL: URL { url.deletingLastPathComponent().appending(path: "eurostat.json") }
+    public func save(_ record: NativeLongevityRecord, replacing prior: NativeLongevityRecord?) throws {
+        try documents.replace(record, expecting: prior, at: url)
+    }
+
+    private var snapshotURL: URL { url.deletingLastPathComponent().appending(path: "eurostat.json") }
 
     public func loadSnapshot() throws -> NativeLifeTableSnapshot? {
-        guard FileManager.default.fileExists(atPath: snapshotURL.path) else { return nil }
-        return try JSONDecoder().decode(NativeLifeTableSnapshot.self, from: Data(contentsOf: snapshotURL))
+        try documents.read(NativeLifeTableSnapshot.self, at: snapshotURL)
+    }
+
+    func cachedRelease() throws -> NativeEurostatRelease? {
+        guard let snapshot = try loadSnapshot() else { return nil }
+        return try decode(snapshot.response, snapshot.retrieved)
     }
 
     public func saveSnapshot(_ snapshot: NativeLifeTableSnapshot) throws {
-        try write(JSONEncoder().encode(snapshot), to: snapshotURL)
+        try documents.write(snapshot, to: snapshotURL)
     }
 
-    private func write(_ data: Data, to file: URL) throws {
-        var folder = file.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try folder.setResourceValues(values)
-        try data.write(to: file, options: [.atomic, .completeFileProtection])
-    }
-
-    public static func standard(namespace: UUID? = nil) -> NativeLongevityStore? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first.map {
+    public static func standard(
+        namespace: UUID? = nil, documents: any NativePrivateDocuments, decode: @escaping NativeEurostatRelease.Decoder
+    ) -> NativeLongevityStore? {
+        documents.support.map {
             let root = $0.appending(path: "Longevity")
             let folder = namespace.map { root.appending(path: $0.uuidString) } ?? root
-            return NativeLongevityStore(url: folder.appending(path: "profile.json"))
+            return NativeLongevityStore(
+                url: folder.appending(path: "profile.json"), documents: documents, decode: decode)
         }
     }
 }

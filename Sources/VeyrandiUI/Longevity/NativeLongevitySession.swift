@@ -5,19 +5,22 @@ public import VeyrandiCore
 @MainActor
 @Observable
 public final class NativeLongevitySession {
+    private let writer: NativeLongevityWriter
+    private var revision = 0
     public private(set) var model: NativeLongevityModel
     public private(set) var check: NativeLifeTableCheck?
     public private(set) var personalSleepMinutes: Int?
     public private(set) var sleepRequested = false
-    private let retrieve: (@Sendable () async throws -> Data)?
+    private let retrieve: (@Sendable (FinancialDate) async throws -> NativeEurostatRelease)?
     private let sleep: (any NativeSleepSource)?
     private let now: @Sendable () -> Date
 
     public init(
-        model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil,
+        model: NativeLongevityModel, retrieve: (@Sendable (FinancialDate) async throws -> NativeEurostatRelease)? = nil,
         sleep: (any NativeSleepSource)? = nil, now: @escaping @Sendable () -> Date
     ) {
         self.model = model
+        writer = NativeLongevityWriter(model: model)
         self.retrieve = retrieve
         self.sleep = sleep
         self.now = now
@@ -27,7 +30,26 @@ public final class NativeLongevitySession {
 
     public var canReadSleep: Bool { sleep?.isAvailable == true }
 
-    public func setBase(_ base: LifeTimeBase) { model.setBase(base) }
+    private func update<Value: Sendable>(
+        _ edit: @Sendable (inout NativeLongevityModel) -> Value
+    ) async -> Value {
+        let (version, snapshot, result) = await writer.apply(edit)
+        if revision < version {
+            revision = version
+            model = snapshot
+        }
+        return result
+    }
+
+    public func setBase(_ base: LifeTimeBase) async { await update { $0.setBase(base) } }
+
+    public func reload() async {
+        await update { $0.reload() }
+        if model.storage != .unavailable {
+            await refresh(now: now())
+            await loadSleep()
+        }
+    }
 
     public func requestSleep() async {
         guard let sleep, model.base == .wakingHours else { return }
@@ -50,8 +72,10 @@ public final class NativeLongevitySession {
         return model.denominator(on: day, personalSleepMinutes: personalSleepMinutes)
     }
 
-    public func save(_ profile: LongevityProfile, now: Date, zone: TimeZone = .current) -> NativeLongevityInvalid? {
-        model.save(profile, now: now, zone: zone)
+    public func save(
+        _ profile: LongevityProfile, now: Date, zone: TimeZone = .current
+    ) async -> NativeLongevityInvalid? {
+        await update { $0.save(profile, now: now, zone: zone) }
     }
 
     public func canCheck(_ table: LifeTable) -> Bool { retrieve != nil && table.source == .eurostat }
@@ -60,30 +84,37 @@ public final class NativeLongevitySession {
         guard let retrieve, check != .checking else { return }
         check = .checking
         do {
-            let response = try await retrieve()
-            check = model.retrieve(response, now: now(), zone: zone)
+            let instant = now()
+            guard let day = NativeLongevityModel.day(instant, in: zone) else { check = .failed; return }
+            let release = try await retrieve(day)
+            try Task.checkCancellation()
+            check = await update { $0.retrieve(release, now: instant, zone: zone) }
         } catch {
             NativeFailureLog.record("life table retrieval", error)
             check = .failed
         }
     }
 
-    public func refresh(now: Date, zone: TimeZone = .current) { model.refresh(now: now, zone: zone) }
-
-    public func delete() {
-        model.delete()
-        personalSleepMinutes = nil
+    public func refresh(now: Date, zone: TimeZone = .current) async {
+        await update { $0.refresh(now: now, zone: zone) }
     }
 
-    public func setShowsCount(_ shows: Bool) { model.setShowsCount(shows) }
+    public func delete() async {
+        await update { $0.delete() }
+        if model.profile == nil { personalSleepMinutes = nil }
+    }
 
-    public func setWidget(_ enabled: Bool) { model.setWidget(enabled) }
+    public func setShowsCount(_ shows: Bool) async { await update { $0.setShowsCount(shows) } }
 
-    public func setReminder(_ schedule: SystemSurfaceLifeTimeSource.Schedule?) { model.setReminder(schedule) }
+    public func setWidget(_ enabled: Bool) async { await update { $0.setWidget(enabled) } }
 
-    public func answerOffer() { model.answerOffer() }
+    public func setReminder(_ schedule: SystemSurfaceLifeTimeSource.Schedule?) async {
+        await update { $0.setReminder(schedule) }
+    }
 
-    public func markOverviewOffered() { model.markOverviewOffered() }
+    public func answerOffer() async { await update { $0.answerOffer() } }
+
+    public func markOverviewOffered() async { await update { $0.markOverviewOffered() } }
 
     public func estimate(on day: FinancialDate?) -> LongevityEstimate? {
         guard let day, case .success(let estimate) = model.estimate(on: day) else { return nil }
@@ -118,6 +149,21 @@ public final class NativeLongevitySession {
             NativeFailureLog.record("life-time share", error)
             return nil
         }
+    }
+}
+
+private actor NativeLongevityWriter {
+    var model: NativeLongevityModel
+    var revision = 0
+
+    init(model: NativeLongevityModel) { self.model = model }
+
+    func apply<Value: Sendable>(
+        _ edit: @Sendable (inout NativeLongevityModel) -> Value
+    ) -> (Int, NativeLongevityModel, Value) {
+        let result = edit(&model)
+        revision += 1
+        return (revision, model, result)
     }
 }
 

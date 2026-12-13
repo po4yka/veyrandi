@@ -21,6 +21,12 @@ class SourceRangeTests(unittest.TestCase):
         file.write_text("input")
         return self.commit("input " + name)
 
+    def test_synthetic_scene_selects_both_apps(self):
+        before = self.commit_file("guide.md")
+        after = self.commit_file("App/NativeSyncSyntheticScene.swift")
+        for inputs in (ci.MAC_BUILD_INPUTS, ci.IOS_BUILD_INPUTS):
+            self.assertTrue(ci.inputs_changed((before, after), inputs))
+
     def test_mac_build_tracks_shared_files_and_both_sides_of_a_move(self):
         changed = lambda revisions: ci.inputs_changed(revisions, ci.MAC_BUILD_INPUTS)
         self.assertTrue(changed(None))

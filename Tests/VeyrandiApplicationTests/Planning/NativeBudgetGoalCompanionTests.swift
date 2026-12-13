@@ -33,10 +33,10 @@ struct NativeBudgetGoalCompanionTests {
 
     @Test func aDisplayAmountNeedsAMoneyUnit() throws {
         let tie = MoneyCalculations.quantity(try Money("6.915", currency: .eur))
-        let expected = try NativeBudgetAnalysis.displayAmount(tie)
-        #expect(NativeBudgetAnalysis.displayAmountIfAvailable(tie)?.money == expected.money)
+        let expected = try NativeMoneyDisplay.displayAmount(tie)
+        #expect(NativeMoneyDisplay.displayAmountIfAvailable(tie)?.money == expected.money)
         let plain = ExactQuantity(value: .zero, unit: .scalar)
-        #expect(NativeBudgetAnalysis.displayAmountIfAvailable(plain) == nil)
+        #expect(NativeMoneyDisplay.displayAmountIfAvailable(plain) == nil)
     }
 
     @Test func envelopeFiguresAndMinimumsMatchTheThrowingCalls() throws {

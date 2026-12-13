@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -16,20 +17,20 @@ def fail(message):
 
 def production_lines(report, sources, excluded):
     count = covered = 0
-    modules = set()
+    measured = set()
     prefix = f"{sources}/"
     for export in report["data"]:
         for file in export["files"]:
             name = os.path.realpath(file["filename"])
             if not name.startswith(prefix):
                 continue
-            modules.add(name[len(prefix):].split("/", 1)[0])
+            measured.add(name[len(prefix):])
             if name[len(prefix):] in excluded:
                 continue
             lines = file["summary"]["lines"]
             count += lines["count"]
             covered += lines["covered"]
-    return count, covered, modules
+    return count, covered, measured
 
 
 def main():
@@ -52,7 +53,8 @@ def main():
         absent = sorted(name for name in excluded if not (sources / name).is_file())
         if absent:
             return fail(f"the floor file excludes files that do not exist: {', '.join(absent)}")
-        count, covered, measured_modules = production_lines(report, sources, excluded)
+        count, covered, files = production_lines(report, sources, excluded)
+        measured_modules = {path.split("/", 1)[0] for path in files}
         modules = {path.relative_to(sources).parts[0] for path in sources.rglob("*.swift")}
         missing = sorted(modules - measured_modules)
     except (OSError, KeyError, TypeError, ValueError) as error:
@@ -61,6 +63,18 @@ def main():
         return fail("the report has no executable lines under Sources")
     if missing:
         return fail(f"the report has no file from these modules under Sources: {', '.join(missing)}")
+    absent = []
+    for path in sources.rglob("*.swift"):
+        relative = str(path.relative_to(sources))
+        if relative in files or relative in excluded:
+            continue
+        # The host compiler omits iOS bodies and files that only declare types or constants.
+        source = path.read_text()
+        host = re.split(r"(?m)^\s*#if (?:DEBUG && )?os\(iOS\)", source)[0]
+        if re.search(r"\b(?:func\s+\w+|init[?!]?)\s*\([^{}]*?\)[^{}]*?\{", host):
+            absent.append(relative)
+    if absent:
+        return fail("missing host implementations: " + ", ".join(sorted(absent)))
     measured = 100 * covered / count
     if measured < floor:
         return fail(f"production line coverage {measured:.2f}% ({covered}/{count} lines) is below the floor {floor:.2f}%")

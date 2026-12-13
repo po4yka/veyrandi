@@ -88,7 +88,7 @@ extension LedgerBook {
                 if case .event(let reference) = member { return eventsByID[reference.id] }
                 return nil
             }
-            guard Set(current.flatMap(\.ownedReferences)) == priorMembers,
+            guard Set(current.flatMap(LedgerEntityReference.owned)) == priorMembers,
                 current.allSatisfy({ $0.metadata.state == .trashed(removedAt: entry.group.removedAt) })
             else { throw DomainValidationError.invalidState("trash current effects") }
         }
@@ -125,40 +125,17 @@ extension LedgerBook {
             Set(journal.map { $0.result.id }).count == journal.count,
             Set(trash.map { $0.group.id }).count == trash.count
         else { throw DomainValidationError.duplicateIdentity }
+        let scope = LedgerCommandScope(spaceID: spaceID)
         for record in journal {
             try record.result.metadata.require(spaceID: spaceID)
-            try validateCommandScope(record.command)
-            try validateCommitted(record)
+            try scope.validateCommandScope(record.command)
+            try scope.validateCommitted(record)
         }
     }
 
-    func validateCommandScope(_ command: LedgerCommand) throws {
-        for expected in command.identity.expectedRevisions { try expected.target.requireLedgerSpace(spaceID) }
-        for operation in command.operations {
-            switch operation {
-            case .account(let value): try value.metadata.require(spaceID: spaceID)
-            case .unit(let value): try value.metadata.require(spaceID: spaceID)
-            case .opening(let value): try value.metadata.require(spaceID: spaceID)
-            case .reconciliation(let value): try value.metadata.require(spaceID: spaceID)
-            case .event(let value): try value.metadata.require(spaceID: spaceID)
-            case .category, .tag, .place, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
-            case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal,
-                .reviewedInvestmentAction, .reviewedInvestmentActionReversal, .noncashPosition, .capitalSnapshot,
-                .investmentAsset,
-                .investmentHolding,
-                .reviewedDebtSettlement, .reviewedDebtSettlementChange, .debt,
-                .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal,
-                .receivedCashAssignment,
-                .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove,
-                .reviewedGoalRelease:
-                try operation.requireFinancialOwnerSpace(spaceID)
-            case .trashEvents, .restore, .reorderCategories, .reorderAccounts: break
-            }
-        }
-    }
 }
 
 private struct ImportedReceiptOrigin: Hashable {
     let spaceID: SpaceID
-    let resultID: EntityID<CommandResult>
+    let resultID: EntityID<CommandReceipt>
 }

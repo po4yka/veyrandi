@@ -67,7 +67,7 @@ public enum NativeDebtRepaymentPreparation {
             cutoff: input.cutoff, timeZoneIdentifier: input.timeZoneIdentifier,
             confirmedOverpayment: input.confirmedOverpayment)
         try review.requireCurrentDay(at: instant)
-        let projection = try DebtRepaymentProjection.evaluate(review, in: read.ledger)
+        let projection = try read.ledger.repaymentProjection(for: review)
         let expected = ExpectedLedgerRevision(
             target: .debt(.init(spaceID: read.basis.spaceID, id: input.source.debt.id)),
             revision: input.source.debt.metadata.revision)

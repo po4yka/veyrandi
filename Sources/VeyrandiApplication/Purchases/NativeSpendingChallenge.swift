@@ -203,7 +203,7 @@ extension NativeChallenges {
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook, through cutoff: FinancialDate
     ) throws -> [NativeLifeTimePart] {
         let records = Dictionary(uniqueKeysWithValues: ledger.catalog.categories.map { ($0.id, $0) })
-        let refunds = NativeLifeTimeRefunds(events: ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: ledger)
         var parts: [NativeLifeTimePart] = []
         for event in ledger.events
         where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= cutoff

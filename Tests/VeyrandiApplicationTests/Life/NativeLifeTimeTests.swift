@@ -304,6 +304,13 @@ extension NativeLifeTimeTests {
             component: refund.id, original: eur("70"), date: march, category: fixture.shopping.id)
         let food = try index.parts(
             component: refund.id, original: eur("30"), date: march, category: fixture.eatingOut.id)
+        let indexed = NativeLifeTimeRefunds(ledger: updated)
+        let indexedShopping = try indexed.parts(
+            component: refund.id, original: eur("70"), date: march, category: fixture.shopping.id)
+        let indexedFood = try indexed.parts(
+            component: refund.id, original: eur("30"), date: march, category: fixture.eatingOut.id)
+        #expect(indexedShopping == shopping)
+        #expect(indexedFood == food)
         let job = try raisedJob()
         let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
         #expect(try time.flow(shopping).expense == ExactRational(ExactDecimal("-5.5")))

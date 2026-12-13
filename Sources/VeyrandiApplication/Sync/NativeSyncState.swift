@@ -162,3 +162,11 @@ extension NativeSyncState {
         return state
     }
 }
+
+extension NativeSyncState {
+    var unconfirmedDevices: [NativeSyncDevice] {
+        return awaiting.filter { awaited in
+            !devices.contains { $0.id == awaited.id && $0.entered != nil && !$0.recordDeleted }
+        }
+    }
+}

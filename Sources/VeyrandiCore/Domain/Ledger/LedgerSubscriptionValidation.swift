@@ -23,4 +23,16 @@ extension LedgerBook {
             }
         }
     }
+
+    public func effectiveActualLinks(for plan: SubscriptionPlan) -> [SubscriptionActualLink] {
+        guard plan.subscription.metadata.state.hasFinancialEffect else { return [] }
+        return plan.actualLinks.filter { link in
+            guard link.metadata.state.hasFinancialEffect, link.actual.spaceID == spaceID,
+                let event = event(containing: link.actual.id), event.metadata.state.hasFinancialEffect,
+                let part = event.components.first(where: { $0.id == link.actual.id })
+            else { return false }
+            return plan.acceptsCharge(part) && link.share.currency == part.amount.currency
+                && link.share.amount <= part.amount.amount
+        }
+    }
 }

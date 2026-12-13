@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiPersistence
 
 @Suite("Diagnostics reports on this device")
 struct NativeDiagnosticsStoreTests {
@@ -31,6 +32,25 @@ struct NativeDiagnosticsStoreTests {
         #expect(reports.first?.receivedAt == Date(timeIntervalSince1970: Double(NativeDiagnosticsStore.limit + 1)))
         #expect(try String(contentsOf: #require(reports.first).url, encoding: .utf8).contains("\"n\""))
         #expect(NativeDiagnosticsStore(directory: directory).isEnabled)
+    }
+
+    @Test func previewsRequireAnEnabledStoreAndAReportInThatStore() async throws {
+        let (disk, directory) = try store()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let reports: any NativeDiagnosticReports = disk
+        try reports.setEnabled(true)
+        try reports.receive(Data("{}".utf8), at: Date())
+        let report = try #require(reports.reports().first)
+        #expect(try await reports.contents(of: report) == "{}")
+        let unrelated = NativeDiagnosticReport(
+            url: directory.appending(path: "enabled"), receivedAt: report.receivedAt)
+        await #expect(throws: CocoaError.self) { try await reports.contents(of: unrelated) }
+        #expect(throws: CocoaError.self) {
+            try reports.receive(Data("{}".utf8), at: Date(timeIntervalSince1970: .greatestFiniteMagnitude))
+        }
+        #expect(reports.reports() == [report])
+        try reports.setEnabled(false)
+        await #expect(throws: CocoaError.self) { try await reports.contents(of: report) }
     }
 
     @Test("Turning diagnostics off removes every kept report")

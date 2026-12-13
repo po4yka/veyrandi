@@ -40,6 +40,6 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
             uncountedEventIDs: Set(events.map { $0.id.rawValue }).subtracting(rows.map { $0.event.id.rawValue }),
             isEstimated: financial.contains { $0.original.currency != trip.definition.budget.currency },
             life: NativeLifeTimeReportParts(
-                rows: financial, refunds: NativeLifeTimeRefunds(events: read.ledger.events)))
+                rows: financial, refunds: NativeLifeTimeRefunds(ledger: read.ledger)))
     }
 }

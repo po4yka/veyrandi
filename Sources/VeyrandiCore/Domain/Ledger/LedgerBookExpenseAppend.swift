@@ -11,21 +11,10 @@ extension LedgerCommand {
     }
 }
 
-extension LedgerEvent {
-    fileprivate var isLocalExpense: Bool {
-        let details = content.annotations
-        return metadata.state == .active && bankImportRow == nil && components.count == 1
-            && components[0].purpose == .expense && movements.count == 1
-            && components[0].amount.currency == movements[0].amount.currency
-            && details.transferTopology == .local && details.conversionRates.isEmpty
-            && details.refundLinks.isEmpty && details.settles == nil
-    }
-}
-
 extension LedgerBook {
     func applyingLocalExpense(_ command: LedgerCommand, at instant: Date) throws -> LedgerCommandApplication? {
         guard !eventRows.isEmpty, command.operations.count == 1, case .event(let proposed) = command.operations[0],
-            proposed.isLocalExpense, capital == .init(), planning == .init(),
+            proposed.isLocalExpense, !expenseLinks.includes(proposed),
             !execution.purgedEventIDs.contains(proposed.id), !index.imported.contains(command.identity.operationID)
         else { return nil }
         let previous = event(id: proposed.id)
@@ -36,7 +25,7 @@ extension LedgerBook {
         guard let saved = one.book.events.first, let receipt = one.book.journal.first,
             let revision = one.book.revisions.first
         else { throw DomainValidationError.missingReference("expense") }
-        var bounds = amountBounds
+        var bounds = amounts
         if let previous { try bounds.remove(previous) }
         try bounds.add(saved)
         let position = index.events[saved.id] ?? eventRows.count
@@ -64,7 +53,7 @@ extension LedgerBook {
 
     private init(
         copying prior: LedgerBook, generation: Revision, rows: LedgerPages<LedgerEvent>,
-        execution: LedgerExecutionState, index: LedgerBookIndex, bounds: LedgerAmountBounds
+        execution: LedgerExecutionState, index: LedgerBookIndex, bounds: LedgerMonetaryIndex
     ) {
         spaceID = prior.spaceID
         self.generation = generation
@@ -78,7 +67,9 @@ extension LedgerBook {
         capital = prior.capital
         self.execution = execution
         self.index = index
-        amountBounds = bounds
+        expenseLinks = prior.expenseLinks
+        owners = prior.owners
+        amounts = bounds
     }
 }
 
@@ -92,15 +83,15 @@ extension LedgerBook {
             added == eventRows.count - base.eventRows.count,
             added == execution.revisionRows.count - base.execution.revisionRows.count,
             generation.rawValue == UInt64(execution.journalRows.count), capital == .init(), planning == .init(),
-            prefix(removing: added, bounds: base.amountBounds) == base
+            prefix(removing: added, bounds: base.amounts) == base
         else { return nil }
-        let working = LedgerCommandWorkingRead(book: base)
-        var bounds = base.amountBounds
+        let rules = LedgerRevisionRules(spaceID: base.spaceID, units: base.units, agentCommand: false)
+        var bounds = base.amounts
         for offset in 0..<added {
             let record = execution.journalRows[start + offset]
             let saved = eventRows[base.eventRows.count + offset]
             let revision = execution.revisionRows[base.execution.revisionRows.count + offset]
-            guard record.matchesExpenseCreation(saved, revision: revision, in: working) else { return nil }
+            guard rules.matchesExpenseCreation(record, saved: saved, revision: revision) else { return nil }
             if start + offset < receiptCount {
                 do { try bounds.add(saved) } catch { return nil }
             }
@@ -108,7 +99,7 @@ extension LedgerBook {
         return prefix(removing: execution.journalRows.count - receiptCount, bounds: bounds)
     }
 
-    private func prefix(removing count: Int, bounds: LedgerAmountBounds) -> Self {
+    private func prefix(removing count: Int, bounds: LedgerMonetaryIndex) -> Self {
         let retained = Array(eventRows.dropLast(count))
         let history = LedgerExecutionState(
             journal: Array(execution.journalRows.dropLast(count)), trash: trash,
@@ -123,18 +114,20 @@ extension LedgerBook {
     }
 }
 
-extension LedgerCommandRecord {
+extension LedgerRevisionRules {
     fileprivate func matchesExpenseCreation(
-        _ saved: LedgerEvent, revision: RevisionRecord, in working: LedgerCommandWorkingRead
+        _ record: LedgerCommandRecord, saved: LedgerEvent, revision: RevisionRecord
     ) -> Bool {
+        let result = record.result
+        let command = record.command
         let stamp = result.metadata
         guard let submitted = command.independentExpense else { return false }
         let matches =
             submitted == saved
-            && working.preservesOnCreation(saved.metadata, at: stamp.createdAt)
-            && working.preservesOnCreation(saved.components[0].metadata, at: stamp.createdAt)
-            && working.preservesOnCreation(saved.movements[0].metadata, at: stamp.createdAt)
-        guard matches || working.rebasesToSaved(submitted, saved, at: stamp.createdAt) else { return false }
+            && preservesOnCreation(saved.metadata, at: stamp.createdAt)
+            && preservesOnCreation(saved.components[0].metadata, at: stamp.createdAt)
+            && preservesOnCreation(saved.movements[0].metadata, at: stamp.createdAt)
+        guard matches || rebasesToSaved(submitted, saved, at: stamp.createdAt) else { return false }
         let target = LedgerEntityReference.event(.init(spaceID: saved.metadata.spaceID, id: saved.id))
         return stamp.state == .active && stamp.revision == .initial && stamp.updatedAt == stamp.createdAt
             && result.outcome == .committed([target]) && revision.target == target
@@ -143,7 +136,7 @@ extension LedgerCommandRecord {
     }
 }
 
-extension LedgerCommandWorkingRead {
+extension LedgerRevisionRules {
     fileprivate func preservesOnCreation(_ metadata: RecordMetadata, at instant: Date) -> Bool {
         do { return try rebasedMetadata(metadata, previous: nil, at: instant) == metadata } catch { return false }
     }

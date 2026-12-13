@@ -22,12 +22,28 @@ struct NativeAgentDebtReviewTests {
             Issue.record("Expected the stored loan")
             return
         }
+        let id = try #require(loan["debt"]?["id"]?.text)
+        #expect(id == debt.id.rawValue.uuidString)
+        let fetched = try #require(
+            try await NativeAgentFixture.call(server, "get", #"{"kind":"debts","id":"\#(id)"}"#).value)
+        #expect(fetched["item"] == .object(loan))
         let revision = try #require(loan["debt"]?["metadata"]?["revision"])
         loan["initialFees"] = ["amount": "7.25", "currency": "EUR"]
         let arguments: NativeAgentJSON = [
             "operationId": .string(UUID().uuidString), "reason": "Add a loan fee",
             "operations": [["kind": "debt", "value": .object(loan), "revision": revision]],
         ]
+        guard case .object(var preview) = arguments else {
+            Issue.record("Expected the loan request")
+            return
+        }
+        preview["preview"] = true
+        let input = try #require(String(data: NativeAgentJSON.object(preview).encoded(), encoding: .utf8))
+        let projected = try #require(try await NativeAgentFixture.call(server, "apply", input).value)
+        let entity = try #require(projected["entities"]?.items?.first)
+        #expect(entity["kind"] == "debts")
+        #expect(entity["value"]?["debt"]?["id"]?.text == id)
+        #expect(entity["value"]?["initialFees"]?["amount"] == "7.25")
         let encoded = try #require(String(data: arguments.encoded(), encoding: .utf8))
         let result = try await NativeAgentFixture.call(server, "apply", encoded)
         #expect(result.value?["status"] == "proposed")

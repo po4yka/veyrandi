@@ -27,85 +27,6 @@ public struct NativeWeekendWindow: Hashable, Sendable, Identifiable {
     }
 }
 
-public enum NativePlanStatus: String, Hashable, Sendable, CaseIterable {
-    case draft, active, onHold, completed, cancelled
-}
-
-public enum NativeWishlistState: Hashable, Sendable {
-    case wanted
-    case postponed
-    case removed
-    case bought(event: EntityID<LedgerEvent>)
-}
-
-public struct NativePlan: Hashable, Sendable, Identifiable {
-    public let id: UUID
-    public var name: String
-    public var kind: PlanKind
-    public var status: NativePlanStatus
-    public var archived: Bool
-    public var targetDate: FinancialDate?
-    public var estimate: Money?
-    public var category: EntityID<VeyrandiCore.Category>?
-    public var note: String?
-    public var wishlist: NativeWishlistState?
-    public var costs: [NativePlanCost]
-    public var stages: [NativePlanStage]
-    public var options: [NativePlanOption]
-    public var selectedOption: EntityID<PlanVariant>?
-    public var horizonMonths: Int
-    public var payments: [NativePlanPayment]
-    public var fundingTarget: EntityID<FundingTarget>
-    public var history: [NativePlanLifecycleEntry]
-    public var fulfilledCosts: Set<EntityID<CostComponent>>
-    public var waivedStages: Set<EntityID<PaymentStage>>
-    public var scenarios: [NativePlanScenario]
-    public var quote: NativePlanQuote
-    public var revisions: [NativePlanEstimateRevision]
-    public var priority: NativePlanPriority
-    public let createdAt: Date
-    public var updatedAt: Date
-
-    public init(
-        id: UUID = UUID(), name: String, kind: PlanKind, status: NativePlanStatus = .draft, archived: Bool = false,
-        targetDate: FinancialDate? = nil, estimate: Money? = nil, category: EntityID<VeyrandiCore.Category>? = nil,
-        note: String? = nil, wishlist: NativeWishlistState? = nil, costs: [NativePlanCost] = [],
-        stages: [NativePlanStage] = [], options: [NativePlanOption] = [], selectedOption: EntityID<PlanVariant>? = nil,
-        horizonMonths: Int = 12, payments: [NativePlanPayment] = [], fundingTarget: EntityID<FundingTarget> = .init(),
-        history: [NativePlanLifecycleEntry] = [], fulfilledCosts: Set<EntityID<CostComponent>> = [],
-        waivedStages: Set<EntityID<PaymentStage>> = [], scenarios: [NativePlanScenario] = [],
-        quote: NativePlanQuote = .init(), revisions: [NativePlanEstimateRevision] = [],
-        priority: NativePlanPriority = .normal, createdAt: Date, updatedAt: Date
-    ) {
-        self.quote = quote
-        self.revisions = revisions
-        self.priority = priority
-        self.history = history
-        self.fulfilledCosts = fulfilledCosts
-        self.waivedStages = waivedStages
-        self.scenarios = scenarios
-        self.costs = costs
-        self.stages = stages
-        self.options = options
-        self.selectedOption = selectedOption
-        self.horizonMonths = horizonMonths
-        self.payments = payments
-        self.fundingTarget = fundingTarget
-        self.id = id
-        self.name = name
-        self.kind = kind
-        self.status = status
-        self.archived = archived
-        self.targetDate = targetDate
-        self.estimate = estimate
-        self.category = category
-        self.note = note
-        self.wishlist = wishlist
-        self.createdAt = createdAt
-        self.updatedAt = updatedAt
-    }
-}
-
 public struct NativeLifeBook: Hashable, Sendable {
     public var shoppingLists: [NativeShoppingList]
     public var weekendWindows: [NativeWeekendWindow]
@@ -141,25 +62,25 @@ public struct NativeLifeBook: Hashable, Sendable {
 
     public func validate() throws {
         guard revision >= 0 else { throw DomainValidationError.invalidValue("life book revision") }
-        try NativeLifeRules.unique(shoppingLists.map(\.id))
-        try NativeLifeRules.unique(weekendWindows.map(\.id))
-        try NativeLifeRules.unique(plans.map(\.id))
+        try NativeRecordChecks.unique(shoppingLists.map(\.id))
+        try NativeRecordChecks.unique(weekendWindows.map(\.id))
+        try NativeRecordChecks.unique(plans.map(\.id))
         let checkouts = shoppingLists.flatMap { list in list.checkouts + (list.pendingCheckout.map { [$0] } ?? []) }
-        try NativeLifeRules.unique(checkouts.map(\.id))
-        try NativeLifeRules.unique(checkouts.map(\.operationID))
-        try NativeLifeRules.unique(checkouts.map(\.eventID))
+        try NativeRecordChecks.unique(checkouts.map(\.id))
+        try NativeRecordChecks.unique(checkouts.map(\.operationID))
+        try NativeRecordChecks.unique(checkouts.map(\.eventID))
         for list in shoppingLists { try NativeLifeRules.validate(list) }
         let habitIDs = Set(habits.map(\.id))
         for window in weekendWindows {
-            try NativeLifeRules.name(window.name)
-            try window.budget.map(NativeLifeRules.notNegative)
+            try NativeRecordChecks.name(window.name)
+            try window.budget.map(NativeRecordChecks.notNegative)
             if let habit = window.habit, !habitIDs.contains(habit) {
                 throw DomainValidationError.missingReference("weekend habit")
             }
         }
-        for plan in plans { try NativeLifeRules.validate(plan) }
-        try NativeLifeRules.unique(planTemplates.map(\.id))
-        try NativeLifeRules.unique(planTemplates.map { $0.name.lowercased() })
+        for plan in plans { try NativePlanRules.validate(plan) }
+        try NativeRecordChecks.unique(planTemplates.map(\.id))
+        try NativeRecordChecks.unique(planTemplates.map { $0.name.lowercased() })
         for template in planTemplates {
             try NativeLifeRules.validate(
                 NativePlan(
@@ -167,9 +88,9 @@ public struct NativeLifeBook: Hashable, Sendable {
                     note: template.note, costs: template.costs, priority: template.priority, createdAt: .distantPast,
                     updatedAt: .distantPast))
         }
-        try NativeLifeRules.unique(jobs.map(\.id))
-        try NativeLifeRules.unique(habits.map(\.id))
-        try NativeLifeRules.unique(ownedItems.map(\.id))
+        try NativeRecordChecks.unique(jobs.map(\.id))
+        try NativeRecordChecks.unique(habits.map(\.id))
+        try NativeRecordChecks.unique(ownedItems.map(\.id))
         for job in jobs { try NativeLifeRules.validate(job) }
         for habit in habits { try NativeLifeRules.validate(habit) }
         for item in ownedItems { try NativeLifeRules.validate(item) }
@@ -182,29 +103,10 @@ public protocol NativeLifeBookStore: Sendable {
 }
 
 enum NativeLifeRules {
-    static func unique<ID: Hashable>(_ ids: [ID]) throws {
-        guard Set(ids).count == ids.count else { throw DomainValidationError.duplicateIdentity }
-    }
-
-    static func name(_ text: String) throws {
-        guard DomainText.label(text, maximumLength: 80) == text else {
-            throw DomainValidationError.invalidValue("life name")
-        }
-    }
-
-    static func text(_ text: String?, maximumLength: Int) throws {
-        guard let text else { return }
-        guard text.count <= maximumLength else { throw DomainValidationError.invalidValue("life text") }
-    }
-
-    static func notNegative(_ money: Money) throws {
-        guard !money.isNegative else { throw DomainValidationError.invalidValue("negative life amount") }
-    }
-
     static func validate(_ list: NativeShoppingList) throws {
-        try name(list.name)
-        try text(list.note, maximumLength: 1000)
-        try unique(list.items.map(\.id))
+        try NativeRecordChecks.name(list.name)
+        try NativeRecordChecks.text(list.note, maximumLength: 1000)
+        try NativeRecordChecks.unique(list.items.map(\.id))
         for item in list.items { try validate(item, currency: list.currency) }
         if let pending = list.pendingCheckout {
             guard pending.state == .pending, list.recordedCheckout == nil else {
@@ -222,17 +124,17 @@ enum NativeLifeRules {
     }
 
     static func validate(_ item: NativeShoppingItem, currency: Currency) throws {
-        try name(item.name)
+        try NativeRecordChecks.name(item.name)
         guard DomainText.label(item.unit, maximumLength: 40) == item.unit, item.quantity.isPositive,
             item.taxPercent.map({ !$0.isNegative && $0 <= ExactDecimal(integer: 100) }) ?? true
         else { throw DomainValidationError.invalidValue("shopping item") }
         if let price = item.unitPrice {
             try price.require(currency: currency)
-            try notNegative(price)
+            try NativeRecordChecks.notNegative(price)
         }
         if let discount = item.discount {
             try discount.require(currency: currency)
-            try notNegative(discount)
+            try NativeRecordChecks.notNegative(discount)
             if let price = item.unitPrice, discount.amount > (try price.multiplied(by: item.quantity)).amount {
                 throw DomainValidationError.invalidValue("shopping discount")
             }
@@ -244,22 +146,12 @@ enum NativeLifeRules {
         try checkout.amount.requireEntryPrecision()
         if let estimate = checkout.estimate {
             try estimate.require(currency: currency)
-            try notNegative(estimate)
+            try NativeRecordChecks.notNegative(estimate)
         }
         if case .reversed(let reason, _) = checkout.state {
             guard DomainText.label(reason, maximumLength: 200) != nil else {
                 throw DomainValidationError.invalidValue("checkout correction reason")
             }
-        }
-    }
-
-    static func validate(_ plan: NativePlan) throws {
-        try name(plan.name)
-        try text(plan.note, maximumLength: 1000)
-        try plan.estimate.map(notNegative)
-        try validateStructure(plan)
-        guard plan.wishlist == nil || plan.kind == .purchase, plan.updatedAt >= plan.createdAt else {
-            throw DomainValidationError.invalidState("plan")
         }
     }
 }

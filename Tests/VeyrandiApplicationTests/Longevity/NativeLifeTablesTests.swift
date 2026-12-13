@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 
 struct NativeLifeTablesTests {
     private func expectation(_ table: LifeTable) -> Double {
@@ -15,7 +16,9 @@ struct NativeLifeTablesTests {
     }
 
     private func tables(_ source: LifeTableSource, _ basis: LifeTableBasis = .period) throws -> [LifeTable] {
-        try NativeLifeTables.bundled().tables.filter { $0.source == source && $0.basis == basis }
+        try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release).tables.filter {
+            $0.source == source && $0.basis == basis
+        }
     }
 
     @Test func eachBundledTableHasSingleAgesAUsableOpenClassAndCompleteTerms() throws {
@@ -63,7 +66,7 @@ struct NativeLifeTablesTests {
         let eurostat = try tables(.eurostat)
         #expect(eurostat.allSatisfy { $0.openAge == 95 && $0.referenceYear == 2024 && !$0.isModelEstimate })
         #expect(eurostat.allSatisfy { $0.version == "Eurostat-2024-2026-11-26" })
-        let approved = Set(NativeEurostatRelease.countries.map { $0 == "EL" ? "GR" : $0 })
+        let approved = Set(NativeEurostatMortality.countries.map { $0 == "EL" ? "GR" : $0 })
         #expect(Set(eurostat.map(\.country)).isSubset(of: approved))
         #expect(eurostat.contains { $0.country == "DE" && $0.choice == .combined })
         #expect(eurostat.contains { $0.country == "GR" })
@@ -90,7 +93,7 @@ struct NativeLifeTablesTests {
     }
 
     @Test func eachCountryHasTheThreeChoices() throws {
-        let bundled = try NativeLifeTables.bundled()
+        let bundled = try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release)
         for country in bundled.countries {
             #expect(LongevityEngine.choices(for: country, tables: bundled.tables) == [.female, .male, .combined])
         }
