@@ -20,28 +20,35 @@
         }
 
         private var life: LifeLine? {
-            guard figures.showsTime, !days.isEmpty else { return nil }
+            guard figures.showsTime, !days.isEmpty,
+                let entries = Self.entries(days.map(\.totals.life), lines: totals.lines),
+                let times = figures.times(entries)
+            else { return nil }
+            return LifeLine(income: times[0], expense: times[1], difference: times[2])
+        }
+
+        static func entries(
+            _ flows: [NativeLifeTimeFlow?], lines: [NativeTransactionTotals.Line]
+        ) -> [FigureEntry]? {
             var income: ExactRational? = .zero
             var expense: ExactRational? = .zero
-            for day in days {
-                guard let flow = day.totals.life else { return nil }
+            for flow in flows {
+                guard let flow else { return nil }
                 income = NativeLifeTime.sum(income, flow.income)
                 expense = NativeLifeTime.sum(expense, flow.expense)
             }
-            let lines = totals.lines
-            let block = [
+            return [
                 FigureEntry(
                     hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
-                    as: .level),
+                    as: .level, estimated: false),
                 FigureEntry(
                     hours: expense, money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) }),
-                    as: .level),
+                    as: .level, estimated: false),
                 FigureEntry(
                     hours: NativeLifeTime.difference(income, expense),
-                    money: FigureEntry.sign(of: lines.map { ExactRational($0.difference.amount) }), as: .change),
+                    money: FigureEntry.sign(of: lines.map { ExactRational($0.difference.amount) }), as: .change,
+                    estimated: false),
             ]
-            guard let times = figures.times(block) else { return nil }
-            return LifeLine(income: times[0], expense: times[1], difference: times[2])
         }
 
         var body: some View {
@@ -224,12 +231,12 @@
             return [
                 FigureEntry(
                     hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
-                    as: .income),
+                    as: .income, estimated: false),
                 FigureEntry(
                     hours: spent,
                     money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) })
                         .flatMap { NativeLifeTime.difference(.zero, $0) },
-                    as: spent?.isNegative == true ? .cost : .change),
+                    as: spent?.isNegative == true ? .cost : .change, estimated: false),
             ]
         }
 

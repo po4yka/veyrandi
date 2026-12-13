@@ -10,15 +10,15 @@
         let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
         let weeks: [Int: ExactRational]
 
-        init(story: NativeMonthStory, parts: NativeLifeTimeReportParts, lifeTime: NativeLifeTime) {
-            let flow = lifeTime.flow(parts.parts)
+        init(story: NativeMonthStory, parts: NativeLifeTimeReportParts, basis: FigureBasis) {
+            let flow = basis.flow(parts.parts)
             income = parts.incomeComplete ? flow.income : nil
             spending = parts.expenseComplete ? flow.expense : nil
             categories = parts.expenseComplete ? flow.categories : [:]
             var weeks: [Int: ExactRational] = [:]
             for week in story.weeks where week.covered && parts.expenseComplete {
                 let inWeek = parts.parts.filter { $0.kind != .income && week.dates.contains($0.date) }
-                weeks[week.firstDay] = lifeTime.flow(inWeek).expense
+                weeks[week.firstDay] = basis.flow(inWeek).expense
             }
             self.weeks = weeks
         }
@@ -27,9 +27,13 @@
             var best: (week: NativeMonthStory.Week, hours: ExactRational)?
             for week in story.weeks where week.covered {
                 guard let value = weeks[week.firstDay], value.isPositive else { continue }
-                if try best.map({ try value.compared(to: $0.hours) == .orderedDescending }) ?? true {
+                guard let current = best else {
                     best = (week, value)
+                    continue
                 }
+                let order = try value.compared(to: current.hours)
+                let more = try week.spending.value.compared(to: current.week.spending.value) == .orderedDescending
+                if order == .orderedDescending || (order == .orderedSame && more) { best = (week, value) }
             }
             return best?.week
         }
@@ -52,9 +56,11 @@
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
-        private var flowTimes: [(shown: String, spoken: String)]? {
+        private var flowTimes: [(shown: String, spoken: String)]? { flowFigures?.map(\.text) }
+
+        private var flowFigures: [FigureTime]? {
             life?.hours.flatMap {
-                figures.texts([
+                figures.times([
                     FigureEntry(
                         hours: $0.income, money: story.income.value, as: .income,
                         estimated: life?.incomeEstimated == true || OverviewPresentation.wasRounded(story.income)),
@@ -204,15 +210,36 @@
                 .accessibilityLabel(localizer("You spent \(spent.spoken).") + " " + question)
                 .accessibilityIdentifier("native.story.lifeTime")
         }
+    }
 
-        private var flow: some View {
-            let spent = span(story.spending, time: flowTimes?.last)
-            return VStack(alignment: .leading, spacing: 12) {
+    extension NativeStoryBody {
+        @ViewBuilder private var flowSentence: some View {
+            if let times = flowFigures, times.count == 2 {
+                let (earned, spent) = (emphasis(times[0].phrase.shown), emphasis(times[1].phrase.shown))
                 Text(
-                    "You earned \(span(story.income, time: flowTimes?.first)) and spent \(spent).",
+                    "You earned the equivalent of \(earned) and spent \(spent) of your life.",
                     bundle: VeyrandiTypography.localizationBundle
                 )
-                .modifier(NativeStoryParagraph())
+                .accessibilityLabel(Self.flowLabel(times, locale: locale))
+            } else {
+                Text(
+                    "You earned \(span(story.income)) and spent \(span(story.spending)).",
+                    bundle: VeyrandiTypography.localizationBundle)
+            }
+        }
+
+        static func flowLabel(_ times: [FigureTime], locale: Locale) -> String {
+            let (earned, spent) = (times[0].phrase.spoken, times[1].phrase.spoken)
+            return Localizer(locale: locale)("You earned the equivalent of \(earned) and spent \(spent) of your life.")
+        }
+
+        private func emphasis(_ text: String) -> Text {
+            Text(verbatim: text).foregroundStyle(Color.primary).monospacedDigit()
+        }
+
+        private var flow: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                flowSentence.modifier(NativeStoryParagraph()).accessibilityIdentifier("native.story.flow")
                 NativeStoryFlowTracks(story: story, time: flowTime)
                 NativeStorySourceRow(
                     title: Text.shell("Income"), count: story.incomeRecords, amount: story.income,

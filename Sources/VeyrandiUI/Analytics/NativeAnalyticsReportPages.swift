@@ -206,7 +206,7 @@
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                     Section {
-                        ForEach(comparison.contributions, id: \.self) { row in
+                        ForEach(hours?.contributions ?? comparison.contributions, id: \.self) { row in
                             NavigationLink(
                                 value: ShellRoute.analytics(.comparisonCategory(categoryID: row.categoryID?.rawValue))
                             ) {

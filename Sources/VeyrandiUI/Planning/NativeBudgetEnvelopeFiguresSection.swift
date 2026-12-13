@@ -26,15 +26,16 @@
 
         private func rowTimes(
             _ figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)
-        ) -> [EntityID<BudgetRule>: NativeBudgetTime] {
-            guard let read = ledger.financialRead else { return [:] }
-            var times: [EntityID<BudgetRule>: NativeBudgetTime] = [:]
-            let block = lifeFigures.block { basis in
-                times = NativeBudgetEnvelopeAnalysis.times(
-                    plan, rows: figures.rows, at: (read, figures.today, currency?.value?.activeRates ?? []), in: basis)
-                return Self.block(figures.rows, times: times)
-            }
-            return block == nil ? [:] : times
+        ) -> [EntityID<BudgetRule>: FigureTime] {
+            guard let read = ledger.financialRead,
+                let times = lifeFigures.block({ basis in
+                    let rates = currency?.value?.activeRates ?? []
+                    return Self.block(
+                        figures.rows, times: basis.envelopes(plan, rows: figures.rows, at: (read, figures.today, rates))
+                    )
+                })
+            else { return [:] }
+            return Dictionary(zip(figures.rows.map(\.ruleID), times)) { first, _ in first }
         }
 
         static func block(
@@ -42,7 +43,8 @@
         ) -> FigureBlock {
             FigureBlock(
                 entries: rows.map {
-                    FigureEntry(hours: times[$0.ruleID]?.left, money: $0.exactRemaining?.value, as: .level)
+                    NativeBudgetPaceText.margin(
+                        times[$0.ruleID]?.left, money: $0.exactRemaining?.value, estimated: $0.isEstimated)
                 })
         }
 
@@ -51,7 +53,7 @@
                 let times = rowTimes(figures)
                 Section {
                     overSentence(figures.rows, times: times)
-                    if !hidden, let worst = mostOver(figures.rows) {
+                    if !hidden, let worst = Self.mostOver(figures.rows, times: times) {
                         Button {
                             open(worst, figures)
                         } label: {
@@ -88,14 +90,10 @@
         }
 
         @ViewBuilder private func overSentence(
-            _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: NativeBudgetTime]
+            _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: FigureTime]
         ) -> some View {
-            if let worst = mostOver(rows), let sentence = sentence(worst) {
-                let left = times[worst.ruleID]?.left
-                let over = lifeFigures.text(
-                    FigureEntry(
-                        hours: NativeLifeTime.difference(.zero, left), money: ExactRational(sentence.over.amount),
-                        as: .level))
+            if let worst = Self.mostOver(rows, times: times), let sentence = sentence(worst) {
+                let over = times[worst.ruleID]
                 SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
                     let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
                         .foregroundStyle(Color.primary)
@@ -120,7 +118,7 @@
                 color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
         }
 
-        private func status(_ row: NativeBudgetEnvelopeFigures, time: NativeBudgetTime?) -> some View {
+        private func status(_ row: NativeBudgetEnvelopeFigures, time: FigureTime?) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.name).foregroundStyle(Color.primary)
                 Group {
@@ -128,9 +126,8 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if let text = NativeBudgetPaceText.status(
-                            time?.left, money: row.exactRemaining?.value, estimated: false, figures: lifeFigures)
-                        {
+                        if let time {
+                            let text = NativeBudgetPaceText.status(time, over: time.hours.isNegative, locale: locale)
                             Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                         } else if row.isOver, let over = row.overAmount {
                             Text.shell("Over \(localizer.money(over))")
@@ -150,12 +147,23 @@
             .accessibilityIdentifier("native.budget.envelope.row." + row.categoryID.rawValue.uuidString)
         }
 
-        private func mostOver(_ rows: [NativeBudgetEnvelopeFigures]) -> NativeBudgetEnvelopeFigures? {
-            rows.filter(\.isOver).min { first, second in
-                guard let one = first.remaining, let two = second.remaining,
-                    let difference = one.subtractingIfAvailable(two)
-                else { return false }
+        static func mostOver(
+            _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: FigureTime]
+        ) -> NativeBudgetEnvelopeFigures? {
+            let over = rows.filter(\.isOver).enumerated().sorted { first, second in
+                guard let one = first.element.remaining, let two = second.element.remaining,
+                    let difference = one.subtractingIfAvailable(two), !difference.isZero
+                else { return first.offset < second.offset }
                 return difference.isNegative
+            }
+            .map(\.element)
+            let shown = over.compactMap { times[$0.ruleID] }
+            guard shown.count == over.count else { return over.first }
+            do {
+                return try FigureRenderer.order(shown, magnitude: true).first.map { over[$0] }
+            } catch {
+                NativeFailureLog.record("envelope over order", error)
+                return over.first
             }
         }
 

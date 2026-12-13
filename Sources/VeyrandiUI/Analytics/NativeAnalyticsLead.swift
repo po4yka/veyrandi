@@ -165,6 +165,7 @@
 
     struct NativeAnalyticsWeekHours {
         let totals: [FigureTime]
+        let contributions: [NativeAnalyticsContribution]
         private let rows: [NativeAnalyticsContribution: [FigureTime]]
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
@@ -179,7 +180,16 @@
             let rows = comparison.contributions.enumerated().map { index, row in
                 (row, Array(times[(3 + index * 3)..<(6 + index * 3)]))
             }
-            return .init(totals: Array(times.prefix(3)), rows: Dictionary(rows) { first, _ in first })
+            let order: [Int]
+            do {
+                order = try FigureRenderer.order(rows.map { $0.1[2] }, magnitude: true)
+            } catch {
+                NativeFailureLog.record("week contribution order", error)
+                return nil
+            }
+            return .init(
+                totals: Array(times.prefix(3)), contributions: order.map { rows[$0].0 },
+                rows: Dictionary(rows) { first, _ in first })
         }
 
         private static func entries(

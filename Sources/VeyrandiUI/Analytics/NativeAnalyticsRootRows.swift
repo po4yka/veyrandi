@@ -23,7 +23,7 @@
                             let sentence = NativeAnalyticsText.sentence(
                                 comparison, change: hours?.totals[2], locale: locale)
                             Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
-                            if let largest = comparison.contributions.first,
+                            if let largest = (hours?.contributions ?? comparison.contributions).first,
                                 let money = OverviewPresentation.money(largest.change)
                             {
                                 let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
@@ -102,7 +102,7 @@
             ) {
                 LabeledContent {
                     if let total {
-                        OverviewAmount(money: total, time: figures.text(total, on: today, as: .cost))
+                        OverviewAmount(money: total, time: figures.text(total, on: today, as: .cost, estimated: false))
                     } else {
                         Text.shell(plan.isComplete ? "Other currencies" : "Incomplete")
                             .foregroundStyle(OverviewColors.secondaryLabel)

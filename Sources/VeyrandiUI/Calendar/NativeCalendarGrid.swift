@@ -11,10 +11,10 @@
         let now: Date
         @Figures private var figures
 
-        private var times: [FinancialDate: (shown: String, spoken: String)] {
-            let shown = model.days.filter { day in
-                day.spending.map { !$0.value.isZero && OverviewPresentation.money($0) != nil } == true
-            }
+        static func times(
+            _ model: NativeCalendarMonth, figures: FigureRenderer
+        ) -> [FinancialDate: (shown: String, spoken: String)] {
+            let shown = model.days.filter { day in day.spending.map { OverviewPresentation.money($0) != nil } == true }
             guard let times = figures.spending(shown.map { ($0.life, $0.spending, $0.estimated) }) else { return [:] }
             return Dictionary(uniqueKeysWithValues: zip(shown.map(\.date), times.map(\.text)))
         }
@@ -25,7 +25,7 @@
             LazyVGrid(columns: columns, spacing: 4) {
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
-                let times = times
+                let times = Self.times(model, figures: figures)
                 ForEach(model.days, id: \.date) { day in
                     NativeCalendarCell(day: day, time: times[day.date], isSelected: day.date == selected, now: now) {
                         selected = day.date

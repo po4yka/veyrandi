@@ -81,7 +81,19 @@
             .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
             .accessibilityChartDescriptor(
                 NativeBudgetPaceDescriptor(
-                    pace: pace, locale: locale, hidden: hidden, points: points, axis: hours?.axis))
+                    pace: pace, locale: locale, hidden: hidden, points: points, axis: hours?.axis)
+            )
+            .accessibilityChildren {
+                ForEach(points, id: \.day) { point in
+                    Color.clear
+                        .accessibilityLabel(
+                            Text(
+                                NativeFinancialDay.display(point.day) ?? .distantPast,
+                                format: .dateTime.day().month().year().locale(locale))
+                        )
+                        .accessibilityValue(Text(verbatim: point.spoken))
+                }
+            }
         }
 
         @ChartContentBuilder private var rules: some ChartContent {
@@ -122,7 +134,6 @@
         }
 
         @ChartContentBuilder private var series: some ChartContent {
-            let marked = Set(NativeBudgetPaceText.marked(pace).map(\.day))
             ForEach(Array(pace.days.enumerated()), id: \.element.id) { index, day in
                 if let date = NativeFinancialDay.display(day.day) {
                     LineMark(
@@ -131,12 +142,7 @@
                     )
                     .interpolationMethod(.stepEnd).foregroundStyle(colors.ink)
                     .lineStyle(.init(lineWidth: NativeChartStyle.earlierLineWidth, lineCap: .round, lineJoin: .round))
-                    .accessibilityHidden(!marked.contains(day.day))
-                    .accessibilityLabel(Text(date, format: .dateTime.day().month().year().locale(locale)))
-                    .accessibilityValue(
-                        Text(
-                            verbatim: hours?.spoken[index]
-                                ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)))
+                    .accessibilityHidden(true)
                 }
             }
         }
@@ -203,7 +209,7 @@
                 AxisMarks(position: .trailing, values: [limitValue]) { _ in
                     AxisValueLabel {
                         if let hours {
-                            Text(verbatim: hours.axis.label(hours.limit, locale: locale)).monospacedDigit()
+                            Text(verbatim: hours.limitText).monospacedDigit()
                         } else if let limit = pace.limit {
                             Text(verbatim: NativeBudgetPaceText.shown(limit, locale: locale)).monospacedDigit()
                         }
@@ -265,6 +271,7 @@
         let cumulative: [Double]
         let spoken: [String]
         let limit: Double
+        let limitText: String
         let domain: ClosedRange<Double>
         private let scale: Double
         private let money: (limit: Double, days: [Double])
@@ -272,15 +279,12 @@
         init?(pace: NativeBudgetPace, figures: FigureRenderer, today: FinancialDate?) {
             guard let today, let moneyLimit = pace.limit?.plotted, let exactLimit = pace.limit?.exact.value
             else { return nil }
-            var shown: NativeBudgetTime?
-            guard
-                let times = figures.block({ basis in
-                    guard let time = pace.shownTime(in: basis, today: today), time.cumulative.count == pace.days.count
-                    else { return nil }
-                    shown = time
-                    return Self.block(pace, time: time, limit: exactLimit)
-                }),
-                let time = shown, let last = times.last, let limitHours = OverviewChartGeometry.number(last.hours)
+            guard let time = figures.measure({ $0.budget(pace, today: today) }),
+                time.cumulative.count == pace.days.count
+            else { return nil }
+            let block = Self.block(pace, time: time, limit: exactLimit)
+            guard let times = figures.times(block.entries, states: block.states), let last = times.last,
+                let limitHours = OverviewChartGeometry.number(last.hours)
             else { return nil }
             let hours = times.dropLast().compactMap { OverviewChartGeometry.number($0.hours) }
             guard hours.count == pace.days.count else { return nil }
@@ -296,6 +300,7 @@
             self.cumulative = plotted
             self.spoken = times.dropLast().map(\.spoken)
             self.limit = axis.plotted(limitHours)
+            self.limitText = last.shown
             self.scale = scale
             self.money = (moneyLimit, pace.days.map(\.plotted))
             self.domain = low...(high + (high - low) / 10)
@@ -314,7 +319,7 @@
                     time: NativeLifeTime.difference(time.cumulative[index], time.limit),
                     money: NativeLifeTime.difference(pace.days[index].cumulative.value, limit))
             }
-            let total = FigureEntry(hours: time.limit, money: limit, as: .level)
+            let total = FigureEntry(hours: time.limit, money: limit, as: .level, estimated: false)
             return FigureBlock(entries: points + [total], states: crossings)
         }
 
