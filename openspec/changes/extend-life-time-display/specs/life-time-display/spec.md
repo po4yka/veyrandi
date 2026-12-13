@@ -86,7 +86,7 @@ A block that combines figures, such as a limit with its spending and the amount 
 
 ### Requirement: Block state follows money
 
-If the over or under state of a comparison block, or the sign or zero of its amount left, its change, or a net or spent figure, in time differs from money, each figure of the block SHALL show money. A figure outside a block follows the same rule alone. A list of rows and a chart, with its points and its limit line, are each one block.
+If the over or under state of a comparison block, or the sign or zero of its amount left, its change, or a net or spent figure, in time differs from money, each figure of the block SHALL show money. A figure outside a block follows the same rule alone. A list of rows, a calendar grid, and a chart, with its points and its limit line, are each one block.
 
 #### Scenario: Over state differs in time
 
