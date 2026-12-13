@@ -341,3 +341,55 @@ extension NativeFileSyncSessionTests {
         #expect(!selection.canReview && selection.code.isEmpty)
     }
 }
+
+private struct DelayedFolder: NativeFileSyncAccess {
+    let source = NativeSelectedFiles()
+    let requested: URL
+    let started: UploadGate
+    let resume: UploadGate
+
+    func bookmark(_ folder: URL) async throws -> Data {
+        if folder == requested {
+            await started.open()
+            await resume.wait()
+        }
+        return try await source.bookmark(folder)
+    }
+
+    func resolve(_ bookmark: Data) async throws -> URL { try await source.resolve(bookmark) }
+    func readSync(in folder: URL) -> NativeFileSyncContent { source.readSync(in: folder) }
+    func replaceSync(_ sealed: Data, in folder: URL, after state: NativeFileSyncState?, replacing: Bool) throws {
+        try source.replaceSync(sealed, in: folder, after: state, replacing: replacing)
+    }
+}
+
+extension NativeFileSyncSessionTests {
+    @Test func folderChoiceCannotRedirectAnUpload() async throws {
+        let old = try Scratch()
+        let next = try Scratch()
+        let files = DelayedFolder(requested: next.folder, started: UploadGate(), resume: UploadGate())
+        let original = Data("earlier".utf8)
+        let sealed = Data("new".utf8)
+        try original.write(to: old.file)
+        let code = try #require(Self.code)
+        let session = NativeFileSyncSession(
+            services: .init(files: files, stage: NativeRestoreStaging.copy, seal: { _ in sealed }, code: { code }),
+            preferences: old.preferences, now: Date.init)
+        await session.choose(old.folder)
+        #expect(session.status == .changedElsewhere)
+        let selecting = Task { await session.choose(next.folder) }
+        await files.started.wait()
+        #expect(session.busy)
+        await #expect(throws: NativeFileSyncError.changedElsewhere) { try await session.restoreFile() }
+        await session.upload(replacing: true)
+        #expect(try Data(contentsOf: old.file) == original)
+        await files.resume.open()
+        await selecting.value
+        #expect(session.folder == next.folder)
+        #expect(session.state == nil)
+        await session.upload()
+        #expect(try Data(contentsOf: next.file) == sealed)
+        #expect(try Data(contentsOf: old.file) == original)
+        #expect(session.status == .upToDate)
+    }
+}

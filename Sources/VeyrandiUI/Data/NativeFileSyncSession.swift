@@ -24,7 +24,9 @@ public final class NativeFileSyncSession {
     public private(set) var folder: URL?
     public private(set) var status: NativeFileSyncStatus = .neverUploaded
     public private(set) var state: NativeFileSyncState?
-    public private(set) var busy = false
+    public var busy: Bool { selecting || uploading }
+    private var selecting = false
+    private var uploading = false
     public private(set) var failed = false
     public private(set) var folderFailed = false
     private var folderVersion = 0
@@ -44,6 +46,7 @@ public final class NativeFileSyncSession {
     public var fileURL: URL? { folder?.appending(path: NativeFileSync.fileName) }
 
     public func load() async {
+        guard !selecting else { return }
         guard !loaded else { await refresh(); return }
         let version = folderVersion
         let data = preferences.value(Data.self, forKey: Self.folderKey)
@@ -54,7 +57,7 @@ public final class NativeFileSyncSession {
         } catch {
             unresolved = true
         }
-        guard !Task.isCancelled, folderVersion == version else { return }
+        guard !loaded, !Task.isCancelled, folderVersion == version else { return }
         loaded = true
         folder = resolved
         if unresolved { folderFailed = true }
@@ -66,6 +69,8 @@ public final class NativeFileSyncSession {
         guard !writing else { return }
         folderVersion += 1
         let version = folderVersion
+        selecting = true
+        defer { if folderVersion == version { selecting = false } }
         do {
             let bookmark = try await services.files.bookmark(url)
             guard !Task.isCancelled, folderVersion == version, !writing else { return }
@@ -74,6 +79,8 @@ public final class NativeFileSyncSession {
             preferences.set(NativeFileSyncState?.none, forKey: Self.stateKey)
             folder = url
             state = nil
+            status = .neverUploaded
+            selecting = false
             failed = false
             folderFailed = false
             await refresh()
@@ -85,6 +92,7 @@ public final class NativeFileSyncSession {
     public func forget() {
         guard !writing else { return }
         folderVersion += 1
+        selecting = false
         loaded = true
         preferences.set(Data?.none, forKey: Self.folderKey)
         preferences.set(NativeFileSyncState?.none, forKey: Self.stateKey)
@@ -96,6 +104,7 @@ public final class NativeFileSyncSession {
     }
 
     public func refresh() async {
+        guard !selecting else { return }
         guard let folder else { status = .neverUploaded; return }
         let version = folderVersion
         let previous = state
@@ -104,11 +113,14 @@ public final class NativeFileSyncSession {
     }
 
     public func upload(replacing: Bool = false) async {
-        if !loaded { await load() }
-        guard let folder, !busy else { return }
+        guard !busy else { return }
         let version = folderVersion
-        busy = true
-        defer { busy = false }
+        uploading = true
+        defer { uploading = false }
+        if !loaded { await load() }
+        guard let folder, version == folderVersion, !Task.isCancelled,
+            !replacing || status == .changedElsewhere
+        else { return }
         do {
             let sealed = try await services.seal(try await services.code())
             guard folderVersion == version else { return }
@@ -119,15 +131,15 @@ public final class NativeFileSyncSession {
             state = next
             preferences.set(next, forKey: Self.stateKey)
             failed = false
-        } catch NativeFileSyncError.changedElsewhere {
-            failed = false
         } catch {
-            failed = true
+            guard version == folderVersion, !Task.isCancelled else { return }
+            failed = error as? NativeFileSyncError != .changedElsewhere
         }
         await refresh()
     }
 
     public func restoreFile() async throws -> (file: NativeRestoreFile, code: NativeBackupRecoveryCode) {
+        guard !selecting else { throw NativeFileSyncError.changedElsewhere }
         guard let folder else { throw NativeFileSyncError.unreadable }
         let version = folderVersion
         let code = try await services.code()
