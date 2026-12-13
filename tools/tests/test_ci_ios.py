@@ -1868,9 +1868,8 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_source_routing_and_finalization_use_the_trusted_jobs(self):
         jobs = self.jobs()
-        for predicate in ("!github.event.pull_request.draft",
-                          "head.repo.full_name == github.repository"):
-            self.assertIn(predicate, jobs["route"])
+        self.assertIn("head.repo.full_name == github.repository", jobs["route"])
+        self.assertNotIn("pull_request.draft", jobs["route"])
         self.assertNotIn("[bot]", jobs["route"])
         self.assertIn("needs: route", jobs["ios-build"])
         self.assertIn("needs.route.outputs.ios_build == 'yes'", jobs["ios-build"])
@@ -1880,7 +1879,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("needs: [route, portable, source, ios-build]", gate)
         self.assertIn("always()", gate)
         self.assertIn("if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}", gate)
-        self.assertNotIn("draft)", gate)
+        self.assertNotIn("pull_request.draft", gate)
+        self.assertIn("head.repo.full_name != github.repository", gate)
         self.assertIn("permissions: {}", gate)
         self.assertIn("needs: route", jobs["portable"])
         self.assertIn("needs: route", jobs["source"])
