@@ -101,7 +101,7 @@ struct LedgerCommandReplay {
         order <= NativeSyncCommand.maximumOrder && order <= newest + NativeSyncCommand.maximumOrderGap
     }
 
-    private func applyingExpenses() throws -> (book: LedgerBook, order: UInt64) {
+    private func applyingExpenses() throws -> (book: LedgerBook, order: UInt64)? {
         let accounts = try LedgerBook(spaceID: book.spaceID, accounts: book.accounts, units: book.units)
         var order = newest
         var generation = book.generation
@@ -125,6 +125,7 @@ struct LedgerCommandReplay {
                 journal: journal, trash: book.trash, revisions: revisions,
                 importedReceipts: book.execution.importedReceipts,
                 purgedEventIDs: book.execution.purgedEventIDs, purgedOperationIDs: book.execution.purgedOperationIDs))
+        guard ledger.canBatchExpenseAmounts else { return nil }
         return (ledger, order)
     }
 }

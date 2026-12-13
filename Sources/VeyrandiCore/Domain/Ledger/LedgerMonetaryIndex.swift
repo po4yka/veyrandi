@@ -1,3 +1,11 @@
+import Foundation
+
+private extension Money {
+    var fitsAtMinorUnitScale: Bool {
+        amount.decimalValue < Decimal(sign: .plus, exponent: 38 - currency.minorUnits, significand: 1)
+    }
+}
+
 struct LedgerMonetaryIndex: Hashable, Sendable {
     private var units: [EntityID<AccountUnit>: Money] = [:]
     private var components: [Currency: Money] = [:]
@@ -6,6 +14,15 @@ struct LedgerMonetaryIndex: Hashable, Sendable {
 
     init(units: [AccountUnit] = []) {
         known = Set(units.map(\.id))
+    }
+
+    var canBatchExpenseAmounts: Bool {
+        units.values.allSatisfy(\.fitsAtMinorUnitScale) && components.values.allSatisfy(\.fitsAtMinorUnitScale)
+    }
+
+    func canIsolateAmounts(of expense: LedgerEvent) -> Bool {
+        units[expense.movements[0].accountUnit.id]?.fitsAtMinorUnitScale != false
+            && components[expense.components[0].amount.currency]?.fitsAtMinorUnitScale != false
     }
 
     mutating func start(_ opening: AccountOpening) throws {

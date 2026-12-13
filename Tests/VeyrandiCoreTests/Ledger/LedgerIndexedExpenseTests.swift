@@ -141,6 +141,51 @@ struct LedgerIndexedExpenseTests {
 }
 
 extension LedgerIndexedExpenseTests {
+    @Test func backdatedOverflowReportsTheFirstChronologicalError() throws {
+        let zeros = String(repeating: "0", count: 127)
+        let first = try ledger.expense("9" + zeros, date: fixture.day)
+        let last = try ledger.expense("1" + String(repeating: "0", count: 90), date: fixture.day.adding(days: 2))
+        let book = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], events: [first, last])
+        let insert = try command(ledger.expense("1" + zeros, date: fixture.day.adding(days: 1)))
+        for full in [false, true] {
+            #expect(throws: DomainValidationError.outOfRange("decimal")) {
+                try book.applying(insert, at: fixture.instant, validateCompleteBook: full)
+            }
+        }
+    }
+
+    @Test func backdatedExpenseChecksEveryIntermediateTotalBeforeCommit() throws {
+        let day = try fixture.day.adding(days: 1)
+        let cents = try ["0.01", "0.99"].map { try ledger.expense($0, date: day) }
+        let opening = try AccountOpening(
+            metadata: ledger.metadata, unit: ledger.unit, amount: Money("0", currency: .eur), date: fixture.day)
+        let initial = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], openings: [opening], events: cents)
+        let large = try ledger.expense("1000000000000000000000000000000000000", date: fixture.day)
+        let insert = try command(large)
+        let accepted = try compare(initial, command(reschedule(large, by: 2)))
+        let saved = try #require(accepted.event(id: large.id))
+        let edit = try command(large, replacing: saved)
+        for full in [false, true] {
+            #expect(throws: DomainValidationError.precisionLoss) {
+                try initial.applying(insert, at: fixture.instant, validateCompleteBook: full)
+            }
+            #expect(throws: DomainValidationError.precisionLoss) {
+                try accepted.applying(edit, at: fixture.instant, validateCompleteBook: full)
+            }
+        }
+        let reopened = try LedgerBook(
+            spaceID: space, generation: accepted.generation, accounts: accepted.accounts, units: accepted.units,
+            openings: accepted.openings, events: accepted.events, execution: accepted.execution)
+        #expect(reopened == accepted)
+        let ending = try reopened.balance(for: opening.accountUnit, asOf: day.adding(days: 1))
+        #expect(ending.basis == .anchored(try Money("-1000000000000000000000000000000000001", currency: .eur)))
+        let moved = try compare(reopened, command(reschedule(cents[0], by: 0), replacing: cents[0]))
+        let earlier = try moved.balance(for: opening.accountUnit, asOf: fixture.day)
+        #expect(earlier.basis == .anchored(try Money("-0.01", currency: .eur)))
+    }
+
     @Test func mixedBookUsesIndexedWritesAndMatchesIndependentDailyBalances() throws {
         let end = try fixture.day.adding(days: 27)
         let budget = try Budget(

@@ -26,8 +26,12 @@ extension LedgerBook {
             let revision = one.book.revisions.first
         else { throw DomainValidationError.missingReference("expense") }
         var bounds = amounts
-        if let previous { try bounds.remove(previous) }
-        try bounds.add(saved)
+        if let previous {
+            guard bounds.canIsolateAmounts(of: previous) else { return nil }
+            try bounds.remove(previous)
+        }
+        do { try bounds.add(saved) } catch { return nil }
+        guard bounds.canIsolateAmounts(of: saved) else { return nil }
         let position = index.events[saved.id] ?? eventRows.count
         var updated = index
         updated.receipts[command.identity.operationID] = execution.journalRows.count
@@ -74,6 +78,8 @@ extension LedgerBook {
 }
 
 extension LedgerBook {
+    package var canBatchExpenseAmounts: Bool { amounts.canBatchExpenseAmounts }
+
     public func expenseReplayCheckpoint(
         after base: LedgerBook, retaining receiptCount: Int
     ) -> LedgerBook? {
@@ -85,6 +91,7 @@ extension LedgerBook {
             generation.rawValue == UInt64(execution.journalRows.count), capital == .init(), planning == .init(),
             prefix(removing: added, bounds: base.amounts) == base
         else { return nil }
+        guard canBatchExpenseAmounts else { return serialCheckpoint(after: base, retaining: receiptCount) }
         let rules = LedgerRevisionRules(spaceID: base.spaceID, units: base.units, agentCommand: false)
         var bounds = base.amounts
         for offset in 0..<added {
@@ -97,6 +104,19 @@ extension LedgerBook {
             }
         }
         return prefix(removing: execution.journalRows.count - receiptCount, bounds: bounds)
+    }
+
+    private func serialCheckpoint(after base: Self, retaining receiptCount: Int) -> Self? {
+        var replay = base
+        var checkpoint: Self?
+        for record in execution.journalRows.dropFirst(base.execution.journalRows.count) {
+            guard record.command.independentExpense != nil else { return nil }
+            do {
+                replay = try replay.applying(record.command, at: record.result.metadata.createdAt).book
+            } catch { return nil }
+            if replay.execution.journalRows.count == receiptCount { checkpoint = replay }
+        }
+        return replay == self ? checkpoint : nil
     }
 
     private func prefix(removing count: Int, bounds: LedgerMonetaryIndex) -> Self {
