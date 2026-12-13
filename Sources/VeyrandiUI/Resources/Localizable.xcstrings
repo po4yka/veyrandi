@@ -1,6 +1,125 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Current book" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current book"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая книга"
+          }
+        }
+      }
+    },
+    "Use 600 characters or fewer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use 600 characters or fewer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сократите текст до 600 символов."
+          }
+        }
+      }
+    },
+    "Wallet payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallet payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж из Wallet"
+          }
+        }
+      }
+    },
+    "Repeating payment %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeating payment %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторяющийся платёж %lld"
+          }
+        }
+      }
+    },
+    "No current plans" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No current plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет текущих планов"
+          }
+        }
+      }
+    },
+    "Books to export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Books to export"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Книги для экспорта"
+          }
+        }
+      }
+    },
+    "Import into %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import into %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт в «%@»"
+          }
+        }
+      }
+    },
     "The price is too low for this many payments." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -818,6 +937,23 @@
         }
       }
     },
+    "Apple has not enabled this service for Veyrandi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple has not enabled this service for Veyrandi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple пока не предоставила Veyrandi доступ к этому сервису."
+          }
+        }
+      }
+    },
     "Balance · %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -852,6 +988,23 @@
         }
       }
     },
+    "Check permission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check permission"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить разрешение"
+          }
+        }
+      }
+    },
     "Check the current record and payer. Your entries are kept." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -865,6 +1018,278 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте операцию и плательщика. Введённые данные сохранены."
+          }
+        }
+      }
+    },
+    "Daily schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily schedule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расписание напоминания"
+          }
+        }
+      }
+    },
+    "Difference by currency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difference by currency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разница по валютам"
+          }
+        }
+      }
+    },
+    "Display and effects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display and effects"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран и эффекты"
+          }
+        }
+      }
+    },
+    "Edit rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить курс"
+          }
+        }
+      }
+    },
+    "Entry method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry method"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Способ ввода"
+          }
+        }
+      }
+    },
+    "Hourly rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка в час"
+          }
+        }
+      }
+    },
+    "New rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый курс"
+          }
+        }
+      }
+    },
+    "No changes waiting to send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes waiting to send"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет изменений для отправки"
+          }
+        }
+      }
+    },
+    "Peak expense: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak expense: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пик расходов: %@"
+          }
+        }
+      }
+    },
+    "Save hourly rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить ставку в час"
+          }
+        }
+      }
+    },
+    "Save small purchase limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save small purchase limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить порог мелких покупок"
+          }
+        }
+      }
+    },
+    "Source and corrections" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source and corrections"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный текст и правки"
+          }
+        }
+      }
+    },
+    "Subscription %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка %lld"
+          }
+        }
+      }
+    },
+    "The app opens without authentication." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app opens without authentication."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При открытии приложения проверка подлинности не требуется."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема"
+          }
+        }
+      }
+    },
+    "Veyrandi has not enabled this plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi has not enabled this plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi пока не оплачивает этот тариф."
           }
         }
       }
@@ -2106,23 +2531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доход до вычетов"
-          }
-        }
-      }
-    },
-    "Hours" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hours"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Часы"
           }
         }
       }
@@ -3521,19 +3929,19 @@
         }
       }
     },
-    "Veyrandi reads the image on this iPhone. You can choose to attach it to the record." : {
+    "Veyrandi reads the image on this device. You can choose to attach it to the record." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi reads the image on this iPhone. You can choose to attach it to the record."
+            "value" : "Veyrandi reads the image on this device. You can choose to attach it to the record."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi считывает изображение на этом iPhone. Вы можете прикрепить его к записи."
+            "value" : "Veyrandi считывает изображение на этом устройстве. Вы можете прикрепить его к записи."
           }
         }
       }
@@ -5721,25 +6129,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld запланировано"
+                  "value" : "%lld платежа"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld запланировано"
+                  "value" : "%lld платежей"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld запланирована"
+                  "value" : "%lld платёж"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld запланировано"
+                  "value" : "%lld платежа"
                 }
               }
             }
@@ -11018,36 +11426,36 @@
         }
       }
     },
-    "Analyze on this iPhone instead" : {
+    "Analyze on this device instead" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyze on this iPhone instead"
+            "value" : "Analyze on this device instead"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Анализировать на этом iPhone"
+            "value" : "Анализировать на этом устройстве"
           }
         }
       }
     },
-    "Analyzed on this iPhone. Nothing is sent." : {
+    "Analyzed on this device. Nothing is sent." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyzed on this iPhone. Nothing is sent."
+            "value" : "Analyzed on this device. Nothing is sent."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Анализ на этом iPhone. Ничего не отправляется."
+            "value" : "Анализ на этом устройстве. Ничего не отправляется."
           }
         }
       }
@@ -13444,23 +13852,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Было"
-          }
-        }
-      }
-    },
-    "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед каждым облачным запросом Veyrandi прибавляет его наибольшую возможную стоимость к расходам этого месяца на этом iPhone и отклоняет запрос сверх лимита. Запрос без известной стоимости учитывается по наибольшей возможной стоимости."
           }
         }
       }
@@ -24473,19 +24864,19 @@
         }
       }
     },
-    "Everything else stays on this iPhone." : {
+    "Everything else stays on this device." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything else stays on this iPhone."
+            "value" : "Everything else stays on this device."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Всё остальное остаётся на этом iPhone."
+            "value" : "Всё остальное остаётся на этом устройстве."
           }
         }
       }
@@ -31762,19 +32153,19 @@
         }
       }
     },
-    "Microphone access is off for Veyrandi. Turn it on in iPhone Settings, or type your text." : {
+    "Microphone access is off for Veyrandi. Turn it on in Settings, or type your text." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone access is off for Veyrandi. Turn it on in iPhone Settings, or type your text."
+            "value" : "Microphone access is off for Veyrandi. Turn it on in Settings, or type your text."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступ Veyrandi к микрофону выключен. Включите его в настройках iPhone или введите текст."
+            "value" : "Доступ Veyrandi к микрофону выключен. Включите его в настройках устройства или введите текст."
           }
         }
       }
@@ -37071,23 +37462,6 @@
         }
       }
     },
-    "Nothing leaves this iPhone." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing leaves this iPhone."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ничего не покидает этот iPhone."
-          }
-        }
-      }
-    },
     "Nothing left this device" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -37738,23 +38112,7 @@
         }
       }
     },
-    "On this iPhone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On this iPhone"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На этом iPhone"
-          }
-        }
-      }
-    },
+
     "On track" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45808,19 +46166,19 @@
         }
       }
     },
-    "Remove the key from this iPhone?" : {
+    "Remove the key from this device?" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove the key from this iPhone?"
+            "value" : "Remove the key from this device?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить ключ с этого iPhone?"
+            "value" : "Удалить ключ с этого устройства?"
           }
         }
       }
@@ -52405,19 +52763,19 @@
         }
       }
     },
-    "Speech recognition is not available for this language on this iPhone. Type your text instead." : {
+    "Speech recognition is not available for this language on this device. Type your text instead." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speech recognition is not available for this language on this iPhone. Type your text instead."
+            "value" : "Speech recognition is not available for this language on this device. Type your text instead."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Распознавание речи недоступно для этого языка на этом iPhone. Введите текст."
+            "value" : "Распознавание речи недоступно для этого языка на этом устройстве. Введите текст."
           }
         }
       }
@@ -55521,36 +55879,36 @@
         }
       }
     },
-    "The key stays in the Keychain of this iPhone and does not sync." : {
+    "The key stays in the Keychain of this device and does not sync." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The key stays in the Keychain of this iPhone and does not sync."
+            "value" : "The key stays in the Keychain of this device and does not sync."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ключ хранится в связке ключей этого iPhone и не синхронизируется."
+            "value" : "Ключ хранится в связке ключей этого устройства и не синхронизируется."
           }
         }
       }
     },
-    "The Keychain could not be opened. Unlock the iPhone and try again." : {
+    "The Keychain could not be opened. Unlock the device and try again." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Keychain could not be opened. Unlock the iPhone and try again."
+            "value" : "The Keychain could not be opened. Unlock the device and try again."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось открыть связку ключей. Разблокируйте iPhone и попробуйте ещё раз."
+            "value" : "Не удалось открыть связку ключей. Разблокируйте устройство и попробуйте ещё раз."
           }
         }
       }
@@ -57465,36 +57823,36 @@
         }
       }
     },
-    "The speech model for this language is not on this iPhone. The download comes from Apple." : {
+    "The speech model for this language is not on this device. The download comes from Apple." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The speech model for this language is not on this iPhone. The download comes from Apple."
+            "value" : "The speech model for this language is not on this device. The download comes from Apple."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модели речи для этого языка нет на этом iPhone. Загрузка идёт с серверов Apple."
+            "value" : "Модели речи для этого языка нет на этом устройстве. Загрузка идёт с серверов Apple."
           }
         }
       }
     },
-    "The speech model is not on this iPhone yet. Download it, or use the Text card." : {
+    "The speech model is not on this device yet. Download it, or use the Text card." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The speech model is not on this iPhone yet. Download it, or use the Text card."
+            "value" : "The speech model is not on this device yet. Download it, or use the Text card."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модели речи пока нет на этом iPhone. Загрузите её или используйте текстовую карточку."
+            "value" : "Модели речи пока нет на этом устройстве. Загрузите её или используйте текстовую карточку."
           }
         }
       }
@@ -58924,19 +59282,19 @@
         }
       }
     },
-    "This month on this iPhone" : {
+    "This month on this device" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This month on this iPhone"
+            "value" : "This month on this device"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на этом iPhone"
+            "value" : "В этом месяце на этом устройстве"
           }
         }
       }

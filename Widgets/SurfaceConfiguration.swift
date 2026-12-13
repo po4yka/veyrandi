@@ -7,7 +7,7 @@ protocol SurfaceConfigurationIntent: WidgetConfigurationIntent {
 }
 
 private enum SurfaceChoices {
-    static var spaces: [SystemSurfaceContent] { SystemSurfaceSnapshotReader.read()?.spaces ?? [] }
+    static var spaces: [SystemSurfaceContent] { SystemSurfaceSnapshotReader.read()?.widgetSpaces ?? [] }
 
     static func space(_ id: UUID?) -> SystemSurfaceContent? {
         id.map { id in spaces.first { $0.spaceID == id } } ?? spaces.first

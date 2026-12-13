@@ -92,7 +92,31 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            if let text { NativeSentenceText(text: text, identifier: "native.capital.sentence") }
+            if let text {
+                let summary = NativeSentenceText(text: text, identifier: "native.capital.sentence")
+                if !hidden, capital.netWorth != nil, period.contains(capital.asOf), capital.monthChange != nil,
+                    let flow = capital.cashFlow, let valuation = capital.valuationChange
+                {
+                    DisclosureGroup {
+                        LabeledContent {
+                            LumenMoneyText(money: flow, size: .row, signed: true, estimated: capital.cashFlowEstimated)
+                        } label: {
+                            Text.shell("Cash flow")
+                        }
+                        LabeledContent {
+                            LumenMoneyText(
+                                money: valuation, size: .row, signed: true, estimated: capital.valuationEstimated)
+                        } label: {
+                            Text.shell("Valuation change")
+                        }
+                    } label: {
+                        summary
+                    }
+                    .accessibilityIdentifier("native.capital.sentence")
+                } else {
+                    summary
+                }
+            }
         }
 
         private var text: Text? {
@@ -124,20 +148,9 @@
             let gap = span(
                 money.money(change.isNegative ? change.negated() : change),
                 estimated: capital.changeEstimated)
-            guard let flow = capital.cashFlow, let valuation = capital.valuationChange else {
-                return change.isNegative
-                    ? Text("Your net worth fell by \(gap) since \(end).", bundle: bundle)
-                    : Text("Your net worth grew by \(gap) since \(end).", bundle: bundle)
-            }
-            let cash = span(money.money(flow, signed: true), estimated: capital.cashFlowEstimated)
-            let val = span(money.money(valuation, signed: true), estimated: capital.valuationEstimated)
             return change.isNegative
-                ? Text(
-                    "Your net worth fell by \(gap) since \(end): \(cash) from cash flow and \(val) from valuation.",
-                    bundle: bundle)
-                : Text(
-                    "Your net worth grew by \(gap) since \(end): \(cash) from cash flow and \(val) from valuation.",
-                    bundle: bundle)
+                ? Text("Your net worth fell by \(gap) since \(end).", bundle: bundle)
+                : Text("Your net worth grew by \(gap) since \(end).", bundle: bundle)
         }
     }
 

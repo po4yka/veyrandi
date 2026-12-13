@@ -10,8 +10,7 @@ struct TripLiveActivity: Widget {
                 TripCover(size: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.title).font(.headline)
-                    Text(verbatim: model.dayOf).font(.subheadline)
-                    Text(verbatim: model.caption).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: model.dayOrStatus).font(.subheadline)
                 }
             }
             .padding(16)
@@ -26,12 +25,16 @@ struct TripLiveActivity: Widget {
                     TripCover(size: 36).environment(\.surfacePalette, context.state.palette)
                 }
                 DynamicIslandExpandedRegion(.center) { Text(verbatim: model.title) }
-                DynamicIslandExpandedRegion(.trailing) { Text(verbatim: model.dayOf).font(.footnote) }
-                DynamicIslandExpandedRegion(.bottom) { Text(verbatim: model.caption).font(.caption) }
+                DynamicIslandExpandedRegion(.trailing) { Text(verbatim: model.dayOrStatus).font(.footnote) }
             } compactLeading: {
                 suitcase(model)
             } compactTrailing: {
-                Text(verbatim: model.dayShort).font(.caption.weight(.semibold))
+                if model.isStale {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .accessibilityLabel(Text(verbatim: model.dayOrStatus))
+                } else {
+                    Text(verbatim: model.dayShort).font(.caption.weight(.semibold))
+                }
             } minimal: {
                 suitcase(model)
             }
@@ -49,7 +52,6 @@ private struct TripActivityModel {
     let link: SystemSurfaceLink
     let isStale: Bool
     let text: SystemSurfaceText
-    let timeZoneID: String
 
     init(_ context: ActivityViewContext<TripActivityAttributes>) {
         let snapshot = SystemSurfaceSnapshotReader.read()
@@ -57,16 +59,11 @@ private struct TripActivityModel {
         link = .trip(spaceID: context.attributes.spaceID, tripID: context.attributes.tripID)
         isStale = context.isStale
         text = SystemSurfaceText(localeIdentifier: snapshot?.localeIdentifier ?? Locale.current.identifier)
-        timeZoneID = snapshot?.timeZoneID ?? TimeZone.current.identifier
     }
 
     var title: String { text("Trip") }
-    var dayOf: String { text("Day \(state.day) of \(state.dayCount)") }
-    var dayShort: String { text("Day \(state.day)") }
-
-    var caption: String {
-        var facts = [text("Open to view")]
-        if isStale { facts.append(text("Updated \(text.time(state.updatedAt, timeZoneID: timeZoneID))")) }
-        return text.facts(facts)
+    var dayOrStatus: String {
+        isStale ? text("Update needed") : text("Day \(state.day) of \(state.dayCount)")
     }
+    var dayShort: String { text("Day \(state.day)") }
 }

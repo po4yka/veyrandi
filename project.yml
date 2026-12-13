@@ -86,6 +86,7 @@ targets:
       - Tests/VeyrandiMacTests
       - Mac/MacEntryInput.swift
       - Mac/MacFinancialDateText.swift
+      - Mac/MacJournalNames.swift
     dependencies:
       - package: Veyrandi
         product: VeyrandiCore

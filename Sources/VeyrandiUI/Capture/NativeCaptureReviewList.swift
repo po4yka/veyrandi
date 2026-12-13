@@ -15,8 +15,8 @@
 
         var body: some View {
             LumenList {
-                header
                 account
+                header
                 if let image, !hidden {
                     Section {
                         Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 220)
@@ -46,13 +46,16 @@
             }
             .task(id: session.image) { image = session.image.flatMap { UIImage(data: $0) } }
             .safeAreaInset(edge: .bottom) {
-                NativeCaptureDock(
-                    enabled: session.selectedReadyCount > 0 && !session.busy,
-                    identifier: "native.capture.save"
-                ) {
-                    Task { await session.save(today: today, locale: locale) }
-                } label: {
-                    Text.shell("Save selected (\(session.selectedReadyCount))")
+                if !session.cards.isEmpty {
+                    NativeCaptureDock(
+                        enabled: session.selectedReadyCount > 0 && !session.busy,
+                        identifier: "native.capture.save"
+                    ) {
+                        Task { await session.save(today: today, locale: locale) }
+                    } label: {
+                        Text.shell("Save selected (\(session.selectedReadyCount))")
+                    }
+                    .accessibilityValue(Text.shell("Selected \(session.selected.count) of \(session.cards.count)"))
                 }
             }
         }
@@ -60,13 +63,8 @@
         private var header: some View {
             Section {
                 Text(summary)
-                    .font(.title3)
+                    .font(.subheadline)
                     .accessibilityIdentifier("native.capture.summary")
-                Text.shell("Checked items are saved. An item that needs a decision starts unchecked.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                Text.shell("Selected \(session.selected.count) of \(session.cards.count)")
-                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityIdentifier("native.capture.selected")
                 if session.savedCount > 0 {
                     Group {
                         if session.savedRecordCount > 0 {
@@ -86,14 +84,17 @@
 
         private var account: some View {
             Section {
-                Picker(selection: Binding(get: { session.unitID }, set: { session.selectUnit($0) })) {
+                Picker(selection: Binding(get: { session.unit?.id }, set: { session.selectUnit($0) })) {
+                    if session.unit == nil {
+                        Text.shell("Choose account").tag(Optional<EntityID<AccountUnit>>.none)
+                    }
                     ForEach(session.units, id: \.id) { unit in
                         Text(verbatim: accountName(unit)).tag(Optional(unit.id))
                     }
                 } label: {
                     Text.shell("Saves to")
                 }
-                .disabled(session.hasRetainedCommand)
+                .disabled(session.busy || session.hasRetainedCommand)
                 .accessibilityIdentifier("native.capture.account")
                 if session.canKeepImage {
                     Button {
@@ -151,6 +152,7 @@
             } header: {
                 Text.shell("Not understood")
             }
+            .disabled(session.busy)
         }
 
         private var summary: AttributedString {
@@ -163,8 +165,10 @@
         }
 
         private func accountName(_ unit: AccountUnit) -> String {
-            let name = session.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
-            return name + " · " + unit.currency.code
+            guard let book = session.book else { return unit.currency.code }
+            return NativeAccountUnitLabel.textIfInBook(
+                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+                ?? unit.currency.code
         }
     }
 

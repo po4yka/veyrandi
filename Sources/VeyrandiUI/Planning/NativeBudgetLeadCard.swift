@@ -16,7 +16,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                NativeBudgetLeadHeader(name: name) { action }
+                NativeBudgetLeadHeader(name: name, lead: lead) { action }
                 NativeBudgetLeadFigure(lead: lead, day: day)
                 NativePlanningLeadSentence(lead: lead, selected: day)
                 NativeBudgetReserve(pace: lead.pace, selection: $selection)
@@ -34,15 +34,56 @@
 
     struct NativeBudgetLeadHeader<Action: View>: View {
         let name: String
+        var lead: NativePlanningLead?
         @ViewBuilder let action: Action
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             HStack(alignment: .center, spacing: 8) {
-                Text(verbatim: name).font(.headline).foregroundStyle(Color.primary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+                if let lead, let ledger {
+                    NavigationLink(
+                        value: ShellRoute.budget(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
+                    ) {
+                        HStack(spacing: 8) {
+                            title
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .accessibilityLabel(Text(verbatim: label(lead)))
+                    .accessibilityIdentifier("native.budget.row." + lead.budgetID.rawValue.uuidString)
+                } else {
+                    title
+                    Spacer(minLength: 8)
+                }
                 action
             }
+        }
+
+        private var title: some View {
+            Text(verbatim: name).font(.headline).foregroundStyle(Color.primary)
+                .accessibilityAddTraits(.isHeader)
+        }
+
+        private func label(_ lead: NativePlanningLead) -> String {
+            guard !hidden, let amount = lead.remaining ?? lead.pace.overBy else { return name }
+            let over = lead.remaining == nil
+            let hours = figures.basis.flatMap { lead.pace.shownTime(in: $0, today: lead.through)?.left }
+            let time = NativeBudgetPaceText.status(
+                hours, money: NativeBudgetPaceText.signed(amount, over: over),
+                estimated: amount.isEstimated, figures: figures)
+            let status =
+                over
+                ? NativeBudgetPaceText.over(amount, locale: locale, spoken: true)
+                : NativeBudgetPaceText.left(amount, locale: locale, spoken: true)
+            return name + ", " + (time?.spoken ?? status)
         }
     }
 

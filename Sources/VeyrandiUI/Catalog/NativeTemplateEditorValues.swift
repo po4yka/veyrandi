@@ -3,7 +3,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeTemplateEditorValues {
+    struct NativeTemplateEditorValues: Equatable {
         var kind: NativeEntryKind
         var currency: Currency?
         var account: ScopedReference<AccountUnit>?

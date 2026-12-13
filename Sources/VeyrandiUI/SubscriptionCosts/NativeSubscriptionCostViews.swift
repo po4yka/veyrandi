@@ -15,7 +15,20 @@
 
         var body: some View {
             if plan.isComplete, plan.hasPlottedCharges {
-                if hidden { hiddenSections } else { shownSections }
+                if hidden {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Renewal calendar")
+                        Text.shell("Charge stream")
+                        Text.shell("Share of the month")
+                        Text.shell("What if")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(OverviewColors.secondaryLabel)
+                    .accessibilityElement(children: .contain)
+                    .lumenOpenRows()
+                } else {
+                    shownSections
+                }
             }
         }
 
@@ -88,21 +101,6 @@
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 }
-            }
-        }
-
-        @ViewBuilder private var hiddenSections: some View {
-            hiddenSection("Renewal calendar")
-            hiddenSection("Charge stream")
-            hiddenSection("Share of the month")
-            hiddenSection("What if")
-        }
-
-        private func hiddenSection(_ title: LocalizedStringKey) -> some View {
-            Section {
-                Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-            } header: {
-                Text.shell(title).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
     }

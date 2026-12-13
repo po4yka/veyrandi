@@ -17,7 +17,12 @@ final class NativeNotificationRetryTests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(daily.isEnabled)
         XCTAssertEqual(daily.value as? String, "0")
+        let editSchedule = app.buttons["Daily schedule"]
+        XCTAssertTrue(editSchedule.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.settings.dailyLoggingTime").isHittable)
+        editSchedule.tap()
         let zone = app.shellElement("native.settings.dailyLoggingZone")
+        XCTAssertTrue(zone.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(zone.isEnabled)
         let zoneText = zone.label + " " + (zone.value as? String ?? "")
         XCTAssertTrue(zoneText.contains(TimeZone.current.identifier), zoneText)
@@ -31,8 +36,10 @@ final class NativeNotificationRetryTests: XCTestCase {
         reveal(save, in: app)
         save.tap()
         let schedule = app.shellElement("native.settings.notificationSchedule")
-        XCTAssertTrue(schedule.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(schedule.label.contains("Daily logging is off."))
+        XCTAssertTrue(waitForShell(daily, property: "value", equals: "0"))
+        XCTAssertFalse(schedule.exists)
+        XCTAssertFalse(app.buttons["native.settings.notificationReconcile"].exists)
+        XCTAssertTrue(app.buttons["native.settings.notificationPermission"].exists)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

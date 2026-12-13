@@ -40,9 +40,11 @@ struct VeyrandiMacApp: App {
         .defaultSize(width: 860, height: 540)
         .commands {
             CommandGroup(after: .newItem) {
-                Button("New expense") { expenseEntry?.wrappedValue = true }
-                    .keyboardShortcut("n", modifiers: [.command, .shift])
-                    .disabled(expenseEntry == nil)
+                Button(expenseEntry?.wrappedValue == true ? LocalizedStringKey("Resume expense") : "New expense") {
+                    expenseEntry?.wrappedValue = true
+                }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(expenseEntry == nil)
             }
         }
     }

@@ -8,19 +8,54 @@
         case hours(ExactRational?)
     }
 
+    struct NativePlanNumbers {
+        let subscriptions: [EntityID<Subscription>: Int]
+        let payments: [EntityID<RepeatingPayment>: Int]
+
+        init(_ catalog: PlanningCatalog?) {
+            self.init(
+                subscriptions: catalog?.subscriptions.map(\.subscription.id) ?? [],
+                payments: catalog?.repeatingPayments.map(\.payment.id) ?? [])
+        }
+
+        init(subscriptions: [EntityID<Subscription>] = [], payments: [EntityID<RepeatingPayment>] = []) {
+            self.subscriptions = Self.numbered(subscriptions)
+            self.payments = Self.numbered(payments)
+        }
+
+        private static func numbered<T>(_ ids: [EntityID<T>]) -> [EntityID<T>: Int] {
+            let ordered = ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }
+            return Dictionary(uniqueKeysWithValues: ordered.enumerated().map { ($1, $0 + 1) })
+        }
+
+        func subscription(_ id: EntityID<Subscription>, locale: Locale) -> String {
+            let localizer = Localizer(locale: locale)
+            guard let number = subscriptions[id] else { return localizer("Subscription") }
+            return localizer("Subscription \(number)")
+        }
+
+        func payment(_ id: EntityID<RepeatingPayment>, locale: Locale) -> String {
+            let localizer = Localizer(locale: locale)
+            guard let number = payments[id] else { return localizer("Repeating payment") }
+            return localizer("Repeating payment \(number)")
+        }
+    }
+
     struct NativePlannedText {
         let locale: Locale
         let hidden: Bool
         var figures: FigureRenderer?
         var today: FinancialDate?
+        var numbers = NativePlanNumbers()
 
         private var localizer: Localizer { Localizer(locale: locale) }
         private var payment: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
 
         func name(_ item: NativePlannedItem) -> String {
+            guard hidden else { return item.name }
             switch item.source {
-            case .payment: payment.name(item.name)
-            case .subscription: hidden ? localizer("Subscription") : item.name
+            case .payment(let id, _): return numbers.payment(id, locale: locale)
+            case .subscription(let id): return numbers.subscription(id, locale: locale)
             }
         }
 
@@ -50,6 +85,7 @@
 
         func accessibilityLabel(_ item: NativePlannedItem, today: FinancialDate) -> String {
             var parts = [name(item)]
+            if hidden { parts.append(date(item.date)) }
             if !hidden, let category = item.category { parts.append(category) }
             if item.isHandled(asOf: today) {
                 parts.append(localizer("Handled"))

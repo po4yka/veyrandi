@@ -13,7 +13,12 @@
                 Toggle(isOn: .init(get: { hidden }, set: { state.setAmountsHidden($0) })) {
                     Text.shell("Hide amounts")
                 }.accessibilityIdentifier("shell.settings.amounts")
-                if let session {
+            } footer: {
+                Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
+                    .foregroundStyle(Lumen.secondaryInk)
+            }
+            if let session {
+                Section {
                     Toggle(isOn: appSwitcher(session)) { Text.shell("Hide in the app switcher") }
                         .disabled(session.isAuthenticating).accessibilityIdentifier("native.settings.appSwitcher")
                     Toggle(isOn: authentication(session)) { Text.shell("Require authentication") }
@@ -34,17 +39,17 @@
                         }
                         .buttonStyle(.actionCapsule).accessibilityIdentifier("native.settings.lockNow")
                     }
-                    Text.shell(
-                        "Restarting the app always locks it. System authentication restores your page and draft."
-                    )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                    .announcesAuthenticationStatus(session.status)
                     NativeAuthenticationStatus(status: session.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
-                }
-            } footer: {
-                Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
+                } footer: {
+                    Text.shell(
+                        session.preference.isEnabled
+                            ? "Restarting the app always locks it. System authentication restores your page and draft."
+                            : "The app opens without authentication."
+                    )
                     .foregroundStyle(Lumen.secondaryInk)
+                    .announcesAuthenticationStatus(session.status)
+                }
             }
             Section {
                 NavigationLink {

@@ -88,7 +88,15 @@ struct NativeNotificationRetryBoundaryTests {
         #expect(await center.mutations == 0)
         editor.time = Date(timeIntervalSinceReferenceDate: 31_320)
         editor.zone = "Europe/Berlin"
+        await center.changePermission(.denied)
         await session.load()
+        #expect(session.status?.authorization == .denied)
+        #expect(session.status?.schedule == .off)
+        await center.changePermission(.authorized)
+        await session.load()
+        #expect(session.status?.authorization == .authorized)
+        #expect(session.status?.schedule == .off)
+        #expect(await center.mutations == 0)
         editor.receive(session.status?.preferences)
         #expect(editor.time == Date(timeIntervalSinceReferenceDate: 31_320))
         #expect(editor.zone == "Europe/Berlin")
@@ -118,7 +126,9 @@ private actor RetryNotificationCenter: NativeNotificationCenter {
     var mutations = 0
     private var removalFailures: Int
     init(failFirstRemoval: Bool = false) { removalFailures = failFirstRemoval ? 1 : 0 }
-    func authorization() -> NativeNotificationAuthorization { .notDetermined }
+    private var permission = NativeNotificationAuthorization.notDetermined
+    func authorization() -> NativeNotificationAuthorization { permission }
+    func changePermission(_ value: NativeNotificationAuthorization) { permission = value }
     func requestAuthorization() -> NativeNotificationAuthorization { mutations += 1; return .authorized }
     func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) { mutations += 1 }
     func removeDailyLogging() throws {

@@ -98,6 +98,7 @@ struct PlaceholderBar: View {
 struct DifferenceCardText: View {
     let content: DifferenceCardContent
     let size: SummarySentence.Size
+    var showsFlowSeparately = false
     @Environment(\.amountsHidden) private var amountsHidden
 
     var body: some View {
@@ -110,17 +111,18 @@ struct DifferenceCardText: View {
                 ForEach([1.0, 0.88, 0.64], id: \.self) { PlaceholderBar(fraction: $0, height: 20) }
             }
         } else {
+            let sentences = content.sentences.dropFirst(showsFlowSeparately ? 1 : 0)
             let spans = SentenceSpans(text: Localizer(locale: content.locale), periodChip: size == .lead)
             SummarySentence(chip: content.chip, trailing: content.chipTrailing, size: size) { chip in
-                content.sentences.dropFirst().reduce(
-                    content.sentences.first?.text(spans, chip: chip) ?? Text(verbatim: "")
+                sentences.dropFirst().reduce(
+                    sentences.first?.text(spans, chip: chip) ?? Text(verbatim: "")
                 ) {
                     Text("\($0) \($1.text(spans, chip: chip))")
                 }
             }
             .frame(maxWidth: 720, alignment: .leading)
             .contentTransition(.numericText())
-            .id([content.motionIdentity] + content.sentences.map(\.form))
+            .id([content.motionIdentity] + sentences.map(\.form))
             .transition(.opacity)
         }
     }

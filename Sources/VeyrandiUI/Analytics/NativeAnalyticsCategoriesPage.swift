@@ -13,13 +13,15 @@
 
         var body: some View {
             LumenList {
-                if !hidden { Section { filterBar } }
+                if !hidden, !session.filter.isEmpty { filterBar.lumenOpenRows() }
                 if let report = session.categoriesReport {
                     let life = figures.measure { $0.expense(report.life) }
                     let total = totalTime(life, report: report)
                     Section {
-                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        if hidden || session.filter.period != report.covered {
+                            Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
+                                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        }
                         NativeAnalyticsReportNotice(report: report, showsShares: true)
                         if report.holdsImported { NativeImportedHistoryLine() }
                         if figures.showsTime { lifeTotal(total, report: report) }
@@ -39,6 +41,11 @@
             }
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if !hidden {
+                    ToolbarItem(placement: .topBarTrailing) { filterButton }
+                }
+            }
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session, now: ledger.now()) }
         }
 
@@ -65,36 +72,41 @@
             }
         }
 
-        private var filterBar: some View {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    Button {
-                        filtering = true
-                    } label: {
-                        Label {
-                            if session.filter.isEmpty {
-                                Text.shell("Filters")
-                            } else {
-                                Text.shell("Filters: \(session.filter.count)")
-                            }
-                        } icon: {
-                            Image(systemName: "line.3.horizontal.decrease")
-                        }
+        private var filterButton: some View {
+            Button {
+                filtering = true
+            } label: {
+                Label {
+                    if session.filter.isEmpty {
+                        Text.shell("Filters")
+                    } else {
+                        Text.shell("Filters: \(session.filter.count)")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.analytics.filters")
-                    if let period = session.filter.period {
-                        chip(OverviewPresentation.period(period, locale: locale), id: "period") {
-                            session.select(period: nil)
-                        }
-                    }
-                    if let name = session.selectedAccountName(in: ledger.book) {
-                        chip(name, id: "account") { session.select(account: nil) }
-                    }
-                    if let name = session.selectedCategoryName(in: ledger.book) {
-                        chip(name, id: "category") { session.select(category: nil) }
-                    }
+                } icon: {
+                    Image(systemName: "line.3.horizontal.decrease")
                 }
+            }
+            .accessibilityIdentifier("native.analytics.filters")
+        }
+
+        private var filterBar: some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { chips }.fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 8) { chips }
+            }
+        }
+
+        @ViewBuilder private var chips: some View {
+            if let period = session.filter.period {
+                chip(OverviewPresentation.period(period, locale: locale), id: "period") {
+                    session.select(period: nil)
+                }
+            }
+            if let name = session.selectedAccountName(in: ledger.book) {
+                chip(name, id: "account") { session.select(account: nil) }
+            }
+            if let name = session.selectedCategoryName(in: ledger.book) {
+                chip(name, id: "category") { session.select(category: nil) }
             }
         }
 
@@ -174,9 +186,9 @@
                     Toggle(isOn: custom) { Text.shell("Custom range") }
                         .accessibilityIdentifier("native.analytics.filter.custom")
                     if session.filter.period != nil {
-                        DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
+                        DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Start date") }
                         DatePicker(selection: $end, in: start..., displayedComponents: .date) {
-                            Text.shell("Through date")
+                            Text.shell("End date")
                         }
                     }
                 }

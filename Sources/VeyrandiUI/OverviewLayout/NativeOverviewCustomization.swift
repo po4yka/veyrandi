@@ -62,36 +62,39 @@
                 } header: {
                     Text.shell("On the dashboard")
                 }
-                Section {
-                    ForEach(listed.filter(\.hidden), id: \.kind) { block in row(block) }
-                } header: {
-                    Text.shell("Hidden")
+                let hidden = listed.filter(\.hidden)
+                if !hidden.isEmpty {
+                    Section {
+                        ForEach(hidden, id: \.kind) { block in row(block) }
+                    } header: {
+                        Text.shell("Hidden")
+                    }
                 }
                 additions
             }
             .disabled(!initialized || content?.isSaving == true)
         }
 
-        private var additions: some View {
-            Section {
-                ForEach(
-                    NativeLongevityOverview.addable(DashboardBlockKind.allCases, available: dayCountAvailable)
-                        .filter { kind in !draft.contains { $0.kind == kind } },
-                    id: \.self
-                ) { kind in
-                    Button {
-                        draft.append(.init(kind: kind))
-                    } label: {
-                        Label {
-                            Text.shell(LocalizedStringKey(kind.overviewKey))
-                        } icon: {
-                            Image(systemName: "plus.circle")
+        @ViewBuilder private var additions: some View {
+            let available = NativeLongevityOverview.addable(DashboardBlockKind.allCases, available: dayCountAvailable)
+                .filter { kind in !draft.contains { $0.kind == kind } }
+            if !available.isEmpty {
+                Section {
+                    ForEach(available, id: \.self) { kind in
+                        Button {
+                            draft.append(.init(kind: kind))
+                        } label: {
+                            Label {
+                                Text.shell(LocalizedStringKey(kind.overviewKey))
+                            } icon: {
+                                Image(systemName: "plus.circle")
+                            }
                         }
+                        .accessibilityIdentifier("native.overview.add." + kind.overviewID)
                     }
-                    .accessibilityIdentifier("native.overview.add." + kind.overviewID)
+                } header: {
+                    Text.shell("Add blocks")
                 }
-            } header: {
-                Text.shell("Add blocks")
             }
         }
 
@@ -130,11 +133,7 @@
             let canMoveDown = peers.last?.kind != block.kind
             let name = Text.shell(LocalizedStringKey(block.kind.overviewKey))
             return HStack {
-                Label {
-                    Text.shell(LocalizedStringKey(block.kind.overviewKey))
-                } icon: {
-                    Image(systemName: block.kind.overviewSymbol)
-                }
+                moveMenu(block, name: name, canMoveUp: canMoveUp, canMoveDown: canMoveDown)
                 Spacer()
                 Button {
                     setHidden(!block.hidden, kind: block.kind)
@@ -146,7 +145,6 @@
                 .accessibilityIdentifier(
                     "native.overview." + (block.hidden ? "show." : "hide.") + block.kind.overviewID
                 )
-                moveMenu(block, name: name, canMoveUp: canMoveUp, canMoveDown: canMoveDown)
             }
             .accessibilityActions {
                 if canMoveUp {
@@ -193,7 +191,11 @@
                 }
                 .disabled(!canMoveDown)
             } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                HStack(spacing: 4) {
+                    name.foregroundStyle(Color.primary)
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote)
+                }
+                .frame(minHeight: 44)
             }
             .accessibilityLabel(Text.shell("Move block"))
             .accessibilityValue(name)

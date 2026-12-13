@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Update needed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update needed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно обновить"
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -343,20 +359,20 @@
         }
       }
     },
-    "%@, %@: %@ %@ as of today" : {
+    "%@, %@: %@ %@ as of %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ %4$@ as of today"
+            "value" : "%1$@, %2$@: %3$@ %4$@ as of %5$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ %4$@ на сегодня"
+            "value" : "%1$@, %2$@: %3$@ %4$@ на %5$@"
           }
         }
       }
@@ -379,38 +395,38 @@
         }
       }
     },
-    "%@, %@: %@ as of today" : {
+    "%@, %@: %@ as of %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ as of today"
+            "value" : "%1$@, %2$@: %3$@ as of %4$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ на сегодня"
+            "value" : "%1$@, %2$@: %3$@ на %4$@"
           }
         }
       }
     },
-    "%@, %@: %@ as of today, %@ since %@" : {
+    "%@, %@: %@ as of %@, %@ since %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ as of today, %4$@ since %5$@"
+            "value" : "%1$@, %2$@: %3$@ as of %4$@, %5$@ since %6$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ на сегодня, %4$@ с %5$@"
+            "value" : "%1$@, %2$@: %3$@ на %4$@, %5$@ с %6$@"
           }
         }
       }

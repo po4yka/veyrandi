@@ -19,16 +19,17 @@
         var body: some View {
             Section {
                 toggle
-                Picker(selection: categoryBinding) {
-                    Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
-                    ForEach(categories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(Optional(category.id))
+                if !hidden {
+                    Picker(selection: categoryBinding) {
+                        Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
+                        ForEach(categories, id: \.id) { category in
+                            Text(verbatim: category.name).tag(Optional(category.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
+                    .disabled(session.busy || session.isLocked(card))
                 }
-                .disabled(session.busy || session.isLocked(card))
-                if !hidden, !card.item.quote.isEmpty { sourceExcerpt }
                 ForEach(issues, id: \.self) { issue in
                     Label {
                         Text.shell(message(issue))
@@ -90,10 +91,16 @@
 
         private var actions: some View {
             VStack(alignment: .leading) {
-                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
-                edits
+                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) {
+                    answers.disabled(session.busy || session.isLocked(card))
+                }
+                DisclosureGroup {
+                    if !hidden, !card.item.quote.isEmpty { sourceExcerpt }
+                    edits.disabled(session.busy || session.isLocked(card))
+                } label: {
+                    Text.shell("Source and corrections")
+                }
             }
-            .disabled(session.busy || session.isLocked(card))
         }
 
         private var answers: some View {
@@ -128,6 +135,8 @@
                     Text.shell("Edit in form")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(session.unit == nil)
+                .accessibilityIdentifier("native.capture.edit")
                 Button(role: .destructive) {
                     session.remove(card)
                 } label: {

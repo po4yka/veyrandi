@@ -134,7 +134,7 @@
                 .listRowInsets(EdgeInsets())
                 .lumenOpenRows()
             } header: {
-                Text.shell("Saves to \(shell.space.name)").textCase(nil)
+                NativeBookDestination(spaceID: ledger.spaceID, context: .entry).textCase(nil)
                     .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -49,8 +49,8 @@ struct NetWorthView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if page.family == .systemMedium {
-                NetWorthTrend(values: page.isHidden ? [] : worth.trend).frame(width: 132, height: 118)
+            if page.family == .systemMedium, !page.isHidden, worth.trend.compactMap({ $0 }).count > 1 {
+                NetWorthTrend(worth: worth, isStale: page.isStale).frame(width: 132, height: 118)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -69,54 +69,68 @@ struct NetWorthView: View {
     }
 
     private func label(_ worth: SystemSurfaceNetWorth) -> String {
-        if page.isHidden { return page.hiddenLabel(.netWorth, period: text("today")) }
+        if page.isHidden { return page.hiddenLabel(.netWorth, period: page.spokenValuesDay) }
         let value = worth.value.map { text.spoken($0) } ?? text("not available")
         guard let change = worth.change, let since = worth.changeSince else {
-            return text("\(name), \(page.space): \(value) as of today")
+            return text("\(name), \(page.space): \(value) as of \(page.spokenValuesDay)")
         }
         let month = text.spokenDayMonth(since)
-        return text("\(name), \(page.space): \(value) as of today, \(text.spoken(change, signed: true)) since \(month)")
+        let amount = text.spoken(change, signed: true)
+        return text(
+            "\(name), \(page.space): \(value) as of \(page.spokenValuesDay), \(amount) since \(month)"
+        )
     }
 }
 
 struct NetWorthTrend: View {
-    let values: [Double]
-
-    private var ceiling: Double { values.max() ?? 1 }
-    private var floor: Double { values.min() ?? 0 }
-
+    let worth: SystemSurfaceNetWorth
+    let isStale: Bool
     @Environment(\.surfacePalette) private var palette
 
     var body: some View {
-        if values.count > 1 {
-            let earlier = Array(values.dropLast())
-            ZStack {
-                SurfaceLine(values: values, slots: values.count, ceiling: ceiling, floor: floor, closed: true)
-                    .fill(.primary.opacity(0.07))
-                SurfaceLine(values: earlier, slots: values.count, ceiling: ceiling, floor: floor)
-                    .stroke(
-                        SystemSurfaceColor.chartNeutral(palette), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                current
+        let available = worth.trend.compactMap { $0 }
+        let ceiling = available.max() ?? 1
+        let floor = available.min() ?? 0
+        GeometryReader { proxy in
+            let step = proxy.size.width / CGFloat(max(1, worth.trend.count - 1))
+            ForEach(worth.trendRuns, id: \.lowerBound) { run in
+                let values = worth.trend[run].compactMap { $0 }
+                let frame = CGRect(origin: .zero, size: proxy.size)
+                let points = SurfaceLine.points(
+                    values, slots: worth.trend.count, ceiling: ceiling, floor: floor, in: frame)
+                let current = !isStale && run.upperBound == worth.trend.count
+                ZStack(alignment: .topLeading) {
+                    SurfaceLine(values: values, slots: worth.trend.count, ceiling: ceiling, floor: floor, closed: true)
+                        .fill(.primary.opacity(0.07))
+                    SurfaceLine(values: values, slots: worth.trend.count, ceiling: ceiling, floor: floor)
+                        .stroke(
+                            SystemSurfaceColor.chartNeutral(palette),
+                            style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    if let end = points.last {
+                        if current {
+                            currentMark(end, previous: points.dropLast().last)
+                        } else if run.count == 1 {
+                            Circle().fill(SystemSurfaceColor.chartNeutral(palette)).frame(width: 4, height: 4)
+                                .position(end)
+                        }
+                    }
+                }
+                .offset(x: CGFloat(run.lowerBound) * step)
             }
-            .padding(8)
-        } else {
-            RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.4))
         }
+        .padding(8)
     }
 
-    private var current: some View {
-        GeometryReader { proxy in
-            let points = SurfaceLine.points(
-                values, slots: values.count, ceiling: ceiling, floor: floor, in: CGRect(origin: .zero, size: proxy.size)
-            )
-            if let end = points.last, points.count > 1 {
+    private func currentMark(_ end: CGPoint, previous: CGPoint?) -> some View {
+        ZStack {
+            if let previous {
                 Path { path in
-                    path.move(to: points[points.count - 2])
+                    path.move(to: previous)
                     path.addLine(to: end)
                 }
                 .stroke(SystemSurfaceColor.tint(palette), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                Circle().fill(SystemSurfaceColor.tint(palette)).frame(width: 6, height: 6).position(end)
             }
+            Circle().fill(SystemSurfaceColor.tint(palette)).frame(width: 6, height: 6).position(end)
         }
         .widgetAccentable()
     }

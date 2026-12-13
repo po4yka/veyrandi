@@ -252,6 +252,8 @@
         let dynamicTypeSize: DynamicTypeSize
         let hidden: Bool
         let palette: NativePalette
+        let localBooks: NativeLocalBooksSession?
+        let rootNotice: AnyView?
         let overview: NativeOverviewContentSession?
         let life: NativeLifeSession?
         let purchases: NativePurchaseSession?
@@ -272,6 +274,8 @@
             dynamicTypeSize = values.dynamicTypeSize
             hidden = values.amountsHidden
             palette = values.nativePalette
+            localBooks = values.nativeLocalBooksSession
+            rootNotice = values.nativeRootNotice
             overview = values.nativeOverviewContentSession
             life = values.nativeLifeSession
             purchases = values.nativePurchases
@@ -292,6 +296,8 @@
                     .environment(\.dynamicTypeSize, dynamicTypeSize)
                     .environment(\.amountsHidden, hidden)
                     .environment(\.nativePalette, palette)
+                    .environment(\.nativeLocalBooksSession, localBooks)
+                    .environment(\.nativeRootNotice, rootNotice)
                     .environment(\.nativeOverviewContentSession, overview)
                     .environment(\.nativeLifeSession, life)
                     .environment(\.nativePurchases, purchases)

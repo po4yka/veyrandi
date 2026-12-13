@@ -74,22 +74,17 @@
                 if currencyFailed {
                     Text.shell("The reporting currency could not be saved. Your choice is kept. Try again.")
                 }
-                Section {
-                    Text.shell(
-                        purpose == .firstAccount
-                            ? "Choose the currency for your first account and reports."
-                            : "Choose the currency for this account.",
-                    )
-                }
-                if purpose == .firstAccount, search.isEmpty {
-                    Section { NativeDataRestoreLink() }
-                }
                 if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Section {
                         currencyRows(common)
                     } header: {
                         Text.shell("Common currencies")
+                    } footer: {
+                        if purpose == .firstAccount {
+                            Text.shell("Choose the currency for your first account and reports.")
+                        }
                     }
+                    if purpose == .firstAccount { Section { NativeDataRestoreLink() } }
                 }
                 let codes = matches
                 let current = Set(Locale.commonISOCurrencyCodes)
@@ -125,7 +120,7 @@
             .safeAreaBar(edge: .bottom) {
                 primary(
                     "Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency,
-                    reason: currency == nil ? "Choose a currency." : nil
+                    reason: nil
                 ) {
                     Task { await acceptCurrency() }
                 }
@@ -189,8 +184,6 @@
                             .accessibilityIdentifier("native.setup.opening")
                     }
                     .lumenRowID(SetupField.opening)
-                } header: {
-                    Text.shell("Personal")
                 }
                 .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
                 if purpose == .firstAccount {

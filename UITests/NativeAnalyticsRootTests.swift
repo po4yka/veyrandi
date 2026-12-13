@@ -171,6 +171,33 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The spectrum keeps no selection after the tap.")
     }
 
+    func testCategoryListOpensSourceRecordsWithOneTapAndKeepsTheCustomRange() {
+        let app = launchAnalytics()
+        let other = app.buttons["lumen.spectrum.group.4"]
+        XCTAssertTrue(other.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(other.label, "Other")
+        other.tap()
+        let filters = app.buttons["native.analytics.filters"]
+        XCTAssertTrue(filters.waitForExistence(timeout: shellTimeout))
+        filters.tap()
+        let custom = app.shellElement("native.analytics.filter.custom")
+        XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(custom, to: "1")
+        app.buttons["Done"].tap()
+        let period = app.buttons["native.analytics.filter.period"]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        let applied = period.label
+        open("native.categories.recordLink.0", in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
+        let records = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
+        XCTAssertTrue(records.firstMatch.waitForExistence(timeout: shellTimeout))
+        back(in: app)
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(period.label, applied)
+        period.tap()
+        XCTAssertTrue(period.waitForNonExistence(timeout: shellTimeout))
+    }
+
     func testSwipeThatStartsOnTheSpectrumFanScrollsTheRootAndOpensNoPage() {
         let app = launchAnalytics()
         let mark = app.shellElement("native.analytics.spectrum")

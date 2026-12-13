@@ -4,6 +4,20 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct SubscriptionOwnerLabel: View {
+        let owner: SubscriptionPlan
+        let numbers: NativePlanNumbers
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            if hidden {
+                Text(verbatim: numbers.subscription(owner.subscription.id, locale: locale))
+            } else {
+                Text(verbatim: owner.subscription.name)
+            }
+        }
+    }
+
     enum NativeSubscriptionStateText {
         static func word(_ state: NativeSubscriptionState, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
@@ -195,6 +209,7 @@
         }
 
         @ViewBuilder private func groups(_ today: FinancialDate) -> some View {
+            let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
             let groups = NativeSubscriptionStatus.groups(
                 ledger.book?.planning.subscriptions ?? [], on: today, matching: search)
             if groups.isEmpty {
@@ -210,11 +225,7 @@
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
                             VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Subscription")
-                                } else {
-                                    Text(verbatim: plan.subscription.name)
-                                }
+                                SubscriptionOwnerLabel(owner: plan, numbers: numbers)
                                 Text(
                                     verbatim: NativeSubscriptionStateText.word(
                                         NativeSubscriptionStatus.state(plan, on: today), locale: locale)

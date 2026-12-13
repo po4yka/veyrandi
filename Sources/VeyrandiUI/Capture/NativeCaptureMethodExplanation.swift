@@ -162,9 +162,9 @@
             switch method.state {
             case .analysisOff: "AI analysis is off. Choose a route in Settings > AI analysis."
             case .microphoneOff:
-                "Microphone access is off for Veyrandi. Turn it on in iPhone Settings, or type your text."
+                "Microphone access is off for Veyrandi. Turn it on in Settings, or type your text."
             case .speechUnavailable:
-                "Speech recognition is not available for this language on this iPhone. Type your text instead."
+                "Speech recognition is not available for this language on this device. Type your text instead."
             case .available: ""
             }
         }

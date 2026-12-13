@@ -116,7 +116,7 @@
                     id: "native.investment.currentQuantity")
                 LabeledContent {
                     if hidden {
-                        Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                        HiddenCapitalValue()
                     } else {
                         Text(
                             verbatim: Localizer(locale: locale).ownershipPercent(source.position.basis.ownership)
@@ -152,15 +152,14 @@
                     verbatim: hidden
                         ? Localizer(locale: locale)("Investment holding") : asset.asset.definition.name
                 )
-                LabeledContent {
-                    Text(
-                        verbatim: hidden
-                            ? Localizer(locale: locale)("Amounts are hidden") : asset.asset.definition.unitName
-                    ).foregroundStyle(Color.primary)
-                } label: {
-                    Text.shell("Quantity unit")
+                if !hidden {
+                    LabeledContent {
+                        Text(verbatim: asset.asset.definition.unitName).foregroundStyle(Color.primary)
+                    } label: {
+                        Text.shell("Quantity unit")
+                    }
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.quantityUnit")
                 }
-                .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.quantityUnit")
                 LabeledContent {
                     Text(verbatim: source.costCurrency.code).foregroundStyle(Color.primary)
                 } label: {
@@ -202,7 +201,7 @@
             let formatted = quantity.flatMap { Localizer(locale: locale).capitalAmount($0) }
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                    HiddenCapitalValue()
                 } else if let formatted {
                     Text(verbatim: formatted).monospacedDigit().foregroundStyle(Color.primary)
                 } else {

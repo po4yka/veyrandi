@@ -80,6 +80,8 @@
         var body: some View {
             LumenForm {
                 Section {
+                    NativeBookDestination(spaceID: session.ledger.spaceID, context: .file)
+                        .accessibilityIdentifier("native.import.destination")
                     Text.shell("Choose a CSV, TSV, workbook, OFX, QFX, or QIF file. Nothing is saved until you import.")
                     Button {
                         choosing = true

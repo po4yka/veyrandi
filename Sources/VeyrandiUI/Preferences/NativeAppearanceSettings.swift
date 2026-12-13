@@ -15,7 +15,7 @@
                 Section {
                     sectionContent(session)
                 } header: {
-                    Text.shell("Appearance").foregroundStyle(Color.primary)
+                    Text.shell("Display and effects").foregroundStyle(Color.primary)
                         .accessibilityIdentifier("native.settings.appearance.header")
                 }
             }
@@ -60,7 +60,7 @@
                 Text.shell("Light").tag(NativeAppearanceMode.light)
                 Text.shell("Dark").tag(NativeAppearanceMode.dark)
             } label: {
-                Text.shell("Appearance")
+                Text.shell("Theme")
             }
             .pickerStyle(.menu)
             .disabled(!session.hasLoaded || session.isLoading || session.isSaving)

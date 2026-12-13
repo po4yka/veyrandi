@@ -25,7 +25,13 @@ struct UpcomingView: View {
     var body: some View {
         Group {
             if page.isAccessory {
-                UpcomingAccessoryView(page: page)
+                if let week = SystemSurfaceDisplay.itemsThisWeek(upcoming, on: page.day, firstWeekday: 2) {
+                    UpcomingAccessoryView(page: page, week: week)
+                } else {
+                    SurfaceEmpty(page: page, block: .upcoming, title: text("Open Veyrandi to update"))
+                }
+            } else if items.isEmpty && !upcoming.coversNext14Days(on: page.day) {
+                SurfaceEmpty(page: page, block: .upcoming, title: text("Open Veyrandi to update"))
             } else if items.isEmpty {
                 SurfaceEmpty(
                     page: page, block: .upcoming, title: text("Nothing planned"), caption: text("Next 14 days"),
@@ -48,11 +54,15 @@ struct UpcomingLines {
     private var isLarge: Bool { page.family == .systemLarge }
     private var rows: [SystemSurfaceUpcoming.Item] { Array(items.prefix(isLarge ? 6 : 3)) }
 
-    private var currentTotal: SystemSurfaceAmount? { page.isStale ? nil : upcoming.total }
+    private var fullCoverage: Bool { upcoming.coversNext14Days(on: page.day) }
+    private var currentTotal: SystemSurfaceAmount? { page.isStale || !fullCoverage ? nil : upcoming.total }
 
     private var facts: [String] {
-        var facts = [text("Next 14 days")]
-        facts.append(isLarge ? text("Planned through \(text.dayMonth(upcoming.horizonEnd))") : page.space)
+        var facts = [
+            isLarge || !fullCoverage
+                ? text("Planned through \(text.dayMonth(upcoming.horizonEnd))") : text("Next 14 days")
+        ]
+        if !isLarge, page.amount(currentTotal) != nil { facts.append(page.space) }
         if rows.count < items.count { facts.append(text("\(rows.count) of \(items.count) items")) }
         return facts
     }
@@ -63,7 +73,7 @@ struct UpcomingLines {
             SurfaceHeader(
                 block: .upcoming, text: text, trailing: total ?? page.space, trailingIsFigure: total != nil,
                 isSensitive: page.isSensitive)
-            if isLarge { SurfaceHero(page: page, amount: currentTotal) }
+            if isLarge && fullCoverage { SurfaceHero(page: page, amount: currentTotal) }
             SurfaceCaption(text: text, facts: facts, updated: page.updated)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows, id: \.id) { item in row(item) }
@@ -98,18 +108,22 @@ struct UpcomingLines {
 
     private var label: String {
         let name = SurfaceBlock.upcoming.name(text)
-        let period = text("the next 14 days")
+        let end = text.spokenDayMonth(upcoming.horizonEnd)
+        let period = fullCoverage ? text("the next 14 days") : text("Planned through \(end)")
         if page.isHidden { return page.hiddenLabel(.upcoming, period: period) }
         let total = currentTotal.map { text.spoken($0) } ?? text("not available")
+        let countPhrase = text("\(items.count) items")
         if isLarge {
-            let countPhrase = text("\(items.count) items")
-            let end = text.spokenDayMonth(upcoming.horizonEnd)
+            if !fullCoverage { return text.clauses([name, page.space, period, countPhrase]) }
             return text("\(name), \(page.space): \(total) planned through \(end), \(countPhrase)")
         }
         let said = rows.map { item in
             text("\(item.title), \(text.spokenDay(item.date)), \(item.amount.map { text.spoken($0) } ?? total)")
         }
-        var clauses = [text("\(name), \(page.space): \(total) planned in the next 14 days")]
+        var clauses =
+            fullCoverage
+            ? [text("\(name), \(page.space): \(total) planned in the next 14 days")]
+            : [name, page.space, period, countPhrase]
         clauses.append(said.formatted(.list(type: .and).locale(text.locale)))
         if rows.count < items.count { clauses.append(text("\(rows.count) shown")) }
         return text.clauses(clauses)
@@ -120,9 +134,7 @@ struct UpcomingAccessoryView: View {
     let page: SurfacePage
 
     private var text: SystemSurfaceText { page.text }
-    private var week: [SystemSurfaceUpcoming.Item] {
-        SystemSurfaceDisplay.itemsThisWeek(page.content.upcoming, on: page.day, firstWeekday: 2)
-    }
+    let week: [SystemSurfaceUpcoming.Item]
     private var next: SystemSurfaceUpcoming.Item? {
         SystemSurfaceDisplay.items(page.content.upcoming, on: page.day).first
     }

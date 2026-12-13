@@ -47,23 +47,26 @@
 
     struct NativePlannedDaySections: View {
         let groups: [NativePlannedDay]
+        var showsSingleTotal = true
         let today: FinancialDate
         var focus: AccessibilityFocusState<FinancialDate?>.Binding
         let open: (NativePlannedItem) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(NativeLedgerSession.self) private var ledger
         @Figures private var figures
 
-        private var text: NativePlannedText { .init(locale: locale, hidden: hidden, figures: figures, today: today) }
-
         var body: some View {
+            let text = NativePlannedText(
+                locale: locale, hidden: hidden, figures: figures, today: today,
+                numbers: NativePlanNumbers(hidden ? ledger.book?.planning : nil))
             ForEach(groups) { group in
                 Section {
                     ForEach(group.items) { item in
                         Button {
                             open(item)
                         } label: {
-                            row(item)
+                            row(item, text: text)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(verbatim: text.accessibilityLabel(item, today: today)))
@@ -73,7 +76,7 @@
                     NativePlannedAmountRow {
                         Text(verbatim: text.date(group.date))
                     } amount: {
-                        if let total = text.total(group) {
+                        if showsSingleTotal || group.items.count > 1, let total = text.total(group) {
                             Text(verbatim: total).monospacedDigit()
                                 .accessibilityLabel(Text(verbatim: text.spokenTotal(group) ?? total))
                         }
@@ -88,7 +91,7 @@
             }
         }
 
-        private func row(_ item: NativePlannedItem) -> some View {
+        private func row(_ item: NativePlannedItem, text: NativePlannedText) -> some View {
             HStack(spacing: 12) {
                 NativeEntityMark(identity: item.identity, form: .ring)
                 NativePlannedAmountRow {
@@ -153,6 +156,7 @@
         let day: NativePlannedDay
         let today: FinancialDate
         let isSelected: Bool
+        var stacked = false
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -163,32 +167,11 @@
 
         var body: some View {
             Button(action: select) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(fill)
-                    if let first = day.items.first {
-                        NativeEntityMark(identity: first.identity, form: .disc).padding(.bottom, 8)
-                    }
-                    VStack {
-                        Spacer(minLength: 0)
-                        HStack(alignment: .bottom) {
-                            if day.items.count > 1 {
-                                Text(verbatim: "+\(day.items.count - 1)").font(.caption2.weight(.semibold))
-                                    .foregroundStyle(Lumen.secondaryInk)
-                            }
-                            Spacer(minLength: 0)
-                            number
-                        }
-                    }
-                    .padding(4)
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.55), lineWidth: 2)
-                    }
+                if stacked {
+                    stackedLabel
+                } else {
+                    gridLabel
                 }
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .contentShape(.rect)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
@@ -199,6 +182,56 @@
             )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.tile.\(NativeSubscriptionPlan.dayKey(day.date))")
+        }
+
+        private var stackedLabel: some View {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let date = NativeFinancialDay.display(day.date) {
+                        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+                            .font(.subheadline.weight(isToday ? .semibold : .regular))
+                    }
+                    if !day.items.isEmpty {
+                        Text.shell("\(day.items.count) planned items").font(.footnote)
+                            .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if isSelected { Image(systemName: "checkmark") }
+            }
+            .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
+        }
+
+        private var gridLabel: some View {
+            ZStack {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(fill)
+                if let first = day.items.first {
+                    NativeEntityMark(identity: first.identity, form: .disc).padding(.bottom, 8)
+                }
+                VStack {
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom) {
+                        if day.items.count > 1 {
+                            Text(verbatim: "+\(day.items.count - 1)").font(.caption2.weight(.semibold))
+                                .foregroundStyle(Lumen.secondaryInk)
+                        }
+                        Spacer(minLength: 0)
+                        number
+                    }
+                }
+                .padding(4)
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.55), lineWidth: 2)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(.rect)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
 
         private var fill: AnyShapeStyle {

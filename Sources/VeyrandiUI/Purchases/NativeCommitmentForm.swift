@@ -8,6 +8,7 @@
         let original: NativeSpendingCommitment?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var isCap = true
         @State private var amount = ""
@@ -17,22 +18,40 @@
         @State private var days = 14
         @State private var failed = false
 
+        @State private var initial: Fields?
+
+        private struct Fields: Equatable {
+            let isCap: Bool
+            let amount: String
+            let currency: Currency?
+            let category: EntityID<VeyrandiCore.Category>?
+            let period: NativeCapPeriod
+            let days: Int
+        }
+
+        private var fields: Fields {
+            .init(isCap: isCap, amount: amount, currency: currency, category: category, period: period, days: days)
+        }
+
+        private var edited: Bool { initial.map { $0 != fields } ?? false }
+
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    ruleSection
-                    changeSection
-                    if failed { Text.shell("Check the amount, the currency, and the category.") }
+                    if hidden {
+                        NativeShowAmountsButton(identifier: "native.purchases.commitment.showAmounts")
+                    } else {
+                        ruleSection
+                        changeSection
+                        if failed { Text.shell("Check the amount, the currency, and the category.") }
+                    }
                 }
                 .navigationTitle(Text.shell(original == nil ? "Add commitment" : "Change commitment"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
+                        NativePurchaseCancel(edited: edited, saving: session.isSaving)
+                            .accessibilityIdentifier("native.purchases.commitment.cancel")
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -40,13 +59,13 @@
                         } label: {
                             Text.shell("Save")
                         }
-                        .disabled(rule == nil || session.isSaving)
+                        .disabled(hidden || rule == nil || session.isSaving)
                         .accessibilityIdentifier("native.purchases.commitment.save")
                     }
                 }
                 .onAppear(perform: fill)
             }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(edited || session.isSaving)
         }
 
         @ViewBuilder private var ruleSection: some View {
@@ -139,6 +158,8 @@
         }
 
         private func fill() {
+            guard initial == nil else { return }
+            defer { initial = fields }
             currency = currency ?? currencies.first
             guard let original else { return }
             switch original.rule {

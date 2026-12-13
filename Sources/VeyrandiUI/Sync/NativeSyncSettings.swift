@@ -117,10 +117,12 @@
 
         @ViewBuilder private var enabled: some View {
             Section {
-                LabeledContent {
-                    status
-                } label: {
-                    Text.shell("Status")
+                if session.showsEmptyOutbox || session.status.waitingCommands > 0 || session.status.damaged > 0 {
+                    LabeledContent {
+                        status
+                    } label: {
+                        Text.shell("Status")
+                    }
                 }
                 LabeledContent {
                     if isMember {
@@ -200,9 +202,7 @@
                     Text.shell("Some iCloud records cannot be read")
                         .accessibilityIdentifier("native.sync.unreadable")
                 }
-                if session.status.waitingCommands == 0 && session.status.damaged == 0 {
-                    Text.shell("Up to date")
-                }
+                if session.showsEmptyOutbox { Text.shell("No changes waiting to send") }
             }
         }
 

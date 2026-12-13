@@ -8,12 +8,21 @@ final class ShareViewController: UIViewController {
     private var work: Task<Void, Never>?
     private var host: UIHostingController<ShareResult>?
     private var completed = false
+    private var pending: (text: String, receivedAt: Date)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         NativeFailureLogSink.install()
+        readItems()
+    }
+
+    private func readItems() {
+        guard !completed, work == nil else { return }
         show(.loading)
-        work = Task { [weak self] in await self?.receive() }
+        work = Task { [weak self] in
+            await self?.receive()
+            self?.work = nil
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -24,38 +33,45 @@ final class ShareViewController: UIViewController {
 
     private func receive() async {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
-        var texts: [String] = []
+        guard items.allSatisfy({ $0.attachments?.isEmpty == false }) else {
+            show(.readFailed)
+            return
+        }
+        var texts: [String?] = []
         for provider in items.flatMap({ $0.attachments ?? [] }) {
             guard !Task.isCancelled else { return }
-            if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
-                let text = await provider.load(String.self)
-            {
-                texts.append(text)
-            } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-                let url = await provider.load(URL.self)
-            {
-                texts.append(url.absoluteString)
+            if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+                texts.append(await provider.load(String.self))
+            } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+                texts.append(await provider.load(URL.self)?.absoluteString)
+            } else {
+                texts.append(nil)
             }
         }
         guard !Task.isCancelled, !completed else { return }
-        let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        let saved: Bool
-        let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
-        if let store = NativeMessageCaptureStore.shared(now: Date.init) {
-            do {
-                saved = try store.add(request)
-            } catch {
-                NativeFailureLog.record("share capture save", error)
-                saved = false
-            }
-        } else {
-            saved = false
+        guard let text = NativeMessageCaptureRequest.sharedText(texts) else {
+            show(.readFailed)
+            return
         }
-        show(.result(saved: saved, shortened: request.text != text))
+        pending = (text, Date())
+        submit()
+    }
+
+    private func submit() {
+        guard !completed, let pending else { return }
+        let submission = NativeMessageCaptureStore.submit(
+            pending.text, spaceID: nil, receivedAt: pending.receivedAt,
+            to: NativeMessageCaptureStore.shared(now: Date.init))
+        if submission != .unavailable { self.pending = nil }
+        show(.result(submission))
     }
 
     private func show(_ state: ShareResult.State) {
-        let result = ShareResult(state: state) { [weak self] in self?.finish(state) }
+        let result = ShareResult(
+            state: state, done: { [weak self] in self?.finish(state) },
+            retry: { [weak self] in
+                if case .readFailed = state { self?.readItems() } else { self?.submit() }
+            })
         if let host {
             host.rootView = result
             return
@@ -75,7 +91,7 @@ final class ShareViewController: UIViewController {
         work?.cancel()
         switch state {
         case .loading: extensionContext?.cancelRequest(withError: CocoaError(.userCancelled))
-        case .result: extensionContext?.completeRequest(returningItems: nil)
+        case .readFailed, .result: extensionContext?.completeRequest(returningItems: nil)
         }
     }
 }
@@ -125,12 +141,13 @@ private final class ShareTransfer<Value: Transferable & Sendable> {
 
 private struct ShareResult: View {
     enum State {
-        case loading
-        case result(saved: Bool, shortened: Bool)
+        case loading, readFailed
+        case result(NativeMessageCaptureStore.Submission)
     }
 
     let state: State
     let done: () -> Void
+    let retry: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -138,24 +155,28 @@ private struct ShareResult: View {
                 switch state {
                 case .loading:
                     ProgressView()
-                case .result(let saved, let shortened):
-                    Image(systemName: saved ? "checkmark.circle" : "exclamationmark.circle").font(.largeTitle)
-                        .foregroundStyle(.secondary)
-                    Text(saved ? "Saved for review in Veyrandi." : "Nothing was saved. Share text with an amount.")
-                        .multilineTextAlignment(.center)
-                    if shortened {
-                        Text("The end of the shared text was too long to read.")
-                            .multilineTextAlignment(.center)
-                    }
+                case .readFailed:
+                    Text("Could not read all shared items. Nothing was saved.")
+                    Button("Retry", action: retry)
+                case .result(.unavailable):
+                    Text("The message could not be saved.")
+                    Button("Retry", action: retry)
+                case .result(.saved(let shortened)):
+                    Text("Saved for review in Veyrandi.")
+                    if shortened { Text("The end of the shared text was too long to read.") }
+                case .result(.noAmount(let shortened)):
+                    Text("Nothing was saved. Share text with an amount.")
+                    if shortened { Text("The end of the shared text was too long to read.") }
                 }
             }
+            .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
                 switch state {
                 case .loading:
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: done) }
-                case .result:
+                case .readFailed, .result:
                     ToolbarItem(placement: .confirmationAction) { Button("Done", action: done) }
                 }
             }

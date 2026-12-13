@@ -2,6 +2,77 @@ import XCTest
 
 @MainActor
 final class NativeWaitCommitmentTests: XCTestCase {
+    func testHiddenPayAndPurchaseDraft() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Dollar account", currency: "USD", opening: "500"),
+            ShellLaunch.english + ["-native-test-pay-rate", "37", "EUR"])
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hidden = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(hidden, to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let check = app.buttons["native.purchases.check"]
+        let name = app.textFields["native.purchases.check.name"]
+        let cancel = app.buttons["native.purchases.check.cancel"]
+        lifeTap(check, in: app)
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(check, in: app)
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.purchases.check.category").exists)
+        name.tap(); name.typeText("Headphones")
+        cancel.tap()
+        let discard = app.buttons["Discard changes"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        let rate = app.textFields["native.purchases.payBasis"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
+        XCTAssertEqual(app.staticTexts["native.purchases.threshold.currency"].label, "USD")
+        XCTAssertFalse((rate.value as? String ?? "").contains("37"))
+        rate.tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("37"))
+        rate.typeText("41")
+        XCTAssertTrue(waitForValue("41", of: rate))
+        app.textFields["native.purchases.threshold"].tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("41"))
+        rate.tap()
+        rate.typeText("42.00")
+        XCTAssertTrue(waitForValue("42.00", of: rate))
+        let save = app.buttons["native.purchases.payBasis.save"]
+        save.tap()
+        XCTAssertEqual(pollUntil { !save.isEnabled && !(rate.value as? String ?? "").contains("42") }, .completed)
+        rate.tap()
+        XCTAssertFalse((rate.value as? String ?? "").contains("42"))
+
+        let threshold = app.textFields["native.purchases.threshold"]
+        let saveLimit = app.buttons["native.purchases.threshold.save"]
+        threshold.tap()
+        threshold.typeText("53.25")
+        XCTAssertTrue(waitForValue("53.25", of: threshold))
+        saveLimit.tap()
+        XCTAssertEqual(
+            pollUntil { !saveLimit.isEnabled && !(threshold.value as? String ?? "").contains("53") }, .completed)
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(threshold.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        XCTAssertTrue(threshold.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.staticTexts["native.purchases.threshold.currency"].label, "USD")
+        XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
+        XCTAssertFalse((threshold.value as? String ?? "").contains("53"))
+        threshold.tap()
+        XCTAssertFalse((threshold.value as? String ?? "").contains("53"))
+        threshold.typeText("53.25")
+        XCTAssertTrue(waitForValue("53.25", of: threshold))
+        XCTAssertFalse(saveLimit.isEnabled, "The saved threshold must survive reopening the page.")
+        rate.tap()
+        XCTAssertFalse((threshold.value as? String ?? "").contains("53"))
+    }
+
     func testWaitRuleSetsTheDaysOfTheCheck() {
         let app = launchLifeExample()
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
@@ -35,7 +106,16 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(text("Wait 15 days", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(text("This change is stricter", in: app).exists)
         retain("Longer wait", in: app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let cancel = app.buttons["native.purchases.commitment.cancel"]
+        cancel.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertTrue(text("Wait 15 days", in: app).waitForExistence(timeout: shellTimeout))
+        cancel.tap()
+        let discard = app.buttons["Discard changes"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
         XCTAssertTrue(days.waitForNonExistence(timeout: shellTimeout))
 
         let check = app.buttons["native.purchases.check"]
@@ -44,12 +124,16 @@ final class NativeWaitCommitmentTests: XCTestCase {
         lifeType("Headphones", into: app.textFields["native.purchases.check.name"], in: app)
         lifeType("240", into: app.textFields["native.purchases.check.price"], in: app)
         let rule = text("Your rule: wait 14 days at or above", in: app)
-        lifeReveal(rule, in: app, inSheet: true)
+        revealInSheet(rule, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout))
         let wait = app.buttons["Wait 14 days"]
-        lifeReveal(wait, in: app, inSheet: true)
+        revealInSheet(wait, in: app)
         XCTAssertTrue(wait.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(wait.isHittable && wait.isEnabled)
         retain("Check with the rule", in: app)
+        wait.tap()
+        XCTAssertTrue(wait.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(check.waitForExistence(timeout: shellTimeout))
     }
 
     func testCommitmentShowsItsThresholdInLifeTime() async throws {

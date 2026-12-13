@@ -78,6 +78,31 @@ struct SystemSurfaceSelectionTests {
         #expect(accounts.missingRates == 0)
     }
 
+    @Test func hiddenWidgetChoicesAndRowsOmitNamesNotesAndAmountsButKeepTheirDestinations() throws {
+        let fixture = try SystemSurfaceFixture()
+        let trip = try fixture.trip("Private trip", from: fixture.day(9, 20), to: fixture.day(9, 28))
+        let expense = try fixture.event("123", 9, 25, note: "Private note 123")
+        let value = SystemSurfaceSnapshotBuilder.snapshot(
+            try fixture.input(events: [expense], trips: [trip], hidden: true))
+        let original = try #require(value.spaces.first)
+        let projected = try #require(value.widgetSpaces.first)
+        #expect(original.upcoming.items.first?.title == "Private note 123")
+        #expect(original.trip?.name == "Private trip")
+        #expect(projected.spaceName != original.spaceName)
+        #expect(projected.budget?.name != original.budget?.name)
+        #expect(projected.trip?.name != original.trip?.name)
+        #expect(projected.trip?.tripID == trip.id)
+        let rows = try #require(projected.accounts?.rows)
+        #expect(rows.map(\.name) == ["••• 1", "••• 2"])
+        let selected = try #require(SystemSurfaceSelection(accountIDs: [rows[1].unitID]).content(in: value))
+        #expect(selected.accounts?.rows == [rows[1]])
+        #expect(selected.accounts?.total == nil)
+        let item = try #require(selected.upcoming.items.first)
+        #expect(item.eventID == expense.id.rawValue)
+        #expect(item.title == "••• 1" && item.accountName == nil && item.amount == nil)
+        #expect(selected.spaceName == projected.spaceName && selected.trip?.name == projected.trip?.name)
+    }
+
     @Test func selectedTripBecomesTheShownTrip() throws {
         let fixture = try SystemSurfaceFixture()
         let now = try fixture.trip("Now", from: fixture.day(9, 20), to: fixture.day(9, 28))
@@ -108,6 +133,9 @@ struct SystemSurfaceSelectionTests {
             read: try otherFixture.read([try otherFixture.event("7", 9, 5)]), spaceName: "Travel", overview: nil)
         let hidden = try snapshot(fixture, hidden: true, others: [other])
         #expect(hidden.otherSpaces.count == 1)
+        #expect(hidden.widgetSpaces.map(\.spaceName) == ["••• 1", "••• 2"])
+        let second = SystemSurfaceSelection(spaceID: otherFixture.space.rawValue)
+        #expect(second.content(in: hidden)?.spaceName == "••• 2")
         #expect(
             hidden.otherSpaces.allSatisfy {
                 $0.cashFlow?.expense == nil && $0.cashFlow?.weeks.allSatisfy { !$0.hasIncome } == true

@@ -161,7 +161,7 @@
                 .accessibilityIdentifier("native.capture.path.cloud")
             } else {
                 Label {
-                    Text.shell("Analyzed on this iPhone. Nothing is sent.")
+                    Text.shell("Analyzed on this device. Nothing is sent.")
                 } icon: {
                     Image(systemName: NativeDataPath.device.symbol)
                 }
@@ -177,7 +177,7 @@
         var body: some View {
             if let cloud = session.cloud {
                 Picker(selection: $session.route) {
-                    Text.shell("On this iPhone").tag(NativeCaptureRouteKind.onDevice)
+                    Text.shell("On this device").tag(NativeCaptureRouteKind.onDevice)
                     Text(verbatim: cloud.recipient.name).tag(NativeCaptureRouteKind.cloud)
                 } label: {
                     Text.shell("Analysis")

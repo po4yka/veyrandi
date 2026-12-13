@@ -66,37 +66,23 @@
         @ViewBuilder private func labels(_ flow: NativeOverviewHeroTotals, day: (day: Int, days: Int)?) -> some View {
             let reveals = amounts || held
             if textSize.isAccessibilitySize {
-                if reveals { flowAmounts(flow) } else { flowNames(day: nil) }
+                if reveals { flowAmounts(flow).accessibilityHidden(true) } else { flowNames }
                 if let day { dayText(day) }
             } else {
                 ZStack(alignment: .topLeading) {
-                    flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(!reveals)
-                    flowNames(day: day).opacity(reveals ? 0 : 1).accessibilityHidden(reveals)
+                    flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(true)
+                    flowNames.opacity(reveals ? 0 : 1).accessibilityHidden(reveals)
                 }
                 .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
                 if amounts, let day { dayText(day) }
             }
         }
 
-        private func flowNames(day: (day: Int, days: Int)?) -> some View {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    name(.income)
-                    Spacer(minLength: 12)
-                    if let day {
-                        dayText(day).fixedSize()
-                        Spacer(minLength: 12)
-                    }
-                    name(.spending)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        name(.income)
-                        Spacer(minLength: 12)
-                        name(.spending)
-                    }
-                    if let day { dayText(day) }
-                }
+        private var flowNames: some View {
+            HStack {
+                name(.income)
+                Spacer(minLength: 12)
+                name(.spending)
             }
             .accessibilityElement(children: .combine)
         }

@@ -121,7 +121,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.entry.done"].exists)
         XCTAssertFalse(app.buttons["native.entry.cancel"].exists)
-        XCTAssertFalse(app.buttons["Choose method"].exists)
+        XCTAssertFalse(app.buttons["native.entry.method"].exists)
         capture(app, name: "Native Entry Saved EN")
         app.shellElement("native.entry.another").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
@@ -555,18 +555,12 @@ extension NativeEntryTests {
 
     private func revealRussianTransferField(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let field = app.textFields[identifier]
-        let list = app.collectionViews.firstMatch
-        for _ in 0..<8 {
-            let window = app.windows.firstMatch.frame
-            guard let top = app.visibleNavigationBarBottom() else { break }
+        revealInForm(field, in: app.collectionViews["native.entry.form"], attempts: 8, horizontalPosition: 0.02) {
+            guard let top = app.visibleNavigationBarBottom() else { return .zero }
             let bottom = app.buttons["native.entry.save"].frame.minY
-            let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
-            if field.exists, field.isHittable, !field.frame.isEmpty, viewport.contains(field.frame) { return field }
-            if field.exists, field.frame.minY < top { list.swipeDown() } else { list.swipeUp() }
+            let window = app.windows.firstMatch.frame
+            return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         }
-        XCTFail(
-            "The complete transfer field must be reachable within eight native scroll movements: \(identifier); "
-                + "navigation bars: \(app.navigationBarFacts)")
         return field
     }
 
@@ -797,7 +791,7 @@ extension NativeEntryTests {
     ) -> Bool {
         let queries = [
             bar.buttons.matching(identifier: "native.entry.cancel"),
-            bar.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ")),
+            bar.buttons.matching(identifier: "native.entry.method"),
         ]
         let barPixels = ShellTextReading.pixelFrame(bar.frame, scale: scale)
         var valid = true
@@ -812,7 +806,7 @@ extension NativeEntryTests {
             let target = ShellTextReading.pixelFrame(frame, scale: scale)
             let clear = actionFrames.allSatisfy { !target.intersects(ShellTextReading.pixelFrame($0, scale: scale)) }
             let ready = command.isEnabled && command.isHittable && finite && !frame.isEmpty
-            XCTAssertTrue(ready, "Existing native Cancel and Choose method must remain actionable.")
+            XCTAssertTrue(ready, "Existing native Cancel and Entry method must remain actionable.")
             XCTAssertTrue(barPixels.contains(target), "Existing native commands must remain wholly inside their bar.")
             XCTAssertTrue(clear, "Done and Save must not overlap existing native commands.")
             valid = valid && ready && barPixels.contains(target) && clear

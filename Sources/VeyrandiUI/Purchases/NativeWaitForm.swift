@@ -14,6 +14,7 @@
         @State private var name = ""
         @State private var amount = ""
         @State private var currency: Currency?
+        @Environment(\.amountsHidden) private var hidden
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var payee = ""
         @State private var desire = 0
@@ -23,6 +24,13 @@
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var id = UUID()
         @State private var plan = UUID()
+
+        @State private var initialCurrency: Currency?
+
+        private var edited: Bool {
+            !name.isEmpty || !amount.isEmpty || currency != initialCurrency || category != nil || !payee.isEmpty
+                || desire != 0 || !note.isEmpty || !reasons.isEmpty
+        }
 
         var body: some View {
             NavigationStack {
@@ -36,15 +44,13 @@
                     }
                     if failed { Text.shell("Check the item and the price.") }
                 }
+                .accessibilityIdentifier("native.purchases.inputForm")
                 .navigationTitle(Text.shell("Add to waiting list"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
+                        NativePurchaseCancel(edited: edited, saving: session.isSaving)
+                            .accessibilityIdentifier("native.purchases.wait.cancel")
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -57,9 +63,13 @@
                         .accessibilityIdentifier("native.purchases.wait.save")
                     }
                 }
-                .onAppear { currency = currency ?? currencies.first }
+                .onAppear {
+                    guard initialCurrency == nil else { return }
+                    initialCurrency = currencies.first
+                    currency = initialCurrency
+                }
             }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(edited || session.isSaving)
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
@@ -71,22 +81,22 @@
             Section {
                 TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.wait.name")
-                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.wait.price")
+                NativePurchaseInputField(label: "Price", value: $amount, identifier: "native.purchases.wait.price")
                 Picker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.purchases.wait.currency")
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                if !hidden {
+                    Picker(selection: $category) {
+                        Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
+                            Text(verbatim: $0.name).tag(Optional($0.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
                 }
                 TextField(text: $payee) { Text.shell("Shop").foregroundStyle(Lumen.secondaryInk) }
             }
