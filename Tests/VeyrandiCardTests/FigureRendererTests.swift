@@ -90,7 +90,7 @@ struct FigureRendererTests {
         #expect(renderer(selected: false).text(cost) == nil)
         #expect(renderer(basis: false).text(cost) == nil)
         #expect(renderer(hidden: true).text(cost) == nil)
-        let one = { (_: NativeLifeTime) in FigureBlock(entries: [cost]) }
+        let one = { (_: FigureBasis) in FigureBlock(entries: [cost]) }
         #expect(renderer(hidden: true).lifeBlock(one) == nil)
         #expect(renderer(selected: false).lifeBlock(one) != nil)
         #expect(renderer(selected: false).block(one) == nil)
@@ -104,7 +104,7 @@ struct FigureRendererTests {
         #expect(renderer().texts(goal)?.map(\.shown) == ["40 d", "12 d"])
         #expect(renderer(hidden: true).texts(goal) == nil)
         #expect(try renderer().texts(goal + [figure("100", .level, currency: .usd)]) == nil)
-        #expect(try renderer().text(Money("480", currency: .eur), on: nil, as: .cost) == nil)
+        #expect(try renderer().text(Money("480", currency: .eur), on: nil, as: .cost, estimated: false) == nil)
     }
 
     @Test("A figure with no equivalent shows money, and so does its whole block")
@@ -161,9 +161,9 @@ struct FigureRendererTests {
         let three = ExactRational(try ExactDecimal("3"))
         let six = ExactRational(try ExactDecimal("6"))
         let rows = [
-            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("90")), as: .level),
-            FigureEntry(hours: six, money: ExactRational(try ExactDecimal("80")), as: .level),
-            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("60")), as: .level),
+            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("90")), as: .level, estimated: false),
+            FigureEntry(hours: six, money: ExactRational(try ExactDecimal("80")), as: .level, estimated: false),
+            FigureEntry(hours: three, money: ExactRational(try ExactDecimal("60")), as: .level, estimated: false),
         ]
         let times = try #require(renderer().times(rows))
         #expect(try FigureRenderer.order(times) == [1, 0, 2])

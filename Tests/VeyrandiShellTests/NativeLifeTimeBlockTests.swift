@@ -60,14 +60,21 @@
             let gate = figures(try flat())
             let meanings: [NativeFigure.Meaning] = [.cost, .income, .level, .change]
             for meaning in meanings {
-                #expect(gate.text(FigureEntry(hours: try hours("2"), money: try hours("40"), as: meaning)) != nil)
-                #expect(gate.text(FigureEntry(hours: try hours("2"), money: try hours("-40"), as: meaning)) == nil)
-                #expect(gate.text(FigureEntry(hours: .zero, money: try hours("40"), as: meaning)) == nil)
-                #expect(gate.text(FigureEntry(hours: try hours("2"), money: nil, as: meaning)) == nil)
-                #expect(gate.text(FigureEntry(hours: nil, money: try hours("40"), as: meaning)) == nil)
+                #expect(
+                    gate.text(FigureEntry(hours: try hours("2"), money: try hours("40"), as: meaning, estimated: false))
+                        != nil)
+                #expect(
+                    gate.text(
+                        FigureEntry(hours: try hours("2"), money: try hours("-40"), as: meaning, estimated: false))
+                        == nil)
+                #expect(
+                    gate.text(FigureEntry(hours: .zero, money: try hours("40"), as: meaning, estimated: false)) == nil)
+                #expect(gate.text(FigureEntry(hours: try hours("2"), money: nil, as: meaning, estimated: false)) == nil)
+                #expect(
+                    gate.text(FigureEntry(hours: nil, money: try hours("40"), as: meaning, estimated: false)) == nil)
             }
-            let agreeing = FigureEntry(hours: try hours("2"), money: try hours("40"), as: .level)
-            let differing = FigureEntry(hours: try hours("-1"), money: try hours("10"), as: .change)
+            let agreeing = FigureEntry(hours: try hours("2"), money: try hours("40"), as: .level, estimated: false)
+            let differing = FigureEntry(hours: try hours("-1"), money: try hours("10"), as: .change, estimated: false)
             #expect(gate.texts([agreeing]) != nil)
             #expect(gate.texts([agreeing, differing]) == nil)
             #expect(gate.times([agreeing], states: [FigureState(time: try hours("1"), money: try hours("-1"))]) == nil)
@@ -195,7 +202,8 @@
         func cashFlowFollowsMoney() throws {
             let time = try raised()
             let parts = [try part(.expense, "990", day: 2), try part(.income, "1000", day: 20)]
-            let hours = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
+            let hours = NativeAnalyticsHours(
+                parts, incomeComplete: true, expenseComplete: true, basis: FigureBasis(time))
             #expect(hours.difference == (try self.hours("-49")))
             let exact = NativeAnalyticsEstimate(income: false, expense: false, difference: false)
             let differing = (try euros("1000"), try euros("990"), try euros("10"))
@@ -251,7 +259,8 @@
                     category: id)
             }
             let parts = [try spend("520", 2, housing), try spend("480", 20, food)]
-            let analytics = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
+            let analytics = NativeAnalyticsHours(
+                parts, incomeComplete: true, expenseComplete: true, basis: FigureBasis(time))
             let categories = [try category(housing, "520", percent: "52"), try category(food, "480", percent: "48")]
             let block = try #require(
                 analytics.spectrum(categories, total: try euros("1000"), estimated: false, figures(time)))
@@ -271,7 +280,7 @@
                 timeZone: .gmt)
             let totals = (expense: try hours("990"), income: try hours("1000"), difference: try hours("10"))
             let readout = { (basis: NativeLifeTime) in
-                NativeOverviewReadoutTime(life: report, basis: basis, query: query, totals: totals)
+                NativeOverviewReadoutTime(life: report, basis: FigureBasis(basis), query: query, totals: totals)
             }
             let flat = try flat()
             let shown = try #require(readout(flat).month(figures(flat)))
@@ -286,8 +295,8 @@
         @Test("The budget sentence names a time limit as a whole phrase")
         func limitPhrase() throws {
             let entries = [
-                FigureEntry(hours: try hours("20"), money: try hours("20"), as: .level),
-                FigureEntry(hours: try hours("60"), money: try hours("60"), as: .level),
+                FigureEntry(hours: try hours("20"), money: try hours("20"), as: .level, estimated: false),
+                FigureEntry(hours: try hours("60"), money: try hours("60"), as: .level, estimated: false),
             ]
             let flat = try flat()
             #expect(figures(flat).times(entries)?.map(\.limit.shown) == ["20\u{2011}hour", "2.5\u{2011}day"])
@@ -380,12 +389,12 @@
             #expect(pace.evenTime(in: try flat(), today: try september(24)) != nil)
         }
 
-        private func envelope(_ remaining: String) throws -> NativeBudgetEnvelopeFigures {
+        private func envelope(_ remaining: String, estimated: Bool = false) throws -> NativeBudgetEnvelopeFigures {
             let limit = try Money("400", currency: .eur)
             return NativeBudgetEnvelopeFigures(
                 ruleID: EntityID<BudgetRule>(), categoryID: EntityID<VeyrandiCore.Category>(), name: "Food",
                 limit: limit, capacity: limit, spent: nil, remaining: nil, available: nil,
-                isOver: remaining.hasPrefix("-"), exactRemaining: try euros(remaining))
+                isOver: remaining.hasPrefix("-"), exactRemaining: try euros(remaining), isEstimated: estimated)
         }
 
         private func budgetTime(spent: String) throws -> NativeBudgetTime {
@@ -422,7 +431,8 @@
                     kind: .expense, amount: try hours(amounts[index]), currency: .eur,
                     date: try september(days[index]), category: ids[index])
             }
-            let analytics = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
+            let analytics = NativeAnalyticsHours(
+                parts, incomeComplete: true, expenseComplete: true, basis: FigureBasis(time))
             let percents = ["30", "25", "20", "15", "6", "4"]
             let categories = try (0..<6).map { try category(ids[$0], amounts[$0], percent: percents[$0]) }
             let block = try #require(
@@ -449,11 +459,11 @@
                 spending: try euros("900"), incomeRecords: 0, spendingRecords: 2, categories: [], weeks: [early, late],
                 isComplete: true, coveredDays: 30, monthDays: 30, busiestWeek: late)
             let parts = report([try part(.expense, "400", day: 3), try part(.expense, "500", day: 17)])
-            let hours = NativeMonthStoryHours(story: story, parts: parts, lifeTime: time)
+            let hours = NativeMonthStoryHours(story: story, parts: parts, basis: FigureBasis(time))
             #expect(hours.weeks[1] == (try self.hours("40")))
             #expect(hours.weeks[15] == (try self.hours("25")))
             #expect(try hours.busiest(story) == early)
-            let level = NativeMonthStoryHours(story: story, parts: parts, lifeTime: try flat())
+            let level = NativeMonthStoryHours(story: story, parts: parts, basis: FigureBasis(try flat()))
             #expect(try level.busiest(story) == late)
         }
 

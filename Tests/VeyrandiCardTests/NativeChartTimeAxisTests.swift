@@ -29,9 +29,9 @@ struct NativeChartTimeAxisTests {
         let renderer = FigureRenderer(selected: true, lifeTime: time, hidden: false, locale: Fixture.english)
         #expect(NativeChartTimeAxis(largest: [72, 6]).unit == .days)
         let point = try Money("120", currency: .eur)
-        #expect(renderer.text(point, on: day, as: .cost)?.shown == "6 h")
+        #expect(renderer.text(point, on: day, as: .cost, estimated: false)?.shown == "6 h")
         let hidden = FigureRenderer(selected: true, lifeTime: time, hidden: true, locale: Fixture.english)
-        #expect(hidden.text(point, on: day, as: .cost) == nil)
+        #expect(hidden.text(point, on: day, as: .cost, estimated: false) == nil)
     }
 
     @Test("Axis labels round the exact decimal and the axis names its unit")

@@ -25,9 +25,9 @@
             let twice = try hours.adding(hours)
             let times = try #require(
                 figures.times([
-                    FigureEntry(hours: twice, money: twice, as: .level),
-                    FigureEntry(hours: hours, money: hours, as: .level),
-                    FigureEntry(hours: hours, money: hours, as: .change),
+                    FigureEntry(hours: twice, money: twice, as: .level, estimated: false),
+                    FigureEntry(hours: hours, money: hours, as: .level, estimated: false),
+                    FigureEntry(hours: hours, money: hours, as: .change, estimated: false),
                 ]))
             let life = DifferenceTotals.Life(
                 income: times[0], expense: times[1], difference: times[2], categoryHours: weights)
