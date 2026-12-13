@@ -593,3 +593,12 @@ Sync SHALL allow a safe decision on an incompatible category. Exports SHALL pres
 #### Scenario: Rename a book
 - **WHEN** a person exports the same month again after a rename
 - **THEN** the same file is replaced and private mode conceals identifying paths
+
+### Requirement: Independent restore selections
+
+Restore SHALL keep a separate copy for each file selection.
+
+#### Scenario: Independent restore selections
+
+- **WHEN** a second restore starts before the first selection is released
+- **THEN** neither selection can replace or remove the other copy

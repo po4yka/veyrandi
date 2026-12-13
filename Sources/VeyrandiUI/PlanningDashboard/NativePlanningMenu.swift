@@ -1,0 +1,42 @@
+#if os(iOS)
+    import SwiftUI
+
+    struct NativePlanningMenu {
+        let hasBudget: Bool
+        let canCreate: Bool
+        let budget: () -> Void
+        let cashBudget: () -> Void
+        let subscription: () -> Void
+        let repeating: () -> Void
+        let goal: () -> Void
+        let purchase: () -> Void
+        let expense: () -> Void
+    }
+
+    extension EnvironmentValues {
+        @Entry var planningMenu: NativePlanningMenu?
+    }
+
+    struct NativePlanningMenuItems: View {
+        let menu: NativePlanningMenu
+
+        var body: some View {
+            item(
+                menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "native.budget.new",
+                menu.budget)
+            item("New cash budget", symbol: "banknote", id: "native.budget.cash.new", menu.cashBudget)
+            item("Add subscription", symbol: "repeat", id: "native.subscription.new", menu.subscription)
+            item("New repeating payment", symbol: "arrow.clockwise", id: "native.repeating.new", menu.repeating)
+            item("New goal", symbol: "flag", id: "native.goal.new", menu.goal)
+            item("New purchase", symbol: "bag", id: "native.planning.more.purchase", menu.purchase)
+            item("New expense or event", symbol: "calendar", id: "native.planning.more.expense", menu.expense)
+        }
+
+        private func item(
+            _ title: LocalizedStringKey, symbol: String, id: String, _ action: @escaping () -> Void
+        ) -> some View {
+            rootMenuItem(title, symbol: symbol, id: id, action)
+                .disabled(!menu.canCreate).nativeWriteControl()
+        }
+    }
+#endif

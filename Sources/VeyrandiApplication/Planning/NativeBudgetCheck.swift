@@ -84,7 +84,7 @@ public enum NativeBudgetCheck {
     }
 
     private static func display(_ amount: ExactQuantity) throws -> Money {
-        try NativeBudgetAnalysis.displayAmount(amount).money
+        try NativeMoneyDisplay.displayAmount(amount).money
     }
 
     private struct PeriodSpending {

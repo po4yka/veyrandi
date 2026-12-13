@@ -262,8 +262,8 @@ enum NativeSpendingCalculation {
         let totals = try NativeSpendingTotals(
             current: current.totals.netSpending, previous: previous.totals.netSpending,
             estimates: .init(
-                previous: NativeOverviewQualification.spending(previous.totals.netSpending, rows: previous.rows),
-                current: NativeOverviewQualification.spending(current.totals.netSpending, rows: current.rows)),
+                previous: ReportQualification.spending(previous.totals.netSpending, rows: previous.rows),
+                current: ReportQualification.spending(current.totals.netSpending, rows: current.rows)),
             rounded: &rounded)
         let now = try spending(current), before = try spending(previous)
         let zero = ExactQuantity(value: .zero, unit: .money(currency))
@@ -316,7 +316,7 @@ enum NativeSpendingCalculation {
                 (row.expense || row.refund) && seen.insert(row.event).inserted ? row.event : nil
             }
             guard !events.isEmpty else { continue }
-            let estimated = try NativeOverviewQualification.spending(group.netSpending, rows: group.rows)
+            let estimated = try ReportQualification.spending(group.netSpending, rows: group.rows)
             result[key] = (group.netSpending, events, estimated)
         }
         return result

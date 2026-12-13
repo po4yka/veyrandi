@@ -89,11 +89,11 @@ the source is the full inventory. Small embedded values do not require separate 
 | Source | Public models and values |
 | --- | --- |
 | [FinancialEngineRead.swift](../Sources/VeyrandiCore/Domain/Ledger/FinancialEngineRead.swift) | `FinancialEngineRead` |
-| [FinancialPlanningRead.swift](../Sources/VeyrandiCore/Domain/Planning/FinancialPlanningRead.swift) | `FinancialPlanningRecords`, `FinancialPlanningRead`, `FinancialPlanningEvaluation` |
+| [FinancialPlanningRead.swift](../Sources/VeyrandiCore/Domain/Ledger/FinancialPlanningRead.swift) | `FinancialPlanningRecords`, `FinancialPlanningRead`, `FinancialPlanningEvaluation` |
 | [LedgerBook.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerBook.swift) | `LedgerBook`, `LedgerUnitBalance` |
 | [LedgerCommand.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerCommand.swift) | `LedgerCommandOperation`, `LedgerCommand`, `LedgerCommandRecord`, `LedgerTrashEntry`, `LedgerCommandApplication`, `LedgerExecutionState`, `LedgerCatalog` |
 | [LedgerProjection.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerProjection.swift) | `LedgerActivityTotal`, `LedgerActivity` |
-| [BudgetEvenPace.swift](../Sources/VeyrandiCore/Domain/Planning/BudgetEvenPace.swift) | `BudgetPlannedCharge`, `BudgetPaceStatus`, `BudgetEvenPace`, `BudgetPlannedPayment` |
+| [BudgetEvenPace.swift](../Sources/VeyrandiCore/Domain/Evaluation/Budgeting/BudgetEvenPace.swift) | `BudgetPlannedCharge`, `BudgetPaceStatus`, `BudgetEvenPace`, `BudgetPlannedPayment` |
 | [DailyAllowance.swift](../Sources/VeyrandiCore/Domain/Planning/DailyAllowance.swift) | `DailyAllowanceResult`, `DailyAllowance` |
 | [ForecastRun.swift](../Sources/VeyrandiCore/Domain/Planning/ForecastRun.swift) | `ForecastGap`, `ForecastSource`, `ForecastFlow`, `ForecastPoint`, `ForecastCurrencyPath`, `ForecastRun` |
 | [ForecastRunRead.swift](../Sources/VeyrandiCore/Domain/Planning/ForecastRunRead.swift) | `ForecastAssumption`, `ForecastRecords`, `ForecastRead` |
@@ -111,11 +111,11 @@ the source is the full inventory. Small embedded values do not require separate 
 | [Debt.swift](../Sources/VeyrandiCore/Domain/Capital/Debt.swift) | `DebtDirection`, `DebtDefinition`, `Debt`, `DebtTerms` |
 | [DebtSettlements.swift](../Sources/VeyrandiCore/Domain/Capital/DebtSettlements.swift) | `DebtSettlementKind`, `DebtSettlementAmounts`, `DebtSettlement`, `StatementBasis`, `CardStatement` |
 | [Deposits.swift](../Sources/VeyrandiCore/Domain/Capital/Deposits.swift) | `DepositDayCount`, `DepositInterest`, `EarlyWithdrawal`, `DepositPolicy`, `DepositAgreement`, `DepositTerms` |
-| [Installments.swift](../Sources/VeyrandiCore/Domain/Capital/Installments.swift) | `InstallmentAgreement` |
+| [Installments.swift](../Sources/VeyrandiCore/Domain/Planning/Installments.swift) | `InstallmentAgreement` |
 | [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceObservation` |
 | [NoncashPosition.swift](../Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift) | `NoncashDirection`, `NoncashValuation`, `NoncashDefinition`, `NoncashPosition` |
 | [CapitalSnapshot.swift](../Sources/VeyrandiCore/Domain/Capital/CapitalSnapshot.swift) | `CapitalSnapshotOrigin`, `CapitalSnapshot` |
-| [ReviewedInvestmentAction.swift](../Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift) | `ReviewedInvestmentAction`, `InvestmentActionProjection` |
+| [ReviewedInvestmentAction.swift](../Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift) | `ReviewedInvestmentAction`, `InvestmentActionProjection` |
 | [AccountBinding.swift](../Sources/VeyrandiCore/Domain/Integration/AccountBinding.swift) | `ExternalAccountBinding` |
 | [AnalysisRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift) | `AIConversation`, `AnalysisRunState`, `AnalysisRun`, `SnapshotReference`, `ContextManifest`, `ProposalTarget`, `ProposedChange`, `AnalysisProposal`, `ProposalTerms`, `UsageAmounts`, `UsageRecord` |
 | [AnalysisScope.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift) | `ServicePayer`, `AnalysisScope`, `ConsentTerms`, `ConsentScope`, `AnalysisRequest`, `AIProfile`, `ModelCapability` |
@@ -129,20 +129,20 @@ the source is the full inventory. Small embedded values do not require separate 
 | [SecurityRecords.swift](../Sources/VeyrandiCore/Domain/Integration/SecurityRecords.swift) | `ProtectedPayload`, `DeviceAccessState`, `DeviceAuthorization`, `KeyEpochState`, `SpaceKeyEpoch`, `KeyRecipient`, `KeyRecipientRecord`, `KeyGrantTerms`, `KeyGrant`, `EnvelopeDescriptor`, `EncryptedEnvelope`, `RecoveryDescriptor`, `ReplicaCheckpoint`, `SyncConflict` |
 | [StatisticsRecords.swift](../Sources/VeyrandiCore/Domain/Integration/StatisticsRecords.swift) | `ComparisonMetric`, `PopulationBasis`, `ComparisonDefinition`, `ComparisonProfile`, `StatisticalProvenance`, `FormulaValue`, `FormulaInput`, `StatisticalObservation`, `FactPrecision`, `FactResult`, `SavedFact` |
 | [TransferRecords.swift](../Sources/VeyrandiCore/Domain/Integration/TransferRecords.swift) | `RecordFamily`, `CoverageManifest`, `ExportPurpose`, `ExportDestination`, `TransferState`, `ExportJob`, `ExportDefinition`, `EncryptedArchiveDescriptor`, `RestoreMode`, `RestoreSelection`, `RestoreReview` |
-| [AccountModels.swift](../Sources/VeyrandiCore/Domain/Ledger/AccountModels.swift) | `AccountType`, `AccountInclusionPolicy`, `Account`, `AccountUnit`, `AccountOpening`, `BalanceBasis`, `LedgerBalance` |
-| [CaptureModels.swift](../Sources/VeyrandiCore/Domain/Ledger/CaptureModels.swift) | `DraftCandidate`, `DraftValidationIssue`, `DraftState`, `Draft`, `ImportMapping`, `ImportExpenseSign`, `ImportCommitPolicy`, `ImportRowState`, `ImportRow`, `ImportSourceIdentity`, `ImportBatchConfiguration`, `ImportBatch`, `MatchOutcome`, `MatchDecision` |
-| [ClassificationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift) | `CategoryApplicability`, `Category`, `Tag`, `CounterpartyRole`, `Counterparty`, `CounterpartyAlias`, `ClassificationSplit`, `ClassificationTarget`, `TagLink`, `RuleCondition`, `RuleAction`, `ClassificationRule`, `EntryTemplate` |
+| [AccountModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/AccountModels.swift) | `AccountType`, `AccountInclusionPolicy`, `Account`, `AccountUnit`, `AccountOpening`, `BalanceBasis`, `LedgerBalance` |
+| [CaptureModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/CaptureModels.swift) | `DraftCandidate`, `DraftValidationIssue`, `DraftState`, `Draft`, `ImportMapping`, `ImportExpenseSign`, `ImportCommitPolicy`, `ImportRowState`, `ImportRow`, `ImportSourceIdentity`, `ImportBatchConfiguration`, `ImportBatch`, `MatchOutcome`, `MatchDecision` |
+| [ClassificationModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift) | `CategoryApplicability`, `Category`, `Tag`, `CounterpartyRole`, `Counterparty`, `CounterpartyAlias`, `ClassificationSplit`, `ClassificationTarget`, `TagLink`, `RuleCondition`, `RuleAction`, `ClassificationRule`, `EntryTemplate` |
 | [CommandRecoveryModels.swift](../Sources/VeyrandiCore/Domain/Ledger/CommandRecoveryModels.swift) | `LedgerEntityReference`, `ExpectedLedgerRevision`, `CommandIdentity`, `CommandOutcome`, `CommandResult`, `TrashGroup`, `LedgerRevisionSnapshot`, `DetailedRevisionChange`, `RevisionRecord` |
-| [CrossSpaceTransfer.swift](../Sources/VeyrandiCore/Domain/Ledger/CrossSpaceTransfer.swift) | `CrossSpaceTransferState`, `TransferSide`, `CrossSpaceDisclosure`, `CrossSpaceTransferTerms`, `CrossSpaceTransfer` |
-| [DraftReviewDetails.swift](../Sources/VeyrandiCore/Domain/Ledger/DraftReviewDetails.swift) | `DraftAssociations`, `DraftReviewDetails`, `DraftReview` |
-| [EvidenceModels.swift](../Sources/VeyrandiCore/Domain/Ledger/EvidenceModels.swift) | `EvidenceSourceKind`, `EvidenceStatus`, `ExternalEvidenceIdentity`, `EvidenceDateRoles`, `EvidenceObservation`, `SourceEvidence`, `EvidenceRelation`, `EvidenceLink`, `AttachmentRetention`, `AttachmentDescriptor`, `Attachment`, `AttachmentLink` |
-| [LedgerEvent.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift) | `ComponentPurpose`, `EventComponent`, `AccountMovement`, `TransferDirection`, `TransferTopology`, `LedgerEventAnnotations`, `LedgerEventContent`, `LedgerEvent` |
-| [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
-| [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
+| [CrossSpaceTransfer.swift](../Sources/VeyrandiCore/Domain/Records/Journal/CrossSpaceTransfer.swift) | `CrossSpaceTransferState`, `TransferSide`, `CrossSpaceDisclosure`, `CrossSpaceTransferTerms`, `CrossSpaceTransfer` |
+| [DraftReviewDetails.swift](../Sources/VeyrandiCore/Domain/Records/Journal/DraftReviewDetails.swift) | `DraftAssociations`, `DraftReviewDetails`, `DraftReview` |
+| [EvidenceModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/EvidenceModels.swift) | `EvidenceSourceKind`, `EvidenceStatus`, `ExternalEvidenceIdentity`, `EvidenceDateRoles`, `EvidenceObservation`, `SourceEvidence`, `EvidenceRelation`, `EvidenceLink`, `AttachmentRetention`, `AttachmentDescriptor`, `Attachment`, `AttachmentLink` |
+| [LedgerEvent.swift](../Sources/VeyrandiCore/Domain/Records/Journal/LedgerEvent.swift) | `ComponentPurpose`, `EventComponent`, `AccountMovement`, `TransferDirection`, `TransferTopology`, `LedgerEventAnnotations`, `LedgerEventContent`, `LedgerEvent` |
+| [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
+| [RefundModels.swift](../Sources/VeyrandiCore/Domain/Records/Journal/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
 | [BillSettlementCalculation.swift](../Sources/VeyrandiCore/Domain/Life/BillSettlementCalculation.swift) | `BillSettlementKind`, `BillSettlement`, `BillParties`, `BillCalculationRead`, `BillParticipantSummary`, `BillSummary` |
 | [ManualTaxRule.swift](../Sources/VeyrandiCore/Domain/Life/ManualTaxRule.swift) | `ManualTaxMethod`, `ManualTaxRule` |
 | [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
-| [Contexts.swift](../Sources/VeyrandiCore/Domain/Ledger/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
+| [Contexts.swift](../Sources/VeyrandiCore/Domain/Planning/ContextLink.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
 | [Habits.swift](../Sources/VeyrandiCore/Domain/Life/Habits.swift) | `HabitRule`, `HabitOutcome`, `HabitOccurrence` |
 | [Shopping.swift](../Sources/VeyrandiCore/Domain/Life/Shopping.swift) | `ShoppingList`, `ShoppingPricing`, `ShoppingItemDefinition`, `ShoppingItem` |
 | [SplitBills.swift](../Sources/VeyrandiCore/Domain/Life/SplitBills.swift) | `SplitBill`, `BillParticipant`, `BillShareDefinition`, `BillShare` |

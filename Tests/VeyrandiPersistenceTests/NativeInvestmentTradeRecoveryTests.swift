@@ -82,7 +82,8 @@ struct NativeInvestmentTradeRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         let holding = read.ledger.capital.holdings[0]
-        let value = try InvestmentEngine.evaluate(holding, read: read, cutoff: fixture.day, at: fixture.instant)
+        let value = try InvestmentEngine.evaluate(
+            holding, read: read.investments, cutoff: fixture.day, at: fixture.instant)
         let seven = try ExactDecimal("7"); let cash = try Money("544", currency: .eur)
         #expect(value.holding.value?.quantity == seven)
         #expect(value.holding.value?.currentBasis == nil)

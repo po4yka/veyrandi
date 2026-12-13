@@ -41,6 +41,34 @@ extension NativeEntryTests {
         capture(app, name: "Foreign capture requires a new amount")
     }
 
+    func testHiddenTextReviewConcealsSourceAndAmounts() {
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let privacy = openShellMoreMenu(root: .overview, in: app)
+        XCTAssertEqual(privacy.label, "Hide amounts")
+        chooseShellMenuItem(privacy, root: .overview)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        XCTAssertTrue(app.buttons["native.capture.example"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.example"].tap()
+        app.buttons["native.capture.analyze"].tap()
+        let account = app.shellElement("native.capture.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        app.buttons["Account 1 · EUR"].tap()
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 2 of 2")
+        let card = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.capture.card."))
+            .firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(card.label.contains("Amount hidden"))
+        app.buttons["Source and corrections"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["native.capture.edit"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.capture.sourceExcerpt"].firstMatch.exists)
+        let exposed = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "4.50", "12.00")
+        XCTAssertFalse(app.descendants(matching: .any).matching(exposed).firstMatch.exists)
+    }
+
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
@@ -55,6 +83,15 @@ extension NativeEntryTests {
         chooseCaptureAccount(app)
         XCTAssertEqual(summary.label, "Two expenses: Coffee €4.50 and lunch €12.00.")
         XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 2 of 2")
+        app.buttons["Source and corrections"].firstMatch.tap()
+        let source = app.buttons["native.capture.sourceExcerpt"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        showCoreControl(source, in: app)
+        source.tap()
+        XCTAssertTrue(
+            app.staticTexts["From: Coffee 4.50, lunch 12.00"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 2 of 2")
+        source.tap()
         capture(app, name: "Native Capture review drafts EN")
         let save = app.buttons["native.capture.save"]
         XCTAssertEqual(save.label, "Save selected (2)")

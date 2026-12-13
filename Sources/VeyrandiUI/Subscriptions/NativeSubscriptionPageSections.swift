@@ -4,6 +4,20 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct SubscriptionOwnerLabel: View {
+        let owner: SubscriptionPlan
+        let numbers: NativePlanNumbers
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            if hidden {
+                Text(verbatim: numbers.subscription(owner.subscription.id, locale: locale))
+            } else {
+                Text(verbatim: owner.subscription.name)
+            }
+        }
+    }
+
     enum NativeSubscriptionStateText {
         static func word(_ state: NativeSubscriptionState, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
@@ -258,7 +272,7 @@
 
         @ViewBuilder private func linkedCharges(_ plan: SubscriptionPlan, in book: LedgerBook) -> some View {
             if !plan.actualLinks.isEmpty {
-                let accepted = Set(plan.effectiveActualLinks(in: book).map(\.id))
+                let accepted = Set(book.effectiveActualLinks(for: plan).map(\.id))
                 Section {
                     ForEach(plan.actualLinks, id: \.id) { link in
                         if accepted.contains(link.id),

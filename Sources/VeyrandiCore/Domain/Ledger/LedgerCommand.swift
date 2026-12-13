@@ -149,7 +149,7 @@ public struct LedgerTrashEntry: Hashable, Sendable {
     public let priorEvents: [LedgerEvent]
 
     public init(group: TrashGroup, priorEvents: [LedgerEvent]) throws {
-        guard Set(priorEvents.flatMap(\.ownedReferences)) == group.members,
+        guard Set(priorEvents.flatMap(LedgerEntityReference.owned)) == group.members,
             Set(priorEvents.map(\.id)).count == priorEvents.count,
             priorEvents.allSatisfy({ $0.metadata.state.hasFinancialEffect })
         else { throw DomainValidationError.invalidState("trash prior effects") }
@@ -194,26 +194,5 @@ public struct LedgerExecutionState: Hashable, Sendable {
         trash = prior.trash
         journalRows = LedgerPages(prior.journalRows, writing: record, at: prior.journalRows.count)
         revisionRows = LedgerPages(prior.revisionRows, writing: revision, at: prior.revisionRows.count)
-    }
-}
-
-public struct LedgerCatalog: Hashable, Sendable {
-    public let categories: [Category]
-    public let counterparties: [Counterparty]
-    public let tags: [Tag]
-    public let rules: [ClassificationRule]
-    public let templates: [EntryTemplate]
-    public let places: [Place]
-
-    public init(
-        categories: [Category] = [], counterparties: [Counterparty] = [], tags: [Tag] = [],
-        rules: [ClassificationRule] = [], templates: [EntryTemplate] = [], places: [Place] = []
-    ) {
-        self.categories = categories
-        self.counterparties = counterparties
-        self.tags = tags
-        self.rules = rules
-        self.templates = templates
-        self.places = places
     }
 }

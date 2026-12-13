@@ -48,7 +48,7 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
             sums[key] = try (sums[key] ?? .zero).adding(row.refund ? value.value.negated() : value.value)
             grouped[key, default: []].append(row)
         }
-        let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: read.ledger)
         func life(_ key: EntityID<VeyrandiCore.Category>?) -> NativeLifeTimeReportParts {
             NativeLifeTimeReportParts(rows: grouped[key] ?? [], refunds: refunds)
         }

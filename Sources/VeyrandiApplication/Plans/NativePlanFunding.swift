@@ -224,7 +224,7 @@ public enum NativePlanRecords {
         next.payments.append(
             .init(event: event.id, component: part.id, amount: amount, stage: stage, role: role))
         next.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(next)
+        try NativePlanRules.validate(next)
         return next
     }
 }

@@ -46,14 +46,34 @@ public struct NativeBookCommands: Sendable {
             return retained
         }
         let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
-        do { try await reviews.retain(review) } catch {
-            guard try await reviews.lookup(operationID: operation, spaceID: space) == review else { throw error }
-            return review
+        switch await retainEntry(review) {
+        case .retained: return review
+        case .notRetained(let error), .unknown(let error): throw error
         }
-        guard try await reviews.lookup(operationID: operation, spaceID: space) == review else {
-            throw DomainValidationError.conflict
+    }
+
+    public enum EntryRetention: Sendable {
+        case retained
+        case notRetained(any Error)
+        case unknown(any Error)
+    }
+
+    public func retainEntry(_ review: NativeReviewedLedgerCommand) async -> EntryRetention {
+        let failure: (any Error)?
+        do {
+            try await reviews.retain(review)
+            failure = nil
+        } catch {
+            failure = error
         }
-        return review
+        do {
+            let stored = try await reviews.lookup(operationID: review.operationID, spaceID: review.basis.spaceID)
+            if stored == review { return .retained }
+            if stored == nil, let failure { return .notRetained(failure) }
+            return .unknown(DomainValidationError.conflict)
+        } catch {
+            return .unknown(error)
+        }
     }
 
     public func commit(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Outcome {
@@ -70,5 +90,33 @@ public struct NativeBookCommands: Sendable {
                 return .unknown
             }
         }
+    }
+}
+
+extension NativeBookCommands {
+    public func pendingEntry(in current: FinancialEngineRead) async throws -> NativeReviewedLedgerCommand? {
+        let retained = try await reviews.read(spaceID: current.basis.spaceID)
+        for review in retained {
+            guard review.basis.isSameStoreNotNewer(than: current.basis) else { throw DomainValidationError.conflict }
+            if review.hasAcceptedReceipt(in: current) {
+                try await reviews.acknowledge(review, accepted: current)
+            } else {
+                return review
+            }
+        }
+        return nil
+    }
+
+    public func settleEntry(_ review: NativeReviewedLedgerCommand, at instant: Date) async throws
+        -> NativeReviewedCommandAbandonment
+    {
+        if try await reviews.lookup(operationID: review.operationID, spaceID: review.basis.spaceID) == nil {
+            return try await executor.cancelLostReview(
+                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+                expectedBasis: review.basis, at: instant)
+        }
+        return try await executor.abandon(
+            operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+            expectedBasis: review.basis, at: instant)
     }
 }

@@ -209,11 +209,11 @@ extension NativeLifeBook {
 
 extension NativeLifeRules {
     static func validate(_ job: NativeJob) throws {
-        try name(job.name)
-        try unique(job.terms.map(\.id))
-        try unique(job.terms.map(\.starts))
-        try unique(job.shifts.map(\.id))
-        try unique(job.receipts.map(\.component))
+        try NativeRecordChecks.name(job.name)
+        try NativeRecordChecks.unique(job.terms.map(\.id))
+        try NativeRecordChecks.unique(job.terms.map(\.starts))
+        try NativeRecordChecks.unique(job.shifts.map(\.id))
+        try NativeRecordChecks.unique(job.receipts.map(\.component))
         guard job.terms.map(\.starts) == job.terms.map(\.starts).sorted() else {
             throw DomainValidationError.invalidState("job terms order")
         }

@@ -20,12 +20,11 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 import swift_comments
+from swift_sources import IMPORT, SCOPE, TESTS, both_sources, sources
 
 ROOT = swift_comments.ROOT
 POLICY = ROOT / "config" / "module-imports.json"
 BASELINE = ROOT / "tools" / "swift-rules-baseline.json"
-SCOPE = ("Sources", "App", "Mac", "Widgets", "Share")
-TESTS = ("Tests", "UITests", "E2ETests", "SnapshotTests", "MacUITests")
 UI = ("App", "Mac", "Share", "Sources/VeyrandiUI", "Widgets")
 DESIGN_SYSTEM = ("Sources/VeyrandiUI/DesignSystem",)
 CLOCK_OWNERS = (
@@ -37,13 +36,6 @@ CLOCK_OWNERS = (
     "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
     "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
 )
-IMPORT = re.compile(
-    r"(?:^|;)[ \t]*(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
-    r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(\w+)",
-    re.MULTILINE,
-)
-
-
 PRIVATE_DECLARATION = re.compile(
     r"(?<!\w)(?:private|fileprivate)\s+"
     r"(?:(?:static|class|final|override|lazy|nonisolated|mutating|dynamic|weak|unowned|indirect)\s+)*"
@@ -654,37 +646,6 @@ RULES: dict[str, Rule] = {
 Counts = dict[str, dict[str, int]]
 
 
-def blank(source: str, spans: list[tuple[int, int]]) -> str:
-    chars = list(source)
-    for start, end in spans:
-        chars[start:end] = re.sub(r"[^\n]", " ", source[start:end])
-    return "".join(chars)
-
-
-def views(source: str) -> tuple[str, str]:
-    strings: list[tuple[int, int]] = []
-    comments = [(c.start, c.end) for c in swift_comments.scan(source, strings) if not c.directive]
-    return blank(source, comments + strings), blank(source, comments)
-
-
-def code(source: str, keep_strings: bool = False) -> str:
-    return views(source)[1 if keep_strings else 0]
-
-
-def both_sources() -> tuple[dict[str, str], dict[str, str]]:
-    found = {swift_comments.rel(p): p for p in swift_comments.files()}
-    pairs = {
-        path: views(file.read_text(encoding="utf-8"))
-        for path, file in sorted(found.items())
-        if path.split("/")[0] in SCOPE + TESTS
-    }
-    return {path: pair[0] for path, pair in pairs.items()}, {path: pair[1] for path, pair in pairs.items()}
-
-
-def sources(keep_strings: bool = False) -> dict[str, str]:
-    return both_sources()[1 if keep_strings else 0]
-
-
 def area(path: str, folders: bool = False) -> str:
     parts = path.split("/")
     if parts[0] != "Sources":
@@ -819,7 +780,7 @@ def command_update(args: argparse.Namespace) -> int:
     if not BASELINE.exists() and not args.init:
         print(f"{BASELINE.name} is missing. Use --init only to start a new baseline.")
         return 1
-    actual = counts(sources(), sources(keep_strings=True))
+    actual = counts(*both_sources())
     known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
     grew, _ = compare(
         known, {rule: per_area for rule, per_area in actual.items() if rule in known or RULES[rule].hard}

@@ -122,6 +122,9 @@
                         settled: input.isSettled)
                 }
                 .disabled(busy || pending != nil)
+                if !hidden, let principal, principal.isPositive, let composed {
+                    NativeDebtOpening(principal: principal, input: composed)
+                }
                 if failed { failureRows }
                 if typeSize.isAccessibilitySize { saveButton }
             }

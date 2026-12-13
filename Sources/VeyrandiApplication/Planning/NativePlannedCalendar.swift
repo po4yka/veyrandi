@@ -212,7 +212,7 @@ public struct NativeSubscriptionMonthCost: Hashable, Sendable {
             if lhs.date != rhs.date { return lhs.date < rhs.date }
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
-        let percents = try NativeOverviewShares.allocate(ranked.map { ExactRational($0.amount.amount) }, scale: 0)
+        let percents = try PercentageAllocation.allocate(ranked.map { ExactRational($0.amount.amount) }, scale: 0)
         let rows = ranked.indices.map { index in
             ranked[index].with(percent: percents.flatMap { Int($0[index].canonicalString) })
         }

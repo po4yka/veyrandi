@@ -10,6 +10,11 @@ extension NativeBackupTests {
         guard await openBookData(in: app) else { return }
         guard await restoreNamedCopy(in: app, name: "I am owed 500 EUR incoming") else { return }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        guard await openLocalBookChoices(in: app) else { return }
+        let transfer = app.buttons["native.books.transfer"]
+        XCTAssertTrue(transfer.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(transfer.isHittable)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         guard await hideBookNames(in: app) else { return }
         await selectFirstHiddenBook(in: app)
     }
@@ -28,6 +33,9 @@ extension NativeBackupTests {
         guard await openLocalBookChoices(in: app) else { return }
         let books = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.localBook."))
         XCTAssertEqual(books.count, 3)
+        XCTAssertFalse(app.shellElement("native.books.transfer").exists)
+        XCTAssertFalse(app.buttons["Confirm transfer"].exists)
+        XCTAssertFalse(app.shellElement("native.bookTransfer.swap").exists)
         let first = books.matching(NSPredicate(format: "label == %@", "Local space 1")).firstMatch
         let second = books.matching(NSPredicate(format: "label == %@", "Local space 2")).firstMatch
         let third = books.matching(NSPredicate(format: "label == %@", "Local space 3")).firstMatch

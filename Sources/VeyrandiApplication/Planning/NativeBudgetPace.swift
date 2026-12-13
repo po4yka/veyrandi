@@ -6,21 +6,33 @@ public struct NativeBudgetFigure: Hashable, Sendable {
     public let isEstimated: Bool
     public let exact: ExactQuantity
 
-    public init?(_ quantity: ExactQuantity?) {
+    public init?(_ quantity: ExactQuantity?, converted: Bool = false) {
         guard let quantity else { return nil }
         let shown: QuantizedMoney
         do {
-            shown = try NativeBudgetAnalysis.displayAmount(quantity)
+            shown = try NativeMoneyDisplay.displayAmount(quantity)
         } catch {
             NativeFailureLog.record("budget figure display", error)
             return nil
         }
         money = shown.money
-        isEstimated = shown.quantization.wasRounded
+        isEstimated = converted || shown.quantization.wasRounded
         exact = quantity
     }
 
     public var plotted: Double { money.amount.doubleApproximation }
+}
+
+extension BudgetPeriodCalculation {
+    public var spentFigure: NativeBudgetFigure? {
+        NativeBudgetFigure(spending, converted: !convertedSpendingDays.isEmpty)
+    }
+    public var remainingFigure: NativeBudgetFigure? {
+        NativeBudgetFigure(remaining, converted: balanceUsesConversion)
+    }
+    public var carryFigure: NativeBudgetFigure? {
+        NativeBudgetFigure(carry, converted: carryUsesConversion)
+    }
 }
 
 public struct NativeBudgetEvenPace: Hashable, Sendable {
@@ -45,6 +57,10 @@ public struct NativeBudgetPace: Hashable, Sendable {
     public struct Day: Hashable, Sendable, Identifiable {
         public let day: FinancialDate
         public let spending: ExactQuantity
+        let spendingUsesConversion: Bool
+        public var spendingFigure: NativeBudgetFigure? {
+            NativeBudgetFigure(spending, converted: spendingUsesConversion)
+        }
         public let cumulative: ExactQuantity
         public let cumulativeFigure: NativeBudgetFigure
         public let isOver: Bool
@@ -77,7 +93,8 @@ public struct NativeBudgetPace: Hashable, Sendable {
         guard let limit else { return nil }
         do {
             return NativeBudgetFigure(
-                try day.isOver ? day.cumulative.subtracting(limit.exact) : limit.exact.subtracting(day.cumulative))
+                try day.isOver ? day.cumulative.subtracting(limit.exact) : limit.exact.subtracting(day.cumulative),
+                converted: day.cumulativeFigure.isEstimated || limit.isEstimated)
         } catch {
             NativeFailureLog.record("budget day margin", error)
             return nil
@@ -106,58 +123,68 @@ public struct NativeBudgetPace: Hashable, Sendable {
         guard let calculation = evaluation.calculation.value?.first(where: { $0.period == period.id }) else {
             return .withoutChart(period, plan: plan, state: .unavailable)
         }
-        guard calculation.isComplete, let capacity = calculation.capacity, let remaining = calculation.remaining else {
+        guard calculation.isComplete, let capacity = calculation.capacity, calculation.remaining != nil else {
             return .withoutChart(period, plan: plan, state: .incomplete)
         }
         let daily = try dailySpending(plan: plan, period: period, read: read, today: today, rates: rates)
         guard daily.gaps.isEmpty, let spending = daily.value else {
             return .withoutChart(period, plan: plan, state: .incomplete)
         }
-        let days = try rows(of: period, spending: spending, capacity: capacity, today: today)
+        let days = try rows(
+            of: period, spending: spending, capacity: capacity, today: today,
+            convertedDays: calculation.convertedSpendingDays)
         let total = days.last?.cumulative ?? ExactQuantity(value: .zero, unit: calculation.spending.unit)
         guard try total.value.compared(to: calculation.spending.value) == .orderedSame else {
             throw DomainValidationError.invalidValue("budget daily spending total")
         }
         let even = try evenPace(
-            plan: plan, period: period, at: (read, today, rates), figures: (capacity, calculation.spending))
+            plan: plan, period: period, at: (read, today, rates), calculation: calculation)
         return try ready(
-            period: period, plan: plan, days: days, today: today,
-            figures: (capacity, calculation.spending, remaining)
+            period: period, plan: plan, days: days, today: today, calculation: calculation
         ).with(even: even, parts: lifeParts(plan: plan, period: period, at: (read, today, rates)))
     }
+}
 
-    private static func rows(
+private extension NativeBudgetPace {
+    static func rows(
         of period: BudgetPeriod, spending: [FinancialDate: ExactQuantity], capacity: ExactQuantity,
-        today: FinancialDate
+        today: FinancialDate, convertedDays: Set<FinancialDate>
     ) throws -> [Day] {
         let dates = period.definition.dates
         var total = ExactQuantity(value: .zero, unit: capacity.unit)
         var days: [Day] = []
+        var converted = false
         var day = dates.start
         let through = min(dates.end, today)
         while day <= through {
             let spent = spending[day] ?? ExactQuantity(value: .zero, unit: capacity.unit)
             total = try total.adding(spent)
-            guard let figure = NativeBudgetFigure(total) else {
+            let usesConversion = convertedDays.contains(day)
+            converted = converted || usesConversion
+            guard let figure = NativeBudgetFigure(total, converted: converted) else {
                 throw DomainValidationError.invalidValue("budget cumulative spending")
             }
             let isOver = try total.value.compared(to: capacity.value) == .orderedDescending
-            days.append(Day(day: day, spending: spent, cumulative: total, cumulativeFigure: figure, isOver: isOver))
+            days.append(
+                Day(
+                    day: day, spending: spent, spendingUsesConversion: usesConversion,
+                    cumulative: total, cumulativeFigure: figure, isOver: isOver))
             if day == through { break }
             day = try day.adding(days: 1)
         }
         return days
     }
 
-    private static func ready(
+    static func ready(
         period: BudgetPeriod, plan: BudgetPlan, days: [Day], today: FinancialDate,
-        figures: (capacity: ExactQuantity, spending: ExactQuantity, remaining: ExactQuantity)
+        calculation: BudgetPeriodCalculation
     ) throws -> NativeBudgetPace {
-        guard let limit = NativeBudgetFigure(figures.capacity), let spent = NativeBudgetFigure(figures.spending),
-            let remaining = NativeBudgetFigure(figures.remaining)
+        let converted = calculation.balanceUsesConversion
+        guard let limit = NativeBudgetFigure(calculation.capacity, converted: calculation.capacityUsesConversion),
+            let spent = calculation.spentFigure, let remaining = calculation.remainingFigure
         else { return .withoutChart(period, plan: plan, state: .unavailable) }
-        let over = figures.remaining.value.isNegative
-        let overBy = try over ? NativeBudgetFigure(figures.remaining.negated()) : nil
+        let over = remaining.exact.value.isNegative
+        let overBy = try over ? NativeBudgetFigure(remaining.exact.negated(), converted: converted) : nil
         var runs = OverRuns(limit: limit.plotted)
         for (index, day) in days.enumerated() {
             runs.add(day, previous: index > 0 ? days[index - 1] : nil, isLast: index == days.count - 1)
@@ -170,7 +197,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
             yDomain: domain(plotted: days.map(\.plotted), limit: limit.plotted), even: nil, lifeParts: nil)
     }
 
-    private func with(even: NativeBudgetEvenPace?, parts: [NativeLifeTimePart]?) -> NativeBudgetPace {
+    func with(even: NativeBudgetEvenPace?, parts: [NativeLifeTimePart]?) -> NativeBudgetPace {
         NativeBudgetPace(
             period: period, currency: currency, state: state, today: today, days: days, limit: limit, spent: spent,
             remaining: remaining, overBy: overBy, overRuns: overRuns,
@@ -179,20 +206,20 @@ public struct NativeBudgetPace: Hashable, Sendable {
             even: even, lifeParts: parts)
     }
 
-    private static func withoutChart(_ period: BudgetPeriod, plan: BudgetPlan, state: State) -> NativeBudgetPace {
+    static func withoutChart(_ period: BudgetPeriod, plan: BudgetPlan, state: State) -> NativeBudgetPace {
         NativeBudgetPace(
             period: period.definition.dates, currency: plan.budget.definition.currency, state: state, today: nil,
             days: [], limit: nil, spent: nil, remaining: nil, overBy: nil, overRuns: [],
             yDomain: 0...1, even: nil, lifeParts: nil)
     }
 
-    private static func evenPace(
+    static func evenPace(
         plan: BudgetPlan, period: BudgetPeriod,
         at source: (read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]),
-        figures: (capacity: ExactQuantity, spending: ExactQuantity)
+        calculation: BudgetPeriodCalculation
     ) throws -> NativeBudgetEvenPace? {
         let (read, today, rates) = source
-        let (capacity, spending) = figures
+        guard let capacity = calculation.capacity else { return nil }
         let dates = period.definition.dates
         let book = read.ledger
         let accounts = Dictionary(uniqueKeysWithValues: book.units.map { ($0.id, $0.account) })
@@ -218,21 +245,24 @@ public struct NativeBudgetPace: Hashable, Sendable {
             day = try day.adding(days: 1)
         }
         let inside = dates.contains(today)
-        let amount = try inside ? NativeBudgetFigure(pace.amount(on: today)) : nil
+        let converted = calculation.capacityUsesConversion || selected.usesConversion
+        let amount = try inside ? NativeBudgetFigure(pace.amount(on: today), converted: converted) : nil
         let share: Double? =
             if let amount, let limit = NativeBudgetFigure(capacity), limit.plotted > 0 {
                 min(max(amount.plotted / limit.plotted, 0), 1)
             } else { nil }
         let status: NativeBudgetEvenPace.Status =
-            switch try pace.status(spent: spending, on: today) {
+            switch try pace.status(spent: calculation.spending, on: today) {
             case .onPace: .onPace
             case .over: .over
-            case .ahead(let amount): NativeBudgetFigure(amount).map { .ahead($0) } ?? .onPace
+            case .ahead(let amount):
+                NativeBudgetFigure(amount, converted: calculation.balanceUsesConversion || selected.usesConversion)
+                    .map { .ahead($0) } ?? .onPace
             }
         return .init(line: line, amount: amount, share: share, status: status)
     }
 
-    private static func domain(plotted: [Double], limit: Double) -> ClosedRange<Double> {
+    static func domain(plotted: [Double], limit: Double) -> ClosedRange<Double> {
         let low = min(0, limit, plotted.min() ?? 0)
         let high = max(limit, plotted.max() ?? 0, low + 1)
         return low...(high + (high - low) / 10)
@@ -258,7 +288,7 @@ extension NativeBudgetPace {
             let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates, rules: rules)
             let slices = try BudgetEngine.dailySlices(input, period: period, context: context, current: read.basis)
             guard slices.gaps.isEmpty, let value = slices.value else { return nil }
-            let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+            let refunds = NativeLifeTimeRefunds(ledger: read.ledger)
             return try value.flatMap { slice -> [NativeLifeTimePart] in
                 if let split = slice.split, slice.refund { return try refunds.parts(split: split, date: slice.day) }
                 if slice.refund {

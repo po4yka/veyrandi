@@ -62,13 +62,21 @@ struct MacBookStore: Sendable {
         let repository: SwiftDataLedgerRepository
         let read: FinancialEngineRead
         let engine: NativeSyncEngine?
+        let commands: NativeBookCommands
+        let pending: NativeReviewedLedgerCommand?
     }
 
     @concurrent func mount(_ book: NativeLocalBook) async throws -> Mount {
         let repository = try await self.repository(for: book)
         let current = try await repository.read(spaceID: book.spaceID)
         let engine = try self.engine(for: book.spaceID, repository: repository)
-        return Mount(repository: repository, read: current, engine: engine)
+        let reviews = try SwiftDataLedgerCommandReviewStore(
+            storeURL: book.storeURL(.reviews, in: root), spaceID: book.spaceID)
+        let commands = NativeBookCommands(
+            repository: repository, reviews: reviews,
+            executor: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews))
+        let pending = try await commands.pendingEntry(in: current)
+        return Mount(repository: repository, read: current, engine: engine, commands: commands, pending: pending)
     }
 
     @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {

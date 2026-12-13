@@ -19,9 +19,9 @@
         }
 
         @MainActor
-        func save(in session: NativeLongevitySession, now: Date) -> NativeLongevityInvalid? {
+        func save(in session: NativeLongevitySession, now: Date) async -> NativeLongevityInvalid? {
             guard let year = Int(birthYear) else { return .birthYear }
-            return session.save(
+            return await session.save(
                 LongevityProfile(country: country, birthYear: year, choice: choice, source: source, basis: basis),
                 now: now)
         }

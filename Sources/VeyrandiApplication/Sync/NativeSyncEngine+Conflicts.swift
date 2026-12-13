@@ -7,7 +7,7 @@ extension NativeSyncEngine {
             !state.dismissed.contains(conflict.operationID),
             let command = state.held.first(where: { $0.operationID == conflict.operationID })
         else { throw NativeSyncError.operationConflict }
-        return try await ledger().versions(of: command, spaceID: spaceID)
+        return try await exchange.ledger().versions(of: command, spaceID: spaceID)
     }
 
     public func dismiss(_ review: NativeSyncConflictVersions) async throws {
@@ -25,7 +25,7 @@ extension NativeSyncEngine {
             else { throw NativeSyncError.operationConflict }
             let id = review.command.operationID
             guard state.held.contains(review.command) else { throw NativeSyncError.operationConflict }
-            try await self.ledger().resolve(
+            try await self.exchange.ledger().resolve(
                 review, keepRejected: keepRejected, alreadyDismissed: state.dismissed.contains(id), at: instant)
             guard state.dismissed.insert(id).inserted else { return }
             try await self.services.state.save(state, spaceID: self.spaceID)

@@ -53,7 +53,7 @@ public struct NativeBookTransfer: Hashable, Sendable {
             amount,
             credited: amount.currency == received.currency ? nil : received, currency: received.currency, on: date
         ).rate
-        let id = EntityID<CrossSpaceTransfer>()
+        let id = EntityID<TransferCorrelation>()
         outgoing = try Self.side(
             account: source, amount: amount.negated(), correlation: id, direction: .outgoing,
             stamp: (date, device, instant))
@@ -79,7 +79,7 @@ public struct NativeBookTransfer: Hashable, Sendable {
     }
 
     private static func side(
-        account: Account, amount: Money, correlation: EntityID<CrossSpaceTransfer>,
+        account: Account, amount: Money, correlation: EntityID<TransferCorrelation>,
         direction: TransferDirection, stamp: (FinancialDate, UUID, Date)
     ) throws -> NativeBookTransferSide {
         let space = account.read.ledger.spaceID

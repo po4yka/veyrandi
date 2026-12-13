@@ -72,11 +72,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: System surface links
 
-- SystemSurfaceLinkTarget.resolve switches the space first for a link to a space in otherSpaces, unless keepsSpace holds it. A link never opens a route of an unmounted ledger, and a link for an unknown space is ignored. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfaceLinkRouting.swift`)
-- resolveWhenReady returns nil when the caller must retry after a sheet closes, a save or load ends, or the book list arrives. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfaceLinkRouting.swift`)
-- openEntryReview keeps an open sheet, and the draft waits for the next Add sheet, so raw input is never replaced. It opens behind the app lock cover. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfaceLinkRouting.swift`)
-- open navigates behind the app lock cover. An open sheet stays, and the Add sheet opens only when no sheet is open, so a draft is never replaced. A month outside the book keeps the shown month, because Overview offers no way back from it. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfaceLinkRouting.swift`)
-- A link to a trashed or missing record opens the tab at its root. It never shows an empty page. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfaceLinkRouting.swift`)
+- SystemSurfaceLinkTarget.resolve switches the space first for a link to a space in otherSpaces, unless keepsSpace holds it. A link never opens a route of an unmounted ledger, and a link for an unknown space is ignored. (`Sources/VeyrandiUI/Navigation/SystemSurfaceLinkRouting.swift`)
+- resolveWhenReady returns nil when the caller must retry after a sheet closes, a save or load ends, or the book list arrives. (`Sources/VeyrandiUI/Navigation/SystemSurfaceLinkRouting.swift`)
+- openEntryReview keeps an open sheet, and the draft waits for the next Add sheet, so raw input is never replaced. It opens behind the app lock cover. (`Sources/VeyrandiUI/Navigation/SystemSurfaceLinkRouting.swift`)
+- open navigates behind the app lock cover. An open sheet stays, and the Add sheet opens only when no sheet is open, so a draft is never replaced. A month outside the book keeps the shown month, because Overview offers no way back from it. (`Sources/VeyrandiUI/Navigation/SystemSurfaceLinkRouting.swift`)
+- A link to a trashed or missing record opens the tab at its root. It never shows an empty page. (`Sources/VeyrandiUI/Navigation/SystemSurfaceLinkRouting.swift`)
 
 ### VeyrandiUI: System surfaces
 

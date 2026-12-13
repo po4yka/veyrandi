@@ -24,7 +24,7 @@
         @State var batchEditing = false
         @State var rowTrash: LedgerEvent?
         @State var rowEditing = false
-        @State var rowAdd: AddSheet.InitialSource?
+        @State var rowAdd: EntrySource?
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
         @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?

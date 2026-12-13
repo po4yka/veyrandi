@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import swift_sources  # noqa: E402
 import swift_rules as rules  # noqa: E402
 
 POLICY = {
@@ -20,12 +21,12 @@ POLICY = {
 
 
 def masked(paths: dict[str, str]) -> dict[str, str]:
-    return {path: rules.code(text) for path, text in paths.items()}
+    return {path: swift_sources.code(text) for path, text in paths.items()}
 
 
 class CodeTests(unittest.TestCase):
     def test_strings_and_comments_do_not_count(self):
-        text = rules.code(
+        text = swift_sources.code(
             'let a = "try? Task.detached"\n'
             'let b = #"raw @unchecked Sendable"#\n'
             'let c = """\n  nonisolated(unsafe) \\(try? f())\n  """\n'
@@ -40,7 +41,7 @@ class CodeTests(unittest.TestCase):
             self.assertEqual(rules.occurrences({"App/A.swift": text}, rule), [], rule)
 
     def test_interpolation_is_code(self):
-        text = rules.code('Text("a \\(try? load() ?? "x\\(Task.detached { })") b")\nlet s = "\\(n) try? \\(m)"\n')
+        text = swift_sources.code('Text("a \\(try? load() ?? "x\\(Task.detached { })") b")\nlet s = "\\(n) try? \\(m)"\n')
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "try-optional"), [("App/A.swift", 1)])
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "task-detached"), [("App/A.swift", 1)])
 
@@ -264,7 +265,7 @@ class RatchetTests(unittest.TestCase):
             output = io.StringIO()
             with (
                 patch.object(rules, "BASELINE", path),
-                patch.object(rules, "sources", lambda keep_strings=False: masked(paths)),
+                patch.object(rules, "both_sources", lambda: (masked(paths), masked(paths))),
                 redirect_stdout(output),
             ):
                 status = rules.command_update(argparse.Namespace(init=init))
@@ -499,7 +500,7 @@ class ProjectRuleTests(unittest.TestCase):
     """Each rule of docs/rules.md fires on a bad sample, and stays quiet on a good sample and an exempt path."""
 
     def found(self, rule: str, path: str, text: str) -> list[tuple[str, int]]:
-        return rules.occurrences({path: rules.code(text)}, rule, {path: rules.code(text, keep_strings=True)})
+        return rules.occurrences({path: swift_sources.code(text)}, rule, {path: swift_sources.code(text, keep_strings=True)})
 
     def test_each_rule_fires_on_the_bad_sample(self):
         for rule, (path, bad, _) in SAMPLES.items():
@@ -535,11 +536,11 @@ class ProjectRuleTests(unittest.TestCase):
     def test_obsolete_availability_reads_the_deployment_floor(self):
         floors = rules.deployment_floors("platforms: [.iOS(.v26), .macOS(.v26_2), .watchOS(.v26)],")
         self.assertEqual(floors, {"iOS": (26, 0), "macOS": (26, 2)})
-        text = rules.code(
+        text = swift_sources.code(
             "if #available(iOS 26, *) { }\n@available(macOS 26.1, *)\nif #available(iOS 26.4, macOS 27, *) { }\n"
             "if #unavailable(iOS 25.0) { }\n@available(*, deprecated)\n"
         )
         found = [rules.line_of(text, m.start()) for m in rules.obsolete_availability(text, floors)]
         self.assertEqual(found, [1, 2, 4])
-        mixed = rules.code("if #available(iOS 26.0, macOS 27.0, *) { }\nif #available(iOS 27.0, macOS 27.0, *) { }\n")
+        mixed = swift_sources.code("if #available(iOS 26.0, macOS 27.0, *) { }\nif #available(iOS 27.0, macOS 27.0, *) { }\n")
         self.assertEqual([rules.line_of(mixed, m.start()) for m in rules.obsolete_availability(mixed, floors)], [1])

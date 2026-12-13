@@ -244,9 +244,15 @@ extension XCTestCase {
         let top = max(window.minY, navigation)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
-        for identifier in ["native.entry.save", "native.rules.review", "native.catalog.review"]
+        let footers = [
+            "native.entry.save", "native.rules.review", "native.catalog.review", "native.budget.save",
+            "native.goal.save",
+        ]
+        for identifier in footers
         where identifier != targetIdentifier {
-            if let footer = tree.all(.button, identifier).first, footer.frame.intersects(window) {
+            if let footer = tree.all(.button, identifier).first, footer.frame.intersects(window),
+                footer.frame.minY > top
+            {
                 bottom = min(bottom, footer.frame.minY)
             }
         }

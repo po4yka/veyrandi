@@ -51,6 +51,7 @@ enum NativeAutomaticBackupComposition {
         let codeID = UUID(uuid: (0x6F, 0x1B, 0x3C, 0x2A, 0, 0, 0x40, 0, 0x80, 0, 0xF1, 0x1E, 0x5C, 0x0D, 0xE0, 0x01))
         return NativeFileSyncSession(
             services: .init(
+                files: NativeSelectedFiles(), stage: NativeRestoreStaging.copy,
                 seal: { code in try await sealFile(configuration, code: code) },
                 code: {
                     if let code = try await vault.code(id: codeID) { return code }

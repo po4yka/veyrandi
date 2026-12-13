@@ -11,6 +11,8 @@
         @Environment(\.dynamicTypeSize) var textSize
         @State var choosingCurrency = false
         @State private var replacingCategory = false
+        @Environment(\.nativePalette) var palette
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.locale) var locale
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.amountsHidden) var hidden
@@ -45,7 +47,6 @@
                 .safeAreaBar(edge: .bottom) {
                     if !usesCompactInputActions { inputActions.frame(maxWidth: NativeReadableColumn.recordWidth) }
                 }
-                .nativeResultHaptic(.success, when: entry.saved)
                 .nativeResultHaptic(.error, when: entry.saveWasBlocked)
                 .onChange(of: entry.categoryNeedsReview) { _, needsReview in
                     if needsReview {
@@ -90,6 +91,14 @@
                     focusedField = "native.entry.amount"
                 }
             }
+            .onDisappear {
+                if entry.inputMode == .amountFirst { focusedField = nil }
+            }
+            .onChange(of: entry.draft?.kind) { _, _ in
+                if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == false {
+                    focusedField = nil
+                }
+            }
             .onChange(of: focusedField) { previous, _ in
                 typedFields.removeAll()
                 if previous == "native.entry.amount" { evaluateArithmetic() }
@@ -111,9 +120,6 @@
         }
 
         private var hiddenFields: Set<NativeEntryOptionalField> { entry.defaults?.hiddenFields ?? [] }
-        private func shows(_ field: NativeEntryOptionalField, filled: Bool) -> Bool {
-            filled || !hiddenFields.contains(field)
-        }
 
         @ViewBuilder private var inputSection: some View {
             Section {
@@ -129,7 +135,7 @@
                     NativeEntryDuplicateHint(entry: entry)
                     DisclosureGroup(isExpanded: $moreDetails) {
                         NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
-                        optionalFields
+                        NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
                     } label: {
                         Text.shell("More details")
                     }
@@ -137,9 +143,10 @@
                 } else {
                     typeAndAccount
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
+                    previousAmount
                     conversion
                     commonFields
-                    optionalFields
+                    NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
                     NativeEntryDuplicateHint(entry: entry)
                 }
             }
@@ -164,9 +171,13 @@
         }
 
         private var spaceAndType: some View {
-            HStack {
+            let quickSwitch = compactHeading && verticalSizeClass != .compact && textSize <= .xLarge
+            let layout =
+                quickSwitch
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            return layout {
                 Group {
-                    if entry.inputMode == .amountFirst {
+                    if !hidden || entry.inputMode == .amountFirst {
                         NativeBookDestination(spaceID: entry.spaceID, context: .entry)
                             .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     } else {
@@ -175,7 +186,9 @@
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("native.entry.space")
-                if compactHeading {
+                if quickSwitch {
+                    NativeEntryKindPicker(entry: entry, planned: $planning, showsDirections: true)
+                } else if compactHeading {
                     Spacer()
                     NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden().layoutPriority(1)
                 }
@@ -189,6 +202,7 @@
             }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
                 .listRowInsets(quickInsets)
+            previousAccount()
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
@@ -209,38 +223,12 @@
         @ViewBuilder private var commonFields: some View {
             if showsCategory {
                 NativeEntryCategoryPicker(entry: entry) { replacingCategory = true }
+                previousCategory
             }
             if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
             transferTerms
             dateRow
-        }
-
-        @ViewBuilder private var optionalFields: some View {
-            if shows(.location, filled: entry.draft?.place != nil) { NativeEntryLocationRow(entry: entry) }
-            if shows(.note, filled: entry.draft?.note.isEmpty == false) { noteRow }
-        }
-
-    }
-
-    extension NativeEntryForm {
-        @ViewBuilder private var noteRow: some View {
-            if hidden {
-                LabeledContent {
-                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Note")
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: binding(\.note, fallback: ""), prompt: Text(verbatim: ""), axis: .vertical) {
-                        Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .accessibilityLabel(Text.shell("Note"))
-                    .focused($focusedField, equals: "native.entry.note")
-                    .accessibilityIdentifier("native.entry.note").id("native.entry.note")
-                }
-            }
+            previousDate
         }
 
         @ViewBuilder private var saveAsTemplate: some View {
@@ -272,8 +260,12 @@
 
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
+                if !hidden, let source = unit(entry.draft?.source), let destination = unit(entry.draft?.destination) {
+                    NativeEntryTransferThread(from: accountUnitLabel(source), to: accountUnitLabel(destination))
+                }
                 accountPicker(
                     "Destination account", selection: \.destination, identifier: "native.entry.destination")
+                previousAccount(destination: true)
                 if crossCurrency {
                     amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
                     TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
@@ -285,6 +277,7 @@
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
+                previousFee
             }
         }
 

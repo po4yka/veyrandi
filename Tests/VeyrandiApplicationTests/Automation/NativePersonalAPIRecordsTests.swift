@@ -3,6 +3,7 @@ import Testing
 import VeyrandiCore
 
 @testable import VeyrandiApplication
+@testable import VeyrandiPersistence
 
 @Suite("Personal data API records and grant edge cases")
 struct NativePersonalAPIRecordsTests {
@@ -111,10 +112,11 @@ struct NativePersonalAPIRecordsTests {
     }
 
     @Test("The standard store lives in a device-only Automation folder")
-    func standardLocation() {
+    func standardLocation() throws {
         let store = NativePersonalAPIStore.standard(seal: NativeAutomationSeal { Data(repeating: 7, count: 32) })
-        #expect(store?.url.lastPathComponent == "api-grants.json")
-        #expect(store?.url.deletingLastPathComponent().lastPathComponent == "Automation")
+        let files = try #require(store?.storage as? NativePersonalGrantFiles)
+        #expect(files.url.lastPathComponent == "api-grants.json")
+        #expect(files.url.deletingLastPathComponent().lastPathComponent == "Automation")
         #expect(store?.seal != nil)
     }
 }

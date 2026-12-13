@@ -34,6 +34,6 @@ enum NativeOverviewLiabilityProjection {
         return try .init(
             amount: NativeOverviewCapitalRead.money(change), basisDate: basisDate, compactPercent: percent,
             isEstimated: current.liabilitiesEstimated || opening.liabilitiesEstimated
-                || NativeOverviewQualification.wasRounded(change))
+                || ReportQualification.wasRounded(change))
     }
 }

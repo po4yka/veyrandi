@@ -3,11 +3,6 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-
-    enum NativeCalendarWeekStart {
-        static func firstWeekday(_ locale: Locale) -> Int { locale.calendar.firstWeekday }
-    }
-
     enum NativeCalendarMode: Hashable { case planned, recorded }
 
     struct NativeCalendarPage: View {

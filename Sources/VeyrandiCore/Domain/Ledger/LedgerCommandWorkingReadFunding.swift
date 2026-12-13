@@ -9,7 +9,7 @@ extension LedgerCommandWorkingRead {
         }
         let value = review.allocation
         let allocation = try FundingAllocation(
-            id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
+            id: value.id, metadata: revisionRules.rebasedMetadata(value.metadata, previous: nil, at: instant),
             target: value.target, assignment: value.assignment, period: value.period)
         let cashBook = events == sourceBook.events ? sourceBook : try provisionalCashBook()
         var records = FundingRecords()

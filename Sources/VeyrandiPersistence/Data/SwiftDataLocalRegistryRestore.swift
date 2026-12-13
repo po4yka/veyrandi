@@ -5,20 +5,16 @@ import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
     func accept(
-        _ review: NativeReviewedLocalRestore, sourceURL: URL?, at instant: Date
+        _ source: NativeLocalRestoreSource, at instant: Date
     ) throws -> NativeLocalRestoreAcceptance {
+        let review = source.review
         let context = makeContext()
         try Task.checkCancellation()
-        guard let retained = try load(context), retained.value.read.basis.storeID == review.registry.basis.storeID,
-            retained.value.read.basis.principal == review.registry.basis.principal
-        else { throw DomainValidationError.conflict }
-        guard !retained.value.retiredRestores.contains(where: { $0.operationID == review.operationID }) else {
-            throw DomainValidationError.conflict
-        }
+        guard let retained = try load(context) else { throw DomainValidationError.conflict }
+        try source.requireRegistry(retained.value)
         try requireNotCancelledRestore(review.operationID, basis: retained.value)
         let digest = try NativeLocalRestoreReviewWire(review).digest()
-        let currentAuthority = try requireRestoreAuthority(
-            review, current: retained.value.read, sourceURL: sourceURL)
+        let currentAuthority = try source.matches(retained.value.read)
         if let prior = retained.value.receipts.first(where: { $0.operationID == review.operationID }) {
             guard prior.canonicalDigest == digest else { throw DomainValidationError.conflict }
             return .init(receipt: prior, registry: retained.value.read)
@@ -33,7 +29,8 @@ extension SwiftDataLocalDataRegistry {
         let staging = try reserveStaging(review, digest: digest, context: context)
         var owned: [URL] = []; var saved = false
         do {
-            try install(review, binding: staging.binding, owned: &owned)
+            try NativeLocalRestoreInstaller(root: root, owner: owner).install(
+                review, binding: staging.binding, owned: &owned)
             let receipt = try NativeLocalRestoreReceipt(
                 operationID: review.operationID, canonicalDigest: digest, acceptedAt: instant,
                 destinations: review.destinations)
@@ -59,33 +56,6 @@ extension SwiftDataLocalDataRegistry {
         }
     }
 
-    func requireRestoreAuthority(
-        _ review: NativeReviewedLocalRestore, current: NativeLocalRegistryRead, sourceURL: URL?
-    ) throws -> Bool {
-        switch review.authority {
-        case .selectedBook(let expected):
-            guard let sourceURL,
-                current.books.contains(where: {
-                    $0.spaceID == expected.spaceID && $0.ledgerURL(in: root) == sourceURL
-                })
-            else { throw DomainValidationError.conflict }
-            let source = try NativeLocalDataDisk.read(url: sourceURL, spaceID: expected.spaceID, owner: owner)
-            try requireRestoreIdentity(source.basis, expected: expected)
-            return source.basis == expected
-        case .emptyRegistry(let expected):
-            guard sourceURL == nil, current.basis.storeID == expected.storeID,
-                current.basis.principal == expected.principal
-            else { throw DomainValidationError.conflict }
-            return current.basis == expected && current.books.isEmpty && current.selectedSpaceID == nil
-        }
-    }
-
-    private func requireRestoreIdentity(_ current: CalculationReadBasis, expected: CalculationReadBasis) throws {
-        guard current.storeID == expected.storeID, current.principal == expected.principal,
-            current.accessRevision == expected.accessRevision
-        else { throw DomainValidationError.conflict }
-    }
-
     private func restoredRegistry(
         _ previous: NativeLocalRegistryRead, destinations: [NativeLocalRestoreDestination]
     ) throws -> NativeLocalRegistryRead {
@@ -94,8 +64,13 @@ extension SwiftDataLocalDataRegistry {
                 storeID: previous.basis.storeID, principal: owner.id, revision: previous.basis.revision.advanced()),
             books: previous.books + destinations.map(\.book), selectedSpaceID: destinations[0].book.spaceID)
     }
+}
 
-    private func install(_ review: NativeReviewedLocalRestore, binding: Data, owned: inout [URL]) throws {
+private struct NativeLocalRestoreInstaller {
+    let root: URL
+    let owner: LocalIdentity
+
+    func install(_ review: NativeReviewedLocalRestore, binding: Data, owned: inout [URL]) throws {
         let parent = root.appending(path: "books", directoryHint: .isDirectory)
         try NativeBookDirectory.create(parent, withParents: true)
         for (original, destination) in zip(review.archive.books, review.destinations) {

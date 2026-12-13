@@ -12,7 +12,7 @@ struct MacJournalAmountsTests {
             EventComponent(metadata: metadata, purpose: .expense, amount: Money("2.75", currency: .usd)),
         ]
         let expected = try [Money("-100", currency: .eur), Money("-6", currency: .usd)]
-        #expect(MacJournalAmounts.expenses(in: components) == expected)
+        #expect(JournalAmounts.expenses(in: components) == expected)
     }
 
     @Test func aBackdatedExpenseStaysBelowTheSameAmountFromAnotherAccount() throws {
@@ -40,7 +40,7 @@ struct MacJournalAmountsTests {
         let earlier = try expense(units[1], day: 23, created: instant.addingTimeInterval(60))
         let book = try LedgerBook(spaceID: space, accounts: [bank, card], units: units, events: [earlier, current])
         let names = MacJournalNames(book)
-        let sorted = MacJournalAmounts.expenseEvents(in: book.events)
+        let sorted = JournalAmounts.expenseEvents(in: book.events)
         #expect(sorted.map(\.id) == [current.id, earlier.id])
         #expect(sorted.map { names.detail($0) } == ["Bank", "Card"])
     }

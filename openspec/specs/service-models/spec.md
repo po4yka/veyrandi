@@ -1628,3 +1628,51 @@ The native forms SHALL prevent silent currency reassignment and blind reconcilia
 #### Scenario: Read the choices
 - **WHEN** a person opens a debt, subscription, converter or AI route editor
 - **THEN** they can read localized choices, use essential fields and reach additional options
+
+### Requirement: Native financial previews and feedback
+The forms SHALL distinguish entry methods, keep changes and correction actions readable, show previews from the current input and mark success only after a confirmed save. Private mode SHALL conceal sensitive previews. Reduced motion SHALL keep the same final meaning and actions.
+
+#### Scenario: Choose a method
+- **WHEN** a person opens Add
+- **THEN** the labeled cards distinguish amount first from type and account and each method takes one tap
+
+#### Scenario: Change a record
+- **WHEN** an edit changes the amount or category or makes a category incompatible
+- **THEN** the form exposes the change or correction at the field and keeps the draft until the person acts
+
+#### Scenario: Review a schedule
+- **WHEN** a person changes a valid renewal rule
+- **THEN** the dates reflect the rule including the choice for missing days
+
+#### Scenario: Compare the draft
+- **WHEN** a person reviews a transfer, balance difference, plan or purchase
+- **THEN** the preview reflects current valid inputs and cannot commit a record
+
+#### Scenario: Inspect the result
+- **WHEN** a person saves a transaction
+- **THEN** the check appears only on confirmed success and does not delay the next action
+- **AND** unresolved work remains visible
+
+#### Scenario: Conceal the preview
+- **WHEN** a person hides amounts or uses reduced motion
+- **THEN** hiding removes sensitive details immediately and reduced motion gives a static result
+
+### Requirement: Consistent financial form corrections
+A form SHALL preserve fresh input, show outstanding payments and use the same financial rules for the preview and confirmation. A converted budget value SHALL carry the estimate mark. The editor SHALL let the person undo a fee independently when the currency permits it.
+
+#### Scenario: Review scheduled commitments
+- **WHEN** a trial overlaps charge dates or a future payment has partial coverage
+- **THEN** the preview retains the scheduled charges and the unpaid remainder, and excludes closed payments
+
+#### Scenario: Change the currency
+- **WHEN** the person enters an amount with no currency selected and selects a previous currency
+- **THEN** an older draft cannot silently replace that amount
+
+#### Scenario: Check installments and budgets
+- **WHEN** rounding produces a zero payment or a valid budget has a zero limit
+- **THEN** the purchase form explains the invalid schedule before save and the budget still shows the valid result
+
+#### Scenario: Correct a transfer
+- **WHEN** the person changes the fee without changing currency
+- **THEN** the person can restore the previous fee or its absence without changing other fields
+- **AND** hidden mode conceals the comparison

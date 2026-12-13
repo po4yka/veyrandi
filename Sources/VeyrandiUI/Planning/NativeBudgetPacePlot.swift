@@ -39,6 +39,11 @@
         private static let hiddenGridlines: [Double] = [0.5, 1.0]
         private var todayDate: Date? { pace.today.flatMap(NativeFinancialDay.display) }
 
+        private struct PlotScale: Hashable {
+            let dates: ClosedRange<Date>
+            let values: ClosedRange<Double>
+        }
+
         private var xDomain: ClosedRange<Date>? {
             guard let first = NativeFinancialDay.display(pace.period.start),
                 let last = NativeFinancialDay.display(pace.period.end)
@@ -49,7 +54,8 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
-                    .id(pace.period)
+                    .id(PlotScale(dates: xDomain, values: domain))
+                    .transition(.identity)
                     .frame(height: max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }

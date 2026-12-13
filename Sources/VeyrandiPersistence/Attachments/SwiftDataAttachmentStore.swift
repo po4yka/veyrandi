@@ -3,36 +3,8 @@ import SwiftData
 public import VeyrandiApplication
 public import VeyrandiCore
 
-@Model
-final class StoredAttachment {
-    @Attribute(.unique) var id: UUID
-    var ownerKind: String
-    var ownerID: UUID
-    var blobReference: String
-    var contentType: String
-    var byteCount: Int
-    var checksum: String
-    var createdAt: Date
-    @Attribute(.externalStorage) var body: Data?
-
-    init(_ value: NativeAttachment, body: Data?) {
-        id = value.attachment.id.rawValue; ownerKind = value.owner.kind; ownerID = value.owner.rawID
-        blobReference = value.attachment.descriptor.blobReference
-        contentType = value.attachment.descriptor.contentType
-        byteCount = Int(value.attachment.descriptor.byteCount); checksum = value.attachment.descriptor.checksum
-        createdAt = value.attachment.metadata.createdAt; self.body = body
-    }
-}
-
-@Model
-final class RetiredAttachmentOwner {
-    @Attribute(.unique) var eventID: UUID
-
-    init(_ eventID: UUID) { self.eventID = eventID }
-}
-
 public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentArchiveReading {
-    private let container: ModelContainer
+    private let database: AttachmentDatabase
     private let linked: NativeRelatedLedger
     private let gate: LedgerStoreGate
     private let spaceID: SpaceID
@@ -46,24 +18,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         self.downloader = downloader
         gate = LedgerStoreGate.forStore(storeURL)
         self.spaceID = spaceID
-        let schema = Schema([StoredAttachment.self, RetiredAttachmentOwner.self])
-        let gate = gate
-        container = try gate.withLock {
-            try gate.requireActive(spaceID: spaceID)
-            if storageAllowsSave {
-                try NativeBookDirectory.create(storeURL, withParents: true)
-            }
-            guard try storeURL.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
-                throw DomainValidationError.scopeMismatch
-            }
-            let database = storeURL.appending(path: "attachments.sqlite")
-            let configuration = ModelConfiguration(
-                "Attachments", schema: schema, url: database,
-                allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-            let opened = try ModelContainer(for: schema, configurations: [configuration])
-            if storageAllowsSave { try NativeBookDirectory.protectSQLite(at: database) }
-            return opened
-        }
+        database = try AttachmentDatabase(storeURL: storeURL, spaceID: spaceID, storageAllowsSave: storageAllowsSave)
     }
 
     public func attachments(for owner: NativeAttachmentOwner) async throws -> [NativeAttachment] {
@@ -74,7 +29,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
                 predicate: #Predicate { $0.ownerID == id && $0.ownerKind == kind },
                 sortBy: [SortDescriptor(\.createdAt)])
             descriptor.propertiesToFetch = Self.metadataProperties
-            let rows = try makeContext().fetch(descriptor)
+            let rows = try database.makeContext().fetch(descriptor)
             return try rows.map(value)
         }
     }
@@ -87,7 +42,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         _ = try NativeArchivedAttachment(attachment: metadata, content: body)
         try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
-            let context = makeContext()
+            let context = database.makeContext()
             guard let row = try row(attachment.rawValue, in: context), try value(row) == metadata else {
                 throw DomainValidationError.conflict
             }
@@ -104,7 +59,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     private func stored(_ attachment: EntityID<Attachment>) throws -> (metadata: NativeAttachment, body: Data?) {
         let (metadata, local) = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
-            guard let row = try row(attachment.rawValue, in: makeContext()) else {
+            guard let row = try row(attachment.rawValue, in: database.makeContext()) else {
                 throw NativeAttachmentFailure.damaged
             }
             return (try value(row), row.body)
@@ -125,7 +80,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
                 throw DomainValidationError.missingReference("related ledger record")
             }
             try gate.requireActive(spaceID: spaceID)
-            let context = makeContext()
+            let context = database.makeContext()
             if case .event(let event) = owner {
                 let id = event.rawValue
                 let retired = FetchDescriptor<RetiredAttachmentOwner>(predicate: #Predicate { $0.eventID == id })
@@ -137,26 +92,10 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         return value
     }
 
-    func retireEvents(_ events: Set<EntityID<LedgerEvent>>) throws {
-        guard !events.isEmpty else { return }
-        try gate.withLock {
-            try gate.requireActive(spaceID: spaceID)
-            let context = makeContext()
-            let retired = try Set(context.fetch(FetchDescriptor<RetiredAttachmentOwner>()).map(\.eventID))
-            for event in events where !retired.contains(event.rawValue) {
-                let id = event.rawValue
-                try context.delete(
-                    model: StoredAttachment.self, where: #Predicate { $0.ownerKind == "event" && $0.ownerID == id })
-                context.insert(RetiredAttachmentOwner(id))
-            }
-            if context.hasChanges { try context.save() }
-        }
-    }
-
     public func remove(_ attachment: EntityID<Attachment>) async throws {
         try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
-            let context = makeContext()
+            let context = database.makeContext()
             guard let row = try row(attachment.rawValue, in: context) else { return }
             context.delete(row)
             do { try context.save() } catch { context.rollback(); throw NativeAttachmentFailure.storeUnavailable }
@@ -183,7 +122,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             try gate.requireActive(spaceID: spaceID)
             var descriptor = FetchDescriptor<StoredAttachment>()
             descriptor.propertiesToFetch = Self.metadataProperties
-            let rows = try makeContext().fetch(descriptor)
+            let rows = try database.makeContext().fetch(descriptor)
                 .filter { row in try owners.contains(NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)) }
                 .sorted { $0.id.uuidString < $1.id.uuidString }
             guard !includingContent || rows.reduce(0, { $0 + $1.byteCount }) / 3 * 4 <= NativeBackupLimits.archiveBytes
@@ -195,7 +134,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     static func install(_ attachments: [NativeArchivedAttachment], storeURL: URL, spaceID: SpaceID) throws {
         let store = try SwiftDataAttachmentStore(storeURL: storeURL, spaceID: spaceID)
         try store.gate.withLock {
-            let context = store.makeContext()
+            let context = store.database.makeContext()
             guard try context.fetchCount(FetchDescriptor<StoredAttachment>()) == 0 else {
                 throw DomainValidationError.conflict
             }
@@ -207,7 +146,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             }
             try Task.checkCancellation()
             try context.save()
-            let written = try store.makeContext().fetch(FetchDescriptor<StoredAttachment>())
+            let written = try store.database.makeContext().fetch(FetchDescriptor<StoredAttachment>())
                 .map { try NativeArchivedAttachment(attachment: store.value($0), content: $0.body) }
             guard Set(written) == Set(attachments), written.count == attachments.count else {
                 throw LedgerPersistenceError.invalidArchive
@@ -217,12 +156,6 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
 
     private static var metadataProperties: [PartialKeyPath<StoredAttachment>] {
         [\.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt]
-    }
-
-    nonisolated private func makeContext() -> ModelContext {
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
     }
 
     private func row(_ id: UUID, in context: ModelContext) throws -> StoredAttachment? {
@@ -251,7 +184,7 @@ extension SwiftDataAttachmentStore {
         try linked.withBook(spaceID) { ledger in
             if let ledger, ledger.attachableOwners != owners { throw DomainValidationError.conflict }
             try gate.requireActive(spaceID: spaceID)
-            let context = makeContext()
+            let context = database.makeContext()
             let rows = try context.fetch(FetchDescriptor<StoredAttachment>())
             let current = try rows.map { try NativeArchivedAttachment(attachment: value($0), content: nil) }
             guard Set(current.filter { owners.contains($0.attachment.owner) }) == Set(expected) else {

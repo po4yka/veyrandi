@@ -207,7 +207,7 @@ public enum NativeCommitments {
         let range = try self.period(period, containing: today)
         let counted = try FinancialDateRange(start: range.start, end: today)
         let records = Dictionary(uniqueKeysWithValues: read.ledger.catalog.categories.map { ($0.id, $0) })
-        let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: read.ledger)
         var parts: [NativeLifeTimePart]? = []
         var planned: [NativeLifeTimePart] = []
         var net = NativeNetSpending(

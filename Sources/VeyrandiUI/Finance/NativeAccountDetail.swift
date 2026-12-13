@@ -14,7 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeWindowWidth) private var windowWidth
         @State private var sheet: NativeAccountPageSheet?
-        @State private var add: AddSheet.InitialSource?
+        @State private var add: EntrySource?
         @State private var balanceHistory: NativeBalanceHistoryLoad?
 
         private var isWideEnoughForHistory: Bool { windowWidth >= NativeBalanceHistorySection.minimumWindowWidth }

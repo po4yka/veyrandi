@@ -22,6 +22,39 @@ struct NativePurchaseAmountInputTests {
         #expect(amounts.change(from: eur, to: gel, current: "", empty: "") == "24")
     }
 
+    @Test func freshUnassignedInputWinsOverCachedAmounts() throws {
+        let eur = try Currency(code: "EUR")
+        var amounts = NativeCurrencyDraft<String>()
+        #expect(amounts.change(from: eur, to: nil, current: "50", empty: "").isEmpty)
+        #expect(amounts.change(from: nil, to: eur, current: "", empty: "") == "50")
+        #expect(amounts.change(from: eur, to: nil, current: "50", empty: "").isEmpty)
+        #expect(amounts.change(from: nil, to: eur, current: "80,", empty: "") == "80,")
+        var parts = NativeCurrencyDraft<(String, String, String)>()
+        let empty = ("", "", "")
+        _ = parts.change(from: eur, to: nil, current: ("50", "1", "2"), empty: empty)
+        let next = parts.change(from: nil, to: eur, current: ("", "0", ""), empty: empty)
+        #expect(next.0.isEmpty && next.1 == "0" && next.2.isEmpty)
+    }
+
+    @Test("A returning purchase draft retains its charges without revealing them on focus")
+    func hiddenPurchaseDraft() throws {
+        let euro = try Currency(code: "EUR")
+        let lari = try Currency(code: "GEL")
+        let empty = ("", "", "")
+        var fields = NativeCurrencyDraft<(String, String, String)>()
+        let other = fields.change(from: euro, to: lari, current: ("8,50", "1", "0"), empty: empty)
+        #expect(other.0.isEmpty && other.1.isEmpty && other.2.isEmpty)
+        var display = NativeRetainedNameInput()
+        let typed = display.replace("1", hidden: true, focused: true)
+        let replacement = try #require(typed)
+        let restored = fields.change(from: lari, to: euro, current: ("24", replacement, ""), empty: empty)
+        display.reset()
+        #expect(restored.0 == "8,50" && restored.1 == "1" && restored.2 == "0")
+        #expect(display.text(restored.1, hidden: true, focused: true).isEmpty)
+        #expect(display.replace("", hidden: true, focused: true) == nil)
+        #expect(display.text(restored.1, hidden: false, focused: true) == "1")
+    }
+
     #if os(iOS)
         @Test("Installment fees need an explicit valid amount, including zero")
         @MainActor func installmentCharges() throws {

@@ -10,7 +10,7 @@ extension LedgerCommandWorkingRead {
         try sourceBook.requireBudgetFundingUse(review)
         let value = review.use
         let use = try FundingUse(
-            id: value.id, metadata: rebasedMetadata(value.metadata, previous: nil, at: instant),
+            id: value.id, metadata: revisionRules.rebasedMetadata(value.metadata, previous: nil, at: instant),
             allocation: value.allocation, money: value.money, kind: value.kind, reason: value.reason)
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations

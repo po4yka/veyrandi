@@ -1,11 +1,25 @@
+import Foundation
 import VeyrandiCore
 
 struct MacEntryInput {
+    let id = UUID()
+
+    enum Submission {
+        case saved, recovery
+    }
+
+    mutating func release(submittedID: UUID) -> Bool {
+        guard id == submittedID else { return false }
+        self = MacEntryInput()
+        return true
+    }
+
     var source: AccountUnit?
     var account = ""
     var code = Currency.eur.code
     var amount = ""
     var note = ""
+    var failed = false
 
     var hasExpenseDraft: Bool { source != nil && (!amount.isEmpty || !note.isEmpty) }
 
@@ -19,14 +33,14 @@ struct MacEntryInput {
 }
 
 struct MacWindowDrafts {
-    private var inputs: [SpaceID: MacEntryInput] = [:]
+    private var inputs: [UUID: MacEntryInput] = [:]
 
-    subscript(space: SpaceID) -> MacEntryInput {
-        get { inputs[space] ?? MacEntryInput() }
-        set { inputs[space] = newValue }
+    subscript(store: UUID) -> MacEntryInput {
+        get { inputs[store] ?? MacEntryInput() }
+        set { inputs[store] = newValue }
     }
 
-    mutating func finish(in space: SpaceID) {
-        inputs[space] = nil
+    mutating func finish(in store: UUID) {
+        inputs[store] = nil
     }
 }

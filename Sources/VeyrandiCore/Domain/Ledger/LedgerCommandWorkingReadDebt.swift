@@ -11,20 +11,21 @@ extension LedgerCommandWorkingRead {
 
     private mutating func acceptDebtRepayment(_ value: ReviewedDebtSettlement, at instant: Date) throws {
         try value.requireCurrentDay(at: instant)
-        let projection = try DebtRepaymentProjection.evaluate(value, in: sourceBook)
+        let projection = try sourceBook.repaymentProjection(for: value)
         guard !projection.requiresOverpaymentConfirmation || value.confirmedOverpayment else {
             throw DomainValidationError.invalidState("debt overpayment confirmation required")
         }
-        let event = try rebasedEvent(value.event, previous: nil, at: instant)
+        let event = try revisionRules.rebasedEvent(value.event, previous: nil, at: instant)
         let original = value.settlement.settlement
         let settlement = try DebtSettlement(
-            id: original.id, metadata: rebasedMetadata(original.metadata, previous: nil, at: instant),
+            id: original.id, metadata: revisionRules.rebasedMetadata(original.metadata, previous: nil, at: instant),
             debt: original.debt, kind: original.kind, amounts: original.amounts)
         let dated = DatedDebtSettlement(
             settlement, date: value.settlement.date, actualParts: value.settlement.actualParts)
         let debt = try Debt(
             id: value.source.debt.id,
-            metadata: rebasedMetadata(value.source.debt.metadata, previous: value.source.debt.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(
+                value.source.debt.metadata, previous: value.source.debt.metadata, at: instant),
             definition: value.source.debt.definition)
         let plan = try DebtPlan(
             debt: debt, opened: value.source.opened, terms: value.source.terms,
@@ -45,7 +46,7 @@ extension LedgerCommandWorkingRead {
         }
         let debt = try Debt(
             id: value.debt.id,
-            metadata: rebasedMetadata(value.debt.metadata, previous: old?.debt.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(value.debt.metadata, previous: old?.debt.metadata, at: instant),
             definition: value.debt.definition)
         let updated = try DebtPlan(
             debt: debt, opened: value.opened, terms: value.terms, settlements: value.settlements,
@@ -56,7 +57,7 @@ extension LedgerCommandWorkingRead {
 
 extension LedgerCommandWorkingRead {
     mutating func acceptDebtSettlementChange(
-        _ value: ReviewedDebtSettlementChange, command: ScopedReference<CommandResult>, at instant: Date
+        _ value: ReviewedDebtSettlementChange, command: ScopedReference<CommandReceipt>, at instant: Date
     ) throws {
         try value.requireCurrentDay(at: instant)
         guard sourceBook.generation == value.basis.storeGeneration, sourceBook.spaceID == value.basis.spaceID else {
@@ -74,7 +75,7 @@ extension LedgerCommandWorkingRead {
             try requireWithinOutstanding(dated, source: value.source, basis: value.basis)
             let record = dated.settlement
             let accepted = try DebtSettlement(
-                id: record.id, metadata: rebasedMetadata(record.metadata, previous: nil, at: instant),
+                id: record.id, metadata: revisionRules.rebasedMetadata(record.metadata, previous: nil, at: instant),
                 debt: record.debt, kind: record.kind, amounts: record.amounts)
             settlements = value.source.settlements + [.init(accepted, date: dated.date, reason: dated.reason)]
         case .reversal(let id):
@@ -83,7 +84,7 @@ extension LedgerCommandWorkingRead {
         let source = value.source
         let debt = try Debt(
             id: source.debt.id,
-            metadata: rebasedMetadata(source.debt.metadata, previous: source.debt.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(source.debt.metadata, previous: source.debt.metadata, at: instant),
             definition: source.debt.definition)
         debts.upsert(
             try DebtPlan(
@@ -115,24 +116,25 @@ extension LedgerCommandWorkingRead {
 
     private mutating func reversedSettlements(
         _ value: ReviewedDebtSettlementChange, id: EntityID<DebtSettlement>,
-        command: ScopedReference<CommandResult>, at instant: Date
+        command: ScopedReference<CommandReceipt>, at instant: Date
     ) throws -> [DatedDebtSettlement] {
         guard
             let dated = value.source.settlements.first(where: { $0.settlement.id == id }),
             dated.settlement.metadata.state.hasFinancialEffect
         else { throw DomainValidationError.debtSettlementUnavailable }
         let removed = LifecycleState.trashed(removedAt: instant)
-        if let event = try value.cashEvent(in: sourceBook) {
+        if let event = try sourceBook.cashEvent(for: value) {
             let group = try TrashGroup(
                 id: .init(command.id.rawValue), metadata: RecordMetadata(spaceID: spaceID, createdAt: instant),
-                members: Set(event.ownedReferences), removedAt: instant, removalCommand: command)
-            events.upsert(try rebasedEvent(event, previous: event, at: instant, state: removed), id: \.id)
+                members: Set(LedgerEntityReference.owned(by: event)), removedAt: instant, removalCommand: command)
+            events.upsert(try revisionRules.rebasedEvent(event, previous: event, at: instant, state: removed), id: \.id)
             trash.append(try LedgerTrashEntry(group: group, priorEvents: [event]))
         }
         let record = dated.settlement
         let reversed = try DebtSettlement(
             id: record.id,
-            metadata: rebasedMetadata(record.metadata, previous: record.metadata, at: instant, state: removed),
+            metadata: revisionRules.rebasedMetadata(
+                record.metadata, previous: record.metadata, at: instant, state: removed),
             debt: record.debt, kind: record.kind, amounts: record.amounts)
         return value.source.settlements.map {
             $0.settlement.id == id

@@ -57,24 +57,31 @@ let package = Package(
             dependencies: ["VeyrandiCLI", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPersistence"],
             swiftSettings: swiftSettings
         ),
-        .testTarget(name: "VeyrandiMotionTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
+        .testTarget(
+            name: "VeyrandiMotionTests", dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiUI"],
+            swiftSettings: swiftSettings),
         .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
         .testTarget(
             name: "VeyrandiCardTests",
-            dependencies: ["VeyrandiCore", "VeyrandiUI"],
+            dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiUI"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "VeyrandiShellTests", dependencies: ["VeyrandiUI", "VeyrandiPersistence"],
+            name: "VeyrandiShellTests",
+            dependencies: [
+                "VeyrandiCore", "VeyrandiApplication", "VeyrandiIntegrations", "VeyrandiUI", "VeyrandiPersistence",
+            ],
             swiftSettings: swiftSettings),
         .testTarget(
             name: "VeyrandiApplicationTests",
-            dependencies: ["VeyrandiApplication"],
+            dependencies: ["VeyrandiCore", "VeyrandiIntegrations", "VeyrandiPersistence", "VeyrandiApplication"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "VeyrandiIntegrationsTests",
-            dependencies: ["VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiPersistence", "VeyrandiUI"],
+            dependencies: [
+                "VeyrandiCore", "VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiPersistence", "VeyrandiUI",
+            ],
             swiftSettings: swiftSettings
         ),
         .testTarget(

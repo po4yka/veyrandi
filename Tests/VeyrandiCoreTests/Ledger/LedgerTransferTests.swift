@@ -231,7 +231,7 @@ struct LedgerTransferTests {
     func sideEventsReconcileWithTransfer() throws {
         let outgoingSpace = try LedgerFixture()
         let incomingSpace = try LedgerFixture()
-        let transferID = EntityID<CrossSpaceTransfer>()
+        let transferID = EntityID<TransferCorrelation>()
         let sourceEventID = EntityID<LedgerEvent>()
         let destinationEventID = EntityID<LedgerEvent>()
         let source = try TransferSide(
@@ -288,7 +288,7 @@ struct LedgerTransferTests {
     func removedSideEventFails() throws {
         let outgoingSpace = try LedgerFixture()
         let incomingSpace = try LedgerFixture()
-        let transferID = EntityID<CrossSpaceTransfer>()
+        let transferID = EntityID<TransferCorrelation>()
         let sourceEventID = EntityID<LedgerEvent>()
         let destinationEventID = EntityID<LedgerEvent>()
         let source = try TransferSide(
@@ -348,7 +348,7 @@ struct LedgerTransferTests {
             purpose: .transferPrincipal, amount: Money("100", currency: .eur)
         )
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
-        let correlation = EntityID<CrossSpaceTransfer>()
+        let correlation = EntityID<TransferCorrelation>()
         let annotations = LedgerEventAnnotations(
             transferTopology: .bilateralSide(correlation: correlation, direction: .outgoing))
         let content = LedgerEventContent(
@@ -371,7 +371,7 @@ struct LedgerTransferTests {
     }
 
     private func sideEvent(
-        _ fixture: LedgerFixture, id: EntityID<LedgerEvent>, correlation: EntityID<CrossSpaceTransfer>,
+        _ fixture: LedgerFixture, id: EntityID<LedgerEvent>, correlation: EntityID<TransferCorrelation>,
         direction: TransferDirection, amount: String, state: LifecycleState = .active
     ) throws -> LedgerEvent {
         let value = try Money(amount, currency: .eur)

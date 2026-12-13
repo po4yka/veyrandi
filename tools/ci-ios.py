@@ -3,7 +3,6 @@
 import argparse
 import collections
 import contextlib
-import errno
 import fcntl
 import importlib.util
 import hashlib
@@ -13,7 +12,6 @@ import pathlib
 import platform
 import plistlib
 import re
-import select
 import shutil
 import signal
 import stat
@@ -25,6 +23,9 @@ import time
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import ci_processes  # noqa: E402
+
 UI_BUNDLE = "VeyrandiUITests"
 BATCH_COUNT = 8
 NATIVE_LANES = (*(f"ui-{index}" for index in range(BATCH_COUNT)), "unit", "e2e", "snapshot", "ipad")
@@ -664,77 +665,6 @@ def execution_command(derived, output, device, lane, expected, result):
     return command + ["test-without-building"]
 
 
-def known_process_state(state):
-    # macOS ps shows "?E" for a process that is still exiting; it is live until it becomes a zombie.
-    return state[0] in "ADILRSTUWXZ" or (state[0] == "?" and "E" in state[1:])
-
-
-def owned_direct_child_is_zombie(process):
-    if process.returncode is not None:
-        raise ValueError("Refuse late-exit proof after the owned child was reaped.")
-    snapshot = subprocess.run(["ps", "-p", str(process.pid), "-o", "pid=,ppid=,pgid=,uid=,stat="],
-                              capture_output=True, text=True, timeout=1, check=True,
-                              env=dict(os.environ, COMMAND_MODE="unix2003"))
-    fields = snapshot.stdout.split()
-    if len(fields) != 5 or not all(value.isdecimal() for value in fields[:4]) or not fields[4]:
-        raise ValueError("Owned direct-child exit proof is malformed or not unique.")
-    if list(map(int, fields[:4])) != [process.pid, os.getpid(), process.pid, os.geteuid()]:
-        raise ValueError("Owned direct-child exit proof has a different identity.")
-    if not known_process_state(fields[4]):
-        raise ValueError("Owned direct-child exit proof contains an unknown process state.")
-    return process.returncode is None and fields[4].startswith("Z")
-
-
-def observe_owned_exit(process, timeout):
-    # Keep the exited leader unreaped, so its PID/group cannot be recycled during cleanup.
-    with contextlib.closing(select.kqueue()) as queue:
-        event = select.kevent(process.pid, filter=select.KQ_FILTER_PROC,
-                              flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT, fflags=select.KQ_NOTE_EXIT)
-        events = queue.control([event], 1, timeout)
-        if not events:
-            raise subprocess.TimeoutExpired(process.args, timeout)
-        result = events[0]
-        if result.flags & select.KQ_EV_ERROR:
-            error = OSError(result.data, "Owned child exit observation failed.")
-            if (result.data == errno.ESRCH and result.ident == process.pid
-                    and result.filter == select.KQ_FILTER_PROC and result.fflags & select.KQ_NOTE_EXIT):
-                try:
-                    if owned_direct_child_is_zombie(process):
-                        return  # Only observation is complete; group cleanup still owns reaping.
-                except subprocess.TimeoutExpired:
-                    raise  # Preserve both metadata and admitted-phase deadlines.
-                except (OSError, ValueError, subprocess.SubprocessError) as proof_error:
-                    error.add_note("Late-exit proof failed: " + str(proof_error))
-            raise error
-        if result.ident != process.pid or result.filter != select.KQ_FILTER_PROC or not result.fflags & select.KQ_NOTE_EXIT:
-            raise ValueError("Owned child exit observation returned a different event.")
-
-
-def owned_group_has_live_members(process):
-    if process.returncode is not None:
-        raise ValueError("Refuse group cleanup after the owned leader was reaped.")
-    snapshot = subprocess.run(["ps", "-g", str(process.pid), "-o", "pid=,pgid=,uid=,stat="],
-                              capture_output=True, text=True, timeout=1, check=True,
-                              env=dict(os.environ, COMMAND_MODE="unix2003"))
-    members = []
-    for line in snapshot.stdout.splitlines():
-        fields = line.split()
-        if len(fields) != 4 or not all(value.isdecimal() for value in fields[:3]) or not fields[3]:
-            raise ValueError("Owned group metadata is malformed.")
-        pid, group, uid = map(int, fields[:3])
-        if group != process.pid:
-            raise ValueError("Owned group metadata contains a different process group.")
-        members.append((pid, uid, fields[3]))
-    if sum(pid == process.pid for pid, _uid, _state in members) != 1:
-        raise ValueError("Owned group metadata lacks its unreaped leader.")
-    if any(uid != os.geteuid() for _pid, uid, _state in members):
-        raise PermissionError("Owned group metadata contains a different effective user.")
-    unknown = [(pid, state[:16]) for pid, _uid, state in members if not known_process_state(state)]
-    if unknown:
-        raise ValueError("Owned group metadata contains an unknown process state: " + repr(unknown[:8]))
-    return any(not state.startswith("Z") for _pid, _uid, state in members)
-
-
 def stop_owned_group(process):
     with defer_phase_deadline(sys.exception()):
         # start_new_session fixes this group to the direct child's PID; never use our group.
@@ -748,7 +678,7 @@ def stop_owned_group(process):
                     for number in (signal.SIGINT, signal.SIGTERM)}
         try:
             for number, allowance in ((signal.SIGINT, 2), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
-                if not owned_group_has_live_members(process):
+                if not ci_processes.owned_group_has_live_members(process):
                     break
                 try:
                     os.killpg(group, number)
@@ -757,7 +687,7 @@ def stop_owned_group(process):
                 except OSError as error:
                     if isinstance(error, PermissionError):
                         try:
-                            if not owned_group_has_live_members(process):
+                            if not ci_processes.owned_group_has_live_members(process):
                                 break  # A live descendant can exit between the snapshot and signal.
                         except (OSError, ValueError, subprocess.SubprocessError) as observation_error:
                             error.add_note("Owned group denial recheck failed: " + str(observation_error))
@@ -765,13 +695,13 @@ def stop_owned_group(process):
                     raise
                 deadline = time.monotonic() + allowance
                 while time.monotonic() < deadline:
-                    if not owned_group_has_live_members(process):
+                    if not ci_processes.owned_group_has_live_members(process):
                         break
                     time.sleep(min(0.02, max(0, deadline - time.monotonic())))
                 else:
                     continue
                 break
-            if owned_group_has_live_members(process):
+            if ci_processes.owned_group_has_live_members(process):
                 raise subprocess.TimeoutExpired("Owned process-group cleanup", 5)
             process.wait(timeout=1)
         except (OSError, ValueError, subprocess.SubprocessError) as group_error:
@@ -803,7 +733,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
         with owned_creation_receipt():
             process = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr,
                                        env=environment, start_new_session=True)
-        observe_owned_exit(process, timeout)
+        ci_processes.observe_owned_exit(process, timeout)
     except BaseException as caught:
         error = caught
         if on_timeout and isinstance(caught, subprocess.TimeoutExpired) and caught.cmd == command:

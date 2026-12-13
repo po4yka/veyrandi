@@ -34,6 +34,7 @@
                 }
             }
             .nativePurchaseCheckRequests()
+            .environment(RouteDestination { AnyView(ShellRouteView(route: $0)) })
             .environment(ledger)
             .environment(budgetNotice)
             .environment(recordNotice)

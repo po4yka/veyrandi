@@ -6,6 +6,7 @@
 
     struct NativeBankImportSheet: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var session: NativeBankImportSession?
@@ -15,6 +16,8 @@
                 Group {
                     if let session {
                         content(session)
+                    } else if files == nil {
+                        Text.shell("The file could not be read.")
                     } else {
                         ProgressView()
                     }
@@ -41,8 +44,8 @@
                 session?.step == .review || session?.isReading == true || session?.canClose == false
             )
             .task {
-                guard session == nil else { return }
-                let model = NativeBankImportSession(ledger: ledger)
+                guard session == nil, let files else { return }
+                let model = NativeBankImportSession(ledger: ledger, files: files)
                 let parts = Calendar(identifier: .gregorian).dateComponents(
                     [.year, .month, .day], from: ledger.instant(referenceDate))
                 if let year = parts.year, let month = parts.month, let day = parts.day {

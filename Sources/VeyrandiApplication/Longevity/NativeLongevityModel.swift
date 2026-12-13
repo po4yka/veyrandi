@@ -23,45 +23,55 @@ public struct NativeLongevityCount: Hashable, Sendable {
 }
 
 public struct NativeLongevityModel: Sendable {
-    public private(set) var record: NativeLongevityRecord
+    public enum Storage: Sendable, Equatable {
+        case missing, loaded, unavailable
+    }
+
+    public private(set) var storage: Storage = .unavailable
+    private var saved: NativeLongevityRecord?
+    public var record: NativeLongevityRecord { saved ?? NativeLongevityRecord() }
     public private(set) var saveFailed = false
     public private(set) var tables: NativeLifeTables
     public let models: [LongevityModel]
     public let healthy: NativeHealthyYears?
     public let timeUse: NativeTimeUse?
-    private let store: NativeLongevityStore?
+    private let locateStore: @Sendable () -> NativeLongevityStore?
+    private var store: NativeLongevityStore?
 
     public init(
-        store: NativeLongevityStore?, tables: NativeLifeTables, models: [LongevityModel] = [],
+        store: NativeLongevityStore, tables: NativeLifeTables, models: [LongevityModel] = [],
         healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil
     ) {
-        self.store = store
-        self.tables = Self.withSnapshot(tables, store: store)
+        self.init(locateStore: { store }, tables: tables, models: models, healthy: healthy, timeUse: timeUse)
+    }
+
+    public init(
+        locateStore: @escaping @Sendable () -> NativeLongevityStore?, tables: NativeLifeTables,
+        models: [LongevityModel] = [], healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil
+    ) {
+        self.locateStore = locateStore
+        self.tables = tables
         self.models = models
         self.healthy = healthy
         self.timeUse = timeUse
+        reload()
+    }
+
+    public mutating func reload() {
         do {
-            record = try store?.load() ?? NativeLongevityRecord()
+            if store == nil { store = locateStore() }
+            guard let store else { throw CocoaError(.fileReadUnknown) }
+            tables = Self.withSnapshot(tables, store: store)
+            saved = try store.load()
+            storage = saved == nil ? .missing : .loaded
+            saveFailed = false
         } catch {
             NativeFailureLog.record("life-time profile load", error)
-            record = NativeLongevityRecord()
+            storage = .unavailable
         }
     }
 
-    public var profile: LongevityProfile? { Self.profile(of: record) }
-
-    private static func profile(of record: NativeLongevityRecord) -> LongevityProfile? {
-        guard let stored = record.profile, let choice = LifeTableChoice(rawValue: stored.choice),
-            let source = LifeTableSource(rawValue: stored.source), let basis = LifeTableBasis(rawValue: stored.basis)
-        else { return nil }
-        var levels: [LongevityFactor: String] = [:]
-        for (name, level) in stored.levels {
-            if let factor = LongevityFactor(rawValue: name) { levels[factor] = level }
-        }
-        return LongevityProfile(
-            country: stored.country, birthYear: stored.birthYear, choice: choice, source: source, basis: basis,
-            levels: levels)
-    }
+    public var profile: LongevityProfile? { record.profileValue }
 
     public func estimate(on date: FinancialDate) -> Result<LongevityEstimate, LongevityGap> {
         estimate(of: record, on: date)
@@ -158,7 +168,7 @@ public struct NativeLongevityModel: Sendable {
     }
 
     public func outputs(time: NativeLifeTime?) -> SystemSurfaceLifeTimeSource? {
-        guard record.widget || record.reminder != nil, let count else { return nil }
+        guard storage == .loaded, record.widget || record.reminder != nil, let count else { return nil }
         return .init(
             days: count.days, counted: count.calculated, time: time, widget: record.widget, reminder: record.reminder)
     }
@@ -208,7 +218,7 @@ public struct NativeLongevityModel: Sendable {
     private func estimate(
         of record: NativeLongevityRecord, on date: FinancialDate
     ) -> Result<LongevityEstimate, LongevityGap> {
-        LongevityEngine.estimate(profile: Self.profile(of: record), tables: tables.tables, models: models, on: date)
+        LongevityEngine.estimate(profile: record.profileValue, tables: tables.tables, models: models, on: date)
     }
 
     private static func counted(
@@ -230,30 +240,26 @@ public struct NativeLongevityModel: Sendable {
 
     private mutating func write(_ next: NativeLongevityRecord) {
         do {
-            try store?.save(next)
-            record = next
+            guard let store, storage != .unavailable else { throw CocoaError(.fileWriteUnknown) }
+            try store.save(next, replacing: saved)
+            saved = next
+            storage = .loaded
             saveFailed = false
         } catch {
             NativeFailureLog.record("life-time profile save", error)
             saveFailed = true
+            storage = .unavailable
         }
     }
 }
 
 extension NativeLongevityModel {
-    public mutating func retrieve(_ response: Data, now: Date, zone: TimeZone) -> NativeLifeTableCheck {
-        guard let today = Self.day(now, in: zone) else { return .failed }
-        let release: NativeEurostatRelease
-        do {
-            release = try NativeEurostatRelease(data: response, retrieved: today)
-        } catch {
-            NativeFailureLog.record("life table retrieval", error)
-            return .failed
-        }
+    public mutating func retrieve(_ release: NativeEurostatRelease, now: Date, zone: TimeZone) -> NativeLifeTableCheck {
+        guard let snapshot = release.snapshot, let store else { return .failed }
         let merged = tables.merging(release.tables)
         guard merged.changed > 0 else { return .current }
         do {
-            try store?.saveSnapshot(.init(retrieved: today, response: response))
+            try store.saveSnapshot(snapshot)
         } catch {
             NativeFailureLog.record("life table snapshot save", error)
             return .failed
@@ -263,13 +269,10 @@ extension NativeLongevityModel {
         return .updated(merged.changed)
     }
 
-    private static func withSnapshot(_ tables: NativeLifeTables, store: NativeLongevityStore?) -> NativeLifeTables {
+    private static func withSnapshot(_ tables: NativeLifeTables, store: NativeLongevityStore) -> NativeLifeTables {
         do {
-            guard let snapshot = try store?.loadSnapshot() else { return tables }
-            return tables.merging(
-                try NativeEurostatRelease(data: snapshot.response, retrieved: snapshot.retrieved).tables
-            )
-            .tables
+            guard let release = try store.cachedRelease() else { return tables }
+            return tables.merging(release.tables).tables
         } catch {
             NativeFailureLog.record("life table snapshot load", error)
             return tables

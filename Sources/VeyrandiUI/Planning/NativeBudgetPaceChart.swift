@@ -33,7 +33,10 @@
             NativeChartReadout(
                 label: Text.shell("Spent"), money: pace.spent?.money, estimated: pace.spent?.isEstimated ?? false,
                 time: hours.flatMap {
-                    figures.text(FigureEntry(hours: $0.time.spent, money: pace.spent?.exact.value, as: .level))
+                    figures.text(
+                        FigureEntry(
+                            hours: $0.time.spent, money: pace.spent?.exact.value, as: .level,
+                            estimated: pace.spent?.isEstimated == true))
                 },
                 caption: OverviewPresentation.period(pace.period, locale: locale)
                     + (hours == nil ? " · " + pace.currency.code : "")

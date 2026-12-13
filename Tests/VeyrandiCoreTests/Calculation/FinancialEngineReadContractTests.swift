@@ -175,7 +175,8 @@ struct FinancialEngineReadContractTests {
         var records = FinancialPlanningRecords()
         records.obligations = planning.obligations
         records.coverage = planning.coverage
-        let evaluation = try planning.read.validatePlanning(
+        let evaluation = try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: planning.read,
             read: FinancialPlanningRead(basis: planning.read.basis, records: records), cutoff: fixture.day,
             reportingCurrency: .usd, currentReadBasis: planning.read.basis)
         #expect(evaluation.calendar.count == 300)
@@ -234,7 +235,8 @@ struct FinancialEngineReadContractTests {
         var records = FinancialPlanningRecords()
         records.obligations = [obligation]
         records.coverage = [coverage]
-        return try read.validatePlanning(
+        return try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: read,
             read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
             reportingCurrency: .usd, currentReadBasis: read.basis)
     }
@@ -305,7 +307,8 @@ struct FinancialEngineReadContractTests {
             spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
             openings: [fixture.opening], events: [try fixture.expense("10")])
         let read = try fixture.read(ledger: ledger)
-        let evaluation = try read.validatePlanning(
+        let evaluation = try FinancialPlanningEvaluation.evaluate(
+            ledgerRead: read,
             read: FinancialPlanningRead(basis: read.basis, records: FinancialPlanningRecords()),
             cutoff: fixture.day, reportingCurrency: .usd, currentReadBasis: read.basis)
         #expect(evaluation.calendar.isEmpty)

@@ -16,6 +16,7 @@ struct LedgerBookIndex: Hashable, Sendable {
     var splits = LedgerPositions<EntityID<ClassificationSplit>>()
     var refunds: [EntityID<EventComponent>: Set<Int>] = [:]
     var settlements: [EntityID<LedgerEvent>: Set<Int>] = [:]
+    var linkedRefunds: [Int] = []
     var byDate: [Int] = []
     var movements = LedgerPositions<EntityID<AccountMovement>>()
     var imported: Set<UUID> = []
@@ -34,6 +35,7 @@ struct LedgerBookIndex: Hashable, Sendable {
         for component in event.components { components[component.id] = position }
         for split in event.content.classifications { splits[split.id] = position }
         if let settled = event.content.annotations.settles { settlements[settled.id, default: []].insert(position) }
+        if !event.content.annotations.refundLinks.isEmpty { linkedRefunds.append(position) }
         for link in event.content.annotations.refundLinks {
             if let purchase = link.purchase { refunds[purchase.id, default: []].insert(position) }
         }
@@ -90,6 +92,17 @@ extension LedgerBook {
         return positions.sorted().map { eventRows[$0] }
     }
 
+    public var linkedRefunds: some Sequence<LedgerEvent> {
+        index.linkedRefunds.lazy.map { eventRows[$0] }
+    }
+
+    public func expenseDate(of component: EntityID<EventComponent>) -> FinancialDate? {
+        guard let position = index.components[component] else { return nil }
+        let event = eventRows[position]
+        guard event.components.contains(where: { $0.id == component && $0.purpose == .expense }) else { return nil }
+        return event.dates.financialDate
+    }
+
     public func recentEvents(asOf date: FinancialDate) -> some Sequence<LedgerEvent> {
         let start = index.firstPosition { eventRows[$0].dates.financialDate <= date }
         return index.byDate[start...].lazy.map { eventRows[$0] }.filter { $0.metadata.state.isActive }
@@ -120,6 +133,10 @@ extension LedgerBook {
     }
 
     public func position(of id: EntityID<LedgerEvent>) -> Int? { index.events[id] }
+
+    func event(containing component: EntityID<EventComponent>) -> LedgerEvent? {
+        index.components[component].map { eventRows[$0] }
+    }
 
     public func event(id: EntityID<LedgerEvent>) -> LedgerEvent? {
         index.events[id].map { eventRows[$0] }

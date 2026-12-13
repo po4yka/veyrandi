@@ -98,19 +98,3 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
         return valuation.date.days(to: day) > definition.freshnessDays
     }
 }
-
-extension LedgerCommandWorkingRead {
-    mutating func updateNoncash(_ value: NoncashPosition, at instant: Date) throws {
-        let old = noncash.first { $0.id == value.id }
-        if let old {
-            guard old.valuations.allSatisfy({ value.valuations.contains($0) }), old.metadata.state.isActive else {
-                throw DomainValidationError.invalidState("noncash valuation history")
-            }
-        }
-        noncash.upsert(
-            try .init(
-                id: value.id, metadata: rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
-                definition: value.definition, valuations: value.valuations, archivedOn: value.archivedOn),
-            id: \.id)
-    }
-}

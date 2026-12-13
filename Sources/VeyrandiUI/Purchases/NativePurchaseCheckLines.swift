@@ -14,6 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
+            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
             Section {
                 if hidden {
                     if check.independence == .unavailable(.noIndependenceInputs) {
@@ -35,7 +36,6 @@
             } header: {
                 Text.shell("Before you buy")
             }
-            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
         }
 
         @ViewBuilder private var results: some View {
@@ -241,12 +241,22 @@
                         } label: {
                             Text.shell("Extra cost")
                         }
-                        ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
-                            LabeledContent {
-                                Text(verbatim: text.money(payment.total)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
+                        NativeScheduleLine(
+                            points: preview.payments.prefix(3).map {
+                                NativeSchedulePoint(day: $0.day, amount: $0.total, estimated: false)
+                            })
+                        if preview.payments.count > 3 {
+                            DisclosureGroup {
+                                ForEach(preview.payments, id: \.day) { payment in
+                                    LabeledContent {
+                                        Text(verbatim: text.money(payment.total)).monospacedDigit()
+                                            .foregroundStyle(Lumen.secondaryInk)
+                                    } label: {
+                                        Text(verbatim: text.day(payment.day))
+                                    }
+                                }
                             } label: {
-                                Text(verbatim: text.day(payment.day))
+                                Text.shell("Payment schedule")
                             }
                         }
                     }
@@ -285,6 +295,7 @@
             case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
+            case .parts(.zeroPrincipal): Text.shell("The price is too low for this many payments.")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
             default: Text.shell("Not available: Set a pay basis")
             }

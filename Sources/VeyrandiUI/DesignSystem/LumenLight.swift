@@ -91,6 +91,7 @@
         let mood: LumenMood
         var fadesIn = false
         var optics = false
+        var splitScroll: LumenScroll?
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -143,7 +144,7 @@
                     Group {
                         if inSheet == false, plain {
                             Lumen.page.ignoresSafeArea()
-                            Light(mood: mood, animated: animated, scroll: scroll)
+                            Light(mood: mood, animated: animated, scroll: splitScroll ?? scroll)
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
                                 .animation(Motion.settle(Motion.reduced), value: onScreen)
                         }
@@ -154,11 +155,7 @@
                     }
                     .accessibilityHidden(true)
                 }
-                .onScrollGeometryChange(for: Double.self) { geometry in
-                    min(max((geometry.contentOffset.y + geometry.contentInsets.top) / LumenScroll.range, 0), 1)
-                } action: { _, value in
-                    scroll.value = value
-                }
+                .lumenScrollSource(splitScroll == nil ? scroll : nil)
                 .onAppear {
                     onScreen = true
                     hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
@@ -263,8 +260,22 @@
             modifier(LumenPageBackdrop(mood: .neutral, fadesIn: true))
         }
 
-        func lumenSplitPage() -> some View {
-            environment(\.lumenLightBehind, true).modifier(LumenPageBackdrop(mood: .neutral))
+        func lumenSplitPage(scroll: LumenScroll) -> some View {
+            environment(\.lumenLightBehind, true)
+                .modifier(LumenPageBackdrop(mood: .neutral, splitScroll: scroll))
+        }
+
+        @ViewBuilder
+        func lumenScrollSource(_ scroll: LumenScroll?) -> some View {
+            if let scroll {
+                onScrollGeometryChange(for: Double.self) { geometry in
+                    min(max((geometry.contentOffset.y + geometry.contentInsets.top) / LumenScroll.range, 0), 1)
+                } action: { _, value in
+                    scroll.value = value
+                }
+            } else {
+                self
+            }
         }
 
         func lumenSheet() -> some View {

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiPersistence
 
 struct NativeAgentInputTests {

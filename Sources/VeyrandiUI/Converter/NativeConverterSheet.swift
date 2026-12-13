@@ -12,10 +12,12 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.accessibilityReduceMotion) private var reduced
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
         @State private var enteredRate = ""
+        @State private var replacement = NativeRetainedNameInput()
         @State private var rateCleared = false
         @FocusState private var focus: Field?
         private enum Field { case amount, rate }
@@ -46,15 +48,19 @@
                         }
                     }
                 }
-                .onChange(of: [source, target]) {
-                    if !enteredRate.isEmpty {
-                        enteredRate = ""
-                        rateCleared = true
-                    }
+                .onChange(of: focus) { replacement.reset() }
+                .onChange(of: hidden) {
+                    focus = nil; replacement.reset()
                 }
                 .accessibilityIdentifier("native.converter")
                 .task { if session?.hasLoaded == false { await session?.load() } }
             }
+        }
+
+        private func clearManualRate() {
+            guard !enteredRate.isEmpty else { return }
+            enteredRate = ""
+            rateCleared = true
         }
 
         private var currencies: some View {
@@ -67,13 +73,19 @@
                 currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
                 currencyPicker("To currency", selection: $target, identifier: "native.converter.to")
                 Button {
-                    swap(&source, &target)
                     focus = nil
+                    clearManualRate()
+                    withAnimation(reduced || hidden ? nil : Motion.fade) {
+                        swap(&source, &target)
+                    }
                 } label: {
-                    Label {
+                    HStack {
                         Text.shell("Swap currencies")
-                    } icon: {
-                        Image(systemName: "arrow.up.arrow.down")
+                        Spacer()
+                        if !hidden, let source, let target {
+                            NativeEntryTransferThread(from: source, to: target)
+                                .contentTransition(.opacity)
+                        }
                     }
                 }
                 .accessibilityIdentifier("native.converter.swap")
@@ -82,8 +94,12 @@
 
         private func input(_ value: Binding<String>, field: Field) -> Binding<String> {
             Binding(
-                get: { hidden && focus != field ? "" : value.wrappedValue },
-                set: { if !hidden || focus == field { value.wrappedValue = $0 } })
+                get: { replacement.text(value.wrappedValue, hidden: hidden, focused: focus == field) },
+                set: { text in
+                    if let next = replacement.replace(text, hidden: hidden, focused: focus == field) {
+                        value.wrappedValue = next
+                    }
+                })
         }
 
         private var rateSection: some View {
@@ -103,7 +119,14 @@
         private func currencyPicker(
             _ title: LocalizedStringKey, selection: Binding<String?>, identifier: String
         ) -> some View {
-            Picker(selection: selection) {
+            let pair = Binding(
+                get: { selection.wrappedValue },
+                set: { code in
+                    guard selection.wrappedValue != code else { return }
+                    clearManualRate()
+                    selection.wrappedValue = code
+                })
+            return Picker(selection: pair) {
                 NativeCurrencyOptions(
                     identifier: identifier, excluding: selection.wrappedValue == source ? target : source)
             } label: {

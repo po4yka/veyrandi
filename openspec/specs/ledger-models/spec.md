@@ -1622,3 +1622,12 @@ The ledger SHALL distinguish an accepted operation from a missing review and kee
 #### Scenario: Long entry history
 - **WHEN** the person adds, edits or removes a record
 - **THEN** recent entries reflect the change without sorting the whole history on each request
+
+### Requirement: Revision-bound projections and retries
+
+Clients SHALL reuse the operation identity until the outcome is known and display projections from a consistent revision.
+
+#### Scenario: Revision-bound projections and retries
+
+- **WHEN** a save succeeds but its acknowledgement fails and the client retries
+- **THEN** the book holds one operation and its balances include its effect once

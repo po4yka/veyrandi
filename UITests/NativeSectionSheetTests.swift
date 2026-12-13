@@ -24,6 +24,26 @@ final class NativeSectionSheetTests: XCTestCase {
                 timeout: shellTimeout))
     }
 
+    func testHiddenConverterConcealsResultAndLifeTime() async {
+        let app = await trip(unit: "money", hidden: true)
+        tap(app.buttons["native.overview.trip.converter"], in: app)
+        let rate = app.textFields["native.converter.rate"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        rate.tap()
+        rate.typeText("2")
+        let amount = app.textFields["native.converter.amount"]
+        amount.tap()
+        amount.typeText("120")
+        let result = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "Rate entered for this calculation")
+        ).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(result.label.contains("Amounts are hidden"))
+        XCTAssertFalse(result.label.contains("240"))
+        XCTAssertFalse(app.shellElement("native.converter.lifeTime").exists)
+        XCTAssertFalse(app.shellElement("native.converter.result").exists)
+    }
+
     func testTripConverterStaysOpen() async {
         let app = await trip()
         tap(app.buttons["native.overview.trip.converter"], in: app)

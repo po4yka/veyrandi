@@ -70,13 +70,13 @@ public struct NativeAnalyticsEstimate: Hashable, Sendable {
 
     init(rows: [FinancialReportRow], income: ExactQuantity, expense: ExactQuantity, currency: Currency) throws {
         let inflow =
-            try NativeOverviewQualification.usesConversion(rows.filter(\.income), currency: currency)
-            || NativeOverviewQualification.wasRounded(income)
-        let outflow = try NativeOverviewQualification.spending(expense, rows: rows)
+            try ReportQualification.usesConversion(rows.filter(\.income), currency: currency)
+            || ReportQualification.wasRounded(income)
+        let outflow = try ReportQualification.spending(expense, rows: rows)
         self.init(
             income: inflow, expense: outflow,
             difference: try inflow || outflow
-                || NativeOverviewQualification.wasRounded(income.subtracting(expense)))
+                || ReportQualification.wasRounded(income.subtracting(expense)))
     }
 }
 
@@ -179,7 +179,7 @@ public enum NativeAnalyticsProjection {
 
     private static func accounts(report: FinancialReport, book: LedgerBook) throws -> [NativeAnalyticsAccountRow] {
         let names = Dictionary(uniqueKeysWithValues: book.accounts.map { ($0.id, $0.name) })
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: report.read.source.ledger)
         let rows: [(row: NativeAnalyticsAccountRow, total: ExactQuantity)] = try report.grouped(by: .account)
             .compactMap { group in
                 guard case .account(let account?) = group.key, let name = names[account.id] else { return nil }
@@ -188,7 +188,7 @@ public enum NativeAnalyticsProjection {
                 let row = try NativeAnalyticsAccountRow(
                     accountID: account.id, name: name,
                     expense: spending.allSatisfy { $0.value != nil } ? group.netSpending : nil,
-                    isEstimated: NativeOverviewQualification.spending(group.netSpending, rows: spending),
+                    isEstimated: ReportQualification.spending(group.netSpending, rows: spending),
                     events: NativeOverviewReportProjection.sources(spending),
                     life: .init(rows: spending, refunds: refunds))
                 return (row, group.netSpending)
@@ -262,8 +262,8 @@ public enum NativeAnalyticsProjection {
                 second: NativeOverviewReportProjection.categories(report: new, book: book),
                 zero: ExactQuantity(value: .zero, unit: new.totals.netSpending.unit)),
             estimates: .init(
-                previous: NativeOverviewQualification.spending(old.totals.netSpending, rows: old.rows),
-                current: NativeOverviewQualification.spending(new.totals.netSpending, rows: new.rows)),
+                previous: ReportQualification.spending(old.totals.netSpending, rows: old.rows),
+                current: ReportQualification.spending(new.totals.netSpending, rows: new.rows)),
             holdsImported: old.holdsImported || new.holdsImported,
             firstLife: .init(report: old), secondLife: .init(report: new)
         )

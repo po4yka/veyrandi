@@ -31,7 +31,8 @@ struct NativeInvestmentTradeTests {
         let bought = try await repository.commit(buyCommand, expectedBasis: before.basis, at: fixture.instant)
         let fifteen = try ExactDecimal("15"); let fullCost = try ExactRational(ExactDecimal("162"))
         let calculated = try InvestmentEngine.evaluate(
-            bought.read.ledger.capital.holdings[0], read: bought.read, cutoff: fixture.day, at: fixture.instant)
+            bought.read.ledger.capital.holdings[0], read: bought.read.investments, cutoff: fixture.day,
+            at: fixture.instant)
         #expect(calculated.holding.value?.quantity == fifteen)
         #expect(calculated.holding.value?.currentBasis?.value == fullCost)
         let reopened = try SwiftDataLedgerRepository(
@@ -45,7 +46,8 @@ struct NativeInvestmentTradeTests {
         let sold = try await reopened.commit(
             command(sell, fixture: fixture), expectedBasis: bought.read.basis, at: fixture.instant)
         let holding = sold.read.ledger.capital.holdings[0]
-        let current = try InvestmentEngine.evaluate(holding, read: sold.read, cutoff: fixture.day, at: fixture.instant)
+        let current = try InvestmentEngine.evaluate(
+            holding, read: sold.read.investments, cutoff: fixture.day, at: fixture.instant)
         let twelve = try ExactDecimal("12"); let remaining = try ExactRational(ExactDecimal("132"))
         let gain = try ExactRational(ExactDecimal("14"))
         #expect(current.holding.value?.quantity == twelve)

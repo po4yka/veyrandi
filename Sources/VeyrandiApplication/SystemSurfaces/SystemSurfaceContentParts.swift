@@ -189,7 +189,7 @@ struct SystemSurfaceContentParts {
     }
 
     private func converts(_ rows: [FinancialReportRow]) -> Bool {
-        NativeOverviewQualification.usesConversion(rows, currency: reporting)
+        ReportQualification.usesConversion(rows, currency: reporting)
     }
 
     static func amount(_ quantity: ExactQuantity, estimated: Bool) throws -> SystemSurfaceAmount {

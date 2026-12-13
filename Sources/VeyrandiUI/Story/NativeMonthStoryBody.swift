@@ -144,8 +144,7 @@
                 }
                 Divider()
                 Button {
-                    analytics?.range = .month
-                    analytics?.anchor = story.period.start
+                    analytics?.selectMonth(starting: story.period.start)
                     shell?.open(.analytics(.cashFlow))
                 } label: {
                     Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)

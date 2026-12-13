@@ -472,6 +472,7 @@ class CacheGuardTests(unittest.TestCase):
         (checkout / "tools").mkdir(parents=True)
         self.script = checkout / "tools/ci-ios.py"
         self.script.write_bytes((ROOT / "tools/ci-ios.py").read_bytes())
+        (checkout / "tools/ci_processes.py").write_bytes((ROOT / "tools/ci_processes.py").read_bytes())
         baseline = checkout / "Baselines/reference.png"
         baseline.parent.mkdir()
         baseline.write_bytes(b"synthetic baseline before explicit recording")
@@ -1131,11 +1132,11 @@ class AdmittedPhaseTests(unittest.TestCase):
         class Queue:
             def control(_queue, events, _count, _timeout):
                 event = events[0]
-                return [self.module.select.kevent(
+                return [self.module.ci_processes.select.kevent(
                     event.ident + identity,
                     filter=event.filter if filter_value is None else filter_value,
-                    flags=self.module.select.KQ_EV_ERROR,
-                    fflags=self.module.select.KQ_NOTE_EXIT if note_exit else 0, data=error)]
+                    flags=self.module.ci_processes.select.KQ_EV_ERROR,
+                    fflags=self.module.ci_processes.select.KQ_NOTE_EXIT if note_exit else 0, data=error)]
             def close(_queue):
                 pass
         return Queue()
@@ -1164,7 +1165,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                     row = " ".join(map(str, fields))
                     rows = {"missing": "", "duplicate": row + "\n" + row, "malformed": "unparseable"}
                     return subprocess.CompletedProcess(command, 0, rows.get(kind, row), "")
-                with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+                with patch.object(self.module.ci_processes.select, "kqueue", return_value=self.observation_error_queue()), \
                      patch.object(self.module.subprocess, "run", side_effect=metadata):
                     expected = subprocess.TimeoutExpired if kind == "timeout" else ProcessLookupError
                     with self.assertRaises(expected) as error:
@@ -1201,7 +1202,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                     return original_run(command, **kwargs)
                 previous = signal.signal(signal.SIGTERM, self.module.cancel)
                 try:
-                    with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+                    with patch.object(self.module.ci_processes.select, "kqueue", return_value=self.observation_error_queue()), \
                          patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
                          patch.object(self.module.subprocess, "run", side_effect=metadata), \
                          patch.object(self.module.signal, "setitimer", side_effect=timer), \
@@ -1234,7 +1235,7 @@ class AdmittedPhaseTests(unittest.TestCase):
         def metadata(command, **kwargs):
             if command[:2] == ["ps", "-p"]: proofs.append(command)
             return original_run(command, **kwargs)
-        with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+        with patch.object(self.module.ci_processes.select, "kqueue", return_value=self.observation_error_queue()), \
              patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
              patch.object(self.module.subprocess, "run", side_effect=metadata), \
              patch.object(self.module.os, "killpg") as group_signal:
@@ -1249,7 +1250,7 @@ class AdmittedPhaseTests(unittest.TestCase):
 
     def test_other_kqueue_events_never_consult_direct_child_exit_proof(self):
         original = self.module.subprocess.run
-        cases = [{"identity": 1}, {"filter_value": self.module.select.KQ_FILTER_READ},
+        cases = [{"identity": 1}, {"filter_value": self.module.ci_processes.select.KQ_FILTER_READ},
                  {"note_exit": False}, {"error": errno.EPERM}]
         for case in cases:
             with self.subTest(event=case):
@@ -1257,7 +1258,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                 def metadata(command, *, proofs=proofs, **kwargs):
                     if command[:2] == ["ps", "-p"]: proofs.append(command)
                     return original(command, **kwargs)
-                with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue(**case)), \
+                with patch.object(self.module.ci_processes.select, "kqueue", return_value=self.observation_error_queue(**case)), \
                      patch.object(self.module.subprocess, "run", side_effect=metadata):
                     with self.assertRaises(OSError) as error:
                         self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2,
@@ -1285,10 +1286,10 @@ class AdmittedPhaseTests(unittest.TestCase):
     def test_an_exiting_macos_process_is_a_known_live_state(self):
         for state in ("Ss", "R+", "Z", "?E", "?Es"):
             with self.subTest(state=state):
-                self.assertTrue(self.module.known_process_state(state))
+                self.assertTrue(self.module.ci_processes.known_process_state(state))
         for state in ("?", "?s", "Q", "E"):
             with self.subTest(state=state):
-                self.assertFalse(self.module.known_process_state(state))
+                self.assertFalse(self.module.ci_processes.known_process_state(state))
 
     def test_owned_metadata_queries_only_the_exact_group_and_keeps_child_status(self):
         original_spawn = self.module.subprocess.Popen
