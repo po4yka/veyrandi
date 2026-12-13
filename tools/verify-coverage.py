@@ -48,12 +48,18 @@ def production_lines(report, sources, excluded):
             name = os.path.realpath(file["filename"])
             if not name.startswith(prefix):
                 continue
-            measured.add(name[len(prefix):])
-            if name[len(prefix):] in excluded:
+            relative = name[len(prefix):]
+            if relative in measured:
+                raise ValueError(f"duplicate coverage for {relative}")
+            measured.add(relative)
+            if relative in excluded:
                 continue
             lines = file["summary"]["lines"]
-            count += lines["count"]
-            covered += lines["covered"]
+            total, hits = lines["count"], lines["covered"]
+            if type(total) is not int or type(hits) is not int or total <= 0 or not 0 <= hits <= total:
+                raise ValueError(f"invalid line totals for {relative}")
+            count += total
+            covered += hits
     return count, covered, measured
 
 
@@ -102,6 +108,8 @@ def main():
     try:
         policy = json.loads(arguments.floor_file.read_text())
         floor = float(policy["lines"])
+        if not 0 <= floor <= 100:
+            raise ValueError("invalid coverage floor")
         excluded = set(policy.get("excludedFiles", []))
         sources = arguments.sources.resolve()
         absent = sorted(name for name in excluded if not (sources / name).is_file())

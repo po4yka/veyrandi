@@ -52,6 +52,28 @@ class CoverageFloorTests(unittest.TestCase):
         self.assertIn("80.00", result.stderr)
         self.assertIn("79/100", result.stderr)
 
+    def test_non_finite_or_out_of_range_floors_fail(self):
+        report = self.report(entry(self.path("Sources/Core/A.swift"), 100, 100))
+        for floor in (float("nan"), -1, 101):
+            with self.subTest(floor=floor):
+                result = self.run_check(report, floor)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("invalid coverage floor", result.stderr)
+
+    def test_duplicate_files_and_invalid_line_totals_cannot_raise_coverage(self):
+        first = entry(self.path("Sources/Core/A.swift"), 100, 100)
+        second = self.path("Sources/Core/B.swift")
+        (self.sources / "Core/B.swift").write_text("func cost() -> Int { 0 }")
+        for report in (self.report(first, first, entry(second, 10, 0)),
+                       self.report(first, entry(second, 0, 0)),
+                       self.report(first, entry(second, 10, 11)),
+                       self.report(first, entry(second, -1, 0)),
+                       self.report(first, entry(second, 1, float("nan")))):
+            with self.subTest(report=report):
+                result = self.run_check(report, 95)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Core/", result.stderr)
+
     def test_files_outside_the_sources_directory_do_not_count(self):
         result = self.run_check(
             self.report(
