@@ -13,8 +13,16 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         NativeFailureLogSink.install()
+        readItems()
+    }
+
+    private func readItems() {
+        guard !completed, work == nil else { return }
         show(.loading)
-        work = Task { [weak self] in await self?.receive() }
+        work = Task { [weak self] in
+            await self?.receive()
+            self?.work = nil
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -25,21 +33,26 @@ final class ShareViewController: UIViewController {
 
     private func receive() async {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
-        var texts: [String] = []
+        guard items.allSatisfy({ $0.attachments?.isEmpty == false }) else {
+            show(.readFailed)
+            return
+        }
+        var texts: [String?] = []
         for provider in items.flatMap({ $0.attachments ?? [] }) {
             guard !Task.isCancelled else { return }
-            if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
-                let text = await provider.load(String.self)
-            {
-                texts.append(text)
-            } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-                let url = await provider.load(URL.self)
-            {
-                texts.append(url.absoluteString)
+            if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+                texts.append(await provider.load(String.self))
+            } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+                texts.append(await provider.load(URL.self)?.absoluteString)
+            } else {
+                texts.append(nil)
             }
         }
         guard !Task.isCancelled, !completed else { return }
-        let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let text = NativeMessageCaptureRequest.sharedText(texts) else {
+            show(.readFailed)
+            return
+        }
         pending = (text, Date())
         submit()
     }
@@ -55,7 +68,10 @@ final class ShareViewController: UIViewController {
 
     private func show(_ state: ShareResult.State) {
         let result = ShareResult(
-            state: state, done: { [weak self] in self?.finish(state) }, retry: { [weak self] in self?.submit() })
+            state: state, done: { [weak self] in self?.finish(state) },
+            retry: { [weak self] in
+                if case .readFailed = state { self?.readItems() } else { self?.submit() }
+            })
         if let host {
             host.rootView = result
             return
@@ -75,7 +91,7 @@ final class ShareViewController: UIViewController {
         work?.cancel()
         switch state {
         case .loading: extensionContext?.cancelRequest(withError: CocoaError(.userCancelled))
-        case .result: extensionContext?.completeRequest(returningItems: nil)
+        case .readFailed, .result: extensionContext?.completeRequest(returningItems: nil)
         }
     }
 }
@@ -125,7 +141,7 @@ private final class ShareTransfer<Value: Transferable & Sendable> {
 
 private struct ShareResult: View {
     enum State {
-        case loading
+        case loading, readFailed
         case result(NativeMessageCaptureStore.Submission)
     }
 
@@ -139,6 +155,9 @@ private struct ShareResult: View {
                 switch state {
                 case .loading:
                     ProgressView()
+                case .readFailed:
+                    Text("Could not read all shared items. Nothing was saved.")
+                    Button("Retry", action: retry)
                 case .result(.unavailable):
                     Text("The message could not be saved.")
                     Button("Retry", action: retry)
@@ -157,7 +176,7 @@ private struct ShareResult: View {
                 switch state {
                 case .loading:
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: done) }
-                case .result:
+                case .readFailed, .result:
                     ToolbarItem(placement: .confirmationAction) { Button("Done", action: done) }
                 }
             }

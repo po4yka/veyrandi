@@ -78,6 +78,13 @@ struct NativeMessageCaptureTests {
         }
     }
 
+    @Test func sharingRequiresEveryItemBeforePreparingTheMessage() {
+        #expect(NativeMessageCaptureRequest.sharedText([]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText(["Paid 5 EUR", nil]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText([nil, "Paid 5 EUR"]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText([" Paid 5 EUR", "Lunch "]) == "Paid 5 EUR\nLunch")
+    }
+
     @Test func submissionDistinguishesStorageFailureAndShortenedInput() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

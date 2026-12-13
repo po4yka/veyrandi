@@ -12,6 +12,12 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         self.receivedAt = receivedAt
     }
 
+    public static func sharedText(_ items: [String?]) -> String? {
+        let loaded = items.compactMap { $0 }
+        guard !loaded.isEmpty, loaded.count == items.count else { return nil }
+        return loaded.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func limited(_ text: String) -> String {
         let head = text.prefix(NativeCaptureInput.textLimit)
         guard head.endIndex != text.endIndex else { return text }
