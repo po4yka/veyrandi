@@ -46,6 +46,9 @@
                 try hours("30"), money: try hours("600"), estimated: true,
                 figures: figures(try flat(), locale: russian))
             #expect(russian?.spoken.hasPrefix("Осталось примерно") == true)
+            let estimate = try #require(NativeBudgetFigure(try euros("410.47"), converted: true))
+            #expect(NativeBudgetPaceText.over(estimate, locale: english, spoken: true).hasPrefix("Over about "))
+            #expect(NativeBudgetPaceText.left(estimate, locale: english, spoken: true).hasPrefix("About "))
             let money = FigureRenderer(selected: false, lifeTime: try flat(), hidden: false, locale: english)
             #expect(
                 NativeBudgetPaceText.status(try hours("30"), money: try hours("600"), estimated: false, figures: money)
@@ -275,6 +278,9 @@
             #expect(shown.count == 4)
             #expect(shown[3].shown == "+30 min")
             #expect(readout(try raised()).month(figures(try raised())) == nil)
+            let marked = try #require(
+                readout(flat).month(figures(flat), estimates: .init(expense: true, average: true)))
+            #expect(marked.map { $0.shown.hasPrefix("\u{2248}") } == [true, false, true, false])
         }
 
         @Test("The budget sentence names a time limit as a whole phrase")
@@ -286,6 +292,216 @@
             let flat = try flat()
             #expect(figures(flat).times(entries)?.map(\.limit.shown) == ["20\u{2011}hour", "2.5\u{2011}day"])
             #expect(figures(flat, locale: russian).times(entries)?.map(\.limit.shown) == ["20 часов", "2,5 дня"])
+        }
+    }
+
+    extension NativeLifeTimeBlockTests {
+        private func report(_ parts: [NativeLifeTimePart]) -> NativeLifeTimeReportParts {
+            NativeLifeTimeReportParts(parts: parts, incomeComplete: true, expenseComplete: true)
+        }
+
+        private func place(_ name: String, _ amount: String, day: Int) throws -> NativePlaceRow {
+            NativePlaceRow(
+                id: EntityID<Place>(), name: name, address: nil, location: try GeoLocation(latitude: 1, longitude: 1),
+                total: try euros(amount), isEstimated: false, recordCount: 1, latestRecord: try september(day),
+                category: nil, hasOtherCategories: false, events: [],
+                life: report([try part(.expense, amount, day: day)]))
+        }
+
+        @Test("Places rank by time with each record valued at its own date")
+        func placesOrder() throws {
+            let time = try pay("10", then: "20", from: september(10))
+            let places = [try place("Market", "400", day: 20), try place("Cafe", "300", day: 2)]
+            let ranked = NativePlacesList.ranked(places, figures: figures(time))
+            #expect(ranked.places.map(\.name) == ["Cafe", "Market"])
+            #expect(ranked.times?[places[1].id]?.shown == "30 h")
+            let inMoney = FigureRenderer(selected: false, lifeTime: time, hidden: false, locale: english)
+            let money = NativePlacesList.ranked(places, figures: inMoney)
+            #expect(money.places.map(\.name) == ["Market", "Cafe"])
+            #expect(money.times == nil)
+        }
+
+        private func charge(
+            _ id: EntityID<Subscription>, _ amount: String, day: Int
+        ) throws -> NativeSubscriptionCharge {
+            NativeSubscriptionCharge(
+                subscriptionID: id, name: "Plan", date: try september(day), amount: try Money(amount, currency: .eur))
+        }
+
+        @Test("Calendar charges are valued at their own dates, and the cost card ranks its rows by time")
+        func calendarCostOrder() throws {
+            let time = try pay("10", then: "20", from: september(10))
+            let music = EntityID<Subscription>()
+            let cloud = EntityID<Subscription>()
+            let rows = [
+                NativeSubscriptionMonthCostRow(
+                    subscriptionID: cloud, name: "Cloud", date: try september(20),
+                    amount: try Money("400", currency: .eur), charges: [try charge(cloud, "400", day: 20)],
+                    percent: nil),
+                NativeSubscriptionMonthCostRow(
+                    subscriptionID: music, name: "Music", date: try september(2),
+                    amount: try Money("300", currency: .eur),
+                    charges: [try charge(music, "100", day: 2), try charge(music, "200", day: 3)], percent: nil),
+            ]
+            let valued = NativePlannedCalendarRequest.rowHours(rows, lifeTime: time, today: try september(24))
+            #expect(valued[music] == (try hours("30")))
+            #expect(valued[cloud] == (try hours("20")))
+            let early = NativePlannedCalendarRequest.rowHours(rows, lifeTime: time, today: try september(5))
+            #expect(early[cloud] == (try hours("40")))
+            let cost = NativeSubscriptionMonthCost(
+                month: try NativeStoryMonth(year: 2026, month: 9), total: try Money("700", currency: .eur), rows: rows,
+                otherCurrency: [], gaps: [])
+            let shown = try #require(NativeCalendarCostTime(cost: cost, hours: valued, figures: figures(time)))
+            #expect(shown.order.map(\.name) == ["Music", "Cloud"])
+            #expect(shown.rows[music]?.shown == "30 h")
+        }
+
+        @Test("The budget chart shows money when it crosses its limit on another day in time")
+        func budgetChartCrossing() throws {
+            let expenses: [NativeBudgetPreviewFixture.Expense] = [
+                .init(amount: "1300", month: 9, day: 5), .init(amount: "900", month: 9, day: 20),
+            ]
+            let pace = try NativeBudgetPreviewFixture.pace(limit: "1200", expenses: expenses)
+            let changed = try pay("40", then: "10", from: september(10))
+            #expect(pace.shownTime(in: changed, today: try september(24)) != nil)
+            #expect(NativeBudgetPaceHours(pace: pace, figures: figures(changed), today: try september(24)) == nil)
+            let plotted = try #require(
+                NativeBudgetPaceHours(pace: pace, figures: figures(try flat()), today: try september(24)))
+            #expect(plotted.time.limit == (try hours("60")))
+        }
+
+        @Test("An even pace that differs in time sends the pace to money")
+        func failedEvenPace() throws {
+            let expenses: [NativeBudgetPreviewFixture.Expense] = [.init(amount: "250", month: 9, day: 5)]
+            let pace = try NativeBudgetPreviewFixture.pace(limit: "1200", expenses: expenses)
+            let changed = try pay("10", then: "40", from: september(10))
+            #expect(pace.evenTime(in: changed, today: try september(24)) == nil)
+            #expect(pace.shownTime(in: changed, today: try september(24)) == nil)
+            #expect(pace.evenTime(in: try flat(), today: try september(24)) != nil)
+        }
+
+        private func envelope(_ remaining: String) throws -> NativeBudgetEnvelopeFigures {
+            let limit = try Money("400", currency: .eur)
+            return NativeBudgetEnvelopeFigures(
+                ruleID: EntityID<BudgetRule>(), categoryID: EntityID<VeyrandiCore.Category>(), name: "Food",
+                limit: limit, capacity: limit, spent: nil, remaining: nil, available: nil,
+                isOver: remaining.hasPrefix("-"), exactRemaining: try euros(remaining))
+        }
+
+        private func budgetTime(spent: String) throws -> NativeBudgetTime {
+            try #require(
+                NativeBudgetTime(
+                    limit: try hours("400"), currency: .eur, days: [try september(5)],
+                    parts: [try part(.expense, spent, day: 5)], basis: try september(24), in: try flat()))
+        }
+
+        @Test("Envelope rows are one block: one row whose sign differs in time sends every row to money")
+        func envelopeRows() throws {
+            let rows = [try envelope("300"), try envelope("100")]
+            let gate = figures(try flat())
+            let agreeing = [
+                rows[0].ruleID: try budgetTime(spent: "100"), rows[1].ruleID: try budgetTime(spent: "300"),
+            ]
+            let shown = try #require(
+                gate.block { _ in NativeBudgetEnvelopeFiguresSection.block(rows, times: agreeing) })
+            #expect(shown.map(\.shown) == ["15 h", "5 h"])
+            let differing = [
+                rows[0].ruleID: try budgetTime(spent: "100"), rows[1].ruleID: try budgetTime(spent: "500"),
+            ]
+            #expect(gate.block { _ in NativeBudgetEnvelopeFiguresSection.block(rows, times: differing) } == nil)
+        }
+
+        @Test("A spectrum of more than five categories values the Other group at the dates of its own records")
+        func largeSpectrum() throws {
+            let time = try pay("10", then: "20", from: september(10))
+            let ids = (0..<6).map { _ in EntityID<VeyrandiCore.Category>() }
+            let amounts = ["300", "250", "200", "150", "60", "40"]
+            let days = [20, 20, 20, 20, 2, 2]
+            let parts = try (0..<6).map { index in
+                NativeLifeTimePart(
+                    kind: .expense, amount: try hours(amounts[index]), currency: .eur,
+                    date: try september(days[index]), category: ids[index])
+            }
+            let analytics = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
+            let percents = ["30", "25", "20", "15", "6", "4"]
+            let categories = try (0..<6).map { try category(ids[$0], amounts[$0], percent: percents[$0]) }
+            let block = try #require(
+                analytics.spectrum(categories, total: try euros("1000"), estimated: false, figures(time)))
+            #expect(block.groups.count == 5)
+            let other = try #require(block.groups.first { $0.isOther })
+            #expect(block.hours[other.selectionKey] == (try hours("10")))
+        }
+
+        private func week(_ first: Int, _ last: Int, _ amount: String) throws -> NativeMonthStory.Week {
+            NativeMonthStory.Week(
+                firstDay: first, lastDay: last,
+                dates: try FinancialDateRange(start: september(first), end: september(last)),
+                spending: try euros(amount), covered: true, records: [])
+        }
+
+        @Test("The month story ranks its busiest week by time and marks converted weeks as estimates")
+        func storyBlocks() throws {
+            let time = try pay("10", then: "20", from: september(10))
+            let early = try week(1, 7, "400")
+            let late = try week(15, 21, "500")
+            let story = NativeMonthStory(
+                period: try FinancialDateRange(start: september(1), end: september(30)), income: try euros("0"),
+                spending: try euros("900"), incomeRecords: 0, spendingRecords: 2, categories: [], weeks: [early, late],
+                isComplete: true, coveredDays: 30, monthDays: 30, busiestWeek: late)
+            let parts = report([try part(.expense, "400", day: 3), try part(.expense, "500", day: 17)])
+            let hours = NativeMonthStoryHours(story: story, parts: parts, lifeTime: time)
+            #expect(hours.weeks[1] == (try self.hours("40")))
+            #expect(hours.weeks[15] == (try self.hours("25")))
+            #expect(try hours.busiest(story) == early)
+            let level = NativeMonthStoryHours(story: story, parts: parts, lifeTime: try flat())
+            #expect(try level.busiest(story) == late)
+        }
+
+        private func expense(_ amount: String, _ currency: Currency, day: Int) throws -> LedgerEvent {
+            let space = SpaceID()
+            let instant = Date(timeIntervalSince1970: 1_790_208_000)
+            let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
+            let account = try Account(metadata: metadata, name: "Checking", type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: .init(spaceID: space, id: account.id), currency: currency)
+            let money = try Money(amount, currency: currency)
+            let component = try EventComponent(metadata: metadata, purpose: .expense, amount: money)
+            let movement = try AccountMovement(
+                metadata: metadata, component: .init(spaceID: space, id: component.id), unit: unit,
+                amount: money.negated())
+            return try LedgerEvent(
+                metadata: metadata, dates: .init(financialDate: try september(day), recordedAt: instant),
+                content: .init(components: [component], movements: [movement]))
+        }
+
+        @Test("A calendar day shows its rows in money when one row has no time equivalent")
+        func calendarDayBlock() throws {
+            let gate = figures(try flat())
+            let euro = try expense("40", .eur, day: 15)
+            #expect(NativeCalendarDaySection.rowsFollow([euro], refunds: nil, figures: gate))
+            let lari = try expense("40", .gel, day: 15)
+            #expect(!NativeCalendarDaySection.rowsFollow([euro, lari], refunds: nil, figures: gate))
+            #expect(NativeCalendarDaySection.rowsFollow([], refunds: nil, figures: gate))
+        }
+
+        private func comparison(
+            _ first: String, _ second: String, change: String
+        ) throws -> NativeAnalyticsWeekComparison {
+            NativeAnalyticsWeekComparison(
+                first: try FinancialDateRange(start: september(1), end: september(7)),
+                second: try FinancialDateRange(start: september(8), end: september(14)), firstTotal: try euros(first),
+                secondTotal: try euros(second), change: try euros(change), contributions: [],
+                estimates: .init(previous: false, current: false), holdsImported: false,
+                firstLife: report([try part(.expense, first, day: 3)]),
+                secondLife: report([try part(.expense, second, day: 10)]))
+        }
+
+        @Test("A week-over-week block shows money when its change has another sign in time")
+        func weekOverWeekBlock() throws {
+            let weeks = try comparison("100", "120", change: "20")
+            let level = try #require(NativeAnalyticsWeekHours.of(weeks, figures(try flat())))
+            #expect(level.totals.map(\.shown) == ["5 h", "6 h", "1 h"])
+            #expect(NativeAnalyticsWeekHours.of(weeks, figures(try pay("10", then: "40", from: september(8)))) == nil)
         }
     }
 #endif
