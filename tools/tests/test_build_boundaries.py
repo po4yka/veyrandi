@@ -14,6 +14,29 @@ sys.path.insert(0, str(ROOT / "tools"))
 from swift_sources import IMPORT, code  # noqa: E402
 
 
+def source_path(source):
+    return source if isinstance(source, str) else source["path"]
+
+
+def swift_files(sources):
+    for source in sources:
+        root = ROOT / source_path(source)
+        if root.is_dir():
+            patterns = [] if isinstance(source, str) else source.get("excludes", [])
+            excluded = {path for pattern in patterns for path in root.glob(pattern)}
+            for file in root.rglob("*.swift"):
+                if file not in excluded and not excluded.intersection(file.parents):
+                    yield file, file.relative_to(root)
+        elif root.suffix == ".swift":
+            yield root, Path(root.name)
+
+
+def imported_modules(text):
+    if "import" not in text or "Veyrandi" not in text:
+        return set()
+    return set(IMPORT.findall(code(text)))
+
+
 class BuildBoundaries(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -25,25 +48,32 @@ class BuildBoundaries(unittest.TestCase):
         cls.package = {t["name"]: t for t in package["targets"]}
         cls.edges = {name: {d["byName"][0] for d in target["dependencies"]}
                      for name, target in cls.package.items()}
-        cls.paths = {name: [s if isinstance(s, str) else s["path"] for s in target["sources"]]
-                     for name, target in cls.targets.items()}
 
-    def check_imports(self, name, paths, direct):
-        for path in paths:
-            root = ROOT / path
-            files = root.rglob("*.swift") if root.is_dir() else [root] if root.suffix == ".swift" else []
-            for file in files:
-                text = file.read_text()
-                if "import Veyrandi" not in text and "import `Veyrandi" not in text:
-                    continue
-                modules = set(IMPORT.findall(code(text)))
-                if name in {"VeyrandiWidgets", "VeyrandiWidgetTests"}:
-                    conditions = self.targets[name]["settings"]["base"]["SWIFT_ACTIVE_COMPILATION_CONDITIONS"]
-                    self.assertIn("VEYRANDI_WIDGET", conditions.split())
-                    app_import = "#if !VEYRANDI_WIDGET\n    import VeyrandiUI\n#endif"
-                    modules = set(IMPORT.findall(code(text.replace(app_import, ""))))
-                missing = (modules & self.package.keys()) - direct - {name}
-                self.assertFalse(missing, f"{name} imports {missing} in {file.relative_to(ROOT)} without a direct edge")
+    def check_imports(self, name, sources, direct):
+        widget = name in {"VeyrandiWidgets", "VeyrandiWidgetTests"}
+        if widget:
+            conditions = self.targets[name]["settings"]["base"]["SWIFT_ACTIVE_COMPILATION_CONDITIONS"]
+            self.assertIn("VEYRANDI_WIDGET", conditions.split())
+        for file, _ in swift_files(sources):
+            text = file.read_text()
+            if widget:
+                app_import = "#if !VEYRANDI_WIDGET\n    import VeyrandiUI\n#endif"
+                text = text.replace(app_import, "")
+            missing = (imported_modules(text) & self.package.keys()) - direct - {name}
+            self.assertFalse(missing, f"{name} imports {missing} in {file.relative_to(ROOT)} without a direct edge")
+
+    def test_import_detection_includes_scoped_and_spaced_imports(self):
+        for text in ("import struct VeyrandiCore.Money", "import  VeyrandiCore", "import\t`VeyrandiCore`"):
+            with self.subTest(text=text):
+                self.assertEqual(imported_modules(text), {"VeyrandiCore"})
+        self.assertEqual(imported_modules('let example = "import VeyrandiCore"'), set())
+
+    def test_widget_entry_point_is_compiled_only_by_the_extension(self):
+        entry = ROOT / "Widgets/VeyrandiWidgetBundle.swift"
+        for target, included in [("VeyrandiWidgets", True), ("VeyrandiWidgetTests", False)]:
+            files = {file for file, _ in swift_files(self.targets[target]["sources"])}
+            self.assertEqual(entry in files, included, target)
+            self.assertIn(ROOT / "Widgets/Shared/SystemSurfaceFigure.swift", files)
 
     def test_package_imports_and_acyclic_graph(self):
         list(graphlib.TopologicalSorter(self.edges).static_order())
@@ -59,7 +89,7 @@ class BuildBoundaries(unittest.TestCase):
             if name == "VeyrandiAppTests":
                 self.assertIn("Veyrandi", edges)
                 edges = edges | graph["Veyrandi"]
-            self.check_imports(name, self.paths[name], edges)
+            self.check_imports(name, self.targets[name]["sources"], edges)
 
     def test_platform_routes_include_shared_sources_and_resources(self):
         routes = runpy.run_path(str(ROOT / "tools/ci-source.py"))
@@ -68,7 +98,8 @@ class BuildBoundaries(unittest.TestCase):
             if not mac and target["type"] not in {"application", "app-extension"}:
                 continue
             inputs = routes["MAC_BUILD_INPUTS" if mac else "IOS_BUILD_INPUTS"]
-            for path in self.paths[name]:
+            for source in target["sources"]:
+                path = source_path(source)
                 self.assertTrue(any(Path(path).is_relative_to(root) for root in inputs), f"{name} misses {path}")
 
     def test_apple_targets_have_no_folder_cycles(self):
@@ -79,14 +110,11 @@ class BuildBoundaries(unittest.TestCase):
                 test = self.targets[name]["type"].startswith("bundle.")
                 destination = root / ("Tests" if test else "Sources") / name
                 targets.append(('.testTarget' if test else '.target') + f'(name: "{name}")')
-                for path in self.paths[name]:
-                    source = ROOT / path
-                    files = source.rglob("*.swift") if source.is_dir() else [source] if source.suffix == ".swift" else []
-                    for file in files:
-                        output = destination / (file.relative_to(source) if source.is_dir() else file.name)
-                        self.assertFalse(output.exists(), output)
-                        output.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copyfile(file, output)
+                for file, relative in swift_files(self.targets[name]["sources"]):
+                    output = destination / relative
+                    self.assertFalse(output.exists(), output)
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(file, output)
             (root / "Package.swift").write_text(
                 '// swift-tools-version:6.4\nimport PackageDescription\n'
                 'let package = Package(name: "Platform", targets: [' + ',\n'.join(targets) + '])\n'
