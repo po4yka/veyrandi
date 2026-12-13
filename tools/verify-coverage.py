@@ -16,14 +16,21 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PARAMETERS = r"\s*(?:<[^{}]*?>\s*)?\([^{}]*?\)[^{}]*?"
 # An accessor requirement such as `{ get set }` has no executable body.
 ACCESSOR_BODY = r"\{(?!\s*get\s*(?:async\s*)?(?:throws\s*)?(?:set\s*)?\})"
+PROPERTY = r"(?:var|let)\s+`?\w+`?[^{}=;\n]*="
+# Swift emits coverage for instance initialization. Static constants and @Entry defaults can have no counters.
+INSTANCE_INITIALIZER = (
+    r"(?:^|[;{}])\s*(?:(?:public|private|fileprivate|internal|package|open|final|lazy|nonisolated|weak|unowned)\s+)*"
+    + PROPERTY + r"\s*(?:try[?!]?\s+)?[\w.]+(?:<[^{};\n]+>)?\s*\("
+)
 HOST_IMPLEMENTATION = re.compile(
     r"\b(?:"
     rf"(?:func\s+(?:`?\w+`?|[-+*/%=<>!&|^~?.]+)|init[?!]?){PARAMETERS}\{{"
     r"|deinit\s*\{"
     rf"|subscript{PARAMETERS}{ACCESSOR_BODY}"
     rf"|var\s+`?\w+`?\s*:[^{{}}=;\n]*\s*{ACCESSOR_BODY}"
-    r"|(?:var|let)\s+\w+[^{}=;\n]*=\s*\{"
-    r")"
+    rf"|{PROPERTY}[^{{}};\n]*\s*\{{"
+    r")|" + INSTANCE_INITIALIZER,
+    re.MULTILINE,
 )
 
 

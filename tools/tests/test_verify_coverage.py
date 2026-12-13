@@ -139,6 +139,28 @@ class CoverageFloorTests(unittest.TestCase):
         for name in implementations:
             self.assertIn(f"Core/{name}.swift", result.stderr)
 
+    def test_omitted_property_initializers_observers_and_trailing_closures_fail(self):
+        implementations = {
+            "Identity": "let id = UUID()",
+            "Clock": "private let date: Date = .init()",
+            "Observer": "var amount = 0 { didSet { record(amount) } }",
+            "Derived": "static let derived = records.map { $0.cost }",
+        }
+        for name, implementation in implementations.items():
+            (self.sources / f"Core/{name}.swift").write_text(f"struct {name} {{ {implementation} }}")
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertNotEqual(result.returncode, 0)
+        for name in implementations:
+            self.assertIn(f"Core/{name}.swift", result.stderr)
+
+    def test_static_values_and_environment_entries_can_lack_coverage(self):
+        (self.sources / "Core/Defaults.swift").write_text(
+            "enum Scale { public static let currency = DecimalQuantization(catalogScale: 2) }\n"
+            "extension EnvironmentValues { @Entry public var light = CGVector(dx: 0, dy: 1) }"
+        )
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 100)), 90)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_protocol_requirements_and_stored_values_need_no_coverage(self):
         (self.sources / "Core/Contract.swift").write_text(
             "protocol Contract {\nvar name: String { get set }\n"
