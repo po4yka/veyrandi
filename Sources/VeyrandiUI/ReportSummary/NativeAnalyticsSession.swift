@@ -22,6 +22,11 @@ final class NativeAnalyticsSession {
     #endif
     @ObservationIgnored let snapshots = NativeOverviewSnapshotSession()
 
+    func selectMonth(starting day: FinancialDate) {
+        range = .month
+        anchor = day
+    }
+
     func select(anchor: FinancialDate) { self.anchor = anchor }
 
     func select(period: FinancialDateRange?) { filter.period = period }

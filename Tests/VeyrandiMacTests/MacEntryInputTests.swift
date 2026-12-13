@@ -7,12 +7,15 @@ struct MacEntryInputTests {
         var origin = MacEntryInput(amount: "12.34", note: "Lunch")
         var other = MacEntryInput(amount: "8", note: "Taxi")
         let submitted = origin.id
-        #expect(origin.release(submittedID: submitted))
+        let submittedReleased = origin.release(submittedID: submitted)
+        #expect(submittedReleased)
         #expect(origin.amount.isEmpty && origin.note.isEmpty)
-        #expect(!other.release(submittedID: submitted))
+        let otherReleased = other.release(submittedID: submitted)
+        #expect(!otherReleased)
         #expect(other.amount == "8" && other.note == "Taxi")
         origin.amount = "7"
-        #expect(!origin.release(submittedID: submitted))
+        let releasedAgain = origin.release(submittedID: submitted)
+        #expect(!releasedAgain)
         #expect(origin.amount == "7")
     }
 

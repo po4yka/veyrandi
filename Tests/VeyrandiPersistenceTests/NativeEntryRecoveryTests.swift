@@ -33,10 +33,14 @@ struct NativeEntryRecoveryTests {
         let result = try await commands.settleEntry(fixture.review, at: fixture.base.instant)
         #expect(result.disposition == .discarded)
         #expect(result.read == fixture.source)
-        try await commands.retainEntry(fixture.review)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await commands.retainEntry(fixture.review)
+        }
         await #expect(throws: DomainValidationError.conflict) {
             try await fixture.executor.execute(fixture.review, at: fixture.base.instant)
         }
+        #expect(try await fixture.ledger.read(spaceID: fixture.base.space) == fixture.source)
+        #expect(try await commands.pendingEntry(in: fixture.source) == nil)
     }
 }
 
