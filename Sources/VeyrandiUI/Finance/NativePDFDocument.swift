@@ -110,6 +110,7 @@
                         rows.append(.init(label: label(purpose, text: text), value: text.money(movement.amount)))
                     }
                 }
+                rows += originalAmounts(in: event, for: line.movements, text: text)
                 rows += classifications(line.classifications, book: book, text: text)
             }
             rows.append(Row(label: text("Balance"), value: text.money(statement.closing)))
@@ -132,6 +133,15 @@
             case .fee: text("Fee")
             case .transferPrincipal: text("Transfer")
             default: text("Record")
+            }
+        }
+
+        private static func originalAmounts(
+            in event: LedgerEvent, for movements: [AccountMovement], text: Localizer
+        ) -> [Row] {
+            NativeRecordListing.originalAmounts(in: event, for: movements).map { component in
+                let name = text(String.LocalizationValue(component.purpose.nativeTitle))
+                return Row(label: name + " · " + text("Original amount"), value: text.capitalAmount(component.amount))
             }
         }
 
@@ -164,6 +174,7 @@
                     purpose == .fee || purpose == .transferPrincipal ? name + " · " + label(purpose, text: text) : name
                 rows.append(.init(label: caption, value: text.money(movement.amount)))
             }
+            rows += originalAmounts(in: event, for: event.movements, text: text)
             if let payee = event.components.compactMap(\.counterparty).first.flatMap({ reference in
                 book.catalog.counterparties.first { $0.id == reference.id }?.name
             }) {

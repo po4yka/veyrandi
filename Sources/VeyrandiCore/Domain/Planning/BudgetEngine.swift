@@ -117,8 +117,8 @@ extension BudgetEngine {
             + input.periods.map { try periodCapture($0, input: input) }
             + input.selection.rules.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
             + input.selection.contextLinks.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
-            + FinancialLedgerCapture.records(input.ledger) + captureFunding(input)
-        return try context.capturing(captured)
+            + captureFunding(input)
+        return try context.capturing(captured).capturingLedger(FinancialLedgerCapture.records(input.ledger))
     }
     static func tagged(_ gaps: [String], period: BudgetPeriod) -> [String] {
         gaps.reduce(into: [String]()) { list, gap in

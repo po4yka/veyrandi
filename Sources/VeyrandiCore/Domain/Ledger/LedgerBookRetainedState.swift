@@ -1,3 +1,7 @@
+extension DomainValidationError {
+    public static let incompatibleCategory = invalidValue("category applicability")
+}
+
 extension LedgerBook {
     func validateCatalog() throws {
         try Category.validateHierarchy(catalog.categories)
@@ -57,7 +61,7 @@ extension LedgerBook {
                 }
                 let incoming = event.movements.contains { $0.component.id == component.id && $0.amount.isPositive }
                 guard category.applicability.permits(component.purpose, direction: incoming ? .incoming : .outgoing)
-                else { throw DomainValidationError.invalidValue("category applicability") }
+                else { throw DomainValidationError.incompatibleCategory }
             }
         }
     }

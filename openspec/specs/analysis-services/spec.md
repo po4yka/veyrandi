@@ -277,3 +277,18 @@ An analysis SHALL retain the meaning of the figures on the source card and requi
 #### Scenario: Review a converted comparison
 - **WHEN** the app displays a weekly comparison in a reporting currency after conversion
 - **THEN** the person can identify estimates during consent and in the answer, including with VoiceOver, without revealing hidden amounts
+
+### Requirement: Preserve the facts behind a repeated question
+An analysis SHALL keep the reviewed scope and distinguish missing conversion data from rounding.
+
+#### Scenario: A week lacks a rate
+- **WHEN** a selected week has an expense without a required rate
+- **THEN** the person can see why comparison is unavailable and no partial change goes to the model
+
+#### Scenario: Full refund
+- **WHEN** spending and refunds cancel
+- **THEN** the contributing records still count
+
+#### Scenario: Repeat from a conversation
+- **WHEN** a person repeats an earlier question after changing the scope
+- **THEN** the app restores the relevant context or directs the person to review it again before sending

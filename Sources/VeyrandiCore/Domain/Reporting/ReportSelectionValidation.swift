@@ -10,7 +10,7 @@ enum ReportSelectionValidation {
         for ref in selection.tags { try ref.require(spaceID: space) }
         for ref in selection.counterparties { try ref.require(spaceID: space) }
         for ref in selection.contexts { try ref.require(spaceID: space) }
-        guard read.source.ledger.events.count <= 100000, read.tagLinks.count <= 100000,
+        guard read.source.ledger.eventRows.count <= 100000, read.tagLinks.count <= 100000,
             read.contextLinks.count <= 100000
         else { throw DomainValidationError.outOfRange("report read") }
         for link in read.tagLinks {
@@ -57,7 +57,7 @@ enum ContextReportAllocation {
     static func validate(_ read: FinancialReportRead, index: ReportIndex) throws {
         let targets = index.contextLinksByEvent.sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
         for (ref, group) in targets {
-            guard let event = index.eventsByID[ref.id] else {
+            guard let event = read.source.ledger.event(id: ref.id) else {
                 throw DomainValidationError.missingReference("context event")
             }
             for (currency, shares) in sharesByCurrency(group) {

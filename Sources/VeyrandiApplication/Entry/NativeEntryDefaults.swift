@@ -75,7 +75,7 @@ public struct NativeEntryDefaults: Hashable, Sendable {
 
     public func startDate(today: FinancialDate, book: LedgerBook) -> FinancialDate {
         guard dateMode == .lastUsed,
-            let newest = book.events.filter({ $0.metadata.state.isActive }).max(by: {
+            let newest = book.eventRows.lazy.filter({ $0.metadata.state.isActive }).max(by: {
                 $0.dates.recordedAt < $1.dates.recordedAt
             })
         else { return today }

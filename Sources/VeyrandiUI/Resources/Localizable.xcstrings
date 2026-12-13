@@ -51913,6 +51913,23 @@
         }
       }
     },
+    "Some records have no exchange rate. Add the missing rates in Settings and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some records have no exchange rate. Add the missing rates in Settings and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для части операций нет курса. Добавьте недостающие курсы в настройках и повторите попытку."
+          }
+        }
+      }
+    },
     "Some subscription costs are unknown. Check the dated terms and currency." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -54310,6 +54327,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категория не подходит для этой записи."
+          }
+        }
+      }
+    },
+    "The category no longer applies to this transaction." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The category no longer applies to this transaction."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория больше не подходит для этой операции."
           }
         }
       }

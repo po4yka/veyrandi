@@ -52,7 +52,8 @@ public enum NativePurchaseRefund {
         guard let component = expense.components.first(where: { $0.purpose == .expense }) else { return nil }
         var left = component.amount
         let manuallyLinked = Set(earlier)
-        for event in book.events where event.metadata.state.hasFinancialEffect {
+        let related = book.refunds(of: expense.id, component: component.id, earlier: earlier)
+        for event in related where event.metadata.state.hasFinancialEffect {
             let allocations = event.content.annotations.refundLinks
             for link in allocations where link.purchase?.id == component.id && link.metadata.state.hasFinancialEffect {
                 if let covered = link.allocation.coverageBasis { left = try left.subtracting(covered.purchaseMoney) }

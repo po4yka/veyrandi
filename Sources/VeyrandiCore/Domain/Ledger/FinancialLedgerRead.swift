@@ -1,19 +1,13 @@
 public struct FinancialLedgerRead: Hashable, Sendable {
     public let context: FinancialCalculationContext
     public let ledger: LedgerBook
-    private let eventIndexByComponent: [EntityID<EventComponent>: Int]
 
     public init(context: FinancialCalculationContext, ledger: LedgerBook) throws {
         guard context.basis.spaceID == ledger.spaceID,
             context.basis.storeGeneration == ledger.generation
         else { throw DomainValidationError.conflict }
-        self.context = try context.capturing(FinancialLedgerCapture.records(ledger))
+        self.context = try context.capturingLedger(FinancialLedgerCapture.records(ledger))
         self.ledger = ledger
-        var indexes: [EntityID<EventComponent>: Int] = [:]
-        for (index, event) in ledger.events.enumerated() where event.metadata.state.hasFinancialEffect {
-            for component in event.components where indexes[component.id] == nil { indexes[component.id] = index }
-        }
-        self.eventIndexByComponent = indexes
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool { lhs.context == rhs.context && lhs.ledger == rhs.ledger }
@@ -27,10 +21,11 @@ public struct FinancialLedgerRead: Hashable, Sendable {
         _ reference: ScopedReference<EventComponent>, includeFuture: Bool = false
     ) throws -> ResolvedFinancialComponent {
         try reference.require(spaceID: ledger.spaceID)
-        guard let index = eventIndexByComponent[reference.id],
-            let component = ledger.events[index].components.first(where: { $0.id == reference.id })
+        guard let index = ledger.index.components[reference.id],
+            ledger.eventRows[index].metadata.state.hasFinancialEffect,
+            let component = ledger.eventRows[index].components.first(where: { $0.id == reference.id })
         else { throw DomainValidationError.missingReference("effective actual component") }
-        let event = ledger.events[index]
+        let event = ledger.eventRows[index]
         guard includeFuture || event.dates.financialDate <= context.cutoff else {
             throw DomainValidationError.invalidState("future actual")
         }
@@ -39,7 +34,7 @@ public struct FinancialLedgerRead: Hashable, Sendable {
 }
 
 enum FinancialLedgerCapture {
-    static func records(_ ledger: LedgerBook) -> [CalculationInputRevision] {
+    static func records(_ ledger: LedgerBook, events: [LedgerEvent]? = nil) -> [CalculationInputRevision] {
         ledger.accounts.map { record($0.id, $0.metadata) } + ledger.units.map { record($0.id, $0.metadata) }
             + ledger.catalog.categories.map { record($0.id, $0.metadata) }
             + ledger.catalog.counterparties.map { record($0.id, $0.metadata) }
@@ -48,7 +43,7 @@ enum FinancialLedgerCapture {
                     $0.id, $0.metadata,
                     values: [.money(name: "amount", value: $0.amount), .date(name: "date", value: $0.date)])
             }
-            + ledger.events.flatMap { event in
+            + (events ?? ledger.events).flatMap { event in
                 let captured = record(
                     event.id, event.metadata,
                     values: [.date(name: "financialDate", value: event.dates.financialDate)])

@@ -42,7 +42,7 @@ private struct RecordCSVIndex {
         let titles = [
             "Date", "Kind", "Amount", "Currency", "Account", "Category", "Note", "Payee",
             "EventID", "ComponentID", "MovementID", "AllocationID", "AllocationAmount", "AllocationCurrency",
-            "AllocationNote",
+            "AllocationNote", "ComponentAmount", "ComponentCurrency",
         ]
         var bytes = NativeCSVCell.byteOrderMark
         var count = 0
@@ -57,25 +57,28 @@ private struct RecordCSVIndex {
         for event in events {
             let components = Dictionary(uniqueKeysWithValues: event.components.map { ($0.id, $0) })
             var groups = Dictionary(grouping: event.content.classifications, by: { $0.component.id })
+            var emitted = Set<EntityID<EventComponent>>()
             for movement in event.movements {
                 guard let component = components[movement.component.id] else {
                     throw DomainValidationError.missingReference("CSV component")
                 }
                 let parts = groups.removeValue(forKey: component.id) ?? []
-                try append(cells(event, component, movement, parts.count == 1 ? parts.first : nil))
+                let amount = emitted.insert(component.id).inserted ? component.amount : nil
+                try append(cells(event, component, movement, parts.count == 1 ? parts.first : nil, amount))
                 if parts.count > 1 {
-                    for part in parts { try append(cells(event, component, nil, part)) }
+                    for part in parts { try append(cells(event, component, nil, part, nil)) }
                 }
             }
             for component in event.components {
-                for part in groups[component.id] ?? [] { try append(cells(event, component, nil, part)) }
+                for part in groups[component.id] ?? [] { try append(cells(event, component, nil, part, nil)) }
             }
         }
         return .init(data: bytes, rows: count - 1, records: events.count)
     }
 
     private func cells(
-        _ event: LedgerEvent, _ component: EventComponent, _ movement: AccountMovement?, _ part: ClassificationSplit?
+        _ event: LedgerEvent, _ component: EventComponent, _ movement: AccountMovement?, _ part: ClassificationSplit?,
+        _ amount: Money?
     ) -> [NativeCSVCell] {
         [
             .scalar(NativePersonalAPIRecords.dateText(event.dates.financialDate)),
@@ -89,6 +92,7 @@ private struct RecordCSVIndex {
             .scalar(movement?.id.rawValue.uuidString ?? ""), .scalar(part?.id.rawValue.uuidString ?? ""),
             .scalar(part?.amount.amount.canonicalString ?? ""), .scalar(part?.amount.currency.code ?? ""),
             .text(part?.note ?? ""),
+            .scalar(amount?.amount.canonicalString ?? ""), .scalar(amount?.currency.code ?? ""),
         ]
     }
 }

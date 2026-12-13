@@ -26,8 +26,8 @@ public enum NativeEntryDuplicate {
         func moved(_ movement: AccountMovement) -> Bool {
             movement.accountUnit.id == unit.id && (draft.kind != .transfer || movement.amount.isNegative)
         }
-        return book.events.first { event in
-            guard event.metadata.state.isActive, !excluded.contains(event.id), event.dates.financialDate == draft.date
+        return book.firstEvent(on: draft.date) { event in
+            guard event.metadata.state.isActive, !excluded.contains(event.id)
             else { return false }
             return event.movements.contains(where: moved) && event.components.contains(where: same)
         }

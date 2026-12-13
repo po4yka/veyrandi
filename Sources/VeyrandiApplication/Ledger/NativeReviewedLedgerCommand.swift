@@ -1,6 +1,13 @@
 public import Foundation
 public import VeyrandiCore
 
+extension FinancialEngineRead {
+    public func hasAcceptedReceipt(for command: LedgerCommand, from source: CalculationReadBasis) -> Bool {
+        basis.spaceID == source.spaceID && basis.storeID == source.storeID && basis.principal == source.principal
+            && ledger.accepted(command)
+    }
+}
+
 public struct NativeReviewedLedgerCommand: Hashable, Sendable {
     public let command: LedgerCommand
     public let basis: CalculationReadBasis
@@ -36,9 +43,7 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
     }
 
     public func hasAcceptedReceipt(in read: FinancialEngineRead) -> Bool {
-        read.basis.spaceID == basis.spaceID && read.basis.storeID == basis.storeID
-            && read.basis.principal == basis.principal
-            && read.ledger.accepted(command)
+        read.hasAcceptedReceipt(for: command, from: basis)
     }
 
     private static func requireBasis(_ actual: CalculationReadBasis, _ expected: CalculationReadBasis) throws {

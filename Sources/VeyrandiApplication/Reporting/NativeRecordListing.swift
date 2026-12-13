@@ -1,4 +1,3 @@
-import Foundation
 public import VeyrandiCore
 
 public enum NativeRecordListing {
@@ -16,6 +15,14 @@ public enum NativeRecordListing {
         public let opening: Money
         public let lines: [Line]
         public let closing: Money
+    }
+
+    public static func originalAmounts(in event: LedgerEvent, for movements: [AccountMovement]) -> [EventComponent] {
+        let byComponent = Dictionary(grouping: movements, by: { $0.component.id })
+        return event.components.filter { part in
+            guard let related = byComponent[part.id] else { return false }
+            return part.purpose == .retainedDeposit || related.contains { $0.amount.currency != part.amount.currency }
+        }
     }
 
     public static func statement(

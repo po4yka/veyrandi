@@ -36,19 +36,9 @@ public final class ShellState {
     public var pendingAIReview: ShellAIReviewRequest?
     public var pendingAIScope: ShellAIScopeRequest?
 
-    public var pendingAIQuestion: String?
-
-    public func askAgain(_ question: String, card: ShellAIScopeRequest? = nil) {
-        pendingAIReview = nil
-        pendingAIScope = card
-        pendingAIQuestion = question
-        sheet = nil
-        open(.analytics(.askAI))
-    }
-
     public func askAbout(_ scope: ShellAIScopeRequest) {
         pendingAIReview = nil
-        pendingAIQuestion = nil
+        if scope.repeatedQuestion != nil { sheet = nil }
         pendingAIScope = scope
         open(.analytics(.askAI))
     }

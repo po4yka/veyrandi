@@ -77,7 +77,7 @@
             guard saved, let value = draft, let payment = value.planPayment else { return true }
             guard let life, let plans = life.book?.plans, let read = ledger.financialRead,
                 let today = ledger.financialDay(referenceDate), let prepared = value.prepared,
-                read.ledger.accepted(prepared.command)
+                read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
             else { return false }
             let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(

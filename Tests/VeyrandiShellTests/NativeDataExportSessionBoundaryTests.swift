@@ -208,6 +208,44 @@ extension NativeDataExportSessionBoundaryTests {
         #expect(retry.artifactID == original.id && retry.bytes == original.payload.bytes)
     }
 
+    @Test func aCancelledExportCanBeKeptWhileAnotherBookIsDeliveredWithoutRestoringAccess() async throws {
+        let fixture = try ExportPresentationFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        let registry = await fixture.registry.read()
+        let other = try ExportPresentationFixture(owner: registry.basis.principal)
+        let first = fixture.book.spaceID, second = other.book.spaceID
+        await fixture.registry.publish(
+            try .init(basis: registry.basis, books: [fixture.book, other.book], selectedSpaceID: first))
+        let access = fixture.access
+        try access.save(.init(spaceID: first, role: .owner, issuedAt: Date()))
+        try access.save(.init(spaceID: second, role: .owner, issuedAt: Date()))
+        let deliveries = ExportBoundaryDeliveries(base: fixture.deliveryStore)
+        let session = exportSession(fixture, deliveries: deliveries, other: other)
+        await session.prepare(format: .recordCSV, spaceIDs: [first])
+        let original = try #require(session.delivery?.prepared)
+        await session.approveJSON()
+        await deliveries.onNextSave {
+            try access.save(.init(spaceID: first, role: .editor, issuedAt: Date()))
+        }
+        #expect(await session.begin() == nil)
+        #expect(session.delivery?.state == .cancelled)
+        await session.clearReview()
+        #expect(session.delivery == nil && !session.failed)
+        await session.resume(artifactID: original.id)
+        #expect(session.failed && session.delivery == nil)
+        await session.prepare(format: .json, spaceIDs: [second])
+        let next = try #require(session.delivery?.prepared)
+        #expect(next.id != original.id && next.archive.books.map { $0.source.basis.spaceID } == [second])
+        await session.approveJSON()
+        let attempt = try #require(await session.begin())
+        #expect(attempt.artifactID == next.id)
+        let released = try NativeDataArchiveEncoder().decode(attempt.bytes)
+        #expect(released.books.map { $0.source.basis.spaceID } == [second])
+        #expect(await session.finish(attempt, outcome: .complete))
+        let retained = try #require(try await deliveries.read(artifactID: original.id))
+        #expect(retained.prepared == original && retained.state == .cancelled)
+    }
+
     @Test func aLockWhileTheAttemptStartsRecordsItAsCancelled() async throws {
         let fixture = try ExportPresentationFixture()
         let gate = ExportBoundaryGate()
@@ -269,25 +307,25 @@ extension NativeDataExportSessionBoundaryTests {
     private func exportSession(
         _ fixture: ExportPresentationFixture, deliveries: any NativeDeferredDataDeliveryStore,
         verification: any NativeDataDeliveryVerifying = ExportControlledVerification(), sourceSpace: SpaceID? = nil,
-        mayDisclose: @escaping @MainActor () -> Bool = { true }
+        mayDisclose: @escaping @MainActor () -> Bool = { true }, other: ExportPresentationFixture? = nil
     ) -> NativeDataExportSession {
-        let stores = ExportEmptyInputs()
-        let source = NativeDataSnapshotBookSource(
-            spaceID: sourceSpace ?? fixture.book.spaceID, repository: fixture.repository,
-            connectors: ExportEmptyConnectorProvenance(repository: fixture.repository),
-            inputs: .init(
-                entry: stores, planning: stores, analysis: stores, reviews: stores,
-                local: .init(cancellations: stores, overview: ExportEmptyOverviewStore())))
+        let source = fixture.source(spaceID: sourceSpace), otherSource = other?.source()
         let archive = fixture.archive, calls = fixture.captureCalls
         return .init(
-            registry: fixture.registry, access: fixture.access, source: { _ in source },
+            registry: fixture.registry, access: fixture.access,
+            source: { id in
+                if let otherSource, otherSource.spaceID == id { return otherSource }
+                return source
+            },
             services: .init(
                 preparation: .init(
-                    encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),
-                    recordCSV: ExportControlledCSV()),
+                    encoder: NativeDataArchiveEncoder(), protection: ExportControlledProtection(),
+                    recordCSV: NativeRecordCSVEncoder()),
                 verification: verification, deliveryStore: deliveries),
-            capture: { _, _, _ in
-                await calls.increment(); return archive
+            capture: { ids, _, _ in
+                await calls.increment()
+                if let other, ids == [other.book.spaceID] { return other.archive }
+                return archive
             }, now: Date.init, mayDisclose: mayDisclose)
     }
 }

@@ -32,8 +32,8 @@ public enum SubscriptionDiscovery {
             throw DomainValidationError.conflict
         }
         let context = try context.capturing(
-            FinancialLedgerCapture.records(ledger)
-                + tracked.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
+            tracked.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+        ).capturingLedger(FinancialLedgerCapture.records(ledger))
         let owned = Set(tracked.filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
         let patterns = try groupedPatterns(ledger: ledger, owned: owned, cutoff: context.cutoff)
         var candidates: [SubscriptionDiscoveryCandidate] = []

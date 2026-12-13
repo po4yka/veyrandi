@@ -271,6 +271,7 @@ struct NativeImportReadingRulesTests {
             table.sheets[0].headers == [
                 "Date", "Kind", "Amount", "Currency", "Account", "Category", "Note", "Payee", "EventID",
                 "ComponentID", "MovementID", "AllocationID", "AllocationAmount", "AllocationCurrency", "AllocationNote",
+                "ComponentAmount", "ComponentCurrency",
             ])
         #expect(table.sheets[0].rows[0][5] == "[text] Еда")
     }

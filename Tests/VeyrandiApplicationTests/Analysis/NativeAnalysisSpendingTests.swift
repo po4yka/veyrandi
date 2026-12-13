@@ -335,9 +335,16 @@ struct NativeAnalysisSpendingTests {
         #expect(spending.complete)
         #expect(try spending.current == eur("85.00"))
         #expect(spending.categories.first { $0.name == "Taxi" }?.current == (try eur("15.00")))
-        let missing = try fixture.request(units: units, spending: .init(currency: .eur))
-        let approximate = try await fixture.service().prepare(missing).spending
-        #expect(!approximate.complete)
+        let model = SpendingModel()
+        let service = try fixture.service(model)
+        let since = try FinancialDate(year: 2026, month: 9, day: 8)
+        for period in [NativeSpendingRequest.Period.month, .days(14), .since(since)] {
+            let missing = try fixture.request(units: units, spending: .init(period: period, currency: .eur))
+            await #expect(throws: NativeAnalysisFailure.missingExchangeRate) {
+                try await service.prepare(missing)
+            }
+        }
+        #expect(await model.inputs.isEmpty)
     }
 
     @Test func accountsInSeveralCurrenciesAreRefusedBeforeAnythingRuns() async throws {
