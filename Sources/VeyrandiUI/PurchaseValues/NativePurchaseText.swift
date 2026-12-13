@@ -17,7 +17,7 @@
         func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
             shown: String, spoken: String
         ) {
-            if !hidden, let time = figures?.text(value, on: day ?? today, as: meaning) { return time }
+            if !hidden, let time = figures?.text(value, on: day ?? today, as: meaning, estimated: false) { return time }
             let text = money(value)
             return (text, text)
         }
@@ -31,7 +31,9 @@
             let money = FigureEntry.sign(of: prices.map { ExactRational($0.amount) })
             return figures.block({ basis in
                 FigureBlock(entries: [
-                    FigureEntry(hours: basis.total(prices.map { ($0, today) })?.hours, money: money, as: .cost)
+                    FigureEntry(
+                        hours: basis.total(prices.map { ($0, today) }), money: money, as: .cost, estimated: false
+                    )
                 ])
             })?.first?.text
         }

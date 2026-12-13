@@ -67,7 +67,8 @@
                 let needed = OverviewPresentation.money(completeGoal?.value?.needed)
             else { return nil }
             return figures.texts(
-                [funded, target, needed].map { FigureEntry($0, on: snapshot.query.today, as: .level) })
+                [funded, target, needed].map { FigureEntry($0, on: snapshot.query.today, as: .level, estimated: false) }
+            )
         }
 
         var goalReached: Bool {

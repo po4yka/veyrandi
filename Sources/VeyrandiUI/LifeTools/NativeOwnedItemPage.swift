@@ -73,7 +73,7 @@
                     NativeLifeMoneyRow(
                         title: "Purchase", value: amount, missing: "The linked record is no longer active.",
                         identifier: "native.life.item.purchase",
-                        time: purchase.flatMap { figures.text($0.amount, on: $0.day, as: .cost) })
+                        time: purchase.flatMap { figures.text($0.amount, on: $0.day, as: .cost, estimated: false) })
                     if amount != nil {
                         NavigationLink(
                             value: ShellRoute.transactionEvent(

@@ -77,12 +77,10 @@
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
-            var over = false
             if let today = ledger?.financialDay(referenceDate),
                 let times = figures.block({ basis in
-                    guard let time = pace.shownTime(in: basis, today: today, after: day) else { return nil }
+                    guard let time = basis.budget(pace, today: today, after: day) else { return nil }
                     let left = time.left
-                    over = left.isNegative
                     let margin = pace.margin(after: day)
                     return FigureBlock(entries: [
                         FigureEntry(
@@ -94,7 +92,7 @@
                     ])
                 })
             {
-                let margin = NativeBudgetPaceText.status(times[1], over: over, locale: locale)
+                let margin = NativeBudgetPaceText.status(times[1], over: times[1].hours.isNegative, locale: locale)
                 return [date, times[0].spoken, margin.spoken].joined(separator: ", ")
             }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
@@ -211,7 +209,7 @@
                     LumenMoneyText(
                         money: spending.money, size: .row, estimated: spending.isEstimated,
                         time: figures.block({ basis in
-                            pace.shownTime(in: basis, today: today, after: day).map {
+                            basis.budget(pace, today: today, after: day).map {
                                 FigureBlock(entries: [
                                     FigureEntry(
                                         hours: $0.spending, money: day.spending.value, as: .level,

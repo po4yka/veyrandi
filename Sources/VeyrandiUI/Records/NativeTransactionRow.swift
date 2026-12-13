@@ -133,10 +133,11 @@
             if flow.refund {
                 guard let refunds else { return nil }
                 return FigureEntry(
-                    NativeFigure(.refund(component, date, refunds), as: .change), money: ExactRational(shown.amount))
+                    NativeFigure(.refund(component, date, refunds), as: .change), money: ExactRational(shown.amount),
+                    estimated: false)
             }
             guard flow.income || flow.expense else { return nil }
-            return FigureEntry(shown, on: date, as: flow.expense ? .cost : .income)
+            return FigureEntry(shown, on: date, as: flow.expense ? .cost : .income, estimated: false)
         }
 
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {

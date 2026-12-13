@@ -299,7 +299,7 @@
             let day = event.dates.financialDate
             let meaning: NativeFigure.Meaning = component.purpose == .income ? .income : .cost
             let amount =
-                figures?.text(component.amount, on: day, as: meaning)?.shown
+                figures?.text(component.amount, on: day, as: meaning, estimated: false)?.shown
                 ?? Localizer(locale: locale).money(component.amount)
             let parts = [
                 NativeLifeFormat.day(day), NativeSourceRecords.title(of: event, in: book), hidden ? "" : amount,

@@ -3,53 +3,6 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 
-struct FigureEntry {
-    let figure: NativeFigure
-    let money: ExactRational?
-    var estimated = false
-    var phrase = false
-
-    init(_ figure: NativeFigure, money: ExactRational?, estimated: Bool = false, phrase: Bool = false) {
-        self.figure = figure
-        self.money = money
-        self.estimated = estimated
-        self.phrase = phrase
-    }
-
-    init(
-        hours: ExactRational?, money: ExactRational?, as meaning: NativeFigure.Meaning, estimated: Bool = false,
-        phrase: Bool = false
-    ) {
-        self.init(NativeFigure(.hours(hours), as: meaning), money: money, estimated: estimated, phrase: phrase)
-    }
-
-    init(
-        _ money: Money, on day: FinancialDate, as meaning: NativeFigure.Meaning, estimated: Bool = false,
-        phrase: Bool = false
-    ) {
-        self.init(
-            NativeFigure(.dated(money, day), as: meaning), money: ExactRational(money.amount), estimated: estimated,
-            phrase: phrase)
-    }
-
-    static func sign(of amounts: [ExactRational]) -> ExactRational? {
-        if amounts.allSatisfy(\.isZero) { return .zero }
-        if amounts.allSatisfy({ !$0.isNegative }) { return .one }
-        if amounts.allSatisfy({ !$0.isPositive }) { return NativeLifeTime.difference(.zero, .one) }
-        return nil
-    }
-}
-
-struct FigureState {
-    let time: ExactRational?
-    let money: ExactRational?
-}
-
-public struct FigureWords: Hashable, Sendable {
-    public let shown: String
-    public let spoken: String
-}
-
 public struct FigureTime: Hashable, Sendable {
     public let shown: String
     public let spoken: String
@@ -89,17 +42,6 @@ public struct FigureTime: Hashable, Sendable {
     }
 }
 
-struct FigureBlock {
-    var entries: [FigureEntry]
-    var states: [FigureState] = []
-}
-
-protocol FigureModel {}
-
-extension NativeLifeTimeFlow: FigureModel {}
-extension NativeBudgetTime: FigureModel {}
-extension NativeCapTime: FigureModel {}
-
 struct FigureRenderer: Hashable, Sendable {
     private let selected: Bool
     private let lifeTime: NativeLifeTime?
@@ -123,17 +65,21 @@ struct FigureRenderer: Hashable, Sendable {
 
     var modelBasis: NativeLifeTime? { basis }
 
-    func measure<Model: FigureModel>(_ build: (NativeLifeTime) -> Model?) -> Model? { basis.flatMap(build) }
+    func measure<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
+        basis.flatMap { build(FigureBasis($0)) }
+    }
 
-    func measureLife<Model: FigureModel>(_ build: (NativeLifeTime) -> Model?) -> Model? { available.flatMap(build) }
+    func measureLife<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
+        available.flatMap { build(FigureBasis($0)) }
+    }
 
-    func block(_ build: (NativeLifeTime) -> FigureBlock?) -> [FigureTime]? {
-        guard let basis, let block = build(basis) else { return nil }
+    func block(_ build: (FigureBasis) -> FigureBlock?) -> [FigureTime]? {
+        guard let basis, let block = build(FigureBasis(basis)) else { return nil }
         return Self.times(block.entries, states: block.states, in: basis, text: localizer)
     }
 
-    func lifeBlock(_ build: (NativeLifeTime) -> FigureBlock?) -> [FigureTime]? {
-        guard let available, let block = build(available) else { return nil }
+    func lifeBlock(_ build: (FigureBasis) -> FigureBlock?) -> [FigureTime]? {
+        guard let available, let block = build(FigureBasis(available)) else { return nil }
         return Self.times(block.entries, states: block.states, in: available, text: localizer)
     }
 
@@ -151,7 +97,7 @@ struct FigureRenderer: Hashable, Sendable {
     }
 
     func text(
-        _ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning, estimated: Bool = false,
+        _ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning, estimated: Bool,
         phrase: Bool = false
     ) -> (shown: String, spoken: String)? {
         day.flatMap { text(FigureEntry(money, on: $0, as: meaning, estimated: estimated, phrase: phrase)) }
@@ -186,17 +132,20 @@ struct FigureRenderer: Hashable, Sendable {
         life(hours: rate.shownTime(for: money)?.hours)
     }
 
-    static func order(_ times: [FigureTime]) throws -> [Int] {
-        try times.indices.sorted { left, right in
-            let order = try times[left].hours.compared(to: times[right].hours)
+    static func order(_ times: [FigureTime], magnitude: Bool = false) throws -> [Int] {
+        let size = { (hours: ExactRational) in
+            magnitude && hours.isNegative ? try ExactRational.zero.subtracting(hours) : hours
+        }
+        return try times.indices.sorted { left, right in
+            let order = try size(times[left].hours).compared(to: size(times[right].hours))
             return order == .orderedSame ? left < right : order == .orderedDescending
         }
     }
 
     func ranked(
-        _ categories: [NativeOverviewCategory], by hours: (NativeLifeTime) -> [ExactRational?]?
+        _ categories: [NativeOverviewCategory], by hours: (FigureBasis) -> [ExactRational?]?
     ) -> [(category: NativeOverviewCategory, time: FigureTime)]? {
-        guard let basis, let hours = hours(basis) else { return nil }
+        guard let basis, let hours = hours(FigureBasis(basis)) else { return nil }
         return ranked(categories, hours: hours)
     }
 
@@ -221,7 +170,7 @@ struct FigureRenderer: Hashable, Sendable {
     }
 
     func spending(
-        _ reports: NativeLifeTimeReportParts..., money: ExactQuantity?, estimated: Bool = false
+        _ reports: NativeLifeTimeReportParts..., money: ExactQuantity?, estimated: Bool
     ) -> (shown: String, spoken: String)? {
         guard let basis else { return nil }
         let hours = reports.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, basis.expense($1)?.expense) }

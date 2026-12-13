@@ -65,7 +65,8 @@
             shown: String, spoken: String
         )? {
             let entry = FigureEntry(
-                hours: hours, money: ExactRational(line.amount.amount), as: line.income ? .income : .change)
+                hours: hours, money: ExactRational(line.amount.amount), as: line.income ? .income : .change,
+                estimated: false)
             return figures.lifeTimes([entry])?.first?.text
         }
 

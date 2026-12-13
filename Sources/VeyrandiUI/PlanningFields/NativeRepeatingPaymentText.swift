@@ -19,7 +19,7 @@
             return date.formatted(.dateTime.locale(locale).year().month().day())
         }
 
-        func money(_ value: Money, on day: FinancialDate? = nil, estimated: Bool = false) -> String {
+        func money(_ value: Money, on day: FinancialDate? = nil, estimated: Bool) -> String {
             if hidden { return String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters) }
             return figures?.text(value, on: day, as: .cost, estimated: estimated)?.shown
                 ?? (estimated ? "≈\u{00A0}" : "") + localizer.money(value)
@@ -37,7 +37,7 @@
         func status(_ status: NativeOccurrenceStatus) -> String {
             switch status {
             case .planned: localizer("Planned, not paid")
-            case .remaining(let value): localizer("Remaining \(money(value, on: today))")
+            case .remaining(let value): localizer("Remaining \(money(value, on: today, estimated: false))")
             case .approved: localizer("Approved")
             case .paid: localizer("Paid")
             case .skipped: localizer("Skipped")

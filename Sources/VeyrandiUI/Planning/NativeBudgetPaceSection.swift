@@ -182,7 +182,7 @@
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
             guard let today,
                 let times = figures.block({ basis in
-                    pace.shownTime(in: basis, today: today, after: day).map { time in
+                    basis.budget(pace, today: today, after: day).map { time in
                         FigureBlock(entries: [
                             FigureEntry(
                                 hours: time.spending, money: day.spending.value, as: .level,

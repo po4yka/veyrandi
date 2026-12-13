@@ -21,7 +21,7 @@
             let money = FigureEntry.sign(of: totals.map { ExactRational($0.amount) })
             return figures.block({ basis in
                 FigureBlock(entries: [
-                    FigureEntry(hours: basis.total(parts)?.hours, money: money, as: .cost, estimated: true)
+                    FigureEntry(hours: basis.total(parts), money: money, as: .cost, estimated: true)
                 ])
             })?.first?.text
         }

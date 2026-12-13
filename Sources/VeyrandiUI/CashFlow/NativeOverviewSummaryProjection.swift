@@ -40,19 +40,13 @@
             expense: DifferenceTotals.Side?
         ) -> DifferenceTotals.Life? {
             let life = NativeLifeTimeReportParts(report: report)
-            var top: [(EntityID<VeyrandiCore.Category>?, NativeOverviewCategory)] = []
-            var weights: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
-            guard
-                let times = figures.block({ basis in
-                    let flow = basis.flow(life.parts)
-                    let ranked = categories.count > 1 ? flow.largest : []
-                    top = ranked.compactMap { id in
-                        categories.first { $0.categoryID == id && !$0.isOther }.map { (id, $0) }
-                    }
-                    guard top.count == ranked.count else { return nil }
-                    weights = flow.categories
-                    return FigureBlock(entries: lifeEntries(flow, life, report: report, sides: (income, expense), top))
-                })
+            guard let flow = figures.measure({ $0.flow(life.parts) }) else { return nil }
+            let ranked = categories.count > 1 ? flow.largest : []
+            let top = ranked.compactMap { id in
+                categories.first { $0.categoryID == id && !$0.isOther }.map { (id, $0) }
+            }
+            guard top.count == ranked.count,
+                let times = figures.times(lifeEntries(flow, life, report: report, sides: (income, expense), top))
             else { return nil }
             let shares = zip(top, times.dropFirst(3)).map { item, time in
                 let (id, category) = item
@@ -65,7 +59,7 @@
             return .init(
                 income: times[0], expense: times[1], difference: times[2],
                 largest: shares.sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending },
-                categoryHours: weights)
+                categoryHours: flow.categories)
         }
 
         private func lifeEntries(

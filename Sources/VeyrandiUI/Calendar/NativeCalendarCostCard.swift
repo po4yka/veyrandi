@@ -134,8 +134,14 @@
             let all = cost.rows + cost.otherCurrency
             let sum = cost.rows.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, hours[$1.id]) }
             let entries =
-                [FigureEntry(hours: sum, money: cost.total.map { ExactRational($0.amount) }, as: .cost)]
-                + all.map { FigureEntry(hours: hours[$0.id], money: ExactRational($0.amount.amount), as: .cost) }
+                [
+                    FigureEntry(
+                        hours: sum, money: cost.total.map { ExactRational($0.amount) }, as: .cost, estimated: false)
+                ]
+                + all.map {
+                    FigureEntry(
+                        hours: hours[$0.id], money: ExactRational($0.amount.amount), as: .cost, estimated: false)
+                }
             guard let times = figures.times(entries) else { return nil }
             let plotted = Array(times.dropFirst().prefix(cost.rows.count))
             do {
@@ -165,7 +171,9 @@
 
         private var forecast: (shown: String, spoken: String)? {
             plan.isComplete
-                ? figures.text(FigureEntry(hours: hours, money: plan.total.map { ExactRational($0.amount) }, as: .cost))
+                ? figures.text(
+                    FigureEntry(
+                        hours: hours, money: plan.total.map { ExactRational($0.amount) }, as: .cost, estimated: false))
                 : nil
         }
 

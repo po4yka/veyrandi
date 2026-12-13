@@ -121,8 +121,10 @@
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale, converted: time) }
 
-        private func time(_ money: Money) -> (shown: String, spoken: String)? {
-            today.flatMap { figures.text(money, on: $0, as: .cost) }
+        private func time(_ money: Money) -> (shown: String, spoken: String)? { time(money, estimated: false) }
+
+        private func time(_ money: Money, estimated: Bool) -> (shown: String, spoken: String)? {
+            today.flatMap { figures.text(money, on: $0, as: .cost, estimated: estimated) }
         }
 
         var body: some View {
@@ -149,7 +151,9 @@
             NativeChartReadout(
                 label: Text.shell("Average a month"), money: OverviewPresentation.money(plan.averageMonth),
                 estimated: OverviewPresentation.wasRounded(plan.averageMonth),
-                time: OverviewPresentation.money(plan.averageMonth).flatMap(time),
+                time: OverviewPresentation.money(plan.averageMonth).flatMap {
+                    time($0, estimated: OverviewPresentation.wasRounded(plan.averageMonth))
+                },
                 caption: text.localized("Next 12 months") + " · " + text.localized("planned")
             ) {
                 if let peak = plan.peak { Text(verbatim: text.peak(peak)).font(.subheadline) }

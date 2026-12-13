@@ -81,11 +81,11 @@
 
         private func amount(_ money: Money, over: Bool) -> (shown: String, spoken: String) {
             let time = figures.block { basis in
-                let time = NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: basis)
+                let time = basis.challenge(challenge, ledger: read.ledger, today: today, over: over)
                 return FigureBlock(entries: [
                     FigureEntry(
                         hours: over ? time?.spent : time?.left, money: ExactRational(money.amount),
-                        as: over ? .cost : .level)
+                        as: over ? .cost : .level, estimated: false)
                 ])
             }
             return time?.first?.text ?? (text.money(money), text.money(money))

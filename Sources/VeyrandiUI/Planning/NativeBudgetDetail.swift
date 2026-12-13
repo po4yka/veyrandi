@@ -107,7 +107,7 @@
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
-                                let time = periodTime(times[period.id], result)
+                                let time = times[period.id]
                                 quantity(
                                     "Spending", result.spentFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending",
@@ -175,7 +175,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money, valuedToday,
-                    let time = figures.text(money, on: ledger.financialDay(referenceDate), as: .cost)
+                    let time = figures.text(money, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)
                 {
                     Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
                         .accessibilityLabel(Text(verbatim: time.spoken))
@@ -221,24 +221,18 @@
                 .calculation.value
         }
 
-        private func periodTime(_ time: NativeBudgetTime?, _ result: BudgetPeriodCalculation) -> (
+        typealias PeriodTime = (
             spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)
-        )? {
-            guard let time, let remaining = result.remaining,
-                let texts = figures.texts([
-                    FigureEntry(
-                        hours: time.spent, money: result.spending.value, as: .level,
-                        estimated: result.spentFigure?.isEstimated == true),
-                    FigureEntry(
-                        hours: time.left, money: remaining.value, as: .level,
-                        estimated: result.remainingFigure?.isEstimated == true),
-                ])
-            else { return nil }
-            let (spent, rest) = (texts[0], texts[1])
+        )
+
+        private func periodTime(_ times: [FigureTime], _ result: BudgetPeriodCalculation) -> PeriodTime? {
+            guard let remaining = result.remaining else { return nil }
+            let (spent, rest) = (times[0].text, times[1].text)
             guard let carry = result.carry else { return (spent, nil, rest) }
             if carry.value.isZero {
-                return (spent, figures.text(FigureEntry(hours: .zero, money: carry.value, as: .level)), rest)
+                let zero = FigureEntry(hours: .zero, money: carry.value, as: .level, estimated: false)
+                return (spent, figures.text(zero), rest)
             }
             guard carry.value == remaining.value else { return nil }
             return (spent, rest, rest)
@@ -246,22 +240,30 @@
 
         private func periodTimes(
             _ plan: BudgetPlan, _ results: [BudgetPeriodCalculation]
-        ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
-            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate) else { return [:] }
-            var times: [EntityID<BudgetPeriod>: NativeBudgetTime] = [:]
-            let block = figures.block { basis in
-                times = NativeBudgetTime.periods(
-                    in: basis, plan: plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
-                return FigureBlock(
-                    entries: results.flatMap { result in
-                        [
-                            FigureEntry(hours: times[result.period]?.spent, money: result.spending.value, as: .level),
-                            FigureEntry(hours: times[result.period]?.left, money: result.remaining?.value, as: .level),
-                        ]
-                    })
+        ) -> [EntityID<BudgetPeriod>: PeriodTime] {
+            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate),
+                let times = figures.block({ basis in
+                    let hours = basis.periods(
+                        plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
+                    return FigureBlock(
+                        entries: results.flatMap { result in
+                            [
+                                FigureEntry(
+                                    hours: hours[result.period]?.spent, money: result.spending.value, as: .level,
+                                    estimated: result.spentFigure?.isEstimated == true),
+                                FigureEntry(
+                                    hours: hours[result.period]?.left, money: result.remaining?.value, as: .level,
+                                    estimated: result.remainingFigure?.isEstimated == true),
+                            ]
+                        })
+                })
+            else { return [:] }
+            var shown: [EntityID<BudgetPeriod>: PeriodTime] = [:]
+            for (index, result) in results.enumerated() {
+                guard let time = periodTime(Array(times[(index * 2)..<(index * 2 + 2)]), result) else { return [:] }
+                shown[result.period] = time
             }
-            guard block != nil else { return [:] }
-            return results.allSatisfy({ periodTime(times[$0.period], $0) != nil }) ? times : [:]
+            return shown
         }
     }
 

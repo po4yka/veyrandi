@@ -29,7 +29,9 @@
 
         static func time(_ history: NativeBalanceHistory, figures: FigureRenderer) -> NativeBalanceHistoryPlot? {
             guard figures.showsTime else { return nil }
-            guard let plotted = figures.plot(history.points.map { FigureEntry($0.balance, on: $0.day, as: .level) })
+            guard
+                let plotted = figures.plot(
+                    history.points.map { FigureEntry($0.balance, on: $0.day, as: .level, estimated: false) })
             else { return nil }
             let hours = plotted.map(\.hours)
             let spoken = plotted.map(\.time.spoken)

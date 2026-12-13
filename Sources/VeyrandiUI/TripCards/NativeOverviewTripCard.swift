@@ -197,10 +197,10 @@
             guard
                 let values = block({ basis in
                     let hours = basis.flow(life.parts).expense
-                    let limit = basis.value(of: budget, on: day)?.hours
+                    let limit = basis.hours(budget, on: day)
                     return FigureBlock(
                         entries: [
-                            FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost),
+                            FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost, estimated: false),
                             FigureEntry(
                                 hours: hours, money: ExactRational(spent.amount), as: .level, estimated: estimated),
                             FigureEntry(

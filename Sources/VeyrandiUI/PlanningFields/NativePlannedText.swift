@@ -59,7 +59,7 @@
             }
         }
 
-        private func time(_ amount: Money, on date: FinancialDate, estimated: Bool = false) -> (
+        private func time(_ amount: Money, on date: FinancialDate, estimated: Bool) -> (
             shown: String, spoken: String
         )? {
             today.flatMap { figures?.text(amount, on: min(date, $0), as: .cost, estimated: estimated) }
@@ -106,10 +106,14 @@
             totalPair(day, sum: sum)?.spoken
         }
 
+        static func estimated(_ total: Money, in day: NativePlannedDay) -> Bool {
+            day.items.contains { $0.isEstimate && $0.amount?.currency == total.currency }
+        }
+
         private func totalPair(_ day: NativePlannedDay, sum: NativePlannedSum) -> (shown: String, spoken: String)? {
             guard !hidden else { return nil }
             let gap = day.hasGap ? [localizer("No price")] : []
-            var shown = day.totals.map { payment.money($0) }
+            var shown = day.totals.map { payment.money($0, estimated: Self.estimated($0, in: day)) }
             var spoken = shown
             if !day.totals.isEmpty {
                 let times = timeTotals(day, sum: sum)
@@ -126,10 +130,15 @@
             switch sum {
             case .hours(let hours):
                 let money = FigureEntry.sign(of: day.totals.map { ExactRational($0.amount) })
-                return figures?.text(FigureEntry(hours: hours, money: money, as: .cost)).map { [$0] }
+                let estimated = day.items.contains(where: \.isEstimate)
+                return figures?.text(FigureEntry(hours: hours, money: money, as: .cost, estimated: estimated))
+                    .map { [$0] }
             case .dated:
                 guard let today else { return nil }
-                return figures?.texts(day.totals.map { FigureEntry($0, on: min(day.date, today), as: .cost) })
+                return figures?.texts(
+                    day.totals.map {
+                        FigureEntry($0, on: min(day.date, today), as: .cost, estimated: Self.estimated($0, in: day))
+                    })
             }
         }
 

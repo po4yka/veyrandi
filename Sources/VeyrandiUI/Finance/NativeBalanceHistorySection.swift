@@ -117,7 +117,8 @@
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                OverviewAmount(money: row.balance, time: figures.text(row.balance, on: row.day, as: .level))
+                OverviewAmount(
+                    money: row.balance, time: figures.text(row.balance, on: row.day, as: .level, estimated: false))
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(identifier)

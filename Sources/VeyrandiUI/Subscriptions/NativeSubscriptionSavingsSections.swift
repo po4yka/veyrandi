@@ -85,7 +85,7 @@
 
         @ViewBuilder private func price(_ amount: Money) -> some View {
             let today = ledger.financialDay(referenceDate)
-            if let today, let time = figures.text(amount, on: today, as: .cost) {
+            if let today, let time = figures.text(amount, on: today, as: .cost, estimated: false) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 Text(verbatim: text.money(amount)).monospacedDigit()

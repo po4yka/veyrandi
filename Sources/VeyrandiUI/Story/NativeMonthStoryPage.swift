@@ -75,7 +75,7 @@
             if let report, let built = NativeMonthStoryCalculation.makeIfAvailable(report: report, today: input.today) {
                 let parts = await offMainActor { NativeLifeTimeReportParts(report: report) }
                 guard !Task.isCancelled else { return }
-                let hours = figures.measureLife { NativeMonthStoryHours(story: built, parts: parts, lifeTime: $0) }
+                let hours = figures.measureLife { NativeMonthStoryHours(story: built, parts: parts, basis: $0) }
                 story = built
                 let converted = parts.parts.contains { $0.kind != .income && $0.currency != input.currency }
                 let income = parts.parts.contains { $0.kind == .income && $0.currency != input.currency }

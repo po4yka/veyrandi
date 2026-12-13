@@ -10,7 +10,7 @@
 
         func cost(_ value: Money?, on day: FinancialDate?) -> String {
             guard let value, !hidden else { return "" }
-            return figures?.text(value, on: day, as: .cost)?.shown ?? money(value)
+            return figures?.text(value, on: day, as: .cost, estimated: false)?.shown ?? money(value)
         }
 
         func money(_ value: Money?) -> String {

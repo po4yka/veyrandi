@@ -78,7 +78,7 @@
             let time = figures.block({ basis in
                 FigureBlock(entries: [
                     NativeBudgetPaceText.margin(
-                        lead.pace.shownTime(in: basis, today: lead.through)?.left,
+                        basis.budget(lead.pace, today: lead.through)?.left,
                         money: NativeBudgetPaceText.signed(amount, over: over), estimated: amount.isEstimated)
                 ])
             })?.first.map { NativeBudgetPaceText.status($0, over: over, locale: locale) }
@@ -106,9 +106,9 @@
             figures.block({ basis in
                 let left =
                     if let day {
-                        lead.pace.shownTime(in: basis, today: lead.through, after: day)?.left
+                        basis.budget(lead.pace, today: lead.through, after: day)?.left
                     } else {
-                        lead.pace.shownTime(in: basis, today: lead.through)?.left
+                        basis.budget(lead.pace, today: lead.through)?.left
                     }
                 return FigureBlock(entries: [
                     FigureEntry(
@@ -191,7 +191,7 @@
             let excess: NativeBudgetFigure? = if case .ahead(let excess) = status { excess } else { nil }
             guard
                 let times = figures.block({ basis in
-                    guard let time = pace.evenTime(in: basis, today: today) else { return nil }
+                    guard let time = basis.even(pace, today: today) else { return nil }
                     let even = FigureEntry(
                         hours: time.even, money: amount.exact.value, as: .level, estimated: amount.isEstimated,
                         phrase: true)

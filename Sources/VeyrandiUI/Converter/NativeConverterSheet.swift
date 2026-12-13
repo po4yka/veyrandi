@@ -277,8 +277,8 @@
                 return figures.lifeBlock { basis in
                     FigureBlock(entries: [
                         FigureEntry(
-                            hours: basis.value(of: money, on: today)?.hours, money: ExactRational(money.amount),
-                            as: .level)
+                            hours: basis.hours(money, on: today), money: ExactRational(money.amount),
+                            as: .level, estimated: false)
                     ])
                 }?.first
             } catch { return nil }

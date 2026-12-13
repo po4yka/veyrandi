@@ -44,8 +44,8 @@
             -> NativeBudgetTime?
         {
             figures.measure { basis in
-                guard let time = lead.pace.shownTime(in: basis, today: lead.through),
-                    day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
+                guard let time = basis.budget(lead.pace, today: lead.through),
+                    day.map({ basis.budget(lead.pace, today: lead.through, after: $0) != nil }) ?? true
                 else { return nil }
                 return time
             }

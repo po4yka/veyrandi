@@ -13,7 +13,9 @@ struct NativeSubscriptionPriceTime {
 
     init?(steps: NativeSubscriptionPriceSteps, figures: FigureRenderer) {
         guard figures.showsTime else { return nil }
-        let block = steps.steps.map { FigureEntry($0.amount, on: min($0.start, steps.today), as: .cost) }
+        let block = steps.steps.map {
+            FigureEntry($0.amount, on: min($0.start, steps.today), as: .cost, estimated: false)
+        }
         guard let points = figures.plot(block) else { return nil }
         var entries: [FinancialDate: Entry] = [:]
         for (step, point) in zip(steps.steps, points) {

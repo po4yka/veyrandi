@@ -154,7 +154,8 @@
             let time = figures.block({ basis in
                 FigureBlock(entries: [
                     FigureEntry(
-                        hours: basis.flow(line.parts).expense, money: ExactRational(line.total.amount), as: .cost)
+                        hours: basis.flow(line.parts).expense, money: ExactRational(line.total.amount), as: .cost,
+                        estimated: false)
                 ])
             })?.first?.shown
             return Text.shell(

@@ -15,11 +15,11 @@
                 NativeLifeMoneyRow(
                     title: "Basket estimate", value: estimate?.total, missing: "Estimate incomplete",
                     identifier: "native.life.list.estimate",
-                    time: estimate?.total.flatMap { figures.text($0, on: today, as: .cost) })
+                    time: estimate?.total.flatMap { figures.text($0, on: today, as: .cost, estimated: false) })
                 if let estimate, estimate.total == nil {
                     NativeLifeMoneyRow(
                         title: "Known subtotal", value: estimate.knownSubtotal, identifier: "native.life.list.known",
-                        time: figures.text(estimate.knownSubtotal, on: today, as: .cost))
+                        time: figures.text(estimate.knownSubtotal, on: today, as: .cost, estimated: false))
                     ForEach(list.items.filter { estimate.unknownPrices.contains($0.id) }) { item in
                         LabeledContent {
                             Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
@@ -110,10 +110,12 @@
                     .accessibilityElement(children: .combine)
                     NativeLifeMoneyRow(
                         title: "Actual checkout", value: checkout.amount,
-                        time: figures.text(checkout.amount, on: checkout.date, as: .cost))
+                        time: figures.text(checkout.amount, on: checkout.date, as: .cost, estimated: false))
                     NativeLifeMoneyRow(
                         title: "Retained estimate", value: checkout.estimate, missing: "Estimate incomplete",
-                        time: checkout.estimate.flatMap { figures.text($0, on: checkout.date, as: .cost) })
+                        time: checkout.estimate.flatMap {
+                            figures.text($0, on: checkout.date, as: .cost, estimated: false)
+                        })
                     NavigationLink(
                         value: ShellRoute.transactionEvent(
                             root: root, spaceID: ledger.spaceID.rawValue, eventID: checkout.eventID.rawValue)

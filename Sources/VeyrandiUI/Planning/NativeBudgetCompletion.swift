@@ -47,7 +47,7 @@
 
         @ViewBuilder
         private func limitText(_ limit: Money) -> some View {
-            if let time = figures.text(limit, on: ledger.financialDay(referenceDate), as: .cost) {
+            if let time = figures.text(limit, on: ledger.financialDay(referenceDate), as: .cost, estimated: false) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 Text(verbatim: Localizer(locale: inputLocale).money(limit)).monospacedDigit()

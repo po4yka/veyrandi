@@ -82,8 +82,12 @@
             guard figures.showsTime else { return nil }
             let rows = stream.rows
             let block =
-                rows.flatMap(\.charges).map { FigureEntry($0.amount, on: min($0.date, today), as: .cost) }
-                + rows.flatMap(\.priceChanges).map { FigureEntry($0.price, on: min($0.day, today), as: .cost) }
+                rows.flatMap(\.charges).map {
+                    FigureEntry($0.amount, on: min($0.date, today), as: .cost, estimated: false)
+                }
+                + rows.flatMap(\.priceChanges).map {
+                    FigureEntry($0.price, on: min($0.day, today), as: .cost, estimated: false)
+                }
             guard let plotted = figures.plot(block) else { return nil }
             var points = plotted.map { Entry(hours: $0.hours, shown: $0.time.shown, spoken: $0.time.spoken) }[...]
             var charges: [String: Entry] = [:]

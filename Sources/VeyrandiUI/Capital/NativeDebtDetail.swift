@@ -185,7 +185,7 @@
         }
 
         fileprivate func amount(_ money: Money, on day: FinancialDate?) -> some View {
-            let time = figures.text(money, on: day, as: .cost)
+            let time = figures.text(money, on: day, as: .cost, estimated: false)
             return Text(verbatim: time?.shown ?? Localizer(locale: locale).money(money)).monospacedDigit()
                 .foregroundStyle(Color.primary)
                 .accessibilityLabel(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))

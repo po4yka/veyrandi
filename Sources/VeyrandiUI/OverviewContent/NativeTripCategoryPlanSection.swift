@@ -35,7 +35,8 @@
                             title: "Other categories", value: spending.other, missing: "Incomplete",
                             identifier: "native.overview.trip.category.other",
                             time: figures.spending(
-                                spending.otherLife, money: spending.other.map(MoneyCalculations.quantity)))
+                                spending.otherLife, money: spending.other.map(MoneyCalculations.quantity),
+                                estimated: false))
                     }
                 }
                 Button {
@@ -66,8 +67,9 @@
                 let times = figures.block({ basis in
                     FigureBlock(entries: [
                         FigureEntry(
-                            hours: basis.flow(life.parts).expense, money: ExactRational(money.amount), as: .level),
-                        FigureEntry(planned, on: day, as: .cost),
+                            hours: basis.flow(life.parts).expense, money: ExactRational(money.amount), as: .level,
+                            estimated: false),
+                        FigureEntry(planned, on: day, as: .cost, estimated: false),
                     ])
                 })
             else { return nil }

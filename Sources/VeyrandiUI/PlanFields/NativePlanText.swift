@@ -154,7 +154,7 @@
                 Text(HeroFigure.parts(for: .hidden(value.currency), locale: locale))
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else if let meaning,
-                let time = figures.text(value, on: today, as: meaning)
+                let time = figures.text(value, on: today, as: meaning, estimated: false)
             {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {

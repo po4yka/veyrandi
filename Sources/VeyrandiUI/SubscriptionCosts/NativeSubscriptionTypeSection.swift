@@ -145,7 +145,7 @@
 
         @ViewBuilder private func planned(_ value: Money) -> some View {
             let today = ledger.financialDay(referenceDate)
-            if let today, let time = figures.text(value, on: today, as: .cost) {
+            if let today, let time = figures.text(value, on: today, as: .cost, estimated: false) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 money(value)
@@ -159,12 +159,13 @@
             guard
                 let times = figures.block({ basis in
                     let last = comparison.lastParts.flatMap { basis.flow($0).expense }
-                    let next = today.flatMap { basis.value(of: comparison.next, on: $0)?.hours }
+                    let next = today.flatMap { basis.hours(comparison.next, on: $0) }
                     return FigureBlock(entries: [
-                        FigureEntry(hours: last, money: ExactRational(comparison.last.amount), as: .level),
+                        FigureEntry(
+                            hours: last, money: ExactRational(comparison.last.amount), as: .level, estimated: false),
                         FigureEntry(
                             hours: NativeLifeTime.difference(next, last),
-                            money: comparison.change.map { ExactRational($0.amount) }, as: .change),
+                            money: comparison.change.map { ExactRational($0.amount) }, as: .change, estimated: false),
                     ])
                 })
             else { return nil }

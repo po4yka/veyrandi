@@ -108,14 +108,16 @@
             guard
                 let times = figures.block({ basis in
                     let spent = basis.flow(life.parts).expense.map { $0.isNegative ? ExactRational.zero : $0 }
-                    let recorded = FigureEntry(hours: spent, money: ExactRational(spending.recorded.amount), as: .cost)
+                    let recorded = FigureEntry(
+                        hours: spent, money: ExactRational(spending.recorded.amount), as: .cost, estimated: false)
                     guard let budget = window.budget else { return FigureBlock(entries: [recorded]) }
-                    let limit = day.flatMap { basis.value(of: budget, on: $0)?.hours }
+                    let limit = day.flatMap { basis.hours(budget, on: $0) }
                     return FigureBlock(entries: [
-                        FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost), recorded,
+                        FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost, estimated: false),
+                        recorded,
                         FigureEntry(
                             hours: NativeLifeTime.difference(limit, spent),
-                            money: spending.remaining.map { ExactRational($0.amount) }, as: .level),
+                            money: spending.remaining.map { ExactRational($0.amount) }, as: .level, estimated: false),
                     ])
                 })
             else { return nil }

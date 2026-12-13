@@ -86,7 +86,8 @@
         }
 
         private func net(_ money: Money, inTime: Bool) -> some View {
-            let time = inTime ? figures.text(money, on: ledger.financialDay(referenceDate), as: .level) : nil
+            let time =
+                inTime ? figures.text(money, on: ledger.financialDay(referenceDate), as: .level, estimated: false) : nil
             return Text(verbatim: time?.shown ?? Localizer(locale: locale).money(money)).monospacedDigit()
                 .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityLabel(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))
@@ -169,7 +170,7 @@
                 if hidden {
                     Text.shell("Hidden")
                 } else if let time = figures.text(
-                    transfer.amount, on: ledger.financialDay(referenceDate), as: .cost)
+                    transfer.amount, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)
                 {
                     Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                 } else {
@@ -208,7 +209,7 @@
             let localizer = Localizer(locale: locale)
             let money = [balance.settled, balance.owed]
             guard inTime, let today,
-                let times = figures.texts(money.map { FigureEntry($0, on: today, as: .cost) })
+                let times = figures.texts(money.map { FigureEntry($0, on: today, as: .cost, estimated: false) })
             else { return money.map { (localizer.money($0), localizer.money($0)) } }
             return times
         }

@@ -143,7 +143,7 @@
                     liabilityChange(change)
                 }
                 if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost)
+                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost, estimated: false)
                     let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
                     let day = date.formatted(.dateTime.locale(locale).day().month())
                     HStack(alignment: .firstTextBaseline, spacing: 4) {

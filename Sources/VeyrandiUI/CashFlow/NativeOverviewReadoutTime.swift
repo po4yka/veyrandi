@@ -12,11 +12,11 @@
         }
 
         private let life: NativeLifeTimeReportParts
-        private let basis: NativeLifeTime
+        private let flow: NativeLifeTimeFlow
         private let query: NativeOverviewQuery
         private let totals: (expense: ExactRational, income: ExactRational, difference: ExactRational)
 
-        init?(_ snapshot: NativeOverviewSnapshot, basis: NativeLifeTime?) {
+        init?(_ snapshot: NativeOverviewSnapshot, basis: FigureBasis?) {
             guard let basis, let report = snapshot.report.value else { return nil }
             self.init(
                 life: NativeLifeTimeReportParts(report: report), basis: basis, query: snapshot.query,
@@ -24,17 +24,16 @@
         }
 
         init(
-            life: NativeLifeTimeReportParts, basis: NativeLifeTime, query: NativeOverviewQuery,
+            life: NativeLifeTimeReportParts, basis: FigureBasis, query: NativeOverviewQuery,
             totals: (expense: ExactRational, income: ExactRational, difference: ExactRational)
         ) {
             self.life = life
-            self.basis = basis
             self.query = query
             self.totals = totals
+            flow = basis.flow(life.parts.filter { query.period.contains($0.date) })
         }
 
         func month(_ figures: FigureRenderer, estimates: Estimates = .init()) -> [(shown: String, spoken: String)]? {
-            let flow = basis.flow(parts)
             let expense = life.expenseComplete ? flow.expense : nil
             let income = life.incomeComplete ? flow.income : nil
             return figures.texts([
@@ -50,11 +49,7 @@
         }
 
         func categories() -> [EntityID<VeyrandiCore.Category>?: ExactRational] {
-            life.expenseComplete ? basis.flow(parts).categories : [:]
-        }
-
-        private var parts: [NativeLifeTimePart] {
-            life.parts.filter { query.period.contains($0.date) }
+            life.expenseComplete ? flow.categories : [:]
         }
 
         private func average(_ amount: ExactRational?) -> ExactRational? {

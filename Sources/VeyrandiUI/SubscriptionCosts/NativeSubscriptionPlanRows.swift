@@ -50,7 +50,7 @@
         var body: some View {
             OverviewAmount(
                 money: money, prominent: prominent, estimated: estimated,
-                time: money.flatMap { figures.text($0, on: today, as: .cost) })
+                time: money.flatMap { figures.text($0, on: today, as: .cost, estimated: estimated) })
         }
     }
 

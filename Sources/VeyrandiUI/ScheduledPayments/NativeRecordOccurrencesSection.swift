@@ -27,7 +27,7 @@
                     ForEach(links) { link in
                         VStack(alignment: .leading, spacing: 2) {
                             LabeledContent {
-                                Text(verbatim: text.money(link.payment.amount, on: link.payment.date))
+                                Text(verbatim: text.money(link.payment.amount, on: link.payment.date, estimated: false))
                                     .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: text.name(link.occurrence.name))

@@ -18,7 +18,7 @@
 
         var difference: ExactRational? { NativeLifeTime.difference(income, expense) }
 
-        init(_ parts: [NativeLifeTimePart], incomeComplete: Bool, expenseComplete: Bool, basis: NativeLifeTime) {
+        init(_ parts: [NativeLifeTimePart], incomeComplete: Bool, expenseComplete: Bool, basis: FigureBasis) {
             let flow = basis.flow(parts)
             income = incomeComplete ? flow.income : nil
             expense = expenseComplete ? flow.expense : nil
