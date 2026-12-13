@@ -352,14 +352,15 @@ extension ShellPrivacyCoverTests {
             && [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy { $0.isFinite }
         let actualWindow = try XCTUnwrap(
             valid ? window : nil, "The actual foreground window must have complete bounds.")
-        let start = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+        let start = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1 - 1 / frame.height))
         let end = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let startPoint = start.screenPoint
         let endPoint = end.screenPoint
         _ = try XCTUnwrap(
             [startPoint.x, startPoint.y, endPoint.x, endPoint.y].allSatisfy { $0.isFinite }
                 && frame.contains(startPoint) && frame.contains(endPoint) ? true : nil,
-            "The original normalized opening gesture must resolve inside the actual foreground window.")
+            "The app switcher gesture must start and end inside the actual foreground window.")
+        XCTAssertEqual(startPoint.y, frame.maxY - 1, accuracy: 0.5)
         let opening = XCTAttachment(
             string: "foreground state: \(foreground.rawValue); window: \(frame); "
                 + "start: \(startPoint); end: \(endPoint); owner: foreground AUT window"
