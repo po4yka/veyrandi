@@ -20,7 +20,7 @@
             guard !busy else { return }
             focused = nil; nameDisplay.reset()
             do {
-                let model = submission ?? NativeBudgetSubmission(ledger: ledger)
+                let model = submission ?? NativePlanningSubmission<NativeBudgetPrepared>(ledger: ledger)
                 guard model.ledger === ledger else { invalid = true; return }
                 submission = model
                 if prepared == nil {

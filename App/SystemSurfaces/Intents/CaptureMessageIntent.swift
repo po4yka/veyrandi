@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
+import VeyrandiPersistence
 
 struct CaptureMessageIntent: AppIntent {
     static let title = LocalizedStringResource("Capture a bank message", table: "AppIntents")

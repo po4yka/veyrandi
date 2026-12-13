@@ -594,6 +594,21 @@ struct NativeExpenseReplayTests {
         #expect(inconsistent.expenseReplayCheckpoint(after: base, retaining: full.journal.count) == nil)
     }
 
+    @Test func batchReplayChecksEachReceiptAtTheDecimalLimit() throws {
+        let fixture = try NativeLedgerFixture()
+        let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let large = try expense(fixture, amount: "1000000000000000000000000000000000000")
+        let later = try LedgerEvent(
+            metadata: large.metadata,
+            dates: .init(financialDate: fixture.day.adding(days: 1), recordedAt: fixture.instant),
+            content: large.content)
+        let whole = try fixture.command("whole", [.event(later)])
+        let cent = try fixture.command("cent", [.event(expense(fixture, amount: "0.01"))])
+        let rest = try fixture.command("rest", [.event(expense(fixture, amount: "0.99"))])
+        try assertSerialEquality([whole, cent, rest], from: account, fixture: fixture, rejected: [cent, rest])
+        try assertSerialEquality([cent, rest, whole], from: account, fixture: fixture, rejected: [])
+    }
+
     @Test func expenseRunsMatchSerialReplayAcrossEditsTrashDuplicatesAndConflicts() throws {
         let fixture = try NativeLedgerFixture()
         let account = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
@@ -719,10 +734,11 @@ struct NativeExpenseReplayTests {
                 operationID: command.identity.operationID, order: UInt64(index + 2), committedAt: instant,
                 payload: NativeSyncPayloadWire.encode(command, units: start.units))
         }
-        let replayed = try SwiftDataLedgerRepository.apply(wire, to: start, after: 1)
+        let replayed = try LedgerSyncJournal.apply(wire, to: start, after: 1)
         #expect(refused == rejected.map(\.identity.operationID))
         #expect(replayed.rejected == refused)
         #expect(replayed.book == expected)
+        #expect(try LedgerArchive.decode(LedgerArchive.encode(replayed.book), spaceID: fixture.space) == expected)
     }
 
     private func expense(_ fixture: NativeLedgerFixture, amount: String = "1.25", unit: AccountUnit? = nil) throws

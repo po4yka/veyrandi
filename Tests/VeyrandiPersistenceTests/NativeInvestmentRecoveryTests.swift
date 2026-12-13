@@ -82,7 +82,8 @@ struct NativeInvestmentRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         let plan = try #require(read.ledger.capital.holdings.first)
-        let evaluation = try InvestmentEngine.evaluate(plan, read: read, cutoff: fixture.day, at: fixture.instant)
+        let evaluation = try InvestmentEngine.evaluate(
+            plan, read: read.investments, cutoff: fixture.day, at: fixture.instant)
         let cost = try #require(evaluation.cost.value)
         #expect(plan.position.basis.cost == nil)
         #expect(cost.inventory.lots.allSatisfy { $0.cost == nil })

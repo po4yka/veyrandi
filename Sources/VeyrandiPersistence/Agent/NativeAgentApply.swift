@@ -1,8 +1,9 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 enum NativeAgentApply {
-    static let operationLimit = 500
+    static let operationLimit = NativeAgentWritePolicy.entityLimit
 
     static let kinds = [
         "account", "unit", "opening", "event", "reconciliation", "category", "tag", "place", "rule", "template",

@@ -60,6 +60,16 @@ public struct NativeLifeTimeRefunds: Sendable {
                 dates[component.id] = event.dates.financialDate
             }
         }
+        capture(refunds) { dates[$0] }
+    }
+
+    public init(ledger: LedgerBook) {
+        capture(ledger.linkedRefunds, purchaseDate: ledger.expenseDate)
+    }
+
+    private mutating func capture(
+        _ refunds: some Sequence<LedgerEvent>, purchaseDate: (EntityID<EventComponent>) -> FinancialDate?
+    ) {
         for event in refunds {
             let groups = Dictionary(grouping: event.content.annotations.refundLinks, by: \.refund.id)
             for component in event.components where component.purpose == .refund {
@@ -70,7 +80,8 @@ public struct NativeLifeTimeRefunds: Sendable {
                     for link in links where link.metadata.state.hasFinancialEffect {
                         let date = event.dates.financialDate
                         if let id = link.purchase?.id {
-                            guard let purchase = link.allocation.coverageBasis?.purchaseMoney, let date = dates[id]
+                            guard let purchase = link.allocation.coverageBasis?.purchaseMoney,
+                                let date = purchaseDate(id)
                             else {
                                 throw DomainValidationError.missingReference("refund purchase basis")
                             }

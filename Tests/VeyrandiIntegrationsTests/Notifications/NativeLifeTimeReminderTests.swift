@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import UserNotifications
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
@@ -80,7 +81,13 @@ struct NativeLifeTimeReminderTests {
     }
 
     @Test func theReminderCarriesNoProfileInputWithAProfilePresent() throws {
-        var model = NativeLongevityModel(store: nil, tables: try NativeLifeTables.bundled())
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NativeLongevityStore(
+            url: folder.appending(path: "profile.json"), documents: NativeProtectedDocuments(),
+            decode: NativeEurostatMortality.release)
+        var model = NativeLongevityModel(
+            store: store, tables: try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release))
         let saved = model.save(
             LongevityProfile(country: "DE", birthYear: 1985, choice: .female), now: instant(2026, 12, 2), zone: zone)
         #expect(saved == nil)

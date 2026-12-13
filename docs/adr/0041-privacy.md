@@ -16,8 +16,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Diagnostics
 
-- Diagnostic reports stay on the device. A report has call stacks and device facts, not book data. (`Sources/VeyrandiApplication/Privacy/NativeDiagnosticsStore.swift`)
-- Turning diagnostics off removes every kept report. (`Sources/VeyrandiApplication/Privacy/NativeDiagnosticsStore.swift`)
+- Diagnostic reports stay on the device. A report has call stacks and device facts, not book data. (`Sources/VeyrandiPersistence/Preferences/NativeDiagnosticsStore.swift`)
+- Turning diagnostics off removes every kept report. (`Sources/VeyrandiPersistence/Preferences/NativeDiagnosticsStore.swift`)
 
 ### VeyrandiIntegrations: Authentication
 

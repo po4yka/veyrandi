@@ -1062,3 +1062,12 @@ Release, source and platform analysis SHALL report separate results. Native jobs
 - **WHEN** the new group passes and the required upstream jobs have passed
 - **THEN** the final check accepts only the current successful producers and their complete distinct receipts
 - **AND** it rejects stale, incomplete, foreign or failed results
+
+### Requirement: Shared target source coverage
+
+CI SHALL select the Mac build for each shared Mac source.
+
+#### Scenario: Shared target source coverage
+
+- **WHEN** only a shared Swift source in the app directory changes
+- **THEN** both platform builds are selected

@@ -51,7 +51,15 @@ public enum VeyrandiTypography {
 
     private final class BundleToken {}
 
-    static func resourceBundle(named name: String = "Veyrandi_VeyrandiUI") -> Bundle? {
+    static func resourceBundle() -> Bundle? {
+        #if VEYRANDI_WIDGET
+            Bundle(for: BundleToken.self)
+        #else
+            resourceBundle(named: "Veyrandi_VeyrandiUI")
+        #endif
+    }
+
+    static func resourceBundle(named name: String) -> Bundle? {
         let own = Bundle(for: BundleToken.self)
         let roots = [
             Bundle.main.resourceURL, Bundle.main.bundleURL, own.resourceURL,

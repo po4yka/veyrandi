@@ -1,209 +1,209 @@
-extension RecordFamily {
-    internal func contains(_ reference: EntityPointer) -> Bool {
-        switch self {
-        case .ledger: return reference.isLedgerTarget
-        case .planning: return reference.isPlanningTarget
-        case .capital: return reference.isCapitalTarget
-        case .life: return reference.isLifeTarget
-        case .access: return reference.isAccessTarget
-        case .settings: return reference.isSettingsTarget
-        case .analysis: return reference.isAnalysisTarget
-        case .attachments: return reference.isAttachmentsTarget
-        case .sourceEvidence: return reference.isSourceEvidenceTarget
-        case .audit: return reference.isAuditTarget
+struct RecordFamilyCoverage {
+    let reference: EntityPointer
+
+    func includes(_ family: RecordFamily) -> Bool {
+        switch family {
+        case .ledger: return isLedgerTarget
+        case .planning: return isPlanningTarget
+        case .capital: return isCapitalTarget
+        case .life: return isLifeTarget
+        case .access: return isAccessTarget
+        case .settings: return isSettingsTarget
+        case .analysis: return isAnalysisTarget
+        case .attachments: return isAttachmentsTarget
+        case .sourceEvidence: return isSourceEvidenceTarget
+        case .audit: return isAuditTarget
         }
     }
-}
 
-extension EntityPointer {
-    internal var isNonRestorableTarget: Bool {
+    var isNonRestorableTarget: Bool {
         [
-            isTarget(DeviceAuthorization.self),
-            isTarget(EncryptedEnvelope.self),
-            isTarget(FeedCheckpoint.self),
-            isTarget(KeyGrant.self),
-            isTarget(ProviderProfile.self),
-            isTarget(ReplicaCheckpoint.self),
-            isTarget(StatisticalObservation.self),
-            isTarget(SyncConflict.self),
+            reference.isTarget(DeviceAuthorization.self),
+            reference.isTarget(EncryptedEnvelope.self),
+            reference.isTarget(FeedCheckpoint.self),
+            reference.isTarget(KeyGrant.self),
+            reference.isTarget(ProviderProfile.self),
+            reference.isTarget(ReplicaCheckpoint.self),
+            reference.isTarget(StatisticalObservation.self),
+            reference.isTarget(SyncConflict.self),
         ].contains(true)
     }
 
-    fileprivate var isLedgerTarget: Bool {
+    private var isLedgerTarget: Bool {
         [
-            isTarget(Account.self),
-            isTarget(AccountMovement.self),
-            isTarget(AccountOpening.self),
-            isTarget(AccountUnit.self),
-            isTarget(Category.self),
-            isTarget(ClassificationRule.self),
-            isTarget(ClassificationSplit.self),
-            isTarget(Counterparty.self),
-            isTarget(CrossSpaceTransfer.self),
-            isTarget(EntryTemplate.self),
-            isTarget(EventComponent.self),
-            isTarget(ExchangeRateBasis.self),
-            isTarget(LedgerEvent.self),
-            isTarget(Place.self),
-            isTarget(Reconciliation.self),
-            isTarget(RefundLink.self),
-            isTarget(Tag.self),
+            reference.isTarget(Account.self),
+            reference.isTarget(AccountMovement.self),
+            reference.isTarget(AccountOpening.self),
+            reference.isTarget(AccountUnit.self),
+            reference.isTarget(Category.self),
+            reference.isTarget(ClassificationRule.self),
+            reference.isTarget(ClassificationSplit.self),
+            reference.isTarget(Counterparty.self),
+            reference.isTarget(TransferCorrelation.self),
+            reference.isTarget(EntryTemplate.self),
+            reference.isTarget(EventComponent.self),
+            reference.isTarget(ExchangeRateBasis.self),
+            reference.isTarget(LedgerEvent.self),
+            reference.isTarget(Place.self),
+            reference.isTarget(Reconciliation.self),
+            reference.isTarget(RefundLink.self),
+            reference.isTarget(Tag.self),
         ].contains(true)
     }
 
-    fileprivate var isPlanningTarget: Bool {
+    private var isPlanningTarget: Bool {
         [
-            isTarget(Budget.self),
-            isTarget(BudgetLimitMove.self),
-            isTarget(BudgetPeriod.self),
-            isTarget(BudgetRule.self),
-            isTarget(CardReserveBinding.self),
-            isTarget(CardReserveLink.self),
-            isTarget(ComponentFulfilment.self),
-            isTarget(CostComponent.self),
-            isTarget(DepositExposure.self),
-            isTarget(EstimateRevision.self),
-            isTarget(FundingAllocation.self),
-            isTarget(FundingTarget.self),
-            isTarget(FundingUse.self),
-            isTarget(ForecastAssumption.self),
-            isTarget(Milestone.self),
-            isTarget(Obligation.self),
-            isTarget(Occurrence.self),
-            isTarget(PaidCoverage.self),
-            isTarget(PaymentStage.self),
-            isTarget(PlanActualLink.self),
-            isTarget(PlanDepositSettlement.self),
-            isTarget(PlanVariant.self),
-            isTarget(PlannedSpending.self),
-            isTarget(RecurrenceRule.self),
-            isTarget(RecurrenceTerms.self),
-            isTarget(RepeatingPayment.self),
-            isTarget(SavingsGoal.self),
-            isTarget(Scenario.self),
-            isTarget(ServiceInterval.self),
-            isTarget(Subscription.self),
-            isTarget(SubscriptionActualLink.self),
-            isTarget(SubscriptionTerms.self),
+            reference.isTarget(Budget.self),
+            reference.isTarget(BudgetLimitMove.self),
+            reference.isTarget(BudgetPeriod.self),
+            reference.isTarget(BudgetRule.self),
+            reference.isTarget(CardReserveBinding.self),
+            reference.isTarget(CardReserveLink.self),
+            reference.isTarget(ComponentFulfilment.self),
+            reference.isTarget(CostComponent.self),
+            reference.isTarget(DepositExposure.self),
+            reference.isTarget(EstimateRevision.self),
+            reference.isTarget(FundingAllocation.self),
+            reference.isTarget(FundingTarget.self),
+            reference.isTarget(FundingUse.self),
+            reference.isTarget(ForecastAssumption.self),
+            reference.isTarget(Milestone.self),
+            reference.isTarget(Obligation.self),
+            reference.isTarget(Occurrence.self),
+            reference.isTarget(PaidCoverage.self),
+            reference.isTarget(PaymentStage.self),
+            reference.isTarget(PlanActualLink.self),
+            reference.isTarget(PlanDepositSettlement.self),
+            reference.isTarget(PlanVariant.self),
+            reference.isTarget(PlannedSpending.self),
+            reference.isTarget(RecurrenceRule.self),
+            reference.isTarget(RecurrenceTerms.self),
+            reference.isTarget(RepeatingPayment.self),
+            reference.isTarget(SavingsGoal.self),
+            reference.isTarget(Scenario.self),
+            reference.isTarget(ServiceInterval.self),
+            reference.isTarget(Subscription.self),
+            reference.isTarget(SubscriptionActualLink.self),
+            reference.isTarget(SubscriptionTerms.self),
         ].contains(true)
     }
 
-    fileprivate var isCapitalTarget: Bool {
+    private var isCapitalTarget: Bool {
         [
-            isTarget(Asset.self),
-            isTarget(AssetMovement.self),
-            isTarget(AssetPosition.self),
-            isTarget(NoncashPosition.self),
-            isTarget(CapitalSnapshot.self),
-            isTarget(CardStatement.self),
-            isTarget(CorporateAction.self),
-            isTarget(CostLot.self),
-            isTarget(Debt.self),
-            isTarget(DebtSettlement.self),
-            isTarget(DebtTerms.self),
-            isTarget(DepositAgreement.self),
-            isTarget(DepositTerms.self),
-            isTarget(InstallmentAgreement.self),
-            isTarget(LotDisposal.self),
-            isTarget(PriceObservation.self),
-            isTarget(Trade.self),
+            reference.isTarget(Asset.self),
+            reference.isTarget(AssetMovement.self),
+            reference.isTarget(AssetPosition.self),
+            reference.isTarget(NoncashPosition.self),
+            reference.isTarget(CapitalSnapshot.self),
+            reference.isTarget(CardStatement.self),
+            reference.isTarget(CorporateAction.self),
+            reference.isTarget(CostLot.self),
+            reference.isTarget(Debt.self),
+            reference.isTarget(DebtSettlement.self),
+            reference.isTarget(DebtTerms.self),
+            reference.isTarget(DepositAgreement.self),
+            reference.isTarget(DepositTerms.self),
+            reference.isTarget(InstallmentAgreement.self),
+            reference.isTarget(LotDisposal.self),
+            reference.isTarget(PriceObservation.self),
+            reference.isTarget(Trade.self),
         ].contains(true)
     }
 
-    fileprivate var isLifeTarget: Bool {
+    private var isLifeTarget: Bool {
         [
-            isTarget(BillParticipant.self),
-            isTarget(BillShare.self),
-            isTarget(BillSettlement.self),
-            isTarget(Context.self),
-            isTarget(ContextLink.self),
-            isTarget(HabitOccurrence.self),
-            isTarget(HabitRule.self),
-            isTarget(Job.self),
-            isTarget(ManualTaxRule.self),
-            isTarget(OwnedItem.self),
-            isTarget(PayTerms.self),
-            isTarget(Shift.self),
-            isTarget(ShoppingItem.self),
-            isTarget(ShoppingList.self),
-            isTarget(SplitBill.self),
-            isTarget(WarrantyTerms.self),
-            isTarget(WorkEstimate.self),
+            reference.isTarget(BillParticipant.self),
+            reference.isTarget(BillShare.self),
+            reference.isTarget(BillSettlement.self),
+            reference.isTarget(Context.self),
+            reference.isTarget(ContextLink.self),
+            reference.isTarget(HabitOccurrence.self),
+            reference.isTarget(HabitRule.self),
+            reference.isTarget(Job.self),
+            reference.isTarget(ManualTaxRule.self),
+            reference.isTarget(OwnedItem.self),
+            reference.isTarget(PayTerms.self),
+            reference.isTarget(Shift.self),
+            reference.isTarget(ShoppingItem.self),
+            reference.isTarget(ShoppingList.self),
+            reference.isTarget(SplitBill.self),
+            reference.isTarget(WarrantyTerms.self),
+            reference.isTarget(WorkEstimate.self),
         ].contains(true)
     }
 
-    fileprivate var isAccessTarget: Bool {
+    private var isAccessTarget: Bool {
         [
-            isTarget(LocalIdentity.self),
-            isTarget(RecoveryDescriptor.self),
-            isTarget(RoleGrant.self),
-            isTarget(Space.self),
-            isTarget(SpaceInvitation.self),
-            isTarget(SpaceKeyEpoch.self),
-            isTarget(SpaceMember.self),
+            reference.isTarget(LocalIdentity.self),
+            reference.isTarget(RecoveryDescriptor.self),
+            reference.isTarget(RoleGrant.self),
+            reference.isTarget(Space.self),
+            reference.isTarget(SpaceInvitation.self),
+            reference.isTarget(SpaceKeyEpoch.self),
+            reference.isTarget(SpaceMember.self),
         ].contains(true)
     }
 
-    fileprivate var isSettingsTarget: Bool {
+    private var isSettingsTarget: Bool {
         [
-            isTarget(ActionBinding.self),
-            isTarget(ActionDefinition.self),
-            isTarget(ActionInvocation.self),
-            isTarget(AppSettings.self),
-            isTarget(AutomationOutcome.self),
-            isTarget(AutomationProfile.self),
-            isTarget(DashboardLayout.self),
-            isTarget(EntitlementEvidence.self),
-            isTarget(PersonSettings.self),
-            isTarget(ReminderDefinition.self),
-            isTarget(ReminderDelivery.self),
-            isTarget(ReviewCheckpoint.self),
+            reference.isTarget(ActionBinding.self),
+            reference.isTarget(ActionDefinition.self),
+            reference.isTarget(ActionInvocation.self),
+            reference.isTarget(AppSettings.self),
+            reference.isTarget(AutomationOutcome.self),
+            reference.isTarget(AutomationProfile.self),
+            reference.isTarget(DashboardLayout.self),
+            reference.isTarget(EntitlementEvidence.self),
+            reference.isTarget(PersonSettings.self),
+            reference.isTarget(ReminderDefinition.self),
+            reference.isTarget(ReminderDelivery.self),
+            reference.isTarget(ReviewCheckpoint.self),
         ].contains(true)
     }
 
-    fileprivate var isAnalysisTarget: Bool {
+    private var isAnalysisTarget: Bool {
         [
-            isTarget(AIConversation.self),
-            isTarget(AIProfile.self),
-            isTarget(AnalysisProposal.self),
-            isTarget(AnalysisRun.self),
-            isTarget(CalculationSnapshot.self),
-            isTarget(ComparisonProfile.self),
-            isTarget(ConsentScope.self),
-            isTarget(ContextManifest.self),
-            isTarget(ModelCapability.self),
-            isTarget(SavedFact.self),
-            isTarget(UsageRecord.self),
+            reference.isTarget(AIConversation.self),
+            reference.isTarget(AIProfile.self),
+            reference.isTarget(AnalysisProposal.self),
+            reference.isTarget(AnalysisRun.self),
+            reference.isTarget(CalculationSnapshot.self),
+            reference.isTarget(ComparisonProfile.self),
+            reference.isTarget(ConsentScope.self),
+            reference.isTarget(ContextManifest.self),
+            reference.isTarget(ModelCapability.self),
+            reference.isTarget(SavedFact.self),
+            reference.isTarget(UsageRecord.self),
         ].contains(true)
     }
 
-    fileprivate var isAttachmentsTarget: Bool {
+    private var isAttachmentsTarget: Bool {
         [
-            isTarget(Attachment.self)
+            reference.isTarget(Attachment.self)
         ].contains(true)
     }
 
-    fileprivate var isSourceEvidenceTarget: Bool {
+    private var isSourceEvidenceTarget: Bool {
         [
-            isTarget(Draft.self),
-            isTarget(ExternalAccountBinding.self),
-            isTarget(ImportBatch.self),
-            isTarget(ImportRow.self),
-            isTarget(SourceCapability.self),
-            isTarget(SourceEvidence.self),
+            reference.isTarget(Draft.self),
+            reference.isTarget(ExternalAccountBinding.self),
+            reference.isTarget(ImportBatch.self),
+            reference.isTarget(ImportRow.self),
+            reference.isTarget(SourceCapability.self),
+            reference.isTarget(SourceEvidence.self),
         ].contains(true)
     }
 
-    fileprivate var isAuditTarget: Bool {
+    private var isAuditTarget: Bool {
         [
-            isTarget(ActionIntent.self),
-            isTarget(ActionOutcomeEvidence.self),
-            isTarget(AuthorizationResult.self),
-            isTarget(CommandResult.self),
-            isTarget(EncryptedArchiveDescriptor.self),
-            isTarget(ExportJob.self),
-            isTarget(RestoreReview.self),
-            isTarget(TrashGroup.self),
+            reference.isTarget(ActionIntent.self),
+            reference.isTarget(ActionOutcomeEvidence.self),
+            reference.isTarget(AuthorizationResult.self),
+            reference.isTarget(CommandReceipt.self),
+            reference.isTarget(EncryptedArchiveDescriptor.self),
+            reference.isTarget(ExportJob.self),
+            reference.isTarget(RestoreReview.self),
+            reference.isTarget(TrashGroup.self),
         ].contains(true)
     }
 

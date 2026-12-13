@@ -82,19 +82,9 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     public func restore(
         _ review: NativeReviewedLocalRestore, at instant: Date
     ) async throws -> NativeLocalRestoreAcceptance {
-        switch review.authority {
-        case .selectedBook(let basis):
-            guard let source = review.registry.books.first(where: { $0.spaceID == basis.spaceID }) else {
-                throw DomainValidationError.scopeMismatch
-            }
-            let sourceURL = source.ledgerURL(in: root)
-            return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL, restoreIntentsURL]) {
-                try accept(review, sourceURL: sourceURL, at: instant)
-            }
-        case .emptyRegistry:
-            return try LedgerStoreGate.withOrderedStores([registryURL, restoreIntentsURL]) {
-                try accept(review, sourceURL: nil, at: instant)
-            }
+        let source = try NativeLocalRestoreSource(review, root: root, owner: owner)
+        return try LedgerStoreGate.withOrderedStores(restorePaths(source.url)) {
+            try accept(source, at: instant)
         }
     }
     public func lookup(operationID: UUID) async throws -> NativeLocalRestoreLookup? {

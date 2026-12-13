@@ -80,7 +80,8 @@ struct NativeCapitalInvestmentAvailabilityTests {
         let read = try fixture.read(book: book)
         let value = try #require(
             NativeInvestmentCalculation.value(source, read: read, cutoff: fixture.today, at: fixture.instant))
-        let expected = try InvestmentEngine.evaluate(source, read: read, cutoff: fixture.today, at: fixture.instant)
+        let expected = try InvestmentEngine.evaluate(
+            source, read: read.investments, cutoff: fixture.today, at: fixture.instant)
         #expect(value == expected)
         let empty = try fixture.read(expenses: [])
         #expect(

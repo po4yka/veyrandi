@@ -31,14 +31,14 @@ the decisions here. Each entry names the file that holds the code.
 - Hidden mode orders subscriptions by date, so the order does not describe the amounts. (`Sources/VeyrandiUI/Calendar/NativeCalendarCostCard.swift`)
 - Hidden mode shows no plot, because the shape of the plot describes the amounts. (`Sources/VeyrandiUI/Calendar/NativeCalendarCostCard.swift`)
 - In hidden mode the tile fill and disc are neutral. The schedule stays and the category does not show. (`Sources/VeyrandiUI/Calendar/NativePlannedRows.swift`)
-- Hidden mode keeps the schedule and removes names and amounts. (`Sources/VeyrandiUI/Calendar/NativePlannedText.swift`)
+- Hidden mode keeps the schedule and removes names and amounts. (`Sources/VeyrandiUI/PlanningFields/NativePlannedText.swift`)
 
 ### VeyrandiUI: Planned calendar
 
 - The hero is the month total of the view. Currencies stay apart, and a missing price keeps its word. (`Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift`)
 - The data is made once, off the main actor, so a view body never calculates. (`Sources/VeyrandiUI/Calendar/NativePlannedCalendarData.swift`)
 - A past day with nothing planned cannot be selected. A past day that holds an item stays active. (`Sources/VeyrandiUI/Calendar/NativePlannedRows.swift`)
-- A planned row shows its category only, because the caption above the list says it is not paid. (`Sources/VeyrandiUI/Calendar/NativePlannedText.swift`)
+- A planned row shows its category only, because the caption above the list says it is not paid. (`Sources/VeyrandiUI/PlanningFields/NativePlannedText.swift`)
 
 ### VeyrandiUI: SwiftUI navigation
 

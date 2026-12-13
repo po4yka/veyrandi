@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiApplication
 
 public actor NativeAgentServer {
     public static let modernRevision = "2026-07-28"

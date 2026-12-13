@@ -512,7 +512,7 @@ After the production change (2026-11-29, [part 8](#part-8-production-2026-11-29)
 - `Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`: the paint on the shared thread paint (`LumenGoalPaint`), the drawing of the threads, the lens, the head, and the target (`LumenGoalStrip`), and the view (`LumenGoalMark`).
 - `Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`: the film modifier and the layers of the moment.
 - `Sources/VeyrandiUI/DesignSystem/LumenTileGoal.swift`: the compact mark of the Overview tile, with the entrance and the change of the share.
-- `Sources/VeyrandiUI/Planning/NativeGoalLead.swift`: the lead of the goal page and the trigger of the moment.
+- `Sources/VeyrandiUI/Goals/NativeGoalLead.swift`: the lead of the goal page and the trigger of the moment.
 - `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`.
 - `SnapshotTests/GoalMarkSnapshotTests.swift` and `UITests/NativeGoalMarkTests.swift`: the image cases and the spoken value.
 

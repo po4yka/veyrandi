@@ -11,12 +11,12 @@ public struct LedgerImportedTargetBinding: Hashable, Sendable {
 public struct ImportedLedgerReceipt: Hashable, Sendable {
     public let source: LedgerCommandRecord
     public let sourceUnits: [AccountUnit]
-    public let destinationResult: ScopedReference<CommandResult>
+    public let destinationResult: ScopedReference<CommandReceipt>
     public let targetBindings: [LedgerImportedTargetBinding]
 
     public init(
         source: LedgerCommandRecord, sourceUnits: [AccountUnit],
-        destinationResult: ScopedReference<CommandResult>, targetBindings: [LedgerImportedTargetBinding]
+        destinationResult: ScopedReference<CommandReceipt>, targetBindings: [LedgerImportedTargetBinding]
     ) throws {
         let sourceSpace = source.result.metadata.spaceID
         guard destinationResult.spaceID != sourceSpace else { throw DomainValidationError.scopeMismatch }
@@ -37,7 +37,7 @@ public struct ImportedLedgerReceipt: Hashable, Sendable {
             throw DomainValidationError.duplicateIdentity
         }
         for unit in sourceUnits { try unit.metadata.require(spaceID: sourceSpace) }
-        let scope = try LedgerBook(spaceID: sourceSpace)
+        let scope = LedgerCommandScope(spaceID: sourceSpace)
         try scope.validateCommandScope(source.command)
         try scope.validateCommitted(source)
         self.source = source

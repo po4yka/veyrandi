@@ -21,7 +21,7 @@ enum NativeOverviewCapitalProjection {
         let changeEstimated = try NativeOverviewCapitalRead.estimated(
             change, converted: selected.netWorthEstimated || baseline.netWorthEstimated)
         let cashEstimated = try NativeOverviewCapitalRead.estimated(
-            cash, converted: NativeOverviewQualification.usesConversion(report.rows, currency: query.reportingCurrency))
+            cash, converted: ReportQualification.usesConversion(report.rows, currency: query.reportingCurrency))
         var gaps = current.gaps
         if change == nil { gaps.append("overview month opening basis unavailable") }
         if !attributionComplete { gaps.append("overview valuation attribution unavailable") }

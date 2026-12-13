@@ -117,14 +117,13 @@ public enum CommandOutcome: Hashable, Sendable {
     case rejected(DomainValidationError)
 }
 
-public struct CommandResult: Hashable, DomainEntity {
-    public static let stableTag = "CommandResult"
-    public let id: EntityID<CommandResult>
+public struct CommandResult: Hashable, Sendable {
+    public let id: EntityID<CommandReceipt>
     public let metadata: RecordMetadata
     public let identity: CommandIdentity
     public let outcome: CommandOutcome
     public init(
-        id: EntityID<CommandResult> = .init(), metadata: RecordMetadata,
+        id: EntityID<CommandReceipt> = .init(), metadata: RecordMetadata,
         identity: CommandIdentity, outcome: CommandOutcome
     ) throws {
         for expected in identity.expectedRevisions where expected.target.spaceID != metadata.spaceID {
@@ -156,12 +155,12 @@ public struct TrashGroup: Hashable, DomainEntity {
     public let metadata: RecordMetadata
     public let members: Set<LedgerEntityReference>
     public let removedAt: Date
-    public let removalCommand: ScopedReference<CommandResult>
+    public let removalCommand: ScopedReference<CommandReceipt>
     public var purgeAfter: Date { removedAt.addingTimeInterval(LifecycleState.recoveryWindow) }
 
     public init(
         id: EntityID<TrashGroup> = .init(), metadata: RecordMetadata,
-        members: Set<LedgerEntityReference>, removedAt: Date, removalCommand: ScopedReference<CommandResult>
+        members: Set<LedgerEntityReference>, removedAt: Date, removalCommand: ScopedReference<CommandReceipt>
     ) throws {
         guard !members.isEmpty else { throw DomainValidationError.invalidValue("empty trash group") }
         guard removedAt.timeIntervalSince1970.isFinite,
@@ -223,11 +222,11 @@ public struct DetailedRevisionChange: Hashable, Sendable {
 public struct RevisionRecord: Hashable, Sendable {
     public let target: LedgerEntityReference
     public let revision: Revision
-    public let command: ScopedReference<CommandResult>
+    public let command: ScopedReference<CommandReceipt>
     public let authorDeviceID: UUID
     public let detailedChange: DetailedRevisionChange?
     public init(
-        target: LedgerEntityReference, revision: Revision, command: ScopedReference<CommandResult>,
+        target: LedgerEntityReference, revision: Revision, command: ScopedReference<CommandReceipt>,
         authorDeviceID: UUID, detailedChange: DetailedRevisionChange? = nil
     ) throws {
         try command.require(spaceID: target.spaceID)

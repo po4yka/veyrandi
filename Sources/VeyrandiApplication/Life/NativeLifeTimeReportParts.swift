@@ -6,7 +6,7 @@ public struct NativeLifeTimeReportParts: Hashable, Sendable {
     public let expenseComplete: Bool
 
     public init(report: FinancialReport) {
-        self.init(rows: report.rows, refunds: NativeLifeTimeRefunds(events: report.read.source.ledger.events))
+        self.init(rows: report.rows, refunds: NativeLifeTimeRefunds(ledger: report.read.source.ledger))
     }
 
     init(parts: [NativeLifeTimePart], incomeComplete: Bool, expenseComplete: Bool) {

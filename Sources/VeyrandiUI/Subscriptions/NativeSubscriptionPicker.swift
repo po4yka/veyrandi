@@ -2,12 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-
-    enum NativeSubscriptionStart: Hashable {
-        case service(NativeSubscriptionService, name: String)
-        case custom(String)
-    }
-
     struct NativeSubscriptionPicker: View {
         let onChoose: (NativeSubscriptionStart) -> Void
         @Environment(NativeLedgerSession.self) private var ledger

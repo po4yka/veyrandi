@@ -1,7 +1,9 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+#if !VEYRANDI_WIDGET
+    import VeyrandiUI
+#endif
 
 struct SystemSurfaceFigure: View {
     let runs: [SystemSurfaceText.Run]

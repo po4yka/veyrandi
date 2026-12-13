@@ -46,7 +46,7 @@ public enum LedgerRestore {
             importedReceipts: receipts, purgedEventIDs: Set(source.execution.purgedEventIDs.map(mapper.id)),
             purgedOperationIDs: Set(
                 source.execution.purgedOperationIDs.map {
-                    mapper.id(EntityID<CommandResult>($0)).rawValue
+                    mapper.id(EntityID<CommandReceipt>($0)).rawValue
                 }))
         let book = try LedgerBook(
             spaceID: destination, accounts: accounts, units: units, openings: openings, events: events,

@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Check the previous save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте предыдущее сохранение"
+          }
+        }
+      }
+    },
+    "Could not confirm the save. Check the book and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить сохранение. Проверьте книгу и повторите попытку."
+          }
+        }
+      }
+    },
+    "Discard if unsaved": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить, если не сохранено"
+          }
+        }
+      }
+    },
+    "Retry original save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить сохранение"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "ru": {
@@ -1719,6 +1759,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вероятно, на другом устройстве удалили устройство. Введите код комплекта, который оно показывает."
+          }
+        }
+      }
+    },
+    "After %@, did you remove a device or replace the iCloud copy on another device?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После %@ вы удаляли устройство или заменяли копию в iCloud на другом устройстве?"
           }
         }
       }

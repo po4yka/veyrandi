@@ -121,8 +121,8 @@ the decisions here. Each entry names the file that holds the code.
 - Links and scope are checked for every record. Lifecycle and date rules apply only up to the cutoff, so a later incomplete record does not fail an earlier calculation. (`Sources/VeyrandiCore/Domain/Capital/CostBasisHistoryValidation.swift`)
 - A lot that the disposal does not touch keeps its quantity. Only the average policy revalues it. (`Sources/VeyrandiCore/Domain/Capital/CostDisposalState.swift`)
 - The average policy values every lot at the average cost. When an unknown cost leaves the average undefined, an untouched lot keeps its own cost. (`Sources/VeyrandiCore/Domain/Capital/CostDisposalState.swift`)
-- After a conversion the holding is of the target asset, so the quotes of that asset price it. (`Sources/VeyrandiCore/Domain/Capital/InvestmentEvaluation.swift`)
-- A retained observation does not grant implicit selection. A zero owned quantity still values to zero. (`Sources/VeyrandiCore/Domain/Capital/InvestmentEvaluation.swift`)
+- After a conversion the holding is of the target asset, so the quotes of that asset price it. (`Sources/VeyrandiCore/Domain/Ledger/InvestmentEvaluation.swift`)
+- A retained observation does not grant implicit selection. A zero owned quantity still values to zero. (`Sources/VeyrandiCore/Domain/Ledger/InvestmentEvaluation.swift`)
 - A manual price older than manualFreshnessDays still values the holding and is marked stale, as a noncash valuation is. (`Sources/VeyrandiCore/Domain/Capital/InvestmentLedgerModels.swift`)
 - Only a manual price goes stale on the freshness limit. A provider price has its own limit. (`Sources/VeyrandiCore/Domain/Capital/InvestmentLedgerModels.swift`)
 - openingLot is the first effective lot that no trade acquired. Without an effective one it is the first such lot, which is the opening lot that a correction to zero removed. (`Sources/VeyrandiCore/Domain/Capital/InvestmentLedgerModels.swift`)
@@ -132,9 +132,9 @@ the decisions here. Each entry names the file that holds the code.
 - A sale stores its removed cost with its asset movement. Under the average policy the cost depends on every earlier record, so an inserted trade or a reversal changes it. One replay of the cost history recomputes every effective sale, so holding basis and cost history stay equal. (`Sources/VeyrandiCore/Domain/Capital/InvestmentMovementCosts.swift`)
 - A sale from a lot of unknown cost has no cost, as at its acceptance. (`Sources/VeyrandiCore/Domain/Capital/InvestmentMovementCosts.swift`)
 - The lot rows of an accepted sale are fixed. A trade or reversal that would give a later sale other lots cannot be accepted. It fails with blocked instead of the replay error. (`Sources/VeyrandiCore/Domain/Capital/InvestmentMovementCosts.swift`)
-- A lot that a reversed correction added stays in history without a financial effect. (`Sources/VeyrandiCore/Domain/Capital/InvestmentOpeningProjection.swift`)
-- Reversed trades and corporate actions stay as removed history, so only effective records block an opening change. A lot that a reversed correction added is removed history too. (`Sources/VeyrandiCore/Domain/Capital/InvestmentOpeningValidation.swift`)
-- The new trade can lie before an accepted sale, so the cost of every sale comes from one replay. (`Sources/VeyrandiCore/Domain/Capital/InvestmentTradeProjection.swift`)
+- A lot that a reversed correction added stays in history without a financial effect. (`Sources/VeyrandiCore/Domain/Ledger/InvestmentOpeningProjection.swift`)
+- Reversed trades and corporate actions stay as removed history, so only effective records block an opening change. A lot that a reversed correction added is removed history too. (`Sources/VeyrandiCore/Domain/Ledger/InvestmentOpeningValidation.swift`)
+- The new trade can lie before an accepted sale, so the cost of every sale comes from one replay. (`Sources/VeyrandiCore/Domain/Ledger/InvestmentTradeProjection.swift`)
 - A valuation older than freshnessDays stays in the total and is marked stale. (`Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift`)
 - A noncash position has no account. Every dated manual valuation stays, so a new value never replaces an earlier one, and no valuation moves cash. (`Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift`)
 - valuation(asOf:) returns the latest valuation on or before the day. A later record of one date replaces an earlier one of that date. (`Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift`)
@@ -174,19 +174,19 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Debt settlements
 
-- A waiver is a noncash reduction. It creates no ledger event and moves no cash. (`Sources/VeyrandiCore/Domain/Capital/ReviewedDebtSettlementChange.swift`)
-- A reversal removes one effective settlement. When the settlement is a payment, its cash event moves to Trash. (`Sources/VeyrandiCore/Domain/Capital/ReviewedDebtSettlementChange.swift`)
-- A waiver dated before a later settlement is rejected. It would turn that settlement into overpayment credit without a review. (`Sources/VeyrandiCore/Domain/Capital/ReviewedDebtSettlementChange.swift`)
+- A waiver is a noncash reduction. It creates no ledger event and moves no cash. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedDebtSettlementChange.swift`)
+- A reversal removes one effective settlement. When the settlement is a payment, its cash event moves to Trash. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedDebtSettlementChange.swift`)
+- A waiver dated before a later settlement is rejected. It would turn that settlement into overpayment credit without a review. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedDebtSettlementChange.swift`)
 
 ### VeyrandiCore: Investments
 
-- A split ratio must be a finite decimal. An endless ratio must be entered as a quantity correction. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift`)
-- A quantity correction states a quantity at its date. No later trade may depend on the old quantity. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift`)
-- A correction down removes quantity from the oldest lots first. Each lot keeps its exact cost per unit. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift`)
-- A corporate action reaches a position only after the opening day of that position. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentActionReversal.swift`)
-- Without the trade, a later sale can have another average cost. The code replays every sale cost. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentReversal.swift`)
-- A bought lot that a later effective disposal uses blocks the reversal of its trade. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentReversal.swift`)
-- A movement cost is a side input of an effective movement only. Removed movements drop their costs. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentReversal.swift`)
+- A split ratio must be a finite decimal. An endless ratio must be entered as a quantity correction. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift`)
+- A quantity correction states a quantity at its date. No later trade may depend on the old quantity. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift`)
+- A correction down removes quantity from the oldest lots first. Each lot keeps its exact cost per unit. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift`)
+- A corporate action reaches a position only after the opening day of that position. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentActionReversal.swift`)
+- Without the trade, a later sale can have another average cost. The code replays every sale cost. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentReversal.swift`)
+- A bought lot that a later effective disposal uses blocks the reversal of its trade. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentReversal.swift`)
+- A movement cost is a side input of an effective movement only. Removed movements drop their costs. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentReversal.swift`)
 - A price from before a split is the price of an old unit. It cannot value the new quantity. (`Sources/VeyrandiCore/Domain/Capital/ValuationEngine.swift`)
 
 ### VeyrandiCore: Money rounding
@@ -203,13 +203,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Reviewed commands
 
-- DebtSettlementChangeProjection applies the same command that the save keeps. The preview therefore shows what the save stores. (`Sources/VeyrandiCore/Domain/Capital/ReviewedDebtSettlementChange.swift`)
-- A debt settlement change must be the only operation of its command. The command keeps the reviewed reason in its detailed history. (`Sources/VeyrandiCore/Domain/Capital/ReviewedDebtSettlementChange.swift`)
-- The evaluation adds the action to a copy of the accepted book. The preview therefore reads what the save keeps. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift`)
-- The reversal applies to a copy of the accepted book. The preview reads exactly what the command keeps. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentActionReversal.swift`)
-- An action reversal creates the trash group of its command and must be alone in it. The command keeps the reviewed reason. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentActionReversal.swift`)
-- The reversal applies to a copy of the accepted book. The preview reads exactly what the command keeps. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentReversal.swift`)
-- A trade reversal creates the trash group of its command and must be alone in it. The command keeps the reviewed reason. (`Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentReversal.swift`)
+- DebtSettlementChangeProjection applies the same command that the save keeps. The preview therefore shows what the save stores. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedDebtSettlementChange.swift`)
+- A debt settlement change must be the only operation of its command. The command keeps the reviewed reason in its detailed history. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedDebtSettlementChange.swift`)
+- The evaluation adds the action to a copy of the accepted book. The preview therefore reads what the save keeps. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift`)
+- The reversal applies to a copy of the accepted book. The preview reads exactly what the command keeps. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentActionReversal.swift`)
+- An action reversal creates the trash group of its command and must be alone in it. The command keeps the reviewed reason. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentActionReversal.swift`)
+- The reversal applies to a copy of the accepted book. The preview reads exactly what the command keeps. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentReversal.swift`)
+- A trade reversal creates the trash group of its command and must be alone in it. The command keeps the reviewed reason. (`Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentReversal.swift`)
 
 ### VeyrandiUI: Accessibility
 

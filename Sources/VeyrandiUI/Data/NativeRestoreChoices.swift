@@ -1,16 +1,53 @@
+import Foundation
+import VeyrandiApplication
+
+struct NativeRestoreSelection {
+    private(set) var request: UUID?
+    private(set) var file: NativeRestoreFile?
+    private(set) var pendingID: UUID?
+    private(set) var failed = false
+    var code = ""
+
+    init(pendingID: UUID? = nil) {
+        self.pendingID = pendingID
+    }
+
+    var canReview: Bool { request == nil && !code.isEmpty && (pendingID != nil || file != nil) }
+
+    mutating func begin() -> UUID {
+        let id = UUID()
+        self = Self()
+        request = id
+        return id
+    }
+
+    mutating func complete(_ id: UUID, file: NativeRestoreFile?, code: String = "") {
+        guard request == id else { return }
+        request = nil
+        self.file = file
+        failed = file == nil
+        self.code = failed ? "" : code
+    }
+
+    mutating func cancel(_ id: UUID) {
+        guard request == id else { return }
+        self = Self()
+    }
+
+    mutating func conceal() {
+        request = nil
+        code = ""
+    }
+}
+
 #if os(iOS)
-    import Foundation
     import SwiftUI
-    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeRestoreChoices: View {
         let session: NativeDataRestoreSession
-        @Binding var file: URL?
-        @Binding var code: String
+        @Binding var selection: NativeRestoreSelection
         @Binding var name: String
-        @Binding var pendingID: UUID?
-        @Binding var fileFailed: Bool
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeLocalBooksSession) private var localBooks
@@ -24,10 +61,11 @@
                 fileSyncChoice
                 ForEach(automatic?.backups ?? []) { backup in
                     Button {
-                        Task { await choose(backup) }
+                        let request = selection.begin()
+                        Task { await choose(backup, request: request) }
                     } label: {
                         LabeledContent {
-                            if file == backup.url { Image(systemName: "checkmark") }
+                            if selection.file?.url == backup.url { Image(systemName: "checkmark") }
                         } label: {
                             Text.shell(
                                 "Backup of \(backup.createdAt, format: .dateTime.day().month().year().hour().minute())")
@@ -59,7 +97,8 @@
         @ViewBuilder private var fileSyncChoice: some View {
             if let fileSync, fileSync.fileURL != nil, fileSync.status != .neverUploaded, fileSync.status != .missing {
                 Button {
-                    Task { await chooseFileSync(fileSync) }
+                    let request = selection.begin()
+                    Task { await chooseFileSync(fileSync, request: request) }
                 } label: {
                     Text.shell("File in \(fileSync.folder?.lastPathComponent ?? "")")
                 }
@@ -68,30 +107,27 @@
             }
         }
 
-        private func choose(_ backup: NativeAutomaticBackup) async {
-            guard let value = await automatic?.recoveryCode(for: backup) else { fileFailed = true; return }
-            file = backup.url; code = value.displayText; pendingID = nil; fileFailed = false
+        private func choose(_ backup: NativeAutomaticBackup, request: UUID) async {
+            let value = await automatic?.recoveryCode(for: backup)
+            guard canChoose else { selection.cancel(request); return }
+            guard let value else { selection.complete(request, file: nil); return }
+            selection.complete(request, file: NativeRestoreFile(url: backup.url), code: value.displayText)
         }
 
-        private func chooseFileSync(_ fileSync: NativeFileSyncSession) async {
-            guard let folder = fileSync.folder, let url = fileSync.fileURL, let value = await fileSync.code(),
-                fileSync.folder == folder, let copy = await Self.copyFileSync(url, in: folder)
-            else { fileFailed = true; return }
-            file = copy; code = value.displayText; pendingID = nil; fileFailed = false
-        }
-
-        @concurrent
-        private static func copyFileSync(_ url: URL, in folder: URL) async -> URL? {
-            let access = folder.startAccessingSecurityScopedResource()
-            defer { if access { folder.stopAccessingSecurityScopedResource() } }
-            let copy = FileManager.default.temporaryDirectory.appending(path: NativeFileSync.fileName)
+        private func chooseFileSync(_ fileSync: NativeFileSyncSession, request: UUID) async {
             do {
-                if FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
-                try FileManager.default.copyItem(at: url, to: copy)
+                let staged = try await fileSync.restoreFile()
+                guard canChoose else { selection.cancel(request); return }
+                selection.complete(request, file: staged.file, code: staged.code.displayText)
+            } catch is CancellationError {
+                selection.cancel(request)
             } catch {
-                return nil
+                selection.complete(request, file: nil)
             }
-            return copy
+        }
+
+        private var canChoose: Bool {
+            !Task.isCancelled && session.canDisclose && !session.isBusy && !session.hasOriginalPreparation
         }
 
         private var replaceable: NativeLocalBook? {

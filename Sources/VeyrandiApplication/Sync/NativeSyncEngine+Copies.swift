@@ -17,7 +17,7 @@ extension NativeSyncEngine {
         try await queue.run {
             let salts = try await self.services.transport.zoneSalts(spaceID: self.spaceID)
             try await self.services.transport.deleteZones(salts: salts, spaceID: self.spaceID)
-            try await self.endPendingRemoval()
+            try await self.removal.endPendingRemoval()
         }
     }
 

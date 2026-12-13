@@ -261,7 +261,7 @@
 
         @ViewBuilder private func linkedCharges(_ plan: SubscriptionPlan, in book: LedgerBook) -> some View {
             if !plan.actualLinks.isEmpty {
-                let accepted = Set(plan.effectiveActualLinks(in: book).map(\.id))
+                let accepted = Set(book.effectiveActualLinks(for: plan).map(\.id))
                 Section {
                     ForEach(plan.actualLinks, id: \.id) { link in
                         if accepted.contains(link.id),

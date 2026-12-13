@@ -13,7 +13,7 @@ Which GPU-shaded animations give Veyrandi a recognizable motion language on iOS 
 - A noise texture is passed as an `.image` argument and sampled with a repeating sampler; sampling it at a position offset by a first sample (domain warp) gives organic edges. Veyrandi uses noise only as a transient mask edge or grain, never as a visible texture (§9).
 - Liquid Glass is a system material. A shader may not try to redraw it; the native glass morph of a control into a menu or a sheet uses `GlassEffectContainer` with `glassEffectID`, not Metal. That morph is a native follow-up, not part of this research.
 - Correction 2026-11-22: this item is the state of 2026-10-17. The repository now has Metal code in `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`, the motion tokens are in `Sources/VeyrandiUI/Motion/Motion.swift`, and no symbol has the name `NativeOverviewMotion`. Read `NativeOverviewMotion` below as the `Motion` namespace.
-- The repository has no Metal code today. The native motion constants are `NativeOverviewMotion` in `Sources/VeyrandiUI/Overview/NativeOverviewChartMotion.swift` (stagger 18 ms, medium 350 ms, the settle curve, a 0.2 s fade). Every effect below reads those values or the DESIGN.md §10 tokens and adds no new duration.
+- The repository has no Metal code today. The native motion constants are `NativeOverviewMotion` in `Sources/VeyrandiUI/CashFlowCharts/NativeOverviewChartMotion.swift` (stagger 18 ms, medium 350 ms, the settle curve, a 0.2 s fade). Every effect below reads those values or the DESIGN.md §10 tokens and adds no new duration.
 
 ## Selection rule
 

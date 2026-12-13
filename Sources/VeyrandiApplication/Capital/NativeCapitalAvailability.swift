@@ -140,7 +140,7 @@ public enum NativeInvestmentCalculation {
         _ source: InvestmentHoldingPlan, read: FinancialEngineRead, cutoff: FinancialDate, at instant: Date
     ) -> InvestmentEvaluation? {
         do {
-            return try InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: instant)
+            return try InvestmentEngine.evaluate(source, read: read.investments, cutoff: cutoff, at: instant)
         } catch {
             return nil
         }

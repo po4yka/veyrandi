@@ -37,7 +37,7 @@ public enum NativePlanLifecycle {
         next.status = status
         next.history.append(.init(status: status, reason: reason, at: instant))
         next.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(next)
+        try NativePlanRules.validate(next)
         return next
     }
 

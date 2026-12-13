@@ -1,5 +1,6 @@
 import MetricKit
 import VeyrandiApplication
+import VeyrandiPersistence
 
 final class NativeDiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, Sendable {
     static let shared = NativeDiagnosticsSubscriber()

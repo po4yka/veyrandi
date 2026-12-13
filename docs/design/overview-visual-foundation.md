@@ -459,7 +459,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
 | `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover. In a sheet it shows no light and no page color: the page finds the presentation of its view controller, so a page that a sheet also shows needs no second modifier |
 | `LumenForm`, `LumenList` | A form or a list on the veil: the sections use `lumenListRows`, and the container uses `lumenPage()`. Use them for each form and list of a pushed page, the Settings cover, and a sheet |
-| `lumenSplitPage()` | One neutral light behind a whole iPad split view; its columns draw no light of their own |
+| `lumenSplitPage(scroll:)` | One neutral light behind the iPad split view follows the record list. The detail pane scrolls independently. |
 | `lumenSheet()` | A sheet with no light, for a list that states its rows itself: it removes the opaque background of a form or a list |
 | `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
 | `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header, a section footer, and the value of each `LabeledContent` get the secondary ink |

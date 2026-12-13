@@ -515,3 +515,12 @@ The app SHALL ask for read access to sleep analysis only when the person selects
 
 - **WHEN** the person turns on Hide amounts and the sleep comes from Apple Health
 - **THEN** neither the display nor VoiceOver reveals the sleep hours
+
+### Requirement: Profile read failure
+
+The app SHALL preserve stored profile data when a read fails.
+
+#### Scenario: Profile read failure
+
+- **WHEN** a profile cannot be read and the user dismisses the offer
+- **THEN** the stored profile remains unchanged and the app can retry the read

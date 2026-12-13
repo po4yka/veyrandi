@@ -36,12 +36,10 @@
         let session: NativeDataRestoreSession
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var file: URL?
-        @State private var code = ""
+        @State private var selection = NativeRestoreSelection()
         @State private var name = ""
-        @State private var pendingID: UUID?
         @State private var importing = false
-        @State private var fileFailed = false
+        @State private var importRequest: UUID?
         @State private var askDiscard = false
         @FocusState private var editingCode: Bool
         private var failureMessage: Text {
@@ -65,8 +63,10 @@
                         NativeDataRestoreHistory(results: session.results)
                     }
                 }
-                if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing restore")) }
-                if session.failed || fileFailed {
+                if session.isBusy || selection.request != nil {
+                    ProgressView().accessibilityLabel(Text.shell("Preparing restore"))
+                }
+                if session.failed || selection.failed {
                     failureMessage.fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -77,12 +77,21 @@
             }
             .fileImporter(
                 isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false,
-                onCompletion: { result in
-                    switch result {
-                    case .success(let urls): file = urls.first; fileFailed = file == nil; pendingID = nil
-                    case .failure: fileFailed = true
+                onCompletion: { [importRequest] result in
+                    guard let importRequest else { return }
+                    guard session.canDisclose, !session.isBusy, !session.hasOriginalPreparation else {
+                        selection.cancel(importRequest)
+                        return
                     }
-                }, onCancellation: { importing = false }
+                    switch result {
+                    case .success(let urls):
+                        selection.complete(importRequest, file: urls.first.map { NativeRestoreFile(url: $0) })
+                    case .failure: selection.complete(importRequest, file: nil)
+                    }
+                },
+                onCancellation: { [importRequest] in
+                    if let importRequest { selection.cancel(importRequest) }
+                }
             )
             .toolbar {
                 if editingCode {
@@ -98,16 +107,16 @@
                 }
             }
             .onChange(of: session.canDisclose) { _, permitted in
-                if !permitted { importing = false; code = ""; editingCode = false }
+                if !permitted { selection.conceal(); importing = false; editingCode = false }
             }
             .onDisappear {
-                code = ""; editingCode = false
+                selection.conceal(); importing = false; editingCode = false
             }
             .confirmationDialog(Text.shell("Discard restore review?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
                     Task {
                         if await session.discard() {
-                            file = nil; name = ""; code = ""; pendingID = nil; editingCode = false
+                            selection = .init(); name = ""; editingCode = false
                         }
                     }
                 } label: {
@@ -130,7 +139,7 @@
             Section {
                 Text.shell("Choose an encrypted local backup and enter the recovery code you kept separately.")
                     .fixedSize(horizontal: false, vertical: true)
-                if pendingID == nil { backupFields }
+                if selection.pendingID == nil { backupFields }
                 if session.hasOriginalPreparation {
                     Button {
                         askDiscard = true
@@ -140,25 +149,28 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.restore.discardOriginal")
                 }
-                SecureField(text: $code) { Text.shell("Recovery code").foregroundStyle(Lumen.secondaryInk) }
+                SecureField(text: $selection.code) { Text.shell("Recovery code").foregroundStyle(Lumen.secondaryInk) }
+                    .disabled(selection.request != nil)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .keyboardType(.asciiCapable).focused($editingCode)
                     .accessibilityIdentifier("native.data.restore.code")
                 Button {
                     editingCode = false
                     Task {
-                        if let pendingID {
-                            await session.resume(operationID: pendingID, recoveryText: code)
-                        } else if let file {
-                            await session.prepare(atURL: file, recoveryText: code, name: name)
+                        guard selection.canReview else { return }
+                        if let pendingID = selection.pendingID {
+                            await session.resume(operationID: pendingID, recoveryText: selection.code)
+                        } else if let file = selection.file {
+                            defer { withExtendedLifetime(file) {} }
+                            await session.prepare(atURL: file.url, recoveryText: selection.code, name: name)
                         }
-                        if session.review != nil { code = "" }
+                        if session.review != nil { selection.code = "" }
                     }
                 } label: {
                     Text.shell("Review restore")
                 }
                 .buttonStyle(.actionCapsule)
-                .disabled(code.isEmpty || (pendingID == nil && (file == nil || name.isEmpty)))
+                .disabled(!selection.canReview || (selection.pendingID == nil && name.isEmpty))
                 .accessibilityIdentifier("native.data.restore.review")
             }
             .disabled(session.isBusy || !session.canDisclose)
@@ -166,6 +178,7 @@
         private var backupFields: some View {
             Group {
                 Button {
+                    importRequest = selection.begin()
                     importing = true
                 } label: {
                     Text.shell("Choose backup file")
@@ -173,18 +186,16 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(session.hasOriginalPreparation)
                 .accessibilityIdentifier("native.data.restore.file")
-                if let file {
+                if let file = selection.file {
                     Text(
                         verbatim: hidden
-                            ? Localizer(locale: locale)("Backup file") : file.lastPathComponent
+                            ? Localizer(locale: locale)("Backup file") : file.url.lastPathComponent
                     ).font(.footnote)
                 }
                 TextField(text: nameBinding) { Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk) }
                     .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
                     .accessibilityIdentifier("native.data.restore.name")
-                NativeRestoreChoices(
-                    session: session, file: $file, code: $code, name: $name, pendingID: $pendingID,
-                    fileFailed: $fileFailed)
+                NativeRestoreChoices(session: session, selection: $selection, name: $name)
             }
         }
 
@@ -192,7 +203,7 @@
             Section {
                 ForEach(session.pending, id: \.identity.operationID) { intent in
                     Button {
-                        pendingID = intent.identity.operationID; code = ""; file = nil
+                        selection = .init(pendingID: intent.identity.operationID)
                     } label: {
                         VStack(alignment: .leading) {
                             Text.shell("Resume original restore")

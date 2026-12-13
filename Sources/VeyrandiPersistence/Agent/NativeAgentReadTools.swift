@@ -1,12 +1,9 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 public enum NativeAgentReadTools {
-    static let listKinds = [
-        "accounts", "units", "openings", "reconciliations", "categories", "tags", "places", "rules", "templates",
-        "counterparties", "debts", "assets", "holdings", "noncash", "capitalSnapshots", "subscriptions",
-        "repeatingPayments", "budgets", "targets", "goals", "trash",
-    ]
+    static let listKinds = NativeAgentSection.all.filter { $0.kind != .event }.map(\.name)
 
     public static func tools(_ book: NativeAgentBook) -> [NativeAgentTool] {
         [overview(book), search(book), list(book), get(book)] + NativeAgentReportTools.tools(book)
@@ -46,8 +43,8 @@ public enum NativeAgentReadTools {
             output: NativeAgentReadSchemas.listOutput
         ) { (arguments, _) async throws(NativeAgentToolError) in
             let kind = try kind(arguments, among: listKinds)
-            let items = try canonical(await book.read().ledger)[kind]?.items ?? []
-            return ["kind": .string(kind), "items": .array(items)]
+            let items = try kind.entries(in: await book.read().ledger)
+            return ["kind": .string(kind.name), "items": .array(items.map(\.value))]
         }
     }
 
@@ -63,32 +60,25 @@ public enum NativeAgentReadTools {
             guard let id = try NativeAgentValue.uuid(arguments, "id") else {
                 throw NativeAgentToolError(.invalid, "The field id is required.", items: ["id"])
             }
-            let items = try canonical(await book.read().ledger)[kind]?.items ?? []
-            guard let item = items.first(where: { $0["id"] == NativeAgentValue.id(id) }) else {
+            guard let item = try kind.entries(in: await book.read().ledger, ids: [id]).first else {
                 throw NativeAgentToolError(
-                    .invalid, "The book holds no entity of the kind \(kind) with the identifier \(id.uuidString).",
+                    .invalid, "The book holds no entity of the kind \(kind.name) with the identifier \(id.uuidString).",
                     items: [NativeAgentValue.id(id)])
             }
-            return ["kind": .string(kind), "item": item]
+            return ["kind": .string(kind.name), "item": item.value]
         }
     }
 
     private static func kind(_ arguments: NativeAgentJSON, among kinds: [String]) throws(NativeAgentToolError)
-        -> String
+        -> NativeAgentSection
     {
-        guard let kind = arguments["kind"]?.text, kinds.contains(kind) else {
+        guard let name = arguments["kind"]?.text, kinds.contains(name),
+            let kind = NativeAgentSection.all.first(where: { $0.name == name })
+        else {
             throw NativeAgentToolError(
                 .invalid, "The field kind is one of: \(kinds.joined(separator: ", ")).", items: ["kind"])
         }
         return kind
-    }
-
-    static func canonical(_ book: LedgerBook) throws(NativeAgentToolError) -> NativeAgentJSON {
-        do {
-            return try JSONDecoder().decode(NativeAgentJSON.self, from: JSONEncoder().encode(LedgerWireBook(book)))
-        } catch {
-            throw NativeAgentToolError(.unavailable, "The book could not be encoded.")
-        }
     }
 
     static func overview(_ read: FinancialEngineRead, today: FinancialDate) throws(NativeAgentToolError)

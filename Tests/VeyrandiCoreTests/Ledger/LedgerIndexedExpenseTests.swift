@@ -139,3 +139,129 @@ struct LedgerIndexedExpenseTests {
         #expect(!book.accepted(edit))
     }
 }
+
+extension LedgerIndexedExpenseTests {
+    @Test func backdatedOverflowReportsTheFirstChronologicalError() throws {
+        let zeros = String(repeating: "0", count: 127)
+        let first = try ledger.expense("9" + zeros, date: fixture.day)
+        let last = try ledger.expense("1" + String(repeating: "0", count: 90), date: fixture.day.adding(days: 2))
+        let book = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], events: [first, last])
+        let insert = try command(ledger.expense("1" + zeros, date: fixture.day.adding(days: 1)))
+        for full in [false, true] {
+            #expect(throws: DomainValidationError.outOfRange("decimal")) {
+                try book.applying(insert, at: fixture.instant, validateCompleteBook: full)
+            }
+        }
+    }
+
+    @Test func backdatedExpenseChecksEveryIntermediateTotalBeforeCommit() throws {
+        let day = try fixture.day.adding(days: 1)
+        let cents = try ["0.01", "0.99"].map { try ledger.expense($0, date: day) }
+        let opening = try AccountOpening(
+            metadata: ledger.metadata, unit: ledger.unit, amount: Money("0", currency: .eur), date: fixture.day)
+        let initial = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], openings: [opening], events: cents)
+        let large = try ledger.expense("1000000000000000000000000000000000000", date: fixture.day)
+        let insert = try command(large)
+        let accepted = try compare(initial, command(reschedule(large, by: 2)))
+        let saved = try #require(accepted.event(id: large.id))
+        let edit = try command(large, replacing: saved)
+        for full in [false, true] {
+            #expect(throws: DomainValidationError.precisionLoss) {
+                try initial.applying(insert, at: fixture.instant, validateCompleteBook: full)
+            }
+            #expect(throws: DomainValidationError.precisionLoss) {
+                try accepted.applying(edit, at: fixture.instant, validateCompleteBook: full)
+            }
+        }
+        let reopened = try LedgerBook(
+            spaceID: space, generation: accepted.generation, accounts: accepted.accounts, units: accepted.units,
+            openings: accepted.openings, events: accepted.events, execution: accepted.execution)
+        #expect(reopened == accepted)
+        let ending = try reopened.balance(for: opening.accountUnit, asOf: day.adding(days: 1))
+        #expect(ending.basis == .anchored(try Money("-1000000000000000000000000000000000001", currency: .eur)))
+        let moved = try compare(reopened, command(reschedule(cents[0], by: 0), replacing: cents[0]))
+        let earlier = try moved.balance(for: opening.accountUnit, asOf: fixture.day)
+        #expect(earlier.basis == .anchored(try Money("-0.01", currency: .eur)))
+    }
+
+    @Test func mixedBookUsesIndexedWritesAndMatchesIndependentDailyBalances() throws {
+        let end = try fixture.day.adding(days: 27)
+        let budget = try Budget(
+            metadata: ledger.metadata, definition: .init(name: "Food", mode: .expenseLimit, currency: .eur))
+        let plan = try BudgetPlan.make(
+            budget: budget,
+            schedule: .init(
+                anchor: fixture.day, cycle: .weeks(2), horizon: .init(start: fixture.day, end: end),
+                limit: Money("150", currency: .eur), rollover: .init()))
+        let debt = try Debt(
+            metadata: ledger.metadata,
+            definition: .init(name: "Loan", direction: .owed, principal: Money("200", currency: .eur)))
+        let borrowing = try DebtPlan(debt: debt, opened: fixture.day, policy: .init(accrual: .interestFree))
+        let initial = try ledger.expense("23", date: fixture.day.adding(days: 4))
+        let base = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], openings: [fixture.opening],
+            events: [initial, ledger.expense("2", date: fixture.day), ledger.expense("5", date: fixture.day)],
+            planning: .init(budgets: [plan]), capital: .init(debts: [borrowing]))
+        let inserted = try ledger.expense("86", date: fixture.day.adding(days: 2))
+        let append = try command(inserted)
+        #expect(try base.applyingLocalExpense(append, at: fixture.instant) != nil)
+        let appended = try compare(base, append)
+        let saved = try #require(appended.event(id: inserted.id))
+        let edit = try command(reschedule(saved, by: 0), replacing: saved)
+        #expect(try appended.applyingLocalExpense(edit, at: fixture.instant) != nil)
+        let corrected = try compare(appended, edit)
+        let moved = try compare(corrected, command(reschedule(initial, by: -1), replacing: initial))
+        for history in [base, appended, corrected, moved] {
+            for offset in -1...5 {
+                let day = try fixture.day.adding(days: offset)
+                let independent = try LedgerBalance.asOf(day, opening: fixture.opening, events: history.events)
+                #expect(try history.balance(for: fixture.opening.accountUnit, asOf: day).basis == independent)
+                #expect(try history.balances(asOf: day).map(\.basis) == [independent])
+            }
+        }
+    }
+
+    @Test func distributionCashCannotBypassTheReviewedCorrectionRule() throws {
+        let event = try ledger.expense("3", date: fixture.day)
+        let asset = try Asset(
+            metadata: ledger.metadata,
+            definition: .init(name: "Fund", kind: .fund, unitName: "Unit", quantityPrecision: 2))
+        let action = try CorporateAction(
+            metadata: ledger.metadata, asset: .init(spaceID: space, id: asset.id), date: fixture.day,
+            kind: .positionDistribution(
+                position: .init(spaceID: space, id: .init()), amount: event.components[0].amount,
+                cashEvent: .init(spaceID: space, id: event.id)))
+        let book = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], events: [event],
+            capital: .init(assets: [InvestmentAsset(asset: asset, actions: [action])]))
+        let edit = try command(reschedule(event, by: 1), replacing: event)
+        #expect(try book.applyingLocalExpense(edit, at: fixture.instant) == nil)
+        for full in [false, true] {
+            #expect(throws: DomainValidationError.invalidState("distribution cash requires reviewed command")) {
+                try book.applying(edit, at: fixture.instant, validateCompleteBook: full)
+            }
+        }
+    }
+}
+
+extension LedgerIndexedExpenseTests {
+    @Test func metadataReadsRequireTheOriginalSpaceAndTrackCorrections() throws {
+        let expense = try ledger.expense("8", date: fixture.day)
+        let book = try LedgerBook(
+            spaceID: space, accounts: [ledger.account], units: [ledger.unit], events: [expense])
+        let other = SpaceID()
+        let event = LedgerEntityReference.event(.init(spaceID: space, id: expense.id))
+        let account = LedgerEntityReference.account(.init(spaceID: space, id: ledger.account.id))
+        #expect(book.metadata(for: .event(.init(spaceID: other, id: expense.id))) == nil)
+        #expect(book.metadata(for: .account(.init(spaceID: other, id: ledger.account.id))) == nil)
+        #expect(book.metadata(for: event) == expense.metadata)
+        #expect(book.metadata(for: account) == ledger.account.metadata)
+        let saved = try compare(book, command(reschedule(expense, by: 1), replacing: expense))
+        let expectedRevision = try expense.metadata.revision.advanced()
+        #expect(saved.metadata(for: event)?.revision == expectedRevision)
+        #expect(saved.metadata(for: account) == ledger.account.metadata)
+        #expect(book.metadata(for: event) == expense.metadata)
+    }
+}

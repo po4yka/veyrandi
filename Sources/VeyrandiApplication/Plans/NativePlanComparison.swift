@@ -59,7 +59,7 @@ public struct NativePlanComparison: Hashable, Sendable {
         var next = plan
         next.selectedOption = option
         next.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(next)
+        try NativePlanRules.validate(next)
         return next
     }
 }

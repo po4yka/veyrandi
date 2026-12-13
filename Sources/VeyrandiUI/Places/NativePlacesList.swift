@@ -108,7 +108,7 @@
         @Environment(\.dismiss) private var dismiss
 
         private var range: Binding<NativeAnalyticsRange> {
-            Binding(get: { analytics.range }, set: { analytics.range = $0 })
+            analytics.rangeSelection
         }
 
         var body: some View {
@@ -176,7 +176,7 @@
         private func step(_ scope: NativeAnalyticsScope, by delta: Int) -> some View {
             Button {
                 do {
-                    analytics.anchor = try scope.stepped(by: delta).period.start
+                    analytics.select(anchor: try scope.stepped(by: delta).period.start)
                 } catch {
                     return
                 }

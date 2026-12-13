@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 public enum NativeAgentWriteTools {
@@ -131,7 +132,7 @@ enum NativeAgentWriteSchemas {
     }
 
     private static let recordRefs: NativeAgentJSON = [
-        "type": "array", "minItems": 1, "maxItems": 500,
+        "type": "array", "minItems": 1, "maxItems": .integer(NativeAgentWritePolicy.entityLimit),
         "items": [
             "type": "object", "additionalProperties": false, "required": ["id", "revision"],
             "properties": ["id": text, "revision": ["type": "integer"]],
@@ -141,7 +142,7 @@ enum NativeAgentWriteSchemas {
     static let addInput = input(
         [
             "records": [
-                "type": "array", "minItems": 1, "maxItems": 500,
+                "type": "array", "minItems": 1, "maxItems": .integer(NativeAgentWritePolicy.entityLimit),
                 "items": [
                     "type": "object", "additionalProperties": false,
                     "required": ["kind", "date", "amount", "account"],
@@ -191,7 +192,7 @@ enum NativeAgentWriteSchemas {
     static let applyInput = input(
         [
             "operations": [
-                "type": "array", "minItems": 1, "maxItems": 500,
+                "type": "array", "minItems": 1, "maxItems": .integer(NativeAgentWritePolicy.entityLimit),
                 "items": [
                     "type": "object", "additionalProperties": false, "required": ["kind", "value"],
                     "properties": [

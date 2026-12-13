@@ -30,11 +30,11 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Money formatting
 
-- plotted converts Money to a Double for chart geometry only. The shown amounts come from the formatter. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionTypeSection.swift`)
+- plotted converts Money to a Double for chart geometry only. The shown amounts come from the formatter. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionTypeSection.swift`)
 
 ### VeyrandiUI: Subscription charts
 
-- RefreshKey lists every input of refresh. The plan arrives after the book, so the generation alone would leave an old plan. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionTypeSection.swift`)
+- RefreshKey lists every input of refresh. The plan arrives after the book, so the generation alone would leave an old plan. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionTypeSection.swift`)
 
 ### VeyrandiUI: Subscription discovery
 

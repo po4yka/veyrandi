@@ -71,7 +71,7 @@ public enum NativeSubscriptionPreparation {
     ) throws -> FinancialCalculationResult<SubscriptionCostCalculation> {
         var records = SubscriptionCostRecords()
         records.recurrenceTerms = plan.recurrences; records.terms = plan.terms; records.access = plan.access
-        records.actualLinks = plan.effectiveActualLinks(in: read.ledger)
+        records.actualLinks = read.ledger.effectiveActualLinks(for: plan)
         records.subscriptions =
             read.ledger.planning.subscriptions.filter { $0.subscription.id != plan.subscription.id }.map(\.subscription)
             + [plan.subscription]

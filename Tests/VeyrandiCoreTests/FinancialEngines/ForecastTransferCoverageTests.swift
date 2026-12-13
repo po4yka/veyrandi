@@ -165,7 +165,8 @@ extension ForecastTransferCoverageTests {
         forecast.obligations = [item.obligation]
         forecast.coverage = [item.coverage]
         let validatePlanning = {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: FinancialPlanningRead(basis: read.basis, records: planning), cutoff: fixture.day,
                 reportingCurrency: .usd, currentReadBasis: read.basis)
         }

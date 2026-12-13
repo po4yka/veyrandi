@@ -25,7 +25,7 @@ public struct NativeWeekendSpending: Hashable, Sendable {
             guard let report = calculated.value, report.flowTotalsComplete else { return nil }
             life = NativeLifeTimeReportParts(report: report)
             let net = report.totals.netSpending
-            recorded = try NativeBudgetAnalysis.displayAmount(
+            recorded = try NativeMoneyDisplay.displayAmount(
                 net.value.isNegative ? ExactQuantity(value: .zero, unit: net.unit) : net
             ).money
         }

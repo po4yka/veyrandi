@@ -29,6 +29,9 @@ struct LedgerCommandWorkingRead {
     var reassignments: [FundingReassignment]
     let sourceBook: LedgerBook
     var agentCommand = false
+    var revisionRules: LedgerRevisionRules {
+        .init(spaceID: spaceID, units: units, agentCommand: agentCommand)
+    }
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
@@ -55,24 +58,9 @@ struct LedgerCommandWorkingRead {
         reassignments = book.planning.reassignments; sourceBook = book
     }
 
-    func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
-        switch target {
-        case .asset, .assetPosition, .debt, .noncashPosition, .capitalSnapshot: capitalMetadata(for: target)
-        case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
-        case .unit(let ref): units.first { $0.id == ref.id }?.metadata
-        case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
-        case .reconciliation(let ref): reconciliations.first { $0.id == ref.id }?.metadata
-        case .event(let ref): events.first { $0.id == ref.id }?.metadata
-        case .category, .tag, .place, .rule, .template, .counterparty: catalogMetadata(for: target)
-        case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
-            planningMetadata(for: target)
-        default: nil
-        }
-    }
-
     // swiftlint:disable:next cyclomatic_complexity
     mutating func apply(
-        _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
+        _ operation: LedgerCommandOperation, command: ScopedReference<CommandReceipt>, at instant: Date
     ) throws {
         switch operation {
         case .investmentAsset, .investmentHolding, .reviewedInvestmentTrade, .reviewedInvestmentOpening:
@@ -112,7 +100,7 @@ struct LedgerCommandWorkingRead {
         if let old, old.accountUnit.id != value.accountUnit.id {
             throw DomainValidationError.invalidState("historical opening unit")
         }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
             throw DomainValidationError.missingReference("opening unit")
         }
@@ -140,7 +128,7 @@ struct LedgerCommandWorkingRead {
             throw DomainValidationError.conflict
         }
         try DepositReturnCash.validate(value, previous: old, events: events)
-        let updated = try rebasedEvent(value, previous: old, at: instant)
+        let updated = try revisionRules.rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
     }
 
@@ -161,7 +149,7 @@ struct LedgerCommandWorkingRead {
         if let old, old.currency != value.currency, unitHasHistory(old.id) {
             throw DomainValidationError.invalidState("historical unit currency")
         }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try AccountUnit(
             id: value.id, metadata: metadata, account: value.account, currency: value.currency)
         units.upsert(updated, id: \.id)
@@ -183,7 +171,7 @@ struct LedgerCommandWorkingRead {
             guard !units.contains(where: { $0.account.id == value.id && unitHasHistory($0.id) })
             else { throw DomainValidationError.invalidState("historical account type") }
         }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Account(
             id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion,
             expiry: value.expiry)
@@ -192,7 +180,7 @@ struct LedgerCommandWorkingRead {
 
     mutating func updateCategory(_ value: Category, at instant: Date) throws {
         let old = categories.first { $0.id == value.id }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Category(
             id: value.id, metadata: metadata, name: value.name, parent: value.parent,
             applicability: value.applicability, icon: value.icon, color: value.color)
@@ -201,69 +189,11 @@ struct LedgerCommandWorkingRead {
 
     mutating func updateCounterparty(_ value: Counterparty, at instant: Date) throws {
         let old = counterparties.first { $0.id == value.id }
-        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let metadata = try revisionRules.rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Counterparty(id: value.id, metadata: metadata, name: value.name, roles: value.roles)
         counterparties.upsert(updated, id: \.id)
     }
 
-}
-
-extension LedgerCommandWorkingRead {
-    func rebasedMetadata(
-        _ value: RecordMetadata, previous: RecordMetadata?, at instant: Date, state: LifecycleState? = nil
-    ) throws -> RecordMetadata {
-        if state == nil, !value.state.hasFinancialEffect {
-            throw DomainValidationError.invalidState("direct removed record")
-        }
-        let revision = try previous.map { try $0.revision.advanced() } ?? .initial
-        let createdAt = previous?.createdAt ?? value.createdAt
-        let updatedAt = max(instant, previous?.updatedAt ?? value.updatedAt)
-        return try RecordMetadata(
-            spaceID: spaceID, revision: revision, createdAt: createdAt,
-            updatedAt: updatedAt, state: state ?? value.state)
-    }
-
-    func rebasedEvent(
-        _ value: LedgerEvent, previous: LedgerEvent?, at instant: Date, state: LifecycleState? = nil
-    ) throws -> LedgerEvent {
-        let metadata = try rebasedMetadata(value.metadata, previous: previous?.metadata, at: instant, state: state)
-        let components = try value.components.map { part in
-            try EventComponent(
-                id: part.id,
-                metadata: rebasedMetadata(
-                    part.metadata, previous: previous?.components.first { $0.id == part.id }?.metadata,
-                    at: instant, state: state), purpose: part.purpose, amount: part.amount,
-                counterparty: part.counterparty)
-        }
-        let movements = try value.movements.map { movement in
-            guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else {
-                throw DomainValidationError.missingReference("movement unit")
-            }
-            return try AccountMovement(
-                id: movement.id,
-                metadata: rebasedMetadata(
-                    movement.metadata, previous: previous?.movements.first { $0.id == movement.id }?.metadata,
-                    at: instant, state: state), component: movement.component, unit: unit, amount: movement.amount)
-        }
-        let classifications = try value.content.classifications.map { split in
-            try ClassificationSplit(
-                id: split.id,
-                metadata: rebasedMetadata(
-                    split.metadata, previous: previous?.content.classifications.first { $0.id == split.id }?.metadata,
-                    at: instant, state: state), component: split.component, amount: split.amount,
-                category: split.category, note: split.note)
-        }
-        var origin = value.origin
-        if let previous {
-            origin = agentCommand ? previous.origin : try previous.origin?.after(previous, changesTo: value)
-        }
-        return try LedgerEvent(
-            id: value.id, metadata: metadata, dates: value.dates,
-            content: .init(
-                components: components, movements: movements, classifications: classifications,
-                tagLinks: value.content.tagLinks, annotations: value.content.annotations),
-            bankImportRow: previous?.bankImportRow ?? value.bankImportRow, origin: origin)
-    }
 }
 
 extension Array {

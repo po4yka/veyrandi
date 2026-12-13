@@ -3,6 +3,7 @@ import os
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @Suite("Personal data API grants")
 struct NativePersonalAPITests {

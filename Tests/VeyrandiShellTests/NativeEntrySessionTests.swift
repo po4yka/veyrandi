@@ -234,7 +234,7 @@ struct NativeEntrySessionTests {
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
         #expect(entry.ledger.failure == .unknownOutcome)
         #expect(await entry.pause())
-        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeBudgetPrepared>(ledger: entry.ledger)
         let prepared = try budgetReview(entry.ledger)
         #expect(review.prepare(prepared))
         #expect(review.failure == nil)
@@ -245,7 +245,7 @@ struct NativeEntrySessionTests {
 
     @Test func budgetOwnUnknownReceiptSurvivesUnrelatedReadAndReplaysExactCommand() async throws {
         let (entry, repository, _) = try await harness()
-        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeBudgetPrepared>(ledger: entry.ledger)
         let prepared = try budgetReview(entry.ledger)
         #expect(review.prepare(prepared))
         await repository.setFailures(acknowledgement: true, read: true)
@@ -270,7 +270,7 @@ struct NativeEntrySessionTests {
 
     @Test func undoNoticeKeepsAnUnknownUndoUntilARetrySettlesIt() async throws {
         let (entry, repository, _) = try await harness()
-        let created = NativeBudgetSubmission(ledger: entry.ledger)
+        let created = NativePlanningSubmission<NativeBudgetPrepared>(ledger: entry.ledger)
         let prepared = try budgetReview(entry.ledger)
         #expect(created.prepare(prepared))
         await created.submit(at: Date())
@@ -314,7 +314,7 @@ struct NativeEntrySessionTests {
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
         #expect(entry.ledger.failure == .unknownOutcome)
         #expect(await entry.pause())
-        let review = NativeGoalSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeGoalPrepared>(ledger: entry.ledger)
         let prepared = try goalReview(entry.ledger)
         #expect(review.prepare(prepared))
         #expect(review.failure == nil)
@@ -325,7 +325,7 @@ struct NativeEntrySessionTests {
 
     @Test func goalOwnUnknownReceiptSurvivesUnrelatedReadAndReplaysExactCommand() async throws {
         let (entry, repository, _) = try await harness()
-        let review = NativeGoalSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeGoalPrepared>(ledger: entry.ledger)
         let prepared = try goalReview(entry.ledger)
         #expect(review.prepare(prepared))
         await repository.setFailures(acknowledgement: true, read: true)
@@ -352,7 +352,7 @@ struct NativeEntrySessionTests {
         let (entry, repository, _) = try await harness()
         let owner = try goalReview(entry.ledger)
         #expect(await entry.ledger.commit(owner.command, expectedBasis: owner.expectedBasis, at: Date()))
-        let review = NativeGoalAssignmentSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeGoalAssignmentPrepared>(ledger: entry.ledger)
         let prepared = try assignmentReview(entry.ledger)
         #expect(review.prepare(prepared))
         await repository.setFailures(acknowledgement: true, read: true)
@@ -382,7 +382,7 @@ struct NativeEntrySessionTests {
         await repository.setFailures(acknowledgement: true, read: true)
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
         #expect(entry.ledger.failure == .unknownOutcome)
-        let review = NativeGoalAssignmentSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeGoalAssignmentPrepared>(ledger: entry.ledger)
         #expect(review.prepare(prepared))
         #expect(review.failure == nil)
         #expect(review.canClose)
@@ -737,7 +737,7 @@ extension NativeEntrySessionTests {
 extension NativeEntrySessionTests {
     @Test func planningFreshReviewAbandonsItsExactUnacceptedQueueItem() async throws {
         let (entry, repository, _) = try await harness()
-        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let review = NativePlanningSubmission<NativeBudgetPrepared>(ledger: entry.ledger)
         let prepared = try budgetReview(entry.ledger)
         #expect(review.prepare(prepared))
         await repository.rejectOriginalSave(true)

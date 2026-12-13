@@ -169,7 +169,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: AI privacy
 
-- NativeAnalysisAccountDisclosure authorizes display only. It does not grant access to financial sources. (`Sources/VeyrandiUI/Analysis/NativeAnalysisAccountDisclosure.swift`)
+- NativeAnalysisAccountDisclosure authorizes display only. It does not grant access to financial sources. (`Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift`)
 - Hidden mode exports no amount and no account name. The export sheet states what an export holds before the share sheet opens. (`Sources/VeyrandiUI/Analysis/NativeAnalysisHistory.swift`)
 - An exported run holds only the checked answer. It never holds the raw reply of the model. (`Sources/VeyrandiUI/Analysis/NativeAnalysisHistory.swift`)
 - A typed question can hold an amount or an account name. Hidden mode therefore exports neither. (`Sources/VeyrandiUI/Analysis/NativeAnalysisHistory.swift`)

@@ -67,7 +67,7 @@
             let values = rows.compactMap { hours([($0.amount, $0.date)]) }
             let allocated: [ExactDecimal]?
             do {
-                allocated = values.count == rows.count ? try NativeOverviewShares.allocate(values, scale: 0) : nil
+                allocated = values.count == rows.count ? try PercentageAllocation.allocate(values, scale: 0) : nil
             } catch {
                 NativeFailureLog.record("calendar cost shares", error)
                 return nil

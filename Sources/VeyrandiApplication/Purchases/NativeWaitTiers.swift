@@ -54,14 +54,6 @@ public struct NativeWaitTiers: Hashable, Sendable {
     }
 }
 
-public struct NativeWaitCandidate: Hashable, Sendable, Identifiable {
-    public let event: EntityID<LedgerEvent>
-    public let day: FinancialDate
-    public let amount: Money
-    public let payee: String?
-    public var id: EntityID<LedgerEvent> { event }
-}
-
 public enum NativeWaitDecisions {
     public static func candidates(
         for wait: NativePurchaseWait, ledger: LedgerBook, taken: Set<EntityID<LedgerEvent>>

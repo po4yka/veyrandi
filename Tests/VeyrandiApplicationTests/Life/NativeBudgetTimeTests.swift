@@ -96,7 +96,8 @@ struct NativeBudgetPeriodTimeTests {
             NativeLifeTime(settings: .init(payPerHour: Money("20", currency: .eur)), jobs: [], rates: nil))
         let calculations = try #require(
             try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: []).calculation.value)
-        let times = time.budgetPeriods(plan: plan, calculations: calculations, read: read, today: today, rates: [])
+        let times = NativeBudgetTime.periods(
+            in: time, plan: plan, calculations: calculations, at: (read, today, []))
         let october = try fixture.period(plan, 10)
         let pace = try NativeBudgetPace.make(plan: plan, period: october, read: read, today: today)
         let paced = try #require(pace.time(in: time, today: today))

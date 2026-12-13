@@ -3,6 +3,8 @@ import Synchronization
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
 
 @Suite(.serialized)
 struct NativeLongevityBoundaryTests {
@@ -32,7 +34,9 @@ struct NativeLongevityBoundaryTests {
         let blocked = FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
         try Data().write(to: blocked)
         var failing = NativeLongevityModel(
-            store: NativeLongevityStore(url: blocked.appending(path: "profile.json")),
+            store: NativeLongevityStore(
+                url: blocked.appending(path: "profile.json"), documents: NativeProtectedDocuments(),
+                decode: NativeEurostatMortality.release),
             tables: try NativeLongevityFixture.tables())
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         _ = failing.save(
@@ -50,7 +54,9 @@ struct NativeLongevityBoundaryTests {
     @Test func diagnosticsStoreKeepsOnlyItsPayloadWithAProfilePresent() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let profile = NativeLongevityStore(url: root.appending(path: "Longevity").appending(path: "profile.json"))
+        let profile = NativeLongevityStore(
+            url: root.appending(path: "Longevity").appending(path: "profile.json"),
+            documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release)
         _ = try savedProfile(at: profile)
         let diagnostics = NativeDiagnosticsStore(directory: root.appending(path: "Diagnostics"))
         try diagnostics.setEnabled(true)
@@ -61,7 +67,9 @@ struct NativeLongevityBoundaryTests {
             let text = try String(contentsOf: report.url, encoding: .utf8)
             for marker in Self.markers { #expect(!text.contains(marker)) }
         }
-        let standard = try #require(NativeLongevityStore.standard())
+        let standard = try #require(
+            NativeLongevityStore.standard(
+                documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release))
         #expect(standard.url.pathComponents.contains("Longevity"))
         #expect(!standard.url.pathComponents.contains("Diagnostics"))
     }

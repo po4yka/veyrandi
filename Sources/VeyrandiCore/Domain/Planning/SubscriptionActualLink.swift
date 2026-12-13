@@ -25,16 +25,4 @@ extension SubscriptionPlan {
         part.metadata.state.hasFinancialEffect && [.expense, .fee, .refund].contains(part.purpose)
             && (subscription.counterparty == nil || subscription.counterparty == part.counterparty)
     }
-
-    public func effectiveActualLinks(in book: LedgerBook) -> [SubscriptionActualLink] {
-        guard subscription.metadata.state.hasFinancialEffect, !actualLinks.isEmpty else { return [] }
-        let parts = Dictionary(
-            uniqueKeysWithValues: book.events
-                .filter { $0.metadata.state.hasFinancialEffect }.flatMap(\.components).map { ($0.id, $0) })
-        return actualLinks.filter { link in
-            guard link.metadata.state.hasFinancialEffect, let part = parts[link.actual.id] else { return false }
-            return acceptsCharge(part) && link.share.currency == part.amount.currency
-                && link.share.amount <= part.amount.amount
-        }
-    }
 }

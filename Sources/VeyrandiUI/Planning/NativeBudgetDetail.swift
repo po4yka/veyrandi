@@ -137,7 +137,7 @@
             _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String,
             time: (shown: String, spoken: String)? = nil
         ) -> some View {
-            let projection = value.flatMap(NativeBudgetAnalysis.displayAmountIfAvailable)
+            let projection = value.flatMap(NativeMoneyDisplay.displayAmountIfAvailable)
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
@@ -228,7 +228,7 @@
             remaining: (shown: String, spoken: String)
         )? {
             let rounded = { (value: ExactQuantity) in
-                NativeBudgetAnalysis.displayAmountIfAvailable(value)?.quantization.wasRounded == true
+                NativeMoneyDisplay.displayAmountIfAvailable(value)?.quantization.wasRounded == true
             }
             guard let time, let remaining = result.remaining,
                 let texts = figures.texts([
@@ -254,8 +254,9 @@
             guard let basis = figures.basis, let read = ledger.financialRead,
                 let day = ledger.financialDay(referenceDate)
             else { return [:] }
-            return basis.budgetPeriods(
-                plan: plan, calculations: results, read: read, today: day, rates: currency?.value?.activeRates ?? [])
+            return NativeBudgetTime.periods(
+                in: basis,
+                plan: plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
         }
     }
 

@@ -3,7 +3,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    extension AddSheet.InitialSource {
+    extension EntrySource {
         @MainActor func begin(
             in entry: NativeEntrySession?, today: FinancialDate?, locale: Locale
         ) async {
