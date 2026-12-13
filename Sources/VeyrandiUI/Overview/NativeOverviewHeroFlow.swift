@@ -66,11 +66,11 @@
         @ViewBuilder private func labels(_ flow: NativeOverviewHeroTotals, day: (day: Int, days: Int)?) -> some View {
             let reveals = amounts || held
             if textSize.isAccessibilitySize {
-                if reveals { flowAmounts(flow) } else { flowNames }
+                if reveals { flowAmounts(flow).accessibilityHidden(true) } else { flowNames }
                 if let day { dayText(day) }
             } else {
                 ZStack(alignment: .topLeading) {
-                    flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(!reveals)
+                    flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(true)
                     flowNames.opacity(reveals ? 0 : 1).accessibilityHidden(reveals)
                 }
                 .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)

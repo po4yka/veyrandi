@@ -18,7 +18,6 @@
                 } label: {
                     Text.shell("Add commitment")
                 }
-                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.commitment.add").nativeWriteControl()
                 ForEach(visible) { commitment in row(commitment) }
             } header: {

@@ -41,7 +41,19 @@
         }
     }
 
+    private struct NativeBankImportLabel: View {
+        let spaceID: SpaceID
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text.shell("Import a bank file")
+                NativeBookDestination(spaceID: spaceID, context: .file).font(.subheadline)
+            }
+        }
+    }
+
     struct NativeAddImportSection: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         var identifier = "native.entry.import"
         @State private var importing = false
 
@@ -51,7 +63,7 @@
                     importing = true
                 } label: {
                     Label {
-                        Text.shell("Import a bank file")
+                        NativeBankImportLabel(spaceID: ledger.spaceID)
                     } icon: {
                         Image(systemName: "doc.badge.plus")
                     }
@@ -70,7 +82,7 @@
             Button {
                 importing = true
             } label: {
-                Text.shell("Import a bank file")
+                NativeBankImportLabel(spaceID: ledger.spaceID)
             }
             .disabled(ledger.book == nil)
             .accessibilityIdentifier("native.settings.import").nativeWriteControl()

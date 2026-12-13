@@ -6,11 +6,12 @@
 
     struct SubscriptionOwnerLabel: View {
         let owner: SubscriptionPlan
-        let number: Int
+        let numbers: NativePlanNumbers
+        @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
             if hidden {
-                Text.shell("Subscription \(number)")
+                Text(verbatim: numbers.subscription(owner.subscription.id, locale: locale))
             } else {
                 Text(verbatim: owner.subscription.name)
             }

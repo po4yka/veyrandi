@@ -114,6 +114,8 @@
                     ) {
                         if !hidden, isExample, book.spaceID == session.selectedSpaceID {
                             Text.shell("Example book")
+                        } else if !hidden, case .current = book.location {
+                            Text.shell("Personal")
                         } else {
                             Text(
                                 verbatim: labels?.listedLabel(for: book, hidden: hidden, locale: locale)
@@ -124,6 +126,8 @@
                     .accessibilityIdentifier("native.data.export.book.\(book.spaceID.rawValue.uuidString)")
                 }
                 creationActions
+            } header: {
+                Text.shell("Books to export")
             }
             .disabled(session.isBusy || !session.canDisclose)
         }

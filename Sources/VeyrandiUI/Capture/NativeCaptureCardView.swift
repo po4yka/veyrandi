@@ -88,15 +88,16 @@
 
         private var actions: some View {
             VStack(alignment: .leading) {
-                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
+                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) {
+                    answers.disabled(session.busy || session.isLocked(card))
+                }
                 DisclosureGroup {
                     Text(quote).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                    edits
+                    edits.disabled(session.busy || session.isLocked(card))
                 } label: {
                     Text.shell("Source and corrections")
                 }
             }
-            .disabled(session.busy || session.isLocked(card))
         }
 
         private var answers: some View {
@@ -131,6 +132,8 @@
                     Text.shell("Edit in form")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(session.unit == nil)
+                .accessibilityIdentifier("native.capture.edit")
                 Button(role: .destructive) {
                     session.remove(card)
                 } label: {

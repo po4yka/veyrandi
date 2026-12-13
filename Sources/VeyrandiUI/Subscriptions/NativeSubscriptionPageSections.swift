@@ -195,6 +195,7 @@
         }
 
         @ViewBuilder private func groups(_ today: FinancialDate) -> some View {
+            let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
             let groups = NativeSubscriptionStatus.groups(
                 ledger.book?.planning.subscriptions ?? [], on: today, matching: search)
             if groups.isEmpty {
@@ -210,11 +211,7 @@
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
                             VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Subscription")
-                                } else {
-                                    Text(verbatim: plan.subscription.name)
-                                }
+                                SubscriptionOwnerLabel(owner: plan, numbers: numbers)
                                 Text(
                                     verbatim: NativeSubscriptionStateText.word(
                                         NativeSubscriptionStatus.state(plan, on: today), locale: locale)

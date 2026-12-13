@@ -230,6 +230,19 @@ final class NativeLockTests: XCTestCase {
         XCTAssertFalse(app.shellElement("shell.toolbar.avatar").exists)
         unlock(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("privacy", in: app)
+        setShellSwitch(preference, to: "0")
+        XCTAssertTrue(noLock.waitForExistence(timeout: shellTimeout))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.lock.title").exists)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("privacy", in: app)
+        XCTAssertTrue(waitForShell(preference, property: "value", equals: "0"))
+        XCTAssertTrue(noLock.exists)
+        XCTAssertFalse(lock.exists)
     }
 
     func launchLock(result: String, enabled: Bool) -> XCUIApplication {

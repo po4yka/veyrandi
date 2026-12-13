@@ -49,7 +49,8 @@ final class NativePlannedCalendarTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(row.label.hasPrefix("Repeating payment, Planned, not paid"), row.label)
+        XCTAssertTrue(row.label.hasPrefix("Repeating payment 1, "), row.label)
+        XCTAssertTrue(row.label.hasSuffix(", Planned, not paid"), row.label)
         XCTAssertFalse(row.label.contains("100"), row.label)
         XCTAssertFalse(app.staticTexts["Rent 900"].exists)
         attach(app, "Hidden agenda")

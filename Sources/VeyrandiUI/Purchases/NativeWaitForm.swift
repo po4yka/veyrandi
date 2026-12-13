@@ -44,6 +44,7 @@
                     }
                     if failed { Text.shell("Check the item and the price.") }
                 }
+                .accessibilityIdentifier("native.purchases.inputForm")
                 .navigationTitle(Text.shell("Add to waiting list"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -80,9 +81,7 @@
             Section {
                 TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.wait.name")
-                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.wait.price")
+                NativePurchaseInputField(label: "Price", value: $amount, identifier: "native.purchases.wait.price")
                 Picker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {

@@ -45,7 +45,7 @@
             }
             .safeAreaInset(edge: .bottom) {
                 NativeCaptureDock(
-                    enabled: !session.busy && !session.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    enabled: session.canAnalyzeText,
                     identifier: "native.capture.analyze"
                 ) {
                     focused = false

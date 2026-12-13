@@ -16,6 +16,7 @@
         @State private var operationID = UUID()
         @State private var invalid = false
         @State private var discard = false
+        @State private var previousFocus: NativeCatalogInputField?
         @State private var initial: NativeCatalogEditorValues?
         @FocusState private var focused: NativeCatalogInputField?
 
@@ -50,7 +51,7 @@
             }
             .interactiveDismissDisabled(submission?.saved != true && (edited || submission?.canClose == false))
             .onDisappear { Task { await submission?.close() } }
-            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
+            .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await submission?.reviewAgain() == true { dismiss() } }
                 } label: {
@@ -58,6 +59,7 @@
                 }
                 .accessibilityIdentifier("native.catalog.discard")
                 Button(role: .cancel) {
+                    if previousFocus != .amount || !hidden { focused = previousFocus }
                 } label: {
                     Text.shell("Keep editing")
                 }
@@ -209,8 +211,13 @@
             if submission?.saved != true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        focused = nil
-                        if edited { discard = true } else { dismiss() }
+                        if edited {
+                            previousFocus = focused
+                            focused = nil
+                            discard = true
+                        } else {
+                            dismiss()
+                        }
                     } label: {
                         Text.shell("Cancel")
                     }

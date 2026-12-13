@@ -108,7 +108,7 @@
                         Text.shell("The manual rate could not be saved. Your entries are kept.")
                     }
                 }
-                if prepared == nil && dirty {
+                if prepared == nil && dirty && (!rate.isEmpty || (sourceCode != nil && sourceCode == destinationCode)) {
                     Section {
                         if sourceCode == nil || destinationCode == nil {
                             Text.shell("Select both currencies.")

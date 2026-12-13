@@ -27,6 +27,40 @@
         public var body: some View { NavigationStack { NativeLocalBooks(session: session) } }
     }
 
+    struct NativeBookDestination: View {
+        enum Context { case entry, name, file }
+        let spaceID: SpaceID
+        let context: Context
+        @Environment(\.nativeLocalBooksSession) private var localBooks
+        @Environment(\.nativeDataExportSession) private var export
+        @Environment(\.nativeRootNotice) private var example
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private var name: String {
+            let text = Localizer(locale: locale)
+            if !hidden, example != nil { return text("Example book") }
+            let books = localBooks?.value?.books ?? export?.books ?? []
+            guard let book = books.first(where: { $0.spaceID == spaceID }) else {
+                return text("Current book")
+            }
+            if !hidden, case .current = book.location { return text("Personal") }
+            let labels = NativeLocalBookLabels(validating: books)
+            return labels?.listedLabel(for: book, hidden: hidden, locale: locale) ?? text("Unavailable")
+        }
+
+        var body: some View {
+            switch context {
+            case .name: Text(verbatim: name)
+            case .entry: Text.shell("Saves to \(name)")
+            case .file:
+                Text.shell("Import into \(name)")
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     struct NativeLocalBooks: View {
         let session: NativeLocalBooksSession
         @Environment(\.nativeDeletionSession) private var deletion

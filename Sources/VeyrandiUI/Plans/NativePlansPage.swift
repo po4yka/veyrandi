@@ -101,9 +101,9 @@
 
         @ViewBuilder private func content(_ book: NativeLifeBook) -> some View {
             let results = results
-            header(book, results: results)
-            if book.plans.isEmpty, view == .all, !hasFilters {
-                empty("No plans yet", id: "native.plans.empty")
+            header(results: results)
+            if results.isEmpty, view == .all, !hasFilters {
+                empty(book.plans.isEmpty ? "No plans yet" : "No current plans", id: "native.plans.empty")
                 createButtons(purchase: true, expense: true)
                 checkButton
             } else if results.isEmpty, hasFilters {
@@ -141,7 +141,7 @@
             }
         }
 
-        private func header(_ book: NativeLifeBook, results: [NativePlan]) -> some View {
+        private func header(results: [NativePlan]) -> some View {
             Section {
                 Picker(selection: $view) {
                     Text.shell("All plans").tag(NativePlanDiscovery.View.all)
@@ -160,7 +160,7 @@
                         .accessibilityHint(Text.shell("Shows the purchases you still want or postponed."))
                         .accessibilityIdentifier("native.plans.wishlist")
                 }
-                if !book.plans.isEmpty, let portfolio = portfolio(results) { summary(portfolio) }
+                if !results.isEmpty, let portfolio = portfolio(results) { summary(portfolio) }
             }
         }
 

@@ -49,7 +49,7 @@ extension XCTestCase {
         let expectedRaw = amount.value as? String
         let keyboardWasPresent = app.keyboards.firstMatch.exists
         let cancel = app.buttons["native.entry.cancel"]
-        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ")).firstMatch
+        let method = app.buttons.matching(identifier: "native.entry.method").firstMatch
         for command in [cancel, method] {
             for (horizontal, vertical) in [(-21.5, -21.5), (21.5, -21.5), (-21.5, 21.5), (21.5, 21.5)] {
                 let frame = command.frame
@@ -107,7 +107,7 @@ extension XCTestCase {
         continueAfterFailure = true
         defer { continueAfterFailure = previousFailurePolicy }
         let cancel = app.buttons.matching(identifier: "native.entry.cancel")
-        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ"))
+        let method = app.buttons.matching(identifier: "native.entry.method")
         let commands = cancel.allElementsBoundByIndex + method.allElementsBoundByIndex
         let observations = commands.map {
             "identifier: \($0.identifier); label: \($0.label); frame: \($0.frame); "
@@ -116,7 +116,7 @@ extension XCTestCase {
         let window = app.windows.firstMatch.frame
         let geometry = XCTAttachment(
             string: "phase: \(phase); window: \(window); Cancel count: \(cancel.count); "
-                + "Choose method count: \(method.count); raw Amount: \(String(describing: amount.value)); "
+                + "Entry method count: \(method.count); raw Amount: \(String(describing: amount.value)); "
                 + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
                 + "toolbars: \(app.toolbars.allElementsBoundByIndex.map(\.frame))\n"
                 + observations.joined(separator: "\n") + "\n" + app.debugDescription)
@@ -124,7 +124,8 @@ extension XCTestCase {
         let pixels = XCTAttachment(screenshot: app.screenshot())
         pixels.name = "Native Entry bar \(phase) pixels"; pixels.lifetime = .keepAlways; add(pixels)
         XCTAssertEqual(cancel.count, 1, "Keep one native Cancel command.")
-        XCTAssertEqual(method.count, 1, "Keep one native Choose method command.")
+        XCTAssertEqual(method.count, 1, "Keep one native Entry method command.")
+        if method.count == 1 { XCTAssertEqual(method.firstMatch.label, "Способ ввода") }
         if cancel.count == 1 { XCTAssertEqual(cancel.firstMatch.label, "Отменить") }
         for command in commands {
             XCTAssertTrue(command.isEnabled)

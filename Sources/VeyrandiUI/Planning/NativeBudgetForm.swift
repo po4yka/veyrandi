@@ -130,11 +130,7 @@
                 Button {
                     if edited { askDiscard = true } else { Task { await discard() } }
                 } label: {
-                    Label {
-                        Text.shell("Cancel")
-                    } icon: {
-                        Image(systemName: "xmark")
-                    }
+                    Text.shell("Cancel")
                 }
                 .disabled(busy || failure == .unknownOutcome || removeLocked)
             }

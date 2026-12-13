@@ -16,8 +16,10 @@
                     controls(session, status: status)
                     Text.shell(LocalizedStringKey(status.authorization.labelKey))
                         .accessibilityIdentifier("native.settings.notificationAuthorization")
-                    Text.shell(LocalizedStringKey(status.schedule.labelKey))
-                        .accessibilityIdentifier("native.settings.notificationSchedule")
+                    if let schedule = status.schedule.labelKey {
+                        Text.shell(LocalizedStringKey(schedule))
+                            .accessibilityIdentifier("native.settings.notificationSchedule")
+                    }
                     if case .pending(let schedule) = status.schedule { pending(schedule) }
                     actions(session, status: status)
                     if session.failed { Text.shell("Notification settings were not saved. Try again.") }
@@ -45,7 +47,7 @@
             }
             .disabled(session?.busy == true)
             .task {
-                if let session, session.status == nil, !session.failed { await session.load() }
+                if let session, !session.failed { await session.load() }
             }
             .onChange(of: session?.status?.preferences, initial: true) {
                 editor.receive(session?.status?.preferences)
@@ -55,16 +57,16 @@
         @ViewBuilder private func actions(_ session: NativeNotificationSession, status: NativeNotificationStatus)
             -> some View
         {
-            if status.authorization != .denied {
-                Button {
-                    Task { await session.requestPermission() }
-                } label: {
-                    Text.shell(
-                        status.authorization.permitsScheduling ? "Check permission" : "Allow notifications")
+            let request = status.authorization == .notDetermined
+            Button {
+                Task {
+                    if request { await session.requestPermission() } else { await session.load() }
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.settings.notificationPermission")
+            } label: {
+                Text.shell(request ? "Allow notifications" : "Check permission")
             }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.settings.notificationPermission")
             if status.schedule != .off {
                 Button {
                     Task { await session.reconcile() }
@@ -174,9 +176,9 @@
         }
     }
     private extension NativeNotificationScheduleState {
-        var labelKey: String {
+        var labelKey: String? {
             switch self {
-            case .off: "Daily logging is off."
+            case .off: nil
             case .pending: "Daily logging is pending on this device."
             case .blocked: "Daily logging is blocked by system permission."
             case .needsReconciliation: "The saved daily schedule needs reconciliation."

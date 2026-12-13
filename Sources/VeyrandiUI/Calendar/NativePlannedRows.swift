@@ -53,18 +53,20 @@
         let open: (NativePlannedItem) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(NativeLedgerSession.self) private var ledger
         @Figures private var figures
 
-        private var text: NativePlannedText { .init(locale: locale, hidden: hidden, figures: figures, today: today) }
-
         var body: some View {
+            let text = NativePlannedText(
+                locale: locale, hidden: hidden, figures: figures, today: today,
+                numbers: NativePlanNumbers(hidden ? ledger.book?.planning : nil))
             ForEach(groups) { group in
                 Section {
                     ForEach(group.items) { item in
                         Button {
                             open(item)
                         } label: {
-                            row(item)
+                            row(item, text: text)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(verbatim: text.accessibilityLabel(item, today: today)))
@@ -89,7 +91,7 @@
             }
         }
 
-        private func row(_ item: NativePlannedItem) -> some View {
+        private func row(_ item: NativePlannedItem, text: NativePlannedText) -> some View {
             HStack(spacing: 12) {
                 NativeEntityMark(identity: item.identity, form: .ring)
                 NativePlannedAmountRow {

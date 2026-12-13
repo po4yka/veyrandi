@@ -12,6 +12,35 @@ extension NativeEntryTests {
         source.tap()
     }
 
+    func testManualCorrectionCannotTurnDollarsIntoEuros() {
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        let text = app.shellElement("native.capture.text")
+        XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+        text.tap(); text.typeText("Coffee 12 USD")
+        app.buttons["native.capture.analyze"].tap()
+        let source = app.buttons["Source and corrections"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        source.tap()
+        let edit = app.buttons["native.capture.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(edit.isEnabled)
+        chooseCaptureAccount(app)
+        XCTAssertTrue(edit.isEnabled)
+        XCTAssertFalse(app.buttons["native.capture.save"].isEnabled)
+        edit.tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((amount.value as? String ?? "").contains("12"))
+        let save = app.shellElement("native.entry.save")
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(save.isEnabled)
+        capture(app, name: "Foreign capture requires a new amount")
+    }
+
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
@@ -33,6 +62,49 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.capture.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Saved 2 records"].exists)
         capture(app, name: "Native Capture saved EN")
+    }
+
+    func testHiddenCaptureUsesTheChosenOrdinalAndKeepsTheUnrecognizedPassage() async {
+        let book = NativeTestBook.entrySource.account("Salary EUR900 more", opening: "100")
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString], book: book)
+        let hide = openShellMoreMenu(root: .overview, in: app)
+        XCTAssertEqual(hide.label, "Hide amounts")
+        chooseShellMenuItem(hide, root: .overview)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        let text = app.shellElement("native.capture.text")
+        XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+        text.tap(); text.typeText("coffee 4.50; the parking thing")
+        app.buttons["native.capture.analyze"].tap()
+        let account = app.shellElement("native.capture.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        let second = app.buttons["Account 2 · EUR"]
+        XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Account 1 · EUR"].exists)
+        XCTAssertFalse(app.buttons["Entry source · EUR"].exists)
+        XCTAssertFalse(app.buttons["Salary EUR900 more · EUR"].exists)
+        second.tap()
+        let choice = account.label + " " + (account.value as? String ?? "")
+        XCTAssertTrue(choice.contains("Account 2 · EUR"))
+        XCTAssertFalse(choice.contains("Salary"))
+        app.buttons["native.capture.save"].tap()
+        XCTAssertTrue(app.shellElement("native.capture.saved.partial").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["the parking thing"].exists)
+        XCTAssertTrue(app.buttons["Add manually"].isEnabled)
+        app.buttons["Ignore"].tap()
+        XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.done"].tap()
+        let show = openShellMoreMenu(root: .overview, in: app)
+        XCTAssertEqual(show.label, "Show amounts")
+        chooseShellMenuItem(show, root: .overview)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(rows.firstMatch, in: app)
+        let labels = rows.allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(labels.contains { $0.contains("Entry source") && $0.contains("€500.00") })
+        XCTAssertTrue(labels.contains { $0.contains("Salary EUR900 more") && $0.contains("€95.50") })
     }
 
     func testCloudRouteShowsTheDataBeforeAnythingIsSent() async {
@@ -80,6 +152,7 @@ extension NativeEntryTests {
         XCTAssertTrue(plan.waitForExistence(timeout: shellTimeout), "A clear repeat offers Save as planned.")
         plan.tap()
         XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 1 of 1")
+        XCTAssertEqual(app.shellElement("native.capture.summary").label, "One item.")
         capture(app, name: "Native Capture planned card EN")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 planned payment"].waitForExistence(timeout: shellTimeout))
@@ -106,6 +179,7 @@ extension NativeEntryTests {
         app.buttons["native.capture.done"].tap()
 
         analyze("Coffee 4.50; lunch 12 or 15")
+        XCTAssertEqual(app.shellElement("native.capture.summary").label, "Two items.")
         capture(app, name: "Native Capture duplicate and check EN")
         XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 0 of 2")
         let duplicate = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Possible duplicate"))

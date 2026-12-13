@@ -46,15 +46,17 @@
             }
             .task(id: session.image) { image = session.image.flatMap { UIImage(data: $0) } }
             .safeAreaInset(edge: .bottom) {
-                NativeCaptureDock(
-                    enabled: session.selectedReadyCount > 0 && !session.busy,
-                    identifier: "native.capture.save"
-                ) {
-                    Task { await session.save(today: today, locale: locale) }
-                } label: {
-                    Text.shell("Save selected (\(session.selectedReadyCount))")
+                if !session.cards.isEmpty {
+                    NativeCaptureDock(
+                        enabled: session.selectedReadyCount > 0 && !session.busy,
+                        identifier: "native.capture.save"
+                    ) {
+                        Task { await session.save(today: today, locale: locale) }
+                    } label: {
+                        Text.shell("Save selected (\(session.selectedReadyCount))")
+                    }
+                    .accessibilityValue(Text.shell("Selected \(session.selected.count) of \(session.cards.count)"))
                 }
-                .accessibilityValue(Text.shell("Selected \(session.selected.count) of \(session.cards.count)"))
             }
         }
 
@@ -150,6 +152,7 @@
             } header: {
                 Text.shell("Not understood")
             }
+            .disabled(session.busy)
         }
 
         private var summary: AttributedString {
@@ -162,8 +165,10 @@
         }
 
         private func accountName(_ unit: AccountUnit) -> String {
-            let name = session.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
-            return name + " · " + unit.currency.code
+            guard let book = session.book else { return unit.currency.code }
+            return NativeAccountUnitLabel.textIfInBook(
+                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+                ?? unit.currency.code
         }
     }
 

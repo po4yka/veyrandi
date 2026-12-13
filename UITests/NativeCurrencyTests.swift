@@ -49,6 +49,7 @@ final class NativeCurrencyTests: XCTestCase {
         app.buttons["native.settings.manualRate.source.EUR"].tap()
         app.shellElement("native.settings.manualRate.destination").tap()
         app.buttons["native.settings.manualRate.destination.USD"].tap()
+        XCTAssertFalse(app.staticTexts["Enter a positive rate."].exists)
         let rate = app.textFields["native.settings.manualRate.value"]
         rate.tap(); rate.typeText("1.25")
         let saveRate = app.buttons["native.settings.manualRate.save"]

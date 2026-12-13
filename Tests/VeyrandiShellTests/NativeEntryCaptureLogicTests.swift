@@ -58,7 +58,7 @@ struct NativeEntryCaptureLogicTests {
         let drafts: EntryTestDraftStore
     }
 
-    private func book() async throws -> Book {
+    private func book(defaultAccount: Bool = true) async throws -> Book {
         let space = SpaceID()
         let setup = NativeAccountSetup()
         let command = try setup.command(
@@ -70,7 +70,7 @@ struct NativeEntryCaptureLogicTests {
         let ledger = NativeLedgerSession(
             repository: repository, draftStore: drafts,
             entryDefaultsStore: EntryTestDefaultsStore(
-                try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)])),
+                try .init(defaultUnits: defaultAccount ? [.init(spaceID: space, id: setup.unitID)] : [])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
             spaceID: space, deviceID: UUID(), now: Date.init)
@@ -87,6 +87,74 @@ struct NativeEntryCaptureLogicTests {
         let session = NativeCaptureSession(source: source, ledger: book.ledger, services: services)
         await session.loadDefaults()
         return session
+    }
+
+    @Test(arguments: ["Coffee 12 USD", "Coffee 12 EUR", "Coffee 12"])
+    func manualCorrectionBeforeAccountSelection(_ text: String) async throws {
+        let book = try await book(defaultAccount: false)
+        let session = await capture(book, source: .text)
+        session.enter(text)
+        session.analyze(today: today, locale: locale)
+        await until { session.phase != .analyzing }
+        #expect(session.unit == nil)
+        let card = try #require(session.cards.first)
+        let entry = NativeEntrySession(ledger: book.ledger)
+        await entry.loadDrafts()
+        await entry.adopt(session.formDraft(for: card, today: today, locale: locale))
+        let unit = try #require(session.units.first)
+        let account = ScopedReference<AccountUnit>(spaceID: session.spaceID, id: unit.id)
+        await entry.change { $0.source = account }
+        let draft = try #require(entry.draft)
+        let amount = LocalizedMoneyInput.money(draft.amountText, currency: unit.currency, locale: locale)
+        await entry.save(amounts: amount.map { .init(amount: $0) })
+        let accepted = await book.repository.book
+        if text.hasSuffix("USD") {
+            #expect(draft.amountText.isEmpty)
+            #expect(entry.failure == .invalidInput)
+            #expect(accepted.events.isEmpty)
+            #expect(try accepted.balance(for: account, asOf: today).basis == .anchored(Money("500", currency: .eur)))
+        } else {
+            #expect(entry.saved)
+            #expect(accepted.events.count == 1)
+            #expect(try accepted.balance(for: account, asOf: today).basis == .anchored(Money("488", currency: .eur)))
+        }
+    }
+
+    @Test func anUnrecognizedPassageOutlivesTheLastCheckedCard() async throws {
+        let book = try await book()
+        let session = await capture(book, source: .text)
+        session.enter("coffee 4.50; the parking thing")
+        session.analyze(today: today, locale: locale)
+        await until { session.phase != .analyzing }
+        await session.save(today: today, locale: locale)
+        #expect(session.phase == .review)
+        #expect(session.savedCount == 1)
+        #expect(session.cards.isEmpty)
+        #expect(session.notUnderstood == ["the parking thing"])
+        session.ignore("the parking thing")
+        #expect(session.phase == .saved)
+        await session.save(today: today, locale: locale)
+        #expect(await book.repository.book.events.count == 1)
+    }
+
+    @Test(arguments: [NativeCaptureSource.text, .voice])
+    func longInputWaitsForAnEditInsteadOfCuttingAnAmount(_ source: NativeCaptureSource) async throws {
+        let session = await capture(try await book(), source: source)
+        let long = String(repeating: "a", count: 598) + " 12"
+        session.enter(long)
+        #expect(session.text == long)
+        #expect(!session.canAnalyzeText)
+        #expect(session.failure == .capture(.tooLong))
+        session.analyze(today: today, locale: locale)
+        #expect(session.phase == .input)
+        #expect(session.failure == .capture(.tooLong))
+        session.enter(String(long.dropFirst()))
+        #expect(session.canAnalyzeText)
+        #expect(session.failure == nil)
+        session.analyze(today: today, locale: locale)
+        await until { session.phase != .analyzing }
+        #expect(session.phase == .review)
+        #expect(session.cards.first?.item.amount == (try ExactDecimal("12")))
     }
 
     @Test("A text recognition that returns after Cancel does not restart the capture")

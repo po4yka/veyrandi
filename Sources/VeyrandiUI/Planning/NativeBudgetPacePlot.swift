@@ -49,6 +49,7 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
+                    .id(pace.period)
                     .frame(height: max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }

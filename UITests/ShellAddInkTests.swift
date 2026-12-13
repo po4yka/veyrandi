@@ -80,8 +80,10 @@ final class ShellAddInkTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
-        let method = app.buttons["Choose method"].firstMatch
+        let method = app.buttons["native.entry.method"].firstMatch
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(method.label, "Entry method")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(method.frame))
         XCTAssertTrue(method.isHittable)
         let screenshot = method.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
@@ -92,6 +94,8 @@ final class ShellAddInkTests: XCTestCase {
             let contrast = try NativeExactValuePixels.contrast(image)
             XCTAssertGreaterThanOrEqual(contrast, 4.5, "The neutral method title must be legible on the native bar.")
         } catch { XCTFail("Could not read actual input-method ink: \(error)") }
+        method.tap()
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
     }
 
     private func inkCounts(in image: CGImage) throws -> (white: Int, dark: Int, total: Int) {

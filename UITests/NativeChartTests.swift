@@ -371,7 +371,7 @@ extension NativeChartTests {
         let prefix = "native.chart.subscriptionPlan.row."
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The rows stay in hidden mode.")
-        XCTAssertTrue(row.label.hasPrefix("Subscription,"), "Hidden mode names no subscription: \(row.label)")
+        XCTAssertTrue(row.label.hasPrefix("Subscription 1,"), "Hidden mode names no subscription: \(row.label)")
         XCTAssertFalse(row.label.contains("Hidden probe"), "Row label: \(row.label)")
         XCTAssertFalse(row.label.contains("€"), "Row label: \(row.label)")
         attach(app, "Hidden subscription costs page rows", hierarchy: false)

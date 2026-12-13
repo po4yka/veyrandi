@@ -37,7 +37,17 @@ public final class NativeCaptureSession {
     public var hasRetainedCommand: Bool { !reviewed.isEmpty || !plans.isEmpty }
     public var book: LedgerBook? { ledger.book }
     public var spaceID: SpaceID { ledger.spaceID }
-    public func enter(_ value: String) { text = String(value.prefix(NativeCaptureInput.textLimit)) }
+    private var inputLength: Int { text.trimmingCharacters(in: .whitespacesAndNewlines).count }
+    public var canAnalyzeText: Bool { !busy && (1...NativeCaptureInput.textLimit).contains(inputLength) }
+
+    public func enter(_ value: String) {
+        text = value
+        if inputLength > NativeCaptureInput.textLimit {
+            failure = .capture(.tooLong)
+        } else if failure == .capture(.tooLong) {
+            failure = nil
+        }
+    }
     public func isSelected(_ id: UUID) -> Bool { selected.contains(id) }
     public func select(_ id: UUID, _ value: Bool) {
         if value { selected.insert(id) } else { selected.remove(id) }
@@ -214,10 +224,16 @@ extension NativeCaptureSession {
         cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
         plans[card.id] = nil
         refreshDuplicates()
+        finishIfResolved()
     }
 
     public func ignore(_ passage: String) {
         if let index = notUnderstood.firstIndex(of: passage) { notUnderstood.remove(at: index) }
+        finishIfResolved()
+    }
+
+    private func finishIfResolved() {
+        if savedCount > 0, cards.isEmpty, notUnderstood.isEmpty { phase = .saved }
     }
 
     public func setCategory(_ category: VeyrandiCore.Category?, for card: NativeCaptureCard) {

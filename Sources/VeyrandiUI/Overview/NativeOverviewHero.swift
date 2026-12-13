@@ -90,7 +90,7 @@
                         NativeOverviewHeroFlow(
                             flow: content.state == .loading ? nil : flow, query: snapshot.query,
                             mood: content.lumenMood,
-                            amounts: textSize.isAccessibilitySize || surface == .page || showsAmounts(content),
+                            amounts: showsFlowValues(content) || showsAmounts(content),
                             onOpen: { onIntent(.openDetail) }
                         )
                         .frame(maxWidth: 580)
@@ -128,6 +128,13 @@
                     .transition(.opacity)
                 }
             }
+        }
+
+        private func showsFlowValues(_ content: DifferenceCardContent) -> Bool {
+            guard open, !simple, !hidden, flow != nil, case .flow(.some, .some) = content.sentences.first else {
+                return false
+            }
+            return true
         }
 
         private func showsAmounts(_ content: DifferenceCardContent) -> Bool {
@@ -204,7 +211,11 @@
             if content.state == .loading {
                 loadingText
             } else {
-                DifferenceCardText(content: content, size: surface == .lead ? .lead : .card)
+                let paired = showsFlowValues(content)
+                if !paired || content.sentences.count > 1 {
+                    DifferenceCardText(
+                        content: content, size: surface == .lead ? .lead : .card, showsFlowSeparately: paired)
+                }
             }
         }
 

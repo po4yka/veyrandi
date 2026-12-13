@@ -10,13 +10,16 @@ final class NativeTransactionDayLineTests: XCTestCase {
         selectShellRoot(.transactions, in: app)
         let line = app.buttons["native.transactions.dayLine"]
         XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue((line.value as? String ?? "").contains("2 records"))
+        XCTAssertEqual(line.value as? String, "1 day with records")
         let day = app.shellElement("native.transactions.token.day")
         XCTAssertFalse(day.exists)
         line.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
         XCTAssertTrue(day.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue((line.value as? String ?? "").contains("2 records"))
+        XCTAssertTrue((line.value as? String ?? "").contains("Expense"))
         line.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
         XCTAssertTrue(day.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(line.value as? String, "1 day with records")
     }
 
     func testTapOnDayFiltersListAndSecondTapRemovesFilter() {

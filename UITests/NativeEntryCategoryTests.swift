@@ -100,7 +100,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         let cancel = app.buttons["native.entry.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["Edit income"].exists)
-        XCTAssertFalse(app.buttons["Choose method"].exists)
+        XCTAssertFalse(app.buttons["native.entry.method"].exists)
         XCTAssertEqual(app.buttons["native.entry.save"].label, "Save changes")
         cancel.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))

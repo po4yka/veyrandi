@@ -252,12 +252,13 @@
         private var subscriptionsBlock: some View {
             Section {
                 subscriptionLinks
-                ForEach(Array(activeSubscriptions.enumerated()), id: \.element.subscription.id) { index, owner in
+                let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
+                ForEach(activeSubscriptions, id: \.subscription.id) { owner in
                     NavigationLink(
                         value: ShellRoute.subscription(
                             root: .planning, spaceID: ledger.spaceID.rawValue, ownerID: owner.subscription.id.rawValue)
                     ) {
-                        SubscriptionOwnerLabel(owner: owner, number: index + 1)
+                        SubscriptionOwnerLabel(owner: owner, numbers: numbers)
                     }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
                 }
                 subscriptionListLinks

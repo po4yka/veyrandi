@@ -3,6 +3,27 @@ import XCTest
 
 @MainActor
 final class NativeExportScopeTests: XCTestCase {
+    func testChooserNamesTheImportBookBeforePickingAFile() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let entry = app.buttons["native.entry.import"]
+        showCoreControl(entry, in: app)
+        XCTAssertTrue(entry.isHittable)
+        let label = entry.label
+        XCTAssertTrue(label.contains("Import into Example book"), label)
+        entry.tap()
+        let destination = app.staticTexts["native.import.destination"]
+        XCTAssertTrue(destination.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(destination.label, "Import into Example book")
+        XCTAssertTrue(label.contains(destination.label))
+        XCTAssertTrue(app.buttons["native.import.choose"].isEnabled)
+        app.buttons["native.import.close"].tap()
+        XCTAssertTrue(destination.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(entry.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(entry.label, label)
+    }
+
     func testDeselectingAllBooksKeepsScopeSelectionAvailableWithoutDelivery() async {
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
         let app = launchPreparedShell(
@@ -18,6 +39,8 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.data.restore.open"].exists)
         let scope = app.switches.firstMatch
         XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(scope.label, "Personal")
+        XCTAssertTrue(app.buttons["native.settings.import"].label.contains("Import into Personal"))
         XCTAssertEqual(scope.value as? String, "1")
         XCTAssertFalse(app.shellElement("native.data.export.pending").exists)
         setShellSwitch(scope, to: "0")

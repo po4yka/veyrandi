@@ -18,7 +18,6 @@
                 } label: {
                     Text.shell("Add challenge")
                 }
-                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
                 ForEach(session.book.challenges) { challenge in
                     NavigationLink {
@@ -170,13 +169,6 @@
                 .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             Task { await save() }
@@ -187,9 +179,14 @@
                         .accessibilityIdentifier("native.purchases.challenge.save")
                     }
                 }
-                .onAppear(perform: fill)
+                .modifier(
+                    NativeDraftCancellation(fields: draft, busy: session.isSaving, dismiss: dismiss, prepare: fill)
+                )
             }
-            .interactiveDismissDisabled()
+        }
+
+        private func draft() -> [AnyHashable] {
+            [name, start, end, categories, payees, tags, allowance, currency as AnyHashable]
         }
 
         @ViewBuilder private var periodSection: some View {

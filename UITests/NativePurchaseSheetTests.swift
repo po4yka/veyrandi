@@ -9,8 +9,64 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(challenge)
         app.buttons["Cancel"].firstMatch.tap()
         XCTAssertTrue(challenge.waitForNonExistence(timeout: shellTimeout), "Cancel must close Add challenge.")
+        tap(app.buttons["native.purchases.challenge.add"], in: app)
+        let name = app.textFields["Name"]
+        lifeType("Cafe week", into: name, in: app)
+        app.buttons["Cancel"].firstMatch.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertEqual(name.value as? String, "Cafe week")
+        app.buttons["Cancel"].firstMatch.tap()
+        let discard = app.buttons["Discard changes"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
+        XCTAssertTrue(challenge.waitForNonExistence(timeout: shellTimeout))
         tap(app.buttons["native.purchases.commitment.add"], in: app)
         stays(app.buttons["native.purchases.commitment.save"])
+    }
+
+    func testHiddenWaitPriceAndInstallmentChargesMaskOnBlur() {
+        let app = launchPreparedShell(.entrySource, ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hidden = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(hidden, to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        tap(app.buttons["native.purchases.wait.add"], in: app)
+        let price = app.textFields["native.purchases.wait.price"]
+        lifeType("74.35", into: price, in: app)
+        XCTAssertTrue(waitForValue("74.35", of: price))
+        app.textFields["native.purchases.wait.name"].tap()
+        XCTAssertFalse((price.value as? String ?? "").contains("74"))
+        price.tap()
+        XCTAssertFalse((price.value as? String ?? "").contains("74"))
+        app.buttons["native.purchases.wait.cancel"].tap()
+        let discard = app.buttons["Discard changes"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
+        XCTAssertTrue(price.waitForNonExistence(timeout: shellTimeout))
+
+        tap(app.buttons["native.purchases.check"], in: app)
+        let parts = app.switches["Pay in parts"]
+        revealInSheet(parts, in: app)
+        setShellSwitch(parts, to: "1")
+        let fees = app.textFields["native.purchases.check.fees"]
+        let interest = app.textFields["native.purchases.check.interest"]
+        revealInSheet(fees, in: app)
+        fees.tap()
+        fees.typeText("38.25")
+        XCTAssertTrue(waitForValue("38.25", of: fees))
+        revealInSheet(interest, in: app)
+        interest.tap()
+        interest.typeText("19.75")
+        XCTAssertTrue(waitForValue("19.75", of: interest))
+        XCTAssertFalse((fees.value as? String ?? "").contains("38"))
+        revealInSheet(fees, in: app, upward: true)
+        fees.tap()
+        XCTAssertFalse((fees.value as? String ?? "").contains("38"))
+        XCTAssertFalse((interest.value as? String ?? "").contains("19"))
     }
 
     func testReviewStaysOpen() async {
@@ -28,6 +84,26 @@ final class NativePurchaseSheetTests: XCTestCase {
         let app = await purchases(extra: ["-native-test-wallet-payment"])
         tap(app.buttons["Confirm"], in: app)
         stays(app.buttons["native.purchases.wallet.confirm"])
+    }
+
+    func testHiddenWalletReviewMasksTheMerchantAndAccount() {
+        let app = launchPreparedShell(.entrySource, ShellLaunch.english + ["-native-test-wallet-payment"])
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let amounts = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(amounts, to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let confirm = app.buttons["Confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts["Synthetic Cafe"].exists)
+        confirm.tap()
+        let account = app.shellElement("native.purchases.wallet.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["Wallet payment"].exists)
+        account.tap()
+        XCTAssertTrue(app.buttons["Account 1 · EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["Entry source"].exists)
     }
 
     func testFundingFromASkippedWaitCountsAsMoved() async {

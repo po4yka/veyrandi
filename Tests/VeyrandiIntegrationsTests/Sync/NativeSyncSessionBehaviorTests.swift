@@ -232,6 +232,7 @@ struct NativeSyncSessionBehaviorTests {
         _ = try await first.engine.sync()
         await tablet.session.sync()
         let conflict = try #require(tablet.session.status.conflicts.first)
+        #expect(!tablet.session.showsEmptyOutbox)
         #expect(tablet.session.status.conflicts.map(\.origin) == [.thisDevice])
         #expect(tablet.books.book?.events.first?.content.note == "First device")
         let versions = try #require(await tablet.session.versions(of: conflict))

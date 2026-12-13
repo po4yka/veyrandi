@@ -46,7 +46,7 @@
                             }
                             .labelStyle(.titleOnly)
                         }
-                        .accessibilityLabel(Text.shell("Choose method"))
+                        .accessibilityIdentifier("native.entry.method")
                         .disabled(entry.busy)
                     }
                 }

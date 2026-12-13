@@ -81,6 +81,7 @@
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
+                .accessibilityIdentifier("native.purchases.inputForm")
                 .navigationTitle(Text.shell("Check a purchase"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {

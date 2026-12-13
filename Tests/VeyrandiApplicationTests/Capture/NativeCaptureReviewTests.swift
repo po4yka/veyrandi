@@ -143,9 +143,12 @@ struct NativeCaptureReviewTests {
         #expect(summary.categoryName == "Eating out")
         #expect(summary.notUnderstood == 1)
         let hidden = NativeCaptureReview.summary(cards, selected: all, unit: unit, hidden: true, notUnderstood: 0)
+        #expect(hidden.categoryName == nil)
         #expect(hidden.entries.allSatisfy { $0.amount == nil })
         let unchecked = NativeCaptureReview.summary(
             cards, selected: [cards[1].id], unit: unit, hidden: false, notUnderstood: 0)
+        #expect(unchecked.noun == .item && unchecked.categoryName == nil)
+        #expect(unchecked.count == 2)
         #expect(unchecked.entries.map { $0.amount == nil } == [true, false])
     }
 
@@ -164,8 +167,12 @@ struct NativeCaptureReviewTests {
         let fixture = try ReviewFixture()
         let cards = try fixture.cards("salary 2400")
         let summary = NativeCaptureReview.summary(
-            cards, selected: [], unit: fixture.entry.sourceUnit, hidden: false, notUnderstood: 0)
+            cards, selected: Set(cards.map(\.id)), unit: fixture.entry.sourceUnit, hidden: false, notUnderstood: 0)
         #expect(summary.noun == .income && summary.categoryName == nil)
+        let unchecked = NativeCaptureReview.summary(
+            cards, selected: [], unit: fixture.entry.sourceUnit, hidden: false, notUnderstood: 0)
+        #expect(unchecked.noun == .item && unchecked.categoryName == nil)
+        #expect(unchecked.entries.isEmpty)
     }
 
     @Test func envelopeSendsOnlyTheTextAndKeepsTheRest() throws {

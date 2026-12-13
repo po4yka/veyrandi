@@ -28,7 +28,7 @@
         private static var messages: [NativeCaptureFailure: LocalizedStringKey] {
             [
                 .empty: "Type or say what you paid first.",
-                .tooLong: "The text is too long. Keep it under 600 characters.",
+                .tooLong: "Use 600 characters or fewer.",
                 .unreadable: "No text was found. Try another image or file, or use the form.",
                 .locked: "This document is locked. Unlock it, or use the form.",
                 .unsupported: "This file type is not supported. Use a PDF, an image, or a text file.",
@@ -79,7 +79,7 @@
         var body: some View {
             Button(action: resume) {
                 Label {
-                    Text.shell("Back to review drafts (\(session.cards.count))")
+                    Text.shell("Back to review drafts (\(session.cards.count + session.notUnderstood.count))")
                 } icon: {
                     Image(systemName: "list.bullet.rectangle")
                 }

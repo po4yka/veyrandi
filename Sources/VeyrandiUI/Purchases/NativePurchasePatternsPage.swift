@@ -217,13 +217,13 @@
         ) -> some View {
             let current = session.book.settings[keyPath: key]
             let currency =
-                current?.currency ?? currencySession?.value?.reportingCurrency
-                ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
+                current?.currency ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
             return VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text.shell(title)
                     Spacer()
                     Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityIdentifier(identifier + ".currency")
                 }
                 HStack {
                     NativePurchaseInputField(

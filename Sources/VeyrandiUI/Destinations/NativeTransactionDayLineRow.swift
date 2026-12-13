@@ -17,6 +17,17 @@
         private var quiet: Bool { hidden || figures.selected }
 
         var body: some View {
+            control
+                .accessibilityLabel(Text.shell("Days of the period"))
+                .accessibilityValue(Text(verbatim: spoken))
+                .accessibilityAdjustableAction { direction in
+                    guard let next = data.line.step(from: selection, forward: direction == .increment) else { return }
+                    choose(next, toggles: false)
+                }
+                .accessibilityIdentifier("native.transactions.dayLine")
+        }
+
+        @ViewBuilder private var control: some View {
             if let slot = onlySlot, let dates = data.dates(of: slot) {
                 Button {
                     choose(slot, toggles: true)
@@ -24,22 +35,9 @@
                     singleDay(slot, dates: dates)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(Text.shell("Days of the period"))
-                .accessibilityValue(Text(verbatim: spoken))
                 .accessibilityAddTraits(selection == slot ? .isSelected : [])
-                .accessibilityIdentifier("native.transactions.dayLine")
             } else {
-                mark
-                    .accessibilityElement()
-                    .accessibilityLabel(Text.shell("Days of the period"))
-                    .accessibilityValue(Text(verbatim: spoken))
-                    .accessibilityAdjustableAction { direction in
-                        guard let next = data.line.step(from: selection, forward: direction == .increment) else {
-                            return
-                        }
-                        choose(next, toggles: false)
-                    }
-                    .accessibilityIdentifier("native.transactions.dayLine")
+                mark.accessibilityElement()
             }
         }
 
@@ -96,7 +94,7 @@
 
         private var spoken: String {
             let localizer = Localizer(locale: locale)
-            guard let slot = selection ?? onlySlot, let dates = data.dates(of: slot) else {
+            guard let slot = selection, let dates = data.dates(of: slot) else {
                 let count = data.line.marked
                 return data.line.weeks
                     ? localizer("\(count) weeks with records") : localizer("\(count) days with records")
