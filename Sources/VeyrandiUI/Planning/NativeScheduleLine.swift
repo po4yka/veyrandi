@@ -6,7 +6,6 @@
     struct NativeScheduleLine: View {
         let points: [NativeSchedulePoint]?
         @Environment(\.locale) private var locale
-        @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
@@ -41,7 +40,7 @@
                             Circle().frame(width: 8, height: 8)
                             Rectangle().frame(height: 1).opacity(point == points.last ? 0 : 1)
                         }
-                        .foregroundStyle(Lumen.tint(palette)).accessibilityHidden(true)
+                        .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                         amount(point).fixedSize().padding(.horizontal, 4)
                     }
                     .frame(maxWidth: .infinity)

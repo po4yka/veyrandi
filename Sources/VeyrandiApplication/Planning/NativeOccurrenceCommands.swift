@@ -275,36 +275,34 @@ extension NativeOccurrenceCommands {
         let start = max(today, input.start)
         let recurrence = try latest(draft).recurrence.terms
         let end = recurrence.effective.end
-        let context = CalendarExpansionContext(existing: draft.occurrences, overrides: draft.overrides)
-        let terms = draft.terms.map(\.recurrence)
-        func scheduled(_ first: FinancialDate, _ last: FinancialDate) throws -> [CalendarSlot] {
-            try ObligationCalendar.expand(
-                rule: draft.rule, terms: terms, within: .init(start: first, end: last), context: context
-            ).filter { $0.state == .planned && $0.dueDate >= start }
+        let index = try NativeOccurrenceAgenda.RecordIndex(book, for: draft)
+        func scheduled(_ first: FinancialDate, _ last: FinancialDate) throws -> [NativeOccurrence] {
+            try NativeOccurrenceAgenda.rows(
+                of: draft, nominal: .init(start: first, end: last), asOf: today, index: index
+            ).filter { $0.isOpen && $0.dueDate >= start }
         }
-        var slots: [CalendarSlot] = []
+        var slots: [NativeOccurrence] = []
         let moved = draft.overrides.filter { $0.key.slot < start && ($0.dueDate ?? $0.key.slot) >= start }
         for item in moved.sorted(by: dueOrder) where slots.count < 3 {
             slots += try scheduled(item.key.slot, item.key.slot)
         }
         var first = start
         while first <= end {
-            if let pause = recurrence.pauses.first(where: { $0.contains(first) }) {
+            if let pause = recurrence.pauses.first(where: { $0.contains(first) }),
+                !draft.occurrences.contains(where: { pause.contains($0.key.slot) })
+            {
                 guard pause.end < end else { break }
                 first = try pause.end.adding(days: 1)
                 continue
             }
             let last = try first.adding(days: min(first.days(to: end), 93))
             slots += try scheduled(first, last)
-            slots.sort { $0.dueDate == $1.dueDate ? $0.key.slot < $1.key.slot : $0.dueDate < $1.dueDate }
+            slots.sort { $0.dueDate == $1.dueDate ? $0.slot < $1.slot : $0.dueDate < $1.dueDate }
             if last == end || (slots.count >= 3 && slots[2].dueDate <= last) { break }
             first = try last.adding(days: 1)
         }
-        return try slots.prefix(3).map { slot in
-            let owner = try require(draft.terms.first { $0.recurrence.terms.id == slot.key.terms.id })
-            return .init(
-                day: slot.dueDate, amount: slot.amountOverride ?? owner.amount, estimated: owner.isEstimate,
-                slot: slot.key.slot)
+        return slots.prefix(3).map {
+            .init(day: $0.dueDate, amount: $0.remaining, estimated: $0.isEstimate, slot: $0.slot)
         }
     }
 

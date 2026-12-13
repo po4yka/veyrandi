@@ -36,13 +36,29 @@
             #expect(draft.schedulePreview(locale: locale, at: instant)?.map(\.day) == [draft.start])
         }
 
-        @Test func chargesStartAfterTrialAccessEnds() throws {
+        @Test func trialKeepsTheReviewedCalendarAndOnlyZeroesMonthlyNormalization() throws {
             var draft = try fields()
             draft.accessKind = .trial
             draft.accessEnd = try FinancialDate(year: 2026, month: 2, day: 28)
+            draft.horizonEnd = try FinancialDate(year: 2026, month: 5, day: 31)
             let points = try #require(draft.schedulePreview(locale: locale, at: instant))
-            #expect(points.map(\.day.month) == [3, 4, 5])
-            #expect(points.map(\.day.day) == [31, 30, 31])
+            let basis = try CalculationReadBasis(
+                spaceID: draft.scope, principal: .init(), storeID: UUID(), storeGeneration: .initial,
+                accessRevision: .init(spaceID: draft.scope, generation: .initial))
+            let read = try FinancialEngineRead(ledger: .init(spaceID: draft.scope), basis: basis)
+            let review = try NativeSubscriptionPreparation.prepare(
+                .init(
+                    proposed: draft.plan(locale: locale, at: instant), original: nil, operationID: UUID(),
+                    cutoff: draft.today, timeZoneIdentifier: draft.timeZoneIdentifier),
+                read: read, deviceID: UUID(), at: instant)
+            let value = try #require(review.calculation.value)
+            #expect(value.scheduledDates.map(\.month) == [1, 2, 3, 4, 5])
+            #expect(value.scheduledDates.map(\.day) == [31, 28, 31, 30, 31])
+            #expect(value.scheduled.target?.value == ExactRational(try ExactDecimal("49.95")))
+            #expect(value.normalizedMonthly.target?.value == .zero)
+            #expect(points.map(\.day) == Array(value.scheduledDates.prefix(3)))
+            let charge = try Money("9.99", currency: .eur)
+            #expect(points.allSatisfy { $0.amount == charge && !$0.estimated })
         }
 
         @Test func unknownVariableAndInvalidChargesHaveDistinctPreviews() throws {

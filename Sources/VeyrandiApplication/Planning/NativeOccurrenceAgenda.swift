@@ -90,7 +90,7 @@ public enum NativeOccurrenceAgenda {
     ) throws -> [NativeOccurrence] {
         let index = try RecordIndex(book)
         return try activePlans(in: book).flatMap { plan in
-            try rows(of: plan, window: window, asOf: asOf, index: index, book: book)
+            try rows(of: plan, window: window, asOf: asOf, index: index)
         }.sorted {
             $0.dueDate == $1.dueDate
                 ? ($0.name == $1.name ? $0.slot < $1.slot : $0.name < $1.name) : $0.dueDate < $1.dueDate
@@ -102,7 +102,7 @@ public enum NativeOccurrenceAgenda {
     ) throws -> [NativeOccurrence] {
         let index = try RecordIndex(book)
         return try activePlans(in: book).flatMap { plan in
-            var result = try rows(of: plan, window: window, asOf: asOf, index: index, book: book)
+            var result = try rows(of: plan, window: window, asOf: asOf, index: index)
             var included = Set(result.map(\.slot))
             for occurrence in plan.occurrences where occurrence.metadata.state.hasFinancialEffect {
                 guard !included.contains(occurrence.key.slot),
@@ -111,7 +111,7 @@ public enum NativeOccurrenceAgenda {
                 else { continue }
                 let day = occurrence.key.slot
                 let nominal = try FinancialDateRange(start: day, end: day)
-                let selected = try rows(of: plan, nominal: nominal, asOf: asOf, index: index, book: book)
+                let selected = try rows(of: plan, nominal: nominal, asOf: asOf, index: index)
                 if let row = selected.first(where: { $0.slot == day }) {
                     result.append(row)
                     included.insert(day)
@@ -129,7 +129,7 @@ public enum NativeOccurrenceAgenda {
             let first = max(
                 try asOf.adding(days: -lookBackDays), plan.terms.map(\.recurrence.terms.effective.start).min() ?? asOf)
             let window = try FinancialDateRange(start: min(first, asOf), end: asOf.adding(days: lookAheadDays))
-            let next = try rows(of: plan, window: window, asOf: asOf, index: index, book: book).first(where: \.isOpen)
+            let next = try rows(of: plan, window: window, asOf: asOf, index: index).first(where: \.isOpen)
             return .init(plan: plan, state: state(of: plan, current: current, asOf: asOf), next: next, current: current)
         }.sorted { $0.name < $1.name }
     }
@@ -166,8 +166,7 @@ public enum NativeOccurrenceAgenda {
         for plan in try activePlans(in: book) {
             for occurrence in plan.occurrences where occurrence.metadata.state.hasFinancialEffect {
                 let window = try FinancialDateRange(start: occurrence.key.slot, end: occurrence.key.slot)
-                let rows = try rows(
-                    of: plan, nominal: window, asOf: record.dates.financialDate, index: index, book: book)
+                let rows = try rows(of: plan, nominal: window, asOf: record.dates.financialDate, index: index)
                 for row in rows where row.slot == occurrence.key.slot {
                     if let payment = row.payments.first(where: { $0.event == event }) {
                         result.append(.init(occurrence: row, payment: payment))
@@ -183,7 +182,7 @@ public enum NativeOccurrenceAgenda {
     ) throws -> NativeOccurrence? {
         guard let plan = try activePlans(in: book).first(where: { $0.payment.id == id }) else { return nil }
         let window = try FinancialDateRange(start: slot, end: slot)
-        return try rows(of: plan, nominal: window, asOf: asOf, index: try RecordIndex(book), book: book)
+        return try rows(of: plan, nominal: window, asOf: asOf, index: try RecordIndex(book))
             .first { $0.slot == slot }
     }
 
@@ -226,21 +225,19 @@ public enum NativeOccurrenceAgenda {
     }
 
     private static func rows(
-        of plan: RepeatingPaymentPlan, window: FinancialDateRange, asOf: FinancialDate, index: RecordIndex,
-        book: LedgerBook
+        of plan: RepeatingPaymentPlan, window: FinancialDateRange, asOf: FinancialDate, index: RecordIndex
     ) throws -> [NativeOccurrence] {
         let moved = plan.overrides.compactMap { value -> FinancialDate? in
             guard let due = value.dueDate, window.contains(due) else { return nil }
             return value.key.slot
         }
         let nominal = try FinancialDateRange(start: min(moved.min() ?? window.start, window.start), end: window.end)
-        return try rows(of: plan, nominal: nominal, asOf: asOf, index: index, book: book)
+        return try rows(of: plan, nominal: nominal, asOf: asOf, index: index)
             .filter { window.contains($0.dueDate) }
     }
 
-    private static func rows(
-        of plan: RepeatingPaymentPlan, nominal: FinancialDateRange, asOf: FinancialDate, index: RecordIndex,
-        book: LedgerBook
+    static func rows(
+        of plan: RepeatingPaymentPlan, nominal: FinancialDateRange, asOf: FinancialDate, index: RecordIndex
     ) throws -> [NativeOccurrence] {
         let slots = try ObligationCalendar.expand(
             rule: plan.rule, terms: plan.terms.map(\.recurrence), within: nominal,
@@ -284,7 +281,6 @@ public enum NativeOccurrenceAgenda {
             clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf,
             unlinked: unlinked)
     }
-
 }
 
 extension NativeOccurrenceAgenda {
@@ -335,12 +331,16 @@ extension NativeOccurrenceAgenda {
         return day
     }
 
-    private struct RecordIndex {
+    struct RecordIndex {
         let liveEvents: [EntityID<LedgerEvent>: LedgerEvent]
         let owners: [EntityID<EventComponent>: LedgerEvent]
         let paid: [EntityID<PaidCoverage>: Money]
 
-        init(_ book: LedgerBook) throws {
+        init(_ book: LedgerBook, for plan: RepeatingPaymentPlan? = nil) throws {
+            if plan?.occurrences.isEmpty == true {
+                liveEvents = [:]; owners = [:]; paid = [:]
+                return
+            }
             let live = book.events.filter { $0.metadata.state.hasFinancialEffect }
             liveEvents = Dictionary(live.map { ($0.id, $0) }) { first, _ in first }
             owners = Dictionary(live.flatMap { event in event.components.map { ($0.id, event) } }) { first, _ in first }

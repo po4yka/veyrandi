@@ -193,7 +193,7 @@
                 let first = max(effectiveStart, today)
                 guard first <= draft.horizon.end else { return [] }
                 let dates = try draft.chargeDates(in: .init(start: first, end: draft.horizon.end))
-                return dates.lazy.filter { draft.access(.trial, on: $0) == nil }.prefix(3).map { day in
+                return dates.prefix(3).map { day in
                     let charge = draft.terms(on: day)?.charge
                     return NativeSchedulePoint(
                         day: day, amount: charge?.target,
