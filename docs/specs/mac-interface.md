@@ -1,6 +1,7 @@
 ---
 paths:
   - Mac
+  - Sources/VeyrandiPresentation
   - tools/swift_rules.py
   - config/module-imports.json
   - project.yml

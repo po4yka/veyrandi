@@ -1,7 +1,7 @@
 ---
 paths:
-  - Sources/VeyrandiUI/VeyrandiTypography.swift
-  - Sources/VeyrandiUI/Resources/Fonts
+  - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+  - Sources/VeyrandiPresentation/Resources/Fonts
 ---
 # typography Specification
 
