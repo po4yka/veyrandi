@@ -5,6 +5,9 @@ enum VeyrandiMacMain {
     @MainActor static func main() {
         NativeFailureLogSink.install()
         let arguments = Array(CommandLine.arguments.dropFirst())
+        #if DEBUG
+            if arguments.contains(BookWindowPrototypeApp.argument) { return BookWindowPrototypeApp.main() }
+        #endif
         guard let command = arguments.first, command == "mcp" || command == "register-agent" else {
             return VeyrandiMacApp.main()
         }
