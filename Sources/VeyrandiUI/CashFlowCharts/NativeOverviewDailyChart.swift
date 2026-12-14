@@ -4,6 +4,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewDailyChart: View {
         let snapshot: NativeOverviewSnapshot
@@ -41,7 +42,7 @@
         }
 
         var tint: Color {
-            Color(ShellTint.assetName(for: palette), bundle: .module)
+            Color(ShellTint.assetName(for: palette), bundle: .presentation)
         }
 
         var values: [Double] {

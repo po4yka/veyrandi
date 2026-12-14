@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct BudgetBarPreviewHost: View {
         let rows: () throws -> [(name: String, shares: NativeBudgetBarShares)]

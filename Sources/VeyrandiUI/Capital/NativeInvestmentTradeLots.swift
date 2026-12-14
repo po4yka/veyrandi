@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension NativeInvestmentTradeForm {
         var selectedLotFields: some View {

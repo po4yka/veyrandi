@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension View {
         func budgetCheck(
@@ -100,7 +101,7 @@
                 Image(systemName: NativeBudgetWarningText.symbol(warning))
                     .foregroundStyle(
                         warning.isInformation
-                            ? Color("ShellSecondaryLabel", bundle: .module) : Color("OverviewWarning", bundle: .module)
+                            ? Lumen.secondaryInk : Lumen.warning
                     )
                     .accessibilityHidden(true)
             }

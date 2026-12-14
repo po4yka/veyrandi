@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum TrendLinePreviewFixture {
         static let days: [FinancialDate] = [(8, 31), (9, 7), (9, 14), (9, 21), (9, 24)].compactMap {

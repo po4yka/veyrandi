@@ -1,4 +1,5 @@
 import SwiftUI
+import VeyrandiPresentation
 
 struct LumenChipPaint {
     enum Form: Sendable {
@@ -61,7 +62,7 @@ struct LumenChipPaint {
     private func flat(_ capsule: Path, in context: GraphicsContext) {
         var faded = context
         faded.opacity = cast.plain
-        faded.fill(capsule, with: .color(Color("LumenCard", bundle: .module).mix(with: lit, by: flatMix, in: .device)))
+        faded.fill(capsule, with: .color(Lumen.card.mix(with: lit, by: flatMix, in: .device)))
         guard form == .outlined else { return }
         var inner = faded
         inner.clip(to: capsule)

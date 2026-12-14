@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePlacesPage: View {
         let analytics: NativeAnalyticsSession
@@ -183,7 +184,7 @@
 
         var body: some View {
             VStack(spacing: 2) {
-                Image("tag", bundle: .module)
+                Image("tag", bundle: .presentation)
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(OverviewColors.category(place.category?.color), in: .circle)

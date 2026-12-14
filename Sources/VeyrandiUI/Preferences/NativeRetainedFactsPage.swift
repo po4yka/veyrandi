@@ -2,6 +2,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRetainedFactsPage: View {
         @Environment(\.nativeStatisticsSession) private var session

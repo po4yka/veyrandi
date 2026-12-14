@@ -4,6 +4,7 @@
     import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeNotificationSettings: View {
         @Environment(\.nativeNotificationSession) private var session

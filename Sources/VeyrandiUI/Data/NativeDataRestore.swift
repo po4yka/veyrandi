@@ -4,6 +4,7 @@
     import UniformTypeIdentifiers
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct NativeDataRestoreKey: EnvironmentKey {
         static let defaultValue: NativeDataRestoreSession? = nil

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePlanScenarioResultSection: View {
         let result: NativePlanScenarioResult

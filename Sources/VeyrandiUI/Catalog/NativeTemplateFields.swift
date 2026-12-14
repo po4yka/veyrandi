@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativeCatalogInputField: Hashable { case name, note, amount }
 

@@ -2,6 +2,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct NativeStatisticsSessionKey: EnvironmentKey {
         static let defaultValue: NativeStatisticsSession? = nil
@@ -23,7 +24,7 @@
 
     extension NativeStatisticalSource {
         @MainActor var localizedPublisher: String {
-            String(localized: String.LocalizationValue(publisher), bundle: VeyrandiTypography.localizationBundle)
+            String(localized: String.LocalizationValue(publisher), bundle: Bundle.veyrandiUI)
         }
     }
 
@@ -136,7 +137,7 @@
 
         private func area(_ code: String) -> String {
             if code == "EU27_2020" {
-                return String(localized: "European Union", bundle: VeyrandiTypography.localizationBundle)
+                return String(localized: "European Union", bundle: Bundle.veyrandiUI)
             }
             let region = code == "EL" ? "GR" : code
             return Locale.current.localizedString(forRegionCode: region) ?? code

@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     extension LumenGoalShape {
         var height: CGFloat { CGFloat(count - 1) * pitch + LumenThreadPaint.line }

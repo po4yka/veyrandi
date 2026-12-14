@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSubscriptionCostsScope: Hashable, Sendable {
         let root: RootDestination

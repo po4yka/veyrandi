@@ -2,6 +2,7 @@
     import Foundation
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCatalogList: View {
         @Environment(ShellState.self) private var state

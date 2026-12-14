@@ -488,7 +488,6 @@ EXEMPT: dict[str, str] = {
     "store-restore-owner": "Sources/VeyrandiIntegrations/Access/StoreKitAccessStore.swift",
     "overview-install-owner": "Sources/VeyrandiPersistence/Data/SwiftDataLocalRegistryRestore.swift",
     "widget-control": "Widgets/AddEntryControl.swift",
-    "ui-bundle-module": "Sources/VeyrandiUI/VeyrandiTypography.swift",
     "system-text-style": "Sources/VeyrandiUI/DesignSystem/A.swift",
     "direct-haptic": "Sources/VeyrandiUI/Preferences/NativeHaptics.swift",
     "model-container-owner": "Sources/VeyrandiPersistence/A.swift",

@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativePrivacySettings: View {
         @Environment(ShellState.self) private var state

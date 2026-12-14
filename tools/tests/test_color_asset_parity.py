@@ -13,7 +13,7 @@ import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "Sources/VeyrandiUI/Resources/Colors.xcassets"
+ASSETS = ROOT / "Sources/VeyrandiPresentation/Resources/Colors.xcassets"
 TOOL = ROOT / "tools/color_tokens.py"
 TOKENS = json.loads((ROOT / "docs/design/color-tokens.json").read_text())
 sys.path.insert(0, str(ROOT / "tools"))

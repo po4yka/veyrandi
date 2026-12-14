@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeShoppingReverseSheet: View {
         let session: NativeLifeSession
@@ -34,7 +35,7 @@
                         Text.shell("The linked expense moves to Trash. The list keeps the reason.")
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.reverse.error")
                     }

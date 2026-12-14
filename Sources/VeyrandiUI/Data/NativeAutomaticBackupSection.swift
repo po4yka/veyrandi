@@ -1,6 +1,7 @@
 #if os(iOS)
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     public extension EnvironmentValues {
         @Entry var nativeAutomaticBackupSession: NativeAutomaticBackupSession?

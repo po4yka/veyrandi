@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenDayLinePaint {
         static let height: CGFloat = 64

@@ -192,7 +192,7 @@ struct SystemSurfacePaletteAssetTests {
     func everyAssetExists() throws {
         let catalog = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/VeyrandiUI/Resources/Colors.xcassets")
+            .appendingPathComponent("Sources/VeyrandiPresentation/Resources/Colors.xcassets")
         for asset in SystemSurfacePaletteAsset.allCases {
             let names = NativePalette.allCases.map { asset.name($0) }
             #expect(Set(names).count == NativePalette.allCases.count)

@@ -34,7 +34,7 @@
         }
 
         @ViewBuilder private func actions(_ store: any NativeAttachmentStore) -> some View {
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.veyrandiUI
             let adding = image == nil
             PhotosPicker(selection: $photo, matching: .images) {
                 Label {

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetPaceSection: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

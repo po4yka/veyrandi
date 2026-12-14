@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSetupView: View {
         enum Purpose { case firstAccount, additionalAccount }

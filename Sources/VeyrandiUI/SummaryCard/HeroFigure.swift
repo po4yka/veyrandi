@@ -1,6 +1,7 @@
 import Foundation
 public import SwiftUI
 public import VeyrandiCore
+import VeyrandiPresentation
 
 public enum HeroRole: Hashable, Sendable {
     case figure
@@ -77,7 +78,7 @@ public struct HeroFigure: View {
         for (role, range) in parts.runs[HeroRoleAttribute.self] {
             styled[range].font = role == .symbol ? symbol : figure
             styled[range].foregroundColor =
-                role == .symbol ? Color("ShellSecondaryLabel", bundle: .module) : Color.primary
+                role == .symbol ? Color("ShellSecondaryLabel", bundle: .presentation) : Color.primary
             styled[range].tracking = role == .symbol ? 0 : tracking
         }
         if let sign = styled.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {

@@ -309,11 +309,11 @@ def cloudkit_container(root: Path) -> Finding:
 
 @rule("bundled-fonts")
 def bundled_fonts(root: Path) -> Finding:
-    folder = root / "Sources/VeyrandiUI/Resources/Fonts"
+    folder = root / "Sources/VeyrandiPresentation/Resources/Fonts"
     expected = {f"Geist-{face}.ttf" for face in ("Regular", "Medium", "SemiBold", "Bold")} | {"OFL.txt"}
     found = {p.name for p in folder.iterdir()} if folder.is_dir() else set()
     return [] if found == expected else [
-        f"Sources/VeyrandiUI/Resources/Fonts: {sorted(found)}; keep the four Geist faces and OFL.txt "
+        f"Sources/VeyrandiPresentation/Resources/Fonts: {sorted(found)}; keep the four Geist faces and OFL.txt "
         "(docs/design/spec/02-native-foundation-and-identity.md)."]
 
 
@@ -533,7 +533,7 @@ def catalog_russian(root: Path) -> Finding:
 
 @rule("lumen-names")
 def lumen_names(root: Path) -> Finding:
-    code = " ".join(p.stem + " " + p.read_text(encoding="utf-8") for folder in ("Sources/VeyrandiUI", "Tests")
+    code = " ".join(p.stem + " " + p.read_text(encoding="utf-8") for folder in ("Sources/VeyrandiPresentation", "Sources/VeyrandiUI", "Tests")
                     for p in (root / folder).rglob("*.swift"))
     known = set(re.findall(r"\w+", code))
     names = set()
@@ -633,8 +633,8 @@ GOOD = {
     "docs/architecture/module-contracts.md": "```mermaid\nflowchart TD\n    Application --> Core\n```\n",
     "Sources/VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift": 'containerIdentifier = "iCloud.dev.a"\n',
     "App/Veyrandi.entitlements": "<string>iCloud.dev.a</string>", "Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.a</string>",
-    **{f"Sources/VeyrandiUI/Resources/Fonts/Geist-{face}.ttf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
-    "Sources/VeyrandiUI/Resources/Fonts/OFL.txt": "",
+    **{f"Sources/VeyrandiPresentation/Resources/Fonts/Geist-{face}.ttf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
+    "Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt": "",
     "docs/design/spec/16-widgets.md": "| Widget | Families |\n| --- | --- |\n| Net worth | small, medium |\n",
     "Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall, .systemMedium])\n",
     "DESIGN.md": "[log](docs/design/decision-log.md)\n", "docs/design/decision-log.md": "## 2026-11-28\n",
@@ -679,7 +679,7 @@ BAD: dict[str, dict[str, str]] = {
                                                          "      - package: SnapshotTesting\n  M:")},
     "no-html-design": {"docs/design/mockup.html": "<html></html>"},
     "cloudkit-container": {"Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.b</string>"},
-    "bundled-fonts": {"Sources/VeyrandiUI/Resources/Fonts/Inter.ttf": ""},
+    "bundled-fonts": {"Sources/VeyrandiPresentation/Resources/Fonts/Inter.ttf": ""},
     "app-icon-set": {"project.yml": GOOD_PROJECT + "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n"},
     "widget-families": {"Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall])\n"},
     "catalog-count": {"docs/product-decisions.md": "All 2 features and 1 journeys remain Planned.\n"},

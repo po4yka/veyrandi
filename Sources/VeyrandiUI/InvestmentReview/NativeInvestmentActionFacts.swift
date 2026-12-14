@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeInvestmentActionFacts: View {
         let value: NativeInvestmentActionPrepared

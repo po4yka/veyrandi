@@ -4,6 +4,7 @@
     public import SwiftUI
     public import VeyrandiApplication
     public import VeyrandiCore
+    import VeyrandiPresentation
 
     public struct NativePurchaseCheckPrefill: Hashable, Sendable, Identifiable {
         public let id = UUID()

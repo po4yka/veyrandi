@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct AskAIProvisionalAnswer: View {
         let sentences: [String]
@@ -39,7 +40,7 @@
     enum AskAIRunningLabel {
         static func text(_ session: NativeAnalysisSession) -> LocalizedStringResource {
             let bundle = LocalizedStringResource.BundleDescription.atURL(
-                VeyrandiTypography.localizationBundle.bundleURL)
+                Bundle.veyrandiUI.bundleURL)
             if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
             if case .available(let info) = session.readiness, let provider = info.provider {
                 return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)

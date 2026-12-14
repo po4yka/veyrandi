@@ -2,6 +2,7 @@
     import SwiftUI
     import UIKit
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeCaptureExplainedMethod: Hashable {
         let source: NativeCaptureSource

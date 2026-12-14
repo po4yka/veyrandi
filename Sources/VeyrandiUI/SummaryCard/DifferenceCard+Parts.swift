@@ -1,6 +1,7 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 extension DifferenceCardContent {
     var motionIdentity: String {
@@ -40,7 +41,7 @@ extension DifferenceCardContent {
                 Text("Difference\u{00A0}· \(period)", bundle: .module)
             }
         return caption.font(VeyrandiTypography.font(.cardCaption)).foregroundStyle(
-            Color("ShellSecondaryLabel", bundle: .module)
+            Color("ShellSecondaryLabel", bundle: .presentation)
         )
         .fixedSize(horizontal: false, vertical: true)
     }

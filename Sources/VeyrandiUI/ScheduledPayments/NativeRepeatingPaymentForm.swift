@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRepeatingPaymentForm: View {
         let original: EntityID<RepeatingPayment>?
@@ -132,7 +133,7 @@
                 Text.shell(title).font(.body.weight(.medium)).foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
                 if invalid {
-                    Text.shell(failureKey).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                    Text.shell(failureKey).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityIdentifier("native.repeating.failure")
                 }
             }

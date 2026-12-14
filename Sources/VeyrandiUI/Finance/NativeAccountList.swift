@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeAccountList<Lead: View, Supplementary: View>: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -120,11 +121,11 @@
                 Text(verbatim: rowName)
                 if !hidden {
                     Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
-                        Color("ShellSecondaryLabel", bundle: .module))
+                        Color("ShellSecondaryLabel", bundle: .presentation))
                 }
                 if account?.inclusion.inTotals == false {
                     Text.shell("Not in totals").font(.caption).foregroundStyle(
-                        Color("ShellSecondaryLabel", bundle: .module))
+                        Color("ShellSecondaryLabel", bundle: .presentation))
                 }
             }
         }

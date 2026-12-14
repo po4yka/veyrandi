@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiPresentation
 
 enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
     case geist, lucide, thinkingOrbs
@@ -24,7 +25,8 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
     var text: String? {
         let url =
             Bundle.module.url(forResource: resource, withExtension: "txt")
-            ?? Bundle.module.url(forResource: resource, withExtension: "txt", subdirectory: "Fonts")
+            ?? Bundle.presentation.url(forResource: resource, withExtension: "txt")
+            ?? Bundle.presentation.url(forResource: resource, withExtension: "txt", subdirectory: "Fonts")
         guard let url else { return nil }
         do {
             return try String(contentsOf: url, encoding: .utf8)

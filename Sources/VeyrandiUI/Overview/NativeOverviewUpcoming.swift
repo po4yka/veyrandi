@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewUpcomingSection: View {
         @Environment(\.nativeOverviewRouteRoot) var routeRoot

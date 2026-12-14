@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRecordOccurrencesSection: View {
         let event: EntityID<LedgerEvent>

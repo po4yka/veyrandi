@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeFundingSourceLabel: View {
         let source: FundingSource

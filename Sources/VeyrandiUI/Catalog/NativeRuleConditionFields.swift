@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRuleConditionFields: View {
         @Binding var input: NativeRuleConditionInput

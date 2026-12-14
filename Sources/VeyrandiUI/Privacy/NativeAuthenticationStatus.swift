@@ -1,13 +1,14 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeAuthenticationStatus: View {
         let status: DeviceAuthenticationResult?
 
         var body: some View {
             if let key = Self.message(for: status) {
-                Text(LocalizedStringKey(key), bundle: VeyrandiTypography.localizationBundle)
+                Text(LocalizedStringKey(key), bundle: Bundle.veyrandiUI)
                     .font(.body)
                     .foregroundStyle(Lumen.secondaryInk)
             }

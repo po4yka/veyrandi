@@ -25,10 +25,11 @@ from swift_sources import IMPORT, SCOPE, TESTS, both_sources, sources
 ROOT = swift_comments.ROOT
 POLICY = ROOT / "config" / "module-imports.json"
 BASELINE = ROOT / "tools" / "swift-rules-baseline.json"
-UI = ("App", "Mac", "Share", "Sources/VeyrandiUI", "Widgets")
-DESIGN_SYSTEM = ("Sources/VeyrandiUI/DesignSystem",)
+UI = ("App", "Mac", "Share", "Sources/VeyrandiPresentation", "Sources/VeyrandiUI", "Widgets")
+DESIGN_SYSTEM = ("Sources/VeyrandiPresentation", "Sources/VeyrandiUI/DesignSystem")
 CLOCK_OWNERS = (
     "Sources/VeyrandiCLI/VeyrandiCLIClock.swift",
+    "Sources/VeyrandiPresentation",
     "Sources/VeyrandiUI/DesignSystem",
     "Sources/VeyrandiUI/Shaders",
     "Sources/VeyrandiUI/ThinkingOrbs",
@@ -490,8 +491,7 @@ RULES: dict[str, Rule] = {
         re.compile(r"\bBundle\s*\.\s*module\b"),
         "Use localizationBundle or resourceBundle; Bundle.module stops the process without its bundle "
         "(docs/adr/0067-veyrandi-ui.md).",
-        ("Sources/VeyrandiUI",),
-        exclude=("Sources/VeyrandiUI/VeyrandiTypography.swift",),
+        ("Sources/VeyrandiPresentation", "Sources/VeyrandiUI"),
     ),
     "system-text-style": Rule(
         re.compile(r"\.font\(\s*\.(?:largeTitle|title|title2|title3|headline|callout|caption|caption2)\b"),
@@ -575,7 +575,7 @@ RULES: dict[str, Rule] = {
     ),
     "mac-ui-import": Rule(
         re.compile(r"\bimport\s+VeyrandiUI\b"),
-        "The Mac ledger uses Core, Application, Persistence and Integrations; it does not link VeyrandiUI "
+        "The Mac ledger uses Core, Application, Persistence, Integrations and Presentation; it does not link VeyrandiUI "
         "(docs/architecture/module-contracts.md).",
         ("Mac",),
     ),

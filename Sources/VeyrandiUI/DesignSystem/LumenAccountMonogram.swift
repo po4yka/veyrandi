@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenAccountMonogram: View {
         let name: String
@@ -14,7 +15,7 @@
 
         var body: some View {
             let shape = RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.85, style: .continuous)
-            let tint = Color(ShellTint.assetName(for: palette), bundle: .module)
+            let tint = Color(ShellTint.assetName(for: palette), bundle: .presentation)
             Group {
                 if let letter {
                     Text(verbatim: letter).font(.system(.callout, design: .rounded, weight: .bold))

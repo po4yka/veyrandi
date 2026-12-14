@@ -3,6 +3,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct NativeLocalBooksKey: EnvironmentKey {
         static let defaultValue: NativeLocalBooksSession? = nil

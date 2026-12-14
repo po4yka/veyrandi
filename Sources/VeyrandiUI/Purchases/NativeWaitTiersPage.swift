@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeWaitTiersPage: View {
         let session: NativePurchaseSession
@@ -49,7 +50,7 @@
                     }
                     if failed {
                         Text.shell("Enter each price above zero, once. A higher price cannot wait fewer days.")
-                            .foregroundStyle(Color("OverviewNegative", bundle: .module))
+                            .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityIdentifier("native.purchases.tiers.invalid")
                     }
                     if session.failed {

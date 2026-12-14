@@ -6,6 +6,7 @@
     import UniformTypeIdentifiers
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
     import VisionKit
 
     struct NativeCaptureImageInput: View {
@@ -89,10 +90,9 @@
                     .accessibilityIdentifier("native.capture.image.camera")
                     .disabled(processing != nil || session.busy)
                 }
-                let bundle = VeyrandiTypography.localizationBundle
                 PhotosPicker(selection: $item, matching: .images) {
                     Label {
-                        Text("Choose photo", bundle: bundle)
+                        Text("Choose photo", bundle: .veyrandiUI)
                     } icon: {
                         Image(systemName: "photo")
                     }

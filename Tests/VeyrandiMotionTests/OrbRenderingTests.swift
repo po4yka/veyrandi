@@ -54,7 +54,7 @@ struct OrbRenderingTests {
         for key in keys {
             let resource = LocalizedStringResource(
                 String.LocalizationValue(key), locale: Locale(identifier: "ru"),
-                bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+                bundle: .atURL(Bundle.veyrandiUI.bundleURL))
             #expect(String(localized: resource) == key)
         }
     }
@@ -63,7 +63,7 @@ struct OrbRenderingTests {
     func localizedStatus() throws {
         let cancel = LocalizedStringResource(
             "Cancel", locale: Locale(identifier: "ru"),
-            bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+            bundle: .atURL(Bundle.veyrandiUI.bundleURL))
         #expect(String(localized: cancel) == "Отменить")
         let row = ThinkingOrbStatusRow(state: .breathing, label: "Обработка примера", isActive: false)
         let renderer = ImageRenderer(content: row.environment(\.locale, Locale(identifier: "ru")).frame(width: 335))

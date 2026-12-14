@@ -1,4 +1,5 @@
 public import SwiftUI
+import VeyrandiPresentation
 
 public struct SummarySentence: View {
     public enum Size: Hashable, Sendable {
@@ -124,7 +125,7 @@ private struct SummarySentenceText: View {
 
     private func paragraph(_ chip: Text) -> some View {
         entry.sentence(chip).tracking(tracking).font(font).foregroundStyle(
-            Color("ShellSecondaryLabel", bundle: .module)
+            Color("ShellSecondaryLabel", bundle: .presentation)
         )
         .lineHeight(.multiple(factor: 1.2))
         .fixedSize(horizontal: false, vertical: true)

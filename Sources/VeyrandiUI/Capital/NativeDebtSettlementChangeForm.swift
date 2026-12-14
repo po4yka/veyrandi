@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeDebtSettlementChangeForm: View {
         enum Kind { case waiver, reversal(EntityID<DebtSettlement>) }

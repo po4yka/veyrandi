@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePlanForm: View {
         let route: NativePlanFormRoute
@@ -80,7 +81,7 @@
                 detailsSection
                 if let error {
                     Section {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         if error == Self.couldNotSave { Text.shell("Your entry is kept. Nothing was changed.") }
                     }
                     .accessibilityElement(children: .combine)

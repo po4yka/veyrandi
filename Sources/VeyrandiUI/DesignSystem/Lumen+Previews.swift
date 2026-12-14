@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct LumenGallery: View {
         let mood: LumenMood
@@ -164,7 +165,7 @@
     #Preview("Category tiles") {
         HStack {
             ForEach(Array(["Housing", "Eating", "Travel", "Health"].enumerated()), id: \.offset) { _, role in
-                let color = Color("OverviewCategory" + role, bundle: .module)
+                let color = Color("OverviewCategory" + role, bundle: .presentation)
                 Circle().fill(color).frame(width: 16, height: 16).padding(12)
                     .background(LumenTile(color: color), in: .rect(cornerRadius: Lumen.innerRadius))
             }

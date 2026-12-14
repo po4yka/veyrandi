@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeGoalDetail: View {
         let goalID: EntityID<SavingsGoal>
@@ -128,7 +129,7 @@
                     money("Minimum reserve", reserve, identifier: "native.goal.reserve", times: times)
                 }
                 Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
-                    Color("ShellSecondaryLabel", bundle: .module))
+                    Color("ShellSecondaryLabel", bundle: .presentation))
             }
         }
 

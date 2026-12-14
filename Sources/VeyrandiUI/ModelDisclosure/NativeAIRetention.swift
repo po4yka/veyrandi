@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     enum NativeAIRetention {
         static func lines(_ provider: NativeAIProvider, retainsData: Bool? = nil) -> [LocalizedStringKey] {

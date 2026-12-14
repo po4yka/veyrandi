@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension NativeOverviewCapital.ComparisonGap {
         var message: LocalizedStringKey {

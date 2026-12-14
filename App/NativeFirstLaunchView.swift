@@ -4,6 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiPresentation
 import VeyrandiUI
 
 @MainActor
@@ -35,23 +36,23 @@ struct NativeFirstLaunchView: View {
                     if example {
                         Text(
                             "The example could not be opened. Your data is kept.",
-                            bundle: VeyrandiTypography.localizationBundle)
+                            bundle: Bundle.veyrandiUI)
                     } else {
-                        Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                        Text("Your records could not be opened.", bundle: Bundle.veyrandiUI)
                     }
                 } actions: {
                     if example {
                         Button {
                             Task { await resetExample() }
                         } label: {
-                            Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
+                            Text("Reset example", bundle: Bundle.veyrandiUI)
                         }
                         .accessibilityIdentifier("native.example.reset")
                     } else {
                         Button {
                             Task { await open() }
                         } label: {
-                            Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                            Text("Retry", bundle: Bundle.veyrandiUI)
                         }
                     }
                 }
@@ -67,13 +68,13 @@ struct NativeFirstLaunchView: View {
             }
         }
         .alert(
-            Text("The change could not be saved. Try again.", bundle: VeyrandiTypography.localizationBundle),
+            Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
             isPresented: $exitFailed
         ) {
-            Button(action: requestStartOwn) { Text("Retry", bundle: VeyrandiTypography.localizationBundle) }
+            Button(action: requestStartOwn) { Text("Retry", bundle: Bundle.veyrandiUI) }
             Button(role: .cancel) {
             } label: {
-                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                Text("Cancel", bundle: Bundle.veyrandiUI)
             }
         }
         .task { if selected == nil { await open() } }
@@ -137,7 +138,7 @@ struct NativeFirstLaunchView: View {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
             deviceID: configuration.deviceID,
-            name: { [bundle = VeyrandiTypography.localizationBundle] in
+            name: { [bundle = Bundle.veyrandiUI] in
                 bundle.localizedString(forKey: $0, value: nil, table: nil)
             })
         let completionKey = seededKey(configuration.spaceID.rawValue)
@@ -324,7 +325,7 @@ struct NativeOverviewDemoBanner: View {
         VStack(alignment: .leading, spacing: 2) { labelContent }
     }
     private var name: some View {
-        Text("Example data", bundle: VeyrandiTypography.localizationBundle)
+        Text("Example data", bundle: Bundle.veyrandiUI)
             .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
     }
     @ViewBuilder private var labelContent: some View {
@@ -332,7 +333,7 @@ struct NativeOverviewDemoBanner: View {
         if let referenceDate {
             Text(referenceDate, format: exampleDateFormat)
                 .font(.caption).foregroundStyle(
-                    Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                    Color("ShellSecondaryLabel", bundle: Bundle.presentation))
         }
     }
     private var exampleDateFormat: Date.FormatStyle {
@@ -340,7 +341,7 @@ struct NativeOverviewDemoBanner: View {
     }
     private var startButton: some View {
         Button(action: action) {
-            Text("Start with my data", bundle: VeyrandiTypography.localizationBundle)
+            Text("Start with my data", bundle: Bundle.veyrandiUI)
                 .font(.subheadline).frame(minHeight: 44)
         }
         .buttonStyle(.borderless).disabled(disabled)

@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeTransactionPlanRows: View {
         let plans: [NativeOccurrence]
@@ -33,7 +34,7 @@
                         Text(verbatim: text.date(plan.dueDate) + " · " + text.status(plan.status))
                             .font(.caption)
                             .foregroundStyle(
-                                Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                                Color("ShellSecondaryLabel", bundle: Bundle.presentation))
                     }
                     Spacer(minLength: 12)
                     Text(verbatim: text.amount(plan)).monospacedDigit()

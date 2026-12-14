@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeTransactionSummary: View {
         let count: Int
@@ -266,7 +267,7 @@
                     HStack(spacing: 8) {
                         if let income = life.income {
                             Text(verbatim: income.shown).accessibilityLabel(Text(verbatim: income.spoken))
-                                .foregroundStyle(Color("OverviewPositive", bundle: .module))
+                                .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
                         }
                         if let expense = life.expense {
                             Text(verbatim: expense.shown).accessibilityLabel(Text(verbatim: expense.spoken))
@@ -279,7 +280,7 @@
                             HStack(spacing: 8) {
                                 if !line.income.isZero {
                                     Text(verbatim: localizer.money(line.income, signed: true))
-                                        .foregroundStyle(Color("OverviewPositive", bundle: .module))
+                                        .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
                                 }
                                 if !line.expense.isZero {
                                     let spent = line.expense.negated()

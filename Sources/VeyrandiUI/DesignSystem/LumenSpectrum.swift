@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenSpectrumPart<Key: Hashable>: Identifiable {
         let key: Key

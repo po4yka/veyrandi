@@ -1,5 +1,6 @@
 #if DEBUG
     public import SwiftUI
+    import VeyrandiPresentation
 
     public struct ThinkingOrbGallery: View {
         public init() {}
@@ -14,7 +15,7 @@
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         text("Development preview only")
-                            .font(.subheadline).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                            .font(.subheadline).foregroundStyle(Color("ShellSecondaryLabel", bundle: .presentation))
                         controls
                         statusExample
                         Divider()

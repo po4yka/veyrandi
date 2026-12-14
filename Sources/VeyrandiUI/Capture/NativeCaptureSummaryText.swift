@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct NativeCaptureSummaryText {
     let summary: NativeCaptureSummary
@@ -74,7 +75,7 @@ struct NativeCaptureSummaryText {
 
     private func connective(_ value: String) -> AttributedString {
         var span = AttributedString(value)
-        span.foregroundColor = Color("ShellSecondaryLabel", bundle: .module)
+        span.foregroundColor = Color("ShellSecondaryLabel", bundle: .presentation)
         return span
     }
 
@@ -92,7 +93,7 @@ struct NativeCaptureSummaryText {
             guard let range = rest.range(of: token) else { continue }
             if range.lowerBound > rest.startIndex {
                 var glue = AttributedString(String(rest[rest.startIndex..<range.lowerBound]))
-                glue.foregroundColor = Color("ShellSecondaryLabel", bundle: .module)
+                glue.foregroundColor = Color("ShellSecondaryLabel", bundle: .presentation)
                 result.append(glue)
             }
             result.append(parts[index])

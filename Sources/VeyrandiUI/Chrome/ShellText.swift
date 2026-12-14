@@ -4,7 +4,7 @@
     extension Text {
         @MainActor
         static func shell(_ key: LocalizedStringKey) -> Text {
-            Text(key, bundle: VeyrandiTypography.localizationBundle)
+            Text(key, bundle: Bundle.veyrandiUI)
         }
     }
 #endif

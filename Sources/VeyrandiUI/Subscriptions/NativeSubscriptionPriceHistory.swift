@@ -5,6 +5,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSubscriptionPriceHistorySection: View {
         let plan: SubscriptionPlan

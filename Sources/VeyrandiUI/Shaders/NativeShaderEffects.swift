@@ -2,10 +2,11 @@
     import Combine
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     @MainActor
     enum NativeShaderLibrary {
-        static var library: ShaderLibrary { .bundle(VeyrandiTypography.localizationBundle) }
+        static var library: ShaderLibrary { .bundle(Bundle.veyrandiUI) }
     }
 
     private struct FrostRevealModifier: ViewModifier {
@@ -31,7 +32,7 @@
                     Rectangle()
                         .fill(
                             ImagePaint(
-                                image: Image("PageFrostGrain", bundle: VeyrandiTypography.localizationBundle)
+                                image: Image("PageFrostGrain", bundle: Bundle.veyrandiUI)
                                     .interpolation(.none),
                                 scale: 2 / 3)
                         )

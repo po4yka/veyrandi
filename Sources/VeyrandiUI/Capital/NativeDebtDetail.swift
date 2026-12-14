@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeDebtDetail: View {
         private enum Route: Identifiable {
@@ -139,7 +140,7 @@
                     if timeline.steps.count > visible.count {
                         Text(
                             "\(timeline.steps.count - visible.count) more payments",
-                            bundle: VeyrandiTypography.localizationBundle
+                            bundle: Bundle.veyrandiUI
                         )
                         .foregroundStyle(Color.primary).accessibilityIdentifier("native.debt.next.more")
                     }

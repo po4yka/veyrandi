@@ -5,6 +5,7 @@
     import UniformTypeIdentifiers
     public import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeMembersLink: View {
         @Environment(\.nativeSharingSession) private var session

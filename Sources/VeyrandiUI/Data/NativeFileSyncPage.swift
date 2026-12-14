@@ -2,6 +2,7 @@
     public import SwiftUI
     import UniformTypeIdentifiers
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     public extension EnvironmentValues {
         @Entry var nativeFileSyncSession: NativeFileSyncSession?

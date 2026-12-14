@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     @MainActor @Observable
     final class NativeCaptureVoiceRecorder {

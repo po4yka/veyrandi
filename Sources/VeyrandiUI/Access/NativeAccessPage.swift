@@ -2,6 +2,7 @@
     import StoreKit
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     private struct NativeAccessSessionKey: EnvironmentKey {
         static let defaultValue: NativeAccessSession? = nil

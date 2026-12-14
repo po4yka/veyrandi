@@ -1,6 +1,7 @@
 #if os(iOS)
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry public var nativePersonalAPIStore: NativePersonalAPIStore?

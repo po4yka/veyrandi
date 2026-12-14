@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct AnalyticsRoot: View {
         @Environment(\.nativeAnalytics) private var analytics

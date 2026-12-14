@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSentenceText: View {
         let text: Text
@@ -26,7 +27,7 @@
         return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    @MainActor private var bundle: Bundle { VeyrandiTypography.localizationBundle }
+    @MainActor private var bundle: Bundle { Bundle.veyrandiUI }
 
     struct NativePlanningLeadSentence: View {
         let lead: NativePlanningLead

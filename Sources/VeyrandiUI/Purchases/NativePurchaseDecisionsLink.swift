@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePurchaseDecisionsLink: View {
         @Environment(NativeLedgerSession.self) private var ledger

@@ -16,6 +16,7 @@ let package = Package(
     platforms: [.iOS(.v27), .macOS(.v26), .watchOS(.v26)],
     products: [
         .library(name: "VeyrandiCore", targets: ["VeyrandiCore"]),
+        .library(name: "VeyrandiPresentation", targets: ["VeyrandiPresentation"]),
         .library(name: "VeyrandiUI", targets: ["VeyrandiUI"]),
         .library(name: "VeyrandiApplication", targets: ["VeyrandiApplication"]),
         .library(name: "VeyrandiIntegrations", targets: ["VeyrandiIntegrations"]),
@@ -41,8 +42,14 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         .target(
-            name: "VeyrandiUI",
+            name: "VeyrandiPresentation",
             dependencies: ["VeyrandiCore", "VeyrandiApplication"],
+            resources: [.process("Resources")],
+            swiftSettings: swiftSettings
+        ),
+        .target(
+            name: "VeyrandiUI",
+            dependencies: ["VeyrandiCore", "VeyrandiApplication", "VeyrandiPresentation"],
             resources: [.process("Resources")],
             swiftSettings: swiftSettings
         ),
@@ -60,16 +67,18 @@ let package = Package(
         .testTarget(
             name: "VeyrandiMotionTests", dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiUI"],
             swiftSettings: swiftSettings),
-        .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
+        .testTarget(
+            name: "VeyrandiTypographyTests", dependencies: ["VeyrandiPresentation"], swiftSettings: swiftSettings),
         .testTarget(
             name: "VeyrandiCardTests",
-            dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiUI"],
+            dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiPresentation", "VeyrandiUI"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "VeyrandiShellTests",
             dependencies: [
-                "VeyrandiCore", "VeyrandiApplication", "VeyrandiIntegrations", "VeyrandiUI", "VeyrandiPersistence",
+                "VeyrandiCore", "VeyrandiApplication", "VeyrandiIntegrations", "VeyrandiPresentation", "VeyrandiUI",
+                "VeyrandiPersistence",
             ],
             swiftSettings: swiftSettings),
         .testTarget(

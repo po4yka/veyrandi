@@ -1,6 +1,7 @@
 #if DEBUG
     #if os(iOS)
         import SwiftUI
+        import VeyrandiPresentation
 
         struct LumenLabDayCountSample: Sendable {
             var days = "14,610"

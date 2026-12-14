@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenCardIf: ViewModifier {
         let active: Bool
@@ -11,55 +12,23 @@
     private struct LumenCardModifier: ViewModifier {
         var padding: CGFloat
         var hue: Color?
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.colorSchemeContrast) private var contrast
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.lumenOpticsLight) private var optics
         @Environment(\.isPresented) private var isPresented
 
         func body(content: Content) -> some View {
-            let shape = RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
-            let light = colorScheme == .light
-            let strong = contrast == .increased
             let pane = optics.flatMap { $0.presented == isPresented ? $0 : nil }
             content
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .geometryGroup()
                 .background {
-                    Group {
-                        if let pane {
-                            LumenOpticsSurface(light: pane)
-                        } else {
-                            shape.fill(Lumen.surface(reduceTransparency: reduceTransparency))
-                        }
-                    }
-                    .overlay {
-                        if let hue, !strong, pane == nil {
-                            shape.fill(
-                                RadialGradient(
-                                    colors: [hue.opacity(light ? 0.16 : 0.22), hue.opacity(0)],
-                                    center: .topLeading, startRadius: 0, endRadius: 190))
-                        }
+                    if let pane {
+                        LumenOpticsSurface(light: pane)
+                    } else {
+                        LumenVeilFill(hue: hue)
                     }
                 }
-                .overlay {
-                    Group {
-                        if strong {
-                            shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
-                        } else if pane == nil {
-                            shape.strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.primary.opacity(light ? 0.10 : 0.20),
-                                        Color.primary.opacity(0.05),
-                                    ],
-                                    startPoint: .top, endPoint: .bottom),
-                                lineWidth: 1)
-                        }
-                    }
-                    .allowsHitTesting(false)
-                }
+                .overlay { LumenVeilEdge(lit: pane == nil) }
                 .contentShape(.rect(cornerRadius: Lumen.cardRadius))
                 .modifier(LumenOpticsTouch(pane: pane))
         }
@@ -229,7 +198,7 @@
         @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 30
 
         var body: some View {
-            let tint = hue ?? Color(ShellTint.assetName(for: palette), bundle: .module)
+            let tint = hue ?? Color(ShellTint.assetName(for: palette), bundle: .presentation)
             Image(systemName: symbol)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(tint)

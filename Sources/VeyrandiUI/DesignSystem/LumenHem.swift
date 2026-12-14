@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     private struct LumenHemLayer: View, Equatable {
         let scene: LumenHemScene

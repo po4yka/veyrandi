@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeLifeFormFrame<Content: View>: View {
         let draft: () -> [AnyHashable]
@@ -21,7 +22,7 @@
                 LumenForm {
                     content
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.form.error")
                     }

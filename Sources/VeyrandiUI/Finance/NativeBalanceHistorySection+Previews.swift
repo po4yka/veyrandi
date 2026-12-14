@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum BalanceHistoryPreviewFixture {
         static func day(_ month: Int, _ day: Int) throws -> FinancialDate {

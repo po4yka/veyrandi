@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativeHabitFrequency: String, CaseIterable, Identifiable {
         case daily, weekly, monthly
