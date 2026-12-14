@@ -164,7 +164,7 @@
     }
 
     struct NativeAnalyticsWeekHours {
-        let totals: [FigureTime]
+        private let totals: [FigureTime]
         let contributions: [NativeAnalyticsContribution]
         private let rows: [NativeAnalyticsContribution: [FigureTime]]
 
@@ -220,6 +220,10 @@
             }
             return entries
         }
+
+        var previous: FigureTime { totals[0] }
+        var current: FigureTime { totals[1] }
+        var change: FigureTime { totals[2] }
 
         func contribution(_ row: NativeAnalyticsContribution) -> [FigureTime]? { rows[row] }
     }

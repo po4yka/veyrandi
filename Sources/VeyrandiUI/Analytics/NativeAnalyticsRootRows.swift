@@ -21,7 +21,7 @@
                             Text.shell("Amounts are hidden")
                         } else {
                             let sentence = NativeAnalyticsText.sentence(
-                                comparison, change: hours?.totals[2], locale: locale)
+                                comparison, change: hours?.change, locale: locale)
                             Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                             if let largest = (hours?.contributions ?? comparison.contributions).first,
                                 let money = OverviewPresentation.money(largest.change)

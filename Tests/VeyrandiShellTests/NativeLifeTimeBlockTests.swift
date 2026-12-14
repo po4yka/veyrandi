@@ -510,7 +510,7 @@
         func weekOverWeekBlock() throws {
             let weeks = try comparison("100", "120", change: "20")
             let level = try #require(NativeAnalyticsWeekHours.of(weeks, figures(try flat())))
-            #expect(level.totals.map(\.shown) == ["5 h", "6 h", "1 h"])
+            #expect([level.previous, level.current, level.change].map(\.shown) == ["5 h", "6 h", "1 h"])
             #expect(NativeAnalyticsWeekHours.of(weeks, figures(try pay("10", then: "40", from: september(8)))) == nil)
         }
     }

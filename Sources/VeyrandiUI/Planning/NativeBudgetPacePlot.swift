@@ -32,7 +32,7 @@
             return pace.days.enumerated().filter { _, day in marked.contains(day) }.map { index, day in
                 NativeBudgetPacePoint(
                     day: day.day, plotted: plotted(index, day),
-                    spoken: hours?.spoken[index]
+                    spoken: hours?.spoken(index)
                         ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))
             }
         }
@@ -269,7 +269,7 @@
         let time: NativeBudgetTime
         let axis: NativeChartTimeAxis
         let cumulative: [Double]
-        let spoken: [String]
+        private let spokenDays: [String]
         let limit: Double
         let limitText: String
         let domain: ClosedRange<Double>
@@ -298,13 +298,15 @@
             self.time = time
             self.axis = axis
             self.cumulative = plotted
-            self.spoken = times.dropLast().map(\.spoken)
+            self.spokenDays = times.dropLast().map(\.spoken)
             self.limit = axis.plotted(limitHours)
             self.limitText = last.shown
             self.scale = scale
             self.money = (moneyLimit, pace.days.map(\.plotted))
             self.domain = low...(high + (high - low) / 10)
         }
+
+        func spoken(_ index: Int) -> String { spokenDays[index] }
 
         private static func block(
             _ pace: NativeBudgetPace, time: NativeBudgetTime, limit: ExactRational

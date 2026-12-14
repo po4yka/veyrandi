@@ -193,15 +193,15 @@
                     let hours = NativeAnalyticsWeekHours.of(comparison, figures)
                     Section {
                         let sentence = NativeAnalyticsText.sentence(
-                            comparison, change: hours?.totals[2], locale: locale)
+                            comparison, change: hours?.change, locale: locale)
                         Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                         if comparison.holdsImported { NativeImportedHistoryLine() }
                         week(
                             comparison.first, comparison.firstTotal, estimated: comparison.estimates.previous,
-                            time: hours?.totals[0].text)
+                            time: hours?.previous.text)
                         week(
                             comparison.second, comparison.secondTotal, estimated: comparison.estimates.current,
-                            time: hours?.totals[1].text)
+                            time: hours?.current.text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }

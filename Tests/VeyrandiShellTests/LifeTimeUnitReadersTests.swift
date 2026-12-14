@@ -12,10 +12,10 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
         "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
-        "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift",
+        "Sources/VeyrandiUI/Figures/FigureRenderer.swift",
     ]
     private static let gate: Set<String> = [
-        "Sources/VeyrandiUI/SummaryCard/FigureBasis.swift", "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift",
+        "Sources/VeyrandiUI/Figures/FigureBasis.swift", "Sources/VeyrandiUI/Figures/FigureRenderer.swift",
     ]
     private static let basisModels: Set<String> = [
         "Sources/VeyrandiUI/CashFlow/NativeOverviewReadoutTime.swift",
@@ -93,7 +93,7 @@ struct LifeTimeUnitReadersTests {
             "App/I.swift": "Text(\"\\(value) min\")",
             "Widgets/J.swift": "Text(verbatim: \"\\(number) min\")",
             "Sources/VeyrandiUI/LifeTools/NativeJobPage.swift": "Text.shell(\"\\(hours) h\")",
-            "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift": "let value: NativeLifeTimeValue? = nil",
+            "Sources/VeyrandiUI/Figures/FigureRenderer.swift": "let value: NativeLifeTimeValue? = nil",
             "Sources/VeyrandiApplication/Life/NativeLifeTime.swift": "NativeLifeTimeValue.shown(hours)",
             "Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift": "lifeTime: figures.modelBasis",
             "Sources/VeyrandiUI/Clean.swift": "Text(verbatim: figures.text(entry)?.shown ?? money)",
