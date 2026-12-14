@@ -11,7 +11,7 @@ The Mac app SHALL build its windows, navigation, forms, and menus from views of 
 
 ### Requirement: Shared identity elements have one implementation
 
-The Mac app and the iPhone and iPad app SHALL take the color tokens, the Geist fonts, the amount text, the chart marks, and the category marks from one shared module. Neither app SHALL hold its own copy of one of them.
+The Mac app and the iPhone and iPad app SHALL take the color tokens, the Geist fonts, the amount text, the category marks, the light, and the veil from one shared module. Neither app SHALL hold its own copy of one of them.
 
 #### Scenario: Same amount text
 
@@ -44,22 +44,27 @@ The Mac app SHALL read and commit records through the same book session as the i
 
 ### Requirement: Book window structure
 
-A book window SHALL have a sidebar, a content area, and an inspector. The sidebar SHALL list Overview, Transactions, Planning, Capital, and Analytics in that order with the names and symbols of the iPhone app, and Review in a separate group. The app SHALL open on Overview.
+A book window SHALL have a sidebar, a content area, and an inspector. The sidebar SHALL list each destination that has a Mac page, in the iPhone order and with the iPhone names and symbols, and Review in a separate group. A destination with no Mac page SHALL NOT show. The app SHALL open on Overview.
 
 #### Scenario: English launch
 
-- **WHEN** the Mac app opens a book in English
-- **THEN** the sidebar shows Overview, Transactions, Planning, Capital, and Analytics in that order, and Overview is selected
+- **WHEN** the Mac app opens a book in English and has the pages of this change
+- **THEN** the sidebar shows Overview and Transactions in that order, then Review, and Overview is selected
 
 #### Scenario: Russian launch
 
 - **WHEN** the Mac app opens a book in Russian
-- **THEN** the sidebar shows Обзор, Операции, Планирование, Капитал, and Аналитика
+- **THEN** the sidebar shows Обзор and Операции
 
 #### Scenario: Review count
 
 - **WHEN** agent proposals wait for the person
 - **THEN** the Review item shows their count
+
+#### Scenario: Space menu
+
+- **WHEN** this Mac has more than one book
+- **THEN** the header of the sidebar lists the books with the selected one, and a selection opens that book in the window
 
 ### Requirement: Window state is independent and restored
 
@@ -68,20 +73,20 @@ Each window SHALL keep its own sidebar selection, table selection, sort order, s
 #### Scenario: Two windows
 
 - **WHEN** one window shows Overview and a person saves a record in a second window
-- **THEN** the first window shows the new result and stays on Overview
+- **THEN** the first window shows the new balance and stays on Overview
 
 #### Scenario: Relaunch
 
-- **WHEN** a person selects Planning, quits the app, and opens it again
-- **THEN** the window shows Planning
+- **WHEN** a person selects Transactions, quits the app, and opens it again
+- **THEN** the window shows Transactions
 
 ### Requirement: Menu bar holds each command
 
-Each command of the Mac app SHALL be in the menu bar. A command that cannot run SHALL be dimmed and stay in its place. A context menu SHALL hold only commands that the menu bar also holds.
+Each command of the Mac app SHALL be in the menu bar. A command that cannot run SHALL be dimmed and stay in its place. A context menu SHALL hold only commands that the menu bar also holds. Add, Search, Settings, and Go to SHALL have the names and the shortcuts of the iPad commands.
 
 #### Scenario: Add from the keyboard
 
-- **WHEN** a person selects File › New Record or presses its shortcut in a book window
+- **WHEN** a person presses Command-N in a book window
 - **THEN** the entry form opens in that window with the cursor in the amount field
 
 #### Scenario: Command that cannot run
@@ -91,17 +96,27 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 
 #### Scenario: Go to a destination
 
-- **WHEN** a person presses the shortcut of the third destination
-- **THEN** the window shows Planning
+- **WHEN** a person presses Command-2
+- **THEN** the window shows Transactions
+
+#### Scenario: Space that the person cannot change
+
+- **WHEN** the person has read access only to the open space
+- **THEN** Add, Edit, and Move to Trash are dimmed, and no entry form opens
 
 ### Requirement: Transactions table
 
-Transactions SHALL show records in a table with a date, a payee or note, a category, an account, and an amount column, in groups by day. A person SHALL be able to sort by a column, search, and select more than one record. A category cell SHALL show the icon and the name with the color.
+Transactions SHALL show records in a table with at least a date, a payee or note, a category, an account, and an amount. A person SHALL be able to sort by a column, search, and select more than one record. With the sort by date, records SHALL be in groups by day. A category SHALL show its icon and its name with its color.
 
 #### Scenario: Sort by date
 
-- **WHEN** a person selects the date column header
+- **WHEN** a person reverses the sort by date
 - **THEN** the order of the days reverses and each record stays in its day
+
+#### Scenario: Sort by another column
+
+- **WHEN** a person sorts by category
+- **THEN** the table is one list in category order with no day groups, and each row shows its date
 
 #### Scenario: Search
 
@@ -113,14 +128,14 @@ Transactions SHALL show records in a table with a date, a payee or note, a categ
 - **WHEN** a search matches no record
 - **THEN** the content area shows the empty result state with a command that clears the search
 
-#### Scenario: Split payment
+#### Scenario: Select a day
 
-- **WHEN** one expense uses two accounts
-- **THEN** its row shows the complete expense amount in each original currency
+- **WHEN** a person selects a day on the day line above the table
+- **THEN** the table shows the records of that day only
 
 ### Requirement: Commands for a selection of records
 
-A selection of more than one record SHALL offer Change category, Change account, Move to Trash, and Export. A command that changes records SHALL show how many records it changes before the person confirms it.
+A selection of more than one record SHALL offer the batch commands of iPhone Transactions: change the selected records, move them to Trash, and export them. A command that changes records SHALL show the review of the same command on iPhone, with the number of records, before it applies.
 
 #### Scenario: Move three records to Trash
 
@@ -129,12 +144,17 @@ A selection of more than one record SHALL offer Change category, Change account,
 
 #### Scenario: Cancel
 
-- **WHEN** the person cancels the confirmation
+- **WHEN** the person cancels the review
 - **THEN** no record changes
+
+#### Scenario: Export a selection
+
+- **WHEN** a person selects two records and exports them
+- **THEN** the file holds the two records with their exact amounts and currencies, and the book does not change
 
 ### Requirement: Inspector shows and edits the selection
 
-The inspector SHALL show the detail of the one selected record or item. Edit SHALL change that detail into a form in the same place. With no selection or with more than one selected record, the inspector SHALL show no record detail.
+The inspector SHALL show the detail of the one selected record. Edit SHALL change that detail into a form in the same place. With no selection or with more than one selected record, the inspector SHALL show no record detail.
 
 #### Scenario: Select a record
 
@@ -148,7 +168,7 @@ The inspector SHALL show the detail of the one selected record or item. Edit SHA
 
 ### Requirement: Record entry in the window
 
-The Mac app SHALL add Expense, Income, Transfer, and Refund records in a form of the book window, with no sheet over the window. Return SHALL save and Escape SHALL cancel. A cancel with typed input SHALL ask Keep editing or Discard. A change of selection SHALL NOT discard a draft.
+The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book window that has the focus. Return SHALL save, Command-Return SHALL save and start the next record of the same type, and Escape SHALL cancel. A cancel with typed input SHALL ask Keep editing or Discard. A change of selection SHALL NOT discard a draft.
 
 #### Scenario: Save an income
 
@@ -159,6 +179,11 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in a form of
 
 - **WHEN** a person transfers EUR 40.00 from one EUR account to another
 - **THEN** the first balance goes down by EUR 40.00, the second goes up by EUR 40.00, and the total of both stays the same
+
+#### Scenario: Save and start the next record
+
+- **WHEN** a person types a valid expense and presses Command-Return
+- **THEN** the expense is in the table, and the form is empty with Expense selected and the cursor in the amount field
 
 #### Scenario: Cancel with input
 
@@ -172,12 +197,22 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in a form of
 
 ### Requirement: Undo and Redo for record changes
 
-Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person made to a record in the window, and Edit › Redo SHALL apply it again. Undo of an add SHALL move the record to Trash.
+Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person made to records in the window, and Edit › Redo SHALL apply it again. Undo of an add SHALL move the record to Trash. A command for a selection SHALL be one step. When a record of the step changed after the step, Undo SHALL change nothing and say so.
 
 #### Scenario: Undo a move to Trash
 
 - **WHEN** a person moves a record to Trash and selects Undo
 - **THEN** the record is in the table again with its amount, and each total is as before
+
+#### Scenario: Undo a command for a selection
+
+- **WHEN** a person moves three records to Trash in one command and selects Undo once
+- **THEN** the three records are in the table again
+
+#### Scenario: Record changed in another window
+
+- **WHEN** a person edits a record, the same record changes in another window, and the person selects Undo in the first window
+- **THEN** the record keeps the later change, and the app says that nothing was undone
 
 #### Scenario: Nothing to undo
 
@@ -186,11 +221,11 @@ Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person
 
 ### Requirement: Settings window
 
-The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be panes of that window. A setting that the Mac cannot apply SHALL NOT show.
+The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
 
 #### Scenario: Open Settings
 
-- **WHEN** a person selects Settings in the app menu
+- **WHEN** a person presses Command-Comma
 - **THEN** the Settings window opens, and no book window shows a sheet
 
 #### Scenario: Setting that is absent on the Mac
@@ -198,19 +233,10 @@ The Mac app SHALL show its settings in the Settings window of the app, with the 
 - **WHEN** the person opens the appearance settings
 - **THEN** the window shows no haptics switch and no app icon choice
 
-### Requirement: Destination results equal the iPhone results
+#### Scenario: Sync state in the toolbar
 
-For the same book and the same period, each figure that Overview, Planning, Capital, and Analytics show on the Mac SHALL equal the figure that the iPhone app shows.
-
-#### Scenario: Same book on both apps
-
-- **WHEN** both apps open the same synthetic book
-- **THEN** the net worth, the month result, each budget remainder, and each category total are equal on both
-
-#### Scenario: A result that is not available
-
-- **WHEN** a figure needs a rate that the book does not have
-- **THEN** the Mac page shows the same state word as the iPhone page and no number
+- **WHEN** a person selects the sync state in the toolbar of a book window
+- **THEN** the Settings window shows Sync and backup
 
 ### Requirement: Surface layers in a Mac window
 
@@ -219,44 +245,25 @@ A book window SHALL show one light behind its content area and its inspector, th
 #### Scenario: Reduce Transparency
 
 - **WHEN** Reduce Transparency is on
-- **THEN** each card of Overview has an opaque fill and its text meets the contrast floor
+- **THEN** each veil section of the window has an opaque fill and its text meets the contrast floor
 
 #### Scenario: Dark appearance
 
 - **WHEN** the Mac uses dark appearance
 - **THEN** the window shows the dark page with the light and the same three layers
 
-### Requirement: Pointer and keyboard operation
+### Requirement: Keyboard operation
 
-A pointer over a chart mark SHALL show the value of that mark. Each control SHALL be reachable with the keyboard, and no action SHALL depend on a pointer gesture only.
-
-#### Scenario: Read a chart value
-
-- **WHEN** the pointer is over a day of the cash flow chart
-- **THEN** the chart shows the value of that day
+Each control of a book window and of the Settings window SHALL be reachable with the keyboard, and no action SHALL depend on a pointer gesture only.
 
 #### Scenario: Keyboard only
 
 - **WHEN** a person uses the keyboard only
-- **THEN** the person can add, edit, and move a record to Trash
+- **THEN** the person can add, edit, and move a record to Trash, and can open Settings
 
-### Requirement: Files open a review
+### Requirement: Hide amounts and the cover of the book
 
-A file that a person drops on a book window or selects with an import command SHALL open a review of what the file adds. The app SHALL save nothing before the person confirms the review.
-
-#### Scenario: Drop a bank file
-
-- **WHEN** a person drops a supported bank file on the window
-- **THEN** the review shows the records of the file, and the book has no new record
-
-#### Scenario: Unsupported file
-
-- **WHEN** a person drops a file that the app cannot read
-- **THEN** the app says that it cannot read the file, and the book stays as it was
-
-### Requirement: Hide amounts in each window
-
-Hide amounts SHALL mask each amount, total, and chart value in each window of the app. In hidden mode the table SHALL NOT offer a sort by amount.
+Hide amounts SHALL mask each amount and total in each window of the app and SHALL start as shown at each launch. In hidden mode the table SHALL NOT offer a sort by amount. The cover of the book SHALL stay a separate control with its owner check and SHALL cover each window that shows data of the book, the Settings window included.
 
 #### Scenario: Two windows in hidden mode
 
@@ -268,9 +275,33 @@ Hide amounts SHALL mask each amount, total, and chart value in each window of th
 - **WHEN** Hide amounts is on
 - **THEN** the amount column offers no sort
 
+#### Scenario: Relaunch
+
+- **WHEN** a person turns on Hide amounts and starts the app again
+- **THEN** amounts show, and a book that the person hid with Hide book stays hidden
+
+#### Scenario: Hidden book with Settings open
+
+- **WHEN** a person hides the book while the Settings window shows the devices of the book
+- **THEN** the Settings window shows no data of the book until the owner check passes
+
+### Requirement: Review and history import keep their entries
+
+The Review item SHALL show the proposal queue and the entry to history import. A book with accounts and no record SHALL show the history import offer on Overview. Agent access in the Settings window SHALL be the page where the person makes and revokes a grant.
+
+#### Scenario: Book with accounts and no record
+
+- **WHEN** the person saved the first account and the book holds no record
+- **THEN** Overview offers history import
+
+#### Scenario: Book with records
+
+- **WHEN** the book holds records
+- **THEN** Overview shows no offer, and Review holds the entry to history import
+
 ### Requirement: Complete English and Russian text on the Mac
 
-Each visible string and each accessibility name of the Mac app SHALL have English and Russian text. The same thing SHALL have the same name in the Mac app and in the iPhone app.
+Each visible string and each accessibility name of the Mac app SHALL have English and Russian text. An app command or a place that exists in both apps SHALL have the same English name and the same Russian name in both. A menu item that macOS supplies SHALL keep the system name.
 
 #### Scenario: Russian interface
 
@@ -279,5 +310,5 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 
 #### Scenario: Shared names
 
-- **WHEN** a command exists in both apps
+- **WHEN** a command exists on iPad and on the Mac, such as Add or Search
 - **THEN** both apps use the same English name and the same Russian name for it

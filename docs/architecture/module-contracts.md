@@ -14,7 +14,7 @@ The Mac app starts in [Mac/](../../Mac/) and owns its desktop views. Both apps u
 the shared financial modules in [Sources/](../../Sources/). Planned (OpenSpec change
 `add-native-mac-interface`): one more shared module for the design tokens, the
 identity elements, and the book session, so that the Mac views get the look of
-the iPhone app with no import of `UI`.
+the iPhone app with no import of `VeyrandiUI`.
 
 ```mermaid
 flowchart TD
