@@ -121,7 +121,9 @@ of the day, Show operations, and Clear selection. List rows make the same select
   the hem the lit part of the selected ray is the dotted guide of the selection
   marker. The [hem record](../lumen-elements-hem.md) has the form.
 - **Owner decision (2026-11-29):** the spectrum is the hero mark of the Analytics
-  root. The expense of the period comes in as one bundle of 24 threads, goes
+  root. Show it when the period has two or more expense categories. For one
+  category, open its records from a named row. Keep the complete breakdown
+  in the Categories report. The expense of the period comes in as one bundle of 24 threads, goes
   through a glass prism, and divides into one group of threads for each of the
   four largest categories and Other. It takes its groups, their order, and their
   colors from the grouping of the share strip and the Flow chart. Each group ends
@@ -286,8 +288,10 @@ records and indicate missing or stale valuation/rate inputs.
   the save succeeds; a failed save keeps them and offers Retry. A protected reserve
   is a source only after a reviewed release.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
-  the month grid. Selecting a day scrolls the list; list scroll does not change the
-  selected day.
+  the month grid. At accessibility sizes, show the seven dates as rows below the
+  week controls. Selecting a day scrolls the list. Scrolling leaves the selection
+  unchanged. In the agenda, show a day total only for multiple payments. Keep
+  the total in the month grid list.
 - **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
   runway: fourteen day tiles from today under the weekday initials, above its
   rows. A tile uses the month grid tile language. The runway is one accessibility

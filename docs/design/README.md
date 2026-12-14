@@ -20,6 +20,7 @@ HTML, CSS, or JavaScript screen mockups.
 | [Hem record](lumen-elements-hem.md) | The audit of the first hem of the Capital root, the three lab variants, the owner decisions of 2026-11-29, and the form that the app has: the mark of the net worth history, its build steps, and the open points. |
 | [Reserve record](lumen-elements-reserve.md) | The audit of the first reserve of the Planning root, the lab variants, the owner answers of 2026-11-29, and the form that the app has: the mark of the main budget block, its differences from the lab form, the ink bleed after a sheet closes, and the open points. It is a dated record, not a rule. |
 | [Light optics research](light-optics-research.md) | Research of 2026-11-28 for the light optics direction of the Lumen foundation: the device audit of the light and the veil, the review of three reports, and the verdict for each technique. |
+| [App icon documentation](app-icon/README.md) | The app icons: the owner rules, the production pipeline, the Icon Composer and renderer facts, the drawing technique, the working method, the history of each icon, the catalogue of readings and rejected ideas, and the open points. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [Agent guide](AGENTS.md) | The rules for edits in this directory. |
 

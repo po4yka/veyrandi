@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import VeyrandiCore
 
@@ -17,7 +16,7 @@ struct NativeCatalogCommandContext {
                 read.basis.principal.rawValue.uuidString, String(read.ledger.generation.rawValue),
                 deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
             ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(payload)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: [operation], authorDeviceID: deviceID, detailedHistory: true)

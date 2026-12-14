@@ -67,6 +67,7 @@ bad sample, a good sample and an exempt path.
 | `xml-external-entities` | An XML parser never resolves external entities | [0025-import](adr/0025-import.md) |
 | `audio-file-write` | Speech audio is never written to a file | [0012-capture](adr/0012-capture.md) |
 | `core-device-clock` | Core never reads the current calendar, time zone or locale | [business-models](business-models.md) |
+| `real-clock` | Only a composition root reads the system clock; other code gets the time through `now: @Sendable () -> Date`, a `Date` parameter or the ledger session. Counted per folder of each module in `Sources`; the five lower modules stay at zero | [0070-clock](adr/0070-clock.md) |
 | `core-codable` | Core domain records do not conform to `Codable` | [business-models](business-models.md) |
 | `core-sendable` | Each public Core type is `Sendable` | [numerical-contracts](numerical-contracts.md) |
 | `quantized-public-init` | `QuantizedDecimal` and `QuantizedMoney` have no public initializer | [numerical-contracts](numerical-contracts.md) |
@@ -166,7 +167,7 @@ sample.
 | `doc-links` | Each relative link in a guide or document has a target | [rules](rules.md) |
 | `privacy-reasons` | A shipped file that uses a required-reason API has its category in the privacy manifest | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `motion-tokens` | The motion token table equals `Motion.swift` | [10-motion-and-feedback](design/spec/10-motion-and-feedback.md) |
-| `workflow-jobs` | CI skips draft, fork and bot pull requests, hydrates LFS only in Apple jobs, uses no `build-gate` and keeps diagnostics under `always()` | [ci](ci.md) |
+| `workflow-jobs` | Apple CI checks draft and ready pull requests from this repository and reports each pull request in `Merge gate`. The gate fails for forks. Only jobs that need graphics hydrate LFS. Hosted jobs run without `build-gate` and keep diagnostics under `always()`. | [ci](ci.md) |
 | `app-packages` | The app targets link only the local `Veyrandi` package | [ci](ci.md) |
 | `catalog-russian` | Each translatable catalog key has a Russian value with its plural forms | [11-iphone-ipad-accessibility-and-localization](design/spec/11-iphone-ipad-accessibility-and-localization.md) |
 | `lumen-names` | Each Lumen name in the design documents is a type, member or file | [overview-visual-foundation](design/overview-visual-foundation.md) |
@@ -188,6 +189,7 @@ English text and `emoji` for both languages
 | Check | Rule | Home |
 | --- | --- | --- |
 | [config/module-imports.json](../config/module-imports.json) | Each `Sources` module imports only its allowed modules and frameworks | [module contracts](architecture/module-contracts.md) |
+| [config/deslop-please.allow](../config/deslop-please.allow) | No new folder cycle, type tangle, field leak, shallow module, wide directory or real clock in a test | [code quality](code-quality.md#structure) |
 | [.swiftlint.yml](../.swiftlint.yml) budgets | One file length for all production code; type, function and closure sizes, complexity, nesting, force operations | [code quality](code-quality.md#size-and-complexity-budgets) |
 | [tools/swift_comments.py](../tools/swift_comments.py) | Swift code has no comments; the comment count only goes down | [ADR 0001](adr/0001-no-code-comments.md) |
 | [tools/tests/test_swift_settings.py](../tools/tests/test_swift_settings.py) | `Package.swift` and `project.yml` use the same Swift version, upcoming features and `nonisolated` default isolation | [code quality](code-quality.md#tools-and-scope) |
@@ -200,6 +202,7 @@ English text and `emoji` for both languages
 | [tools/tests/test_ci_ios.py](../tools/tests/test_ci_ios.py), [test_ci_phase_budgets.py](../tools/tests/test_ci_phase_budgets.py), [test_test_lanes.py](../tools/tests/test_test_lanes.py) | Checkout keeps no credentials; CI phases keep their budgets; a lane refuses a missing filter | [CI](ci.md), [testing](testing.md) |
 | `gitleaks`, `zizmor`, `actionlint`, `ruff`, `shellcheck`, `plutil` | No secret in history; workflows are safe and valid; Python and shell tools are clean; the privacy manifests parse | [dependency security](dependency-security.md), [code quality](code-quality.md#python-and-shell-tools) |
 | [tools/git-hooks/commit_rules.py](../tools/git-hooks/commit_rules.py) | A Conventional subject; no `codex`; no `Co-Authored-By`; no CI-skip marker | [AGENTS](../AGENTS.md#work-and-authority) |
+| `permissions.deny` and `ask` in [.claude/settings.json](../.claude/settings.json), `forbidden` and `prompt` in [.codex/rules/veyrandi.rules](../.codex/rules/veyrandi.rules), [tools/tests/test_harness_consistency.py](../tools/tests/test_harness_consistency.py) | Both clients refuse `axe agent` and the direct OpenSpec CLI, and ask before a force push | [agent workflow](agent-workflow.md#shared-automation) |
 
 Product behavior that a person can see, such as what a sheet shows or how a total
 changes, is checked by the unit, UI and screenshot tests and by the OpenSpec
@@ -221,6 +224,7 @@ the reason says why no check is possible.
 | Test value, meaningful assertions, stopping, prepared books, system controls found by label, snapshot inspection before comparison | [testing](testing.md) | Judgment on test design; a text pattern gives false findings |
 | A coverage floor never goes down; only an adapter that needs a live Apple service is excluded | [testing](testing.md) | Needs the base revision and a judgment on the adapter; `verify-coverage.py` checks the floor value |
 | Add a module or interface only for a current use; no business rules in adapters; App Intents use the same commands; a view-destination link only in a sheet stack; one writer for a session; an FX adapter throws only `FXError`; a sheet is not on a `Section`; a pushed currency list | [module contracts](architecture/module-contracts.md), [application structure](architecture/application-structure.md), [ADRs](adr/) | Needs type and call-graph meaning; a text pattern cannot see the context |
+| A `VeyrandiUI` piece goes to `Ledger`, `Amounts` or `Records` only when it has no screen and no feature session and two or more features use it | [0072-ui-folder-order](adr/0072-ui-folder-order.md) | Judgment on what a screen and a shared piece are; the `module-cycle` check finds only a new tie |
 | Which values are user data in a log, generic notification text, no credential in a DTO, the recovery kit never leaves the device, invitation secrets in memory, tests use a file Keychain, a key only in a header, advisory and allowlist exceptions | [execution and privacy](architecture/execution-and-privacy.md), [security and recovery](architecture/security-and-recovery.md), [dependency security](dependency-security.md) | Needs a data-flow review; `console-log`, `log-public-value`, `keychain-scope` and `insecure-crypto` check the patterns |
 | No business tools, no merchant logos, no image sharing of a day, no clock image for a work equivalent, the first-release widget set, an extension only for a selected need, Liabilities and not Debts as the tile name, sentence case, fixed names, lowercase вы, the U+2212 minus | [product decisions](product-decisions.md), [spec 02](design/spec/02-native-foundation-and-identity.md), [widgets](design/spec/16-widgets.md) | Scope and wording judgment: the same words are correct in other places |
 | Typography sizes, Lumen constants and mood limits, widget figure sizes, iPad thresholds, sticker and layout values | [spec 02](design/spec/02-native-foundation-and-identity.md), [overview foundation](design/overview-visual-foundation.md), [spec 09](design/spec/09-visual-system.md), [widgets](design/spec/16-widgets.md) | The spec records values that the owner tunes on the device; the code constant is the source, and the design review compares the result |

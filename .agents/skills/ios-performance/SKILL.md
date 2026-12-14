@@ -37,7 +37,6 @@ request and the required access; the repository has no paid developer account.
 | URLSession cost, timeouts, connectivity, request metrics | [Networking](references/networking.md) |
 | Hot loops, exact arithmetic cost, collections, generics, dispatch | [Swift code](references/swift-code.md) |
 | View updates, identity, lists, hitches in SwiftUI | `swiftui-expert-skill` performance references and trace scripts; `swiftui-pro` for review |
-| Isolation, actor hops, task lifetime | `swift-concurrency` |
 | Motion smoothness and animation hitches | `ios-motion-review` |
 
 ## Product changes

@@ -44,6 +44,28 @@
             }
         }
 
+        @Test func hiddenRowsKeepOneNumberPerSourceAndSpeakEachDate() throws {
+            let other = EntityID<Subscription>()
+            let numbers = NativePlanNumbers(subscriptions: [owner, other], payments: [rule])
+            let reordered = NativePlanNumbers(subscriptions: [other, owner], payments: [rule])
+            let text = NativePlannedText(locale: locale, hidden: true, numbers: numbers)
+            let first = try charge(on: today)
+            let next = try charge(on: today.adding(days: 7))
+            let firstName = text.name(first)
+            #expect(firstName == "Subscription 1" || firstName == "Subscription 2")
+            #expect(firstName == text.name(next))
+            #expect(firstName == reordered.subscription(owner, locale: locale))
+            #expect(firstName != numbers.subscription(other, locale: locale))
+            #expect(try text.name(payment()) == "Repeating payment 1")
+            for item in [first, next, try payment()] {
+                let label = text.accessibilityLabel(item, today: today)
+                #expect(label.contains(text.date(item.date)))
+                #expect(!label.contains("Netflix"))
+                #expect(!label.contains("Rent"))
+                #expect(!label.contains("€"))
+            }
+        }
+
         @Test func hiddenDayKeepsTheScheduleAndDropsTheTotal() throws {
             let text = NativePlannedText(locale: locale, hidden: true)
             let day = try NativePlannedDay(date: today, items: [try payment(), try charge(on: today)])
@@ -155,7 +177,7 @@
             #expect(NativeAnalyticsSession.firstWeekday(referenceDate: nil, locale: monday) == 1)
         }
 
-        @Test func aDenseSpokeRingUsesTheList() {
+        @MainActor @Test func aDenseSpokeRingUsesTheList() {
             #expect(NativeRadialPlanChart.targetsFit(4, width: 280))
             #expect(!NativeRadialPlanChart.targetsFit(12, width: 280))
             #expect(NativeRadialPlanChart.targetsFit(12, width: 372))

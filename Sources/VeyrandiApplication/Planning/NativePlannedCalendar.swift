@@ -182,10 +182,11 @@ public struct NativeSubscriptionMonthCostRow: Hashable, Sendable, Identifiable {
     public let name: String
     public let date: FinancialDate
     public let amount: Money
-    public let chargeCount: Int
+    public let charges: [NativeSubscriptionCharge]
     public let percent: Int?
 
     public var id: EntityID<Subscription> { subscriptionID }
+    public var chargeCount: Int { charges.count }
 }
 
 public struct NativeSubscriptionMonthCost: Hashable, Sendable {
@@ -212,7 +213,7 @@ public struct NativeSubscriptionMonthCost: Hashable, Sendable {
             if lhs.date != rhs.date { return lhs.date < rhs.date }
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
-        let percents = try NativeOverviewShares.allocate(ranked.map { ExactRational($0.amount.amount) }, scale: 0)
+        let percents = try PercentageAllocation.allocate(ranked.map { ExactRational($0.amount.amount) }, scale: 0)
         let rows = ranked.indices.map { index in
             ranked[index].with(percent: percents.flatMap { Int($0[index].canonicalString) })
         }
@@ -229,14 +230,13 @@ public struct NativeSubscriptionMonthCost: Hashable, Sendable {
         else { return nil }
         return .init(
             subscriptionID: expansion.subscriptionID, name: expansion.name, date: first.date,
-            amount: try expansion.total(in: currency), chargeCount: expansion.charges.count, percent: nil)
+            amount: try expansion.total(in: currency), charges: expansion.charges, percent: nil)
     }
 }
 
 extension NativeSubscriptionMonthCostRow {
     fileprivate func with(percent: Int?) -> NativeSubscriptionMonthCostRow {
         .init(
-            subscriptionID: subscriptionID, name: name, date: date, amount: amount, chargeCount: chargeCount,
-            percent: percent)
+            subscriptionID: subscriptionID, name: name, date: date, amount: amount, charges: charges, percent: percent)
     }
 }

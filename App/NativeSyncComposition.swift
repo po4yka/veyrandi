@@ -15,6 +15,13 @@ enum NativeSyncComposition {
         _ example: (() async throws -> Void)?, open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) throws -> NativeSyncSession? {
         let selected = configurations.selected
+        #if DEBUG
+            if let ledger = ledgers.session, selected.isolatedNamespace != nil,
+                let stage = NativeSyncSyntheticScene.stage
+            {
+                return synthetic(stage, ledger: ledger, repository: ledgers.services.ledger, configuration: selected)
+            }
+        #endif
         guard let ledger = ledgers.session, example == nil, selected.isolatedNamespace == nil else { return nil }
         return NativeSyncSession(
             engine: try engine(
@@ -35,8 +42,10 @@ enum NativeSyncComposition {
     ) throws -> NativeSyncEngine {
         try NativePersonalSyncComposition.engine(
             spaceID: spaceID, repository: repository, root: configuration.rootURL,
-            deviceID: configuration.deviceID, name: UIDevice.current.model)
+            deviceID: configuration.deviceID, name: deviceName)
     }
+
+    private static var deviceName: String { UIDevice.current.model }
 
     private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
         NativePersonalSyncComposition.sharing(root: configuration.rootURL)
@@ -62,7 +71,7 @@ enum NativeSyncComposition {
             #endif
         }
         let session = NativeSharingSession(
-            spaceID: selected.activeSpaceID, bookName: bookName, service: service
+            spaceID: selected.activeSpaceID, bookName: bookName, service: service, now: Date.init
         ) { link in
             await joinSharedBook(link, service: service, registry: registry, open: open)
         }
@@ -85,9 +94,16 @@ enum NativeSyncComposition {
         _ link: NativeSharingInvitationLink, service: NativeSharingService, registry: SwiftDataLocalDataRegistry,
         open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) async -> NativeSharingError? {
+        let creation: NativeReviewedLocalBookCreation?
+        let joinedCloud: Bool
         do {
             let held = try await registry.read().books.contains { $0.spaceID == link.spaceID }
-            try await service.join(link, localBook: held, at: Date())
+            creation =
+                held
+                ? nil
+                : try await registry.prepareSyncedCreation(
+                    spaceID: link.spaceID, name: link.bookName)
+            joinedCloud = try await service.join(link, localBook: held, at: Date())
         } catch {
             return error as? NativeSharingError ?? .transport
         }
@@ -95,14 +111,20 @@ enum NativeSyncComposition {
             let books = try await registry.read()
             if books.books.contains(where: { $0.spaceID == link.spaceID }) {
                 await open(books)
+            } else if let creation {
+                await open(try await registry.createSyncedBook(creation, at: Date()).registry)
             } else {
-                let review = try await registry.prepareSyncedCreation(spaceID: link.spaceID, name: link.bookName)
-                await open(try await registry.create(review, at: Date()).registry)
+                throw DomainValidationError.conflict
             }
             return nil
         } catch {
             do {
-                try await service.leave(spaceID: link.spaceID, at: Date())
+                let current = try await registry.read()
+                if current.books.contains(where: { $0.spaceID == link.spaceID }) {
+                    await open(current)
+                    return nil
+                }
+                try await service.discardJoin(link, leaveCloud: joinedCloud)
             } catch {
                 NativeFailureLog.record("leave after failed join", error)
             }
@@ -138,7 +160,7 @@ enum NativeSyncComposition {
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
         do {
             let engine = try engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
-            return .success(try await registry.joinSyncedBook(kit, using: engine))
+            return .success(try await registry.joinSyncedBook(kit, using: engine, now: Date.init))
         } catch {
             return .failure(error as? NativeSyncError ?? .transport)
         }
@@ -147,6 +169,29 @@ enum NativeSyncComposition {
 
 #if DEBUG
     extension NativeSyncComposition {
+        fileprivate static func synthetic(
+            _ stage: NativeSyncSyntheticScene.Stage, ledger: NativeLedgerSession,
+            repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
+        ) -> NativeSyncSession {
+            let engine = NativeSyncSyntheticScene.engine(
+                spaceID: configuration.activeSpaceID, ledger: repository, root: configuration.rootURL,
+                deviceID: configuration.deviceID, name: deviceName)
+            let session = NativeSyncSession(engine: engine, ledger: ledger) { _ in .notContinued }
+            Task {
+                do {
+                    if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
+                        UIPasteboard.general.setItems(
+                            [[UIPasteboard.typeAutomatic: code]],
+                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(600)])
+                    }
+                } catch {
+                    NativeFailureLog.record("synthetic sync scene", error)
+                }
+                await session.load()
+            }
+            return session
+        }
+
         fileprivate static func syntheticViewer(_ configuration: NativeStoreConfiguration) -> NativeSharingService? {
             let arguments = ProcessInfo.processInfo.arguments
             guard arguments.contains("-native-test-shared-viewer") else { return nil }
@@ -245,7 +290,7 @@ enum NativeLedgerComposition {
             planningDraftStore: NativePlanningDraftWriteComposition.store(
                 repository.planningDrafts, configuration: configuration),
             executor: repository.executor,
-            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID)
+            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID, now: Date.init)
     }
 
     static func exportServices(deliveries: SwiftDataDeferredDeliveryStore) -> NativeDataExportServices {

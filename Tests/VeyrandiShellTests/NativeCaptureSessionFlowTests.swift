@@ -200,7 +200,7 @@ struct NativeCaptureSessionFlowTests {
             repository: repository, draftStore: drafts, entryDefaultsStore: defaults, reviewStore: reviews,
             planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews), spaceID: space,
-            deviceID: UUID())
+            deviceID: UUID(), now: Date.init)
         let onDeviceScript = ExtractionScript(onDevice), cloudScript = ExtractionScript(cloudOutcomes)
         let routing = cloud.map { cloud in
             NativeCaptureFixedRouting(
@@ -243,11 +243,12 @@ struct NativeCaptureSessionFlowTests {
         #expect(harness.session.cloud == nil)
     }
 
-    @Test func unreadableDefaultsChooseTheFirstActiveAccount() async throws {
+    @Test func unreadableDefaultsRequireAnExplicitAccount() async throws {
         let harness = try harness()
         await harness.defaults.failRead(true)
         await harness.session.loadDefaults()
-        #expect(harness.session.unitID == euro.unitID)
+        #expect(harness.session.unitID == nil)
+        #expect(harness.session.failure == .noAccount)
     }
 
     @Test func cloudRouteChosenAsTheAIRouteStartsTheCaptureOnceOnIt() async throws {
@@ -572,6 +573,24 @@ struct NativeCaptureSessionFlowTests {
 }
 
 extension NativeCaptureSessionFlowTests {
+    @Test func missingOrRemovedAccountKeepsReviewUnselectedUntilThePersonChooses() async throws {
+        for removed in [false, true] {
+            let harness = try harness(onDevice: [.result(items([("Coffee", "4.50", nil)]))])
+            let defaults = try NativeEntryDefaults(
+                defaultUnits: removed ? [.init(spaceID: space, id: NativeAccountSetup().unitID)] : [])
+            _ = try await harness.defaults.save(defaults, expectedRevision: .initial)
+            await review(harness.session)
+            #expect(harness.session.unitID == nil)
+            #expect(harness.session.selected.isEmpty)
+            await harness.session.save(today: today, locale: locale)
+            #expect(harness.session.failure == .noAccount)
+            #expect(await harness.repository.book.events.isEmpty)
+            harness.session.selectUnit(euro.unitID)
+            #expect(harness.session.failure == nil)
+            #expect(harness.session.selectedReadyCount == 1)
+        }
+    }
+
     @Test func reviewEditsChangeOnlyTheChosenCard() async throws {
         let harness = try harness(
             onDevice: [
@@ -586,6 +605,9 @@ extension NativeCaptureSessionFlowTests {
         let session = harness.session
         let coffee = try #require(session.cards.first { $0.item.name == "Coffee" })
         let taxi = try #require(session.cards.first { $0.item.name == "Taxi" })
+        #expect(session.unitID == nil)
+        #expect(session.selected.isEmpty)
+        session.selectUnit(euro.unitID)
         #expect(session.unitID == euro.unitID)
         #expect(session.selected == [coffee.id, taxi.id], "A card without an amount starts unchecked")
         #expect(session.selectedReadyCount == 2)

@@ -62,7 +62,8 @@ extension NativeRestorePreparationAbandonmentTests {
         let restored = try await registry.executeRetained(fixture.review, intent: intent, at: Date())
         let book = try #require(restored.receipt.destinations.first).book
         let repository = try SwiftDataLedgerRepository(
-            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner)
+            storeURL: book.ledgerURL(in: fixture.disk.root), spaceID: book.spaceID, localOwner: fixture.owner,
+            clock: Date.init)
         let source = try await repository.read(spaceID: book.spaceID)
         let deletion = try await registry.prepareDeletion(
             source: source.basis, replacementSpaceID: fixture.source.basis.spaceID)

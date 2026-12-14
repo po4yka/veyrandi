@@ -13,7 +13,7 @@ the decisions here. Each entry names the file that holds the code.
 
 - Day spending is nil for a day after today and when a missing rate leaves the sum incomplete. (`Sources/VeyrandiApplication/Story/NativeCalendarMonth.swift`)
 - NativeCalendarMonth.make needs a report that covers the whole month. firstWeekday counts as Calendar does, with 1 for Sunday. (`Sources/VeyrandiApplication/Story/NativeCalendarMonth.swift`)
-- A financial date is a calendar day of the zone of the person, not of UTC. (`Sources/VeyrandiApplication/Story/NativeStoryMonth.swift`)
+- A financial date is a calendar day of the zone of the person, not of UTC. (`Sources/VeyrandiApplication/Ledger/NativeStoryMonth.swift`)
 
 ### VeyrandiApplication: Month story
 

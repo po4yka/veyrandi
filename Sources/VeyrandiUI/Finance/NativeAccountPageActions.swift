@@ -151,7 +151,7 @@
             Task {
                 guard !ledger.isSaving else { return }
                 guard let read = ledger.financialRead else { failed = true; return }
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 do {
                     let command = try make(read.ledger, instant)
                     failed = await !ledger.commitOnce(command, expectedBasis: read.basis, at: instant)
@@ -215,9 +215,9 @@
         private func add(_ code: String) async {
             guard !ledger.isSaving else { return }
             guard let read = ledger.financialRead, let currency = Currency(supportedCode: code),
-                let today = NativeFinancialDay.current(referenceDate)
+                let today = ledger.financialDay(referenceDate)
             else { failed = true; return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let command = try NativeAccountManagement.addUnit(
                     currency, to: account.id, opened: today, unitID: .init(), book: read.ledger,

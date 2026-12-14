@@ -15,7 +15,7 @@
                 Section {
                     sectionContent(session)
                 } header: {
-                    Text.shell("Appearance").foregroundStyle(Color.primary)
+                    Text.shell("Display and effects").foregroundStyle(Color.primary)
                         .accessibilityIdentifier("native.settings.appearance.header")
                 }
             }
@@ -43,7 +43,7 @@
                 }
             } label: {
                 HStack(spacing: 12) {
-                    Image(icon.preview, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
+                    Image(icon.previewName, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
                     Text.shell(icon.name).foregroundStyle(Color.primary)
                     Spacer()
                     if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
@@ -60,7 +60,7 @@
                 Text.shell("Light").tag(NativeAppearanceMode.light)
                 Text.shell("Dark").tag(NativeAppearanceMode.dark)
             } label: {
-                Text.shell("Appearance")
+                Text.shell("Theme")
             }
             .pickerStyle(.menu)
             .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
@@ -136,13 +136,7 @@
             switch self {
             case .dollarSign: "Dollar sign"
             case .noSign: "No sign"
-            }
-        }
-
-        var preview: String {
-            switch self {
-            case .dollarSign: "AppIconDollarSign"
-            case .noSign: "AppIconNoSign"
+            case .spindle: "Spindle"
             }
         }
     }

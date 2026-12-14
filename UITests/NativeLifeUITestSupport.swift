@@ -17,6 +17,59 @@ extension XCTestCase {
         XCTAssertTrue(app.shellElement(page).waitForExistence(timeout: shellTimeout), "\(page) must open.")
     }
 
+    func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
+        let form = app.collectionViews["native.purchases.inputForm"]
+        revealInForm(element, in: form, upward: upward, attempts: 20) {
+            var visible = app.windows.firstMatch.frame
+            if let keyboard = try? app.keyboards.firstMatch.snapshot(), keyboard.frame.intersects(visible) {
+                visible.size.height = keyboard.frame.minY - visible.minY
+            }
+            if let top = app.visibleNavigationBarBottom() {
+                visible = visible.intersection(
+                    CGRect(x: visible.minX, y: top, width: visible.width, height: max(0, visible.maxY - top)))
+            }
+            return visible
+        }
+    }
+
+    func revealInForm(
+        _ element: XCUIElement, in form: XCUIElement, upward: Bool = false, attempts: Int,
+        horizontalPosition: CGFloat = 0.5, viewport: () -> CGRect
+    ) {
+        guard form.waitForExistence(timeout: shellTimeout) else { return XCTFail("The form must be open.") }
+        var previous: Data?
+        var backwards = upward
+        var turned = false
+        for step in 0...attempts {
+            let bounds = form.frame
+            let visible = bounds.intersection(viewport())
+            guard visible.height > 44 else { return XCTFail("The form is covered.") }
+            let target = try? element.snapshot().frame
+            if let target, !target.isEmpty, visible.contains(target), element.isHittable { return }
+            guard step < attempts else { break }
+            let screen = form.screenshot().pngRepresentation
+            if previous == screen {
+                if turned { break }
+                backwards.toggle()
+                turned = true
+            } else if let target, !target.isEmpty {
+                backwards = target.midY < visible.midY
+            }
+            previous = screen
+            let reach = visible.height * 0.45
+            let distance = target.map { min(reach, max(44, abs($0.midY - visible.midY))) } ?? reach
+            let delta = backwards ? distance : -distance
+            let start = form.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(
+                    dx: visible.minX + visible.width * horizontalPosition - bounds.minX,
+                    dy: visible.midY - bounds.minY - delta / 2))
+            start.press(
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: delta)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTFail("The control is not reachable inside the form: \(element)")
+    }
+
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         var barDrag = inSheet
         for step in 0..<16 {

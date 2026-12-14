@@ -3,13 +3,40 @@ import XCTest
 
 @MainActor
 final class NativeEntryTests: XCTestCase {
-    func testNewBookWeekTilesSayThereAreNoRecords() async {
+    func testNewBookShowsAccountAndOpensFirstGoalDirectly() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        let week = app.buttons["native.overview.tile.week"]
-        XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["No records this week"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["No spending yet"].exists)
-        capture(app, name: "Empty week tiles")
+        XCTAssertTrue(app.shellElement("native.accounts.add").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
+        XCTAssertFalse(app.buttons["native.overview.tile.topSpending"].exists)
+        XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
+        let goal = app.buttons["native.overview.tile.goals"]
+        revealNativeOverview(goal, in: app)
+        goal.tap()
+        let name = app.textFields["native.goal.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        capture(app, name: "First goal in a new book")
+        name.tap()
+        name.typeText("Trip")
+        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
+        let target = app.textFields["native.goal.amount"]
+        target.tap()
+        target.typeText("300")
+        let save = app.buttons["native.goal.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        save.tap()
+        let saved = app.shellElement("native.goal.saved")
+        XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.goal.done"]
+        let confirmed = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(confirmed)
+        guard confirmed else { return }
+        capture(app, name: "First goal confirmation above the refreshed Overview")
+        done.tap()
+        XCTAssertTrue(saved.waitForNonExistence(timeout: shellTimeout))
+        revealNativeOverview(goal, in: app)
+        XCTAssertTrue(goal.label.contains("Trip"), goal.label)
     }
 
     func testManualCancelKeepsIncompleteRawInputUntilExplicitDiscard() async {
@@ -80,7 +107,12 @@ final class NativeEntryTests: XCTestCase {
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.50")
+        amount.tap(); amount.typeText("0")
+        let error = app.staticTexts["native.entry.amount.error"]
+        XCTAssertTrue(error.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        amount.typeText(".50")
+        XCTAssertTrue(error.waitForNonExistence(timeout: shellTimeout))
         let save = app.shellElement("native.entry.save")
         XCTAssertTrue(save.isEnabled)
         capture(app, name: "Native Entry form EN")
@@ -89,7 +121,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.entry.done"].exists)
         XCTAssertFalse(app.buttons["native.entry.cancel"].exists)
-        XCTAssertFalse(app.buttons["Choose method"].exists)
+        XCTAssertFalse(app.buttons["native.entry.method"].exists)
         capture(app, name: "Native Entry Saved EN")
         app.shellElement("native.entry.another").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
@@ -223,6 +255,13 @@ final class NativeEntryTests: XCTestCase {
         setShellSwitch(hidden, to: "1")
         XCTAssertEqual(hidden.value as? String, "1")
         app.buttons["shell.sheet.close"].tap()
+        app.shellElement("shell.toolbar.add").tap()
+        let reveal = app.buttons["native.entry.showAmounts"]
+        showCoreControl(reveal, in: app)
+        XCTAssertTrue(reveal.isHittable)
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent.")).count, 0)
+        app.buttons["shell.sheet.close"].tap()
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).firstMatch.tap()
@@ -241,12 +280,15 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
         guard inputDone.exists else { return }
         inputDone.tap()
-        XCTAssertFalse((amount.value as? String ?? "").contains("20.00"))
+        XCTAssertEqual(amount.value as? String, "Amount hidden")
         XCTAssertTrue(save.isEnabled, "Remasking must retain the replacement for explicit Save.")
         let correctedReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(correctedReady); save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["€20.00"].exists)
+        XCTAssertEqual(app.staticTexts["native.entry.saved.amount"].label, "Amount hidden")
+        XCTAssertTrue(app.navigationBars["Saved"].exists)
+        XCTAssertFalse(app.navigationBars["Expense"].exists)
         capture(app, name: "Hidden Edit explicit replacement Saved EN")
     }
 
@@ -269,6 +311,10 @@ final class NativeEntryTests: XCTestCase {
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.entry.saved.amount"].label.contains("102.00"))
+        XCTAssertTrue(app.staticTexts["native.entry.saved.fee"].label.contains("2.00"))
+        XCTAssertTrue(app.staticTexts["native.entry.saved.received"].label.contains("100.00"))
+        capture(app, name: "Accepted transfer and fee EN")
         app.buttons["native.entry.done"].tap()
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
@@ -296,7 +342,8 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
         capture(app, name: "Native full form unassigned default EN")
         app.buttons["native.entry.cancel"].tap()
-        app.buttons["Discard draft"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["Discard draft"].exists)
         await setEntryMode("Choose method", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -508,18 +555,12 @@ extension NativeEntryTests {
 
     private func revealRussianTransferField(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let field = app.textFields[identifier]
-        let list = app.collectionViews.firstMatch
-        for _ in 0..<8 {
-            let window = app.windows.firstMatch.frame
-            guard let top = app.visibleNavigationBarBottom() else { break }
+        revealInForm(field, in: app.collectionViews["native.entry.form"], attempts: 8, horizontalPosition: 0.02) {
+            guard let top = app.visibleNavigationBarBottom() else { return .zero }
             let bottom = app.buttons["native.entry.save"].frame.minY
-            let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
-            if field.exists, field.isHittable, !field.frame.isEmpty, viewport.contains(field.frame) { return field }
-            if field.exists, field.frame.minY < top { list.swipeDown() } else { list.swipeUp() }
+            let window = app.windows.firstMatch.frame
+            return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         }
-        XCTFail(
-            "The complete transfer field must be reachable within eight native scroll movements: \(identifier); "
-                + "navigation bars: \(app.navigationBarFacts)")
         return field
     }
 
@@ -750,7 +791,7 @@ extension NativeEntryTests {
     ) -> Bool {
         let queries = [
             bar.buttons.matching(identifier: "native.entry.cancel"),
-            bar.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ")),
+            bar.buttons.matching(identifier: "native.entry.method"),
         ]
         let barPixels = ShellTextReading.pixelFrame(bar.frame, scale: scale)
         var valid = true
@@ -765,7 +806,7 @@ extension NativeEntryTests {
             let target = ShellTextReading.pixelFrame(frame, scale: scale)
             let clear = actionFrames.allSatisfy { !target.intersects(ShellTextReading.pixelFrame($0, scale: scale)) }
             let ready = command.isEnabled && command.isHittable && finite && !frame.isEmpty
-            XCTAssertTrue(ready, "Existing native Cancel and Choose method must remain actionable.")
+            XCTAssertTrue(ready, "Existing native Cancel and Entry method must remain actionable.")
             XCTAssertTrue(barPixels.contains(target), "Existing native commands must remain wholly inside their bar.")
             XCTAssertTrue(clear, "Done and Save must not overlap existing native commands.")
             valid = valid && ready && barPixels.contains(target) && clear

@@ -66,7 +66,7 @@
                         busy = true
                         Task {
                             saved = await ledger.commit(
-                                review.command, expectedBasis: review.basis, at: Date())
+                                review.command, expectedBasis: review.basis, at: ledger.now())
                             busy = false
                         }
                     } label: {

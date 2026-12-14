@@ -7,7 +7,7 @@
   "ai-sparkle-symbol": {},
   "approx-space": {
     "App": 1,
-    "Sources/VeyrandiUI": 6
+    "Sources/VeyrandiUI": 5
   },
   "audio-file-write": {},
   "color-picker": {},
@@ -25,7 +25,7 @@
   "corner-radius-literal": {
     "App": 1,
     "Sources/VeyrandiUI": 19,
-    "Widgets": 3
+    "Widgets": 2
   },
   "data-migration": {},
   "debug-only-file": {},
@@ -36,7 +36,7 @@
   },
   "device-idiom": {
     "App": 1,
-    "Sources/VeyrandiUI": 2
+    "Sources/VeyrandiUI": 1
   },
   "direct-haptic": {
     "Sources/VeyrandiUI": 2
@@ -71,7 +71,7 @@
   },
   "mac-ui-import": {},
   "minimum-scale-factor": {
-    "Sources/VeyrandiUI": 4,
+    "Sources/VeyrandiUI": 3,
     "Widgets": 1
   },
   "model-container-owner": {},
@@ -87,6 +87,7 @@
   "overview-install-owner": {},
   "pasteboard-local-only": {},
   "quantized-public-init": {},
+  "real-clock": {},
   "runtime-type-name": {},
   "screen-blur": {
     "Sources/VeyrandiUI": 1
@@ -94,11 +95,10 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 7,
-    "Sources/VeyrandiUI": 160,
+    "Sources/VeyrandiUI": 156,
     "Widgets": 17
   },
   "static-shared": {
-    "Sources/VeyrandiApplication": 1,
     "Sources/VeyrandiIntegrations": 1,
     "Sources/VeyrandiUI": 2
   },
@@ -113,20 +113,19 @@
     "Sources/VeyrandiApplication": 55,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
-    "Tests": 9,
+    "Tests": 8,
     "Widgets": 1
   },
   "system-text-style": {
     "App": 1,
     "Mac": 10,
-    "Share": 1,
-    "Sources/VeyrandiUI": 228,
-    "Widgets": 29
+    "Sources/VeyrandiUI": 223,
+    "Widgets": 27
   },
   "system-text-weight": {
     "App": 1,
     "Mac": 3,
-    "Sources/VeyrandiUI": 100,
+    "Sources/VeyrandiUI": 98,
     "Widgets": 19
   },
   "tap-gesture": {

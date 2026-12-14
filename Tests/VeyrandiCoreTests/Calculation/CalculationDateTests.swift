@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -7,7 +8,7 @@ struct CalculationDateTests {
         let original = try fixture.input(amount: "20")
         let roles = try DateRoles(
             financialDate: fixture.day.adding(days: 1),
-            bank: BankDateRoles(booking: fixture.day))
+            bank: BankDateRoles(booking: fixture.day), recordedAt: Date(timeIntervalSince1970: 0))
         let input = try ResolvedCalculationInput(
             record: original.record, metadata: original.metadata,
             readBasis: fixture.readBasis,
@@ -22,7 +23,9 @@ struct CalculationDateTests {
         let fixture = try CalculationFixture()
         let original = try fixture.input(amount: "20")
         let end = try fixture.day.adding(days: 6)
-        let roles = try DateRoles(financialDate: end.adding(days: 1), bank: BankDateRoles(booking: fixture.day))
+        let roles = try DateRoles(
+            financialDate: end.adding(days: 1), bank: BankDateRoles(booking: fixture.day),
+            recordedAt: Date(timeIntervalSince1970: 0))
         let input = try ResolvedCalculationInput(
             record: original.record, metadata: original.metadata,
             readBasis: fixture.readBasis,

@@ -49,10 +49,26 @@ final class NativePlannedCalendarTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeDown() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(row.label.hasPrefix("Repeating payment, Planned, not paid"), row.label)
+        XCTAssertTrue(row.label.hasPrefix("Repeating payment 1, "), row.label)
+        XCTAssertTrue(row.label.hasSuffix(", Planned, not paid"), row.label)
         XCTAssertFalse(row.label.contains("100"), row.label)
         XCTAssertFalse(app.staticTexts["Rent 900"].exists)
         attach(app, "Hidden agenda")
+    }
+
+    func testActiveGoalPrecedesAnEmptyWeek() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cash", opening: "500").goal("Trip", target: "100"),
+            ShellLaunch.english)
+        selectShellRoot(.planning, in: app)
+        let goal = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.goal.row.", "Trip")
+        ).firstMatch
+        let week = app.buttons["native.planning.agenda.expand"]
+        XCTAssertTrue(goal.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThan(goal.frame.maxY, week.frame.minY)
+        attach(app, "Goals and an empty week")
     }
 
     func testSelectingAnEmptyDayShowsItsMessage() async {
@@ -93,6 +109,33 @@ final class NativePlannedCalendarTests: XCTestCase {
         }
     }
 
+    func testRussianLargestTextFitsTheWeekAndItsNavigationAfterStepping() {
+        let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.russian + ShellLaunch.largestText + store)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let range = app.shellElement("native.planning.agenda.range")
+        XCTAssertTrue(range.waitForExistence(timeout: shellTimeout))
+        let first = range.label
+        let next = app.buttons["native.planning.agenda.next"]
+        let previous = app.buttons["native.planning.agenda.previous"]
+        let expand = app.buttons["native.planning.agenda.expand"]
+        let bounds = app.windows.firstMatch.frame
+        for control in [range, previous, next, expand] {
+            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+            XCTAssertGreaterThanOrEqual(control.frame.minX, bounds.minX)
+            XCTAssertLessThanOrEqual(control.frame.maxX, bounds.maxX)
+        }
+        next.tap()
+        expectation(for: NSPredicate(format: "label != %@", first), evaluatedWith: range)
+        waitForExpectations(timeout: shellTimeout)
+        XCTAssertGreaterThanOrEqual(range.frame.minX, bounds.minX)
+        XCTAssertLessThanOrEqual(range.frame.maxX, bounds.maxX)
+        XCTAssertTrue(previous.isHittable)
+        previous.tap()
+        XCTAssertTrue(waitForShell(range, property: "label", equals: first))
+    }
+
     func testLargestTextKeepsTheAgendaAndTheMonthUsable() {
         let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(ShellLaunch.english + ShellLaunch.largestText + store)
@@ -104,11 +147,27 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertLessThanOrEqual(rows.firstMatch.frame.maxX, app.windows.firstMatch.frame.maxX)
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
-        lifeReveal(expand, in: app)
-        for _ in 0..<4 { guard expand.frame.minY < 160 else { break }; app.swipeDown() }
+        for _ in 0..<8 {
+            if expand.exists, expand.isHittable, expand.frame.minY >= 160 { break }
+            app.swipeDown()
+        }
+        XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(expand.isHittable)
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))
+        let mode = app.shellElement("native.calendar.mode")
+        lifeReveal(mode, in: app, inSheet: true)
+        XCTAssertTrue(mode.isHittable)
+        mode.tap()
+        let recorded = app.buttons["Recorded"]
+        XCTAssertTrue(recorded.waitForExistence(timeout: shellTimeout))
+        recorded.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.recorded.total").waitForExistence(timeout: shellTimeout))
+        mode.tap()
+        let planned = app.buttons["Planned"]
+        XCTAssertTrue(planned.waitForExistence(timeout: shellTimeout))
+        planned.tap()
         let grid = app.shellElement("native.calendar.planned.grid")
         lifeReveal(grid, in: app, inSheet: true)
         XCTAssertTrue(grid.exists)

@@ -99,7 +99,7 @@
                 Button {
                     session.keepOnDevice(run: true)
                 } label: {
-                    Text.shell("Analyze on this iPhone instead")
+                    Text.shell("Analyze on this device instead")
                 }
                 .accessibilityIdentifier("native.capture.send.device")
             }
@@ -157,7 +157,7 @@
 
         private var sentence: String {
             let name = envelope.recipient.name
-            let rest = text("Everything else stays on this iPhone.")
+            let rest = text("Everything else stays on this device.")
             switch envelope.sent.first {
             case .transcript(let count):
                 return text("Your transcript, \(count) characters, goes to \(name).") + " " + rest

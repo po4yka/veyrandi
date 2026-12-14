@@ -69,17 +69,14 @@ public struct NativeAnalyticsEstimate: Hashable, Sendable {
     }
 
     init(rows: [FinancialReportRow], income: ExactQuantity, expense: ExactQuantity, currency: Currency) throws {
-        let converted = { (rows: [FinancialReportRow]) in
-            NativeOverviewQualification.usesConversion(rows, currency: currency)
-        }
-        let inflow = try converted(rows.filter(\.income)) || NativeOverviewQualification.wasRounded(income)
-        let outflow =
-            try converted(rows.filter { $0.expense || $0.refund })
-            || NativeOverviewQualification.wasRounded(expense)
+        let inflow =
+            try ReportQualification.usesConversion(rows.filter(\.income), currency: currency)
+            || ReportQualification.wasRounded(income)
+        let outflow = try ReportQualification.spending(expense, rows: rows)
         self.init(
             income: inflow, expense: outflow,
             difference: try inflow || outflow
-                || NativeOverviewQualification.wasRounded(income.subtracting(expense)))
+                || ReportQualification.wasRounded(income.subtracting(expense)))
     }
 }
 
@@ -107,7 +104,7 @@ public struct NativeAnalyticsContribution: Hashable, Sendable {
     public let first: ExactQuantity
     public let second: ExactQuantity
     public let change: ExactQuantity
-    public let isEstimated: Bool
+    public let estimates: NativeSpendingEstimates
     public let events: [EntityID<LedgerEvent>]
 }
 
@@ -118,7 +115,7 @@ public struct NativeAnalyticsWeekComparison: Hashable, Sendable {
     public let secondTotal: ExactQuantity
     public let change: ExactQuantity
     public let contributions: [NativeAnalyticsContribution]
-    public let isEstimated: Bool
+    public let estimates: NativeSpendingEstimates
     public let holdsImported: Bool
     public let firstLife: NativeLifeTimeReportParts
     public let secondLife: NativeLifeTimeReportParts
@@ -136,6 +133,8 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public let comparison: NativeAnalyticsWeekComparison?
     public let estimate: NativeAnalyticsEstimate
     public let gaps: [String]
+    public let missingRateRows: [FinancialReportRow]
+    public var hasUndatedRecords: Bool { gaps.contains { $0.hasPrefix("report-date:") } }
     public let life: NativeLifeTimeReportParts
     public let holdsImported: Bool
 }
@@ -164,6 +163,8 @@ public enum NativeAnalyticsProjection {
                 rows: report.rows, income: report.totals.income, expense: report.totals.netSpending,
                 currency: input.reportingCurrency),
             gaps: result.gaps,
+            missingRateRows: complete
+                ? [] : report.rows.filter { $0.value == nil && ($0.income || $0.expense || $0.refund) },
             life: .init(report: report),
             holdsImported: report.holdsImported)
     }
@@ -178,7 +179,7 @@ public enum NativeAnalyticsProjection {
 
     private static func accounts(report: FinancialReport, book: LedgerBook) throws -> [NativeAnalyticsAccountRow] {
         let names = Dictionary(uniqueKeysWithValues: book.accounts.map { ($0.id, $0.name) })
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        let refunds = NativeLifeTimeRefunds(ledger: report.read.source.ledger)
         let rows: [(row: NativeAnalyticsAccountRow, total: ExactQuantity)] = try report.grouped(by: .account)
             .compactMap { group in
                 guard case .account(let account?) = group.key, let name = names[account.id] else { return nil }
@@ -187,9 +188,7 @@ public enum NativeAnalyticsProjection {
                 let row = try NativeAnalyticsAccountRow(
                     accountID: account.id, name: name,
                     expense: spending.allSatisfy { $0.value != nil } ? group.netSpending : nil,
-                    isEstimated: NativeOverviewQualification.usesConversion(
-                        spending, currency: report.read.source.context.reportingCurrency)
-                        || NativeOverviewQualification.wasRounded(group.netSpending),
+                    isEstimated: ReportQualification.spending(group.netSpending, rows: spending),
                     events: NativeOverviewReportProjection.sources(spending),
                     life: .init(rows: spending, refunds: refunds))
                 return (row, group.netSpending)
@@ -262,10 +261,9 @@ public enum NativeAnalyticsProjection {
                 first: NativeOverviewReportProjection.categories(report: old, book: book),
                 second: NativeOverviewReportProjection.categories(report: new, book: book),
                 zero: ExactQuantity(value: .zero, unit: new.totals.netSpending.unit)),
-            isEstimated: NativeOverviewQualification.usesConversion(
-                old.rows + new.rows, currency: input.reportingCurrency)
-                || [old.totals.netSpending, new.totals.netSpending].contains(
-                    where: NativeOverviewQualification.wasRounded),
+            estimates: .init(
+                previous: ReportQualification.spending(old.totals.netSpending, rows: old.rows),
+                current: ReportQualification.spending(new.totals.netSpending, rows: new.rows)),
             holdsImported: old.holdsImported || new.holdsImported,
             firstLife: .init(report: old), secondLife: .init(report: new)
         )
@@ -283,7 +281,7 @@ public enum NativeAnalyticsProjection {
             guard !change.value.isZero else { return nil }
             return .init(
                 categoryID: id, name: new[id]?.name ?? old[id]?.name, first: before, second: after, change: change,
-                isEstimated: old[id]?.isEstimated == true || new[id]?.isEstimated == true,
+                estimates: .init(previous: old[id]?.isEstimated == true, current: new[id]?.isEstimated == true),
                 events: Set((old[id]?.eventIDs ?? []) + (new[id]?.eventIDs ?? []))
                     .sorted { $0.rawValue.uuidString < $1.rawValue.uuidString })
         }

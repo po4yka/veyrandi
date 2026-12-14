@@ -14,7 +14,7 @@ struct FinancialEngineReadTests {
 
     @Test func fundingAdapterDerivesCashFromLedgerInsteadOfCallerBalance() throws {
         let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let account = try Account(metadata: metadata, name: "Cash", type: .cash)
         let unit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .usd)
         let day = try FinancialDate(year: 2026, month: 10, day: 1)

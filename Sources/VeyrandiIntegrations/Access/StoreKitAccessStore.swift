@@ -101,7 +101,9 @@ public struct StoreKitAccessStore: NativeAccessStore {
     private static func renewal(of transaction: Transaction) async -> NativeAccessTransaction.Renewal? {
         guard transaction.productType == .autoRenewable else { return nil }
         guard let status = await transaction.subscriptionStatus else { return .subscribed }
-        guard status.transaction.unsafePayloadValue.productID == transaction.productID else { return .subscribed }
+        guard case .verified(let signed) = status.transaction, signed.productID == transaction.productID else {
+            return .subscribed
+        }
         switch status.state {
         case .subscribed: return .subscribed
         case .inGracePeriod:

@@ -5,13 +5,16 @@ extension NativeOverviewSampleLedger {
     func capitalOperations() throws -> [LedgerCommandOperation] {
         let debt = try Debt(
             id: .init(id(40)), metadata: metadata,
-            definition: .init(name: "Personal loan", direction: .owed, principal: Money("1920", currency: .eur)))
+            definition: .init(
+                name: dataset.name("Personal loan"), direction: .owed, principal: Money("1920", currency: .eur)))
         let debtPlan = try DebtPlan(
             debt: debt, opened: date(4, 1), policy: .init(accrual: .interestFree),
             repayment: .init(minimum: Money("250", currency: .eur)))
         let asset = try Asset(
             id: .init(id(41)), metadata: metadata,
-            definition: .init(name: "Global equity index fund", kind: .fund, unitName: "unit", quantityPrecision: 0))
+            definition: .init(
+                name: dataset.name("Global equity index fund"), kind: .fund, unitName: dataset.name("Fund unit"),
+                quantityPrecision: 0))
         let assetReference = ScopedReference<Asset>(spaceID: dataset.scope.spaceID, id: asset.id)
         let oldQuote = try PriceObservation(
             id: .init(id(42)), metadata: metadata, asset: assetReference,

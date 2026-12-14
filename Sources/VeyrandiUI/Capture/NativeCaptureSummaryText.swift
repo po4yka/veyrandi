@@ -11,9 +11,14 @@ struct NativeCaptureSummaryText {
     var attributed: AttributedString {
         let text = Localizer(locale: locale)
         guard !summary.entries.isEmpty else {
-            var empty = AttributedString(text("No drafts left."))
-            empty.foregroundColor = Color("ShellSecondaryLabel", bundle: .module)
-            return empty
+            let drafts = summary.count
+            if drafts == 0 && summary.notUnderstood == 0 { return connective(text("No drafts left.")) }
+            var result = drafts > 0 ? countPhrase(text) + "." : ""
+            if summary.notUnderstood > 0 {
+                if !result.isEmpty { result += " " }
+                result += text("\(summary.notUnderstood) not understood.")
+            }
+            return connective(result)
         }
         var result = connective(countPhrase(text) + ": ")
         let names = summary.entries.map { entry in
@@ -31,7 +36,7 @@ struct NativeCaptureSummaryText {
         var parts = names
         if summary.remaining > 0 { parts.append(connective(text("\(summary.remaining) more"))) }
         result.append(Self.joined(parts, locale: locale))
-        if let category = summary.categoryName {
+        if !hidden, let category = summary.categoryName {
             let joiner: String
             switch summary.count {
             case 1: joiner = " " + text(key: "capture.summary.in", "in") + " "

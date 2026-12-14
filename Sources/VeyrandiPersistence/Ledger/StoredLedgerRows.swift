@@ -4,16 +4,18 @@ import VeyrandiCore
 
 @Model
 final class StoredLedgerRecord {
-    #Unique<StoredLedgerRecord>([\.spaceID, \.section, \.position])
+    #Unique<StoredLedgerRecord>([\.spaceID, \.section, \.rowKey])
     var spaceID: UUID
     var section: String
+    var rowKey: String
     var position: Int
     var payload: Data
     var expandedSize: Int
 
-    init(spaceID: UUID, section: String, position: Int, payload: Data) {
+    init(spaceID: UUID, section: String, rowKey: String, position: Int, payload: Data) {
         self.spaceID = spaceID
         self.section = section
+        self.rowKey = rowKey
         self.position = position
         let packed = LedgerHistoryPayload.pack(payload, section: section)
         self.payload = packed.bytes
@@ -108,11 +110,13 @@ enum LedgerRows {
         try writer.update(
             "importedReceipts", old.execution.importedReceipts, book.execution.importedReceipts,
             LedgerWireImportedReceipt.init)
-        try writer.update(
-            "journal", old.journal, book.journal, from: command == nil ? 0 : old.journal.count, LedgerWireJournal.init)
+        try writer.identified(
+            "journal", (old.execution.journalRows, book.execution.journalRows), appendOnly: command != nil,
+            key: { $0.command.identity.operationID }, LedgerWireJournal.init)
         try writer.update("trash", old.trash, book.trash, LedgerWireTrash.init)
         try writer.update(
-            "revisions", old.revisions, book.revisions, from: command == nil ? 0 : old.revisions.count,
+            "revisions", old.execution.revisionRows, book.execution.revisionRows,
+            from: command == nil ? 0 : old.execution.revisionRows.count,
             LedgerWireRevision.init)
         header.generation = book.generation.rawValue
         header.token = UUID()
@@ -125,7 +129,19 @@ private struct LedgerRowWriter {
     let encoder = JSONEncoder()
 
     func events(from old: LedgerBook, to book: LedgerBook, command: LedgerCommand?) throws {
-        let addedEvents = book.events.count - old.events.count
+        let addedEvents = book.eventRows.count - old.eventRows.count
+        if addedEvents == 0, let command, command.operations.count == 1,
+            case .event(let event) = command.operations[0], let offset = old.position(of: event.id),
+            offset == book.position(of: event.id)
+        {
+            let row = try stored("events", id: event.id.rawValue)
+            guard row.position == offset else { throw LedgerPersistenceError.invalidArchive }
+            let packed = LedgerHistoryPayload.pack(
+                try encoder.encode(LedgerWireEvent(book.eventRows[offset])), section: "events")
+            row.payload = packed.bytes
+            row.expandedSize = packed.expandedSize
+            return
+        }
         let appendedEvents =
             command.map { command in
                 addedEvents == command.operations.count
@@ -133,8 +149,58 @@ private struct LedgerRowWriter {
                         if case .event = $0 { true } else { false }
                     }
             } ?? false
-        try update(
-            "events", old.events, book.events, from: appendedEvents ? old.events.count : 0, LedgerWireEvent.init)
+        try identified(
+            "events", (old.eventRows, book.eventRows), appendOnly: appendedEvents,
+            key: { $0.id.rawValue }, LedgerWireEvent.init)
+    }
+
+    func stored(_ section: String, id: UUID) throws -> StoredLedgerRecord {
+        let space = header.spaceID
+        let name = id.uuidString
+        let rows = try context.fetch(
+            FetchDescriptor<StoredLedgerRecord>(
+                predicate: #Predicate { $0.spaceID == space && $0.section == section && $0.rowKey == name }))
+        guard rows.count == 1, let row = rows.first else { throw LedgerPersistenceError.invalidArchive }
+        return row
+    }
+
+    func identified<Value, Wire: Encodable>(
+        _ section: String, _ change: (LedgerPages<Value>, LedgerPages<Value>), appendOnly: Bool,
+        key: (Value) -> UUID, _ wire: (Value) throws -> Wire
+    ) throws {
+        let space = header.spaceID
+        let (before, after) = change
+        let start = appendOnly ? before.count : 0
+        guard start <= after.count else { throw LedgerPersistenceError.invalidArchive }
+        var previous: [UUID: Int] = [:]
+        if !appendOnly {
+            for (offset, item) in before.enumerated() { previous[key(item)] = offset }
+        }
+        for position in start..<after.count {
+            let item = after[position]
+            let id = key(item)
+            if let offset = previous.removeValue(forKey: id) {
+                let changed = before[offset] != item
+                guard changed || position != offset else { continue }
+                let row = try stored(section, id: id)
+                row.position = position
+                if changed {
+                    let packed = LedgerHistoryPayload.pack(try encoder.encode(wire(item)), section: section)
+                    row.payload = packed.bytes
+                    row.expandedSize = packed.expandedSize
+                }
+            } else {
+                context.insert(
+                    StoredLedgerRecord(
+                        spaceID: space, section: section, rowKey: id.uuidString, position: position,
+                        payload: try encoder.encode(wire(item))))
+                header.rowCount += 1
+            }
+        }
+        for id in previous.keys {
+            context.delete(try stored(section, id: id))
+            header.rowCount -= 1
+        }
     }
 
     func updateIDs(_ section: String, _ old: [UUID], _ new: [UUID]) throws {
@@ -144,9 +210,9 @@ private struct LedgerRowWriter {
         try update(section, previous, current) { $0 }
     }
 
-    func update<Value: Equatable, Wire: Encodable>(
-        _ section: String, _ before: [Value], _ after: [Value], from position: Int = 0, _ wire: (Value) throws -> Wire
-    ) throws {
+    func update<Rows: RandomAccessCollection, Wire: Encodable>(
+        _ section: String, _ before: Rows, _ after: Rows, from position: Int = 0, _ wire: (Rows.Element) throws -> Wire
+    ) throws where Rows.Index == Int, Rows.Element: Equatable {
         let space = header.spaceID
         for position in position..<max(before.count, after.count) {
             let hadValue = position < before.count
@@ -170,10 +236,26 @@ private struct LedgerRowWriter {
                 }
             } else if let payload {
                 context.insert(
-                    StoredLedgerRecord(spaceID: space, section: section, position: position, payload: payload))
+                    StoredLedgerRecord(
+                        spaceID: space, section: section, rowKey: String(position), position: position, payload: payload
+                    ))
                 header.rowCount += 1
             }
         }
+    }
+}
+
+extension StoredLedgerRecord {
+    fileprivate func decode<Value: Decodable>(at offset: Int, decoder: JSONDecoder, key: ((Value) -> UUID)?) throws
+        -> Value
+    {
+        guard position == offset else { throw LedgerPersistenceError.invalidArchive }
+        let json = try LedgerHistoryPayload.unpack(payload, expandedSize: expandedSize, section: section)
+        let value = try decoder.decode(Value.self, from: json)
+        guard rowKey == (key?(value).uuidString ?? String(position)) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        return value
     }
 }
 
@@ -182,14 +264,11 @@ extension LedgerWireBook {
         let grouped = Dictionary(grouping: rows, by: \.section)
         var consumed = 0
         let decoder = JSONDecoder()
-        func read<Value: Decodable>(_ section: String) throws -> [Value] {
+        func read<Value: Decodable>(_ section: String, key: ((Value) -> UUID)? = nil) throws -> [Value] {
             let selected = grouped[section] ?? []
             consumed += selected.count
             return try selected.enumerated().map { position, row in
-                guard row.position == position else { throw LedgerPersistenceError.invalidArchive }
-                let json = try LedgerHistoryPayload.unpack(
-                    row.payload, expandedSize: row.expandedSize, section: section)
-                return try decoder.decode(Value.self, from: json)
+                try row.decode(at: position, decoder: decoder, key: key)
             }
         }
         format = "veyrandi-local-ledger"
@@ -200,7 +279,7 @@ extension LedgerWireBook {
         accounts = try read("accounts")
         units = try read("units")
         openings = try read("openings")
-        events = try read("events")
+        events = try read("events") { $0.id }
         reconciliations = try read("reconciliations")
         categories = try read("categories")
         tags = try read("tags")
@@ -222,7 +301,7 @@ extension LedgerWireBook {
         uses = try read("uses")
         reassignments = try read("reassignments")
         importedReceipts = try read("importedReceipts")
-        journal = try read("journal")
+        journal = try read("journal") { $0.identity.operation }
         trash = try read("trash")
         revisions = try read("revisions")
         guard consumed == rows.count else { throw LedgerPersistenceError.invalidArchive }

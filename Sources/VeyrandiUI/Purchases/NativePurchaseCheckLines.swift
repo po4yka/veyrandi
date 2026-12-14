@@ -3,64 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativePartsFields: Equatable {
-        var count = 4
-        var every = NativePartsInterval.month
-        var first = Date()
-        var fees = ""
-        var interest = ""
-
-        func terms(currency: Currency, locale: Locale) -> NativePayInParts? {
-            guard let day = NativeFinancialDay.from(first) else { return nil }
-            func money(_ text: String) -> Money? {
-                text.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
-            }
-            return NativePayInParts.ifValid(
-                count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
-        }
-    }
-
-    struct NativePartsSection: View {
-        @Binding var enabled: Bool
-        @Binding var fields: NativePartsFields
-
-        var body: some View {
-            Section {
-                Toggle(isOn: $enabled) { Text.shell("Pay in parts") }
-                if enabled {
-                    Stepper(value: $fields.count, in: 2...120) {
-                        switch fields.every {
-                        case .month: Text.shell("\(fields.count) monthly payments")
-                        case .week: Text.shell("\(fields.count) weekly payments")
-                        }
-                    }
-                    Picker(selection: $fields.every) {
-                        Text.shell("Every month").tag(NativePartsInterval.month)
-                        Text.shell("Every week").tag(NativePartsInterval.week)
-                    } label: {
-                        Text.shell("Repeats")
-                    }
-                    .accessibilityIdentifier("native.purchases.check.partsEvery")
-                    DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
-                    TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.check.fees")
-                    TextField(text: $fields.interest) {
-                        Text.shell("Interest in total").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.interest")
-                }
-            } footer: {
-                if enabled {
-                    Text.shell(
-                        "Enter fees and interest as stated, 0 when there are none. The app does not estimate them.")
-                }
-            }
-        }
-    }
-
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
         var similarRecords: [EntityID<LedgerEvent>] = []
@@ -70,48 +12,68 @@
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
+            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
             Section {
-                row("Envelope after") { envelope }
-                row("Daily allowance after") { allowance }
-                row("Time") { hours }
-                if case .value(let value) = check.workHours, NativeLifeTimeValue.shown(value) != nil {
-                    NativeLifeShareText(hours: value)
-                }
-                row("Goal delay") { goalDelay }
-                independence
-                if similarRecords.isEmpty {
-                    row("Similar purchases in 90 days") { similar }
+                if hidden {
+                    if check.independence == .unavailable(.noIndependenceInputs) {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        independence
+                    }
                 } else {
-                    NavigationLink {
-                        NativeOverviewSourceRecords(eventIDs: Set(similarRecords), title: "Similar purchases")
-                    } label: {
-                        row("Similar purchases in 90 days") { similar }
-                    }
-                    .accessibilityIdentifier("native.purchases.check.similar")
-                }
-                row("Saving time") { savingTime }
-                ForEach(check.repeatedCosts, id: \.years) { cost in
-                    row(cost.years == 1 ? "A year" : "\(cost.years) years") {
-                        if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(cost.total)) }
-                    }
-                }
-                if !hidden, case .value(let wait) = check.wait, let threshold = wait.threshold {
-                    Text.shell("Your rule: wait \(wait.days) days at or above \(text.money(threshold))")
+                    results
                 }
                 if let rate = check.missingRate(includingTotal: !hidden) {
+                    if hidden { gap(.missingRate(rate)) }
                     NativeAddRateButton(rate: rate, action: addRate)
+                }
+                if !hidden || !similarRecords.isEmpty {
+                    comparison
                 }
                 actions
             } header: {
                 Text.shell("Before you buy")
             }
-            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
+        }
+
+        @ViewBuilder private var results: some View {
+            row("Envelope after") { envelope }
+            row("Daily allowance after") { allowance }
+            row("Time") { hours }
+            if case .value(let value) = check.workHours, figures.life(hours: value) != nil {
+                NativeLifeShareText(hours: value)
+            }
+            row("Goal delay") { goalDelay }
+            independence
+            row("Saving time") { savingTime }
+            ForEach(check.repeatedCosts, id: \.years) { cost in
+                row(cost.years == 1 ? "A year" : "\(cost.years) years") {
+                    Text(verbatim: text.money(cost.total))
+                }
+            }
+            if case .value(let wait) = check.wait, let threshold = wait.threshold {
+                Text.shell("Your rule: wait \(wait.days) days at or above \(text.money(threshold))")
+            }
+        }
+
+        @ViewBuilder private var comparison: some View {
+            if similarRecords.isEmpty {
+                row("Similar purchases in 90 days") { similar }
+            } else {
+                NavigationLink {
+                    NativeOverviewSourceRecords(eventIDs: Set(similarRecords), title: "Similar purchases")
+                } label: {
+                    row("Similar purchases in 90 days") { similar }
+                }
+                .accessibilityIdentifier("native.purchases.check.similar")
+            }
         }
 
         @ViewBuilder private var actions: some View {
-            if check.envelope == .unavailable(.noBudget), let setBudget {
+            if !hidden, check.envelope == .unavailable(.noBudget), let setBudget {
                 Button(action: setBudget) { Text.shell("Set a budget") }
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.purchases.check.setBudget")
@@ -141,9 +103,7 @@
         @ViewBuilder private var envelope: some View {
             switch check.envelope {
             case .value(let value):
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else if value.after.isNegative {
+                if value.after.isNegative {
                     Text.shell("Over by \(text.money(value.after.negated()))")
                 } else {
                     Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")
@@ -155,9 +115,7 @@
         @ViewBuilder private var allowance: some View {
             switch check.allowance {
             case .value(let value):
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else if let short = value.shortBy {
+                if let short = value.shortBy {
                     Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short))")
                 } else {
                     Text.shell("\(text.money(value.before)) → \(text.money(value.perDay)) a day")
@@ -171,10 +129,8 @@
             case .value(let value):
                 VStack(alignment: .trailing) {
                     Text.shell("\(NativeOverviewInputText.number(value.months, locale: locale)) months of saving")
-                    if !hidden {
-                        Text.shell("At \(text.money(value.perMonth)) a month, the last 3 months")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
-                    }
+                    Text.shell("At \(text.money(value.perMonth)) a month, the last 3 months")
+                        .font(.caption).foregroundStyle(Lumen.secondaryInk)
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -185,10 +141,8 @@
             case .value(let value):
                 VStack(alignment: .trailing) {
                     Text.shell("\(value.goal): \(value.days) days later")
-                    if !hidden {
-                        Text.shell("At \(text.money(value.perDay)) a day")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
-                    }
+                    Text.shell("At \(text.money(value.perDay)) a day")
+                        .font(.caption).foregroundStyle(Lumen.secondaryInk)
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -220,12 +174,8 @@
         @ViewBuilder private var hours: some View {
             switch check.workHours {
             case .value(let value):
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    if let time = NativeLifeTimeValue.shown(value) {
-                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
-                    }
+                if let time = figures.life(hours: value) {
+                    Text(verbatim: time)
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -292,12 +242,22 @@
                         } label: {
                             Text.shell("Extra cost")
                         }
-                        ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
-                            LabeledContent {
-                                Text(verbatim: text.money(payment.total)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
+                        NativeScheduleLine(
+                            points: preview.payments.prefix(3).map {
+                                NativeSchedulePoint(day: $0.day, amount: $0.total, estimated: false)
+                            })
+                        if preview.payments.count > 3 {
+                            DisclosureGroup {
+                                ForEach(preview.payments, id: \.day) { payment in
+                                    LabeledContent {
+                                        Text(verbatim: text.money(payment.total)).monospacedDigit()
+                                            .foregroundStyle(Lumen.secondaryInk)
+                                    } label: {
+                                        Text(verbatim: text.day(payment.day))
+                                    }
+                                }
                             } label: {
-                                Text(verbatim: text.day(payment.day))
+                                Text.shell("Payment schedule")
                             }
                         }
                     }
@@ -336,6 +296,7 @@
             case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
+            case .parts(.zeroPrincipal): Text.shell("The price is too low for this many payments.")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
             default: Text.shell("Not available: Set a pay basis")
             }

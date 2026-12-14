@@ -107,7 +107,7 @@ struct SubscriptionReviewEngineTests {
         }
         #expect(found.map(\.date) == [try fixture.day(2026, 9, 22), try fixture.day(2026, 9, 23)])
         let link = try SubscriptionActualLink(
-            metadata: RecordMetadata(spaceID: ledger.spaceID),
+            metadata: RecordMetadata(spaceID: ledger.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             subscription: .init(spaceID: ledger.spaceID, id: video.subscription.id),
             actual: .init(spaceID: ledger.spaceID, id: found[0].component), share: found[0].amount)
         let linked = try SubscriptionChargeChecks.evaluate([video], ledger: ledger, links: [link], today: fixture.today)

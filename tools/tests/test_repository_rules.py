@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import swift_rules  # noqa: E402
+import swift_sources  # noqa: E402
 
 Finding = list[str]
 RULES: dict[str, Callable[[Path], Finding]] = {}
@@ -126,7 +127,7 @@ def workflow_runner(root: Path) -> Finding:
     findings = []
     for path, body in workflows(root).items():
         for name, block in workflow_job_blocks(body).items():
-            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "finalize"}
+            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "analysis-plan", "finalize", "gate"}
             expected = "ubuntu-latest" if linux else "xcode-27"
             runner = re.search(r"^    runs-on: (.+)$", block, re.MULTILINE)
             if not runner or runner[1] != expected:
@@ -344,7 +345,9 @@ def app_icon_set(root: Path) -> Finding:
             target = header[1]
         if names := re.search(r"ALTERNATE_APPICON_NAMES:\s*(.+)", line):
             declared += [(target, name) for name in names[1].strip('"').split()]
-    offered = re.findall(r'case \.\w+: "(\w+)"', text(root, "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"))
+    source = text(root, "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift")
+    block = re.search(r"var alternateName[^{]*\{(.*?)\n    \}", source, re.DOTALL)
+    offered = re.findall(r'case \.\w+: "(\w+)"', block[1] if block else "")
     documents = all((root / "App" / f"{name}.icon" / "icon.json").is_file() for name in offered)
     if (sorted(declared) != sorted(("Veyrandi", name) for name in offered) or not documents
             or re.search(r"INCLUDE_ALL_APPICON_ASSETS:\s*\"?YES", project) or "CFBundleAlternateIcons" in plists):
@@ -414,11 +417,20 @@ def doc_links(root: Path) -> Finding:
 REASON_APIS = {
     "NSPrivacyAccessedAPICategoryUserDefaults": r"\bUserDefaults\b|@AppStorage\b",
     "NSPrivacyAccessedAPICategoryFileTimestamp": r"\b(?:creationDate|modificationDate|contentModificationDate\w*|"
-                                                 r"creationDateKey|attributesOfItem|fileModificationDate)\b",
+                                                 r"creationDateKey|attributesOfItem|fileModificationDate)\b|"
+                                                 r"\b(?:stat|lstat|fstat|fstatat)\s*\(",
     "NSPrivacyAccessedAPICategorySystemBootTime": r"\bsystemUptime\b|\bmach_absolute_time\b",
     "NSPrivacyAccessedAPICategoryDiskSpace": r"\bvolumeAvailableCapacity\w*|\bsystemFreeSize\b",
     "NSPrivacyAccessedAPICategoryActiveKeyboards": r"\bactiveInputModes\b",
 }
+
+
+SHARE_INPUTS = (
+    "Share",
+    "Widgets/Shared/NativeFailureLogSink.swift",
+    "Sources/VeyrandiPersistence/Store/NativeCaptureEntryFiles.swift",
+)
+SHARE_MODULES = ("VeyrandiCore", "VeyrandiApplication")
 
 
 @rule("privacy-reasons")
@@ -426,14 +438,15 @@ def privacy_reasons(root: Path) -> Finding:
     findings = []
     for manifest, folders in (("App/PrivacyInfo.xcprivacy", ("App", "Sources")),
                               ("Widgets/PrivacyInfo.xcprivacy", ("Widgets",)),
-                              ("Share/PrivacyInfo.xcprivacy", ("Share",)),
+                              ("Share/PrivacyInfo.xcprivacy", SHARE_INPUTS + tuple(f"Sources/{m}" for m in SHARE_MODULES)),
                               ("Mac/PrivacyInfo.xcprivacy", ("Mac",) + tuple(
                                   f"Sources/Veyrandi{module}" for module in
                                   ("Core", "Application", "Persistence", "Integrations")))):
         declared = text(root, manifest)
         for folder in folders:
-            for path in sorted((root / folder).rglob("*.swift")):
-                source = swift_rules.code(path.read_text(encoding="utf-8"))
+            entry = root / folder
+            for path in [entry] if entry.is_file() else sorted(entry.rglob("*.swift")):
+                source = swift_sources.code(path.read_text(encoding="utf-8"))
                 if source.lstrip().startswith("#if DEBUG") or "/VeyrandiCLI/" in str(path):
                     continue
                 findings += [f"{path.relative_to(root)}: it uses a required-reason API; declare {category} in "
@@ -471,11 +484,18 @@ def workflow_jobs(root: Path) -> Finding:
     files = workflows(root)
     ci = files.get(".github/workflows/ci.yml", "")
     findings = []
-    route = workflow_job_blocks(ci).get("route", "")
-    for part in ("pull_request.draft", "head.repo.full_name == github.repository", "dependabot[bot]", "renovate[bot]"):
-        if part not in route:
-            findings.append(f".github/workflows/ci.yml: the route job must skip a draft, fork, or bot pull request "
-                            f"({part}) (docs/ci.md).")
+    jobs = workflow_job_blocks(ci)
+    route = jobs.get("route", "")
+    gate = jobs.get("gate", "")
+    if "head.repo.full_name == github.repository" not in route:
+        findings.append(".github/workflows/ci.yml: the route job must skip fork pull requests (docs/ci.md).")
+    if "pull_request.draft" in route or "pull_request.draft" in gate:
+        findings.append(".github/workflows/ci.yml: route and gate must also validate draft pull requests "
+                        "from this repository (docs/ci.md).")
+    for part in ("name: Merge gate", "always()", "toJSON(needs)"):
+        if ci and part not in gate:
+            findings.append(f".github/workflows/ci.yml: the gate job must report each pull request with {part} "
+                            "(docs/ci.md).")
     lfs = tomllib.loads(text(root, ".mise.toml") or "").get("tools", {}).get("git-lfs")
     for version in re.findall(r'git-lfs = "([^"]+)"', ci):
         if version != lfs:
@@ -484,7 +504,7 @@ def workflow_jobs(root: Path) -> Finding:
         for name, job in workflow_job_blocks(body).items():
             for step in re.split(r"\n\s+- (?=name:|uses:|run:)", job):
                 if "actions/checkout@" in step:
-                    if path != ".github/workflows/ci.yml" or name in {"route", "finalize"}:
+                    if path != ".github/workflows/ci.yml" or name in {"route", "analysis-plan", "finalize"}:
                         if "lfs:" in step:
                             findings.append(f"{path}: omit LFS from {name} (docs/ci.md).")
                     elif name == "portable":
@@ -562,6 +582,18 @@ def rules_table(root: Path) -> Finding:
 
 
 class RepositoryRuleTests(unittest.TestCase):
+    def test_share_manifest_covers_shared_files_and_package_dependencies(self):
+        paths = ["Sources/VeyrandiApplication/Shared.swift", "Sources/VeyrandiPersistence/Store/NativeCaptureEntryFiles.swift"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in paths:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("let defaults = UserDefaults.standard")
+            findings = privacy_reasons(root)
+            for name in paths:
+                self.assertTrue(any(name in line and "Share/PrivacyInfo.xcprivacy" in line for line in findings))
+
     def test_document_links(self):
         self.assertEqual(doc_links(ROOT), [])
 
@@ -593,11 +625,14 @@ GOOD_PACKAGE = ('platforms: [.iOS(.v26), .macOS(.v26)],\n    targets: [\n'
                 '        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: s),\n'
                 '        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore", "VeyrandiApplication"]),\n'
                 '    ],\n')
-GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  route:\n    if: ${{ !github.event."
-                 "pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && "
-                 "a != 'dependabot[bot]' && b != 'renovate[bot]' }}\n"
+GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  route:\n"
+                 "    if: ${{ github.event_name != 'pull_request' ||\n"
+                 "      github.event.pull_request.head.repo.full_name == github.repository }}\n"
                  "    runs-on: ubuntu-latest\n    steps:\n"
-                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n")
+                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n"
+                 "  gate:\n    name: Merge gate\n    needs: [route]\n    if: ${{ always() }}\n"
+                 "    runs-on: ubuntu-latest\n    steps:\n      - env:\n          RESULTS: ${{ toJSON(needs) }}\n"
+                 "        run: jq -e . <<< \"$RESULTS\"\n")
 GOOD_CI_DOC = "| Action | Release | Full commit |\n| --- | --- | --- |\n| `actions/checkout` | v1.0.0 | `" + "a" * 40 + "` |\n"
 GOOD = {
     "README.md": WARNING, "AGENTS.md": WARNING + "The deployment targets are iOS 26.0 and macOS 26.0.\n",
@@ -713,6 +748,18 @@ class RuleSampleTests(unittest.TestCase):
         self.assertEqual(missing, ["docs/rules.md: add a row for the check dev-warning."])
         unsampled = rules_table(tree({**GOOD, "docs/rules.md": listed, "tools/tests/test_code_quality.py": ""}))
         self.assertEqual(unsampled, ["tools/tests/test_code_quality.py: add a sample for native_shadow."])
+
+    def test_another_string_switch_in_the_icon_file_names_no_alternate_icon(self):
+        project = GOOD_PROJECT.replace("targets:\n  M:\n    type: app\n", "targets:\n  Veyrandi:\n    type: app\n"
+                                       "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n")
+        icon = ("enum NativeAppIcon {\n    case a\n    case b\n\n    var alternateName: String? {\n        switch self {\n"
+                '        case .a: nil\n        case .b: "B"\n        }\n    }\n\n    var previewName: String {\n'
+                '        switch self {\n        case .a: "PreviewA"\n        case .b: "PreviewB"\n        }\n    }\n}\n')
+        files = {**GOOD, "project.yml": project, "App/B.icon/icon.json": "{}",
+                 "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift": icon}
+        self.assertEqual(app_icon_set(tree(files, GOOD_LINKS)), [])
+        files["Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"] = icon.replace('.b: "B"', '.b: "C"')
+        self.assertTrue(app_icon_set(tree(files, GOOD_LINKS)))
 
     def test_an_unknown_widget_family_is_a_finding(self):
         findings = widget_families(tree({**GOOD, "docs/design/spec/16-widgets.md": "| Net worth | small, huge |\n"}))

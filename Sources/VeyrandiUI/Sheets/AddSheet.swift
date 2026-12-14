@@ -6,18 +6,12 @@
     import VeyrandiCore
 
     struct AddSheet: View {
-        enum InitialSource {
-            case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
-            case planPayment(NativePlanEntrySeed)
-            case purchase(NativePurchaseEntrySeed)
-            case account(ScopedReference<AccountUnit>, cover: Money?)
-        }
-        var initial: InitialSource?
+        var initial: EntrySource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
 
         init(
-            initial: InitialSource? = nil, close: @escaping () -> Void,
+            initial: EntrySource? = nil, close: @escaping () -> Void,
             configurePresentation: @escaping (NativeAddSheetOptions) -> Void
         ) {
             self.initial = initial
@@ -28,7 +22,8 @@
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.colorScheme) private var scheme
+        @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeOverviewContentSession) var overview
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.nativeLifeSession) var life
@@ -49,23 +44,8 @@
                 if let entry {
                     chooser(entry)
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
-                        .navigationDestination(isPresented: $form) {
-                            Group {
-                                if entry.saved {
-                                    saved(entry)
-                                } else {
-                                    NativeEntryForm(entry: entry) {
-                                        Task { if await entry.discard() { close() } }
-                                    }
-                                }
-                            }
-                            .navigationBarBackButtonHidden()
-                            .toolbarTitleDisplayMode(.inline)
-                            .toolbar {
-                                NativeEntryToolbar(entry: entry, close: close) { returning in
-                                    returningToChooser = returning; askClose = true
-                                }
-                            }
+                        .navigationDestination(isPresented: formPresentation(entry)) {
+                            entryPage(entry)
                         }
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
@@ -90,7 +70,10 @@
             .onChange(of: presentationOptions, initial: true) { _, options in
                 configurePresentation(options)
             }
-            .confirmationDialog(Text.shell("Keep this draft?"), isPresented: $askClose, titleVisibility: .visible) {
+            .confirmationDialog(
+                Text.shell(entry?.draft?.original == nil ? "Keep this draft?" : "Discard these changes?"),
+                isPresented: $askClose, titleVisibility: .visible
+            ) {
                 Button {
                 } label: {
                     Text.shell("Keep editing")
@@ -98,7 +81,7 @@
                 Button {
                     Task { if await entry?.pause() == true { await finishClose() } }
                 } label: {
-                    Text.shell("Save draft and close")
+                    Text.shell(returningToChooser ? "Save draft and choose method" : "Save draft and close")
                 }
                 Button(role: .destructive) {
                     Task {
@@ -106,7 +89,7 @@
                         if await entry.discard() { await finishClose() }
                     }
                 } label: {
-                    Text.shell("Discard draft")
+                    Text.shell(entry?.draft?.original == nil ? "Discard draft" : "Discard changes")
                 }
                 .disabled(entry?.busy != false)
             }
@@ -134,32 +117,60 @@
             )
         }
 
-        private func chooser(_ entry: NativeEntrySession) -> some View {
-            LumenList {
-                Section { Text(verbatim: shell.space.name) }
-                draftFailure(entry)
-                Section {
-                    Button {
+        private func manualMethods(_ entry: NativeEntrySession) -> some View {
+            Section {
+                NativeEntryMethodPair {
+                    NativeManualMethod(mode: .amountFirst) {
+                        startManual(entry, mode: .amountFirst)
+                    }
+                    .accessibilityIdentifier("native.entry.amountFirst")
+                    NativeManualMethod(mode: .fullForm) {
                         startManual(entry)
-                    } label: {
-                        Label {
-                            Text.shell("Manual")
-                        } icon: {
-                            Image(systemName: "keyboard")
-                        }
                     }
                     .accessibilityIdentifier("native.entry.manual")
-                    .disabled(entry.busy || entry.draftReadState != .ready)
                 }
+                .id(dynamicTypeSize.isAccessibilitySize)
+                .disabled(entry.busy || entry.draftReadState != .ready)
+                .listRowInsets(EdgeInsets())
+                .lumenOpenRows()
+            } header: {
+                NativeBookDestination(spaceID: ledger.spaceID, context: .entry).textCase(nil)
+                    .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        private func chooser(_ entry: NativeEntrySession) -> some View {
+            LumenList {
+                draftFailure(entry)
+                manualMethods(entry)
                 parkedReview
                 captureMethods(entry)
-                NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
                 NativeEntryRetainedDrafts(entry: entry, hidden: hidden, limit: 3) { resumeDraft($0, in: entry) }
-                if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
-                NativePurchaseCheckEntry()
+                if !hidden, let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                if hidden, ledger.book?.events.isEmpty == false {
+                    Button {
+                        shell.setAmountsHidden(false)
+                    } label: {
+                        Text.shell("Show amounts")
+                    }
+                    .accessibilityIdentifier("native.entry.showAmounts")
+                }
+                NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
                 NativeAddImportSection()
+                NativePurchaseCheckEntry()
                 defaultsRecovery(entry)
+                if let book = ledger.book {
+                    NavigationLink {
+                        LumenForm { NativeEntrySettings(page: .account(book.spaceID)) }
+                            .navigationTitle(Text.shell("Default account")).toolbarTitleDisplayMode(.inline)
+                    } label: {
+                        Text.shell("Default account")
+                    }
+                    .accessibilityIdentifier("native.entry.defaultAccount")
+                }
             }
+            .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Add"))
@@ -176,6 +187,50 @@
     }
 
     extension AddSheet {
+        private func formPresentation(_ entry: NativeEntrySession) -> Binding<Bool> {
+            Binding(
+                get: { form },
+                set: { presented in
+                    guard !presented, form, !entry.busy else { return }
+                    if entry.saved {
+                        close()
+                    } else {
+                        requestClose(entry, returning: entry.draft?.original == nil)
+                    }
+                })
+        }
+
+        private func entryPage(_ entry: NativeEntrySession) -> some View {
+            Group {
+                if entry.saved {
+                    saved(entry)
+                } else {
+                    NativeEntryForm(entry: entry) {
+                        Task { if await entry.discard() { close() } }
+                    }
+                }
+            }
+            .nativeResultHaptic(.success, when: entry.saved)
+            .navigationBarBackButtonHidden()
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                NativeEntryToolbar(entry: entry, close: close) { returning in
+                    requestClose(entry, returning: returning)
+                }
+            }
+        }
+
+        private func requestClose(_ entry: NativeEntrySession, returning: Bool) {
+            returningToChooser = returning
+            Task {
+                if await entry.canCloseWithoutConfirmation() {
+                    if await entry.discard() { await finishClose() }
+                } else {
+                    askClose = true
+                }
+            }
+        }
+
         fileprivate func resumeDraft(_ draft: NativeEntryDraft, in entry: NativeEntrySession) {
             Task {
                 await entry.resume(draft); openForm()

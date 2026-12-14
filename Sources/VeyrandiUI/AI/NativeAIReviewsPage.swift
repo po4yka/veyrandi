@@ -128,7 +128,7 @@
         private var review: NativeAIReviewPolicy? { session.preferences.reviews.first { $0.id == id } }
 
         private var period: NativeAIReviewPeriod? {
-            guard let review, let today = NativeAnalysisConsent.day(Date()) else { return nil }
+            guard let review, let today = NativeAnalysisConsent.day(session.now()) else { return nil }
             return review.currentPeriod(today: today, firstWeekday: Calendar.current.firstWeekday)
         }
 

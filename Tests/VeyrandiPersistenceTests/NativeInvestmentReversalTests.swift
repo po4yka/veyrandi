@@ -17,7 +17,7 @@ struct NativeInvestmentReversalTests {
         let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
         let holding = book.capital.holdings[0]
         let value = try InvestmentEngine.evaluate(
-            holding, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            holding, read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("10")))
         #expect(value.holding.value?.currentBasis?.value == (try ExactRational(ExactDecimal("100"))))
         let cash = try Money("500", currency: .eur)
@@ -147,7 +147,7 @@ struct NativeInvestmentReversalTests {
         #expect(records.trades.map(\.id) == [trades[0]])
         #expect(records.lots.count == 2)
         let value = try InvestmentEngine.evaluate(
-            book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            book.capital.holdings[0], read: fixture.read(book).investments, cutoff: fixture.day, at: fixture.instant)
         #expect(value.holding.value?.quantity == (try ExactDecimal("12")))
     }
 

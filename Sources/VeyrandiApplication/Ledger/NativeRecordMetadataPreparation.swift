@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -115,6 +114,6 @@ public enum NativeRecordMetadataPreparation {
                 input.note.trimmingCharacters(in: .whitespacesAndNewlines), String(input.excludedFromReports),
                 deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
             ] + intent
-        return SHA256.hash(data: try JSONEncoder().encode(fields)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(fields)
     }
 }

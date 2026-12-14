@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -8,14 +9,16 @@ struct CalculationScopeTests {
         let basis = try CalculationBasis(
             query: fixture.query(selection: [missing]), readBasis: fixture.readBasis, inputs: [])
         let step = try CalculationStepID("sum")
-        let foreign = NumericUnit.asset(ScopedReference<Asset>(spaceID: SpaceID(), id: EntityID()))
+        let foreign = NumericUnit.asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: EntityID()))
         let operation = try CalculationOperation.sum(
             [.input(CalculationFieldKey(reference: missing, name: "amount"))], unit: foreign, policy: .strict)
         let program = try CalculationProgram(
             formula: "foreign sum",
             instructions: [CalculationInstruction(id: step, operation: operation)], output: .step(step))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -28,7 +31,9 @@ struct CalculationScopeTests {
             formula: "foreign gap", instructions: [],
             output: .literal(.missing([.missingDependency(owner: local, dependency: foreign)])))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -42,7 +47,8 @@ struct CalculationScopeTests {
             let program = try CalculationProgram(
                 formula: "missing literal", instructions: [], output: .literal(.missing([gap])))
             return try CalculationEvaluator.execute(
-                program: program, basis: basis, currentReadBasis: fixture.readBasis)
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
         #expect(throws: DomainValidationError.invalidValue("calculation gap outside basis")) {
             try run(.missingRecord(unrecorded))

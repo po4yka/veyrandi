@@ -54,7 +54,7 @@ public actor SwiftDataOverviewStore: NativeOverviewStore {
 
     static func install(_ value: NativeOverviewState, storeURL: URL) throws {
         let gate = LedgerStoreGate.forStore(storeURL)
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: value.scope.spaceID)
             let container = try Self.container(url: storeURL, allowsSave: true)
             let context = ModelContext(container); context.autosaveEnabled = false

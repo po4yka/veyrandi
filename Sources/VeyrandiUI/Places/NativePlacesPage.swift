@@ -208,7 +208,7 @@
         }
 
         private var time: (shown: String, spoken: String)? {
-            figures.spending(place.life, estimated: place.isEstimated)
+            figures.spending(place.life, money: place.total, estimated: place.isEstimated)
         }
 
         private var amount: String? {

@@ -101,34 +101,36 @@
 
         @ViewBuilder private func content(_ book: NativeLifeBook) -> some View {
             let results = results
-            header(book, results: results)
-            if book.plans.isEmpty {
-                empty("No plans yet", detail: "Plan a purchase before you pay for it.", id: "native.plans.empty")
+            header(results: results)
+            if results.isEmpty, view == .all, !hasFilters {
+                empty(book.plans.isEmpty ? "No plans yet" : "No current plans", id: "native.plans.empty")
+                createButtons(purchase: true, expense: true)
                 checkButton
-                createButtons(purchase: true, expense: true)
             } else if results.isEmpty, hasFilters {
-                empty("No matching plans", detail: nil, id: "native.plans.empty.filtered")
+                empty("No matching plans", id: "native.plans.empty.filtered")
                 Section { clearButton.buttonStyle(.actionCapsule) }
-                createButtons(purchase: true, expense: true)
+                createButtons(purchase: view != .expenses, expense: view != .purchases)
             } else if results.isEmpty, view == .waiting {
                 empty(
-                    "Nothing is waiting. Check a purchase before you buy.", detail: nil,
+                    "Nothing is waiting. Check a purchase before you buy.",
                     id: "native.plans.empty.waiting")
                 checkButton
             } else if results.isEmpty {
                 empty(
-                    view == .purchases ? "No purchases yet." : "No expenses yet.", detail: nil,
+                    view == .purchases ? "No purchases yet." : "No expenses yet.",
                     id: "native.plans.empty.view")
-                Section {
-                    Button {
-                        view = .all
-                    } label: {
-                        Text.shell("Show all plans")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.plans.showAll")
-                }
                 createButtons(purchase: view == .purchases, expense: view == .expenses)
+                if !book.plans.isEmpty {
+                    Section {
+                        Button {
+                            view = .all
+                        } label: {
+                            Text.shell("Show all plans")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.plans.showAll")
+                    }
+                }
             } else {
                 if hasFilters { Section { clearButton } }
                 Section {
@@ -139,7 +141,7 @@
             }
         }
 
-        private func header(_ book: NativeLifeBook, results: [NativePlan]) -> some View {
+        private func header(results: [NativePlan]) -> some View {
             Section {
                 Picker(selection: $view) {
                     Text.shell("All plans").tag(NativePlanDiscovery.View.all)
@@ -158,7 +160,7 @@
                         .accessibilityHint(Text.shell("Shows the purchases you still want or postponed."))
                         .accessibilityIdentifier("native.plans.wishlist")
                 }
-                if !book.plans.isEmpty, let portfolio = portfolio(results) { summary(portfolio) }
+                if !results.isEmpty, let portfolio = portfolio(results) { summary(portfolio) }
             }
         }
 
@@ -208,17 +210,18 @@
                 || (wishlistOnly && view == .purchases)
         }
 
+    }
+
+    extension NativePlansPage {
         private func clear() {
             filters = .init()
             search = ""
             view = .all
             wishlistOnly = false
         }
-    }
 
-    extension NativePlansPage {
         private func portfolio(_ plans: [NativePlan]) -> NativePlanPortfolio? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
             else { return nil }
             return NativePlanAnalysis.portfolioResult(
@@ -232,7 +235,8 @@
                     Text.shell("You have \(summary.count) plans.")
                 } else {
                     LabeledContent {
-                        NativePlanAmount(value: summary.estimated, meaning: .cost)
+                        NativePlanAmount(
+                            value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
                     } label: {
                         Text.shell("Estimated total")
                     }
@@ -263,7 +267,7 @@
 
         private func summaryFigure(_ title: LocalizedStringKey, _ value: Money) -> some View {
             LabeledContent {
-                NativePlanAmount(value: value, meaning: .cost)
+                NativePlanAmount(value: value, meaning: .cost, today: ledger.financialDay(referenceDate))
             } label: {
                 Text.shell(title)
             }
@@ -275,11 +279,13 @@
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: plan.name)
                         Spacer()
-                        if let cash { NativePlanAmount(value: cash, meaning: .cost) }
+                        if let cash {
+                            NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate))
+                        }
                     }
                     Group {
                         if view == .waiting, let wait = waits[plan.id] {
-                            NativeWaitStatusText(wait: wait)
+                            NativeWaitStatusText(wait: wait, now: ledger.now())
                         } else {
                             details(plan)
                         }
@@ -301,14 +307,9 @@
             Text(verbatim: NativePlanText.details(plan, locale: locale).joined(separator: " · "))
         }
 
-        private func empty(_ title: LocalizedStringKey, detail: LocalizedStringKey?, id: String) -> some View {
+        private func empty(_ title: LocalizedStringKey, id: String) -> some View {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text.shell(title).font(.headline)
-                    if let detail { Text.shell(detail).foregroundStyle(Lumen.secondaryInk) }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(id)
+                Text.shell(title).accessibilityIdentifier(id)
             }
         }
 

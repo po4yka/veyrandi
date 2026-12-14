@@ -40,8 +40,14 @@ struct LedgerTransferDecision: Codable, Equatable {
     static func retire(_ space: SpaceID, in root: URL) throws {
         let directory = root.appending(path: "book-transfers", directoryHint: .isDirectory)
         guard FileManager.default.fileExists(atPath: directory.path) else { return }
-        for receipt in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey]
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+        for receipt in files {
+            guard let id = UUID(uuidString: receipt.lastPathComponent) else { continue }
+            let values = try receipt.resourceValues(forKeys: keys)
+            guard values.isRegularFile == true, values.isSymbolicLink == false else { continue }
             var decision = try JSONDecoder().decode(Self.self, from: Data(contentsOf: receipt))
+            guard decision.correlation == id else { throw LedgerPersistenceError.invalidArchive }
             let outgoing = decision.source?.space == space.rawValue
             let incoming = decision.destination?.space == space.rawValue
             guard outgoing || incoming else { continue }
@@ -92,6 +98,10 @@ struct LedgerPreparedTransfer: Codable {
                 LedgerTransferDecision.self,
                 from: Data(contentsOf: LedgerTransferDecision.url(for: side.correlation, in: root)))
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            if canMaterialize {
+                header.preparedTransfer = nil
+                try context.save()
+            }
             return book
         }
         guard decision.correlation == side.correlation,

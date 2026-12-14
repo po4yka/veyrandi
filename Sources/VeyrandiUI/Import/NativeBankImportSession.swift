@@ -8,7 +8,7 @@ final class NativeBankImportSession {
     enum Step: Hashable { case file, map, review, done }
 
     let ledger: NativeLedgerSession
-    var step = Step.file
+    private(set) var step = Step.file
     private(set) var file: NativeImportFile?
     private(set) var readFailure: NativeBankFileError?
     private(set) var isReading = false
@@ -27,7 +27,12 @@ final class NativeBankImportSession {
     @ObservationIgnored private var bytes: Data?
     var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
-    init(ledger: NativeLedgerSession) { self.ledger = ledger }
+    private let files: any NativeSelectedFileReading
+
+    init(ledger: NativeLedgerSession, files: any NativeSelectedFileReading) {
+        self.ledger = ledger
+        self.files = files
+    }
 
     var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
 
@@ -48,7 +53,7 @@ final class NativeBankImportSession {
         defer { isReading = false }
         readFailure = nil
         do {
-            let data = try await Self.load(url)
+            let data = try await files.read(url, maximumBytes: NativeBankFileReader.maximumBytes)
             let opened = try await Self.read(data, name: url.lastPathComponent, encoding: nil)
             bytes = data
             file = opened
@@ -122,7 +127,7 @@ final class NativeBankImportSession {
         prepareFailed = false
         await settle()
         guard let read = ledger.financialRead else { return }
-        let instant = Date()
+        let instant = ledger.instant(nil)
         let settings = settings, shown = preview
         let current: NativeImportPreview
         do {
@@ -171,28 +176,21 @@ final class NativeBankImportSession {
         return true
     }
 
+    func showReview() { step = .review }
+
+    func backToMap() async { if await reviewAgain() { step = .map } }
+
     var balanceLines: [NativeImportBalanceLine] {
         guard let preview, let book = ledger.book, let balanceDate else { return [] }
         return preview.balanceLines(book: book, asOf: balanceDate)
     }
 
     private func finish(_ model: NativeCorrectionSubmission) async {
-        await model.submit(at: Date())
+        await model.submit(at: ledger.instant(nil))
         if model.saved {
             imported = preview
             step = .done
         }
-    }
-
-    @concurrent
-    private static func load(_ url: URL) async throws -> Data {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size <= NativeBankFileReader.maximumBytes else { throw NativeBankFileError.unreadable }
-        let data = try Data(contentsOf: url)
-        try Task.checkCancellation()
-        return data
     }
 
     @concurrent

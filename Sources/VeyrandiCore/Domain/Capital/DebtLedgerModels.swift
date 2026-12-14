@@ -16,8 +16,8 @@ public struct DebtPlan: Hashable, Sendable {
         guard terms.count <= 4096, settlements.count <= 100000, fees.count <= 4096 else {
             throw DomainValidationError.outOfRange("debt records")
         }
-        try PlanningValidation.unique(terms.map(\.id))
-        try PlanningValidation.unique(settlements.map { $0.settlement.id })
+        try DomainValidation.unique(terms.map(\.id))
+        try DomainValidation.unique(settlements.map { $0.settlement.id })
         for term in terms {
             try term.metadata.require(spaceID: debt.metadata.spaceID)
             guard term.debt.id == debt.id else { throw DomainValidationError.missingReference("debt terms owner") }

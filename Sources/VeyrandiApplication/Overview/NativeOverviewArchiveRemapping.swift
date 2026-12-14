@@ -33,9 +33,18 @@ public extension NativeOverviewState {
                 id: trip.id, definition: trip.definition, linkedEventIDs: Set(mapped.values), isClosed: trip.isClosed,
                 extras: extras)
         }
+        var work = workInsight
+        if let current = workInsight, case .record(let id) = current.cost {
+            let source = ScopedReference<LedgerEvent>(spaceID: scope.spaceID, id: id)
+            if restored.identityBindings[EntityPointer(source)] != nil {
+                work = try .init(
+                    cost: .record(try restored.reference(for: source).id), earnings: current.earnings,
+                    period: current.period)
+            }
+        }
         return try .init(
             scope: .init(ownerID: ownerID, spaceID: restored.book.spaceID), revision: revision,
-            blocks: blocks, cashFlowMode: cashFlowMode, trips: contexts, workInsight: workInsight)
+            blocks: blocks, cashFlowMode: cashFlowMode, trips: contexts, workInsight: work)
     }
 }
 

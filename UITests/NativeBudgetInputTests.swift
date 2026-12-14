@@ -20,6 +20,30 @@ final class NativeBudgetInputTests: XCTestCase {
             ShellLaunch.russian, decimal: "150,25", incomplete: "12,", doneTitle: "Готово")
     }
 
+    func testChoosingCurrencyKeepsNewLimitOverAnOlderDraft() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Budget source", opening: "500"), ShellLaunch.english)
+        shellTabButton(.planning, in: app).tap()
+        revealRootMoreItem("native.budget.new", in: app).tap()
+        let name = app.textFields["native.budget.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Fresh limit")
+        await selectNativeBudgetEuro(after: name, raw: "Fresh limit", in: app)
+        let limit = app.textFields["native.budget.limit"]
+        limit.tap(); limit.typeText("50")
+        await completeNativeBudgetInput(limit, raw: "50", in: app, numeric: true)
+        let currency = app.shellElement("native.budget.currency")
+        currency.tap()
+        app.buttons["Choose currency"].tap()
+        XCTAssertFalse(app.buttons["native.budget.save"].isEnabled)
+        limit.tap(); limit.typeText("80")
+        await completeNativeBudgetInput(limit, raw: "80", in: app, numeric: true)
+        currency.tap()
+        app.shellElement("native.budget.currency.EUR").tap()
+        XCTAssertEqual(limit.value as? String, "80")
+        XCTAssertTrue(app.buttons["native.budget.save"].isEnabled)
+    }
+
     func testEnglishRolloverCapRetainsInvalidTextAndSaveEligibility() async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }

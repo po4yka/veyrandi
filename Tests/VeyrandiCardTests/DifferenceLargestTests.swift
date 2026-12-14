@@ -50,4 +50,14 @@ struct DifferenceLargestTests {
         #expect(content.menu.map(\.intent) == [.openDetail, .openCategory(nil), .showAsList, .hideAmounts])
         #expect(content.menu.map(\.title) == ["Open Cash flow", "Open Uncategorized", "Show as list", "Hide amounts"])
     }
+
+    @Test("A converted largest share has the estimate mark")
+    func estimatedLargest() throws {
+        let share = DifferenceTotals.Share(chip: Fixture.housing, amount: try Fixture.eur("752.50"), isEstimated: true)
+        let totals = DifferenceTotals(
+            difference: try Fixture.eur("-1378.22"), income: nil, expense: try Fixture.side("1378.22"),
+            largest: [share])
+        let content = DifferenceCardContent(summary: try Fixture.summary(.loaded(totals)), locale: Fixture.english)
+        #expect(content.text.hasSuffix(" The largest share went to Housing: \u{2248}\u{00A0}€752.50."))
+    }
 }

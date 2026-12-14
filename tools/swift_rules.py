@@ -20,21 +20,22 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 import swift_comments
+from swift_sources import IMPORT, SCOPE, TESTS, both_sources, sources
 
 ROOT = swift_comments.ROOT
 POLICY = ROOT / "config" / "module-imports.json"
 BASELINE = ROOT / "tools" / "swift-rules-baseline.json"
-SCOPE = ("Sources", "App", "Mac", "Widgets", "Share")
-TESTS = ("Tests", "UITests", "E2ETests", "SnapshotTests", "MacUITests")
 UI = ("App", "Mac", "Share", "Sources/VeyrandiUI", "Widgets")
 DESIGN_SYSTEM = ("Sources/VeyrandiUI/DesignSystem",)
-IMPORT = re.compile(
-    r"(?:^|;)[ \t]*(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
-    r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(\w+)",
-    re.MULTILINE,
+CLOCK_OWNERS = (
+    "Sources/VeyrandiCLI/VeyrandiCLIClock.swift",
+    "Sources/VeyrandiUI/DesignSystem",
+    "Sources/VeyrandiUI/Shaders",
+    "Sources/VeyrandiUI/ThinkingOrbs",
+    "Sources/VeyrandiUI/Capture/NativeCaptureVoiceInput.swift",
+    "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
+    "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
 )
-
-
 PRIVATE_DECLARATION = re.compile(
     r"(?<!\w)(?:private|fileprivate)\s+"
     r"(?:(?:static|class|final|override|lazy|nonisolated|mutating|dynamic|weak|unowned|indirect)\s+)*"
@@ -219,6 +220,7 @@ class Rule:
     strings: bool = False
     hard: bool = False
     permitted: tuple[tuple[str, re.Pattern[str]], ...] = ()
+    folders: bool = False
 
     def applies(self, path: str) -> bool:
         def under(prefixes: tuple[str, ...]) -> bool:
@@ -388,6 +390,18 @@ RULES: dict[str, Rule] = {
         "Pass the calendar, time zone, and locale in; Core never reads the device settings "
         "(docs/business-models.md).",
         ("Sources/VeyrandiCore",),
+    ),
+    "real-clock": Rule(
+        re.compile(
+            r"\bDate\s*\(\s*\)|\bDate\s*\.\s*now\b|\bDate\s*\.\s*init\b(?!\s*\(\s*[^\s)])|\bDate\s*\.\s*timeIntervalSinceReferenceDate\b|(?<![\w)\].?!])\.now\b(?!\s*\()"
+            r"|\btimeIntervalSinceNow\b|\bisDateIn(?:Today|Yesterday|Tomorrow)\b|\bCFAbsoluteTimeGetCurrent\b"
+            r"|\bNativeFinancialDay\s*\.\s*(?:current|instant)\s*\("
+        ),
+        "Take the time from the now closure of the session or service that the composition root passed in; only "
+        "App, Mac, Widgets, Share and VeyrandiCLIClock name the system clock (docs/adr/0070-clock.md).",
+        ("Sources",),
+        exclude=CLOCK_OWNERS,
+        folders=True,
     ),
     "core-codable": Rule(
         re.compile(r"^[ \t]*(?:@\w+\s+)*(?:(?:public|package|internal|indirect)\s+)*(?:struct|enum|extension)\s+[\w.]+"
@@ -632,40 +646,11 @@ RULES: dict[str, Rule] = {
 Counts = dict[str, dict[str, int]]
 
 
-def blank(source: str, spans: list[tuple[int, int]]) -> str:
-    chars = list(source)
-    for start, end in spans:
-        chars[start:end] = re.sub(r"[^\n]", " ", source[start:end])
-    return "".join(chars)
-
-
-def views(source: str) -> tuple[str, str]:
-    strings: list[tuple[int, int]] = []
-    comments = [(c.start, c.end) for c in swift_comments.scan(source, strings) if not c.directive]
-    return blank(source, comments + strings), blank(source, comments)
-
-
-def code(source: str, keep_strings: bool = False) -> str:
-    return views(source)[1 if keep_strings else 0]
-
-
-def both_sources() -> tuple[dict[str, str], dict[str, str]]:
-    found = {swift_comments.rel(p): p for p in swift_comments.files()}
-    pairs = {
-        path: views(file.read_text(encoding="utf-8"))
-        for path, file in sorted(found.items())
-        if path.split("/")[0] in SCOPE + TESTS
-    }
-    return {path: pair[0] for path, pair in pairs.items()}, {path: pair[1] for path, pair in pairs.items()}
-
-
-def sources(keep_strings: bool = False) -> dict[str, str]:
-    return both_sources()[1 if keep_strings else 0]
-
-
-def area(path: str) -> str:
+def area(path: str, folders: bool = False) -> str:
     parts = path.split("/")
-    return "/".join(parts[:2]) if parts[0] == "Sources" else parts[0]
+    if parts[0] != "Sources":
+        return parts[0]
+    return "/".join(parts[:3] if folders and len(parts) > 3 else parts[:2])
 
 
 def line_of(text: str, index: int) -> int:
@@ -735,7 +720,7 @@ def counts(code_by_path: dict[str, str], text_by_path: dict[str, str] | None = N
     for rule in RULES:
         per_area: dict[str, int] = defaultdict(int)
         for path, _ in occurrences(code_by_path, rule, text_by_path):
-            per_area[area(path)] += 1
+            per_area[area(path, RULES[rule].folders)] += 1
         result[rule] = dict(sorted(per_area.items()))
     return result
 
@@ -795,7 +780,7 @@ def command_update(args: argparse.Namespace) -> int:
     if not BASELINE.exists() and not args.init:
         print(f"{BASELINE.name} is missing. Use --init only to start a new baseline.")
         return 1
-    actual = counts(sources(), sources(keep_strings=True))
+    actual = counts(*both_sources())
     known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
     grew, _ = compare(
         known, {rule: per_area for rule, per_area in actual.items() if rule in known or RULES[rule].hard}

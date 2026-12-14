@@ -5,6 +5,13 @@
     import VeyrandiCore
 
     extension NativeTransactionDetail {
+        var event: LedgerEvent? {
+            guard ledger.spaceID.rawValue == spaceID, let event = ledger.book?.event(id: .init(eventID)),
+                event.metadata.state.isActive
+            else { return nil }
+            return event
+        }
+
         private func settlement(_ event: LedgerEvent) -> (kind: NativeDepositSettlementKind, deposit: LedgerEvent)? {
             guard let book = ledger.book, event.content.annotations.settles != nil,
                 let deposit = NativeDeposit.source(of: event, in: book)
@@ -18,7 +25,7 @@
                     NativeDepositSettlementForm(
                         kind: settlement.kind, deposit: settlement.deposit, replacing: event,
                         amount: hidden ? "" : NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date(),
+                        date: NativeFinancialDay.display(event.dates.financialDate) ?? ledger.now(),
                         ownsSheet: true
                     )
                 }
@@ -49,7 +56,8 @@
 
         @ViewBuilder func moreMenu(_ event: LedgerEvent) -> some View {
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
-            let pdf = hidden ? nil : ledger.book.map { NativePDFDocument.record(event, book: $0, locale: locale) }
+            let request = hidden ? nil : exportScope.request
+            let pdf = request.map { NativePDFDocument.record(event.id, request: $0, locale: locale) }
             if actions.any || pdf != nil {
                 Menu {
                     if actions.category {
@@ -90,7 +98,7 @@
                     }
                 } label: {
                     Label {
-                        Text.shell("More")
+                        Text.shell("Record actions")
                     } icon: {
                         Image(systemName: "ellipsis")
                     }
@@ -150,7 +158,7 @@
         }
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
-            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: Date()) }
+            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: ledger.now()) }
         }
     }
 

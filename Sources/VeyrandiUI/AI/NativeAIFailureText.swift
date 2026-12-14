@@ -31,7 +31,7 @@
                 .modelUnavailable: "This model is not available to your account. Choose another model.",
                 .noPermittedEndpoint: "No endpoint that keeps no data can run this model now. Choose another model.",
                 .signInFailed: "Sign-in did not finish. Paste a key instead.",
-                .keyStoreUnavailable: "The Keychain could not be opened. Unlock the iPhone and try again.",
+                .keyStoreUnavailable: "The Keychain could not be opened. Unlock the device and try again.",
             ]
         }
     }

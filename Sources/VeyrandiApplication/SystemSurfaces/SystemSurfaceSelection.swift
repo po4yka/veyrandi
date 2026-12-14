@@ -19,13 +19,8 @@ public struct SystemSurfaceSelection: Hashable, Sendable {
     }
 
     public func content(in snapshot: SystemSurfaceSnapshot) -> SystemSurfaceContent? {
-        guard case .ready(let current) = snapshot.state else { return nil }
-        let space: SystemSurfaceContent
-        if let spaceID, spaceID != current.spaceID {
-            guard let selected = snapshot.otherSpaces.first(where: { $0.spaceID == spaceID }) else { return nil }
-            space = selected
-        } else {
-            space = current
+        guard let space = snapshot.widgetSpaces.first(where: { spaceID == nil || $0.spaceID == spaceID }) else {
+            return nil
         }
         guard budgetID.map({ id in space.budgets.contains { $0.budgetID == id } }) ?? true,
             tripID.map({ id in space.trips.contains { $0.tripID == id } }) ?? true,

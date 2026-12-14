@@ -17,9 +17,12 @@
         var body: some View {
             Section {
                 if let spending {
+                    let times = ledger.financialDay(referenceDate).flatMap {
+                        Self.times(spending.rows, on: min($0, trip.definition.dates.end), figures: figures)
+                    }
                     ForEach(spending.rows) { row in
                         LabeledContent {
-                            let time = time(spent: row.spent == nil ? nil : row.life, planned: row.planned)
+                            let time = times?[row.category]
                             Text(verbatim: time?.shown ?? text(spent: row.spent, planned: row.planned))
                                 .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityLabel(
@@ -34,7 +37,9 @@
                         NativeLifeMoneyRow(
                             title: "Other categories", value: spending.other, missing: "Incomplete",
                             identifier: "native.overview.trip.category.other",
-                            time: spending.other == nil ? nil : figures.spending(spending.otherLife, estimated: false))
+                            time: figures.spending(
+                                spending.otherLife, money: spending.other.map(MoneyCalculations.quantity),
+                                estimated: false))
                     }
                 }
                 Button {
@@ -50,27 +55,53 @@
         }
 
         private var spending: NativeTripCategorySpending? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeTripCategorySpending.readIfAvailable(
                 trip: trip, read: read, today: today, rates: currency?.value?.activeRates ?? [])
         }
 
-        private func time(
-            spent life: NativeLifeTimeReportParts?, planned: Money
-        ) -> (shown: String, spoken: String)? {
-            guard let life, life.expenseComplete,
-                let block = figures.limit(
-                    planned, on: NativeFinancialDay.current(referenceDate).map { min($0, trip.definition.dates.end) },
-                    spent: life.parts),
-                let spent = figures.text(NativeFigure(.hours(block.spent), as: .level)),
-                let limit = figures.text(NativeFigure(.hours(block.limit), as: .cost))
+        static func times(
+            _ rows: [NativeTripCategorySpending.Row], on day: FinancialDate, figures: FigureRenderer
+        ) -> [EntityID<VeyrandiCore.Category>: (shown: String, spoken: String)]? {
+            guard
+                let times = figures.block({ basis in
+                    let blocks = rows.compactMap { row -> FigureBlock? in
+                        guard row.life.expenseComplete, let spent = row.spent, let left = row.remaining else {
+                            return nil
+                        }
+                        let hours = basis.flow(row.life.parts).expense
+                        let limit = basis.hours(row.planned, on: day)
+                        return FigureBlock(
+                            entries: [
+                                FigureEntry(
+                                    hours: hours, money: ExactRational(spent.amount), as: .level, estimated: false),
+                                FigureEntry(
+                                    hours: limit, money: ExactRational(row.planned.amount), as: .cost,
+                                    estimated: false),
+                            ],
+                            states: [
+                                FigureState(
+                                    time: NativeLifeTime.difference(limit, hours), money: ExactRational(left.amount))
+                            ])
+                    }
+                    guard blocks.count == rows.count else { return nil }
+                    return FigureBlock(entries: blocks.flatMap(\.entries), states: blocks.flatMap(\.states))
+                })
             else { return nil }
-            return (
-                String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
-                String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)
-            )
+            let locale = figures.locale
+            return Dictionary(
+                uniqueKeysWithValues: rows.enumerated().map { index, row in
+                    let (spent, limit) = (times[index * 2].text, times[index * 2 + 1].text)
+                    return (
+                        row.category,
+                        (
+                            String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
+                            String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)
+                        )
+                    )
+                })
         }
 
         private func text(spent: Money?, planned: Money) -> String {

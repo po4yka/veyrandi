@@ -8,7 +8,10 @@
 
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
+        let now: @Sendable () -> Date
+        var willChange: () -> Void = {}
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
+        @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
         @Environment(\.amountsHidden) private var hidden
@@ -103,14 +106,15 @@
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
                 _ = try await store.add(
-                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: Date())
+                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: now())
             }
         }
 
         private func add(_ url: URL, to store: any NativeAttachmentStore) {
             run(store) {
-                let (content, type) = try await NativeAttachmentImage.file(url)
-                _ = try await store.add(content, contentType: type, to: .event(event), at: Date())
+                guard let files else { throw NativeAttachmentFailure.storeUnavailable }
+                let (content, type) = try await NativeAttachmentImage.file(url, using: files)
+                _ = try await store.add(content, contentType: type, to: .event(event), at: now())
             }
         }
 
@@ -119,6 +123,7 @@
         }
 
         private func run(_ store: any NativeAttachmentStore, _ work: @escaping () async throws -> Void) {
+            willChange()
             let prior = self.work
             runs += 1
             let run = runs
@@ -236,19 +241,20 @@
         let store: any NativeAttachmentStore
         let item: NativeAttachment
         @Environment(\.dismiss) private var dismiss
-        @State private var data: Data?
+        @State private var image: UIImage?
+        @State private var document: PDFDocument?
         @State private var damaged = false
 
         var body: some View {
             NavigationStack {
                 Group {
-                    if let data, item.isImage, let image = UIImage(data: data) {
+                    if let image {
                         Image(uiImage: image).resizable().scaledToFit()
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .accessibilityLabel(Text.shell("Attached photo"))
-                    } else if let data, let document = PDFDocument(data: data) {
+                    } else if let document {
                         NativePDFView(document: document)
-                    } else if damaged || data != nil {
+                    } else if damaged {
                         Text.shell("This attachment could not be read.")
                     } else {
                         ProgressView()
@@ -262,8 +268,34 @@
                     }
                 }
             }
-            .task {
-                do { data = try await store.content(of: item.id) } catch { damaged = true }
+            .task(id: item.id) { await load() }
+        }
+
+        @concurrent
+        private static func pdf(_ data: Data) async -> sending PDFDocument? {
+            PDFDocument(data: data)
+        }
+
+        private func load() async {
+            image = nil
+            document = nil
+            damaged = false
+            do {
+                let data = try await store.content(of: item.id)
+                try Task.checkCancellation()
+                if item.isImage {
+                    let thumbnail = await NativeAttachmentImage.thumbnail(
+                        data, pixels: NativeAttachmentImage.maximumPixels)
+                    guard !Task.isCancelled else { return }
+                    image = thumbnail.map { UIImage(cgImage: $0) }
+                } else {
+                    let loaded = await Self.pdf(data)
+                    guard !Task.isCancelled else { return }
+                    document = loaded
+                }
+                damaged = image == nil && document == nil
+            } catch {
+                if !Task.isCancelled { damaged = true }
             }
         }
     }

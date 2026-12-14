@@ -8,6 +8,7 @@ final class NativeChartTests: XCTestCase {
         let prefix = "native.budget.row."
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(revealLazyRow(row, in: app), "The saved budget must be a Planning row.")
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier == %@", row.identifier)).count, 1)
         let loaded = becomes { row.label.localizedCaseInsensitiveContains("left") }
         attach(app, "Planning budget row with status and bar", hierarchy: true)
         XCTAssertTrue(loaded, "The row combines its status text (left or over) into its label. Row: \(row.label)")
@@ -29,7 +30,7 @@ final class NativeChartTests: XCTestCase {
         attach(app, "Net worth detail with the balance bar", hierarchy: true)
         let comparison = app.shellElement("native.chart.netWorthHistory.comparison")
         reveal(comparison, in: app)
-        XCTAssertTrue(app.staticTexts["Fewer than three snapshots. The chart starts at the third month end."].exists)
+        XCTAssertTrue(app.staticTexts["The chart needs three calculated net worth values."].exists)
         for absent in ["range", "plot", "readout", "detail", "clear"] {
             let id = "native.chart.netWorthHistory." + absent
             XCTAssertFalse(app.shellElement(id).exists, "\(id) needs three complete snapshots.")
@@ -370,7 +371,7 @@ extension NativeChartTests {
         let prefix = "native.chart.subscriptionPlan.row."
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The rows stay in hidden mode.")
-        XCTAssertTrue(row.label.hasPrefix("Subscription,"), "Hidden mode names no subscription: \(row.label)")
+        XCTAssertTrue(row.label.hasPrefix("Subscription 1,"), "Hidden mode names no subscription: \(row.label)")
         XCTAssertFalse(row.label.contains("Hidden probe"), "Row label: \(row.label)")
         XCTAssertFalse(row.label.contains("€"), "Row label: \(row.label)")
         attach(app, "Hidden subscription costs page rows", hierarchy: false)

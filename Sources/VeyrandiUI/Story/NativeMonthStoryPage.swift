@@ -17,7 +17,7 @@
         @State private var failed = false
 
         private var storyMonth: NativeStoryMonth? { NativeStoryMonth.ifValid(year: year, month: month) }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var input: NativeMonthReportInput? {
             guard let storyMonth else { return nil }
@@ -73,15 +73,13 @@
             let report = await input.report()
             guard !Task.isCancelled else { return }
             if let report, let built = NativeMonthStoryCalculation.makeIfAvailable(report: report, today: input.today) {
-                let lifeTime = figures.lifeTime
-                let (parts, hours) = await offMainActor {
-                    let parts = NativeLifeTimeReportParts(report: report)
-                    return (parts, lifeTime.map { NativeMonthStoryHours(story: built, parts: parts, lifeTime: $0) })
-                }
+                let parts = await offMainActor { NativeLifeTimeReportParts(report: report) }
                 guard !Task.isCancelled else { return }
+                let hours = figures.measureLife { NativeMonthStoryHours(story: built, parts: parts, basis: $0) }
                 story = built
                 let converted = parts.parts.contains { $0.kind != .income && $0.currency != input.currency }
-                life = .init(parts: parts, estimated: converted, hours: hours)
+                let income = parts.parts.contains { $0.kind == .income && $0.currency != input.currency }
+                life = .init(parts: parts, estimated: converted, incomeEstimated: income, hours: hours)
             } else {
                 failed = true
             }

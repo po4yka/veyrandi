@@ -201,7 +201,7 @@ The More menu of every root SHALL list Hide amounts or Show amounts as its first
 #### Scenario: Commands of each root
 
 - **WHEN** the More menu opens on Transactions, Planning, or Capital in a writable space
-- **THEN** Transactions lists Select, Filters, Import statement, Export records, Calendar, and Trash
+- **THEN** Transactions lists Select, Filters, Import a bank file, Export records, Calendar, and Trash
 - **AND** Planning lists its budget, cash budget, subscription, repeating payment, goal, purchase, and expense commands
 - **AND** Capital lists New investment holding, New asset, New debt, New liability, Save snapshot, Growth scenario, Add account, and Reorder accounts
 
@@ -867,7 +867,7 @@ The Overview month and the Transactions query, filters, search presentation, and
 
 ### Requirement: Transactions month
 
-Transactions SHALL keep a selected month, owned outside the view tree like its query. While Search is off and no date or day filter is set, the record list and its summary SHALL contain only the records of that month. Search and an explicit date or day filter SHALL ignore the month. A month with no records SHALL say so and name the month.
+Transactions SHALL keep a selected month, owned outside the view tree like its query. While Search is off and no date or day filter is set, the record list and its summary SHALL contain only the records of that month. Search and an explicit date or day filter SHALL ignore the month. Choosing a different month SHALL clear conflicting day and range filters. Search without a date filter SHALL name its all-time scope. A month with no records SHALL say so and name the month.
 
 #### Scenario: Previous month
 
@@ -883,6 +883,11 @@ Transactions SHALL keep a selected month, owned outside the view tree like its q
 
 - **WHEN** the selected month has no records
 - **THEN** Transactions states that the month has no records and names the month
+
+#### Scenario: Change month after a day selection
+
+- **WHEN** the person selects August after opening September 24 from the calendar
+- **THEN** the chart, summary and records use August and other filters remain in effect
 
 ### Requirement: Root lists hold content
 
@@ -1143,11 +1148,17 @@ While the period row is completely out of the visible content of Overview, Trans
 
 ### Requirement: Transactions summary tiles
 
-While Search is off, Transactions SHALL show the count of the records of the selected period and one summary tile for each currency that has a record in it, below the period row and the day line. A transfer is a record. Each tile SHALL show the currency, the net result with its sign as its largest figure, and the income and the expense of that currency. While amounts are hidden, the tiles SHALL be absent.
+Below the period and day line, Transactions SHALL count all matching records including transfers. Show one tile per currency with the signed net result as the largest figure, income and expense. A single day with one currency and only one nonzero side MAY use the signed day total instead. Keep the full spoken breakdown and the full tile for time comparisons. Hide the tiles when amounts are hidden.
+
+#### Scenario: One day of spending
+
+- **WHEN** a single day has only expenses in one currency
+- **THEN** the compact form shows the record count and the signed amount with the date
+- **AND** VoiceOver retains the net amount, zero income and total expense
 
 #### Scenario: Zero income
 
-- **WHEN** a currency has expense and no income in the selected month
+- **WHEN** a currency has expense and no income across multiple days in the selected month
 - **THEN** its tile shows an income of zero
 
 #### Scenario: VoiceOver reads the summary
@@ -1186,7 +1197,7 @@ While Search is off, Transactions SHALL show the count of the records of the sel
 
 ### Requirement: Spectrum on the Analytics root
 
-The lead of the Analytics root SHALL show the spectrum below the expense figure when the report has an expense category. The spectrum SHALL draw 24 threads that divide into one group for each of the four largest categories and Other, from the grouping that the category strip and the Flow chart use. Each group SHALL end at a label with the name, the amount, and a whole percent. The whole percents SHALL add up to 100. Each category with an amount SHALL have one thread or more.
+The lead of the Analytics root SHALL show the spectrum below the expense figure when the report has at least two expense categories. The spectrum SHALL draw 24 threads that divide into one group for each of the four largest categories and Other, from the grouping that the category strip and the Flow chart use. Each group SHALL end at a label with the name, the amount, and a whole percent. The whole percents SHALL add up to 100. Each category with an amount SHALL have one thread or more.
 
 #### Scenario: Five groups
 
@@ -1197,7 +1208,7 @@ The lead of the Analytics root SHALL show the spectrum below the expense figure 
 #### Scenario: One category
 
 - **WHEN** the period has one expense category
-- **THEN** the spectrum shows one level group of 24 threads with one label
+- **THEN** the person can open that category without a redundant share chart
 
 #### Scenario: Small category
 
@@ -1470,3 +1481,191 @@ The Mac app SHALL ask for Touch ID or the Mac password before it shows a book th
 
 - **WHEN** the user selects Make token on the agent access page or the history import page and passes the check
 - **THEN** the app makes the token and shows it once
+
+### Requirement: Data-aware financial screens
+
+The shell SHALL keep detail routes and amount privacy when it omits redundant charts and empty comparisons. Each income and expense value SHALL use its own estimate status. Changes to the presentation MUST preserve saved layout choices.
+
+#### Scenario: First account and first purchase
+
+- **WHEN** a book has an opening balance and then a single expense
+- **THEN** the default Overview keeps the account easy to find and omits empty comparisons and repeated summaries
+
+#### Scenario: Only expenses use a conversion
+
+- **WHEN** a report has exact income in the reporting currency and converted expenses
+- **THEN** the income remains exact in the summary and detail, and the expense retains its estimate
+
+#### Scenario: Read the report with amounts hidden
+
+- **WHEN** a person hides amounts
+- **THEN** the new presentations do not reveal amounts through text, accessibility or chart geometry
+
+### Requirement: Direct actions and readable forms
+
+The app SHALL label the purpose of a filled balance, give a reason for an invalid expense, offer a direct way to create a missing goal and disable unavailable moves. The app SHALL preserve the selected scope on category detail and show comparable month information in the calendar.
+
+#### Scenario: Create a goal
+
+- **WHEN** a person with write access opens the first goal action
+- **THEN** the goal form opens without an intermediate explanation page
+
+#### Scenario: Correct an expense
+
+- **WHEN** a person enters zero for an expense and then enters a valid amount
+- **THEN** the error clears and the person can save with the selected account and category
+
+#### Scenario: Read in Russian
+
+- **WHEN** the person opens a new Russian demonstration and uses a larger text size
+- **THEN** sample categories have Russian names, the person can read the amounts and access the primary actions
+
+### Requirement: Stable actions and explanations on financial screens
+
+The shell SHALL keep a first goal confirmation available until the person closes it. The sparse Overview SHALL show its hidden sentence. An accessible calendar day SHALL communicate recorded activity even when the grid uses a dot in place of the amount.
+
+#### Scenario: Save from the first goal tile
+
+- **WHEN** the first goal is saved from Overview and the tile updates
+- **THEN** the person can still read the confirmation and choose Done to return to the goal tile
+
+#### Scenario: Hide a sparse summary
+
+- **WHEN** the person hides amounts with one expense
+- **THEN** the summary explains that amounts are hidden without a sign or a ranked name
+
+#### Scenario: Read a day with no spending
+
+- **WHEN** a recorded day has income but no expense
+- **THEN** the accessible day indicates activity without giving an amount or direction
+
+#### Scenario: Open history with a stable balance
+
+- **WHEN** a sparse Overview has an account and no change in net worth
+- **THEN** its account area still opens net worth history
+
+#### Scenario: Compare converted spending
+
+- **WHEN** only one week has a converted expense or refund
+- **THEN** that week and the change carry the estimate in money and time, while converted income does not qualify spending
+
+#### Scenario: Read a compact peak
+
+- **WHEN** a peak has more precision than the currency permits
+- **THEN** the compact figure rounds the original quantity once to whole units and the spoken amount keeps the currency precision
+
+#### Scenario: Read a group on the category chart
+
+- **WHEN** a group shows a compact money or time amount
+- **THEN** its accessible value gives the amount with a full unit, the estimate when applicable and the displayed share
+
+### Requirement: Financial evidence and comparisons
+
+Each visible or spoken financial result SHALL identify a supported value or a reason for its absence. Each capital group SHALL carry its own estimate in currency and time. The default Overview SHALL omit unsupported comparisons and repeated breakdowns while keeping details and saved arrangements accessible.
+
+#### Scenario: Two purchases on the first day
+
+- **WHEN** a new account has two expenses in the same category on one day
+- **THEN** the default Overview keeps the account and records reachable without a one-day trend, a 100 percent ranking or a comparison to a week before coverage
+
+#### Scenario: Mixed capital
+
+- **WHEN** only liabilities use a conversion
+- **THEN** liabilities and the affected net worth carry the estimate while the exact assets do not
+- **AND** the rule also applies when only assets use a conversion
+
+#### Scenario: Retained capital
+
+- **WHEN** a person saves capital or the app retains month-end capital
+- **THEN** the saved values retain their own estimate markers after a reload even if rates change
+
+#### Scenario: Future period
+
+- **WHEN** the person selects a future month
+- **THEN** the app distinguishes the future period from missing history or a missing price
+
+#### Scenario: Missing rate on a single category
+
+- **WHEN** an expense cannot be valued in the reporting currency
+- **THEN** the report explains the gap and offers a way to review rates even without a chart
+
+#### Scenario: Empty subscription list
+
+- **WHEN** the book has no applicable subscriptions
+- **THEN** Analytics omits the empty yearly insight and its question
+
+### Requirement: Financial screen hierarchy
+
+The journal SHALL prioritize records and preserve search and day selection. Planning SHALL put active work before empty prompts. The report, calendar and summary controls SHALL stay readable and operable at accessibility sizes and in tablet panes. Hidden screens SHALL keep values and direction private.
+
+#### Scenario: Large text
+
+- **WHEN** the person changes range or calendar mode at an accessibility size
+- **THEN** all choices have legible names, an accessible selection and a usable target
+
+#### Scenario: Journal and plan
+
+- **WHEN** a person views a short journal and a plan with a goal and no upcoming events
+- **THEN** records and the active goal are easy to find and search and the calendar remain available
+
+### Requirement: Consistent analytics publication
+Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.
+
+#### Scenario: Exclude history
+- **WHEN** imported records are excluded during a refresh
+- **THEN** no prior total is labelled as excluding history and only a matching result can replace it
+
+#### Scenario: Secondary failure
+- **WHEN** the places calculation fails for a valid spending period
+- **THEN** the spending total remains available
+
+### Requirement: Protected financial input and navigation
+The app SHALL hide stored money and private purchase categories in hidden forms, require a valid account choice before capture, and protect unsaved edits on exit.
+
+#### Scenario: Open a hidden form
+- **WHEN** a person opens a saved analysis limit or purchase settings while amounts are hidden
+- **THEN** the form and accessibility values reveal no stored amount or private category
+
+#### Scenario: Review and leave
+- **WHEN** no usable default exists or an edited form closes
+- **THEN** capture waits for account selection and exit retains edits or asks before discard, including on Mac
+
+### Requirement: Direct and legible financial actions
+Reports and settings SHALL show applicable actions, readable dates, clear destinations, and localized disclosure text without duplicate empty panels.
+
+#### Scenario: Open a report
+- **WHEN** a person taps a category or reads the week at an accessibility text size
+- **THEN** the category opens its records directly and all dates and navigation actions remain reachable
+
+#### Scenario: Read a sparse or hidden book
+- **WHEN** data is missing or hidden
+- **THEN** available facts and actions stay accessible without repeated placeholder sections
+
+### Requirement: Accurate external and sync status
+The app SHALL distinguish stale coverage, absent samples, failure, truncation and pending changes from complete results.
+
+#### Scenario: Read an old snapshot
+- **WHEN** the date advances or a valuation is missing
+- **THEN** widgets use the actual date and coverage and do not connect a trend across gaps
+
+#### Scenario: Act on incomplete input
+- **WHEN** sync fails or conflicts, a shared message cannot be written, or an input is shortened
+- **THEN** the result identifies the condition without a false claim of success
+
+### Requirement: Preserve the meaning of an edit
+The app SHALL keep the source currency through manual review, keep unresolved fragments available after a save, identify the import destination, and keep each window's draft with its book.
+
+#### Scenario: Correct a mixed message
+- **WHEN** a person saves part of a message or changes the account in a correction
+- **THEN** the remaining text is available and a number cannot silently change currency
+
+#### Scenario: Switch books
+- **WHEN** a person changes the export selection or switches the active book on Mac
+- **THEN** import identifies its actual destination before file selection and returning to a book restores its unsaved input
+
+### Requirement: Consistent visible and spoken state
+The app SHALL conceal private names and notes in hidden widgets and account selectors, distinguish hidden plans, and keep day selection adjustable even with a single interval.
+
+#### Scenario: Read or adjust a view
+- **WHEN** a person reads a hidden surface, adjusts the journal, or returns from system settings
+- **THEN** private text stays hidden, the journal announces its selection only after interaction and notification status reflects current permission without changing the schedule

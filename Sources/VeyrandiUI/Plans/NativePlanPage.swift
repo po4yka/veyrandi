@@ -26,7 +26,7 @@
         private var plan: NativePlan? { life?.book?.plans.first { $0.id == planID } }
 
         private func figures(_ plan: NativePlan) -> NativePlanFigures? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let reporting = plan.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
             return NativePlanAnalysis.figures(
@@ -152,7 +152,7 @@
         }
 
         private func confirmedRecord(_ event: EntityID<LedgerEvent>) -> NativeWaitCandidate? {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return nil }
             return NativeWishlist.confirmed(event, read: book, today: today)
         }
 
@@ -172,12 +172,12 @@
         private func focusWishlist() { wishlistFocused = true }
 
         private func setWishlist(_ state: NativeWishlistState) async {
-            guard let life, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let life, let read = ledger.book, let today = ledger.financialDay(referenceDate) else {
                 return
             }
             let id = planID
             retry = await life.write {
-                try NativeWishlist.set(state, plan: id, in: &$0, read: read, at: (today, Date()))
+                try NativeWishlist.set(state, plan: id, in: &$0, read: read, at: (today, ledger.now()))
             }
         }
 
@@ -189,7 +189,7 @@
                     throw DomainValidationError.missingReference("plan")
                 }
                 book.plans[index].archived = archived
-                book.plans[index].updatedAt = max(Date(), book.plans[index].createdAt)
+                book.plans[index].updatedAt = max(ledger.now(), book.plans[index].createdAt)
             }
         }
     }
@@ -229,7 +229,7 @@
         private func duplicate(_ plan: NativePlan) {
             let localizer = Localizer(locale: locale)
             let name = String(localizer("Copy of \(plan.name)").prefix(80)).trimmingCharacters(in: .whitespaces)
-            guard let copy = NativePlanTemplates.duplicated(plan, name: name, at: Date()) else { return }
+            guard let copy = NativePlanTemplates.duplicated(plan, name: name, at: ledger.now()) else { return }
             form = .init(original: nil, purchase: plan.kind == .purchase, copy: copy)
         }
     }
@@ -296,18 +296,18 @@
         }
 
         private var candidates: [NativeWaitCandidate] {
-            guard let book = life?.book, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate)
+            guard let book = life?.book, let read = ledger.book, let today = ledger.financialDay(referenceDate)
             else { return [] }
             return NativeWishlist.candidates(for: planID, in: book, read: read, today: today)
         }
 
         private func choose(_ event: EntityID<LedgerEvent>) async {
-            guard let life, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let life, let read = ledger.book, let today = ledger.financialDay(referenceDate) else {
                 return
             }
             let id = planID
             retry = await life.write {
-                try NativeWishlist.set(.bought(event: event), plan: id, in: &$0, read: read, at: (today, Date()))
+                try NativeWishlist.set(.bought(event: event), plan: id, in: &$0, read: read, at: (today, ledger.now()))
             }
             if retry == nil { dismiss() }
         }

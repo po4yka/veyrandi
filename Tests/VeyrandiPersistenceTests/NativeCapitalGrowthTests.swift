@@ -50,10 +50,12 @@ struct NativeCapitalGrowthTests {
         #expect(try cents(result.real) == Money("100", currency: .eur))
     }
 
-    @Test func aWithdrawalBeyondCapitalStatesTheMonthItRunsOut() throws {
+    @Test(arguments: [false, true])
+    func aWithdrawalBeyondCapitalStatesTheMonthItRunsOut(_ withdraws: Bool) throws {
         let fixture = try NativeLedgerFixture()
         var input = NativeCapitalGrowthInput(start: try Money("100", currency: .eur))
         input.monthlyContribution = try Money("-60", currency: .eur)
+        input.withdraws = withdraws
         input.years = 1
         let result = try NativeCapitalGrowthProjection.calculate(input, read: read(fixture), today: fixture.day)
         #expect(result.depletion?.periodIndex == 1)

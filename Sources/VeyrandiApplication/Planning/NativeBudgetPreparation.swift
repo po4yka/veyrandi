@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -79,6 +78,13 @@ public enum NativeBudgetPreparation {
         _ input: NativeBudgetInput, amounts: NativeBudgetAmounts,
         read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeBudgetPrepared {
+        try trial(input, amounts: amounts, read: read, deviceID: deviceID, at: instant).prepared
+    }
+
+    static func trial(
+        _ input: NativeBudgetInput, amounts: NativeBudgetAmounts,
+        read: FinancialEngineRead, deviceID: UUID, at instant: Date
+    ) throws -> (prepared: NativeBudgetPrepared, book: LedgerBook) {
         guard input.spaceID == read.ledger.spaceID else { throw DomainValidationError.scopeMismatch }
         guard let currency = input.currency else { throw DomainValidationError.missingReference("budget currency") }
         let limit = try envelopeTotal(input, amounts: amounts, currency: currency) ?? amounts.limit
@@ -120,7 +126,7 @@ public enum NativeBudgetPreparation {
         guard let accepted = trial.book.planning.budgets.first(where: { $0.budget.id == input.budgetID }) else {
             throw DomainValidationError.missingReference("prepared budget")
         }
-        return .init(command: command, expectedBasis: read.basis, plan: accepted)
+        return (.init(command: command, expectedBasis: read.basis, plan: accepted), trial.book)
     }
 
     public static func envelopeMinimums(_ input: NativeBudgetInput) throws -> [EntityID<BudgetRule>: Money] {
@@ -228,7 +234,7 @@ public enum NativeBudgetPreparation {
             input.envelopes.compactMap(\.newCategoryName).joined(separator: ";"),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     private static func cycleKey(_ cycle: BudgetCycle) -> String {

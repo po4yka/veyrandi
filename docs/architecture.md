@@ -77,6 +77,29 @@ funding, an investment value, and a derived total. Their links permit matching
 without another account movement. Reports explain scope, currency, period,
 inputs, and exclusions.
 
+## Book commands and results
+
+`NativeBookCommands` prepares the review for a native edit. It verifies the
+store, space, principal and access revision. A new review requires the exact
+source generation. The executor checks the retained review and the current
+permissions at the write. If an acknowledgement fails, the service reads the
+book again. An exact receipt confirms the save. A failed read leaves the
+outcome unknown. The editor keeps the draft and its operation ID.
+
+`NativeEntryReceipt` reads the accepted command. Later edits cannot change
+the amounts on its confirmation. `NativeAnalyticsResult` keeps the selected
+period, currency, import choice and source revision with the result. The chart
+and Places can fail independently. A card carries its period and data selection
+to the analysis review. A weekly comparison includes historical units and
+rounds each total and the change once. A forecast covers future charges only.
+A work comparison uses the selected cost and calculated hours. It excludes
+other spending. A changed book requires fresh review of the selected period
+or a new comparison from Overview.
+
+`NativeRecordExport` checks the current book and the export right before and
+after it prepares the selected output. Each share request supplies its own
+bytes. The app does not write a common temporary share file.
+
 ## Module responsibilities
 
 | Module | Main responsibility |

@@ -14,6 +14,8 @@ actor GatedProvider: FXRateProvider {
     private var isOpen = false
     private var cancelled = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var callWatchers: [(count: Int, continuation: AsyncStream<Void>.Continuation)] = []
+    private var cancellationWatchers: [AsyncStream<Void>.Continuation] = []
 
     init(source: FXSource = .nbg, table: FXTable) {
         self.source = source
@@ -22,6 +24,9 @@ actor GatedProvider: FXRateProvider {
 
     func fetch(_ query: FXQuery) async throws -> FXTable {
         calls += 1
+        let reached = callWatchers.filter { $0.count <= calls }
+        callWatchers.removeAll { $0.count <= calls }
+        for watcher in reached { watcher.continuation.finish() }
         if !isOpen {
             await withTaskCancellationHandler {
                 await withCheckedContinuation { waiters.append($0) }
@@ -42,35 +47,35 @@ actor GatedProvider: FXRateProvider {
 
     private func markCancelled() {
         cancelled = true
+        let pending = cancellationWatchers
+        cancellationWatchers = []
+        for watcher in pending { watcher.finish() }
         open()
     }
 
     var callCount: Int { calls }
     var sawCancellation: Bool { cancelled }
 
-    func waitForCalls(_ count: Int, deadline: Duration = fxEventDeadline) async -> Int {
-        let end = ContinuousClock.now.advanced(by: deadline)
-        while calls < count, ContinuousClock.now < end { await fxPollPause() }
+    func waitForCalls(_ count: Int) async -> Int {
+        if calls < count {
+            let (reached, continuation) = AsyncStream<Void>.makeStream()
+            callWatchers.append((count, continuation))
+            for await _ in reached {}
+        }
         return calls
     }
 
-    func waitForCancellation(deadline: Duration = fxEventDeadline) async -> Bool {
-        let end = ContinuousClock.now.advanced(by: deadline)
-        while !cancelled, ContinuousClock.now < end { await fxPollPause() }
+    func waitForCancellation() async -> Bool {
+        if !cancelled {
+            let (reached, continuation) = AsyncStream<Void>.makeStream()
+            cancellationWatchers.append(continuation)
+            for await _ in reached {}
+        }
         return cancelled
     }
 }
 
-actor Signal {
-    private var raised = false
-    func raise() { raised = true }
-    func wait(deadline: Duration = fxEventDeadline) async -> Bool {
-        let end = ContinuousClock.now.advanced(by: deadline)
-        while !raised, ContinuousClock.now < end { await fxPollPause() }
-        return raised
-    }
-}
-
+@Suite(.timeLimit(.minutes(1)))
 struct FXCoalescingTests {
     func waitForWaiters(
         _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = fxEventDeadline
@@ -145,13 +150,13 @@ struct FXCoalescingTests {
         #expect(await provider.waitForCalls(1) == 1)
         let second = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
         #expect(await waitForWaiters(service, query, count: 2) == 2)
-        let finished = Signal()
+        let (finished, done) = AsyncStream<Void>.makeStream()
         let watcher = Task {
             _ = await first.result
-            await finished.raise()
+            done.finish()
         }
         first.cancel()
-        #expect(await finished.wait())
+        for await _ in finished {}
         #expect(await waitForWaiters(service, query, count: 1) == 1)
         #expect(await provider.sawCancellation == false)
         await provider.open()
@@ -177,6 +182,7 @@ struct FXCoalescingTests {
         #expect(await provider.waitForCancellation())
         await #expect(throws: CancellationError.self) { try await first.value }
         await #expect(throws: CancellationError.self) { try await second.value }
+        #expect(await provider.callCount == 1)
     }
 
     @Test func aReadAfterCompletionFetchesAgain() async throws {

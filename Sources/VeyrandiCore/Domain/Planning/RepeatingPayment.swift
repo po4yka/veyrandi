@@ -92,8 +92,8 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
     private static func requireRecords(
         obligations: [Obligation], coverage: [PaidCoverage], occurrences: [Occurrence], space: SpaceID
     ) throws {
-        try PlanningValidation.unique(obligations.map(\.id))
-        try PlanningValidation.unique(coverage.map(\.id))
+        try DomainValidation.unique(obligations.map(\.id))
+        try DomainValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
         for value in obligations {
             try value.metadata.require(spaceID: space)
@@ -175,31 +175,5 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
             }
         }
         return used
-    }
-}
-
-extension LedgerBook {
-    func validateRepeatingPayments() throws {
-        let owners = planning.repeatingPayments
-        try PlanningValidation.unique(owners.map(\.payment.id))
-        try PlanningValidation.unique(owners.map(\.rule.id))
-        try PlanningValidation.unique(owners.flatMap { $0.terms.map(\.recurrence.terms.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.occurrences.map(\.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.obligations.map(\.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.coverage.map(\.id) })
-        let unitCurrencies = Dictionary(units.map { ($0.id, $0.currency) }, uniquingKeysWith: { first, _ in first })
-        let categoryIDs = Set(catalog.categories.map(\.id))
-        for owner in owners {
-            try owner.payment.metadata.require(spaceID: spaceID)
-            for terms in owner.terms {
-                guard let currency = unitCurrencies[terms.account.id] else {
-                    throw DomainValidationError.missingReference("repeating payment account")
-                }
-                try terms.amount.require(currency: currency)
-                if let category = terms.category, !categoryIDs.contains(category.id) {
-                    throw DomainValidationError.missingReference("repeating payment category")
-                }
-            }
-        }
     }
 }

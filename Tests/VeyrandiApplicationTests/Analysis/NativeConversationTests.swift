@@ -65,7 +65,7 @@ private struct ConversationHarness {
             { @Sendable in await call(repository, changed) }
         }
         model = ConversationModel(onCall: wrapped, reply: reply)
-        service = NativeAnalysisService(repository: repository, model: model, history: history)
+        service = NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init)
     }
 
     func ask(
@@ -109,7 +109,7 @@ struct NativeConversationTests {
         let sentence = try #require(record.answer?.sentences.first)
         #expect(
             sentence.parts == [
-                .text("Groceries rose to "), .amount(try Money("70.00", currency: .eur)), .text("."),
+                .text("Groceries rose to "), .amount(try Money("70.00", currency: .eur), estimated: false), .text("."),
             ])
         #expect(sentence.evidence.count == 1)
         let prompt = try #require(await harness.model.prompts.first)

@@ -1,5 +1,5 @@
 public import Foundation
-public import VeyrandiApplication
+import VeyrandiApplication
 public import VeyrandiCore
 
 public enum DifferenceCardIntent: Hashable, Sendable {
@@ -16,15 +16,15 @@ public enum DifferenceCardIntent: Hashable, Sendable {
 
 public enum DifferenceSentence: Hashable, Sendable {
     case flow(income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?)
-    case largest(SummaryChip, Money)
-    case tie(String, String, Money)
-    case tieCount(Int, Money)
-    case lifeFlow(income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, estimated: [Bool])
-    case lifeLargest(SummaryChip, NativeLifeTimeValue)
-    case lifeTie(String, String, NativeLifeTimeValue)
-    case lifeTieCount(Int, NativeLifeTimeValue)
+    case largest(SummaryChip, Money, estimated: Bool)
+    case tie(String, String, Money, estimated: Bool)
+    case tieCount(Int, Money, estimated: Bool)
+    case lifeFlow(income: FigureTime?, expense: FigureTime?)
+    case lifeLargest(SummaryChip, FigureTime)
+    case lifeTie(String, String, FigureTime)
+    case lifeTieCount(Int, FigureTime)
     case reflection
-    case lifeSide(NativeLifeTimeValue, income: Bool, estimated: Bool)
+    case lifeSide(FigureTime, income: Bool)
     case earned(DifferenceTotals.Side)
     case spent(DifferenceTotals.Side)
     case incomplete(DifferenceTotals.MissingRates)
@@ -39,7 +39,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
 
     public enum Hero: Hashable, Sendable {
         case value(Money)
-        case time(NativeLifeTimeValue)
+        case time(FigureTime)
         case hidden(Currency)
         case word(String)
         case placeholder
@@ -70,6 +70,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
     public let chipTrailing: String
     public let action: Action?
     public let menu: [Action]
+    let accessibilityHeading: String
     public let accessibilityLabel: String
 
     public init(summary: DifferenceSummary, locale: Locale) {
@@ -86,6 +87,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
         chipTrailing = assembly.chipTrailing
         action = assembly.action
         menu = assembly.menu
+        accessibilityHeading = assembly.accessibilityHeading
         accessibilityLabel = assembly.accessibilityLabel
     }
 }

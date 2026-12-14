@@ -16,8 +16,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Diagnostics
 
-- Diagnostic reports stay on the device. A report has call stacks and device facts, not book data. (`Sources/VeyrandiApplication/Privacy/NativeDiagnosticsStore.swift`)
-- Turning diagnostics off removes every kept report. (`Sources/VeyrandiApplication/Privacy/NativeDiagnosticsStore.swift`)
+- Diagnostic reports stay on the device. A report has call stacks and device facts, not book data. (`Sources/VeyrandiPersistence/Preferences/NativeDiagnosticsStore.swift`)
+- Turning diagnostics off removes every kept report. (`Sources/VeyrandiPersistence/Preferences/NativeDiagnosticsStore.swift`)
 
 ### VeyrandiIntegrations: Authentication
 
@@ -40,7 +40,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hidden mode
 
-- Focus does not permit showing a saved name. Only a replacement typed in the active hidden field is visible. (`Sources/VeyrandiUI/Privacy/NativeRetainedNameInput.swift`)
+- Focus does not permit showing a saved name. Only a replacement typed in the active hidden field is visible. (`Sources/VeyrandiUI/Input/NativeRetainedNameInput.swift`)
 
 ### VeyrandiUI: Privacy
 

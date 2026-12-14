@@ -13,8 +13,13 @@ public final class NativeStatisticsSession {
     private let store: any NativeStatisticsStore
     private let reader: (any NativeStatisticalSourceReader)?
 
-    public init(store: any NativeStatisticsStore, reader: (any NativeStatisticalSourceReader)? = nil) {
-        self.store = store; self.reader = reader
+    private let now: @Sendable () -> Date
+
+    public init(
+        store: any NativeStatisticsStore, reader: (any NativeStatisticalSourceReader)? = nil,
+        now: @escaping @Sendable () -> Date
+    ) {
+        self.store = store; self.reader = reader; self.now = now
     }
 
     public func load() async {
@@ -55,12 +60,13 @@ public final class NativeStatisticsSession {
             try $0.replacing(
                 source,
                 with: .init(
-                    source: source, geography: state.geography, table: read ?? current.table, checkedAt: Date()))
+                    source: source, geography: state.geography, table: read ?? current.table, checkedAt: now()))
         }
         return saved && read != nil
     }
 
-    public func refreshIfOld(calendar: Calendar = .current, now: Date = Date()) async {
+    public func refreshIfOld(calendar: Calendar = .current) async {
+        let now = now()
         for state in value?.sources ?? [] {
             if let checked = state.checkedAt, calendar.isDate(checked, inSameDayAs: now) { continue }
             await refresh(state.source)
@@ -76,7 +82,7 @@ public final class NativeStatisticsSession {
     public func retain(_ fact: NativeIncomeFact, from table: NativeStatisticalTable) async -> Bool {
         let saved = NativeRetainedFact(
             source: table.source, geography: table.geography, year: table.year, release: table.release, fact: fact,
-            savedAt: Date())
+            savedAt: now())
         return await save { try $0.with(facts: $0.facts + [saved]) }
     }
 

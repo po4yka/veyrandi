@@ -75,4 +75,4 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Insights
 
-- The opened state belongs to one space on this device. A new space starts with every insight new. (`Sources/VeyrandiUI/Analytics/NativeInsightNewMark.swift`)
+- The opened state belongs to one space on this device. A new space starts with every insight new. (`Sources/VeyrandiUI/ReportSummary/NativeInsightNewMark.swift`)

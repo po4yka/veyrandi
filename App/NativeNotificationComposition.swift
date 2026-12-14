@@ -24,6 +24,8 @@ enum NativeNotificationComposition {
         if previous != current {
             if notifications.status == nil { await notifications.load() }
             guard await notifications.followDeviceTimeZone(current, previous: previous) else { return }
+        } else if notifications.status != nil {
+            await notifications.load()
         }
         UserDefaults.standard.set(current, forKey: key)
     }

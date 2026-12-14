@@ -35,7 +35,9 @@ struct LedgerBoundaryTests {
         #expect(throws: DomainValidationError.invalidValue("classification total")) {
             try LedgerEvent(
                 metadata: fixture.metadata,
-                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+                dates: DateRoles(
+                    financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                    recordedAt: Date(timeIntervalSince1970: 0)),
                 content: content
             )
         }
@@ -52,7 +54,9 @@ struct LedgerBoundaryTests {
         #expect(throws: DomainValidationError.missingReference("accepted conversion basis")) {
             try LedgerEvent(
                 metadata: fixture.metadata,
-                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+                dates: DateRoles(
+                    financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                    recordedAt: Date(timeIntervalSince1970: 0)),
                 content: content
             )
         }
@@ -74,7 +78,9 @@ struct LedgerBoundaryTests {
         #expect(throws: expected) {
             try LedgerEvent(
                 metadata: fixture.metadata,
-                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+                dates: DateRoles(
+                    financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                    recordedAt: Date(timeIntervalSince1970: 0)),
                 content: content
             )
         }
@@ -202,7 +208,8 @@ struct LedgerBoundaryTests {
             provenance: .init(source: "Synthetic accepted rate", date: date))
         #expect(throws: DomainValidationError.invalidValue("mixed-denomination component needs separate parts")) {
             try LedgerEvent(
-                metadata: fixture.metadata, dates: .init(financialDate: date),
+                metadata: fixture.metadata,
+                dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component], movements: [fixture.movement("-50"), usdMovement],
                     annotations: .init(conversionRates: [rate])))
@@ -218,7 +225,8 @@ struct LedgerBoundaryTests {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         #expect(throws: DomainValidationError.invalidValue("principal settlement sides")) {
             try LedgerEvent(
-                metadata: fixture.metadata, dates: .init(financialDate: date),
+                metadata: fixture.metadata,
+                dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component], movements: [fixture.movement("-100"), fixture.movement("100")]))
         }
@@ -235,7 +243,7 @@ struct LedgerBoundaryTests {
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
             unit: unit, amount: Money(signed, currency: currency))
         return try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: date),
+            metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
     }
 }

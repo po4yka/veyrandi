@@ -117,3 +117,45 @@ extension NativeEntryRecentTests {
         #expect(accepted.events.count == 1)
     }
 }
+
+extension NativeEntryRecentTests {
+    @Test(arguments: [NativeEntryKind.income, .expense])
+    func replacementCategoryFollowsTheNewKindOfARepeat(kind: NativeEntryKind) throws {
+        let fixture = try NativeRecordFixture()
+        let source = try fixture.event(
+            kind == .income ? .expense : .income, "18.25",
+            category: kind == .income ? fixture.food : fixture.salary)
+        let sourceSplit = try #require(source.content.classifications.first)
+        let tag = fixture.reference(fixture.work)
+        let original = try LedgerEvent(
+            id: source.id, metadata: source.metadata, dates: source.dates,
+            content: .init(
+                components: source.components, movements: source.movements,
+                classifications: [sourceSplit], tagLinks: [.init(target: .component(sourceSplit.component), tag: tag)]))
+        let book = try fixture.book([original])
+        let recent = try NativeEntryRecentOperation(event: original, book: book)
+        var draft = try NativeEntryDraft.repeating(
+            recent, book: book, date: fixture.day, inputLocaleIdentifier: "en_US"
+        ).selectingKind(kind, in: book)
+        let read = try fixture.base.read(book)
+        let amounts = NativeEntryAmounts(amount: recent.amount)
+        #expect(throws: DomainValidationError.invalidState("unavailable entry category")) {
+            try NativeEntryPreparation.prepare(
+                draft, amounts: amounts, read: read, deviceID: fixture.device, instant: fixture.later)
+        }
+        let replacement = fixture.reference(kind == .income ? fixture.salary : fixture.food)
+        draft.category = replacement
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: amounts, read: read, deviceID: fixture.device, instant: fixture.later)
+        let saved = try book.applying(prepared.command, at: fixture.later).book
+        let event = try #require(saved.events.first { $0.id == draft.eventID })
+        let split = try #require(event.content.classifications.first)
+        #expect(split.category == replacement)
+        #expect(split.component.id == draft.componentID)
+        #expect(event.components.first?.purpose == kind.purpose)
+        #expect(split.amount == recent.amount)
+        #expect(event.content.tagLinks.first?.target == .component(split.component))
+        #expect(event.content.tagLinks.first?.tag == tag)
+        #expect(saved.events.contains(original))
+    }
+}

@@ -8,7 +8,8 @@ public struct NativeConversationRequest: Hashable, Sendable {
 
 public enum NativeConversationValueKind: String, Hashable, Sendable {
     case balance, spendingCurrent, spendingPrevious, spendingChange, totalCurrent, totalPrevious
-    case budgetLimit, budgetSpent, subscriptionCharge, plannedPayment
+    case workCost, totalChange
+    case budgetLimit, budgetSpent, subscriptionCharge, subscriptionYear, subscriptionMonth, plannedPayment
 }
 
 public struct NativeConversationValue: Hashable, Sendable, Identifiable {
@@ -18,6 +19,8 @@ public struct NativeConversationValue: Hashable, Sendable, Identifiable {
     public let money: Money
     public let records: [ScopedReference<LedgerEvent>]
     public var item: String?
+    public var work: NativeWorkAnalysis?
+    public var estimated = false
 }
 
 public struct NativeConversationRecord: Hashable, Sendable, Identifiable {
@@ -136,7 +139,8 @@ public struct NativeConversationReply: Hashable, Sendable {
 public struct NativeConversationSentence: Hashable, Sendable {
     public enum Part: Hashable, Sendable {
         case text(String)
-        case amount(Money)
+        case amount(Money, estimated: Bool)
+        case workHours(NativeWorkAnalysis)
     }
     public enum Evidence: Hashable, Sendable {
         case value(NativeConversationValue)

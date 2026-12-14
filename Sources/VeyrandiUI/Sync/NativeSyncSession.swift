@@ -1,3 +1,4 @@
+import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -6,6 +7,10 @@ public import VeyrandiCore
 public final class NativeSyncSession {
     public private(set) var status: NativeSyncStatus = .off
     public var busy: Bool { running || turningOff }
+    public var showsEmptyOutbox: Bool {
+        status.enabled && !busy && failure == nil && status.waitingCommands == 0 && status.waitingEvents.isEmpty
+            && status.conflicts.isEmpty && status.contested == 0 && status.damaged == 0 && status.notices.isEmpty
+    }
     public private(set) var failure: NativeSyncError?
     public private(set) var revealedKit: NativeSyncRecoveryKit?
     public var spaceID: SpaceID { engine.spaceID }
@@ -15,7 +20,12 @@ public final class NativeSyncSession {
     @ObservationIgnored private var turnOffs = 0
     public var canTurnOff: Bool { !turningOff && (!running || syncing) }
     private let engine: NativeSyncEngine
+    @ObservationIgnored public private(set) lazy var care = NativeSyncCare(engine: engine) { [weak self] in
+        await self?.load()
+        await self?.sync()
+    }
     private let ledger: NativeLedgerSession
+    var now: @Sendable () -> Date { ledger.now }
     private let joinOtherBook: @MainActor (NativeSyncRecoveryKit) async -> NativeSyncError?
 
     public init(
@@ -99,9 +109,10 @@ public final class NativeSyncSession {
     public func hideKit() { revealedKit = nil }
 
     @discardableResult
-    public func dismiss(_ conflict: NativeSyncConflict) async -> Bool {
-        await run {
-            try await engine.dismiss(conflict)
+    public func dismiss(_ review: NativeSyncConflictVersions) async -> Bool {
+        if review.status == .applied { return await keepRejected(review) }
+        return await run {
+            try await engine.dismiss(review)
             publish(try await engine.status())
         }
     }
@@ -120,10 +131,10 @@ public final class NativeSyncSession {
     }
 
     @discardableResult
-    public func keepRejected(_ conflict: NativeSyncConflict) async -> Bool {
+    public func keepRejected(_ review: NativeSyncConflictVersions) async -> Bool {
         var kept = false
         await run {
-            try await engine.keepRejected(conflict)
+            try await engine.keepRejected(review)
             kept = true
             await ledger.load()
             publish(try await engine.status())

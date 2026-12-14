@@ -7,7 +7,7 @@ public struct BudgetRollover: Hashable, Sendable {
     public let revision: Revision
 
     public init(mode: RolloverMode = .none, cap: Money? = nil, revision: Revision = .initial) throws {
-        if let cap { try PlanningValidation.nonnegative(cap) }
+        if let cap { try DomainValidation.nonnegative(cap) }
         self.mode = mode
         self.cap = cap
         self.revision = revision
@@ -20,7 +20,7 @@ public struct BudgetDefinition: Hashable, Sendable {
     public let currency: Currency
 
     public init(name: String, mode: BudgetMode, currency: Currency) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.name = name
         self.mode = mode
         self.currency = currency
@@ -50,7 +50,7 @@ public struct BudgetPeriodDefinition: Hashable, Sendable {
         dates: FinancialDateRange, limit: Money? = nil,
         rollover: BudgetRollover, closedSnapshot: ScopedReference<CalculationSnapshot>? = nil
     ) throws {
-        if let limit { try PlanningValidation.nonnegative(limit) }
+        if let limit { try DomainValidation.nonnegative(limit) }
         self.dates = dates
         self.limit = limit
         self.rollover = rollover
@@ -120,7 +120,7 @@ public struct BudgetRule: DomainEntity, Hashable, Sendable {
     ) throws {
         try budget.require(spaceID: metadata.spaceID)
         try selection.require(spaceID: metadata.spaceID)
-        if let limit { try PlanningValidation.nonnegative(limit); try limit.requireEntryPrecision() }
+        if let limit { try DomainValidation.nonnegative(limit); try limit.requireEntryPrecision() }
         self.id = id
         self.metadata = metadata
         self.budget = budget

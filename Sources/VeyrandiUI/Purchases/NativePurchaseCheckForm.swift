@@ -2,57 +2,28 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-
-    struct NativePurchaseCheckEntry: View {
-        @Environment(\.nativePurchases) private var purchases
-        @Environment(ShellState.self) private var shell
-        @State private var checking = false
-
-        var body: some View {
-            if purchases != nil || shell.selection == .planning {
-                Section {
-                    if shell.selection == .planning { NativePlanAheadEntries() }
-                    if let purchases { check(purchases) }
-                } header: {
-                    Text.shell("Plan ahead")
-                }
-            }
-        }
-
-        private func check(_ purchases: NativePurchaseSession) -> some View {
-            Button {
-                checking = true
-            } label: {
-                Label {
-                    Text.shell("Check a purchase")
-                } icon: {
-                    Image(systemName: "cart")
-                }
-            }
-            .accessibilityIdentifier("native.entry.checkPurchase")
-            .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
-        }
-    }
-
     struct NativePurchaseCheckForm: View {
+        @Environment(RouteDestination.self) private var destination
         let session: NativePurchaseSession
         var plan: NativePlan?
         var prefill: NativePurchaseCheckPrefill?
         @Environment(\.nativeLifeSession) private var life
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) var hidden
+        @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.locale) private var locale
+        @Environment(\.locale) var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
-        @State private var name = ""
-        @State private var note = ""
-        @State private var amount = ""
-        @State private var currency: Currency?
-        @State private var category: EntityID<VeyrandiCore.Category>?
-        @State private var repeats: NativeRepeat?
-        @State private var inParts = false
-        @State private var parts = NativePartsFields()
+        @State var initial: Fields?
+        @State var name = ""
+        @State var note = ""
+        @State var amount = ""
+        @State var currency: Currency?
+        @State var category: EntityID<VeyrandiCore.Category>?
+        @State var repeats: NativeRepeat?
+        @State var inParts = false
+        @State var parts = NativePartsFields()
+        @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var waitID = UUID()
@@ -67,7 +38,8 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    NativePartsSection(enabled: $inParts, fields: $parts)
+                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
+                        .id("parts.\(currency?.code ?? "")")
                     if let check {
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
@@ -80,23 +52,21 @@
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
+                .accessibilityIdentifier("native.purchases.inputForm")
                 .navigationTitle(Text.shell("Check a purchase"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Close")
-                        }
+                        NativePurchaseCancel(edited: edited, saving: session.isSaving)
+                            .accessibilityIdentifier("native.purchases.check.cancel")
                     }
                 }
                 .onAppear(perform: fill)
-                .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+                .navigationDestination(for: ShellRoute.self) { destination.render($0) }
                 .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
                 .navigationDestination(isPresented: $scenario) { NativeIndependencePage(session: session) }
             }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(edited || session.isSaving)
             .sheet(item: $budgetEditor) { input in
                 NativeBudgetForm(input: input.value, locale: locale, draft: nil)
             }
@@ -107,44 +77,6 @@
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
-                }
-            }
-        }
-
-        private var inputSection: some View {
-            Section {
-                TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
-                    .accessibilityIdentifier("native.purchases.check.name")
-                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.purchases.check.price")
-                Picker(selection: $currency) {
-                    ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
-                } label: {
-                    Text.shell("Currency")
-                }
-                .accessibilityIdentifier("native.purchases.check.currency")
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.purchases.check.category")
-                TextField(text: $note, axis: .vertical) {
-                    Text.shell("Link or note").foregroundStyle(Lumen.secondaryInk)
-                }
-                .textContentType(.URL)
-                .accessibilityIdentifier("native.purchases.check.note")
-                Picker(selection: $repeats) {
-                    Text.shell("Does not repeat").tag(NativeRepeat?.none)
-                    Text.shell("Every week").tag(Optional(NativeRepeat.weekly))
-                    Text.shell("Every month").tag(Optional(NativeRepeat.monthly))
-                    Text.shell("Every year").tag(Optional(NativeRepeat.yearly))
-                } label: {
-                    Text.shell("Repeats")
                 }
             }
         }
@@ -174,8 +106,11 @@
                     switch check.waitDays {
                     case .value(0): Text.shell("No wait is needed at this price.")
                     case .value: EmptyView()
+                    case .unavailable(.missingRate(let rate))
+                    where hidden && check.missingRate(includingTotal: false) == rate:
+                        EmptyView()
                     case .unavailable(let reason):
-                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: false))
+                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: hidden))
                     }
                 }
             }
@@ -191,7 +126,17 @@
             .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
         }
 
-        private var currencies: [Currency] {
+    }
+
+    extension NativePurchaseCheckForm {
+        func chooseCurrency(_ next: Currency?) {
+            guard next != currency else { return }
+            (amount, parts.fees, parts.interest) = drafts.change(
+                from: currency, to: next, current: (amount, parts.fees, parts.interest), empty: ("", "", ""))
+            currency = next
+        }
+
+        var currencies: [Currency] {
             var seen: Set<String> = []
             return (ledger.book?.units ?? []).filter { $0.metadata.state.isActive }.map(\.currency)
                 .filter { seen.insert($0.code).inserted }
@@ -210,7 +155,7 @@
         }
 
         private var similarRecords: [EntityID<LedgerEvent>] {
-            guard let price, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let price, let book = ledger.book, let today = ledger.financialDay(referenceDate) else {
                 return []
             }
             let payees = NativePurchaseEnvelopes.payees(named: name.trimmingCharacters(in: .whitespaces), in: book)
@@ -218,13 +163,19 @@
             return NativePurchaseChecks.similarRecordsIfAvailable(input, ledger: book, today: today)
         }
 
+        private var partsIssue: LocalizedStringKey? {
+            guard inParts, let currency else { return nil }
+            return parts.issue(currency: currency, locale: locale)
+        }
+
         private var terms: NativePayInParts? {
             guard inParts, let price else { return nil }
-            return parts.terms(currency: price.currency, locale: locale)
+            return parts.terms(currency: price.currency, locale: locale, now: ledger.now())
         }
 
         private var check: NativePurchaseCheck? {
-            guard let price, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard !inParts || terms != nil, let price, let read = ledger.financialRead,
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             let payees = NativePurchaseEnvelopes.payees(
                 named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)
@@ -236,7 +187,7 @@
                 input,
                 context: .init(
                     read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
-                    now: Date()))
+                    now: ledger.now()))
         }
     }
 
@@ -247,7 +198,7 @@
 
     extension NativePurchaseCheckForm {
         fileprivate func newBudget() -> NativeBudgetInputItem? {
-            guard let day = NativeFinancialDay.current(referenceDate), let end = day.addingDaysIfInRange(365) else {
+            guard let day = ledger.financialDay(referenceDate), let end = day.addingDaysIfInRange(365) else {
                 return nil
             }
             return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
@@ -257,26 +208,10 @@
 
         private var canSaveParts: Bool { plan.map { $0.costs.isEmpty && $0.stages.isEmpty } ?? true }
 
-        private func fill() {
-            if let prefill, name.isEmpty {
-                name = prefill.name
-                category = prefill.category
-                if let price = prefill.price {
-                    currency = price.currency
-                    if !hidden { amount = LocalizedMoneyInput.text(price, locale: locale) }
-                }
-            }
-            currency = currency ?? plan?.currency ?? currencies.first
-            guard let plan, name.isEmpty else { return }
-            name = plan.name
-            category = plan.category
-            if !hidden, let estimate = plan.estimate { amount = LocalizedMoneyInput.text(estimate, locale: locale) }
-        }
-
         private func wait(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) throws
             -> NativePurchaseWait
         {
-            let now = Date()
+            let now = ledger.now()
             var wait = try NativePurchaseWait(
                 id: waitID, plan: planID, name: name, price: check.price, category: category, startedAt: now,
                 tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
@@ -310,7 +245,7 @@
             let plan: NativePlan
             do {
                 wait = try self.wait(check, outcome: .bought(event: nil), days: 0)
-                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
+                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: ledger.now())
             } catch {
                 failed = true
                 return

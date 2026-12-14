@@ -4,6 +4,20 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct SubscriptionOwnerLabel: View {
+        let owner: SubscriptionPlan
+        let numbers: NativePlanNumbers
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            if hidden {
+                Text(verbatim: numbers.subscription(owner.subscription.id, locale: locale))
+            } else {
+                Text(verbatim: owner.subscription.name)
+            }
+        }
+    }
+
     enum NativeSubscriptionStateText {
         static func word(_ state: NativeSubscriptionState, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
@@ -181,7 +195,7 @@
                     .disabled(ledger.financialRead == nil)
                     .accessibilityIdentifier("native.subscriptions.add").nativeWriteControl()
                 }
-                if let today = NativeFinancialDay.current(referenceDate) { groups(today) }
+                if let today = ledger.financialDay(referenceDate) { groups(today) }
             }
             .navigationTitle(Text.shell("Subscriptions"))
             .searchable(text: $search, prompt: Text.shell("Search subscriptions"))
@@ -195,6 +209,7 @@
         }
 
         @ViewBuilder private func groups(_ today: FinancialDate) -> some View {
+            let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
             let groups = NativeSubscriptionStatus.groups(
                 ledger.book?.planning.subscriptions ?? [], on: today, matching: search)
             if groups.isEmpty {
@@ -210,11 +225,7 @@
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
                             VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Subscription")
-                                } else {
-                                    Text(verbatim: plan.subscription.name)
-                                }
+                                SubscriptionOwnerLabel(owner: plan, numbers: numbers)
                                 Text(
                                     verbatim: NativeSubscriptionStateText.word(
                                         NativeSubscriptionStatus.state(plan, on: today), locale: locale)
@@ -232,7 +243,7 @@
         }
 
         private func openChosen() {
-            guard let chosen = start, let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let chosen = start, let day = ledger.financialDay(referenceDate) else { return }
             start = nil
             editor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: chosen)
         }
@@ -261,7 +272,7 @@
 
         @ViewBuilder private func linkedCharges(_ plan: SubscriptionPlan, in book: LedgerBook) -> some View {
             if !plan.actualLinks.isEmpty {
-                let accepted = Set(plan.effectiveActualLinks(in: book).map(\.id))
+                let accepted = Set(book.effectiveActualLinks(for: plan).map(\.id))
                 Section {
                     ForEach(plan.actualLinks, id: \.id) { link in
                         if accepted.contains(link.id),
@@ -322,7 +333,7 @@
             guard !saving, let book = ledger.book, let original = plan(in: book) else { return }
             saving = true
             defer { saving = false }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             guard
                 let edited = original.changingChargeLinkIfAvailable(
                     component, linked: linked, book: book, on: today, at: instant)

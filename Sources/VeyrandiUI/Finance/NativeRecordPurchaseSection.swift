@@ -36,7 +36,7 @@
                 Button {
                     Task {
                         _ = await session.change(wait.id, life: life, ledger: ledger, referenceDate: referenceDate) {
-                            try $0.decide(.bought(event: event.id), desire: nil, at: Date())
+                            try $0.decide(.bought(event: event.id), desire: nil, at: ledger.now())
                         }
                     }
                 } label: {
@@ -79,7 +79,7 @@
         }
 
         @ViewBuilder private func review(_ session: NativePurchaseSession) -> some View {
-            if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate),
+            if let book = ledger.book, let today = ledger.financialDay(referenceDate),
                 let purchase = NativePurchaseReviews.eligibleIfAvailable(
                     ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
                     rates: currency?.value?.activeRates ?? [], today: today

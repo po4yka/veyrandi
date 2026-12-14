@@ -9,7 +9,7 @@ public struct NativeAgentAccess: Sendable {
     private let token: String?
     private let now: @Sendable () -> Date
 
-    public init(store: NativePersonalAPIStore, token: String?, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(store: NativePersonalAPIStore, token: String?, now: @escaping @Sendable () -> Date) {
         self.store = store
         self.token = token
         self.now = now

@@ -42,7 +42,7 @@ struct SystemSurfaceContentParts {
             var expense: SystemSurfaceAmount?
             if dates.start <= today, days.allSatisfy(\.complete), let first = days.first {
                 let total = try days.dropFirst().reduce(first.netSpending) { try $0.adding($1.netSpending) }
-                expense = try Self.amount(total, estimated: days.contains(where: \.isEstimated))
+                expense = try Self.amount(total, estimated: days.contains(where: \.expenseEstimated))
             }
             result.append(
                 .init(
@@ -152,9 +152,9 @@ struct SystemSurfaceContentParts {
         let capital = overview.capital
         let history = NativeNetWorthHistory(points: capital.monthly, today: today)
         return .init(
-            value: capital.netWorth.map { .init($0, isEstimated: capital.isEstimated) },
-            change: capital.monthChange.map { .init($0, isEstimated: capital.isEstimated) },
-            changeSince: try query.period.start.adding(days: -1), trend: history.rows.compactMap(\.plotted))
+            value: capital.netWorth.map { .init($0, isEstimated: capital.estimates.netWorth) },
+            change: capital.monthChange.map { .init($0, isEstimated: capital.changeEstimated) },
+            changeSince: try query.period.start.adding(days: -1), trend: history.rows.map(\.plotted))
     }
 
     func trips(_ trips: [NativeOverviewTrip]) throws -> [SystemSurfaceTrip] {
@@ -189,7 +189,7 @@ struct SystemSurfaceContentParts {
     }
 
     private func converts(_ rows: [FinancialReportRow]) -> Bool {
-        NativeOverviewQualification.usesConversion(rows, currency: reporting)
+        ReportQualification.usesConversion(rows, currency: reporting)
     }
 
     static func amount(_ quantity: ExactQuantity, estimated: Bool) throws -> SystemSurfaceAmount {

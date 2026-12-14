@@ -3,14 +3,14 @@ extension LedgerBook {
         guard capital.assets.count <= 4096, capital.holdings.count <= 4096 else {
             throw DomainValidationError.outOfRange("investment catalog")
         }
-        try PlanningValidation.unique(capital.assets.map { $0.asset.id })
-        try PlanningValidation.unique(capital.holdings.map { $0.position.id })
-        try PlanningValidation.unique(capital.assets.flatMap { $0.quotes.map(\.id) })
-        try PlanningValidation.unique(capital.assets.flatMap { $0.actions.map(\.id) })
-        try PlanningValidation.unique(capital.holdings.flatMap { $0.records.trades.map(\.id) })
-        try PlanningValidation.unique(capital.holdings.flatMap { $0.records.lots.map(\.id) })
-        try PlanningValidation.unique(capital.holdings.flatMap { $0.records.movements.map(\.id) })
-        try PlanningValidation.unique(capital.holdings.flatMap { $0.records.disposals.map(\.id) })
+        try DomainValidation.unique(capital.assets.map { $0.asset.id })
+        try DomainValidation.unique(capital.holdings.map { $0.position.id })
+        try DomainValidation.unique(capital.assets.flatMap { $0.quotes.map(\.id) })
+        try DomainValidation.unique(capital.assets.flatMap { $0.actions.map(\.id) })
+        try DomainValidation.unique(capital.holdings.flatMap { $0.records.trades.map(\.id) })
+        try DomainValidation.unique(capital.holdings.flatMap { $0.records.lots.map(\.id) })
+        try DomainValidation.unique(capital.holdings.flatMap { $0.records.movements.map(\.id) })
+        try DomainValidation.unique(capital.holdings.flatMap { $0.records.disposals.map(\.id) })
         try requireUniqueInvestmentActuals()
         for asset in capital.assets { try asset.asset.metadata.require(spaceID: spaceID) }
         for plan in capital.holdings {

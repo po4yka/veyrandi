@@ -1,7 +1,8 @@
 import Foundation
 import Testing
-import VeyrandiApplication
 import VeyrandiCore
+
+@testable import VeyrandiApplication
 
 @Suite("Native bank file readers")
 struct NativeBankFileReaderTests {
@@ -49,7 +50,7 @@ struct NativeBankFileReaderTests {
             <OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>EUR
             <BANKACCTFROM><BANKID>1<ACCTID>99887766<ACCTTYPE>CHECKING</BANKACCTFROM>
             <BANKTRANLIST>
-            <STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261005120000[+4:GET]<TRNAMT>-25.10<FITID>A1
+            <STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261005120000[+4:GET]<TRNAMT>-25,10<FITID>A1
             <NAME>Corner &amp; Co<MEMO>Lunch
             </STMTTRN>
             <STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261006<TRNAMT>1500.00<FITID>A2<NAME>Salary
@@ -142,6 +143,12 @@ struct NativeBankFileReaderTests {
         #expect(sheet.rows == [["2026-10-03", "-25", "Food:Cafe"], ["2026-10-04", "12.75", "Gifts"]])
         #expect(sheet.rowIDs == ["October row 3", "October row 4"])
         #expect(table.formulaCount == 1)
+    }
+
+    @Test(arguments: ["#,##0.00 USD", "#,##0.00 JPY", "#,##0.00 \"CAD\""])
+    func currencyCellsAreNumeric(_ code: String) {
+        #expect(!NativeWorkbookCell.isDateFormat(id: 164, code: code))
+        #expect(NativeWorkbookCell.isDateFormat(id: 164, code: "yyyy-mm-dd"))
     }
 
     @Test("An XLS workbook reads labels, RK and float numbers, and date cells")

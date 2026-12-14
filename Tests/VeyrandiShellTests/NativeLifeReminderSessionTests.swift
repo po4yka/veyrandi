@@ -54,7 +54,7 @@ struct NativeLifeReminderSessionTests {
         #expect(values.nativeLifeSession == nil)
         values.nativeLifeSession = session
         #expect(values.nativeLifeSession === session)
-        _ = Color.clear.nativeLife(session)
+        _ = Color.clear.nativeLife(session, own: session)
     }
 }
 

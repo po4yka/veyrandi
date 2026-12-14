@@ -7,9 +7,14 @@
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
         var finishPlanned: () -> Void = {}
+        @Environment(\.horizontalSizeClass) var widthClass
+        @Environment(\.dynamicTypeSize) var textSize
+        @State var choosingCurrency = false
+        @State private var replacingCategory = false
+        @Environment(\.nativePalette) var palette
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.locale) var locale
-        @Environment(\.verticalSizeClass) private var verticalSizeClass
-        @Environment(ShellState.self) var shell
+        @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.amountsHidden) var hidden
         @FocusState var focusedField: String?
         @State private var typedFields: Set<String> = []
@@ -36,13 +41,19 @@
                     saveAsTemplate
                     NativeEntryStatusSections(entry: entry)
                 }
+                .contentMargins(.top, entry.inputMode == .amountFirst ? 0 : nil, for: .scrollContent)
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
                 .safeAreaBar(edge: .bottom) {
-                    if !usesCompactInputActions { inputActions }
+                    if !usesCompactInputActions { inputActions.frame(maxWidth: NativeReadableColumn.recordWidth) }
                 }
-                .nativeResultHaptic(.success, when: entry.saved)
                 .nativeResultHaptic(.error, when: entry.saveWasBlocked)
+                .onChange(of: entry.categoryNeedsReview) { _, needsReview in
+                    if needsReview {
+                        focusedField = nil
+                        proxy.scrollTo("native.entry.category.conflict")
+                    }
+                }
                 .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
                     if failed { proxy.scrollTo("native.entry.failure", anchor: .center) }
                 }
@@ -60,7 +71,15 @@
                     inputActions.toolbarContent
                 }
             }
-            .navigationTitle(Text.shell(entry.draft?.original == nil ? "New record" : "Edit record"))
+            .navigationTitle(Text.shell(formTitle))
+            .navigationDestination(isPresented: $choosingCurrency) {
+                if let account = unit(entry.draft?.source) {
+                    NativeEntryCurrencyLevel(entry: entry, account: account.currency)
+                }
+            }
+            .navigationDestination(isPresented: $replacingCategory) {
+                NativeEntryCategoryChoices(entry: entry)
+            }
             .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
             .sheet(
                 isPresented: $planning, onDismiss: { if planSaved { finishPlanned() } },
@@ -70,6 +89,14 @@
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
+                }
+            }
+            .onDisappear {
+                if entry.inputMode == .amountFirst { focusedField = nil }
+            }
+            .onChange(of: entry.draft?.kind) { _, _ in
+                if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == false {
+                    focusedField = nil
                 }
             }
             .onChange(of: focusedField) { previous, _ in
@@ -82,55 +109,109 @@
             }
         }
 
-        private var hiddenFields: Set<NativeEntryOptionalField> { entry.defaults?.hiddenFields ?? [] }
-        private func shows(_ field: NativeEntryOptionalField, filled: Bool) -> Bool {
-            filled || !hiddenFields.contains(field)
+        private var formTitle: LocalizedStringKey {
+            guard let draft = entry.draft, draft.original != nil else { return "New record" }
+            if hidden { return "Edit record" }
+            switch draft.kind {
+            case .expense: return "Edit expense"
+            case .income: return "Edit income"
+            default: return "Edit record"
+            }
         }
+
+        private var hiddenFields: Set<NativeEntryOptionalField> { entry.defaults?.hiddenFields ?? [] }
 
         @ViewBuilder private var inputSection: some View {
             Section {
-                Text(verbatim: shell.space.name)
-                    .accessibilityIdentifier("native.entry.space")
+                spaceAndType
                 NativeEntryArchivedAccountBanner(entry: entry)
                 if entry.inputMode == .amountFirst {
+                    if widthClass == .regular { typeAndAccount }
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                     NativeEntryCatalogFields(entry: entry, hidden: hiddenFields)
-                    head
+                    if widthClass != .regular { typeAndAccount }
+                    conversion
+                    commonFields
+                    NativeEntryDuplicateHint(entry: entry)
                     DisclosureGroup(isExpanded: $moreDetails) {
-                        rest
+                        NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
+                        NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
                     } label: {
                         Text.shell("More details")
                     }
                     .accessibilityIdentifier("native.entry.moreDetails")
                 } else {
-                    head
-                    rest
+                    typeAndAccount
+                    amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
+                    previousAmount
+                    conversion
+                    commonFields
+                    NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
+                    NativeEntryDuplicateHint(entry: entry)
                 }
-                NativeEntryDuplicateHint(entry: entry)
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
-            if let draft = entry.draft, draft.original == nil {
-                NativeTransactionAttachments(event: draft.eventID) { attachmentRemoval = $0 }
+            if let draft = entry.draft, draft.original == nil, entry.inputMode != .amountFirst || moreDetails {
+                NativeTransactionAttachments(
+                    event: draft.eventID, now: entry.ledger.now, willChange: entry.attachmentsWillChange,
+                    confirmRemoval: { attachmentRemoval = $0 })
             }
         }
 
-        @ViewBuilder private var head: some View {
-            if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
+    }
+
+    extension NativeEntryForm {
+        private var compactHeading: Bool {
+            entry.inputMode == .amountFirst && !hidden && !textSize.isAccessibilitySize
+                && entry.draft?.planPayment == nil
+        }
+
+        var quickInsets: EdgeInsets? {
+            compactHeading ? .init(top: 4, leading: 16, bottom: 4, trailing: 16) : nil
+        }
+
+        private var spaceAndType: some View {
+            let quickSwitch = compactHeading && verticalSizeClass != .compact && textSize <= .xLarge
+            let layout =
+                quickSwitch
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            return layout {
+                Group {
+                    if !hidden || entry.inputMode == .amountFirst {
+                        NativeBookDestination(spaceID: entry.spaceID, context: .entry)
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    } else {
+                        NativeBookDestination(spaceID: entry.spaceID, context: .name)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("native.entry.space")
+                if quickSwitch {
+                    NativeEntryKindPicker(entry: entry, planned: $planning, showsDirections: true)
+                } else if compactHeading {
+                    Spacer()
+                    NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden().layoutPriority(1)
+                }
+            }
+            .listRowInsets(quickInsets)
+        }
+
+        @ViewBuilder private var typeAndAccount: some View {
+            if entry.draft?.planPayment == nil, !compactHeading {
+                NativeEntryKindPicker(entry: entry, planned: $planning)
+            }
             accountPicker("Account", selection: \.source, identifier: "native.entry.account")
-            LabeledContent {
-                Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-            } label: {
-                Text.shell("Decimal separator")
-            }
-            if entry.inputMode != .amountFirst {
-                amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-            }
-            if entry.draft?.planPayment == nil {
-                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
-            }
+                .listRowInsets(quickInsets)
+            previousAccount()
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        @ViewBuilder private var conversion: some View {
+            if entry.draft?.planPayment == nil {
+                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
             }
         }
 
@@ -139,34 +220,15 @@
             return draft.kind != .transfer || draft.category != nil
         }
 
-        @ViewBuilder private var rest: some View {
+        @ViewBuilder private var commonFields: some View {
             if showsCategory {
-                NativeEntryCategoryPicker(entry: entry)
+                NativeEntryCategoryPicker(entry: entry) { replacingCategory = true }
+                previousCategory
             }
             if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
             transferTerms
             dateRow
-            if shows(.location, filled: entry.draft?.place != nil) { NativeEntryLocationRow(entry: entry) }
-            if shows(.note, filled: entry.draft?.note.isEmpty == false) { noteRow }
-        }
-
-        @ViewBuilder private var noteRow: some View {
-            if hidden {
-                LabeledContent {
-                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Note")
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) {
-                        Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .focused($focusedField, equals: "native.entry.note")
-                    .accessibilityIdentifier("native.entry.note").id("native.entry.note")
-                }
-            }
+            previousDate
         }
 
         @ViewBuilder private var saveAsTemplate: some View {
@@ -177,7 +239,7 @@
                     } label: {
                         Text.shell("Save as template")
                     }
-                    .disabled(entry.busy || draft.source == nil)
+                    .disabled(entry.busy || draft.source == nil || entry.categoryNeedsReview)
                     .accessibilityIdentifier("native.entry.saveTemplate")
                 }
             }
@@ -189,17 +251,21 @@
         }
 
         private func openTemplateEditor(_ draft: NativeEntryDraft) {
-            guard let book = entry.ledger.book,
+            guard let book = entry.book,
                 let seed = NativeTemplateSeed.templateIfAvailable(
-                    from: draft, amount: parsedInputAmount, in: book, at: Date())
+                    from: draft, amount: parsedInputAmount, in: book, at: entry.instant(nil))
             else { return }
             templateEditor = .init(prefill: seed, locale: inputLocale)
         }
 
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
+                if !hidden, let source = unit(entry.draft?.source), let destination = unit(entry.draft?.destination) {
+                    NativeEntryTransferThread(from: accountUnitLabel(source), to: accountUnitLabel(destination))
+                }
                 accountPicker(
                     "Destination account", selection: \.destination, identifier: "native.entry.destination")
+                previousAccount(destination: true)
                 if crossCurrency {
                     amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
                     TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
@@ -211,6 +277,7 @@
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
+                previousFee
             }
         }
 
@@ -236,8 +303,10 @@
 
         private var inputActions: NativeEntryInputActions {
             NativeEntryInputActions(
-                focused: focusedField != nil, retrying: entry.draft?.prepared != nil,
-                saveUnavailable: entry.busy || (entry.draft?.prepared == nil && parsedAmounts == nil),
+                focused: focusedField != nil, editing: entry.draft?.original != nil,
+                retrying: entry.draft?.prepared != nil,
+                saveUnavailable: entry.busy
+                    || (entry.draft?.prepared == nil && (parsedAmounts == nil || entry.categoryNeedsReview)),
                 done: { focusedField = nil }, save: save)
         }
 
@@ -273,7 +342,7 @@
         @ViewBuilder private var dateRow: some View {
             if entry.draft?.planPayment != nil {
                 DatePicker(
-                    selection: dateBinding, in: ...NativeFinancialDay.instant(referenceDate),
+                    selection: dateBinding, in: ...entry.instant(referenceDate),
                     displayedComponents: .date
                 ) { Text.shell("Date") }
                 .accessibilityIdentifier("native.entry.date")

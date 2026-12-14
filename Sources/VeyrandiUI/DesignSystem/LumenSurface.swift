@@ -1,6 +1,13 @@
 #if os(iOS)
     import SwiftUI
 
+    struct LumenCardIf: ViewModifier {
+        let active: Bool
+        func body(content: Content) -> some View {
+            if active { content.lumenCard() } else { content }
+        }
+    }
+
     private struct LumenCardModifier: ViewModifier {
         var padding: CGFloat
         var hue: Color?

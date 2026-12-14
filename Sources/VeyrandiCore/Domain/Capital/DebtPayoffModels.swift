@@ -13,11 +13,11 @@ public struct DebtPayoffLoan: Hashable, Sendable {
         feesByDate: [FinancialDate: Money] = [:], pauses: [FinancialDateRange] = []
     ) throws {
         try minimum.require(currency: input.debt.definition.principal.currency)
-        try PlanningValidation.nonnegative(minimum)
+        try DomainValidation.nonnegative(minimum)
         try minimum.requireEntryPrecision()
         for fee in feesByDate.values {
             try fee.require(currency: minimum.currency)
-            try PlanningValidation.nonnegative(fee)
+            try DomainValidation.nonnegative(fee)
             try fee.requireEntryPrecision()
         }
         self.input = input

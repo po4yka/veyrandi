@@ -66,7 +66,7 @@ struct LedgerBookTransferExecutionTests {
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.9"),
             provenance: .init(source: "Synthetic", date: fixture.day))
         return try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: fixture.day),
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [principal, fee], movements: movements, annotations: .init(conversionRates: [rate])))
     }
@@ -84,7 +84,7 @@ extension LedgerBookTransferExecutionTests {
 
     private func side(
         _ fixture: LedgerExecutionFixture, identity: SideIdentity = .init(), amount: String = "100",
-        correlation: EntityID<CrossSpaceTransfer> = .init(), direction: TransferDirection = .outgoing,
+        correlation: EntityID<TransferCorrelation> = .init(), direction: TransferDirection = .outgoing,
         metadata: RecordMetadata? = nil
     ) throws -> LedgerEvent {
         let metadata = metadata ?? fixture.ledger.metadata
@@ -170,7 +170,7 @@ extension LedgerBookTransferExecutionTests {
         let space = fixture.book.spaceID
         let removedAt = fixture.instant
         let identity = SideIdentity()
-        let correlation = EntityID<CrossSpaceTransfer>()
+        let correlation = EntityID<TransferCorrelation>()
         let prior = try side(fixture, identity: identity, correlation: correlation)
         let trashedMetadata = try RecordMetadata(
             spaceID: space, revision: Revision(1), createdAt: fixture.ledger.metadata.createdAt,
@@ -182,7 +182,7 @@ extension LedgerBookTransferExecutionTests {
         let result = try CommandResult(
             id: .init(removal.identity.operationID), metadata: fixture.ledger.metadata, identity: removal.identity,
             outcome: .committed([target]))
-        let reference = ScopedReference<CommandResult>(spaceID: space, id: result.id)
+        let reference = ScopedReference<CommandReceipt>(spaceID: space, id: result.id)
         let members: Set<LedgerEntityReference> = [
             target, .component(.init(spaceID: space, id: identity.component)),
             .movement(.init(spaceID: space, id: identity.movement)),
@@ -210,7 +210,7 @@ extension LedgerBookTransferExecutionTests {
     @Test("One correlation and direction names at most one effective side event")
     func sideCorrelationIsUnique() throws {
         let fixture = try LedgerExecutionFixture()
-        let correlation = EntityID<CrossSpaceTransfer>()
+        let correlation = EntityID<TransferCorrelation>()
         let first = try side(fixture, correlation: correlation)
         let second = try side(fixture, correlation: correlation)
         func book(_ events: [LedgerEvent]) throws -> LedgerBook {

@@ -10,7 +10,8 @@ import VeyrandiPersistence
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
     let url = folder.appendingPathComponent("goal-release.store")
-    let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: base.space, localOwner: base.owner)
+    let store = try SwiftDataLedgerRepository(
+        storeURL: url, spaceID: base.space, localOwner: base.owner, clock: Date.init)
     var read = try await store.commit(
         base.command("cash", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),
         expectedBasis: try await store.read(spaceID: base.space).basis, at: base.instant
@@ -32,7 +33,8 @@ import VeyrandiPersistence
         release, amount: nil, read: read, deviceID: base.device, at: base.instant)
     _ = try await store.commit(reversed.command, expectedBasis: reversed.expectedBasis, at: base.instant)
 
-    let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: base.space, localOwner: base.owner)
+    let reopened = try SwiftDataLedgerRepository(
+        storeURL: url, spaceID: base.space, localOwner: base.owner, clock: Date.init)
     let book = try await reopened.read(spaceID: base.space).ledger
     let history = NativeGoalContributions.history(of: created.source, in: book)
     #expect(history.first?.isReversed == true)

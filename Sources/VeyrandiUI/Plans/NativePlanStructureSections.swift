@@ -38,14 +38,16 @@
         @Binding var recording: NativePlanEntrySeed?
         @Environment(\.nativeLifeSession) private var life
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         var body: some View {
             if let figures { nextAction(figures) }
-            NativePlanCostSection(plan: plan, figures: figures, sheet: $sheet)
+            NativePlanCostSection(plan: plan, figures: figures, today: today, sheet: $sheet)
             stages(figures)
             if let figures { money(figures) }
             NativePlanOptionSections(plan: plan, sheet: $sheet)
@@ -104,7 +106,7 @@
                 sheet = .stage(stage, deposit: stage.refundable)
             } label: {
                 LabeledContent {
-                    NativePlanAmount(value: stage.amount, meaning: .cost)
+                    NativePlanAmount(value: stage.amount, meaning: .cost, today: today)
                 } label: {
                     Text(verbatim: stage.name)
                     Text(verbatim: stageDetails(stage, figures: figures))
@@ -167,17 +169,17 @@
 
         private func money(_ figures: NativePlanFigures) -> some View {
             Section {
-                NativePlanFigureRow(title: "Paid", value: figures.paid, id: "paid")
+                NativePlanFigureRow(title: "Paid", value: figures.paid, id: "paid", today: today)
                 if let still = figures.stillToPay {
-                    NativePlanFigureRow(title: "Still to pay", value: still, id: "still")
+                    NativePlanFigureRow(title: "Still to pay", value: still, id: "still", today: today)
                 }
                 ForEach(figures.inactivePayments) { NativeInactiveLinkRow(title: "Payment not counted", link: $0) }
-                NativePlanFigureRow(title: "Assigned", value: figures.assigned, id: "assigned")
+                NativePlanFigureRow(title: "Assigned", value: figures.assigned, id: "assigned", today: today)
                 if let shortage = figures.shortage, !shortage.amount.isZero {
-                    NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage")
+                    NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage", today: today)
                 }
                 if let exposure = figures.exposure, !exposure.amount.isZero {
-                    NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure")
+                    NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure", today: today)
                 } else if figures.exposure == nil {
                     LabeledContent {
                         Text.shell("Unavailable")
@@ -186,7 +188,7 @@
                     }
                 }
                 if !figures.extra.amount.isZero {
-                    NativePlanFigureRow(title: "Held above the need", value: figures.extra, id: "extra")
+                    NativePlanFigureRow(title: "Held above the need", value: figures.extra, id: "extra", today: today)
                 }
                 if writable, plan.status != .cancelled, plan.status != .completed {
                     Button {

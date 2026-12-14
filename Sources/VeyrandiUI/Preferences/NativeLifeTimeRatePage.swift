@@ -5,15 +5,17 @@
 
     struct NativeLifeTimeRatePage: View {
         @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @State private var amount = ""
         @State private var minutes = ""
 
         private var rate: MoneyTimeRate? {
-            NativeFinancialDay.current(referenceDate).flatMap { lifeTime?.rate(on: $0) }
+            ledger?.financialDay(referenceDate).flatMap { lifeTime?.rate(on: $0) }
         }
 
         var body: some View {
@@ -99,8 +101,8 @@
         }
 
         private func timeText(_ rate: MoneyTimeRate) -> String? {
-            guard let money = entered(amount, rate.currency), let value = rate.shownTime(for: money) else { return nil }
-            return Localizer(locale: locale).lifeOfYours(value)
+            guard let money = entered(amount, rate.currency) else { return nil }
+            return figures.life(money, at: rate)
         }
 
         static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {

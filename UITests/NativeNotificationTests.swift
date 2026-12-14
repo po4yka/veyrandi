@@ -163,8 +163,11 @@ final class NativeNotificationTests: XCTestCase {
         XCTAssertTrue(waitForShell(pending, property: "label", equals: pendingLabel))
         guard positionNotification("native.settings.dailyLogging", in: app, attempts: 4, upward: false) else { return }
         setShellSwitch(optIn, to: "0")
-        guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 4) else { return }
-        XCTAssertTrue(waitForShell(pending, property: "label", equals: off))
+        XCTAssertTrue(waitForShell(optIn, property: "value", equals: "0"))
+        XCTAssertTrue(pending.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts[off].exists)
+        XCTAssertFalse(app.buttons["native.settings.notificationReconcile"].exists)
+        XCTAssertTrue(app.buttons["native.settings.notificationPermission"].exists)
     }
     private let notificationRowOrder = [
         "native.settings.dailyLogging", "native.settings.dailyLoggingTime", "native.settings.dailyLoggingZone",

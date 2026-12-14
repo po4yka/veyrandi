@@ -129,8 +129,7 @@ struct NativeSyncCopyEntryTests {
         let (device, kit) = try await enabled()
         defer { device.remove() }
         var vault = try #require(await device.keys.vault(spaceID: records.space))
-        vault.stop = .init(reason: .laterGrant, storedAt: records.start)
-        vault.stops = 1
+        vault.storeStop(.laterGrant, at: records.start)
         try await device.keys.write(vault)
         try await device.engine.disable()
         let off = try #require(await device.keys.vault(spaceID: records.space))

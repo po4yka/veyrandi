@@ -69,7 +69,7 @@ struct NativeLockTimingTests {
         immediate.sceneWillDeactivate()
         #expect(immediate.isLocked)
         let restarted = AppLockSession(
-            authenticator: Authenticator(.authenticated), preference: .afterFifteenMinutes)
+            authenticator: Authenticator(.authenticated), preference: .afterFifteenMinutes, now: { .now })
         #expect(restarted.isLocked)
     }
 
@@ -92,7 +92,7 @@ struct NativeLockTimingTests {
     @Test("Turning on Hide in the app switcher asks nothing; turning it off asks for the owner")
     func appSwitcher() async {
         let authenticator = Authenticator(.failed)
-        let session = AppLockSession(authenticator: authenticator)
+        let session = AppLockSession(authenticator: authenticator, now: { .now })
         #expect(!session.hidesInAppSwitcher)
         #expect(await session.setHidesInAppSwitcher(true, reason: "test"))
         #expect(authenticator.requests == 0)
@@ -106,7 +106,8 @@ struct NativeLockTimingTests {
     @Test("The prompt for the app switcher choice does not leave the app locked")
     func appSwitcherPromptKeepsTheAppOpen() async {
         let session = AppLockSession(
-            authenticator: Authenticator(.authenticated), preference: .immediate, hidesInAppSwitcher: true)
+            authenticator: Authenticator(.authenticated), preference: .immediate, hidesInAppSwitcher: true,
+            now: { .now })
         await session.unlock(reason: "test")
         session.sceneWillDeactivate()
         #expect(session.isLocked)
@@ -130,14 +131,15 @@ struct NativeLockTimingTests {
     @Test("An enabled lock does not accept a device that cannot authenticate")
     func enabledLockNeedsAuthentication() async {
         let session = AppLockSession(
-            authenticator: Authenticator(.unavailable), preference: .immediate, hidesInAppSwitcher: true)
+            authenticator: Authenticator(.unavailable), preference: .immediate, hidesInAppSwitcher: true, now: { .now })
         #expect(await session.setHidesInAppSwitcher(false, reason: "test") == false)
         #expect(session.hidesInAppSwitcher)
     }
 
     @Test("A device with no passcode can still turn the app switcher choice off")
     func appSwitcherWithoutPasscode() async {
-        let session = AppLockSession(authenticator: Authenticator(.unavailable), hidesInAppSwitcher: true)
+        let session = AppLockSession(
+            authenticator: Authenticator(.unavailable), hidesInAppSwitcher: true, now: { .now })
         #expect(await session.setHidesInAppSwitcher(false, reason: "test"))
         #expect(!session.hidesInAppSwitcher)
         #expect(session.status == nil)

@@ -6,7 +6,7 @@
 
     struct NativeTransactionMovement: View {
         let movement: AccountMovement
-        let day: FinancialDate?
+        let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -19,6 +19,16 @@
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
+        private var refundParts: Result<[NativeLifeTimePart], any Error>? {
+            guard event.components.contains(where: { $0.id == movement.component.id && $0.purpose == .refund }) else {
+                return nil
+            }
+            return Result {
+                try ledger.lifeTimeRefunds.parts(
+                    component: movement.component.id, original: movement.amount, date: event.dates.financialDate)
+            }
+        }
+
         var body: some View {
             LabeledContent {
                 if hidden {
@@ -26,8 +36,11 @@
                         .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
                 } else {
-                    NativeFigureAmount(money: movement.amount, day: day, meaning: .change, signed: true)
-                        .foregroundStyle(Lumen.secondaryInk)
+                    NativeFigureAmount(
+                        money: movement.amount, day: event.dates.financialDate, meaning: .change, signed: true,
+                        parts: refundParts
+                    )
+                    .foregroundStyle(Lumen.secondaryInk)
                 }
             } label: {
                 Text(verbatim: accountName)

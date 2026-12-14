@@ -41,7 +41,8 @@ extension NativeEntryTests {
         app.buttons["native.capture.analyze"].tap()
         let summary = app.shellElement("native.capture.summary")
         XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 1 of 1")
+        chooseCaptureAccount(app)
+        XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 1 of 1")
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))
     }

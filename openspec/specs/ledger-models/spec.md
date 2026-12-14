@@ -893,7 +893,7 @@ A card with no amount, several amounts, another currency, no date, or an invoice
 
 ### Requirement: Review summary sentence
 
-The review SHALL open with one sentence: up to three names with the amounts of checked ready cards, the count and two names for more, one shared category chip except for income, and "N not understood." as a second sentence. Hidden mode SHALL show no amounts.
+The review SHALL open with one sentence. It SHALL count items neutrally unless all cards are selected, ready and unplanned with an account. For ready cards it SHALL name up to three items or the first two of a longer list, with selected amounts. It SHALL hide amounts in hidden mode and show one shared category chip only for a fully selected, visible batch except income. It SHALL report unresolved passages in a second sentence, "N not understood."
 
 #### Scenario: Two expenses in one category
 
@@ -904,6 +904,11 @@ The review SHALL open with one sentence: up to three names with the amounts of c
 
 - **WHEN** five expenses are live and the language is Russian
 - **THEN** the sentence reads "5 расходов: coffee, taxi и ещё 3."
+
+#### Scenario: Review unresolved or planned items
+
+- **WHEN** the amount needs a decision, no card is selected, no account is selected or a card is planned
+- **THEN** the summary counts the items and unresolved passages without naming a completed transaction
 
 ### Requirement: Review of the data to send
 
@@ -1506,3 +1511,123 @@ On a Mac volume that supports file protection, each store file of a book, with i
 
 - **WHEN** the book is on a volume that does not support file protection
 - **THEN** the app opens the book
+
+### Requirement: Review a native transaction before save
+
+Native entry SHALL distinguish hidden amounts from zero, show the exact amount before save, and keep direction private in hidden mode. It SHALL identify an incompatible category at the field, group the reason with the available actions, keep the other input and require a valid selection or no category before saving a record or a template.
+
+#### Scenario: Private repeat
+- **WHEN** amounts are hidden
+- **THEN** Add does not expose indistinguishable repeats and a filled amount and its confirmation reveal neither the amount nor its direction outside active input
+
+#### Scenario: Large amount
+- **WHEN** the person finishes a large amount with accessibility text
+- **THEN** all digits and the currency are available before save without truncation
+
+#### Scenario: Switch to income
+- **WHEN** an expense category does not apply to income
+- **THEN** the person can clear or replace it at the field without losing the amount or account
+
+#### Scenario: Return to the original type
+- **WHEN** the person switches back before changing the category
+- **THEN** the original category stays selected and the conflict disappears
+
+#### Scenario: Replace a category
+- **WHEN** the selected category does not apply and amounts are visible
+- **THEN** the form names the category if known and offers the compatible shortcuts, full picker and clear action together
+
+### Requirement: Distinct native entry and edit actions
+
+Add SHALL prioritize entry methods and identify the payer for income. Quick entry SHALL group the amount with its currency when known, put the visible payee or payer directly below the amount and show the account and common fields. Edit SHALL keep the existing record as its target. Both SHALL protect unsaved input and keep the form usable on iPhone and iPad.
+
+#### Scenario: Choose and enter
+- **WHEN** the person opens Add with history and starts quick entry
+- **THEN** the methods precede history and the person can choose a category and date without opening extra details
+
+#### Scenario: Start with the amount
+- **WHEN** a person opens a blank quick entry
+- **THEN** the amount has focus and the person can enter it before choosing the account
+
+#### Scenario: Catalog access
+- **WHEN** a category or counterparty is missing
+- **THEN** a writer can add a suitable item without losing the draft and can find the selected category on return
+
+#### Scenario: Edit a record
+- **WHEN** a person opens Edit
+- **THEN** a clean form can close immediately, a changed form protects unsaved input, and a successful edit offers no creation action
+
+#### Scenario: Wide keyboard layout
+- **WHEN** a person enters an amount on iPad
+- **THEN** the keyboard leaves the type and account visible and the save bar follows the form width
+
+#### Scenario: Change the type of a repeated record
+- **WHEN** a person repeats an expense or income, changes its type and selects a valid category
+- **THEN** Save applies the category to the new record of the chosen type and leaves the source record intact
+
+### Requirement: Choose an entry method by task
+
+Add SHALL separate manual entry from automatic field entry and identify the save destination as context. Each method SHALL open in one tap without a selection step or a horizontal swipe. A method that cannot run SHALL show its state and open the reason on tap.
+
+#### Scenario: Choose a method on a phone
+- **WHEN** a person opens Add with all six methods available at the default text size
+- **THEN** the medium sheet offers two manual cards and four input sources with distinct names and no icons for the methods
+
+#### Scenario: Read large text
+- **WHEN** a person opens Add with accessibility text
+- **THEN** the sheet expands and the person can reach each complete method name by vertical scrolling
+
+#### Scenario: Microphone access is off
+- **WHEN** the person taps the voice option marked with the microphone state
+- **THEN** the sheet offers the reason and other input methods without starting a recording
+
+### Requirement: Currency-bound transfer entry
+The editor SHALL invalidate the received amount and quote when the destination currency changes. A saved transfer SHALL disclose the debit, credit and fee with their currencies and respect hidden amounts.
+
+#### Scenario: Replace a destination
+- **WHEN** a person changes USD 100 to EUR 90 at 0.90 to a GEL destination
+- **THEN** the source stays and saving requires fresh received terms even after draft recovery
+
+#### Scenario: Transfer receipt
+- **WHEN** USD 100 buys EUR 90 with a USD 2 fee
+- **THEN** confirmation accounts for the full USD 102 debit and EUR 90 credit and identifies the fee
+
+### Requirement: Indexed operation identity
+A book SHALL resolve a submitted operation by identity without a full history scan and SHALL preserve the original outcome across reopen.
+
+#### Scenario: Recover an acknowledgement
+- **WHEN** an accepted expense is submitted again after reopen
+- **THEN** an identical request returns its receipt once and a changed request with that identity fails
+
+### Requirement: Bind draft terms to the actual currency
+A transfer draft SHALL retain the currency of its received amount. The app SHALL reject a stale quote even if the account unit keeps its ID.
+
+#### Scenario: Currency changes while the draft is paused
+- **WHEN** an unused destination changes currency before the transfer resumes
+- **THEN** the person must enter new terms and can keep the source amount and fee
+
+### Requirement: Scope the outcome of review cancellation
+A receipt SHALL establish success only for a review in the same store and for the same owner.
+
+#### Scenario: Matching command in another store
+- **WHEN** the person discards a retained review from another store with a matching local receipt
+- **THEN** only that review is discarded and the local receipt stays intact
+
+### Requirement: Resume a prepared entry and keep recent entries current
+The ledger SHALL distinguish an accepted operation from a missing review and keep recent entries in financial order across changes.
+
+#### Scenario: Interrupted preparation
+- **WHEN** a draft was stored before its review and the book changed
+- **THEN** a verified unaccepted draft allows a fresh review or discard and an uncertain outcome cannot cause a duplicate
+
+#### Scenario: Long entry history
+- **WHEN** the person adds, edits or removes a record
+- **THEN** recent entries reflect the change without sorting the whole history on each request
+
+### Requirement: Revision-bound projections and retries
+
+Clients SHALL reuse the operation identity until the outcome is known and display projections from a consistent revision.
+
+#### Scenario: Revision-bound projections and retries
+
+- **WHEN** a save succeeds but its acknowledgement fails and the client retries
+- **THEN** the book holds one operation and its balances include its effect once

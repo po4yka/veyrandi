@@ -35,6 +35,7 @@
         @State private var failed = false
         @State private var customize = false
         @State private var addingAccount = false
+        @State private var addingGoal = false
         @State private var chartMotion = NativeOverviewChartMotion()
         @State private var monthSteps = 0
         @State private var outgoing: FinancialDateRange?
@@ -84,7 +85,10 @@
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+            }
+            .sheet(isPresented: $addingGoal) {
+                NativeGoalForm(input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
             }
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
@@ -158,7 +162,8 @@
                                 singleColumn: textSize.isAccessibilitySize
                             ) {
                                 ForEach(run, id: \.kind) { tile in
-                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot).lumenEntrance()
+                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot) { addingGoal = true }
+                                        .lumenEntrance()
                                 }
                             }
                             .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
@@ -176,12 +181,14 @@
             switch kind {
             case .cashFlow:
                 NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion).lumenUnitPhase()
-            case .accounts: NativeOverviewAccounts(snapshot: snapshot, onAddAccount: { addingAccount = true })
+            case .accounts:
+                NativeOverviewAccounts(
+                    snapshot: snapshot, showHistory: compactHistory, onAddAccount: { addingAccount = true })
             case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
             case .context: NativeOverviewTripsSection()
             case .insights: NativeOverviewInsightSection()
-            case .dayCount: NativeOverviewDayCount()
+            case .dayCount: NativeOverviewDayCount(now: referenceDate ?? shell.now)
             default: NativeOverviewOptionalSection(kind: kind, snapshot: snapshot)
             }
         }
@@ -225,7 +232,34 @@
             .frame(maxWidth: .infinity)
         }
 
-        fileprivate var visibleBlocks: [DashboardBlock] { blocks.filter { !$0.hidden } }
+        fileprivate var compactHistory: Bool {
+            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks) else { return false }
+            if current.query.period.start > current.query.today { return false }
+            return current.capital.monthChange == nil
+                || (current.usesSimpleOverview(blocks: content?.value?.blocks)
+                    && (amountsHidden || current.capital.monthChange?.isZero == true))
+        }
+
+        fileprivate var visibleBlocks: [DashboardBlock] {
+            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks)
+            else { return blocks.filter { !$0.hidden } }
+            let simple = current.usesSimpleOverview(blocks: content?.value?.blocks)
+            var kinds: [DashboardBlockKind] = [.cashFlow]
+            if simple { kinds.append(.accounts) }
+            if current.hasWeeklyContext {
+                kinds.append(.week)
+                if current.week.categories.count > 1 { kinds.append(.topSpending) }
+            }
+            if !compactHistory { kinds.append(.netWorth) }
+            kinds.append(contentsOf: current.capitalBlocks(hidden: amountsHidden))
+            kinds.append(.goals)
+            if !simple { kinds.append(.accounts) }
+            if !current.upcoming.isEmpty { kinds.append(.upcomingPayments) }
+            if current.categories.count > 1 { kinds.append(.categories) }
+            if !simple || content?.value?.trips.isEmpty == false { kinds.append(.context) }
+            if !simple || content?.value?.workInsight != nil { kinds.append(.insights) }
+            return kinds.map { DashboardBlock(kind: $0) }
+        }
 
         fileprivate var leadBlock: DashboardBlock? {
             visibleBlocks.first.flatMap { $0.kind.isOverviewTile ? nil : $0 }
@@ -233,7 +267,7 @@
 
         fileprivate var isRegularWidth: Bool { widthClass == .regular }
         fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
-        fileprivate var minimumTileWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 440 : 180) : 160 }
+        fileprivate var minimumTileWidth: CGFloat { isExtraLargeText ? 440 : 180 }
         fileprivate var minimumColumnWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 456 : 380) : .infinity }
 
         fileprivate func blockCell(
@@ -291,7 +325,7 @@
         }
 
         var mood: LumenMood {
-            guard let snapshot = current,
+            guard let snapshot = current, !snapshot.usesSimpleOverview(blocks: content?.value?.blocks),
                 let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood

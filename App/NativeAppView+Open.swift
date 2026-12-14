@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiUI
 
@@ -10,6 +11,7 @@ extension NativeAppView {
         failed = false
         do {
             let configuration = try configurationOverride ?? NativeStoreConfiguration.current()
+            if access == nil { access = NativeAccessComposition.session(owner: configuration.localOwner.id) }
             let registry = try await configuration.registry()
             let accepted = try await NativeStoreLog.step("local-registry.sqlite read") { try await registry.read() }
             try await mount(accepted, registry: registry, configuration: configuration)
@@ -22,7 +24,8 @@ extension NativeAppView {
     func invalidateFinancialMount() {
         sync = nil; sharing = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
         attachmentsUnavailable = false; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; life = nil; overviewSnapshots.publish(nil); emptyLocalRegistry = false; shell.sheet = nil
+        purchases = nil; life = nil; ownLife = nil; overviewSnapshots.publish(nil)
+        emptyLocalRegistry = false; shell.sheet = nil
     }
 
     func configureDeletion(
@@ -33,7 +36,7 @@ extension NativeAppView {
             services: NativeMountComposition.deletionServices(
                 registry: registry, configuration: configuration, deliveries: deliveries,
                 aiPreferences: aiPreferences, isExample: demoAction != nil),
-            mayDisclose: { mayDisclose },
+            now: Date.init, mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
     }
@@ -43,7 +46,7 @@ extension NativeAppView {
     ) throws {
         dataRestore = NativeDataRestoreSession(
             services: try NativeMountComposition.restoreServices(registry: registry, configuration: configuration),
-            mayDisclose: { mayDisclose },
+            now: Date.init, mayDisclose: { mayDisclose },
             onAccepted: { await select($0, registry: registry, configuration: configuration) })
     }
 }

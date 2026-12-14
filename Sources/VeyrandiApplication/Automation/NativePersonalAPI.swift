@@ -36,38 +36,59 @@ public struct NativePersonalAPIIssued: Hashable, Sendable {
     public let token: String
 }
 
+public protocol NativePersonalGrants: Sendable {
+    var seal: NativeAutomationSeal? { get }
+    func read() throws -> [NativePersonalAPIGrant]
+    func change(
+        replacingUnreadable: Bool, _ edit: ([NativePersonalAPIGrant]) -> [NativePersonalAPIGrant]
+    ) throws
+    func recordUse(_ id: UUID, at instant: Date) throws
+    func lastUse(_ id: UUID) -> Date?
+}
+
 public struct NativePersonalAPIStore: Sendable {
-    let url: URL
-    public let seal: NativeAutomationSeal?
-    public init(url: URL, seal: NativeAutomationSeal? = nil) {
-        self.url = url
-        self.seal = seal
+    let storage: any NativePersonalGrants
+    public var seal: NativeAutomationSeal? { storage.seal }
+
+    public init(storage: any NativePersonalGrants) {
+        self.storage = storage
     }
 
     public func grants() -> [NativePersonalAPIGrant] {
         do {
-            return try stored().sorted { $0.createdAt > $1.createdAt }
+            return try readGrants()
         } catch {
             NativeFailureLog.record("personal API grants read", error)
             return []
         }
     }
 
-    public func grant(id: UUID) throws -> NativePersonalAPIGrant {
-        guard let grant = try stored().first(where: { $0.id == id }) else { throw NativePersonalAPIError.unknown }
-        return grant
+    public func readGrants() throws -> [NativePersonalAPIGrant] {
+        try storage.read().sorted { $0.createdAt > $1.createdAt }
     }
 
-    private func stored() throws -> [NativePersonalAPIGrant] {
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        let file = { try Data(contentsOf: url) }
-        return try JSONDecoder().decode(
-            [NativePersonalAPIGrant].self, from: seal?.openLatest(as: Self.purpose, read: file) ?? file())
+    public func grant(id: UUID) throws -> NativePersonalAPIGrant {
+        guard let grant = try readGrants().first(where: { $0.id == id }) else { throw NativePersonalAPIError.unknown }
+        return grant
     }
 
     public func issue(
         name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, book: UUID? = nil,
         at instant: Date
+    ) throws -> NativePersonalAPIIssued {
+        try issue(name: name, scope: scope, lifetime: lifetime, book: book, policy: (instant, false))
+    }
+
+    public func replaceUnreadable(
+        name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, book: UUID? = nil,
+        at instant: Date
+    ) throws -> NativePersonalAPIIssued {
+        try issue(name: name, scope: scope, lifetime: lifetime, book: book, policy: (instant, true))
+    }
+
+    private func issue(
+        name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, book: UUID?,
+        policy: (instant: Date, replacesUnreadable: Bool)
     ) throws -> NativePersonalAPIIssued {
         guard let label = DomainText.label(name, maximumLength: LedgerEventOrigin.agentLimit),
             label.utf8.count <= LedgerEventOrigin.agentBytes
@@ -84,10 +105,10 @@ public struct NativePersonalAPIStore: Sendable {
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
         let grant = NativePersonalAPIGrant(
-            id: UUID(), name: label, scope: scope, createdAt: instant,
-            expiresAt: instant.addingTimeInterval(lifetime.seconds), revokedAt: nil, book: book,
+            id: UUID(), name: label, scope: scope, createdAt: policy.instant,
+            expiresAt: policy.instant.addingTimeInterval(lifetime.seconds), revokedAt: nil, book: book,
             digest: Self.digest(token))
-        try change { $0 + [grant] }
+        try storage.change(replacingUnreadable: policy.replacesUnreadable) { $0 + [grant] }
         return .init(grant: grant, token: token)
     }
 
@@ -103,7 +124,7 @@ public struct NativePersonalAPIStore: Sendable {
     }
 
     public func revoke(_ id: UUID, at instant: Date) throws {
-        try change { grants in
+        try storage.change(replacingUnreadable: false) { grants in
             grants.map { grant in
                 var value = grant
                 if value.id == id, value.revokedAt == nil { value.revokedAt = instant }
@@ -113,72 +134,17 @@ public struct NativePersonalAPIStore: Sendable {
     }
 
     public func recordUse(_ id: UUID, at instant: Date) throws {
-        let file = usage(id)
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(instant.ISO8601Format().utf8).write(to: file, options: [.atomic, .completeFileProtection])
-        try exclude(file)
+        try storage.recordUse(id, at: instant)
     }
 
     public func lastUse(_ id: UUID) -> Date? {
-        let text: String
-        do {
-            text = try String(contentsOf: usage(id), encoding: .utf8)
-        } catch CocoaError.fileReadNoSuchFile {
-            return nil
-        } catch {
-            NativeFailureLog.record("personal API last use read", error)
-            return nil
-        }
-        do {
-            return try Date(text, strategy: .iso8601)
-        } catch {
-            NativeFailureLog.record("personal API last use parse", error)
-            return nil
-        }
-    }
-
-    private func usage(_ id: UUID) -> URL {
-        url.deletingLastPathComponent().appending(path: "Usage").appending(path: id.uuidString)
-    }
-
-    private func exclude(_ file: URL) throws {
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        var target = file
-        try target.setResourceValues(values)
+        storage.lastUse(id)
     }
 
     private static func digest(_ token: String) -> String {
         SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    private func change(_ edit: ([NativePersonalAPIGrant]) -> [NativePersonalAPIGrant]) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        var coordinationError: NSError?
-        var outcome: Result<Void, any Error>?
-        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { _ in
-            outcome = Result {
-                do {
-                    try write(edit(stored()))
-                } catch NativeAutomationSealError.invalid {
-                    try write(edit([]))
-                }
-            }
-        }
-        if let coordinationError { throw coordinationError }
-        guard let outcome else { throw CocoaError(.fileWriteUnknown) }
-        try outcome.get()
-    }
-
-    private func write(_ grants: [NativePersonalAPIGrant]) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let payload = try JSONEncoder().encode(grants)
-        let save = { (bytes: Data) in try bytes.write(to: url, options: [.atomic, .completeFileProtection]) }
-        if let seal { try seal.replace(payload, as: Self.purpose, write: save) } else { try save(payload) }
-        try exclude(url)
-    }
-
-    private static let purpose = "grants"
 }
 
 public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {
@@ -237,13 +203,5 @@ public enum NativePersonalAPIRecords {
 
     public static func dateText(_ date: FinancialDate) -> String {
         String(format: "%04d-%02d-%02d", date.year, date.month, date.day)
-    }
-}
-
-extension NativePersonalAPIStore {
-    public static var standard: NativePersonalAPIStore? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first.map {
-            NativePersonalAPIStore(url: $0.appending(path: "Automation").appending(path: "api-grants.json"))
-        }
     }
 }

@@ -10,6 +10,11 @@ extension NativeBackupTests {
         guard await openBookData(in: app) else { return }
         guard await restoreNamedCopy(in: app, name: "I am owed 500 EUR incoming") else { return }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        guard await openLocalBookChoices(in: app) else { return }
+        let transfer = app.buttons["native.books.transfer"]
+        XCTAssertTrue(transfer.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(transfer.isHittable)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         guard await hideBookNames(in: app) else { return }
         await selectFirstHiddenBook(in: app)
     }
@@ -28,6 +33,9 @@ extension NativeBackupTests {
         guard await openLocalBookChoices(in: app) else { return }
         let books = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.localBook."))
         XCTAssertEqual(books.count, 3)
+        XCTAssertFalse(app.shellElement("native.books.transfer").exists)
+        XCTAssertFalse(app.buttons["Confirm transfer"].exists)
+        XCTAssertFalse(app.shellElement("native.bookTransfer.swap").exists)
         let first = books.matching(NSPredicate(format: "label == %@", "Local space 1")).firstMatch
         let second = books.matching(NSPredicate(format: "label == %@", "Local space 2")).firstMatch
         let third = books.matching(NSPredicate(format: "label == %@", "Local space 3")).firstMatch
@@ -66,8 +74,13 @@ extension NativeBackupTests {
         guard restoreReady else { return false }
         restore.tap()
         guard await prepareOriginalRestore(in: app, name: name) else { return false }
+        let scope = app.shellElement("native.data.restore.scope")
+        XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout))
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<12 { guard !confirm.exists || !confirm.isHittable else { break }; app.swipeUp() }
+        let window = app.windows.firstMatch
+        revealInForm(confirm, in: window, attempts: 12) {
+            window.frame.insetBy(dx: 0, dy: 44)
+        }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady)
         guard confirmReady else { return false }
@@ -109,6 +122,19 @@ extension NativeBackupTests {
         setShellSwitch(second, to: "1")
         setShellSwitch(first, to: "0")
         XCTAssertEqual(second.label, "Local space 2")
+        let entry = app.buttons["native.settings.import"]
+        XCTAssertTrue(entry.label.contains("Import into Local space 1"), entry.label)
+        XCTAssertTrue(entry.isHittable)
+        entry.tap()
+        let destination = app.staticTexts["native.import.destination"]
+        XCTAssertTrue(destination.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(destination.label, "Import into Local space 1")
+        keepHiddenBookScreen(in: app, name: "Hidden active import destination")
+        app.buttons["native.import.close"].tap()
+        XCTAssertTrue(destination.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(first.value as? String, "0")
+        XCTAssertEqual(second.value as? String, "1")
+        XCTAssertTrue(entry.label.contains("Import into Local space 1"))
         let backup = app.buttons["native.data.backup.new"]
         let ready = await waitForNativeAction(backup, in: app)
         XCTAssertTrue(ready)

@@ -4,11 +4,21 @@ public import SwiftUI
 public enum NativeAppIcon: String, CaseIterable, Sendable {
     case dollarSign
     case noSign
+    case spindle
 
     public var alternateName: String? {
         switch self {
         case .dollarSign: nil
         case .noSign: "VeyrandiCoinPlain"
+        case .spindle: "VeyrandiSpindle"
+        }
+    }
+
+    public var previewName: String {
+        switch self {
+        case .dollarSign: "AppIconDollarSign"
+        case .noSign: "AppIconNoSign"
+        case .spindle: "AppIconSpindle"
         }
     }
 }

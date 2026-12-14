@@ -3,7 +3,7 @@ public struct CalculationFieldKey: Hashable, Sendable {
     public let name: String
 
     public init(reference: EntityPointer, name: String) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.reference = reference
         self.name = name
     }
@@ -46,10 +46,10 @@ public struct ResolvedCalculationInput: Hashable, Sendable {
         for dependency in details.dependencies { try dependency.require(spaceID: metadata.spaceID) }
         for value in record.values {
             try value.datum?.requireScope(readBasis.spaceID)
-            try PlanningValidation.name(value.fieldName)
-            if case .missing(_, let reason) = value { try PlanningValidation.name(reason) }
+            try DomainValidation.name(value.fieldName)
+            if case .missing(_, let reason) = value { try DomainValidation.name(reason) }
         }
-        try PlanningValidation.unique(record.values.map(\.fieldName))
+        try DomainValidation.unique(record.values.map(\.fieldName))
         self.record = record
         self.metadata = metadata
         self.readBasis = readBasis

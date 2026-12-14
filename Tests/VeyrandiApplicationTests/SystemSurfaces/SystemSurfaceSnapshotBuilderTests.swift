@@ -61,6 +61,22 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(accounts.missingRates == 0)
     }
 
+    @Test func theWidgetTrendKeepsGapsAndDoesNotMoveTheLastValueToToday() throws {
+        let fixture = try SystemSurfaceFixture()
+        let missing = try #require(try fixture.content(fixture.input())?.netWorth)
+        let converted = try #require(try fixture.content(fixture.input(rates: [fixture.dollarRate()]))?.netWorth)
+        #expect(!missing.trend.isEmpty)
+        #expect(missing.trend.count == converted.trend.count)
+        #expect(missing.trend.last == .some(nil))
+        #expect(converted.trend.last == .some(6799.50))
+
+        let worth = SystemSurfaceNetWorth(
+            value: nil, change: nil, changeSince: nil, trend: [nil, 10, 20, nil, 0, nil])
+        let restored = try JSONDecoder().decode(SystemSurfaceNetWorth.self, from: JSONEncoder().encode(worth))
+        #expect(restored.trendRuns == [1..<3, 4..<5])
+        #expect(restored.trend == [nil, 10, 20, nil, 0, nil])
+    }
+
     @Test func upcomingKeepsTheFourteenDayHorizonAndOneCurrencyTotal() throws {
         let fixture = try SystemSurfaceFixture()
         let events =
@@ -69,6 +85,8 @@ struct SystemSurfaceSnapshotBuilderTests {
             ]
         let upcoming = try #require(try fixture.content(fixture.input(events: events))?.upcoming)
         #expect(upcoming.horizonEnd == (try fixture.day(10, 7)))
+        #expect(try upcoming.coversNext14Days(on: fixture.day(9, 24)))
+        #expect(try !upcoming.coversNext14Days(on: fixture.day(9, 25)))
         #expect(upcoming.items.map(\.title) == ["Rent"])
         #expect(upcoming.items.first?.accountName == "Bank")
         #expect(upcoming.total?.money == (try fixture.eur("25")))

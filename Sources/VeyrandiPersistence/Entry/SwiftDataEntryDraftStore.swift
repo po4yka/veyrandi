@@ -34,14 +34,14 @@ public actor SwiftDataEntryDraftStore: NativeEntryDraftImporting {
         let configuration = ModelConfiguration(
             "LocalEntryDrafts", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try gate.criticalSection.withLock { _ in
+        container = try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             return try ModelContainer(for: schema, configurations: [configuration])
         }
     }
     public func read(spaceID: SpaceID) async throws -> [NativeEntryDraft] {
         try require(spaceID)
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             let context = makeContext(), scope = spaceID.rawValue
             let descriptor = FetchDescriptor<StoredEntryDraft>(predicate: #Predicate { $0.spaceID == scope })
@@ -54,7 +54,7 @@ public actor SwiftDataEntryDraftStore: NativeEntryDraftImporting {
     }
     public func save(_ draft: NativeEntryDraft) async throws {
         try require(draft.spaceID)
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let wire = EntryWireDraft(draft)
@@ -72,7 +72,7 @@ public actor SwiftDataEntryDraftStore: NativeEntryDraftImporting {
     public func importDrafts(_ drafts: [NativeEntryDraft], requestID: UUID) async throws -> UUID? {
         guard let last = drafts.last else { return nil }
         for draft in drafts { try require(draft.spaceID) }
-        return try gate.criticalSection.withLock { _ in
+        return try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()
@@ -93,7 +93,7 @@ public actor SwiftDataEntryDraftStore: NativeEntryDraftImporting {
     }
     public func remove(id: UUID, spaceID: SpaceID) async throws {
         try require(spaceID)
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()

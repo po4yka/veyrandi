@@ -11,15 +11,19 @@ private final class RecordingSystem: NativeNotificationSystem, @unchecked Sendab
     private var requests: [UNNotificationRequest] = []
     private var status: NativeNotificationAuthorization
     private var failAt: Int?
+    private var pending: [String]
 
-    init(_ status: NativeNotificationAuthorization = .authorized, failAt: Int? = nil) {
+    init(_ status: NativeNotificationAuthorization = .authorized, failAt: Int? = nil, pending: [String] = []) {
         self.status = status
         self.failAt = failAt
+        self.pending = pending
     }
 
     var added: [UNNotificationRequest] { lock.withLock { requests } }
     func allow() { lock.withLock { status = .authorized } }
     func authorization() -> NativeNotificationAuthorization { lock.withLock { status } }
+    func pendingIdentifiers() -> [String] { lock.withLock { pending } }
+    func clearPending() { lock.withLock { pending.removeAll() } }
     func add(_ request: UNNotificationRequest) throws {
         try lock.withLock {
             if requests.count == failAt {
@@ -104,9 +108,10 @@ struct NativeNotificationBudgetTests {
         let identifiers = [
             UserNotificationsPurchaseReminderCenter.prefix + "a", UserNotificationsPurchaseReminderCenter.prefix + "b",
             UserNotificationsWarrantyReminderCenter.prefix + "c",
-            NativeUpcomingDueNotificationCodec.prefix(namespace: nil) + "due.d", "dev.po4yka.veyrandi.other",
+            NativeUpcomingDueNotificationCodec.prefix(namespace: nil) + "due.d",
+            NativeUpcomingDueNotificationCodec.prefix(namespace: UUID()) + "due.e", "dev.po4yka.veyrandi.other",
         ]
-        #expect(Budget.held(identifiers, dueNamespace: nil) == [.purchase: 2, .warranty: 1, .upcomingDue: 1])
+        #expect(Budget.held(identifiers) == [.purchase: 2, .warranty: 1, .upcomingDue: 2])
     }
 }
 
@@ -114,6 +119,7 @@ struct NativeNotificationBudgetTests {
 struct UserNotificationsBudgetCenterTests {
     private let suite = "dev.po4yka.veyrandi.tests.budget-warning-center.\(UUID().uuidString)"
     private let locale = Locale(identifier: "en_US")
+    private let spaceID = UUID()
 
     private func warnings(_ count: Int) -> [SystemSurfaceBudgetWarning] {
         (0..<count).map { SystemSurfaceBudgetWarning(id: "warn.\($0)", disclosure: .generic, link: nil) }
@@ -124,14 +130,62 @@ struct UserNotificationsBudgetCenterTests {
             namespace: nil, defaults: try #require(UserDefaults(suiteName: suite)), system: system)
     }
 
+    private func send(_ count: Int, to center: UserNotificationsBudgetWarningCenter) async throws {
+        let values = warnings(count)
+        try await center.send(values, spaceID: spaceID, activeIDs: Set(values.map(\.id)), locale: locale)
+    }
+
     private func clear() { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+
+    @Test func aWarningDoesNotDisplaceAnotherPendingRequest() async throws {
+        defer { clear() }
+        let pending = (0..<63).map { "reminder.\($0)" }
+        let system = RecordingSystem(pending: pending)
+        try await send(3, to: center(system))
+        #expect(system.added.count == 1)
+    }
+
+    @Test func aWarningUsesOnlyItsFreeShare() async throws {
+        defer { clear() }
+        let warnings = (0..<2).map { NativeBudgetWarningNotificationCodec.base + "already-pending.\($0)" }
+        let system = RecordingSystem(pending: warnings)
+        try await send(3, to: center(system))
+        #expect(system.added.count == 1)
+    }
+
+    @Test func aPendingWarningIsKeptAndRememberedWithoutAddingADuplicate() async throws {
+        defer { clear() }
+        let system = RecordingSystem(pending: [NativeBudgetWarningNotificationCodec.base + "warn.0"])
+        let center = try center(system)
+        try await send(1, to: center)
+        #expect(system.added.isEmpty)
+        system.clearPending()
+        try await send(1, to: center)
+        #expect(system.added.isEmpty)
+    }
+
+    @Test func aCancelledWarningDoesNotReachTheSystemOrClearHistory() async throws {
+        defer { clear() }
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let sent = NativeSentBudgetWarnings(namespace: nil, spaceID: spaceID, defaults: defaults)
+        sent.insert("warn.0")
+        let schedulerDefaults = try #require(UserDefaults(suiteName: suite))
+        let center = UserNotificationsBudgetWarningCenter(defaults: schedulerDefaults)
+        await #expect(throws: CancellationError.self) {
+            try await Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                try await center.send([], spaceID: spaceID, activeIDs: [], locale: locale)
+            }.value
+        }
+        #expect(sent.contains("warn.0"))
+    }
 
     @Test func eachWarningIsSentOnce() async throws {
         defer { clear() }
         let system = RecordingSystem()
         let center = try center(system)
-        try await center.send(warnings(2), locale: locale)
-        try await center.send(warnings(3), locale: locale)
+        try await send(2, to: center)
+        try await send(3, to: center)
         let added = system.added
         #expect(
             added.map(\.identifier) == [0, 1, 2].map { "dev.po4yka.veyrandi.budget-warning.warn.\($0)" })
@@ -142,10 +196,10 @@ struct UserNotificationsBudgetCenterTests {
         defer { clear() }
         let system = RecordingSystem(.denied)
         let center = try center(system)
-        try await center.send(warnings(2), locale: locale)
+        try await send(2, to: center)
         #expect(system.added.isEmpty)
         system.allow()
-        try await center.send(warnings(2), locale: locale)
+        try await send(2, to: center)
         #expect(system.added.count == 2)
     }
 
@@ -153,9 +207,9 @@ struct UserNotificationsBudgetCenterTests {
         defer { clear() }
         let system = RecordingSystem(failAt: 1)
         let center = try center(system)
-        await #expect(throws: DomainValidationError.self) { try await center.send(warnings(3), locale: locale) }
+        await #expect(throws: DomainValidationError.self) { try await send(3, to: center) }
         #expect(system.added.count == 1)
-        try await center.send(warnings(3), locale: locale)
+        try await send(3, to: center)
         #expect(system.added.map(\.identifier).map { $0.suffix(6) } == ["warn.0", "warn.1", "warn.2"])
     }
 
@@ -163,9 +217,9 @@ struct UserNotificationsBudgetCenterTests {
         defer { clear() }
         let system = RecordingSystem()
         let center = try center(system)
-        try await center.send(warnings(10), locale: locale)
+        try await send(10, to: center)
         #expect(system.added.count == 3)
-        for _ in 0..<3 { try await center.send(warnings(10), locale: locale) }
+        for _ in 0..<3 { try await send(10, to: center) }
         #expect(Set(system.added.map(\.identifier)).count == 10)
     }
 }

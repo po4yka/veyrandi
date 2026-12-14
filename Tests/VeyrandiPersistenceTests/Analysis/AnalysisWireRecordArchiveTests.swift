@@ -6,6 +6,22 @@ import VeyrandiCore
 
 @Suite("Analysis history archive format")
 struct AnalysisWireRecordArchiveTests {
+    @Test func cardPeriodsRetainTheirBoundsAndImportChoice() throws {
+        let today = try FinancialDate(year: 2026, month: 11, day: 18)
+        let year = try NativeSubscriptionPlan.window(after: today)
+        let weeks = NativeSpendingRequest.Period.weeks(
+            ending: try today.adding(days: -3), includesImported: false, category: .init())
+        let work = try NativeWorkAnalysis(
+            cost: Money("15", currency: .eur), hours: ExactDecimal("1.25"), pay: .gross,
+            converted: true, rounded: false)
+        for period in [weeks, .work(try .init(start: today, end: today), work), .subscriptionYear(year)] {
+            let request = NativeSpendingRequest(period: period, currency: .eur)
+            let data = try JSONEncoder().encode(AnalysisWireSpendingRequest(request))
+            let restored = try JSONDecoder().decode(AnalysisWireSpendingRequest.self, from: data).value()
+            #expect(restored == request)
+        }
+    }
+
     @Test("A failed attempt keeps its failure code across a history reopen")
     func failureCodeSurvivesReopen() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()
@@ -64,7 +80,7 @@ struct AnalysisWireRecordArchiveTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let usage = NativeAIUsage(inputTokens: 2000, outputTokens: 1000)
             .priced(NativeAIPriceList.pricing(provider: .openAI, model: model))
@@ -100,7 +116,7 @@ struct AnalysisWireRecordArchiveTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let listed = try #require(
             NativeAIPricing(
@@ -135,7 +151,7 @@ struct AnalysisWireRecordArchiveTests {
         let history = try SwiftDataAnalysisHistoryStore(
             storeURL: fixture.directory.appending(path: "analysis.sqlite"), spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let selection = NativeAnalysisSelection(
             reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]),
@@ -356,7 +372,7 @@ struct AnalysisWireRecordArchiveTests {
         _ fixture: NativeAnalysisDiskFixture, history: SwiftDataAnalysisHistoryStore
     ) async throws -> NativeAnalysisPrepared {
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(), history: history)
+            repository: fixture.repository, model: ArchiveReadinessModel(), history: history, now: Date.init)
         return try await service.prepare(fixture.request)
     }
 }

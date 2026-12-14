@@ -215,3 +215,71 @@ public enum NativeSubscriptionEditing {
                 effective: item.terms.effective, settings: item.terms.settings, pauses: pauses), anchor: item.anchor)
     }
 }
+
+extension NativeSubscriptionEditing {
+    static func cancellation(
+        _ original: SubscriptionPlan, action: NativeSubscriptionLifecycle, at instant: Date
+    ) throws -> SubscriptionPlan {
+        let owner = original.subscription
+        var state = owner.metadata.state
+        var terms = original.terms
+        var recurrences = original.recurrences
+        var profile = owner.profile
+        switch action {
+        case .cancel(let through):
+            guard state.isActive, original.horizon.contains(through) else { throw DomainValidationError.conflict }
+            let live = terms.filter { $0.metadata.state.hasFinancialEffect }
+            let schedules = recurrences.filter { $0.terms.metadata.state.hasFinancialEffect }
+            let end = (live.map(\.effective.end) + schedules.map(\.terms.effective.end)).max() ?? through
+            let reversible =
+                !live.contains { $0.effective.start > through }
+                && !schedules.contains { $0.terms.effective.start > through }
+                && !schedules.flatMap(\.terms.pauses).contains { $0.end > through }
+            terms = try terms.map { try trim($0, through: through, at: instant) }
+            recurrences = try recurrences.map { try trim($0, through: through, at: instant) }
+            profile = try profile.with(
+                cancellation: .some(.init(day: through, previousEnd: max(end, through), reversible: reversible)))
+        case .keep:
+            guard state.isActive, let cancel = profile.cancellation, cancel.reversible else {
+                throw DomainValidationError.conflict
+            }
+            terms = try terms.map { try extend($0, from: cancel.day, to: cancel.previousEnd) }
+            recurrences = try recurrences.map { try extend($0, from: cancel.day, to: cancel.previousEnd) }
+            profile = try profile.with(cancellation: .some(nil))
+        case .delete:
+            guard state == .archived else { throw DomainValidationError.conflict }
+            state = .trashed(removedAt: instant)
+        default: throw DomainValidationError.conflict
+        }
+        let metadata = try RecordMetadata(
+            spaceID: owner.metadata.spaceID, revision: owner.metadata.revision,
+            createdAt: owner.metadata.createdAt, updatedAt: instant, state: state)
+        let subscription = try Subscription(
+            id: owner.id, metadata: metadata, name: owner.name,
+            recurrence: owner.recurrence, counterparty: owner.counterparty, profile: profile)
+        return try .init(
+            subscription: subscription, rule: original.rule, recurrences: recurrences,
+            terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,
+            horizon: original.horizon, actualLinks: original.actualLinks)
+    }
+
+    private static func extend(_ term: SubscriptionTerms, from day: FinancialDate, to end: FinancialDate) throws
+        -> SubscriptionTerms
+    {
+        guard term.metadata.state.hasFinancialEffect, term.effective.end == day, end > day else { return term }
+        return try .init(
+            id: term.id, metadata: term.metadata, subscription: term.subscription,
+            effective: .init(start: term.effective.start, end: end), currency: term.currency, charge: term.charge)
+    }
+    private static func extend(_ item: AnchoredRecurrenceTerms, from day: FinancialDate, to end: FinancialDate) throws
+        -> AnchoredRecurrenceTerms
+    {
+        let term = item.terms
+        guard term.metadata.state.hasFinancialEffect, term.effective.end == day, end > day else { return item }
+        return .init(
+            terms: try .init(
+                id: term.id, metadata: term.metadata, effective: .init(start: term.effective.start, end: end),
+                settings: term.settings, pauses: term.pauses),
+            anchor: item.anchor)
+    }
+}

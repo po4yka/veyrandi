@@ -21,7 +21,7 @@ struct NativeAppView: View {
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
     }
 
-    @State var shell = ShellState(space: .personal(locale: .current))
+    @State var shell = ShellState(space: .personal(locale: .current), now: Date())
     @State var ledger: NativeLedgerSession?
     @State var appearance: NativeAppearanceSession?
     @State var interface: NativeInterfaceSession?
@@ -44,6 +44,7 @@ struct NativeAppView: View {
     @State var purchases: NativePurchaseSession?; @State var sync: NativeSyncSession?
     @State var sharing: NativeSharingSession?
     @State var life: NativeLifeSession?
+    @State var ownLife: NativeLifeSession?
     @State var access: NativeAccessSession?
     @State var deviceServices = NativeDeviceServices()
     @State var overviewSnapshots = NativeOverviewSnapshotSession()
@@ -122,15 +123,16 @@ struct NativeAppView: View {
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .environment(\.nativePersonalAPIStore, NativePersonalAPILocation.store)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .environment(\.nativeDevicePreferences, NativeDevicePreferenceComposition.shared)
         .environment(\.nativeAppIconSession, NativeAppIconComposition.shared)
         .environment(\.lumenOpticsMotion, NativeLightOpticsMotion.shared)
         .nativePurchases(purchases)
-        .nativeLife(life)
-        .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
+        .nativeLife(life, own: ownLife)
+        .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell, lock: lock)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
-        .nativeWarrantyReminders(life)
+        .nativeWarrantyReminders(life, now: Date.init)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(

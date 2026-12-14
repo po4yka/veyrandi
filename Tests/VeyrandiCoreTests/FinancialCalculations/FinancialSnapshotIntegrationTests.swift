@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -20,7 +21,9 @@ import VeyrandiCore
             values: [try result.inputValue(name: "calculatedTax", currentReadBasis: base.basis)])
         let resolved = try ResolvedCalculationInput(
             record: record, metadata: rule.metadata, readBasis: base.basis,
-            details: .init(dates: .init(financialDate: base.day), disclosure: .init(domains: [.activity])))
+            details: .init(
+                dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
+                disclosure: .init(domains: [.activity])))
         let query = try CalculationQuery(
             kind: .scenario, dates: .init(cutoff: base.day), reportingCurrency: .usd,
             selection: [reference])
@@ -28,7 +31,8 @@ import VeyrandiCore
         let program = try CalculationProgram(
             formula: result.formula, version: result.version, instructions: [],
             output: .input(.init(reference: reference, name: "calculatedTax")))
-        let evaluation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: base.basis)
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: base.basis, calculatedAt: Date(timeIntervalSince1970: 0))
         let snapshot = try evaluation.makeSnapshot(metadata: base.metadata, currentReadBasis: base.basis)
         #expect(snapshot.output == .quantity(try #require(result.value)))
         #expect(snapshot.inputs == [record])

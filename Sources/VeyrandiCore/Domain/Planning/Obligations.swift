@@ -54,18 +54,18 @@ public struct Obligation: DomainEntity, Hashable, Sendable {
     public func remaining(
         after coverage: [PaidCoverage], waived: Money? = nil, cancelled: Money? = nil
     ) throws -> Money {
-        try PlanningValidation.unique(coverage.map(\.id))
+        try DomainValidation.unique(coverage.map(\.id))
         for item in coverage {
             try item.metadata.require(spaceID: metadata.spaceID)
             guard item.obligation.id == id else { throw DomainValidationError.missingReference("obligation") }
         }
-        let settled = try PlanningValidation.total(
+        let settled = try DomainValidation.total(
             coverage.filter { $0.metadata.state.hasFinancialEffect }.map(\.amounts.obligationMoney),
             currency: terms.due.currency)
         let waivedValue = waived ?? Money(.zero, currency: terms.due.currency)
         let cancelledValue = cancelled ?? Money(.zero, currency: terms.due.currency)
-        try PlanningValidation.nonnegative(waivedValue)
-        try PlanningValidation.nonnegative(cancelledValue)
+        try DomainValidation.nonnegative(waivedValue)
+        try DomainValidation.nonnegative(cancelledValue)
         let remaining = try terms.due.subtracting(settled).subtracting(waivedValue).subtracting(cancelledValue)
         guard !remaining.amount.isNegative else { throw DomainValidationError.outOfRange("obligation coverage") }
         return remaining
@@ -82,7 +82,7 @@ public struct CoverageAmounts: Hashable, Sendable {
         try actualMoney.requirePositive()
         try obligationMoney.requireEntryPrecision()
         try actualMoney.requireEntryPrecision()
-        try PlanningValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
+        try DomainValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
         self.obligationMoney = obligationMoney
         self.actualMoney = actualMoney
         self.exchangeRate = exchangeRate
@@ -124,7 +124,7 @@ public enum CoverageValidation {
             if actuals.removed.contains(reference) {
                 inactive.formUnion(items.map(\.id))
             } else if let limit = actuals.available[reference] {
-                let sum = try PlanningValidation.total(items.map(\.amounts.actualMoney), currency: limit.currency)
+                let sum = try DomainValidation.total(items.map(\.amounts.actualMoney), currency: limit.currency)
                 if sum.amount > limit.amount { inactive.formUnion(items.map(\.id)) }
             }
         }
@@ -134,14 +134,14 @@ public enum CoverageValidation {
     public static func validateActualCoverage(
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {
-        try PlanningValidation.unique(coverage.map(\.id))
+        try DomainValidation.unique(coverage.map(\.id))
         let byComponent = Dictionary(
             grouping: coverage.filter { $0.metadata.state.hasFinancialEffect }, by: \.actualComponent)
         for reference in byComponent.keys.sorted(by: PlanningValidation.identifierOrder) {
             guard let limit = available[reference] else {
                 throw DomainValidationError.missingReference("actual coverage basis")
             }
-            let sum = try PlanningValidation.total(
+            let sum = try DomainValidation.total(
                 byComponent[reference, default: []].map(\.amounts.actualMoney), currency: limit.currency)
             guard sum.amount <= limit.amount else { throw DomainValidationError.outOfRange("actual coverage") }
         }

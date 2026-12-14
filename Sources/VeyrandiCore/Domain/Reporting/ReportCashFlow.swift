@@ -14,6 +14,8 @@ enum ReportCashFlow {
             guard let account = index.accountByUnit[movement.accountUnit.id] else {
                 throw DomainValidationError.missingReference("report movement unit")
             }
+            let units = read.query.selection.units
+            guard units.isEmpty || units.contains(movement.accountUnit) else { continue }
             let selected = read.query.selection.accounts
             guard selected.isEmpty || selected.contains(account) else { continue }
             var current = values[account] ?? ReportCashAmounts(inflow: zero, outflow: zero)

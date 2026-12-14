@@ -18,9 +18,9 @@ public struct SubscriptionPlan: Hashable, Sendable {
         guard subscription.recurrence.id == rule.id, !recurrences.isEmpty, !terms.isEmpty,
             Set(rule.terms.map(\.id)) == Set(recurrences.map { $0.terms.id })
         else { throw DomainValidationError.invalidValue("subscription recurrence owner") }
-        try PlanningValidation.unique(recurrences.map { $0.terms.id })
-        try PlanningValidation.unique(terms.map(\.id)); try PlanningValidation.unique(access.map(\.id))
-        try PlanningValidation.unique(actualLinks.map(\.id))
+        try DomainValidation.unique(recurrences.map { $0.terms.id })
+        try DomainValidation.unique(terms.map(\.id)); try DomainValidation.unique(access.map(\.id))
+        try DomainValidation.unique(actualLinks.map(\.id))
         for link in actualLinks {
             try link.metadata.require(spaceID: space)
             guard link.subscription.id == subscription.id else {

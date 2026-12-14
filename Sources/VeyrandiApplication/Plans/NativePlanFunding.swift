@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -155,7 +154,7 @@ public enum NativePlanFundingPreparation {
     }
 
     private static func digest(_ values: [String]) throws -> String {
-        SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        try CommandFingerprint.digest(values)
     }
 }
 
@@ -225,7 +224,7 @@ public enum NativePlanRecords {
         next.payments.append(
             .init(event: event.id, component: part.id, amount: amount, stage: stage, role: role))
         next.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(next)
+        try NativePlanRules.validate(next)
         return next
     }
 }

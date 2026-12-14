@@ -20,6 +20,7 @@
     struct NativePlanUndoRow: View {
         @Binding var undo: NativePlanUndo?
         @Environment(\.nativeLifeSession) var life
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
             if let value = undo {
@@ -44,7 +45,7 @@
             let restored = await life.update { book in
                 if let before = value.before, let index = book.plans.firstIndex(where: { $0.id == value.planID }) {
                     var plan = before
-                    plan.updatedAt = max(Date(), book.plans[index].updatedAt)
+                    plan.updatedAt = max(ledger.now(), book.plans[index].updatedAt)
                     book.plans[index] = plan
                 } else {
                     book.plans.removeAll { $0.id == value.planID }

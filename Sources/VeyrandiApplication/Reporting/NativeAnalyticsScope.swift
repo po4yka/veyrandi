@@ -20,7 +20,9 @@ public struct NativeAnalyticsScope: Hashable, Sendable {
         switch range {
         case .week:
             let start = try Self.weekStart(of: day, firstWeekday: firstWeekday)
-            period = try .init(start: start, end: start.adding(days: 6))
+            let last = try FinancialDate(year: 9999, month: 12, day: 31)
+            let remaining = try 6 - Self.weekOffset(of: day, firstWeekday: firstWeekday)
+            period = try .init(start: start, end: day.adding(days: min(remaining, day.days(to: last))))
         case .month:
             period = try Self.month(year: day.year, month: day.month)
         case .year:
@@ -30,9 +32,16 @@ public struct NativeAnalyticsScope: Hashable, Sendable {
     }
 
     public func stepped(by delta: Int) throws -> Self {
+        guard (-120_000...120_000).contains(delta) else { throw DomainValidationError.outOfRange("analytics step") }
         switch range {
         case .week:
-            return try .init(range: range, containing: period.start.adding(days: 7 * delta), firstWeekday: firstWeekday)
+            let target: FinancialDate
+            if delta == -1 {
+                target = try period.start.adding(days: -1)
+            } else {
+                target = try period.start.adding(days: 7 * delta)
+            }
+            return try .init(range: range, containing: target, firstWeekday: firstWeekday)
         case .month:
             let index = period.start.year * 12 + period.start.month - 1 + delta
             let (year, month) = index.quotientAndRemainder(dividingBy: 12)
@@ -61,18 +70,20 @@ public struct NativeAnalyticsScope: Hashable, Sendable {
     }
 
     static func weekStart(of day: FinancialDate, firstWeekday: Int) throws -> FinancialDate {
+        let offset = try weekOffset(of: day, firstWeekday: firstWeekday)
+        let first = try FinancialDate(year: 1, month: 1, day: 1)
+        return try day.adding(days: -min(offset, first.days(to: day)))
+    }
+
+    private static func weekOffset(of day: FinancialDate, firstWeekday: Int) throws -> Int {
         let monday = try FinancialDate(year: 1970, month: 1, day: 5)
         let weekday = (monday.days(to: day) % 7 + 7) % 7 + 1
-        return try day.adding(days: -((weekday - firstWeekday + 7) % 7))
+        return (weekday - firstWeekday + 7) % 7
     }
 
     private static func month(year: Int, month: Int) throws -> FinancialDateRange {
         let start = try FinancialDate(year: year, month: month, day: 1)
-        let next =
-            month == 12
-            ? try FinancialDate(year: year + 1, month: 1, day: 1)
-            : try FinancialDate(year: year, month: month + 1, day: 1)
-        return try .init(start: start, end: next.adding(days: -1))
+        return try .init(start: start, end: start.adding(days: start.daysInMonth - 1))
     }
 }
 

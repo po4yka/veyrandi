@@ -26,8 +26,8 @@ public struct CalculationProvenance: Hashable, Sendable {
     public let observedAt: Date?
 
     public init(source: String, vintage: String, observedAt: Date? = nil) throws {
-        try PlanningValidation.name(source)
-        try PlanningValidation.name(vintage)
+        try DomainValidation.name(source)
+        try DomainValidation.name(vintage)
         guard observedAt?.timeIntervalSinceReferenceDate.isFinite ?? true else {
             throw DomainValidationError.invalidValue("calculation provenance time")
         }
@@ -35,6 +35,11 @@ public struct CalculationProvenance: Hashable, Sendable {
         self.vintage = vintage
         self.observedAt = observedAt
     }
+}
+
+public enum FinancialDomain: Hashable, Sendable, CaseIterable {
+    case accounts, activity, budgets, obligations, subscriptions, goals, plans, debt
+    case investments, lifeTools, statistics, attachments
 }
 
 public struct CalculationDisclosure: Hashable, Sendable {
@@ -53,4 +58,16 @@ public struct CalculationDisclosure: Hashable, Sendable {
 
 extension EntityPointer {
     var calculationOrder: String { stableTag + ":" + rawValue.uuidString }
+}
+
+extension CalculationReadBasis {
+    public func isSameStoreNotNewer(than current: CalculationReadBasis) -> Bool {
+        guard spaceID == current.spaceID, storeID == current.storeID, principal == current.principal,
+            accessRevision.spaceID == current.accessRevision.spaceID
+        else { return false }
+        if accessRevision.generation != current.accessRevision.generation {
+            return accessRevision.generation < current.accessRevision.generation
+        }
+        return storeGeneration <= current.storeGeneration
+    }
 }

@@ -19,7 +19,7 @@ class CurrentAttemptDiagnosticTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = pathlib.Path(self.temporary.name).resolve()
         (self.root / 'tools').mkdir()
-        for name in ('ci-ios.py', 'export-test-diagnostics.py'):
+        for name in ('ci-ios.py', 'ci_processes.py', 'export-test-diagnostics.py'):
             shutil.copyfile(ROOT / 'tools' / name, self.root / 'tools' / name)
         self.results = self.root / '.local-output'
         self.results.mkdir()

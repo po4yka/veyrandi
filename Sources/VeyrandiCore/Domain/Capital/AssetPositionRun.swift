@@ -108,7 +108,7 @@ public enum AssetPositionRun {
             currencies.insert(currency)
         }
         for cost in input.adjustmentCosts.values {
-            try PlanningValidation.nonnegative(cost)
+            try DomainValidation.nonnegative(cost)
             currencies.insert(cost.currency)
         }
         guard currencies.count <= 1 else { throw DomainValidationError.currencyMismatch }

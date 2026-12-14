@@ -12,7 +12,7 @@
         @Environment(\.locale) private var locale
 
         private var unit: AccountUnit? {
-            entry.ledger.book?.units.first { $0.id == entry.draft?.source?.id }
+            entry.book?.units.first { $0.id == entry.draft?.source?.id }
         }
 
         private func moved(_ draft: NativeEntryDraft, foreign: Currency, basis: ExchangeRateBasis?) -> Money? {
@@ -24,17 +24,6 @@
 
         var body: some View {
             if let draft = entry.draft, draft.kind != .transfer, let unit {
-                NavigationLink {
-                    NativeEntryCurrencyLevel(entry: entry, account: unit.currency)
-                } label: {
-                    LabeledContent {
-                        Text(verbatim: (draft.foreignCurrency ?? unit.currency).code).foregroundStyle(
-                            Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Currency")
-                    }
-                }
-                .accessibilityIdentifier("native.entry.currency")
                 if let foreign = draft.foreignCurrency { conversion(draft, foreign: foreign, account: unit.currency) }
             }
         }
@@ -74,7 +63,7 @@
         }
     }
 
-    private struct NativeEntryCurrencyLevel: View {
+    struct NativeEntryCurrencyLevel: View {
         let entry: NativeEntrySession
         let account: Currency
         @Environment(\.dismiss) private var dismiss
@@ -125,7 +114,7 @@
         }
 
         private func choose(_ code: String) {
-            guard let currency = Currency(supportedCode: code), let book = entry.ledger.book else { return }
+            guard let currency = Currency(supportedCode: code), let book = entry.book else { return }
             entry.updateInput { draft in
                 if let value = draft.selectingCurrencyIfAvailable(currency, in: book) { draft = value }
             }

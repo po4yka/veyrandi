@@ -13,6 +13,7 @@ extension LedgerRestoreMapper {
     func capitalSnapshotRecord(_ value: CapitalSnapshot) throws -> CapitalSnapshot {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), date: value.date, origin: value.origin,
-            currency: value.currency, assets: value.assets, liabilities: value.liabilities, netWorth: value.netWorth)
+            currency: value.currency, assets: value.assets, liabilities: value.liabilities, netWorth: value.netWorth,
+            estimates: value.estimates)
     }
 }

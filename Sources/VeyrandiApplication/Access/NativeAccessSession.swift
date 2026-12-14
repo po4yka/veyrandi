@@ -28,7 +28,7 @@ public final class NativeAccessSession {
 
     public init(
         store: any NativeAccessStore, catalog: NativeAccessCatalog, owner: EntityID<LocalIdentity>,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.store = store
         self.catalog = catalog
@@ -39,6 +39,12 @@ public final class NativeAccessSession {
     public func isGranted(productID: String) -> Bool {
         access.contains { $0.id == productID && $0.isGranted(at: now()) }
     }
+
+    public var hasLapsedAccess: Bool { access.contains { !$0.isGranted(at: now()) } }
+
+    public var hasSubscription: Bool { access.contains(where: \.isSubscription) }
+
+    public func offer(for access: NativeProductAccess) -> NativeAccessOffer? { offers.first { $0.id == access.id } }
 
     public func run() async {
         let changes = store.changes()

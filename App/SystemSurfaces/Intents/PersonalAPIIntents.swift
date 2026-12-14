@@ -3,10 +3,13 @@ import Foundation
 import UniformTypeIdentifiers
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 
 enum NativePersonalAPILocation {
-    static var store: NativePersonalAPIStore? { NativePersonalAPIStore.standard }
+    static var store: NativePersonalAPIStore? {
+        NativePersonalAPIStore.standard(seal: NativeAutomationKeychain.device.seal)
+    }
 
     static func dialog(_ error: any Error) -> IntentDialog {
         switch error as? NativePersonalAPIError {
@@ -58,40 +61,54 @@ struct ReadRecordsAPIIntent: AppIntent {
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
         else { return .result(value: "", dialog: unavailable) }
-        let rows: [NativePersonalAPIRecord]
+        let json: String, count: Int
         do {
-            let book = try await Self.openBook()
-            guard grant.book == book.ledger.spaceID.rawValue else {
-                return .result(value: "", dialog: NativePersonalAPILocation.dialog(NativePersonalAPIError.book))
+            guard let bookID = grant.book else { throw NativePersonalAPIError.book }
+            let request = try await Self.exportRequest(bookID: bookID)
+            (json, count) = try await request.prepare { book in
+                let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: end)
+                return (try Self.json(rows), rows.count)
             }
-            do {
-                rows = try NativeSpreadsheetDelivery.exportRows(
-                    in: book.ledger, from: start, through: end, access: book.access)
-            } catch is NativeSpaceAccessError {
-                return .result(
-                    value: "",
-                    dialog: IntentDialog(
-                        LocalizedStringResource("Export is unavailable for this book.", table: "AppIntents")))
+            guard try NativePersonalAPILocation.store?.authorize(token, for: .read, at: Date()) == grant else {
+                throw NativePersonalAPIError.unknown
             }
+        } catch let error as NativePersonalAPIError {
+            return .result(value: "", dialog: NativePersonalAPILocation.dialog(error))
+        } catch is NativeSpaceAccessError {
+            return .result(
+                value: "",
+                dialog: IntentDialog(
+                    LocalizedStringResource("Export is unavailable for this book.", table: "AppIntents")))
         } catch {
             NativeFailureLog.record("personal API open book", error)
             return .result(value: "", dialog: unavailable)
         }
-        let json: String
-        do {
-            let data: Data = try NativePersonalAPIRecords.json(rows)
-            guard let text = String(bytes: data, encoding: .utf8) else { throw DomainValidationError.scopeMismatch }
-            json = text
-        } catch {
-            NativeFailureLog.record("personal API records encoding", error)
-            return .result(value: "", dialog: unavailable)
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(value: "", dialog: NativePersonalAPILocation.lockedDialog)
         }
         return .result(
-            value: json,
-            dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
+            value: json, dialog: IntentDialog(LocalizedStringResource("\(count) records", table: "AppIntents")))
     }
 
-    static func openBook() async throws -> (ledger: LedgerBook, access: NativeSpaceAccessDisk) {
+    private static func json(_ rows: [NativePersonalAPIRecord]) throws -> String {
+        let bytes = try NativePersonalAPIRecords.json(rows)
+        guard let text = String(bytes: bytes, encoding: .utf8) else { throw DomainValidationError.scopeMismatch }
+        return text
+    }
+
+    @concurrent
+    static func exportRequest(bookID: UUID?) async throws -> NativeRecordExport {
+        let (read, access) = try await openBook()
+        guard bookID == nil || bookID == read.basis.spaceID.rawValue else { throw NativePersonalAPIError.book }
+        return NativeRecordExport(basis: read.basis, access: access, now: Date.init) {
+            let (current, _) = try await openBook()
+            guard await !NativePersonalAPILocation.appLocked else { throw NativeSpaceAccessError.accessUnknown }
+            return current
+        }
+    }
+
+    @concurrent
+    private static func openBook() async throws -> (FinancialEngineRead, NativeSpaceAccessDisk) {
         let base = try NativeStoreConfiguration.current(readOnly: true)
         guard base.isolatedNamespace == nil else { throw DomainValidationError.scopeMismatch }
         let registry = try await base.registry(readOnly: true).read()
@@ -104,8 +121,12 @@ struct ReadRecordsAPIIntent: AppIntent {
         try access.require(.read, spaceID: book.spaceID, at: Date())
         let repository = try SwiftDataLedgerRepository(
             storeURL: selected.activeURL, spaceID: book.spaceID, localOwner: base.localOwner,
-            allowsWrites: false, storageAllowsSave: false)
-        return (try await repository.read(spaceID: book.spaceID).ledger, access)
+            allowsWrites: false, storageAllowsSave: false, clock: Date.init)
+        let read = try await repository.read(spaceID: book.spaceID)
+        guard read.basis.storeID == book.storeID, read.basis.principal == registry.basis.principal,
+            try await base.registry(readOnly: true).read() == registry
+        else { throw DomainValidationError.scopeMismatch }
+        return (read, access)
     }
 }
 
@@ -168,11 +189,10 @@ struct ExportRecordsIntent: AppIntent {
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
         else { return .result(value: empty, dialog: unavailable) }
-        let rows: [NativePersonalAPIRecord]
+        let csv: NativeRecordCSV
         do {
-            let book = try await ReadRecordsAPIIntent.openBook()
-            rows = try NativeSpreadsheetDelivery.exportRows(
-                in: book.ledger, from: start, through: end, access: book.access)
+            let request = try await ReadRecordsAPIIntent.exportRequest(bookID: nil)
+            csv = try await request.prepare { try NativeRecordCSV.encode(from: start, through: end, book: $0) }
         } catch is NativeSpaceAccessError {
             return .result(
                 value: empty,
@@ -183,8 +203,11 @@ struct ExportRecordsIntent: AppIntent {
             return .result(value: empty, dialog: unavailable)
         }
         let name = "Veyrandi \(NativePersonalAPIRecords.dateText(start)) \(NativePersonalAPIRecords.dateText(end)).csv"
+        guard !NativePersonalAPILocation.appLocked else {
+            return .result(value: empty, dialog: NativePersonalAPILocation.lockedDialog)
+        }
         return .result(
-            value: IntentFile(data: NativeSpreadsheetDelivery.csv(rows), filename: name, type: .commaSeparatedText),
-            dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
+            value: IntentFile(data: csv.data, filename: name, type: .commaSeparatedText),
+            dialog: IntentDialog(LocalizedStringResource("\(csv.records) records", table: "AppIntents")))
     }
 }

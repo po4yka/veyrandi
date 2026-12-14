@@ -3,7 +3,6 @@
 import argparse
 import collections
 import contextlib
-import errno
 import fcntl
 import importlib.util
 import hashlib
@@ -13,7 +12,6 @@ import pathlib
 import platform
 import plistlib
 import re
-import select
 import shutil
 import signal
 import stat
@@ -25,12 +23,15 @@ import time
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import ci_processes  # noqa: E402
+
 UI_BUNDLE = "VeyrandiUITests"
 BATCH_COUNT = 8
 NATIVE_LANES = (*(f"ui-{index}" for index in range(BATCH_COUNT)), "unit", "e2e", "snapshot", "ipad")
 PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "NativeSectionSheetTests"}
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
-    "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
+    "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence", "App", "Widget")}
 ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
 UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
 XCODE_BUILD = "27B52"
@@ -38,8 +39,8 @@ SDK_VERSION = "27.2"
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
-                 "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
+PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
+                 "native": 3000, "finalize": 600, "record": 1200}
 _active_deadline = None
 
 
@@ -243,7 +244,7 @@ def decode_discovery(raw):
         entries.append({"bundle": bundle, "identifier": identifier})
     load_verifier().expected_cases(entries)
     if {item["bundle"] for item in entries} != ALL_BUNDLES:
-        raise ValueError("SDK discovery must include all eleven compiled test bundles.")
+        raise ValueError("SDK discovery must include every compiled test bundle of the Veyrandi scheme.")
     canonical_inventory([item for item in entries if item["bundle"] == UI_BUNDLE])
     return sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
 
@@ -280,7 +281,7 @@ def coverage_plan(entries):
     verifier = load_verifier()
     verifier.expected_cases(entries)
     if {entry["bundle"] for entry in entries} != ALL_BUNDLES:
-        raise ValueError("Compiled discovery must contain all eleven exact test bundles.")
+        raise ValueError("Compiled discovery must contain exactly the test bundles of the Veyrandi scheme.")
     entries = sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
     ui_entries = [entry for entry in entries if entry["bundle"] == UI_BUNDLE]
     plan = partition(ui_entries)
@@ -664,77 +665,6 @@ def execution_command(derived, output, device, lane, expected, result):
     return command + ["test-without-building"]
 
 
-def known_process_state(state):
-    # macOS ps shows "?E" for a process that is still exiting; it is live until it becomes a zombie.
-    return state[0] in "ADILRSTUWXZ" or (state[0] == "?" and "E" in state[1:])
-
-
-def owned_direct_child_is_zombie(process):
-    if process.returncode is not None:
-        raise ValueError("Refuse late-exit proof after the owned child was reaped.")
-    snapshot = subprocess.run(["ps", "-p", str(process.pid), "-o", "pid=,ppid=,pgid=,uid=,stat="],
-                              capture_output=True, text=True, timeout=1, check=True,
-                              env=dict(os.environ, COMMAND_MODE="unix2003"))
-    fields = snapshot.stdout.split()
-    if len(fields) != 5 or not all(value.isdecimal() for value in fields[:4]) or not fields[4]:
-        raise ValueError("Owned direct-child exit proof is malformed or not unique.")
-    if list(map(int, fields[:4])) != [process.pid, os.getpid(), process.pid, os.geteuid()]:
-        raise ValueError("Owned direct-child exit proof has a different identity.")
-    if not known_process_state(fields[4]):
-        raise ValueError("Owned direct-child exit proof contains an unknown process state.")
-    return process.returncode is None and fields[4].startswith("Z")
-
-
-def observe_owned_exit(process, timeout):
-    # Keep the exited leader unreaped, so its PID/group cannot be recycled during cleanup.
-    with contextlib.closing(select.kqueue()) as queue:
-        event = select.kevent(process.pid, filter=select.KQ_FILTER_PROC,
-                              flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT, fflags=select.KQ_NOTE_EXIT)
-        events = queue.control([event], 1, timeout)
-        if not events:
-            raise subprocess.TimeoutExpired(process.args, timeout)
-        result = events[0]
-        if result.flags & select.KQ_EV_ERROR:
-            error = OSError(result.data, "Owned child exit observation failed.")
-            if (result.data == errno.ESRCH and result.ident == process.pid
-                    and result.filter == select.KQ_FILTER_PROC and result.fflags & select.KQ_NOTE_EXIT):
-                try:
-                    if owned_direct_child_is_zombie(process):
-                        return  # Only observation is complete; group cleanup still owns reaping.
-                except subprocess.TimeoutExpired:
-                    raise  # Preserve both metadata and admitted-phase deadlines.
-                except (OSError, ValueError, subprocess.SubprocessError) as proof_error:
-                    error.add_note("Late-exit proof failed: " + str(proof_error))
-            raise error
-        if result.ident != process.pid or result.filter != select.KQ_FILTER_PROC or not result.fflags & select.KQ_NOTE_EXIT:
-            raise ValueError("Owned child exit observation returned a different event.")
-
-
-def owned_group_has_live_members(process):
-    if process.returncode is not None:
-        raise ValueError("Refuse group cleanup after the owned leader was reaped.")
-    snapshot = subprocess.run(["ps", "-g", str(process.pid), "-o", "pid=,pgid=,uid=,stat="],
-                              capture_output=True, text=True, timeout=1, check=True,
-                              env=dict(os.environ, COMMAND_MODE="unix2003"))
-    members = []
-    for line in snapshot.stdout.splitlines():
-        fields = line.split()
-        if len(fields) != 4 or not all(value.isdecimal() for value in fields[:3]) or not fields[3]:
-            raise ValueError("Owned group metadata is malformed.")
-        pid, group, uid = map(int, fields[:3])
-        if group != process.pid:
-            raise ValueError("Owned group metadata contains a different process group.")
-        members.append((pid, uid, fields[3]))
-    if sum(pid == process.pid for pid, _uid, _state in members) != 1:
-        raise ValueError("Owned group metadata lacks its unreaped leader.")
-    if any(uid != os.geteuid() for _pid, uid, _state in members):
-        raise PermissionError("Owned group metadata contains a different effective user.")
-    unknown = [(pid, state[:16]) for pid, _uid, state in members if not known_process_state(state)]
-    if unknown:
-        raise ValueError("Owned group metadata contains an unknown process state: " + repr(unknown[:8]))
-    return any(not state.startswith("Z") for _pid, _uid, state in members)
-
-
 def stop_owned_group(process):
     with defer_phase_deadline(sys.exception()):
         # start_new_session fixes this group to the direct child's PID; never use our group.
@@ -748,7 +678,7 @@ def stop_owned_group(process):
                     for number in (signal.SIGINT, signal.SIGTERM)}
         try:
             for number, allowance in ((signal.SIGINT, 2), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
-                if not owned_group_has_live_members(process):
+                if not ci_processes.owned_group_has_live_members(process):
                     break
                 try:
                     os.killpg(group, number)
@@ -757,7 +687,7 @@ def stop_owned_group(process):
                 except OSError as error:
                     if isinstance(error, PermissionError):
                         try:
-                            if not owned_group_has_live_members(process):
+                            if not ci_processes.owned_group_has_live_members(process):
                                 break  # A live descendant can exit between the snapshot and signal.
                         except (OSError, ValueError, subprocess.SubprocessError) as observation_error:
                             error.add_note("Owned group denial recheck failed: " + str(observation_error))
@@ -765,13 +695,13 @@ def stop_owned_group(process):
                     raise
                 deadline = time.monotonic() + allowance
                 while time.monotonic() < deadline:
-                    if not owned_group_has_live_members(process):
+                    if not ci_processes.owned_group_has_live_members(process):
                         break
                     time.sleep(min(0.02, max(0, deadline - time.monotonic())))
                 else:
                     continue
                 break
-            if owned_group_has_live_members(process):
+            if ci_processes.owned_group_has_live_members(process):
                 raise subprocess.TimeoutExpired("Owned process-group cleanup", 5)
             process.wait(timeout=1)
         except (OSError, ValueError, subprocess.SubprocessError) as group_error:
@@ -803,7 +733,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
         with owned_creation_receipt():
             process = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr,
                                        env=environment, start_new_session=True)
-        observe_owned_exit(process, timeout)
+        ci_processes.observe_owned_exit(process, timeout)
     except BaseException as caught:
         error = caught
         if on_timeout and isinstance(caught, subprocess.TimeoutExpired) and caught.cmd == command:
@@ -856,27 +786,17 @@ def signed_master(products):
         if metadata.get("ContainerInfo", {}).get("SchemeName") == "Veyrandi" and set(configuration) == ALL_BUNDLES | {"__xctestrun_metadata__"}:
             candidates.append(path)
     if len(candidates) != 1:
-        raise ValueError("Expected one signed Veyrandi Simulator configuration with all eleven test bundles.")
+        raise ValueError("Expected one signed Veyrandi Simulator configuration with exactly the test bundles of the Veyrandi scheme.")
     return candidates[0]
 
 
-def prepare(base, identity, plan_from=None):
+def prepare(base, identity):
     require_gate()
     cache, owner = check_cache(base, identity, products=False)
     if "products" in owner:
         raise ValueError("Preserve the existing signed products; re-run all jobs for a new attempt.")
-    if plan_from is None:
-        analysis = list(cache.glob("static-analysis.*"))
-        if len(analysis) != 1:
-            raise ValueError("Preparation requires this attempt's single fresh semantic analysis directory.")
-        derived = analysis[0] / "DerivedData"
-        reject_symlink_ancestors(derived)
-        if not derived.is_dir():
-            raise ValueError("The fresh analysis DerivedData is missing.")
-    else:
-        stage_discovery(cache, plan_from)
-        derived = cache / "DerivedData"
-        derived.mkdir(mode=0o700)
+    derived = cache / "DerivedData"
+    derived.mkdir(mode=0o700)
     try:
         common = ["xcodebuild", "-jobs", "4", "-parallel-testing-enabled", "NO"]
         build = common + ["-destination", "generic/platform=iOS Simulator",
@@ -894,20 +814,17 @@ def prepare(base, identity, plan_from=None):
         configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
         before = product_state(products)
         raw_path = cache / "discovery.json"
-        if plan_from is None:
-            with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
-                command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
-                                    "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
-                                    "-enumerate-tests", "-test-enumeration-style", "flat",
-                                    "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
-                                    "test-without-building"]
-                if logged(command, ROOT / ".local-output/ci-enumeration.log"):
-                    raise ValueError("The current compiled SDK discovery failed.")
-            if product_state(products) != before:
-                raise ValueError("SDK discovery changed the immutable signed products.")
-            entries = decode_discovery(json.loads(raw_path.read_text()))
-            plan = coverage_plan(entries)
-            write_plan(plan, cache / "plan")
+        with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
+            command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
+                                "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
+                                "-enumerate-tests", "-test-enumeration-style", "flat",
+                                "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
+                                "test-without-building"]
+            if logged(command, ROOT / ".local-output/ci-enumeration.log"):
+                raise ValueError("The current compiled SDK discovery failed.")
+        if product_state(products) != before:
+            raise ValueError("SDK discovery changed the immutable signed products.")
+        write_plan(coverage_plan(decode_discovery(json.loads(raw_path.read_text()))), cache / "plan")
         check_cache(base, identity, products=False)
         owner.update(products={"path": str(products.relative_to(cache)), "files": before},
                      master=str(master.relative_to(cache)))
@@ -916,13 +833,11 @@ def prepare(base, identity, plan_from=None):
         check_cache(base, identity)
     except BaseException as error:
         try:
-            retain_analysis(base, identity)
             retain_facts(cache)
         except Exception as retention_error:
             error.add_note("Diagnostic retention also failed: " + str(retention_error))
         raise
     else:
-        retain_analysis(base, identity)
         retain_facts(cache)
 
 
@@ -1391,9 +1306,6 @@ def main():
                            default=pathlib.Path.home() / "Library/Caches/dev.po4yka.veyrandi/ci")
         if name == "cache-seal":
             cache.add_argument("--products", type=pathlib.Path, required=True)
-        if name == "prepare":
-            cache.add_argument("--plan-from", type=pathlib.Path,
-                               help="Build this lane's own products and take the compiled discovery from this directory.")
         if name == "finalize":
             cache.add_argument("--inputs", type=pathlib.Path,
                                help="Directory with the received discovery.json and results/*.json receipts.")
@@ -1432,7 +1344,7 @@ def main():
             signal.signal(signal.SIGTERM, cancel)
             return collect_diagnostics(arguments.phase, os.environ["VEYRANDI_DIAGNOSTIC_JOB"])
         elif arguments.command in ("prepare", "execute", "finalize", "record", "cleanup-device"):
-            phase = {"prepare": "build" if getattr(arguments, "plan_from", None) else "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
+            phase = {"prepare": "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
             if phase is not None:
                 signal.signal(signal.SIGINT, cancel)
                 signal.signal(signal.SIGTERM, cancel)
@@ -1441,7 +1353,7 @@ def main():
                 if identity != current_identity():
                     raise ValueError("This job's source, host or SDK context differs from its saved identity.")
                 if arguments.command == "prepare":
-                    prepare(arguments.cache_base, identity, arguments.plan_from)
+                    prepare(arguments.cache_base, identity)
                 elif arguments.command == "execute":
                     execute(arguments.cache_base, identity, arguments.lane)
                 elif arguments.command == "finalize":

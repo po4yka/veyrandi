@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import VeyrandiCore
@@ -9,7 +10,7 @@ struct ObligationCalendarSameRevisionTests {
     }
 
     @Test func termsAtTheSameRevisionExpandAsOneCalendar() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let settings = try RecurrenceSettings(
             schedule: .interval(days: 10), clock: ScheduleClock(timeZoneIdentifier: "UTC"))
         let first = try RecurrenceTerms(

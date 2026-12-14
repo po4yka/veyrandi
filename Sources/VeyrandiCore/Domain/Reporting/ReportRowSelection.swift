@@ -83,6 +83,8 @@ enum ReportRowSelection {
             let magnitude = try amount.isNegative ? ExactRational.zero.subtracting(amount) : amount
             let positive = magnitude.isZero ? ExactRational.one : magnitude
             total = try total.adding(positive)
+            let units = read.query.selection.units
+            guard units.isEmpty || units.contains(movement.accountUnit) else { continue }
             amounts[account] = try (amounts[account] ?? .zero).adding(positive)
         }
         guard total.isPositive else { throw DomainValidationError.invalidValue("report movement total") }

@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeAccountDetail: View {
+        var exportScope = NativeRecordExportScope()
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let spaceID: UUID
         let unitID: UUID
@@ -13,7 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeWindowWidth) private var windowWidth
         @State private var sheet: NativeAccountPageSheet?
-        @State private var add: AddSheet.InitialSource?
+        @State private var add: EntrySource?
         @State private var balanceHistory: NativeBalanceHistoryLoad?
 
         private var isWideEnoughForHistory: Bool { windowWidth >= NativeBalanceHistorySection.minimumWindowWidth }
@@ -78,9 +79,13 @@
             .sheet(item: $sheet) { sheet in
                 switch sheet {
                 case .edit:
-                    if let source = correctionSource { NativeAccountCorrectionForm(source: source, locale: locale) }
+                    if let source = correctionSource {
+                        NativeAccountCorrectionForm(source: source, locale: locale, now: ledger.now())
+                    }
                 case .reconcile:
-                    if let (_, unit) = resolved { NativeAccountReconcileSheet(unit: unit) }
+                    if let (_, unit) = resolved {
+                        NativeAccountReconcileSheet(unit: unit, now: ledger.instant(referenceDate))
+                    }
                 case .unit:
                     if let (book, unit) = resolved,
                         let account = book.accounts.first(where: { $0.id == unit.account.id })
@@ -94,7 +99,7 @@
         }
 
         private func detail(book: LedgerBook, unit: AccountUnit) -> some View {
-            let cutoff = NativeFinancialDay.current(referenceDate)
+            let cutoff = ledger.financialDay(referenceDate)
             let historyKey = HistoryKey(
                 basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
                 isWide: isWideEnoughForHistory)
@@ -126,7 +131,7 @@
         }
 
         private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
-            guard let today = NativeFinancialDay.current(referenceDate),
+            guard let today = ledger.financialDay(referenceDate),
                 let value = book.anchoredBalanceIfAvailable(
                     for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
                 value.isNegative
@@ -135,14 +140,14 @@
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
-            guard !hidden, let today = NativeFinancialDay.current(referenceDate),
+            guard !hidden, let request = exportScope.request, let today = ledger.financialDay(referenceDate),
                 let opening = book.openings.first(where: {
                     $0.accountUnit.id == unit.id && $0.metadata.state.hasFinancialEffect
                 }),
                 today >= opening.date
             else { return nil }
             return .statement(
-                unit, book: book, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
+                unit.id, request: request, through: today, locale: locale)
         }
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {

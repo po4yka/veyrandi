@@ -5,19 +5,22 @@
 
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Figures private var figures
 
-        private var hours: NativeBudgetPaceHours? { NativeBudgetPaceHours(pace: pace, basis: figures.basis) }
+        private var hours: NativeBudgetPaceHours? {
+            NativeBudgetPaceHours(pace: pace, figures: figures, today: today)
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 switch pace.state {
                 case .ready:
                     readout
-                    NativeBudgetPacePlot(pace: pace)
+                    NativeBudgetPacePlot(pace: pace, today: today)
                 case .incomplete:
                     Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                 case .unavailable:
@@ -29,8 +32,14 @@
         private var readout: some View {
             NativeChartReadout(
                 label: Text.shell("Spent"), money: pace.spent?.money, estimated: pace.spent?.isEstimated ?? false,
-                time: hours.flatMap { figures.text(NativeFigure(.hours($0.time.spent), as: .level)) },
-                caption: OverviewPresentation.period(pace.period, locale: locale) + " · " + pace.currency.code
+                time: hours.flatMap {
+                    figures.text(
+                        FigureEntry(
+                            hours: $0.time.spent, money: pace.spent?.exact.value, as: .level,
+                            estimated: pace.spent?.isEstimated == true))
+                },
+                caption: OverviewPresentation.period(pace.period, locale: locale)
+                    + (hours == nil ? " · " + pace.currency.code : "")
             ) {
                 parts
             }
@@ -62,24 +71,19 @@
         }
 
         @ViewBuilder private func timeParts(_ hours: NativeBudgetPaceHours) -> some View {
-            if let left = hours.time.left {
-                let isOver = left.isNegative
-                let magnitude = isOver ? NativeLifeTime.difference(.zero, left) : left
-                if let text = figures.text(NativeFigure(.hours(magnitude), as: .level)) {
-                    let localizer = Localizer(locale: locale)
-                    HStack(spacing: 8) {
-                        if isOver {
-                            Image(systemName: "exclamationmark.circle")
-                                .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
-                        }
-                        Text(verbatim: isOver ? localizer("Over \(text.shown)") : localizer("\(text.shown) left"))
-                            .accessibilityLabel(
-                                Text(
-                                    verbatim: isOver
-                                        ? localizer("Over \(text.spoken)") : localizer("\(text.spoken) left")))
+            if let text = NativeBudgetPaceText.status(
+                hours.time.left,
+                money: NativeBudgetPaceText.signed(pace.overBy ?? pace.remaining, over: pace.overBy != nil),
+                estimated: (pace.overBy ?? pace.remaining)?.isEstimated == true, figures: figures)
+            {
+                HStack(spacing: 8) {
+                    if hours.time.left?.isNegative == true {
+                        Image(systemName: "exclamationmark.circle")
+                            .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
                     }
-                    .font(.subheadline).foregroundStyle(Color.primary)
+                    Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                 }
+                .font(.subheadline).foregroundStyle(Color.primary)
             }
         }
     }

@@ -13,6 +13,10 @@ This file holds section 3 of the [Veyrandi design](../../../DESIGN.md) router.
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
 
+On Planning, show upcoming commitments first. If the agenda is empty, put
+goals, budgets and active plans before the week strip. Keep its day selection
+and the link to the calendar. Group the links to planning tools.
+
 On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
 native sidebar at regular width, including the inner display of iPhone Duo.
 Preserve each section's navigation state when the available width changes.
@@ -51,7 +55,8 @@ text only:
   result in the reporting currency as a caption when that result is complete.
 - A drag along the row selects the period that stops at the title edge. A tap on
   another period selects it. The selected period is a menu with the current period
-  and, for months, each month by year.
+  and, for months, each month by year. At accessibility text sizes show the
+  selected period as one menu. Keep the adjustment actions and the full name.
 - The row draws no glow, gradient, or colored mark. The light behind the page is
   the one luminous element of a root.
 - The collapsed navigation bar shows the selected period as its subtitle, only
@@ -170,11 +175,21 @@ document `App/VeyrandiCoin.icon` is the source of the artwork.
 icon that the person selects: the same glass coin with no sign
 (`App/VeyrandiCoinPlain.icon`). The coin with the dollar sign stays the primary
 icon and the icon of a new installation. The App icon group of Appearance
-settings lists both icons, each with a preview and a name, and marks the icon
+settings lists each icon with a preview and a name, and marks the icon
 that the system shows. The system holds the selection and shows its own alert
-after a change. The previews are exports of the two icon documents in
+after a change. The previews are exports of the icon documents in
 `Sources/VeyrandiUI/Resources/AppIcons.xcassets`; export them again when an
 artwork changes. The Mac app has the primary icon only, because macOS has no
 alternate icon of an installed app. The check
 [`app-icon-set`](../../rules.md#repository-rules) keeps the build setting and the
 list of icons in the code equal.
+
+**Owner decision (2026-12-06):** the iPhone and iPad app offers a third app icon,
+the spindle (`App/VeyrandiSpindle.icon`): a short bundle of about ten fine
+threads that spreads in the middle and gathers again, on the system field, with
+violet outer threads, azure inner threads, and three lit threads that end in a
+small teal head. It has no glass body and no other element. The App icon group
+lists it after the coin with no sign. The owner answered, about slate ink or
+aurora colours: "Можно использовать разные варианты". About mint and green at the
+lit end of a thread (the question was whether the removal of mint and green
+applies to the lit end): "нет, для конца нити разрешено".

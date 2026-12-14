@@ -15,13 +15,14 @@
                 Group {
                     Section { NativePlacesSummary(report: report, access: access, session: session) }
                     if !report.places.isEmpty {
+                        let ranked = Self.ranked(report.places, figures: figures)
                         Section {
-                            ForEach(report.places) { place in
+                            ForEach(ranked.places) { place in
                                 Button {
                                     session.selection = place.id
                                     session.showsList = false
                                 } label: {
-                                    row(place)
+                                    row(place, time: ranked.times?[place.id])
                                 }
                                 .foregroundStyle(.primary)
                                 .accessibilityIdentifier("native.places.row.\(place.id.rawValue.uuidString)")
@@ -34,11 +35,29 @@
             .accessibilityIdentifier("native.places.list")
         }
 
-        private func row(_ place: NativePlaceRow) -> some View {
+        static func ranked(
+            _ places: [NativePlaceRow], figures: FigureRenderer
+        ) -> (places: [NativePlaceRow], times: [NativePlaceRow.ID: (shown: String, spoken: String)]?) {
+            guard let times = figures.spending(places.map { ($0.life, $0.total, $0.isEstimated) }) else {
+                return (places, nil)
+            }
+            let order: [Int]
+            do {
+                order = try FigureRenderer.order(times)
+            } catch {
+                NativeFailureLog.record("places time order", error)
+                return (places, nil)
+            }
+            return (
+                order.map { places[$0] },
+                Dictionary(zip(places.map(\.id), times.map(\.text))) { first, _ in first }
+            )
+        }
+
+        private func row(_ place: NativePlaceRow, time: (shown: String, spoken: String)?) -> some View {
             LabeledContent {
                 OverviewAmount(
-                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
-                    time: figures.spending(place.life, estimated: place.isEstimated))
+                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated, time: time)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
@@ -86,7 +105,7 @@
                     LabeledContent {
                         OverviewAmount(
                             money: OverviewPresentation.money(value.total), estimated: value.isEstimated,
-                            time: figures.spending(value.life, estimated: value.isEstimated))
+                            time: figures.spending(value.life, money: value.total, estimated: value.isEstimated))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             title
@@ -108,7 +127,7 @@
         @Environment(\.dismiss) private var dismiss
 
         private var range: Binding<NativeAnalyticsRange> {
-            Binding(get: { analytics.range }, set: { analytics.range = $0 })
+            analytics.rangeSelection
         }
 
         var body: some View {
@@ -176,7 +195,7 @@
         private func step(_ scope: NativeAnalyticsScope, by delta: Int) -> some View {
             Button {
                 do {
-                    analytics.anchor = try scope.stepped(by: delta).period.start
+                    analytics.select(anchor: try scope.stepped(by: delta).period.start)
                 } catch {
                     return
                 }
@@ -210,7 +229,7 @@
                 return Text.shell("\(period) · \(report.places.count) places")
             }
             let amount =
-                figures.spending(report.life, estimated: report.isEstimated)?.shown
+                figures.spending(report.life, money: report.total, estimated: report.isEstimated)?.shown
                 ?? NativeAnalyticsText.amount(money, estimated: report.isEstimated, locale: locale)
             return Text.shell("\(period) · \(amount) spent at \(report.places.count) places")
         }

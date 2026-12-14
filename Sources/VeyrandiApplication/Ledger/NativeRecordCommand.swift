@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import VeyrandiCore
 
@@ -9,7 +8,7 @@ enum NativeRecordCommand {
     ) throws -> LedgerCommand {
         let sorted = events.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = try sorted.map { event -> ExpectedLedgerRevision in
-            guard let source = book.events.first(where: { $0.id == event.id }) else {
+            guard let source = book.event(id: event.id) else {
                 throw DomainValidationError.missingReference("selected record")
             }
             return .init(
@@ -21,15 +20,12 @@ enum NativeRecordCommand {
             ]
             + zip(sorted, expected).flatMap { [$0.id.rawValue.uuidString, String($1.revision.rawValue)] }
         let command = try LedgerCommand(
-            identity: .init(operationID: operationID, payloadDigest: digest(values), expectedRevisions: expected),
+            identity: .init(
+                operationID: operationID, payloadDigest: try CommandFingerprint.digest(values),
+                expectedRevisions: expected),
             operations: added + sorted.map { .event($0) }, authorDeviceID: deviceID, detailedHistory: true)
         _ = try book.applying(command, at: instant)
         return command
-    }
-
-    static func digest(_ values: [String]) throws -> String {
-        let data = try JSONEncoder().encode(values)
-        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     static func event(_ event: LedgerEvent, _ edit: (LedgerEventContent) throws -> LedgerEventContent) throws
@@ -40,7 +36,9 @@ enum NativeRecordCommand {
 
     static func requireCurrent(_ event: LedgerEvent, in book: LedgerBook) throws {
         try event.metadata.require(spaceID: book.spaceID)
-        guard book.events.contains(event), event.metadata.state.isActive else { throw DomainValidationError.conflict }
+        guard book.event(id: event.id) == event, event.metadata.state.isActive else {
+            throw DomainValidationError.conflict
+        }
     }
 }
 

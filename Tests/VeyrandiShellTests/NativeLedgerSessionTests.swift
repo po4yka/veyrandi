@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import Synchronization
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -7,6 +9,34 @@ import VeyrandiUI
 @MainActor
 @Suite("Native durable acceptance presentation")
 struct NativeLedgerSessionTests {
+    @Test("Only a changed read basis republishes the ledger projection")
+    func projectionTracksTheFullReadBasis() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .beforeSave)
+        let session = fixture.session(repository)
+        await session.load()
+        let published = Mutex(false)
+        let initial = withObservationTracking {
+            session.financialRead?.basis
+        } onChange: {
+            published.withLock { $0 = true }
+        }
+        let basis = try #require(initial)
+        await session.load()
+        let accepted = await session.commit(fixture.command, expectedBasis: basis, at: fixture.instant)
+        #expect(!accepted)
+        #expect(session.failure == .save)
+        let refreshed = published.withLock { $0 }
+        #expect(!refreshed)
+        try await repository.changeAccess()
+        await session.load()
+        let changed = published.withLock { $0 }
+        #expect(changed)
+        let next = try #require(session.financialRead?.basis)
+        #expect(next.storeGeneration == basis.storeGeneration)
+        #expect(next.accessRevision != basis.accessRevision)
+    }
+
     @Test("Failed save keeps the accepted snapshot")
     func failedSave() async throws {
         let fixture = try SessionFixture()
@@ -78,7 +108,7 @@ private struct SessionFixture {
             reviewStore: reviews,
             planningDraftStore: NativeTestPlanningDraftStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: device)
+            spaceID: space, deviceID: device, now: Date.init)
     }
 }
 

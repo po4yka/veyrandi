@@ -6,7 +6,12 @@ Analysis starts with insight cards and detailed reports. Cards show one useful
 statement, enough context to interpret it, and an action to open its explanation.
 Reports combine summary, varied charts, category/context breakdowns, and source
 records. AI dialogue is reachable from a report or card and from Analytics; it
-inherits an explicit, editable data scope.
+inherits an explicit, editable data scope. Keep an explanation of missing rates
+and the rate action even for a single category. Omit the yearly subscription
+row if the plan has no charges or gaps. Only offer a question about a report
+when the conversation can use that report's period. For a retained capital
+value, keep the estimate marker that applied when the app saved it. Round a
+change once, after subtraction.
 
 Personal facts use the [existing statistical contracts](../../insights/README.md)
 and [calculation rules](../../insights/calculation-rules.md). Distinguish income
@@ -66,7 +71,8 @@ Keep the conversation's processing and progress states visible and cancellable.
 the change preview is a large sheet over it.
 
 **Owner decision (2026-10-17):** the Thinking Orb is the AI mark. One static frame of
-the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings; the
+the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings.
+The toolbar pairs it with "AI" (RU "ИИ"). The
 sparkle symbol is not used for AI. A data-path line carries the glyph of its subject:
 a lock on the device route, an outward arrow on a cloud route. The Norn companion
 stays out of UI surfaces (section 9).
@@ -125,8 +131,10 @@ plan (F-104), and a trip summary (F-052).
   cost of the month has a time equivalent (`add-life-time-reports`).
 
 The category report follows the display unit. In the life-time unit, each category
-row and the expense total of the period show time. The bars and percents stay the
-share of the money expense, as the lengths of the day line do.
+row and the expense total of the period show time, the rows rank by time, and the
+bars and percents are the share of the time expense. The total and its rows are one
+block: when one row has no time equivalent that follows its money, the total and all
+rows show money, with the order, bars, and percents of the money expense.
 
 ### AI change preview
 

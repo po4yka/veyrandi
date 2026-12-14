@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 struct NativeMessageCaptureTests {
     @Test func aBankMessageBecomesAnUnsavedDraftOnTheDefaultAccount() throws {
@@ -35,10 +36,10 @@ struct NativeMessageCaptureTests {
     @Test func theInboxKeepsAMessageUntilItsDraftsAreSaved() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(directory: url)
+        let store = NativeMessageCaptureStore(directory: url, now: Date.init)
         let request = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: Date())
         #expect(try store.add(request))
-        #expect(NativeMessageCaptureStore(directory: url).pending() == [request])
+        #expect(NativeMessageCaptureStore(directory: url, now: Date.init).pending() == [request])
         try store.remove([request])
         #expect(store.pending().isEmpty)
     }
@@ -46,7 +47,7 @@ struct NativeMessageCaptureTests {
     @Test func aBankNoticeWithoutAPaymentLeavesTheQueueUnchanged() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(directory: url)
+        let store = NativeMessageCaptureStore(directory: url, now: Date.init)
         let payment = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: .now)
         #expect(try store.add(payment))
         for message in ["Your card is ready", "  "] {
@@ -59,12 +60,12 @@ struct NativeMessageCaptureTests {
     @Test func anUnscopedShareStaysWithItsFirstBook() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(directory: url)
+        let store = NativeMessageCaptureStore(directory: url, now: Date.init)
         let request = NativeMessageCaptureRequest(spaceID: nil, text: "Paid 5 EUR", receivedAt: .now)
         #expect(try store.add(request))
         let space = UUID()
         #expect(try store.claim(request.id, for: space)?.spaceID == space)
-        let reopened = NativeMessageCaptureStore(directory: url)
+        let reopened = NativeMessageCaptureStore(directory: url, now: Date.init)
         #expect(try reopened.claim(request.id, for: UUID()) == nil)
         #expect(try reopened.claim(request.id, for: space)?.id == request.id)
     }
@@ -76,6 +77,32 @@ struct NativeMessageCaptureTests {
             let request = NativeMessageCaptureRequest(spaceID: nil, text: padding + " " + amount, receivedAt: .now)
             #expect(!request.holdsAmount)
         }
+    }
+
+    @Test func sharingRequiresEveryItemBeforePreparingTheMessage() {
+        #expect(NativeMessageCaptureRequest.sharedText([]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText(["Paid 5 EUR", nil]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText([nil, "Paid 5 EUR"]) == nil)
+        #expect(NativeMessageCaptureRequest.sharedText([" Paid 5 EUR", "Lunch "]) == "Paid 5 EUR\nLunch")
+    }
+
+    @Test func submissionDistinguishesStorageFailureAndShortenedInput() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = NativeMessageCaptureStore(directory: directory, now: Date.init)
+        let payment = "Paid 5 EUR"
+        let padding = String(repeating: " ", count: NativeCaptureInput.textLimit)
+        func submit(_ text: String) -> NativeMessageCaptureStore.Submission {
+            NativeMessageCaptureStore.submit(text, spaceID: nil, receivedAt: Date(), to: store)
+        }
+        #expect(NativeMessageCaptureStore.submit(payment, spaceID: nil, receivedAt: Date(), to: nil) == .unavailable)
+        try Data().write(to: directory)
+        #expect(submit(payment) == .unavailable)
+        try FileManager.default.removeItem(at: directory)
+        #expect(submit("Hello") == .noAmount(shortened: false))
+        #expect(submit("Hello" + padding + payment) == .noAmount(shortened: true))
+        #expect(submit(payment + padding + "End") == .saved(shortened: true))
+        #expect(store.pending().count == 1)
     }
 
     @Test func aTextWithNoAmountHoldsNothingToKeep() {

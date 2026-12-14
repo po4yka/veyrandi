@@ -98,7 +98,7 @@
         }
 
         private func strand(_ slot: Int, in context: inout GraphicsContext) {
-            let length = Self.reach * CGFloat(line.hang(slot))
+            let length = min(Self.reach, size.height - level - 4) * CGFloat(line.hang(slot))
             guard length > 0 else { return }
             let top = CGPoint(x: middle(slot), y: level)
             let foot = CGPoint(x: top.x, y: level + length)
@@ -161,6 +161,7 @@
 
         private var height: CGFloat {
             guard line.hasRecords else { return LumenDayLinePaint.bare }
+            if line.marked == 1 { return 44 }
             return LumenDayLinePaint.height + (label == nil ? 0 : caption)
         }
 

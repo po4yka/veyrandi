@@ -11,5 +11,5 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Restore
 
-- Imported history is evidence. It is never part of the destination execution journal. (`Sources/VeyrandiCore/Domain/RecoveryRestore/ImportedLedgerReceipt.swift`)
+- Imported history is evidence. It is never part of the destination execution journal. (`Sources/VeyrandiCore/Domain/Ledger/ImportedLedgerReceipt.swift`)
 - LedgerRestore.rebuild creates a separate book. The original command provenance never gives execution authority in the destination. (`Sources/VeyrandiCore/Domain/RecoveryRestore/LedgerRestore.swift`)

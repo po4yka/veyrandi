@@ -23,7 +23,8 @@ struct FinancialPlanningReadTests {
         records.obligations = [obligation]
         records.coverage = [coverage]
         #expect(throws: DomainValidationError.invalidValue("coverage actual direction")) {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
                 reportingCurrency: .usd, currentReadBasis: read.basis)
         }
@@ -40,7 +41,7 @@ struct FinancialPlanningReadTests {
         let command = try LedgerCommand(
             identity: CommandIdentity(payloadDigest: "synthetic-trash", expectedRevisions: [expected]),
             operations: [.trashEvents([event.id])], authorDeviceID: UUID())
-        let removed = try ledger.applying(command).book
+        let removed = try ledger.applying(command, at: Date()).book
         let read = try fixture.read(ledger: removed)
         let obligation = try Obligation(
             metadata: fixture.metadata,
@@ -56,7 +57,8 @@ struct FinancialPlanningReadTests {
         records.coverage = [coverage]
         let planning = FinancialPlanningRead(basis: read.basis, records: records)
         #expect(throws: DomainValidationError.invalidState("active coverage without active actual")) {
-            try read.validatePlanning(
+            try FinancialPlanningEvaluation.evaluate(
+                ledgerRead: read,
                 read: planning, cutoff: fixture.day, reportingCurrency: .usd, currentReadBasis: read.basis)
         }
     }

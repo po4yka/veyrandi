@@ -16,12 +16,12 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                NativeBudgetLeadHeader(name: name) { action }
+                NativeBudgetLeadHeader(name: name, lead: lead) { action }
                 NativeBudgetLeadFigure(lead: lead, day: day)
-                NativePlanningLeadSentence(lead: lead)
+                NativePlanningLeadSentence(lead: lead, selected: day)
                 NativeBudgetReserve(pace: lead.pace, selection: $selection)
                 if let day {
-                    NativeBudgetReserveReadout(day: day)
+                    NativeBudgetReserveReadout(pace: lead.pace, day: day, today: lead.through)
                 } else {
                     NativeBudgetEvenPaceLine(pace: lead.pace)
                 }
@@ -34,15 +34,59 @@
 
     struct NativeBudgetLeadHeader<Action: View>: View {
         let name: String
+        var lead: NativePlanningLead?
         @ViewBuilder let action: Action
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             HStack(alignment: .center, spacing: 8) {
-                Text(verbatim: name).font(.headline).foregroundStyle(Color.primary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+                if let lead, let ledger {
+                    NavigationLink(
+                        value: ShellRoute.budget(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
+                    ) {
+                        HStack(spacing: 8) {
+                            title
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .accessibilityLabel(Text(verbatim: label(lead)))
+                    .accessibilityIdentifier("native.budget.row." + lead.budgetID.rawValue.uuidString)
+                } else {
+                    title
+                    Spacer(minLength: 8)
+                }
                 action
             }
+        }
+
+        private var title: some View {
+            Text(verbatim: name).font(.headline).foregroundStyle(Color.primary)
+                .accessibilityAddTraits(.isHeader)
+        }
+
+        private func label(_ lead: NativePlanningLead) -> String {
+            guard !hidden, let amount = lead.remaining ?? lead.pace.overBy else { return name }
+            let over = lead.remaining == nil
+            let time = figures.block({ basis in
+                FigureBlock(entries: [
+                    NativeBudgetPaceText.margin(
+                        basis.budget(lead.pace, today: lead.through)?.left,
+                        money: NativeBudgetPaceText.signed(amount, over: over), estimated: amount.isEstimated)
+                ])
+            })?.first.map { NativeBudgetPaceText.status($0, over: over, locale: locale) }
+            let status =
+                over
+                ? NativeBudgetPaceText.over(amount, locale: locale, spoken: true)
+                : NativeBudgetPaceText.left(amount, locale: locale, spoken: true)
+            return name + ", " + (time?.spoken ?? status)
         }
     }
 
@@ -54,19 +98,24 @@
         @Environment(\.locale) private var locale
         @Figures private var figures
 
-        private var timeLeft: ExactRational? {
-            guard let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }) else { return nil }
-            guard let day else { return time.left }
-            return lead.pace.days.firstIndex(of: day).flatMap { time.left(after: $0) }
-        }
-        private var isOver: Bool { timeLeft.map(\.isNegative) ?? day?.isOver ?? (lead.remaining == nil) }
+        private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
             day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
         }
         private var time: (shown: String, spoken: String)? {
-            guard let timeLeft else { return nil }
-            let magnitude = timeLeft.isNegative ? NativeLifeTime.difference(.zero, timeLeft) : timeLeft
-            return figures.text(NativeFigure(.hours(magnitude), as: .level))
+            figures.block({ basis in
+                let left =
+                    if let day {
+                        basis.budget(lead.pace, today: lead.through, after: day)?.left
+                    } else {
+                        basis.budget(lead.pace, today: lead.through)?.left
+                    }
+                return FigureBlock(entries: [
+                    FigureEntry(
+                        hours: left, money: NativeBudgetPaceText.signed(figure, over: isOver), as: .cost,
+                        estimated: figure?.isEstimated == true)
+                ])
+            })?.first?.text
         }
 
         var body: some View {
@@ -104,17 +153,18 @@
 
         var body: some View {
             if !hidden, !pace.isOver, let even = pace.even, let amount = even.amount {
+                let time = times(amount, even.status)
                 Group {
                     if textSize.isAccessibilitySize {
-                        stacked(amount, even.status)
+                        stacked(amount, even.status, time)
                     } else {
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                evenText(amount).fixedSize()
+                                evenText(amount, time?.even).fixedSize()
                                 Spacer(minLength: 8)
-                                aheadText(even.status).fixedSize()
+                                aheadText(even.status, time?.ahead).fixedSize()
                             }
-                            stacked(amount, even.status)
+                            stacked(amount, even.status, time)
                         }
                     }
                 }
@@ -124,34 +174,55 @@
             }
         }
 
-        private func stacked(_ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status) -> some View {
+        private func stacked(
+            _ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status,
+            _ time: (even: FigureTime, ahead: FigureTime?)?
+        ) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                evenText(amount)
-                aheadText(status)
+                evenText(amount, time?.even)
+                aheadText(status, time?.ahead)
             }
         }
 
-        private func time(_ amount: NativeBudgetFigure) -> (shown: String, spoken: String)? {
-            pace.today.flatMap { figures.text(NativeFigure(.dated(amount.money, $0), as: .level)) }
+        private func times(
+            _ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status
+        ) -> (even: FigureTime, ahead: FigureTime?)? {
+            guard let today = pace.today else { return nil }
+            let excess: NativeBudgetFigure? = if case .ahead(let excess) = status { excess } else { nil }
+            guard
+                let times = figures.block({ basis in
+                    guard let time = basis.even(pace, today: today) else { return nil }
+                    let even = FigureEntry(
+                        hours: time.even, money: amount.exact.value, as: .level, estimated: amount.isEstimated,
+                        phrase: true)
+                    let ahead = excess.map {
+                        FigureEntry(
+                            hours: time.ahead, money: $0.exact.value, as: .level, estimated: $0.isEstimated,
+                            phrase: true)
+                    }
+                    return FigureBlock(entries: [even] + (ahead.map { [$0] } ?? []))
+                })
+            else { return nil }
+            return (times[0], times.count > 1 ? times[1] : nil)
         }
 
-        private func evenText(_ amount: NativeBudgetFigure) -> some View {
+        private func evenText(_ amount: NativeBudgetFigure, _ time: FigureTime?) -> some View {
             let localizer = Localizer(locale: locale)
-            let shown = time(amount).map { localizer("Even pace: \($0.shown)") }
-            let spoken = time(amount).map { localizer("Even pace: \($0.spoken)") }
+            let shown = time.map { localizer("Even pace: \($0.shown)") }
+            let spoken = time.map { localizer("Even pace: \($0.spoken)") }
             return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
                 .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityLabel(
                     Text(verbatim: spoken ?? NativeBudgetPaceText.evenPace(amount, locale: locale, spoken: true)))
         }
 
-        @ViewBuilder private func aheadText(_ status: NativeBudgetEvenPace.Status) -> some View {
+        @ViewBuilder private func aheadText(_ status: NativeBudgetEvenPace.Status, _ time: FigureTime?) -> some View {
             if case .ahead(let excess) = status {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(Lumen.warning)
                         .accessibilityHidden(true)
                     let localizer = Localizer(locale: locale)
-                    let excessTime = time(excess)
+                    let excessTime = time
                     Text(
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)

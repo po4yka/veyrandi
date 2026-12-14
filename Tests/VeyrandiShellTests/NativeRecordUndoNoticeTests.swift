@@ -5,6 +5,7 @@ import VeyrandiCore
 @testable import VeyrandiUI
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct NativeRecordUndoNoticeTests {
     private func savedRecord() async throws -> (NativeEntrySession, EntryTestRepository, LedgerEvent) {
         let (entry, repository, _) = try await NativeEntrySessionTests().harness()
@@ -63,7 +64,7 @@ struct NativeRecordUndoNoticeTests {
         await notice.runUndo(ledger: entry.ledger)
         #expect(notice.message == .couldNotSave && entry.ledger.pendingReviews.count == 1)
         notice.clear()
-        for _ in 0..<50 where !entry.ledger.pendingReviews.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        await until { entry.ledger.pendingReviews.isEmpty }
         #expect(notice.message == nil && entry.ledger.pendingReviews.isEmpty)
     }
 

@@ -25,7 +25,7 @@ struct DepositArchiveTests {
             metadata: metadata, component: .init(spaceID: space, id: component.id), unit: fixture.unit,
             amount: Money(eur, currency: .eur))
         return try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: day),
+            metadata: metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement],
                 annotations: .init(

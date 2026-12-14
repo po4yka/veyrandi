@@ -11,7 +11,8 @@ struct NativeInvestmentOwnerTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("investment-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
         )
@@ -32,7 +33,8 @@ struct NativeInvestmentOwnerTests {
         let command = try fixture.command(
             "original holding", [.investmentAsset(.init(asset: asset)), .investmentHolding(holding)])
         let accepted = try await repository.commit(command, expectedBasis: read.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let result = try await reopened.read(spaceID: fixture.space)
         #expect(result == accepted.read)
         #expect(result.ledger.capital.assets.count == 1); #expect(result.ledger.capital.holdings == [holding])
@@ -43,7 +45,8 @@ struct NativeInvestmentOwnerTests {
         let replay = try await reopened.commit(command, expectedBasis: read.basis, at: fixture.instant)
         #expect(replay.application.replayed); #expect(replay.application.result == accepted.application.result)
         #expect(try LedgerArchive.decode(LedgerArchive.encode(result.ledger), spaceID: fixture.space) == result.ledger)
-        let initial = try InvestmentEngine.evaluate(holding, read: result, cutoff: fixture.day, at: fixture.instant)
+        let initial = try InvestmentEngine.evaluate(
+            holding, read: result.investments, cutoff: fixture.day, at: fixture.instant)
         let currentHolding = try #require(initial.holding.value)
         let ten = try ExactDecimal("10")
         #expect(currentHolding.quantity == ten)
@@ -64,7 +67,7 @@ struct NativeInvestmentOwnerTests {
             identity: .init(payloadDigest: "explicit quote", expectedRevisions: [expected]), detailed: true)
         let priced = try await repository.commit(quoteCommand, expectedBasis: result.basis, at: fixture.instant)
         let evaluated = try InvestmentEngine.evaluate(
-            holding, read: priced.read, cutoff: fixture.day, at: fixture.instant)
+            holding, read: priced.read.investments, cutoff: fixture.day, at: fixture.instant)
         let valuation = try #require(evaluated.valuation?.value)
         let owned = ExactRational(try ExactDecimal("100"))
         #expect(valuation.originalValue.value == owned)

@@ -71,7 +71,7 @@ public struct DateRoles: Hashable, Sendable {
 
     public init(
         financialDate: FinancialDate, event: CapturedLocalEvent? = nil,
-        bank: BankDateRoles = .init(), recordedAt: Date = Date()
+        bank: BankDateRoles = .init(), recordedAt: Date
     ) throws {
         guard recordedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("recorded instant")

@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -73,8 +72,7 @@ public enum NativeDebtSettlementChangePreparation {
         let command = try LedgerCommand(
             identity: .init(
                 operationID: context.operationID,
-                payloadDigest: SHA256.hash(data: try JSONEncoder().encode(values))
-                    .map { String(format: "%02x", $0) }.joined(),
+                payloadDigest: try CommandFingerprint.digest(values),
                 expectedRevisions: review.expectedRevisions(projection.event)),
             operations: [.reviewedDebtSettlementChange(review)], authorDeviceID: context.deviceID,
             detailedHistory: true, reason: review.reason)

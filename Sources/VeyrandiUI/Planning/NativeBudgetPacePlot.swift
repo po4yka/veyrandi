@@ -8,6 +8,7 @@
 
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -17,7 +18,9 @@
         @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 150
 
         private var colors: OverviewColors { .init(palette: palette) }
-        private var hours: NativeBudgetPaceHours? { NativeBudgetPaceHours(pace: pace, basis: figures.basis) }
+        private var hours: NativeBudgetPaceHours? {
+            NativeBudgetPaceHours(pace: pace, figures: figures, today: today)
+        }
         private var domain: ClosedRange<Double> { hidden ? 0...1 : hours?.domain ?? pace.yDomain }
         private var limitValue: Double { hours?.limit ?? pace.limit?.plotted ?? 0 }
         private func plotted(_ index: Int, _ day: NativeBudgetPace.Day) -> Double {
@@ -29,12 +32,17 @@
             return pace.days.enumerated().filter { _, day in marked.contains(day) }.map { index, day in
                 NativeBudgetPacePoint(
                     day: day.day, plotted: plotted(index, day),
-                    spoken: hours?.spoken(index, figures: figures)
+                    spoken: hours?.spoken(index)
                         ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))
             }
         }
         private static let hiddenGridlines: [Double] = [0.5, 1.0]
         private var todayDate: Date? { pace.today.flatMap(NativeFinancialDay.display) }
+
+        private struct PlotScale: Hashable {
+            let dates: ClosedRange<Date>
+            let values: ClosedRange<Double>
+        }
 
         private var xDomain: ClosedRange<Date>? {
             guard let first = NativeFinancialDay.display(pace.period.start),
@@ -46,6 +54,8 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
+                    .id(PlotScale(dates: xDomain, values: domain))
+                    .transition(.identity)
                     .frame(height: max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }
@@ -70,7 +80,20 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: pace)
             .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
             .accessibilityChartDescriptor(
-                NativeBudgetPaceDescriptor(pace: pace, locale: locale, hidden: hidden, points: points))
+                NativeBudgetPaceDescriptor(
+                    pace: pace, locale: locale, hidden: hidden, points: points, axis: hours?.axis)
+            )
+            .accessibilityChildren {
+                ForEach(points, id: \.day) { point in
+                    Color.clear
+                        .accessibilityLabel(
+                            Text(
+                                NativeFinancialDay.display(point.day) ?? .distantPast,
+                                format: .dateTime.day().month().year().locale(locale))
+                        )
+                        .accessibilityValue(Text(verbatim: point.spoken))
+                }
+            }
         }
 
         @ChartContentBuilder private var rules: some ChartContent {
@@ -106,22 +129,20 @@
             }
         }
 
+        private var spentTitle: String {
+            Localizer(locale: locale)("Spent") + " · " + (hours?.axis.unitName(locale: locale) ?? pace.currency.code)
+        }
+
         @ChartContentBuilder private var series: some ChartContent {
-            let marked = Set(NativeBudgetPaceText.marked(pace).map(\.day))
             ForEach(Array(pace.days.enumerated()), id: \.element.id) { index, day in
                 if let date = NativeFinancialDay.display(day.day) {
                     LineMark(
-                        x: .value("Date", date), y: .value("Spent", plotted(index, day)),
+                        x: .value("Date", date), y: .value(spentTitle, plotted(index, day)),
                         series: .value("Series", "Spent")
                     )
                     .interpolationMethod(.stepEnd).foregroundStyle(colors.ink)
                     .lineStyle(.init(lineWidth: NativeChartStyle.earlierLineWidth, lineCap: .round, lineJoin: .round))
-                    .accessibilityHidden(!marked.contains(day.day))
-                    .accessibilityLabel(Text(date, format: .dateTime.day().month().year().locale(locale)))
-                    .accessibilityValue(
-                        Text(
-                            verbatim: hours?.spoken(index, figures: figures)
-                                ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)))
+                    .accessibilityHidden(true)
                 }
             }
         }
@@ -188,7 +209,7 @@
                 AxisMarks(position: .trailing, values: [limitValue]) { _ in
                     AxisValueLabel {
                         if let hours {
-                            Text(verbatim: hours.axis.label(hours.limit, locale: locale)).monospacedDigit()
+                            Text(verbatim: hours.limitText).monospacedDigit()
                         } else if let limit = pace.limit {
                             Text(verbatim: NativeBudgetPaceText.shown(limit, locale: locale)).monospacedDigit()
                         }
@@ -210,6 +231,7 @@
         let locale: Locale
         let hidden: Bool
         let points: [NativeBudgetPacePoint]
+        let axis: NativeChartTimeAxis?
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let localizer = Localizer(locale: locale)
@@ -223,10 +245,13 @@
                 start.addingDaysIfInRange(Int(offset)).flatMap(NativeFinancialDay.display)?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
             }
+            let unit = axis?.unitName(locale: locale) ?? pace.currency.code
             let yAxis = AXNumericDataAxisDescriptor(
-                title: localizer("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []
+                title: localizer("Value") + " · " + unit, range: (values.min() ?? 0)...(values.max() ?? 0),
+                gridlinePositions: []
             ) { number in
-                points.min { abs($0.plotted - number) < abs($1.plotted - number) }?.spoken ?? ""
+                if let axis { return axis.label(number, locale: locale) }
+                return points.min { abs($0.plotted - number) < abs($1.plotted - number) }?.spoken ?? ""
             }
             let series = AXDataSeriesDescriptor(
                 name: localizer("Cumulative spending"), isContinuous: false,
@@ -244,17 +269,24 @@
         let time: NativeBudgetTime
         let axis: NativeChartTimeAxis
         let cumulative: [Double]
+        private let spokenDays: [String]
         let limit: Double
+        let limitText: String
         let domain: ClosedRange<Double>
         private let scale: Double
         private let money: (limit: Double, days: [Double])
 
-        init?(pace: NativeBudgetPace, basis: NativeLifeTime?) {
-            guard let basis, let moneyLimit = pace.limit?.plotted,
-                let time = pace.time(in: basis, today: pace.today ?? pace.period.end),
-                let limitHours = OverviewChartGeometry.number(time.limit)
+        init?(pace: NativeBudgetPace, figures: FigureRenderer, today: FinancialDate?) {
+            guard let today, let moneyLimit = pace.limit?.plotted, let exactLimit = pace.limit?.exact.value
             else { return nil }
-            let hours = time.cumulative.compactMap(OverviewChartGeometry.number)
+            guard let time = figures.measure({ $0.budget(pace, today: today) }),
+                time.cumulative.count == pace.days.count
+            else { return nil }
+            let block = Self.block(pace, time: time, limit: exactLimit)
+            guard let times = figures.times(block.entries, states: block.states), let last = times.last,
+                let limitHours = OverviewChartGeometry.number(last.hours)
+            else { return nil }
+            let hours = times.dropLast().compactMap { OverviewChartGeometry.number($0.hours) }
             guard hours.count == pace.days.count else { return nil }
             let scale = moneyLimit > 0 ? limitHours / moneyLimit : 0
             let evenHours = (pace.even?.line ?? []).map { $0.value * scale }
@@ -266,10 +298,31 @@
             self.time = time
             self.axis = axis
             self.cumulative = plotted
+            self.spokenDays = times.dropLast().map(\.spoken)
             self.limit = axis.plotted(limitHours)
+            self.limitText = last.shown
             self.scale = scale
             self.money = (moneyLimit, pace.days.map(\.plotted))
             self.domain = low...(high + (high - low) / 10)
+        }
+
+        func spoken(_ index: Int) -> String { spokenDays[index] }
+
+        private static func block(
+            _ pace: NativeBudgetPace, time: NativeBudgetTime, limit: ExactRational
+        ) -> FigureBlock {
+            let points = pace.days.indices.map { index in
+                FigureEntry(
+                    hours: time.cumulative[index], money: pace.days[index].cumulative.value, as: .level,
+                    estimated: pace.days[index].cumulativeFigure.isEstimated)
+            }
+            let crossings = pace.days.indices.map { index in
+                FigureState(
+                    time: NativeLifeTime.difference(time.cumulative[index], time.limit),
+                    money: NativeLifeTime.difference(pace.days[index].cumulative.value, limit))
+            }
+            let total = FigureEntry(hours: time.limit, money: limit, as: .level, estimated: false)
+            return FigureBlock(entries: points + [total], states: crossings)
         }
 
         func even(_ value: Double) -> Double { axis.plotted(value * scale) }
@@ -280,10 +333,6 @@
                 [(money.limit, limit), (money.days[index], cumulative[index])]
                 + (index > 0 ? [(money.days[index - 1], cumulative[index - 1])] : [])
             return candidates.min { abs($0.0 - vertex.value) < abs($1.0 - vertex.value) }?.1 ?? limit
-        }
-
-        func spoken(_ index: Int, figures: FigureRenderer) -> String? {
-            figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level))?.spoken
         }
     }
 #endif

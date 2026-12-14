@@ -1,7 +1,8 @@
 public import Foundation
 
 extension NativeSharingService {
-    public func join(_ link: NativeSharingInvitationLink, localBook: Bool, at instant: Date) async throws {
+    @discardableResult
+    public func join(_ link: NativeSharingInvitationLink, localBook: Bool, at instant: Date) async throws -> Bool {
         let previous = try readAccess(link.spaceID)
         let hasKey = try await services.keys.key(spaceID: link.spaceID) != nil
         try Self.requireJoinable(previous, hasKey: hasKey, localBook: localBook)
@@ -33,6 +34,19 @@ extension NativeSharingService {
         } catch {
             if !preview.accepted { await leaveAfterFailedJoin(link, sharedZone: sharedZone) }
             throw map(error)
+        }
+        return !preview.accepted
+    }
+
+    public func discardJoin(_ link: NativeSharingInvitationLink, leaveCloud: Bool) async throws {
+        guard let access = try readAccess(link.spaceID), let zone = access.sharedZone,
+            access.invitationID == link.invitationID
+        else { throw NativeSharingError.notAllowed }
+        try await services.keys.remove(spaceID: link.spaceID)
+        try await services.state.remove(spaceID: link.spaceID, deletingBook: false)
+        try services.access.remove(spaceID: link.spaceID)
+        if leaveCloud {
+            try await mapped { try await services.authority.leave(spaceID: link.spaceID, sharedZone: zone) }
         }
     }
 

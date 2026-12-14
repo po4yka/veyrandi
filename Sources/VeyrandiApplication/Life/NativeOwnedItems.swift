@@ -121,7 +121,7 @@ public enum NativeOwnedItems {
 
 extension NativeLifeRules {
     static func validate(_ item: NativeOwnedItem) throws {
-        try name(item.name)
+        try NativeRecordChecks.name(item.name)
         guard item.quantity.isPositive else { throw DomainValidationError.invalidValue("owned item quantity") }
         guard let warranty = item.warranty else { return }
         guard warranty.expires.map({ $0 >= warranty.starts }) ?? true,

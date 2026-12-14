@@ -36,7 +36,7 @@ extension DebtCalculationTests {
         let trashed = try DebtFixture(state: .trashedNow)
         let otherSpace = SpaceID()
         let foreignTerm = try DebtTerms(
-            metadata: RecordMetadata(spaceID: otherSpace),
+            metadata: RecordMetadata(spaceID: otherSpace, createdAt: Date(timeIntervalSince1970: 0)),
             debt: ScopedReference(spaceID: otherSpace, id: trashed.debt.id),
             effective: FinancialDateRange(start: trashed.day(0), end: trashed.day(10)), annualRate: ExactDecimal("0.1"))
         let input = try trashed.input(terms: [foreignTerm])

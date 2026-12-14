@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import swift_sources  # noqa: E402
 import swift_rules as rules  # noqa: E402
 
 POLICY = {
@@ -20,12 +21,12 @@ POLICY = {
 
 
 def masked(paths: dict[str, str]) -> dict[str, str]:
-    return {path: rules.code(text) for path, text in paths.items()}
+    return {path: swift_sources.code(text) for path, text in paths.items()}
 
 
 class CodeTests(unittest.TestCase):
     def test_strings_and_comments_do_not_count(self):
-        text = rules.code(
+        text = swift_sources.code(
             'let a = "try? Task.detached"\n'
             'let b = #"raw @unchecked Sendable"#\n'
             'let c = """\n  nonisolated(unsafe) \\(try? f())\n  """\n'
@@ -40,7 +41,7 @@ class CodeTests(unittest.TestCase):
             self.assertEqual(rules.occurrences({"App/A.swift": text}, rule), [], rule)
 
     def test_interpolation_is_code(self):
-        text = rules.code('Text("a \\(try? load() ?? "x\\(Task.detached { })") b")\nlet s = "\\(n) try? \\(m)"\n')
+        text = swift_sources.code('Text("a \\(try? load() ?? "x\\(Task.detached { })") b")\nlet s = "\\(n) try? \\(m)"\n')
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "try-optional"), [("App/A.swift", 1)])
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "task-detached"), [("App/A.swift", 1)])
 
@@ -264,7 +265,7 @@ class RatchetTests(unittest.TestCase):
             output = io.StringIO()
             with (
                 patch.object(rules, "BASELINE", path),
-                patch.object(rules, "sources", lambda keep_strings=False: masked(paths)),
+                patch.object(rules, "both_sources", lambda: (masked(paths), masked(paths))),
                 redirect_stdout(output),
             ):
                 status = rules.command_update(argparse.Namespace(init=init))
@@ -320,6 +321,15 @@ class RatchetTests(unittest.TestCase):
             with patch.object(rules, "sources", lambda keep_strings=False: paths), redirect_stdout(output):
                 rules.command_list(argparse.Namespace(rule="try-optional", path=target))
             self.assertEqual(len(output.getvalue().splitlines()), expected, target)
+
+    def test_real_clock_counts_each_ui_folder_and_skips_the_roots(self):
+        paths = masked({"Sources/VeyrandiUI/Planning/A.swift": "let a = Date()\n",
+                        "Sources/VeyrandiUI/Planning/B.swift": "let b = Date.now\n",
+                        "Sources/VeyrandiUI/Capital/C.swift": "let c = Date()\n",
+                        "Sources/VeyrandiCLI/VeyrandiCLIClock.swift": "let d = Date()\n",
+                        "App/D.swift": "let e = Date()\n"})
+        self.assertEqual(rules.counts(paths)["real-clock"],
+                         {"Sources/VeyrandiUI/Capital": 1, "Sources/VeyrandiUI/Planning": 2})
 
     def test_update_needs_init_for_a_missing_baseline(self):
         status, output, stored = self.run_update(None, {"App/A.swift": "try? f()\n"})
@@ -380,6 +390,13 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                          "let f = try AVAudioFile(forReading: url)\n"),
     "core-device-clock": ("Sources/VeyrandiCore/A.swift", "let z = TimeZone.current\nlet c = Calendar.current\n",
                           "let z = zone\n"),
+    "real-clock": ("Sources/VeyrandiApplication/A.swift",
+                   "let a = Date()\nlet b = Date.now\nlet c = f(now: Date.init)\nlet d: Date = .now\n"
+                   "let e = NativeFinancialDay.current(reference)\nlet g = expiry.timeIntervalSinceNow\n"
+                   "let h = Date.init()\nlet i = Date.timeIntervalSinceReferenceDate\n",
+                   "let a = now()\nlet b = Date(timeIntervalSince1970: 0)\nlet c = clock.now\n"
+                   "let d = DispatchTime.now() + 1\nlet e = NativeFinancialDay.from(date)\nlet g = Date.init(t)\n"
+                   "let h = date.timeIntervalSinceReferenceDate\n"),
     "core-codable": ("Sources/VeyrandiCore/A.swift", "public struct Record: Hashable, Codable {}\n"
                      "extension Kind: Decodable {}\n    @frozen public indirect enum Tree: Codable {}\n",
                      "public struct Record: Hashable, Sendable {}\n"),
@@ -475,6 +492,7 @@ EXEMPT: dict[str, str] = {
     "system-text-style": "Sources/VeyrandiUI/DesignSystem/A.swift",
     "direct-haptic": "Sources/VeyrandiUI/Preferences/NativeHaptics.swift",
     "model-container-owner": "Sources/VeyrandiPersistence/A.swift",
+    "real-clock": "Sources/VeyrandiUI/DesignSystem/LumenClock.swift",
 }
 
 
@@ -482,7 +500,7 @@ class ProjectRuleTests(unittest.TestCase):
     """Each rule of docs/rules.md fires on a bad sample, and stays quiet on a good sample and an exempt path."""
 
     def found(self, rule: str, path: str, text: str) -> list[tuple[str, int]]:
-        return rules.occurrences({path: rules.code(text)}, rule, {path: rules.code(text, keep_strings=True)})
+        return rules.occurrences({path: swift_sources.code(text)}, rule, {path: swift_sources.code(text, keep_strings=True)})
 
     def test_each_rule_fires_on_the_bad_sample(self):
         for rule, (path, bad, _) in SAMPLES.items():
@@ -492,7 +510,8 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("directional-symbol", [1, 2]), ("debug-only-file", [1])):
+                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]),
+                            ("real-clock", [1, 2, 3, 4, 5, 6, 7, 8])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):
                 self.assertEqual([line for _, line in self.found(rule, path, bad)], lines)
@@ -517,11 +536,11 @@ class ProjectRuleTests(unittest.TestCase):
     def test_obsolete_availability_reads_the_deployment_floor(self):
         floors = rules.deployment_floors("platforms: [.iOS(.v26), .macOS(.v26_2), .watchOS(.v26)],")
         self.assertEqual(floors, {"iOS": (26, 0), "macOS": (26, 2)})
-        text = rules.code(
+        text = swift_sources.code(
             "if #available(iOS 26, *) { }\n@available(macOS 26.1, *)\nif #available(iOS 26.4, macOS 27, *) { }\n"
             "if #unavailable(iOS 25.0) { }\n@available(*, deprecated)\n"
         )
         found = [rules.line_of(text, m.start()) for m in rules.obsolete_availability(text, floors)]
         self.assertEqual(found, [1, 2, 4])
-        mixed = rules.code("if #available(iOS 26.0, macOS 27.0, *) { }\nif #available(iOS 27.0, macOS 27.0, *) { }\n")
+        mixed = swift_sources.code("if #available(iOS 26.0, macOS 27.0, *) { }\nif #available(iOS 27.0, macOS 27.0, *) { }\n")
         self.assertEqual([rules.line_of(mixed, m.start()) for m in rules.obsolete_availability(mixed, floors)], [1])

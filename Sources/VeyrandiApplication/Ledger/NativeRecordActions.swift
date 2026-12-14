@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -33,8 +32,7 @@ public enum NativeRecordActions {
                 [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
             }
             + revived.expected.map { String(reflecting: $0) }
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values))
-            .map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: [.restore(selected.id)] + revived.operations, authorDeviceID: deviceID)
@@ -165,8 +163,7 @@ public enum NativeRecordActions {
             + events.flatMap {
                 [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
             }
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values))
-            .map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: [.trashEvents(Set(events.map(\.id)))], authorDeviceID: deviceID)
@@ -191,8 +188,7 @@ public enum NativeRecordActions {
             String(edited.metadata.revision.rawValue), deviceID.uuidString,
             String(instant.timeIntervalSinceReferenceDate),
         ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values))
-            .map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: [expected]),
             operations: [.event(event)], authorDeviceID: deviceID, detailedHistory: true)

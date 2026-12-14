@@ -58,7 +58,7 @@ struct DifferenceCardHero: View {
             case .value(let money):
                 HeroFigure(.amount(money), size: large ? .lead : .card)
             case .time(let value):
-                Text(verbatim: Localizer(locale: content.locale).lifeTime(value, signed: true))
+                Text(verbatim: value.shown)
                     .font(VeyrandiTypography.font(large ? .heroLead : .hero)).monospacedDigit()
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
@@ -98,6 +98,7 @@ struct PlaceholderBar: View {
 struct DifferenceCardText: View {
     let content: DifferenceCardContent
     let size: SummarySentence.Size
+    var showsFlowSeparately = false
     @Environment(\.amountsHidden) private var amountsHidden
 
     var body: some View {
@@ -110,17 +111,18 @@ struct DifferenceCardText: View {
                 ForEach([1.0, 0.88, 0.64], id: \.self) { PlaceholderBar(fraction: $0, height: 20) }
             }
         } else {
+            let sentences = content.sentences.dropFirst(showsFlowSeparately ? 1 : 0)
             let spans = SentenceSpans(text: Localizer(locale: content.locale), periodChip: size == .lead)
             SummarySentence(chip: content.chip, trailing: content.chipTrailing, size: size) { chip in
-                content.sentences.dropFirst().reduce(
-                    content.sentences.first?.text(spans, chip: chip) ?? Text(verbatim: "")
+                sentences.dropFirst().reduce(
+                    sentences.first?.text(spans, chip: chip) ?? Text(verbatim: "")
                 ) {
                     Text("\($0) \($1.text(spans, chip: chip))")
                 }
             }
             .frame(maxWidth: 720, alignment: .leading)
             .contentTransition(.numericText())
-            .id([content.motionIdentity] + content.sentences.map(\.form))
+            .id([content.motionIdentity] + sentences.map(\.form))
             .transition(.opacity)
         }
     }
@@ -133,13 +135,12 @@ extension DifferenceSentence {
         case .largest: "largest"
         case .tie: "tie"
         case .tieCount: "tieCount"
-        case .lifeFlow(let income, let expense, let estimated):
-            "lifeFlow-\(income != nil)-\(expense != nil)-\(estimated)"
+        case .lifeFlow(let income, let expense): "lifeFlow-\(income != nil)-\(expense != nil)"
         case .lifeLargest: "lifeLargest"
         case .lifeTie: "lifeTie"
         case .lifeTieCount: "lifeTieCount"
         case .reflection: "reflection"
-        case .lifeSide(_, let income, let estimated): "lifeSide-\(income)-\(estimated)"
+        case .lifeSide(_, let income): "lifeSide-\(income)"
         case .earned(let side): "earned-\(side.isEstimated)"
         case .spent(let side): "spent-\(side.isEstimated)"
         case .incomplete(let missing): "incomplete-\(missing.side)"
@@ -155,3 +156,16 @@ extension DifferenceSentence {
         return side.isEstimated ? "estimate" : "exact"
     }
 }
+
+#if os(iOS)
+    extension DifferenceCardContent {
+        var lumenMood: LumenMood {
+            guard state == .values || state == .estimate else { return .neutral }
+            switch hero {
+            case .value(let money): return money.amount.isNegative ? .deficit : .surplus
+            case .time(let value): return value.hours.isNegative ? .deficit : .surplus
+            case .hidden, .word, .placeholder: return .neutral
+            }
+        }
+    }
+#endif

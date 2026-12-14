@@ -6,6 +6,7 @@
 
     struct NativeBankImportSheet: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var session: NativeBankImportSession?
@@ -15,11 +16,13 @@
                 Group {
                     if let session {
                         content(session)
+                    } else if files == nil {
+                        Text.shell("The file could not be read.")
                     } else {
                         ProgressView()
                     }
                 }
-                .navigationTitle(Text.shell("Import statement"))
+                .navigationTitle(Text.shell("Import a bank file"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -41,10 +44,10 @@
                 session?.step == .review || session?.isReading == true || session?.canClose == false
             )
             .task {
-                guard session == nil else { return }
-                let model = NativeBankImportSession(ledger: ledger)
+                guard session == nil, let files else { return }
+                let model = NativeBankImportSession(ledger: ledger, files: files)
                 let parts = Calendar(identifier: .gregorian).dateComponents(
-                    [.year, .month, .day], from: referenceDate ?? Date())
+                    [.year, .month, .day], from: ledger.instant(referenceDate))
                 if let year = parts.year, let month = parts.month, let day = parts.day {
                     do {
                         model.balanceDate = try FinancialDate(year: year, month: month, day: day)
@@ -77,6 +80,8 @@
         var body: some View {
             LumenForm {
                 Section {
+                    NativeBookDestination(spaceID: session.ledger.spaceID, context: .file)
+                        .accessibilityIdentifier("native.import.destination")
                     Text.shell("Choose a CSV, TSV, workbook, OFX, QFX, or QIF file. Nothing is saved until you import.")
                     Button {
                         choosing = true

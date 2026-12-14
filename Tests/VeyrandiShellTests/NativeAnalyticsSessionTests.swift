@@ -1,0 +1,41 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+@testable import VeyrandiUI
+
+@MainActor
+struct NativeAnalyticsSessionTests {
+    @Test func aSlowToggleCannotReplaceTheNextSelection() async throws {
+        let space = SpaceID()
+        let read = try await EntryTestRepository(LedgerBook(spaceID: space)).read(spaceID: space)
+        let day = try FinancialDate(year: 2026, month: 9, day: 22)
+        let scope = try NativeAnalyticsScope(range: .month, containing: day, firstWeekday: 1)
+        let instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let all = NativeAnalyticsInput(read: read, scope: scope, today: day, reportingCurrency: .eur)
+        let local = NativeAnalyticsInput(
+            read: read, scope: scope, today: day, reportingCurrency: .eur, includesImported: false)
+        let session = NativeAnalyticsSession()
+        await session.reload(all) { try NativeAnalyticsResult(input: $0, instant: instant) }
+        #expect(session.input == all)
+        let started = AsyncStream<Void>.makeStream()
+        let resume = AsyncStream<Void>.makeStream()
+        let delayed = Task {
+            await session.reload(local) { selection in
+                started.continuation.finish()
+                for await _ in resume.stream {}
+                return try NativeAnalyticsResult(input: selection, instant: instant)
+            }
+        }
+        for await _ in started.stream {}
+        #expect(session.report == nil)
+        #expect(session.input == nil)
+        #expect(session.snapshots.snapshot == nil)
+        await session.reload(all) { try NativeAnalyticsResult(input: $0, instant: instant) }
+        resume.continuation.finish()
+        await delayed.value
+        #expect(session.input == all)
+        #expect(session.report != nil)
+        #expect(!session.failed)
+    }
+}

@@ -13,7 +13,7 @@ struct NativeLedgerCommandReviewStoreTests {
         let ledgerURL = folder.appendingPathComponent("ledger.sqlite")
         let reviewURL = folder.appendingPathComponent("reviews.sqlite")
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: ledgerURL, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: ledgerURL, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let source = try await ledger.read(spaceID: fixture.space)
         let review = try NativeReviewedLedgerCommand(
             command: fixture.setup(), source: source, preparedAt: fixture.instant)
@@ -22,7 +22,7 @@ struct NativeLedgerCommandReviewStoreTests {
         let reopened = try SwiftDataLedgerCommandReviewStore(storeURL: reviewURL, spaceID: fixture.space)
         #expect(try await reopened.read(spaceID: fixture.space) == [review])
         let reopenedLedger = try SwiftDataLedgerRepository(
-            storeURL: ledgerURL, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: ledgerURL, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let unchanged = try await reopenedLedger.read(spaceID: fixture.space)
         #expect(unchanged.basis == source.basis)
         #expect(unchanged.ledger.journal.isEmpty)
@@ -38,7 +38,7 @@ extension NativeLedgerCommandReviewStoreTests {
         let fixture = try NativeLedgerFixture()
         let ledger = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.sqlite"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let source = try await ledger.read(spaceID: fixture.space)
         let review = try NativeReviewedLedgerCommand(
             command: fixture.setup(), source: source, preparedAt: fixture.instant)

@@ -7,7 +7,7 @@ import VeyrandiUI
 @MainActor
 enum NativeStatisticsComposition {
     static func session(_ store: any NativeStatisticsStore) async -> NativeStatisticsSession {
-        let session = NativeStatisticsSession(store: store, reader: reader())
+        let session = NativeStatisticsSession(store: store, reader: reader(), now: Date.init)
         await session.load()
         Task { await session.refreshIfOld() }
         return session
@@ -20,7 +20,7 @@ enum NativeStatisticsComposition {
             if arguments.contains("-native-test-store") { return NativeStatisticsTestReader() }
         #endif
         do {
-            return try NativeStatisticsOffices.live()
+            return try NativeStatisticsOffices.live(now: Date.init)
         } catch {
             NativeFailureLog.record("statistics offices", error)
             return nil

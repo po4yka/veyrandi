@@ -18,7 +18,7 @@ struct NativePlannedCalendarPersistenceTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             url = folder.appending(path: "planned.sqlite")
             repository = try SwiftDataLedgerRepository(
-                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
             clock = fixture.instant
             _ = try await repository.commit(
                 fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: clock)
@@ -29,7 +29,7 @@ struct NativePlannedCalendarPersistenceTests {
 
         func relaunch() async throws -> FinancialEngineRead {
             repository = try SwiftDataLedgerRepository(
-                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
             return try await read()
         }
 

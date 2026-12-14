@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -91,7 +90,7 @@ public enum NativeEntryPreparation {
 
     private static func checkedOriginal(_ original: LedgerEvent?, book: LedgerBook) throws -> LedgerEvent? {
         guard let original else { return nil }
-        guard book.events.contains(original), original.metadata.state.isActive else {
+        guard book.event(id: original.id) == original, original.metadata.state.isActive else {
             throw DomainValidationError.conflict
         }
         try NativeEntryReviewSupport.requireSimple(original)
@@ -114,6 +113,9 @@ public enum NativeEntryPreparation {
         var movements = [initialMovement]
         if draft.kind == .transfer {
             let destination = try activeUnit(draft.destination, book: book)
+            if let currency = draft.destinationCurrency, currency != destination.currency {
+                throw DomainValidationError.currencyMismatch
+            }
             guard destination.id != source.id else { throw DomainValidationError.invalidValue("same transfer account") }
             let received = amounts.received ?? amounts.amount
             try received.requirePositive()
@@ -162,6 +164,17 @@ public enum NativeEntryPreparation {
         return try MoneyCalculations.converted(amounts.amount, using: rate).money
     }
 
+    static func matchingComponent(
+        for purpose: ComponentPurpose?, in components: [EventComponent]
+    ) -> EventComponent? {
+        components.first { component in
+            switch (purpose, component.purpose) {
+            case (.expense, .income), (.income, .expense): true
+            default: component.purpose == purpose
+            }
+        }
+    }
+
     private static func classifications(
         _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata, book: LedgerBook
     ) throws -> [ClassificationSplit] {
@@ -175,7 +188,7 @@ public enum NativeEntryPreparation {
                 component = components.first { $0.id == prior.component.id }
             } else {
                 let purpose = context.components.first { $0.id == prior.component.id }?.purpose
-                component = components.first { $0.purpose == purpose }
+                component = matchingComponent(for: purpose, in: components)
             }
         } else {
             component = components.first { draft.kind == .transfer ? $0.purpose == .fee : $0.purpose != .fee }
@@ -215,7 +228,7 @@ extension NativeEntryPreparation {
             String(draft.original?.metadata.revision.rawValue ?? 0),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     private static func placeDigest(_ choice: NativeRecordPlaceChoice) -> String {

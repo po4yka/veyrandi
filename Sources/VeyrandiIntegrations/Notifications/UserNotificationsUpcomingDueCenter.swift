@@ -7,7 +7,7 @@ public protocol NativeUpcomingDueCenter: Sendable {
     func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws
-    func removeUpcomingDue() async throws
+    func removeUpcomingDue(now: Date) async throws
 }
 
 public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
@@ -53,7 +53,7 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         var times = recorded
         let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: recorded, timeZone: timeZone, now: now)
-        let pending = NativeNotificationBudget.held(requests.map(\.identifier), dueNamespace: namespace)
+        let pending = NativeNotificationBudget.held(requests.map(\.identifier))
         let kept = NativeNotificationBudget.kept(planned, for: .upcomingDue, pending: pending) { $0.fire.date }
         let limit = NativeNotificationBudget.allowance(for: .upcomingDue, pending: pending)
         let desired = Set(kept.map { NativeUpcomingDueNotificationCodec.identifier($0.reminder, namespace: namespace) })
@@ -124,8 +124,8 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
     }
 
-    public func removeUpcomingDue() async throws {
-        try await NativeNotificationGate.shared.run { try await self.removeOwned(now: Date()) }
+    public func removeUpcomingDue(now: Date) async throws {
+        try await NativeNotificationGate.shared.run { try await self.removeOwned(now: now) }
     }
 
     private func removeOwned(now: Date) async throws {

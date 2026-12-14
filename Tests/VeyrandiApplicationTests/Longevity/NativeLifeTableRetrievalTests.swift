@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiPersistence
 
 struct NativeLifeTableRetrievalTests {
     private let store = NativeLongevityFixture.store()
@@ -9,10 +11,14 @@ struct NativeLifeTableRetrievalTests {
     private let now = NativeLongevityFixture.instant(2027, 4, 2, zone: TimeZone(identifier: "UTC") ?? .gmt)
 
     private func bundled() throws -> NativeLifeTables {
-        let eurostat = try NativeEurostatRelease(
+        let eurostat = try NativeEurostatMortality.release(
             data: EurostatFixture.response(year: "2024", updated: "2026-11-26T11:00:00+0100", probability: 0.012),
             retrieved: nil)
         return NativeLifeTables(tables: try NativeLongevityFixture.tables().tables + eurostat.tables)
+    }
+
+    private func decoded(_ response: Data) throws -> NativeEurostatRelease {
+        try NativeEurostatMortality.release(data: response, retrieved: NativeLongevityModel.day(now, in: utc))
     }
 
     private func saved() throws -> NativeLongevityModel {
@@ -54,7 +60,7 @@ struct NativeLifeTableRetrievalTests {
         var model = try saved()
         let before = try #require(model.record.count)
         let response = EurostatFixture.response(geos: ["DE"], probability: 0.008)
-        #expect(model.retrieve(response, now: now, zone: utc) == .updated(3))
+        #expect(model.retrieve(try decoded(response), now: now, zone: utc) == .updated(3))
         let table = try estimate(model).table
         #expect(table.version == "Eurostat-2025-2027-04-01")
         #expect(table.retrieved == (try FinancialDate(year: 2027, month: 4, day: 2)))
@@ -68,17 +74,18 @@ struct NativeLifeTableRetrievalTests {
     @Test func sameReleaseIsCurrentAndWritesNothing() throws {
         var model = try saved()
         let response = EurostatFixture.response(year: "2024", updated: "2026-11-26T11:00:00+0100", probability: 0.012)
-        #expect(model.retrieve(response, now: now, zone: utc) == .current)
+        #expect(model.retrieve(try decoded(response), now: now, zone: utc) == .current)
         #expect(try store.loadSnapshot() == nil)
     }
 
     @Test func invalidOrPartialResponseKeepsTheTableInUse() throws {
         var model = try saved()
-        #expect(model.retrieve(Data("{\"error\":503}".utf8), now: now, zone: utc) == .failed)
+        #expect(throws: DecodingError.self) { try decoded(Data("{\"error\":503}".utf8)) }
+        #expect(try estimate(model).table.version == "Eurostat-2024-2026-11-26")
         let partial = EurostatFixture.response { indicator, _, age, geo in
             indicator == "PROBDEATH" && age == "Y3" && geo == "DE" ? .some(nil) : nil
         }
-        #expect(model.retrieve(partial, now: now, zone: utc) == .updated(3))
+        #expect(model.retrieve(try decoded(partial), now: now, zone: utc) == .updated(3))
         let table = try estimate(model).table
         #expect(table.version == "Eurostat-2024-2026-11-26")
         #expect(table.retrieved == nil)
@@ -96,8 +103,10 @@ struct NativeLifeTableRetrievalTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
         try Data().write(to: folder)
         var model = NativeLongevityModel(
-            store: NativeLongevityStore(url: folder.appending(path: "profile.json")), tables: try bundled())
-        #expect(model.retrieve(EurostatFixture.response(geos: ["DE"]), now: now, zone: utc) == .failed)
+            store: NativeLongevityStore(
+                url: folder.appending(path: "profile.json"), documents: NativeProtectedDocuments(),
+                decode: NativeEurostatMortality.release), tables: try bundled())
+        #expect(model.retrieve(try decoded(EurostatFixture.response(geos: ["DE"])), now: now, zone: utc) == .failed)
         #expect(model.tables.tables.allSatisfy { $0.retrieved == nil })
     }
 }

@@ -1,7 +1,5 @@
 import Foundation
 import Testing
-import VeyrandiCore
-import VeyrandiPersistence
 
 @testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
@@ -137,6 +135,18 @@ struct NativeSyncTurnOnTests {
         #expect(await cloud.key == other && before != other)
         #expect(await second.keys.vault(spaceID: records.space) == nil)
         #expect(await second.keys.grantKey(spaceID: records.space) == nil)
+    }
+
+    @Test func turnOnThatCannotSaveTheKeyRecordLeavesNoKeys() async throws {
+        let first = try await device()
+        defer { first.remove() }
+        await cloud.changeKeyRecordBeforeSaves(NativeSyncServices.keySaveLimit)
+        await #expect(throws: NativeSyncError.keyRecordChanged) { _ = try await first.engine.enable() }
+        #expect(await first.keys.vault(spaceID: records.space) == nil)
+        #expect(await first.keys.grantKey(spaceID: records.space) == nil)
+        #expect(try await first.engine.status() == .off)
+        _ = try await first.engine.enable()
+        #expect(try await first.engine.sync(at: records.start.addingTimeInterval(60)).enabled)
     }
 
     @Test func turnOnAfterTheCopyWasDeleted() async throws {

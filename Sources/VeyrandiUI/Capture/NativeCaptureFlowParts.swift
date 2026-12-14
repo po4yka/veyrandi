@@ -16,7 +16,7 @@
 
         private func message(_ failure: NativeCaptureSession.Failure) -> LocalizedStringKey {
             switch failure {
-            case .noAccount: "Add an account before you save records."
+            case .noAccount: "Choose an account"
             case .save: "Could not save. The record that failed stays in Drafts. Try again."
             case .planSave: "Could not save the planned payment. Try again."
             case .documentTooLong: "The document has too much text. Use a shorter document, or use the form."
@@ -28,7 +28,7 @@
         private static var messages: [NativeCaptureFailure: LocalizedStringKey] {
             [
                 .empty: "Type or say what you paid first.",
-                .tooLong: "The text is too long. Keep it under 600 characters.",
+                .tooLong: "Use 600 characters or fewer.",
                 .unreadable: "No text was found. Try another image or file, or use the form.",
                 .locked: "This document is locked. Unlock it, or use the form.",
                 .unsupported: "This file type is not supported. Use a PDF, an image, or a text file.",
@@ -37,7 +37,7 @@
                 .tooManyPages: "Use a document with no more than 10 pages.",
                 .microphoneDenied: "Microphone access is off. Turn it on in Settings, or use the Text card.",
                 .speechUnsupported: "Voice entry does not support this language. Use the Text card.",
-                .speechModelMissing: "The speech model is not on this iPhone yet. Download it, or use the Text card.",
+                .speechModelMissing: "The speech model is not on this device yet. Download it, or use the Text card.",
                 .audio: "Recording stopped. Your text so far is kept.",
                 .cloudCredentialChanged: "The AI route changed after the review. Review the request again.",
                 .cloudKeyRejected: "The provider did not accept the key. Replace it in Settings > AI analysis.",
@@ -79,7 +79,7 @@
         var body: some View {
             Button(action: resume) {
                 Label {
-                    Text.shell("Back to review drafts (\(session.cards.count))")
+                    Text.shell("Back to review drafts (\(session.cards.count + session.notUnderstood.count))")
                 } icon: {
                     Image(systemName: "list.bullet.rectangle")
                 }

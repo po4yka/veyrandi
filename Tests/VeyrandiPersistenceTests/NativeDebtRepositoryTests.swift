@@ -13,7 +13,8 @@ struct NativeDebtRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("debt-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
         )
@@ -24,7 +25,8 @@ struct NativeDebtRepositoryTests {
         let plan = try DebtPlan(debt: debt, opened: fixture.day, policy: .init(accrual: .interestFree))
         let command = try fixture.command("synthetic debt100", [.debt(plan)])
         let accepted = try await repository.commit(command, expectedBasis: source.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let retained = try await reopened.read(spaceID: fixture.space)
         #expect(retained == accepted.read)
         #expect(retained.ledger.capital.debts.count == 1)

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
@@ -7,11 +7,11 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
 
     public init(clients: [NativeRateFeed: FXProviderClient]) { self.clients = clients }
 
-    public static func live() throws -> NativeCentralBankRates {
+    public static func live(now: @escaping @Sendable () -> Date) throws -> NativeCentralBankRates {
         let options = try FXProviderOptions(maximumRequests: 2)
         var clients: [NativeRateFeed: FXProviderClient] = [:]
         for feed in NativeRateFeed.allCases {
-            clients[feed] = try FXLiveProviders.make(source: feed.source, options: options)
+            clients[feed] = try FXLiveProviders.make(source: feed.source, options: options, now: now)
         }
         return .init(clients: clients)
     }

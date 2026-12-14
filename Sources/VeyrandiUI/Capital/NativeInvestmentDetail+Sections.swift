@@ -9,7 +9,7 @@
             Group {
                 LabeledContent {
                     if hidden {
-                        Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                        HiddenCapitalValue()
                     } else {
                         Text(verbatim: Localizer(locale: locale).capitalAmount(selected.basis.unitPrice))
                             .foregroundStyle(Color.primary)
@@ -19,7 +19,7 @@
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(
                     "native.investment.selectedPrice")
-                if let day = NativeFinancialDay.current(referenceDate), asset.isStale(selected, asOf: day) {
+                if let day = ledger.financialDay(referenceDate), asset.isStale(selected, asOf: day) {
                     Text.shell("This price is older than its freshness limit.")
                         .accessibilityIdentifier("native.investment.price.stale")
                 }
@@ -68,7 +68,7 @@
             }
         }
         func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
-            guard let cutoff = NativeFinancialDay.current(referenceDate), let read = ledger.financialRead else {
+            guard let cutoff = ledger.financialDay(referenceDate), let read = ledger.financialRead else {
                 openingUnavailable = true
                 return
             }
@@ -133,13 +133,13 @@
             }.disabled(!source.position.metadata.state.isActive)
         }
         func openAction(_ source: InvestmentHoldingPlan, _ kind: NativeInvestmentActionRoute.Kind) {
-            guard let cutoff = NativeFinancialDay.current(referenceDate), ledger.financialRead != nil else { return }
+            guard let cutoff = ledger.financialDay(referenceDate), ledger.financialRead != nil else { return }
             actionRoute = .init(
                 kind: kind,
                 input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier))
         }
         func openTrade(_ source: InvestmentHoldingPlan, side: TradeSide) {
-            guard let cutoff = NativeFinancialDay.current(referenceDate), ledger.financialRead != nil else { return }
+            guard let cutoff = ledger.financialDay(referenceDate), ledger.financialRead != nil else { return }
             let name = shell.capturedSpace.name
             tradeRoute = .init(
                 input: .init(
@@ -147,7 +147,7 @@
                 spaceName: name)
         }
         func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
-            guard let cutoff = NativeFinancialDay.current(referenceDate),
+            guard let cutoff = ledger.financialDay(referenceDate),
                 let input = NativeInvestmentPriceInput.value(source: asset, cutoff: cutoff, editing: editing)
             else { return }
             priceRoute = .init(input: input, original: editing)
@@ -155,7 +155,7 @@
         func number(_ title: LocalizedStringKey, _ value: ExactDecimal?, id: String) -> some View {
             LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                    HiddenCapitalValue()
                 } else if let value {
                     Text(
                         verbatim: value.decimalValue.formatted(
@@ -176,7 +176,7 @@
             let projected = value?.quantizedMoney
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                    HiddenCapitalValue()
                 } else if let projected {
                     Text(
                         verbatim: (projected.quantization.wasRounded ? "≈ " : "")

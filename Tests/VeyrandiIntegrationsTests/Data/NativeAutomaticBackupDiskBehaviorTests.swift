@@ -47,7 +47,7 @@ struct NativeAutomaticBackupDiskBehaviorTests {
         let disk = NativeAutomaticBackupDisk(directory: directory, codes: NativeBackupCodeMemoryVault())
         let old = try await disk.keep(try sealed("old"), at: Date(timeIntervalSince1970: 1_000))
         let new = try await disk.keep(try sealed("new"), at: Date(timeIntervalSince1970: 2_000.5))
-        try await disk.save(.init(enabled: true, lastBackup: nil))
+        try await disk.updateSettings { $0.enabled = true }
         for junk in [
             "notes.txt", "abc_\(UUID().uuidString).backup", "1000_not-a-uuid.backup",
             "1000_\(UUID().uuidString).bak", "1_2_\(UUID().uuidString).backup",

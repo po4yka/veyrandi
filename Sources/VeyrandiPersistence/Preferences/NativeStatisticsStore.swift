@@ -24,13 +24,13 @@ public actor SwiftDataStatisticsStore: NativeStatisticsStore {
     }
 
     public func read() throws -> NativeStatisticsPreferences {
-        try gate.criticalSection.withLock { _ in try load(makeContext()).value }
+        try gate.withLock { try load(makeContext()).value }
     }
 
     public func save(
         _ value: NativeStatisticsPreferences, expectedRevision: Revision
     ) throws -> NativeStatisticsPreferences {
-        try gate.criticalSection.withLock { _ in
+        try gate.withLock {
             try Task.checkCancellation()
             let context = makeContext(), current = try load(context)
             guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }

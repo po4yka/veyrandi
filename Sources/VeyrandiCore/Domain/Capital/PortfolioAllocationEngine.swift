@@ -4,7 +4,7 @@ public struct PortfolioAllocationTarget: Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let weight: ExactDecimal
     public init(asset: ScopedReference<Asset>, weight: ExactDecimal) throws {
-        try PlanningValidation.fraction(weight)
+        try DomainValidation.fraction(weight)
         self.asset = asset
         self.weight = weight
     }
@@ -30,7 +30,7 @@ public enum PortfolioAllocationEngine {
     ) throws -> FinancialCalculationResult<PortfolioAllocation> {
         try context.requireCurrent(currentBasis)
         let captured = try capturing(valuations, context: context)
-        try PlanningValidation.unique(targets.map(\.asset))
+        try DomainValidation.unique(targets.map(\.asset))
         let sum = try targets.reduce(ExactDecimal.zero) { try $0.adding($1.weight) }
         guard sum == .one else { throw DomainValidationError.invalidValue("portfolio target weights") }
         for target in targets { try target.asset.require(spaceID: context.basis.spaceID) }
@@ -89,7 +89,7 @@ public enum PortfolioAllocationEngine {
             else { throw DomainValidationError.conflict }
             captured = try captured.capturing(valuation.context.inputs)
         }
-        try PlanningValidation.unique(valuations.map { $0.holding.position })
+        try DomainValidation.unique(valuations.map { $0.holding.position })
         guard valuations.allSatisfy({ $0.holding.asOf == context.cutoff }) else { throw DomainValidationError.conflict }
         return captured
     }

@@ -42,13 +42,13 @@ public struct ForecastRecords: Hashable, Sendable {
     }
 
     func validate(spaceID: SpaceID, cutoff: FinancialDate) throws {
-        try PlanningValidation.unique(accounts.map(\.id))
+        try DomainValidation.unique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
-        try PlanningValidation.unique(events.map(\.id))
-        try PlanningValidation.unique(events.flatMap(\.components).map(\.id))
-        try PlanningValidation.unique(obligations.map(\.id))
-        try PlanningValidation.unique(coverage.map(\.id))
-        try PlanningValidation.unique(assumptions.map(\.id))
+        try DomainValidation.unique(events.map(\.id))
+        try DomainValidation.unique(events.flatMap(\.components).map(\.id))
+        try DomainValidation.unique(obligations.map(\.id))
+        try DomainValidation.unique(coverage.map(\.id))
+        try DomainValidation.unique(assumptions.map(\.id))
         let metadata =
             accounts.map(\.metadata) + units.map(\.metadata) + events.map(\.metadata)
             + obligations.map(\.metadata) + coverage.map(\.metadata) + assumptions.map(\.metadata)
@@ -58,7 +58,7 @@ public struct ForecastRecords: Hashable, Sendable {
             throw DomainValidationError.missingReference("forecast unit account")
         }
         let unitIndex = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
-        try PlanningValidation.unique(futureOpenings.values.map(\.id))
+        try DomainValidation.unique(futureOpenings.values.map(\.id))
         for (reference, opening) in futureOpenings {
             try opening.metadata.require(spaceID: spaceID)
             guard opening.accountUnit == reference, let unit = unitIndex[reference.id] else {

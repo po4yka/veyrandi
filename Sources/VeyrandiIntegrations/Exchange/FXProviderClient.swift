@@ -8,7 +8,7 @@ public struct FXDependencies: Sendable {
     public let now: @Sendable () -> Date
     public init(
         transport: any SecureHTTPTransport, credentials: (any FXCredentialStore)? = nil,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.transport = transport; self.credentials = credentials; self.now = now
     }

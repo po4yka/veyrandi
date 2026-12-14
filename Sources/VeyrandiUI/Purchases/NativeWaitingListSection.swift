@@ -16,7 +16,6 @@
                 } label: {
                     Text.shell("Add to waiting list")
                 }
-                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.wait.add").nativeWriteControl()
                 ForEach(open) { wait in row(wait) }
                 let totals = NativeWaitDecisions.notSpentIfAvailable(session.book.waits)
@@ -51,7 +50,7 @@
         }
 
         private var open: [NativePurchaseWait] {
-            let now = Date()
+            let now = ledger.now()
             return session.book.waits.filter { wait in
                 wait.outcome == nil || (wait.decidedAt.map { now.timeIntervalSince($0) < 30 * 86_400 } ?? false)
             }
@@ -97,7 +96,7 @@
             case .skipped: Text.shell("Skipped")
             case .removed: Text.shell("Removed")
             case nil:
-                if wait.status(at: Date()) == .readyToDecide {
+                if wait.status(at: ledger.now()) == .readyToDecide {
                     Text.shell("Ready to decide")
                 } else {
                     Text.shell("Waiting until \(text.instant(wait.endsAt))")

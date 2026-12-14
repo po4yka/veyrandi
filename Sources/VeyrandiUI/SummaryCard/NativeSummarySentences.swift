@@ -19,25 +19,40 @@
         Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(Color.primary)
     }
 
-    private func day(_ date: FinancialDate, locale: Locale) -> String {
-        (NativeFinancialDay.display(date)?.formatted(.dateTime.day().month().locale(locale)) ?? "")
-            .replacingOccurrences(of: " ", with: "\u{00A0}")
+    private func day(_ date: FinancialDate, locale: Locale, ends: Bool = false) -> String {
+        guard let shown = NativeFinancialDay.display(date) else { return "" }
+        let short = shown.formatted(.dateTime.day().month().locale(locale))
+        let text = ends && short.hasSuffix(".") ? shown.formatted(.dateTime.day().month(.wide).locale(locale)) : short
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     @MainActor private var bundle: Bundle { VeyrandiTypography.localizationBundle }
 
     struct NativePlanningLeadSentence: View {
         let lead: NativePlanningLead
+        var selected: NativeBudgetPace.Day?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
 
         var body: some View {
-            NativeSentenceText(text: text, identifier: "native.planning.lead.sentence")
+            NativeSentenceText(text: text(spoken: false), identifier: "native.planning.lead.sentence")
+                .accessibilityLabel(text(spoken: true))
         }
 
-        private var text: Text {
-            let date = span(day(lead.through, locale: locale))
+        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, figures: FigureRenderer)
+            -> NativeBudgetTime?
+        {
+            figures.measure { basis in
+                guard let time = basis.budget(lead.pace, today: lead.through),
+                    day.map({ basis.budget(lead.pace, today: lead.through, after: $0) != nil }) ?? true
+                else { return nil }
+                return time
+            }
+        }
+
+        private func text(spoken: Bool) -> Text {
+            let date = span(day(lead.through, locale: locale, ends: true))
             let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
@@ -45,14 +60,24 @@
                     : Text("Budget: amounts through \(date) are hidden.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            var spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
-            var limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
-            if let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }),
-                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .cost)),
-                let limitTime = figures.text(NativeFigure(.hours(time.limit), as: .cost))
+            let figure = { (value: String, estimated: Bool) -> Text in
+                guard spoken, estimated else { return span(value, estimated: estimated) }
+                return span(money("life.about \(value)"))
+            }
+            var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
+            var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
+            if let time = Self.time(lead, day: selected, figures: figures),
+                let times = figures.times([
+                    FigureEntry(
+                        hours: time.spent, money: lead.spent.exact.value, as: .level,
+                        estimated: lead.spent.isEstimated),
+                    FigureEntry(
+                        hours: time.limit, money: lead.limit.exact.value, as: .level,
+                        estimated: lead.limit.isEstimated),
+                ])
             {
-                spent = span(spentTime.spoken)
-                limit = span(limitTime.spoken)
+                spent = span(spoken ? times[0].phrase.spoken : times[0].phrase.shown)
+                limit = span(spoken ? times[1].limit.spoken : times[1].limit.shown)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)
@@ -67,7 +92,31 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            if let text { NativeSentenceText(text: text, identifier: "native.capital.sentence") }
+            if let text {
+                let summary = NativeSentenceText(text: text, identifier: "native.capital.sentence")
+                if !hidden, capital.netWorth != nil, period.contains(capital.asOf), capital.monthChange != nil,
+                    let flow = capital.cashFlow, let valuation = capital.valuationChange
+                {
+                    DisclosureGroup {
+                        LabeledContent {
+                            LumenMoneyText(money: flow, size: .row, signed: true, estimated: capital.cashFlowEstimated)
+                        } label: {
+                            Text.shell("Cash flow")
+                        }
+                        LabeledContent {
+                            LumenMoneyText(
+                                money: valuation, size: .row, signed: true, estimated: capital.valuationEstimated)
+                        } label: {
+                            Text.shell("Valuation change")
+                        }
+                    } label: {
+                        summary
+                    }
+                    .accessibilityIdentifier("native.capital.sentence")
+                } else {
+                    summary
+                }
+            }
         }
 
         private var text: Text? {
@@ -76,44 +125,41 @@
                 return Text("Net worth: amounts as of \(asOf) are hidden.", bundle: bundle)
             }
             guard capital.netWorth != nil else {
-                let price = (capital.assets + capital.liabilities).contains { $0.amount == nil && $0.holdingID != nil }
+                let positions = capital.assets + capital.liabilities
+                let price = positions.contains { $0.gap == .price }
+                guard price || positions.contains(where: { $0.gap == .rate }) else {
+                    return Text("Some values are unavailable. Open the source to check its basis.", bundle: bundle)
+                }
                 return price
                     ? Text("Your net worth is incomplete: a current price is unavailable.", bundle: bundle)
                     : Text("Your net worth is incomplete: a current rate is unavailable.", bundle: bundle)
             }
+            if capital.comparisonGap == .future { return Text("This period has not started.", bundle: bundle) }
             guard period.contains(capital.asOf), let baseline = period.start.addingDaysIfInRange(-1) else { return nil }
             guard let change = capital.monthChange else {
+                if capital.comparisonGap == .incomplete {
+                    return Text("Some values are unavailable. Open the source to check its basis.", bundle: bundle)
+                }
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            let end = span(day(baseline, locale: locale))
+            let end = span(day(baseline, locale: locale, ends: true))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
                 money.money(change.isNegative ? change.negated() : change),
-                estimated: capital.isEstimated)
-            guard let flow = capital.cashFlow, let valuation = capital.valuationChange else {
-                return change.isNegative
-                    ? Text("Your net worth fell by \(gap) since \(end).", bundle: bundle)
-                    : Text("Your net worth grew by \(gap) since \(end).", bundle: bundle)
-            }
-            let cash = span(money.money(flow, signed: true), estimated: capital.isEstimated)
-            let val = span(money.money(valuation, signed: true))
+                estimated: capital.changeEstimated)
             return change.isNegative
-                ? Text(
-                    "Your net worth fell by \(gap) since \(end): \(cash) from cash flow and \(val) from valuation.",
-                    bundle: bundle)
-                : Text(
-                    "Your net worth grew by \(gap) since \(end): \(cash) from cash flow and \(val) from valuation.",
-                    bundle: bundle)
+                ? Text("Your net worth fell by \(gap) since \(end).", bundle: bundle)
+                : Text("Your net worth grew by \(gap) since \(end).", bundle: bundle)
         }
     }
 
     struct NativeTripSentence: View {
         let trip: NativeOverviewTrip
         let projection: NativeOverviewTripProjection?
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
@@ -126,20 +172,17 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
-            if let time = figures.trip(trip, projection, referenceDate: referenceDate),
-                let left = NativeLifeTime.difference(time.limit, time.spent)
-            {
-                let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
-                guard let shown = figures.text(NativeFigure(.hours(magnitude), as: .level))?.shown else { return nil }
+            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
+            if let left = figures.trip(trip, projection, today: today, estimated: estimated)?.left {
+                let shown = left.shown
                 if left.isZero { return Text("Spending matches the plan.", bundle: bundle) }
-                if left.isNegative {
+                if left.hours.isNegative {
                     return Text("Spending is \(span(shown, estimated: false)) over the plan.", bundle: bundle)
                 }
                 return trip.isClosed
                     ? Text("Spending stayed \(span(shown, estimated: false)) under the plan.", bundle: bundle)
                     : Text("\(span(shown, estimated: false)) of the plan is left.", bundle: bundle)
             }
-            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }
             if difference.isNegative {
@@ -157,6 +200,7 @@
         let name: String
         let cost: Money
         let share: String?
+        var gross = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -168,7 +212,9 @@
             if hidden { return Text("Work equivalent: amounts are hidden.", bundle: bundle) }
             guard let share else { return nil }
             let price = span(Localizer(locale: locale).money(cost))
-            return Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
+            return gross
+                ? Text("Buying \(span(name)) for \(price) takes \(span(share)) of your gross pay.", bundle: bundle)
+                : Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
         }
     }
 #endif

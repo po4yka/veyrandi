@@ -5,10 +5,12 @@ import VeyrandiCore
 
 struct MacBookSyncView: View {
     let ledger: MacLedger
+    let covered: Bool
     let close: () -> Void
     @State private var input = ""
     @State private var revealed: NativeSyncRecoveryKit?
     @State private var code: CGImage?
+    @State private var codes: NativeSyncKitCodes?
     @State private var confirmation = ""
     @State private var confirmingOff = false
 
@@ -22,7 +24,7 @@ struct MacBookSyncView: View {
                             Text(verbatim: book.name).tag(book.spaceID)
                         }
                     }
-                    .disabled(ledger.changingBook || revealed != nil)
+                    .disabled(ledger.changingBook || ledger.retentionUnknown || revealed != nil)
                     .accessibilityIdentifier("bookPicker")
                 }
                 if let revealed {
@@ -35,6 +37,9 @@ struct MacBookSyncView: View {
                     enrollment
                 }
                 if let failure = ledger.syncFailure { syncFailure(failure) }
+                if revealed == nil, ledger.cloudAvailable, let care = ledger.care {
+                    MacSyncCareView(care: care, status: ledger.status, message: message)
+                }
             } header: {
                 Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
             }
@@ -45,12 +50,28 @@ struct MacBookSyncView: View {
             }
         }
         .formStyle(.grouped)
-        .task(id: revealed) { code = revealed?.qrCode }
+        .task(id: ledger.status) {
+            guard revealed == nil, ledger.cloudAvailable, let care = ledger.care else { return }
+            await care.load(ledger.status)
+        }
+        .sheet(isPresented: removalShown) {
+            if !covered, let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }
+        }
+        .task(id: revealed) {
+            code = revealed?.qrCode
+            codes = nil
+            if let revealed { codes = await ledger.care?.codes(of: revealed) }
+        }
         .confirmationDialog("Turn off iCloud sync on this Mac?", isPresented: $confirmingOff) {
             Button("Turn off", role: .destructive) { Task { await ledger.disable() } }
+                .accessibilityIdentifier("mac.sync.disable.confirm")
         } message: {
             Text("Your book stays on this Mac and in iCloud. Keep your recovery kit to reconnect.")
         }
+    }
+
+    private var removalShown: Binding<Bool> {
+        Binding(get: { !covered && ledger.care?.removal != nil }, set: { _ in })
     }
 
     @ViewBuilder private var enrollment: some View {
@@ -67,7 +88,7 @@ struct MacBookSyncView: View {
             input = ""
             Task { await ledger.join(kit) }
         }
-        .disabled(input.isEmpty)
+        .disabled(input.isEmpty || ledger.retentionUnknown)
     }
 
     @ViewBuilder private var enabled: some View {
@@ -86,7 +107,9 @@ struct MacBookSyncView: View {
                 revealed = await ledger.kit()
             }
         }
+        .accessibilityIdentifier("mac.sync.showKit")
         Button("Turn off on this Mac", role: .destructive) { confirmingOff = true }
+            .accessibilityIdentifier("mac.sync.disable")
     }
 
     @ViewBuilder private func recovery(_ kit: NativeSyncRecoveryKit) -> some View {
@@ -96,19 +119,29 @@ struct MacBookSyncView: View {
                 .padding(16).background(.white).frame(maxWidth: .infinity)
         }
         Text("Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.")
-        Text(verbatim: kit.text).font(.body.monospaced())
+        Text(verbatim: kit.text).font(.body.monospaced()).accessibilityIdentifier("mac.sync.kit")
+        if let codes {
+            LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(.body.monospaced()) }
+                .accessibilityIdentifier("mac.sync.kitCode")
+            LabeledContent("Copy check") { Text(verbatim: codes.copyCheck.text).font(.body.monospaced()) }
+        }
+        if ledger.care?.question != nil {
+            Text("This is the kit of the copy of this device. It is not the answer to the question on this device.")
+        }
         Button("Copy") { Self.copy(kit.text) }
             .accessibilityLabel(Text("Copy the recovery kit"))
             .accessibilityInputLabels([Text("Copy"), Text("Copy the recovery kit")])
-        SecureField("Last 6 characters", text: $confirmation)
+        SecureField("Last 6 characters", text: $confirmation).accessibilityIdentifier("mac.sync.kitCheck")
         Button("Done") {
             revealed = nil; confirmation = ""
             Self.clearCopy()
         }
         .disabled(confirmation != String(kit.text.suffix(6)))
+        .accessibilityIdentifier("mac.sync.kitDone")
     }
 
     private static var copied: Int?
+    private static var copyTimer: Task<Void, Never>?
     private static var quitting: (any NSObjectProtocol)?
 
     private static func copy(_ text: String) {
@@ -122,16 +155,18 @@ struct MacBookSyncView: View {
                 forName: NSApplication.willTerminateNotification, object: nil, queue: .main
             ) { _ in MainActor.assumeIsolated { clearCopy() } }
         }
-        Task {
-            try? await Task.sleep(for: .seconds(120))
+        copyTimer?.cancel()
+        copyTimer = Task {
+            do { try await Task.sleep(for: .seconds(120)) } catch { return }
             clearCopy()
         }
     }
 
     private static func clearCopy() {
-        guard let copied, NSPasteboard.general.changeCount == copied else { return }
-        NSPasteboard.general.clearContents()
-        Self.copied = nil
+        copyTimer?.cancel()
+        copyTimer = nil
+        if let copied, NSPasteboard.general.changeCount == copied { NSPasteboard.general.clearContents() }
+        copied = nil
     }
 
     private func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {
@@ -172,7 +207,36 @@ struct MacBookSyncView: View {
         case .notRebuildable: "This book cannot be rebuilt from its command history."
         case .accessEnded: "This device no longer has access."
         case .storageFull: "Free some storage and try again."
+        default: removalMessage(error)
+        }
+    }
+}
+
+extension MacBookSyncView {
+    private func removalMessage(_ error: NativeSyncError) -> LocalizedStringKey {
+        switch error {
+        case .stopStored: "Sync is stopped on this device. Your records stay here."
+        case .removalNotDone: "The device was not removed. The recovery kit that was shown is not valid."
+        case .removalNotComplete: "The removal is not complete. Connect to the internet and try again."
+        case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
+        case .heldKit, .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued: kitMessage(error)
         default: "Could not sync. Check the connection and try again."
+        }
+    }
+
+    private func kitMessage(_ error: NativeSyncError) -> LocalizedStringKey {
+        switch error {
+        case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
+        case .wrongKitCode: "This kit code does not match. Check it on the device that shows it and try again."
+        case .wholeKitNeeded: "Enter the whole recovery kit. A kit code is not enough here."
+        case .twoCopies: "This kit opens more than one copy in iCloud. Enter the whole recovery kit."
+        case .copyNotOpen:
+            "A copy in iCloud is not open. A device of that copy must write its key records, then try again."
+        default:
+            """
+            This copy does not continue the copy of this device. Use Start again on this Mac, then join with the \
+            newest kit.
+            """
         }
     }
 }

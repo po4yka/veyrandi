@@ -11,10 +11,16 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
+        @FocusState private var focused: Bool
         @State private var statementText = ""
         @State private var pending: (command: LedgerCommand, basis: CalculationReadBasis, at: Date)?
-        @State private var date = Date()
+        @State private var date: Date
         @State private var failed = false
+
+        init(unit: AccountUnit, now: Date) {
+            self.unit = unit
+            _date = State(initialValue: now)
+        }
 
         private var reference: ScopedReference<AccountUnit> { .init(spaceID: unit.metadata.spaceID, id: unit.id) }
 
@@ -23,27 +29,13 @@
                 let statement = LocalizedMoneyInput.money(statementText, currency: unit.currency, locale: locale)
             else { return nil }
             return book.reconcileIfAvailable(
-                unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
+                unit: reference, asOf: day, statement: statement, at: ledger.instant(referenceDate))
         }
 
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    inputSection
-                    if let check, let difference = check.differenceIfAvailable, !hidden {
-                        checkSection(balance: check.ledger, difference: difference)
-                    }
-                    if let book = ledger.book, !hidden {
-                        NativeReconciliationHistory(
-                            records: book.reconciliations.filter { $0.accountUnit == reference })
-                    }
-                    if failed {
-                        Text.shell(
-                            ledger.failure == .unknownOutcome
-                                ? "The outcome is not confirmed. Check the original receipt before retrying."
-                                : "Changes were not saved"
-                        ).foregroundStyle(Lumen.secondaryInk)
-                    }
+                    content
                 }
                 .navigationTitle(Text.shell("Reconcile")).toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -52,34 +44,85 @@
                             dismiss()
                         } label: {
                             Text.shell("Cancel")
+                        }.disabled(ledger.isSaving)
+                    }
+                    if focused {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                focused = false
+                            } label: {
+                                Text.shell("Done")
+                            }
                         }
                     }
-                    ToolbarItem(placement: .confirmationAction) {
+                }
+                .safeAreaBar(edge: .bottom) {
+                    if !hidden {
                         Button {
                             Task { await save() }
                         } label: {
-                            if check?.differenceIfAvailable?.isZero ?? true {
-                                Text.shell("Done")
-                            } else {
-                                Text.shell("Record adjustment")
-                            }
+                            Text.shell(check?.differenceIfAvailable?.isZero ?? true ? "Done" : "Record adjustment")
+                                .font(.body.weight(.medium)).frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .disabled((check == nil && pending == nil) || ledger.isSaving)
+                        .lumenPrimaryAction()
+                        .disabled((check?.differenceIfAvailable == nil && pending == nil) || ledger.isSaving)
                         .accessibilityIdentifier("native.account.reconcile.save")
+                        .padding()
                     }
                 }
             }
-            .onAppear { date = NativeFinancialDay.instant(referenceDate) }
+            .interactiveDismissDisabled(ledger.isSaving)
+            .onAppear { date = ledger.instant(referenceDate) }
+        }
+
+        @ViewBuilder private var content: some View {
+            if hidden {
+                Text.shell("Show amounts to compare the balances before you reconcile.")
+                    .accessibilityIdentifier("native.account.reconcile.hidden")
+            } else {
+                inputSection
+            }
+            if let check, let difference = check.differenceIfAvailable, !hidden {
+                checkSection(balance: check.ledger, difference: difference)
+            }
+            if let book = ledger.book, !hidden {
+                NativeReconciliationHistory(
+                    records: book.reconciliations.filter { $0.accountUnit == reference })
+            }
+            if failed {
+                Text.shell(
+                    ledger.failure == .unknownOutcome
+                        ? "The outcome is not confirmed. Check the original receipt before retrying."
+                        : "Changes were not saved"
+                ).foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
         private var inputSection: some View {
             Section {
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
-                TextField(text: $statementText) { Text.shell("Statement balance").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad).monospacedDigit()
-                    .accessibilityIdentifier("native.account.reconcile.statement")
-            } footer: {
-                Text(verbatim: unit.currency.code)
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        TextField(text: $statementText) { Text(verbatim: "0") }
+                            .keyboardType(.numbersAndPunctuation).monospacedDigit().multilineTextAlignment(.trailing)
+                            .focused($focused)
+                            .accessibilityLabel(Text.shell("Statement balance"))
+                            .accessibilityIdentifier("native.account.reconcile.statement")
+                        Text(verbatim: unit.currency.code)
+                    }
+                } label: {
+                    Text.shell("Statement balance")
+                }
+                if !statementText.isEmpty && check == nil {
+                    Text.shell("Check the statement balance and date.")
+                }
+            } header: {
+                if let book = ledger.book,
+                    let account = NativeAccountUnitLabel.textIfInBook(
+                        for: reference, in: book, hidden: hidden, locale: locale)
+                {
+                    Text(verbatim: account)
+                }
             }
             .disabled(pending != nil)
         }
@@ -92,17 +135,15 @@
                 } label: {
                     Text.shell("Book balance")
                 }
-                LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(difference)).monospacedDigit()
-                        .accessibilityIdentifier("native.account.reconcile.difference").foregroundStyle(
-                            Lumen.secondaryInk)
-                } label: {
-                    Label {
-                        Text.shell("Difference")
-                    } icon: {
-                        Image(systemName: difference.isZero ? "checkmark.circle" : "equal.circle")
-                    }
+                VStack(spacing: 8) {
+                    BalanceComparison(matches: difference.isZero)
+                    Text(verbatim: Localizer(locale: locale).money(difference, signed: !difference.isZero))
+                        .font(Lumen.figureFont(26, weight: .semibold, relativeTo: .title2))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.account.reconcile.difference")
+                    Text.shell("Difference").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }
+                .frame(maxWidth: .infinity)
             } footer: {
                 if difference.isZero {
                     Text.shell("The book matches the statement.")
@@ -113,10 +154,10 @@
         }
 
         private func save() async {
-            guard !ledger.isSaving else { return }
+            guard !hidden, !ledger.isSaving else { return }
             if pending == nil {
                 guard let check, let read = ledger.financialRead else { return }
-                let stamp = NativeFinancialDay.instant(referenceDate)
+                let stamp = ledger.instant(referenceDate)
                 do {
                     let review = try NativeAccountManagement.reconcile(
                         reference, asOf: check.cutoff, statement: check.statement, book: read.ledger,
@@ -134,6 +175,23 @@
                 failed = true
                 if ledger.failure != .unknownOutcome { self.pending = nil }
             }
+        }
+    }
+
+    private struct BalanceComparison: View {
+        let matches: Bool
+        @Environment(\.accessibilityReduceMotion) private var reduced
+
+        var body: some View {
+            ZStack {
+                Capsule().frame(width: matches ? 0 : 78, height: 1)
+                Circle().frame(width: 7, height: 7).offset(x: matches ? 0 : -44)
+                Circle().strokeBorder(lineWidth: 2).frame(width: 14, height: 14)
+                    .offset(x: matches ? 0 : 44)
+            }
+            .foregroundStyle(Lumen.secondaryInk)
+            .animation(reduced ? nil : Motion.settle(Motion.fast), value: matches)
+            .accessibilityHidden(true)
         }
     }
 #endif

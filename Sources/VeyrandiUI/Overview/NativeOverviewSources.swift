@@ -4,55 +4,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeOverviewSourceRecords: View {
-        @Environment(\.nativeOverviewRouteRoot) var routeRoot
-        let eventIDs: Set<EntityID<LedgerEvent>>
-        let title: String
-        var category: OverviewRoute.CategorySelector?
-        @Environment(NativeLedgerSession.self) var ledger
-        @Environment(\.locale) var locale
-
-        private var titleChip: SummaryChip? {
-            guard let category, !category.isOther else { return nil }
-            guard let id = category.categoryID else {
-                return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
-            }
-            guard let stored = ledger.book?.catalog.categories.first(where: { $0.id.rawValue == id }) else {
-                return nil
-            }
-            return .init(
-                kind: .category(stored.id, color: OverviewColors.category(stored.color)), name: stored.name,
-                glyph: stored.icon.rawValue)
-        }
-        var events: [LedgerEvent] {
-            (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }
-                .sorted { $0.dates.financialDate > $1.dates.financialDate }
-        }
-
-        var body: some View {
-            let events = events
-            return List {
-                if let titleChip { NativeTitleChip(chip: titleChip) }
-                if events.isEmpty {
-                    Text.shell("No matching records").lumenOpenRows()
-                }
-                ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                    NavigationLink(
-                        value: ShellRoute.transactionEvent(
-                            root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
-                    ) {
-                        NativeTransactionRow(event: event)
-                    }
-                    .accessibilityIdentifier("native.overview.source." + event.id.rawValue.uuidString)
-                    .lumenListRow(.init(index: index, count: events.count))
-                }
-            }
-            .lumenPage()
-            .navigationTitle(Text.shell(LocalizedStringKey(title))).toolbarTitleDisplayMode(.inline)
-            .accessibilityIdentifier("native.overview.sources")
-        }
-    }
-
     struct NativeOverviewDaysList: View {
         @Environment(\.nativeOverviewRouteRoot) var routeRoot
         let snapshot: NativeOverviewSnapshot
@@ -63,8 +14,7 @@
         @Environment(\.locale) var locale
         @Figures private var figures
         var body: some View {
-            let time = NativeOverviewReadoutTime(snapshot, basis: figures.basis)
-            return LumenList {
+            LumenList {
                 Text(
                     verbatim: OverviewPresentation.period(
                         weekly ? snapshot.week.period : snapshot.query.period, locale: locale
@@ -76,14 +26,14 @@
                 ) { day in
                     if weekly {
                         NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
-                            dayLabel(day, time: time)
+                            dayLabel(day)
                         }
                     } else {
                         Button {
                             snapshots?.selectedDay = day.date
                             dismiss()
                         } label: {
-                            dayLabel(day, time: time)
+                            dayLabel(day)
                         }
                     }
                 }
@@ -91,20 +41,22 @@
             .navigationTitle(Text.shell(weekly ? "Week" : "Daily expense")).toolbarTitleDisplayMode(.inline)
         }
 
-        private func dayLabel(_ day: NativeOverviewDay, time: NativeOverviewReadoutTime?) -> some View {
+        private func dayLabel(_ day: NativeOverviewDay) -> some View {
             HStack {
                 if let date = NativeFinancialDay.display(day.date) {
                     Text(date, format: .dateTime.weekday().day().month())
                 }
                 Spacer()
                 OverviewAmount(
-                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil, estimated: day.isEstimated,
-                    time: day.complete ? time?.day(day.date, figures)?.first : nil)
+                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
+                    estimated: day.expenseEstimated,
+                    time: day.time(figures)?.spent)
             }
         }
     }
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
+        let showHistory: Bool
         let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
@@ -146,6 +98,12 @@
                     .padding(.top, 8)
                 }
                 addAccount
+                if showHistory {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) {
+                        Text.shell("Net worth history").frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("native.overview.tile.netWorth")
+                }
             }
         }
 
@@ -164,7 +122,7 @@
             Button {
                 shell.open(.accountUnit(root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
             } label: {
-                LumenAccountRow(book: book, unit: unit, cutoff: snapshot.query.today).lumenUnitPhase()
+                NativeOverviewAccountRow(book: book, unit: unit, cutoff: snapshot.query.today).lumenUnitPhase()
             }
             .buttonStyle(.lumenRowPress)
             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")

@@ -70,11 +70,11 @@
         private func open() {
             if opened != nil { return record() }
             guard let goal, let source = goals.first(where: { $0.goal.id == goal })?.source,
-                let today = NativeFinancialDay.current(referenceDate)
+                let today = ledger.financialDay(referenceDate)
             else { return }
             let value = NativeMoveToGoalRoute(
                 input: .init(goal: source, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier),
-                opened: Date())
+                opened: ledger.now())
             opened = value
             route = value
         }

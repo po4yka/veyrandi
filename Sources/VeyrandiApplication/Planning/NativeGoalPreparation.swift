@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -98,6 +97,12 @@ public enum NativeGoalPreparation {
     public static func prepare(
         _ input: NativeGoalInput, amount: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeGoalPrepared {
+        try trial(input, amount: amount, read: read, deviceID: deviceID, at: instant).prepared
+    }
+
+    static func trial(
+        _ input: NativeGoalInput, amount: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
+    ) throws -> (prepared: NativeGoalPrepared, book: LedgerBook) {
         let currency = try requireValid(input, amount: amount, read: read)
         let targetMetadata = try RecordMetadata(
             spaceID: input.spaceID, createdAt: input.original?.target.metadata.createdAt ?? instant,
@@ -125,9 +130,10 @@ public enum NativeGoalPreparation {
         guard let acceptedGoal = trial.book.planning.goals.first(where: { $0.id == goal.id }),
             let acceptedTarget = trial.book.planning.targets.first(where: { $0.id == target.id })
         else { throw DomainValidationError.missingReference("prepared goal") }
-        return try .init(
+        let prepared = try NativeGoalPrepared(
             command: command, expectedBasis: read.basis,
             source: .init(goal: acceptedGoal, target: acceptedTarget))
+        return (prepared, trial.book)
     }
     private static func requireValid(_ input: NativeGoalInput, amount: Money, read: FinancialEngineRead) throws
         -> Currency
@@ -172,7 +178,7 @@ public enum NativeGoalPreparation {
             input.monthlyContribution?.amount.canonicalString ?? "no-monthly",
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
 }

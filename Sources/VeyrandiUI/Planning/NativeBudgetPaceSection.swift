@@ -33,7 +33,7 @@
         }
 
         private var current: BudgetPeriod? {
-            NativeFinancialDay.current(referenceDate).flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
+            ledger.financialDay(referenceDate).flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
         }
 
         private var period: BudgetPeriod? {
@@ -54,14 +54,14 @@
             }
             .task(
                 id: LoadKey(
-                    basis: ledger.financialRead?.basis, period: nil, today: NativeFinancialDay.current(referenceDate))
+                    basis: ledger.financialRead?.basis, period: nil, today: ledger.financialDay(referenceDate))
             ) {
                 await loadBounds()
             }
             .task(
                 id: LoadKey(
                     basis: ledger.financialRead?.basis, period: period?.id,
-                    today: NativeFinancialDay.current(referenceDate), rates: currency?.value?.activeRates ?? [])
+                    today: ledger.financialDay(referenceDate), rates: currency?.value?.activeRates ?? [])
             ) {
                 await load()
             }
@@ -71,7 +71,7 @@
             if slow || (pace == nil && !failed) {
                 ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("native.chart.budgetPace.loading")
             } else if let pace {
-                NativeBudgetPaceChart(pace: pace)
+                NativeBudgetPaceChart(pace: pace, today: ledger.financialDay(referenceDate))
                 daysLink(pace)
             } else {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -98,7 +98,7 @@
                 failed = false
                 return
             }
-            guard let today = NativeFinancialDay.current(referenceDate), let period else {
+            guard let today = ledger.financialDay(referenceDate), let period else {
                 pace = nil
                 paceID = nil
                 failed = true
@@ -134,7 +134,7 @@
         }
 
         private func loadBounds() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 bounds = nil
                 return
             }
@@ -146,6 +146,7 @@
 
     struct NativeBudgetPaceDaysList: View {
         let pace: NativeBudgetPace
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
@@ -177,23 +178,28 @@
         }
 
         private func times(
-            _ day: NativeBudgetPace.Day, in time: NativeBudgetTime?
+            _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
-            guard let time, let index = pace.days.firstIndex(of: day), time.cumulative.indices.contains(index) else {
-                return nil
-            }
-            let previous = index > 0 ? time.cumulative[index - 1] : ExactRational.zero
-            guard
-                let spent = figures.text(
-                    NativeFigure(.hours(NativeLifeTime.difference(time.cumulative[index], previous)), as: .level)),
-                let total = figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level))
+            guard let today,
+                let times = figures.block({ basis in
+                    basis.budget(pace, today: today, after: day).map { time in
+                        FigureBlock(entries: [
+                            FigureEntry(
+                                hours: time.spending, money: day.spending.value, as: .level,
+                                estimated: day.spendingFigure?.isEstimated == true),
+                            FigureEntry(
+                                hours: time.spent, money: day.cumulative.value, as: .level,
+                                estimated: day.cumulativeFigure.isEstimated),
+                        ])
+                    }
+                })
             else { return nil }
-            return (spent, total)
+            return (times[0].text, times[1].text)
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {
-            let spending = NativeBudgetFigure(day.spending)
-            let time = times(day, in: figures.basis.flatMap { pace.time(in: $0, today: pace.today ?? pace.period.end) })
+            let spending = day.spendingFigure
+            let time = times(day)
             let wide = textSize.isAccessibilitySize
             let layout =
                 wide

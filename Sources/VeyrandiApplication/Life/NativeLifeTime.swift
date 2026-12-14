@@ -47,20 +47,6 @@ public struct NativeLifeTime: Hashable, Sendable {
     public let basis: LifeTimeBasis
     public let rates: [ExchangeRateBasis]
 
-    public init?(settings: NativePurchaseSettings, jobs: [NativeJob], rates: [ExchangeRateBasis]?) {
-        if let id = settings.payJob, let job = jobs.first(where: { $0.id == id && !$0.archived }) {
-            basis = .job(
-                job.terms.map {
-                    LifeTimePayTerms(starts: $0.starts, definition: $0.definition, referenceHours: $0.referenceHours)
-                })
-        } else if let rate = settings.payPerHour {
-            basis = .rate(rate)
-        } else {
-            return nil
-        }
-        self.rates = rates ?? []
-    }
-
     public func equivalent(
         of amount: Money, on date: FinancialDate
     ) throws -> Result<LifeTimeEquivalent, LifeTimeGap> {
@@ -120,7 +106,7 @@ public struct NativeLifeTime: Hashable, Sendable {
         var expense: ExactRational? = .zero
         var categories: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
         for part in parts {
-            let time = hours(part.amount, in: part.currency, on: part.date)
+            let time = hours(part.amount, in: part.currency, on: part.valuation)
             switch part.kind {
             case .income:
                 income = Self.sum(income, time)
@@ -161,16 +147,18 @@ public struct NativeLifeTimePart: Hashable, Sendable {
     public let amount: ExactRational
     public let currency: Currency
     public let date: FinancialDate
+    public let valuation: FinancialDate
     public let category: EntityID<VeyrandiCore.Category>?
 
     public init(
-        kind: Kind, amount: ExactRational, currency: Currency, date: FinancialDate,
+        kind: Kind, amount: ExactRational, currency: Currency, date: FinancialDate, valuation: FinancialDate? = nil,
         category: EntityID<VeyrandiCore.Category>? = nil
     ) {
         self.kind = kind
         self.amount = amount
         self.currency = currency
         self.date = date
+        self.valuation = valuation ?? date
         self.category = category
     }
 

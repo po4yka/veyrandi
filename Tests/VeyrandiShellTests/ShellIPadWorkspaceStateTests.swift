@@ -89,17 +89,26 @@ struct ShellIPadWorkspaceStateTests {
     @Test("A removed record closes, an active one stays, and a page above it stays")
     func closeRemoved() {
         let state = state()
+        var lookups: [UUID] = []
+        state.closeOpenRecord {
+            lookups.append($0); return false
+        }
+        #expect(lookups.isEmpty)
         state.openRecord(spaceID: space, eventID: chosen)
-        state.closeOpenRecord(unlessActive: [chosen])
+        state.closeOpenRecord { id in
+            lookups.append(id)
+            return id == chosen
+        }
+        #expect(lookups == [chosen])
         #expect(state.openRecordID == chosen)
 
-        state.closeOpenRecord(unlessActive: [newest])
+        state.closeOpenRecord { $0 == newest }
         #expect(state.openRecordID == nil)
         #expect(state.path(for: .transactions).isEmpty)
 
         state.openRecord(spaceID: space, eventID: chosen)
         state.setRecordPanePath([calendar])
-        state.closeOpenRecord(unlessActive: [newest])
+        state.closeOpenRecord { $0 == newest }
         #expect(state.path(for: .transactions) == [calendar])
     }
 

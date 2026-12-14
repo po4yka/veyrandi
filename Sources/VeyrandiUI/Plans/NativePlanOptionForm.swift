@@ -8,6 +8,7 @@
         let plan: NativePlan
         let option: NativePlanOption?
         @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @State private var name: String
@@ -25,8 +26,13 @@
             life?.book?.plans.first { $0.id == plan.id }?.options.first { $0.id == option?.id }
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [name]
+        }
+
         var body: some View {
             NativePlanEditor(
+                draft: draftValues,
                 title: option == nil ? "Add an option" : "Edit option", message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {
@@ -105,7 +111,7 @@
             }
             message = nil
             let id = option?.id
-            return await life.updatePlan(plan.id) { plan in
+            return await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 if let id {
                     if let index = plan.options.firstIndex(where: { $0.id == id }) {
                         plan.options[index].name = trimmed
@@ -118,7 +124,7 @@
 
         private func remove() async {
             guard let life, let id = option?.id else { return }
-            let removed = await life.updatePlan(plan.id) { plan in
+            let removed = await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 plan.options.removeAll { $0.id == id }
                 if plan.selectedOption == id { plan.selectedOption = nil }
                 for index in plan.scenarios.indices where plan.scenarios[index].option == id {

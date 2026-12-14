@@ -2,6 +2,13 @@ import Testing
 import VeyrandiCore
 
 struct LongevityEngineTests {
+    @Test func anUnrepresentableOpenAgeEstimateIsUnavailable() throws {
+        let result = try LongevityEngine.estimate(
+            profile: LongevityFixture.profile(age: 99), tables: [LongevityFixture.table(openRate: 1e-20)],
+            models: [], on: LongevityFixture.day())
+        #expect(result == .failure(.ageOutsideTable))
+    }
+
     private func estimate(
         _ profile: LongevityProfile?, table: LifeTable? = nil, models: [LongevityModel] = []
     ) throws -> Result<LongevityEstimate, LongevityGap> {

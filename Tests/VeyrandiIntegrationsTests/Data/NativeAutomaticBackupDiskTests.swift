@@ -21,7 +21,10 @@ struct NativeAutomaticBackupDiskTests {
         let disk = NativeAutomaticBackupDisk(directory: directory, codes: vault)
         let sealed = try backup()
         let kept = try await disk.keep(sealed, at: Date(timeIntervalSince1970: 1_000))
-        try await disk.save(.init(enabled: true, lastBackup: Date(timeIntervalSince1970: 1_000)))
+        try await disk.updateSettings {
+            $0.enabled = true
+            $0.lastBackup = Date(timeIntervalSince1970: 1_000)
+        }
         let reopened = NativeAutomaticBackupDisk(directory: directory, codes: vault)
         #expect(try await reopened.backups() == [kept])
         #expect(try Data(contentsOf: kept.url) == sealed.bytes)

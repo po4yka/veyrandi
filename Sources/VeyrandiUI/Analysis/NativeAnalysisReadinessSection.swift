@@ -8,6 +8,17 @@
         let recover: (NativeAnalysisRecovery) -> Void
         var openRuns: (() -> Void)?
 
+        private var languagePicker: some View {
+            Picker(selection: $language) {
+                Text.shell("English").tag(NativeAnalysisLanguage.english)
+                Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
+            } label: {
+                Text.shell("Analysis language")
+            }
+            .accessibilityIdentifier("native.analysis.language")
+            .disabled(session.isLoading || session.isRunning)
+        }
+
         var body: some View {
             Section {
                 route
@@ -19,14 +30,7 @@
                     }
                     .accessibilityIdentifier("native.analysis.runs")
                 }
-                Picker(selection: $language) {
-                    Text.shell("English").tag(NativeAnalysisLanguage.english)
-                    Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
-                } label: {
-                    Text.shell("Analysis language")
-                }
-                .accessibilityIdentifier("native.analysis.language")
-                .disabled(session.isLoading || session.isRunning)
+                languagePicker
                 if let readiness = session.readiness {
                     switch readiness {
                     case .available(let info):
@@ -37,6 +41,15 @@
                     case .unavailable(let reason):
                         Text.shell(LocalizedStringKey(reason.readinessKey))
                             .accessibilityIdentifier("native.analysis.readiness")
+                        if reason == .unsupportedLanguage, language == .russian {
+                            Button {
+                                language = .english
+                            } label: {
+                                Text.shell("Try English")
+                            }
+                            .disabled(session.isLoading || session.isRunning)
+                            .accessibilityIdentifier("native.analysis.tryEnglish")
+                        }
                         if reason.statesRoutePromise, session.recovery == nil {
                             Text.shell("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
                         }

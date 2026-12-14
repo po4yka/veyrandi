@@ -49,8 +49,8 @@ public enum LifeCalculationEngine {
     ) throws -> FinancialCalculationResult<WorkPayTotals> {
         try read.context.requireCurrent(currentReadBasis)
         try read.job.metadata.require(spaceID: read.context.basis.spaceID)
-        try PlanningValidation.unique(read.terms.map(\.id))
-        try PlanningValidation.unique(read.entries.map { $0.shift.id })
+        try DomainValidation.unique(read.terms.map(\.id))
+        try DomainValidation.unique(read.entries.map { $0.shift.id })
         guard read.entries.count <= 10000 else { throw DomainValidationError.outOfRange("work entries") }
         for term in read.terms {
             try term.metadata.require(spaceID: read.context.basis.spaceID)

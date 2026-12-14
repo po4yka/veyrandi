@@ -17,6 +17,15 @@ struct NativeGoalPreparationTests {
         #expect(input.currency == nil)
         let deadline = try fixture.day.adding(days: 90)
         input.name = "Trip"; input.currency = .eur; input.deadline = deadline
+        let draft = NativeDraftProjection.goal(input, try Money("300", currency: .eur))
+        let preview = try draft.evaluate(
+            read: read, today: fixture.day, rates: [], deviceID: fixture.device, at: fixture.instant)
+        guard case .progress(let percent, let estimated) = preview else {
+            Issue.record("Expected a goal projection")
+            return
+        }
+        #expect(percent.isZero && !estimated)
+        #expect(read.ledger.planning.goals.isEmpty)
         let prepared = try NativeGoalPreparation.prepare(
             input, amount: Money("300", currency: .eur), read: read, deviceID: fixture.device, at: fixture.instant)
         #expect(prepared.command.identity.operationID == input.operationID)

@@ -35,7 +35,7 @@ struct DepositReturnCashTests {
             metadata: fixture.metadata, component: .init(spaceID: space, id: component.id), unit: fixture.unit,
             amount: Money(eur, currency: .eur))
         return try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day),
+            metadata: fixture.metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement],
                 annotations: .init(
@@ -107,7 +107,7 @@ struct DepositReturnCashTests {
                 amount: Money(amount, currency: .eur))
         }
         let withFee = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day),
+            metadata: fixture.metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [fee, exposure], movements: movements, annotations: .init(conversionRates: [rate])))
         let over = try event(.depositReturn, usd: "100", eur: "96.50", rates: [rate], settles: withFee)

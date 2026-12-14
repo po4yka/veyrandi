@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -9,7 +10,7 @@ struct DepositCaptureTests {
         let unit: ScopedReference<AccountUnit>
 
         init() throws {
-            metadata = try RecordMetadata(spaceID: SpaceID())
+            metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
             unit = ScopedReference(spaceID: metadata.spaceID, id: EntityID())
         }
 

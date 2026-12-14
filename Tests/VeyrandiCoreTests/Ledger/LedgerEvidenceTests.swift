@@ -74,7 +74,10 @@ struct LedgerEvidenceTests {
         }
         let split = try ClassificationSplit(metadata: fixture.metadata, component: firstRef, amount: amount)
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            metadata: fixture.metadata,
+            dates: .init(
+                financialDate: FinancialDate(year: 2026, month: 10, day: 3),
+                recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [first, second], movements: movements, classifications: [split]))
         let eventRef = ScopedReference<LedgerEvent>(spaceID: space, id: event.id)
         let splitRef = ScopedReference<ClassificationSplit>(spaceID: space, id: split.id)

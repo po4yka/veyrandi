@@ -17,23 +17,10 @@
         }
     }
 
-    enum NativeTripTravel {
-        static func unit(
-            _ tripID: UUID, trips: [NativeOverviewTrip]?, book: LedgerBook?
-        ) -> ScopedReference<AccountUnit>? {
-            guard let currency = trips?.first(where: { $0.id == tripID })?.extras.travelCurrency,
-                let unit = book?.units.first(where: { unit in
-                    unit.currency == currency && unit.metadata.state.isActive
-                        && book?.accounts.contains { $0.id == unit.account.id && $0.metadata.state.isActive } == true
-                })
-            else { return nil }
-            return .init(spaceID: unit.metadata.spaceID, id: unit.id)
-        }
-    }
-
     struct NativeTripTravelTotal: View {
         let spent: Money
         let travel: Currency?
+        let today: FinancialDate?
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
 
@@ -61,7 +48,7 @@
         }
 
         private func conversion(to target: Currency) -> NativeConversion? {
-            guard let today = NativeFinancialDay.from(Date()) else { return nil }
+            guard let today else { return nil }
             return NativeCurrencyConverter.conversionIfAvailable(
                 spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
         }

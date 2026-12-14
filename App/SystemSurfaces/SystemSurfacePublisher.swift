@@ -31,13 +31,21 @@ final class SystemSurfacePublisher {
     }
 
     func invalidate() {
-        task?.cancel()
+        let previous = task
+        previous?.cancel()
         SystemSurfaceSnapshotWriter.invalidate(reload: reload)
         let lifeTime = self.lifeTime
-        let background = UIApplication.shared.beginBackgroundTask(withName: "life-time revoke")
-        task = Task {
-            await lifeTime.revoke()
+        var background = UIBackgroundTaskIdentifier.invalid
+        let end: @MainActor @Sendable () -> Void = {
+            guard background != .invalid else { return }
             UIApplication.shared.endBackgroundTask(background)
+            background = .invalid
+        }
+        background = UIApplication.shared.beginBackgroundTask(withName: "life-time revoke", expirationHandler: end)
+        task = Task {
+            defer { end() }
+            await previous?.value
+            await lifeTime.revoke()
         }
     }
 
@@ -130,7 +138,10 @@ final class SystemSurfacePublisher {
                 content.budgets, spaceID: content.spaceID, appLocked: appLocked,
                 showAmounts: false)
             do {
-                try await warnings.send(over, locale: locale)
+                try await warnings.send(
+                    over, spaceID: content.spaceID,
+                    activeIDs: SystemSurfaceBudgetWarning.activeIDs(in: content.budgets),
+                    locale: locale)
             } catch {
                 NativeFailureLog.record("system surface budget warnings", error)
             }

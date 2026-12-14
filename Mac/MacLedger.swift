@@ -14,7 +14,12 @@ final class MacLedger {
     private(set) var openFailed = false
     private var repository: SwiftDataLedgerRepository?
     private var store: MacBookStore?
+    private var entrySession: MacEntrySession?
+    var pendingEntry: NativeReviewedLedgerCommand? { entrySession?.pendingEntry }
+    var retentionUnknown: Bool { entrySession?.retentionUnknown == true }
+    private(set) var recoveryFailed = false
     private var engine: NativeSyncEngine?
+    private(set) var care: NativeSyncCare?
     private(set) var books: [NativeLocalBook] = []
     private(set) var status = NativeSyncStatus.off
     private(set) var syncFailure: NativeSyncError?
@@ -25,6 +30,8 @@ final class MacLedger {
     @ObservationIgnored private var proposalRead = UUID()
     private var proposalReadFailed = false
     private var syncAfterSave = false
+    var syncPanel: UUID?
+    let monitoring = MacLedgerMonitoring()
 
     func open() async {
         guard read == nil, !busy else { return }
@@ -39,29 +46,30 @@ final class MacLedger {
     }
 
     private func load(_ registry: NativeLocalRegistryRead, from store: MacBookStore) async throws {
+        books = registry.books
         guard let book = registry.books.first(where: { $0.spaceID == registry.selectedSpaceID })
         else { throw DomainValidationError.missingReference("book") }
-        read = nil
+        await install(try await store.mount(book), from: store)
+    }
+
+    private func install(_ mount: MacBookStore.Mount, from store: MacBookStore) async {
         proposalRead = UUID()
         proposals = []
         imports = []
         proposalReadFailed = false
-        repository = nil
-        engine = nil
+        entrySession = MacEntrySession(mount: mount, deviceID: store.deviceID)
+        recoveryFailed = false
+        repository = mount.repository
+        engine = mount.engine
+        care = mount.engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
         status = .off
         syncFailure = nil
-        books = registry.books
-        do {
-            let repository = try await store.repository(for: book)
-            let current = try await repository.read(spaceID: book.spaceID)
-            self.repository = repository
-            engine = try store.engine(for: book.spaceID, repository: repository)
-            read = current
-            await refreshProposals()
-        } catch {
-            openFailed = true
-            throw error
-        }
+        openFailed = false
+        #if DEBUG
+            await store.prepareSynthetic(mount.engine)
+        #endif
+        read = mount.read
+        await refreshProposals()
         await reloadStatus()
     }
 
@@ -93,16 +101,69 @@ final class MacLedger {
     }
 
     func select(_ space: SpaceID) async {
-        guard !changingBook, let store, let read, space != read.ledger.spaceID else { return }
+        guard !changingBook, !retentionUnknown, let store, let read, space != read.ledger.spaceID,
+            let book = books.first(where: { $0.spaceID == space })
+        else { return }
         busy = true
         do {
             let review = try await store.registry.prepareSelection(spaceID: space, source: read.basis)
-            try await load(try await store.registry.select(review, at: Date()).registry, from: store)
+            let candidate = try await store.mount(book)
+            books = try await store.registry.select(review, at: Date()).registry.books
+            await install(candidate, from: store)
         } catch { record(error) }
         busy = false
         await sync()
     }
 
+    private func record(_ error: any Error) {
+        if !(error is CancellationError) { syncFailure = error as? NativeSyncError ?? .transport }
+    }
+}
+
+extension MacLedger {
+    func saveEntry(_ save: (MacEntrySession, FinancialEngineRead) async throws -> FinancialEngineRead)
+        async throws -> MacEntryInput.Submission
+    {
+        guard !changingBook, pendingEntry == nil, let session = entrySession, let read else {
+            throw DomainValidationError.conflict
+        }
+        busy = true
+        defer { busy = false }
+        do {
+            self.read = try await save(session, read)
+            scheduleEntrySync()
+            return .saved
+        } catch {
+            guard session.pendingEntry != nil else { throw error }
+            return .recovery
+        }
+    }
+
+    func resolveEntry(_ entry: NativeReviewedLedgerCommand, discard: Bool) async -> NativeReviewedCommandDisposition? {
+        guard !changingBook, let entrySession, discard || entry.basis.accessRevision == read?.basis.accessRevision
+        else { return nil }
+        busy = true
+        recoveryFailed = false
+        defer { busy = false }
+        do {
+            let result = try await entrySession.resolve(entry, discard: discard)
+            read = result.read
+            if result.disposition == .saved { scheduleEntrySync() }
+            return result.disposition
+        } catch {
+            recoveryFailed = true
+            return nil
+        }
+    }
+
+    private func scheduleEntrySync() {
+        guard status.enabled else { return }
+        syncAfterSave = true
+        Task { await sync() }
+    }
+}
+
+extension MacLedger {
     func enable() async -> NativeSyncRecoveryKit? {
         guard !changingBook, let engine else { return nil }
         busy = true
@@ -116,14 +177,14 @@ final class MacLedger {
     }
 
     func join(_ text: String) async {
-        guard !changingBook, let store, let engine else { return }
+        guard !changingBook, !retentionUnknown, let store, let engine else { return }
         busy = true
         do {
             let kit = try NativeSyncRecoveryKit(text: text)
             if kit.spaceID == engine.spaceID {
                 try await engine.join(kit)
             } else if let remote = try store.engine(for: kit.spaceID, repository: nil) {
-                let registry = try await store.registry.joinSyncedBook(kit, using: remote)
+                let registry = try await store.registry.joinSyncedBook(kit, using: remote, now: Date.init)
                 try await load(registry, from: store)
             }
             syncFailure = nil
@@ -131,13 +192,6 @@ final class MacLedger {
         } catch { record(error); busy = false; return }
         busy = false
         await sync()
-    }
-
-    func kit() async -> NativeSyncRecoveryKit? {
-        guard !changingBook, let engine else { return nil }
-        busy = true
-        defer { busy = false }
-        do { return try await engine.recoveryKit() } catch { record(error); return nil }
     }
 
     func disable() async {
@@ -175,55 +229,18 @@ final class MacLedger {
         } while syncAfterSave && status.enabled && !Task.isCancelled
     }
 
-    private func record(_ error: any Error) {
-        if !(error is CancellationError) { syncFailure = error as? NativeSyncError ?? .transport }
-    }
-
-    func saveAccount(name: String, opening: Money) async throws {
-        try await commit { read, device, instant, day in
-            guard read.ledger.accounts.isEmpty else { throw DomainValidationError.conflict }
-            return try NativeAccountSetup().command(
-                .init(name: name, type: .bank, opening: opening, date: day),
-                spaceID: read.ledger.spaceID, deviceID: device, instant: instant)
-        }
-    }
-
-    func saveExpense(amount: Money, note: String, source: ScopedReference<AccountUnit>) async throws {
-        try await commit { read, device, instant, day in
-            try source.require(spaceID: read.ledger.spaceID)
-            var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: day)
-            draft.source = source
-            draft.note = note
-            return try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: amount), read: read, deviceID: device, instant: instant
-            ).command
-        }
-    }
-
-    private func commit(
-        _ makeCommand: (FinancialEngineRead, UUID, Date, FinancialDate) throws -> LedgerCommand
-    ) async throws {
-        guard !busy, let read, let repository, let deviceID = store?.deviceID else {
-            throw DomainValidationError.conflict
-        }
+    func kit() async -> NativeSyncRecoveryKit? {
+        guard !changingBook, let engine else { return nil }
         busy = true
         defer { busy = false }
-        let instant = Date()
-        guard let day = try DomainTimeZone.day(of: instant, in: TimeZone.current) else {
-            throw DomainValidationError.invalidValue("financial date")
-        }
-        let command = try makeCommand(read, deviceID, instant, day)
-        let result = try await repository.commit(command, expectedBasis: read.basis, at: instant)
-        self.read = result.read
-        guard case .committed = result.application.result.outcome else { throw DomainValidationError.conflict }
-        if status.enabled {
-            syncAfterSave = true
-            Task { await sync() }
-        }
+        do { return try await engine.recoveryKit() } catch { record(error); return nil }
     }
-}
 
-extension MacLedger {
+    func refresh() async {
+        await reloadStatus()
+        await sync()
+    }
+
     var cloudAvailable: Bool { engine != nil }
     var changingBook: Bool { busy || syncing }
     var reviewUnavailable: Bool { bookReadFailed || proposalReadFailed }

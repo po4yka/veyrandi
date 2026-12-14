@@ -19,13 +19,17 @@
                 Button {
                     open = true
                 } label: {
-                    LabeledContent {
-                        Group {
-                            if let name { Text(verbatim: name) } else { Text.shell("Add location") }
+                    HStack {
+                        LabeledContent {
+                            Group {
+                                if let name { Text(verbatim: name) } else { Text.shell("Add location") }
+                            }
+                            .foregroundStyle(Lumen.secondaryInk)
+                        } label: {
+                            Text.shell("Location")
                         }
-                        .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Location")
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
+                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
                 }

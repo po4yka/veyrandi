@@ -2,6 +2,7 @@ public struct FinancialReportSelection: Hashable, Sendable {
     public var categories: Set<ScopedReference<Category>> = []
     public var includeDescendants = true
     public var accounts: Set<ScopedReference<Account>> = []
+    public var units: Set<ScopedReference<AccountUnit>> = []
     public var tags: Set<ScopedReference<Tag>> = []
     public var counterparties: Set<ScopedReference<Counterparty>> = []
     public var contexts: Set<ScopedReference<Context>> = []
@@ -37,7 +38,12 @@ public struct FinancialReportAssociations: Hashable, Sendable {
     }
 }
 public struct FinancialReportRead: Hashable, Sendable {
-    public let source: FinancialLedgerRead
+    public struct Source: Hashable, Sendable {
+        public let context: FinancialCalculationContext
+        public let ledger: LedgerBook
+    }
+
+    public let source: Source
     public let query: FinancialReportQuery
     public let associations: FinancialReportAssociations
     public var tagLinks: [TagLink] { associations.tagLinks }
@@ -46,7 +52,9 @@ public struct FinancialReportRead: Hashable, Sendable {
         source: FinancialLedgerRead, query: FinancialReportQuery,
         associations: FinancialReportAssociations = .init()
     ) {
-        self.source = source; self.query = query; self.associations = associations
+        self.source = .init(context: source.context, ledger: source.ledger)
+        self.query = query
+        self.associations = associations
     }
 }
 

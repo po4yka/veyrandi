@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiApplication
 import VeyrandiCore
 
 public struct NativeHistoryImportStore: Sendable {
@@ -7,8 +8,29 @@ public struct NativeHistoryImportStore: Sendable {
     public static let openLimit = 3
 
     let folder: URL
+    let grants: NativePersonalAPIStore
+    let now: @Sendable () -> Date
 
-    public init(folder: URL) { self.folder = folder }
+    public init(folder: URL, grants: NativePersonalAPIStore, now: @escaping @Sendable () -> Date) {
+        self.folder = folder
+        self.grants = grants
+        self.now = now
+    }
+
+    public func revoke(_ grant: NativePersonalAPIGrant, proposals: NativeAgentProposalStore, at instant: Date)
+        async throws
+    {
+        try await access {
+            try await proposals.revoke(grant: grant.id, at: instant)
+            let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            for id in names.compactMap(UUID.init(uuidString:)) {
+                guard let item = try header(id), item.grant == grant.id, item.submittedAt != nil,
+                    try decision(id) == nil
+                else { continue }
+                try save(NativeHistoryDecision(state: .rejected, resolvedAt: instant), in: id)
+            }
+        }
+    }
 
     public func all(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
         try await access { try entries(book: book) }
@@ -36,6 +58,24 @@ public struct NativeHistoryImportStore: Sendable {
         }
     }
 
+    func historyGrant(_ id: UUID, for book: UUID) throws -> NativePersonalAPIGrant {
+        let grant: NativePersonalAPIGrant
+        do { grant = try grants.grant(id: id) } catch NativePersonalAPIError.unknown {
+            throw NativeAgentToolError(.forbidden, "The grant cannot submit this history.")
+        }
+        guard grant.book == book, [.readAndPropose, .readAndEdit].contains(grant.scope) else {
+            throw NativeAgentToolError(.forbidden, "The grant cannot submit this history.")
+        }
+        return grant
+    }
+
+    func requireActiveGrant(_ id: UUID, for book: UUID) throws {
+        let grant = try historyGrant(id, for: book)
+        guard grant.revokedAt == nil, now() < grant.expiresAt else {
+            throw NativeAgentToolError(.forbidden, "The grant ended before submission.")
+        }
+    }
+
     func entries(book: UUID, resolvedRows: Bool = true) throws -> [NativeHistoryContent] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
@@ -45,22 +85,24 @@ public struct NativeHistoryImportStore: Sendable {
     }
 
     func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
-        let header = directory(id).appending(path: "import.json")
-        guard FileManager.default.fileExists(atPath: header.path) else { return nil }
-        let decisionURL = directory(id).appending(path: "decision.json")
-        let decision =
-            FileManager.default.fileExists(atPath: decisionURL.path)
-            ? try JSONDecoder().decode(NativeHistoryDecision.self, from: Data(contentsOf: decisionURL)) : nil
+        guard let header = try header(id) else { return nil }
+        let decision = try decision(id)
         let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
-            header: try JSONDecoder().decode(NativeHistoryImport.self, from: Data(contentsOf: header)),
-            rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
+            header: header, rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
+    }
+
+    private func header(_ id: UUID) throws -> NativeHistoryImport? {
+        try read(NativeHistoryImport.self, at: directory(id).appending(path: "import.json"))
+    }
+
+    private func decision(_ id: UUID) throws -> NativeHistoryDecision? {
+        try read(NativeHistoryDecision.self, at: directory(id).appending(path: "decision.json"))
     }
 
     func stageFile(_ operation: UUID, in id: UUID) throws -> NativeHistoryStageFile? {
         let url = directory(id).appending(path: "rows").appending(path: "\(operation.uuidString).json")
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try JSONDecoder().decode(NativeHistoryStageFile.self, from: Data(contentsOf: url))
+        return try read(NativeHistoryStageFile.self, at: url)
     }
 
     func save(_ header: NativeHistoryImport) throws {
@@ -85,9 +127,7 @@ public struct NativeHistoryImportStore: Sendable {
     }
 
     func part(_ index: Int, in id: UUID) throws -> Data? {
-        let url = partURL(index, in: id)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try Data(contentsOf: url)
+        try read(at: partURL(index, in: id))
     }
 
     private func partURL(_ index: Int, in id: UUID) -> URL {
@@ -99,11 +139,23 @@ public struct NativeHistoryImportStore: Sendable {
         guard FileManager.default.fileExists(atPath: rows.path) else { return [] }
         return try FileManager.default.contentsOfDirectory(at: rows, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "json" }
-            .map { try JSONDecoder().decode(NativeHistoryStageFile.self, from: Data(contentsOf: $0)) }
+            .compactMap { try read(NativeHistoryStageFile.self, at: $0) }
             .sorted { ($0.createdAt, $0.operation.uuidString) < ($1.createdAt, $1.operation.uuidString) }
     }
 
     private func directory(_ id: UUID) -> URL { folder.appending(path: id.uuidString, directoryHint: .isDirectory) }
+
+    private func read<Value: Decodable>(_ type: Value.Type, at url: URL) throws -> Value? {
+        try read(at: url).map { try JSONDecoder().decode(type, from: $0) }
+    }
+
+    private func read(at url: URL) throws -> Data? {
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { return nil }
+        return try grants.seal?.open(data, as: purpose(url)) ?? data
+    }
+
+    private func purpose(_ url: URL) -> String { "history-import:" + url.standardizedFileURL.path }
 
     private func write(_ value: some Encodable, to url: URL) throws {
         try write(data: try JSONEncoder().encode(value), to: url)
@@ -111,7 +163,8 @@ public struct NativeHistoryImportStore: Sendable {
 
     private func write(data: Data, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        let authenticated = try grants.seal?.seal(data, as: purpose(url)) ?? data
+        try authenticated.write(to: url, options: [.atomic, .completeFileProtection])
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var target = url
@@ -121,6 +174,8 @@ public struct NativeHistoryImportStore: Sendable {
 
 extension NativeAgentBook {
     public var imports: NativeHistoryImportStore {
-        NativeHistoryImportStore(folder: proposals.folder.deletingLastPathComponent().appending(path: "Imports"))
+        NativeHistoryImportStore(
+            folder: proposals.folder.deletingLastPathComponent().appending(path: "Imports"),
+            grants: proposals.grants, now: now)
     }
 }

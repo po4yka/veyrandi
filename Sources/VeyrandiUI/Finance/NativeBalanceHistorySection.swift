@@ -84,14 +84,14 @@
                 .frame(height: max(100, plotHeight))
                 .accessibilityIdentifier("native.chart.balanceHistory.plot")
             }
-            .task(id: TimeInput(history: history, basis: figures.basis)) {
+            .task(id: TimeInput(history: history, figures: figures)) {
                 timePlot = NativeBalanceHistoryPlot.time(history, figures: figures)
             }
         }
 
         private struct TimeInput: Hashable {
             let history: NativeBalanceHistory
-            let basis: NativeLifeTime?
+            let figures: FigureRenderer
         }
     }
 
@@ -117,7 +117,8 @@
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                OverviewAmount(money: row.balance, time: figures.text(row.balance, on: row.day, as: .level))
+                OverviewAmount(
+                    money: row.balance, time: figures.text(row.balance, on: row.day, as: .level, estimated: false))
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(identifier)

@@ -39,12 +39,13 @@
                         .accessibilityIdentifier("native.earningBasis.job")
                     }
                     if job == nil {
+                        Text.shell("Net pay an hour").font(.subheadline).accessibilityHidden(true)
                         LabeledContent {
                             Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            TextField(text: $pay) { Text.shell("Net pay an hour") }
-                                .keyboardType(.decimalPad)
-                                .accessibilityIdentifier("native.earningBasis.rate")
+                            NativePurchaseInputField(
+                                label: "Net pay an hour", value: $pay, identifier: "native.earningBasis.rate",
+                                showsLabel: true, savedRevision: session.book.revision)
                         }
                     }
                 } footer: {
@@ -54,7 +55,7 @@
                 }
             }
             .accessibilityIdentifier("native.earningBasis")
-            .navigationTitle(Text.shell("Earning basis")).toolbarTitleDisplayMode(.inline)
+            .navigationTitle(Text.shell("Hourly rate")).toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {

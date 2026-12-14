@@ -2,7 +2,7 @@
 
 This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 
-The default Add flow opens an input-method chooser. Manual, voice, receipt/image,
+The default Add flow opens an input-method chooser. Amount first, Full form, voice, receipt/image,
 and supported file routes lead to a clear entry or review surface. Availability
 and permissions determine which routes can run. A declined permission leaves
 other input routes available.
@@ -35,12 +35,21 @@ Income, expense, transfer, and planning records retain distinct semantics.
 - The command that imports a file from a bank is "Import a bank file" (RU
   "Импортировать файл банка") in every place: the More menu, Settings, the Add
   chooser, and the sheet title.
-- The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
-  distinct recent operations of the space in Saves to. A tap opens an unsaved draft
+- The chooser names the save destination above two manual cards. Quick entry
+  starts with the amount. Full form starts with the type and account. Autofill groups receipt or
+  photo, voice, text and file by source. Each method opens in one tap. Method
+  labels need no icons. A short sample shows the amount field or the two first
+  rows of the form. It contains no data from the book. Omit samples at large
+  text sizes and in compact height. Pairs stack at large text sizes and the list scrolls
+  vertically. An unavailable source shows its state and opens its explanation.
+- Repeat recent follows Drafts and shows up to three distinct recent operations
+  of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
+  Hidden mode offers Show amounts in place of the repeats. A filled, hidden amount
+  has a mask and a spoken label. The confirmation title hides the direction.
 - Expense and Income forms in Amount first and the full form use one optional
   category chip field. It shows six categories of the space and the record
-  type, then All, which opens the native picker with search. **Owner decision
+  type when they fit, then All, which opens the native picker with search. **Owner decision
   (2026-11-22):** the order is by frequency: the categories that the person chose
   most often recently come first. The app computes the order from the records, so
   the data needs no new field. **Owner
@@ -60,11 +69,40 @@ Income, expense, transfer, and planning records retain distinct semantics.
 the amount, in caption style. The space and the account stay visible. The full form
 keeps its order.
 
+**Design default:** Quick entry names the save destination. The amount has a
+persistent label and starts with the cursor in the field. The currency button
+moves above long values. An outline marks the selected category without
+covering its name. At standard phone widths the quick form has a direct
+expense and income switch with the other types in More. Use the full type menu
+when space is limited or values are hidden. Keep typed digits still and show the
+formatted amount after focus leaves the field.
+
 **Design default:** for income, the field reads Payer. The field wraps and never
 truncates, and it opens the payee or payer choice.
 
 **Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
 with Done and Add another. After Done, the new row enters the list at its place.
+
+For a correction, Save changes updates the open record. The confirmation offers
+Done to return to that record. Cancel closes a clean form. A change, attachment,
+repeat or resumed draft needs a decision before dismissal. A category that does
+not apply to the new type stays visible until the person clears or replaces it,
+or switches back. Group the explanation, compatible shortcuts, Replace and Remove at the
+field. Hide category names and choices when amounts are hidden. The form cannot
+save the record or a template with an incompatible category.
+
+**Design default:** Full form groups tags with report inclusion and the note
+with location. Show a summary when the group is closed. An edit shows previous
+values at the fields and offers Undo where the value can be restored on its own.
+In hidden mode, omit private summaries and comparisons. In capture review a
+unique text match can show the source words around it.
+
+**Design default:** Show the next three dates of a valid schedule and the
+amounts when available. Use rows if the dates or amounts do not fit. Preview the
+effect of budget and goal changes from the draft without writing it. Show debt
+principal and opening fees separately. A transfer connects the two accounts in
+order. Reconciliation marks indicate whether balances agree. Their distance
+does not measure the amount. All these marks have a text equivalent.
 
 **Owner decision (2026-11-29):** the Transactions list shows the day line below the
 period row while Search is off: one thread for the period, a strand below it for the
@@ -80,9 +118,21 @@ drag, the unit of its lengths, and the states that show no line. The
 [day line record](../lumen-elements-dayline.md#63-rules-of-the-built-mark-that-the-owner-did-not-confirm)
 owns them.
 
+The manual chooser also opens Amount first for one entry. It can open the
+default account setting. Keep field names visible after input. Show a validation
+message next to an invalid amount. A visible receipt can name its account and
+single category.
+
 **Design defaults for records:** the Transactions list shows one summary row with
 Income, Expense, and Difference under the result line. It follows period, filters,
-and search, and it uses the labels and inclusion rules of the Cash flow block. A
+and search, and it uses the labels and inclusion rules of the Cash flow block.
+Keep one Search action at rest. For a single day with one currency and a single
+nonzero side, show the record count and signed day total together. Keep the
+full breakdown in speech. Retain the tiles for multiple currencies, transfers
+with no cash flow, mixed flows and time comparisons.
+When the person selects a different month, remove the day and date range. Keep
+the other filters. Label an unrestricted search "All time". Qualify income and
+expense separately in the chart, list and spoken values. A
 converted total shows "≈" (Number display, section 2). A total with a missing rate shows
 Incomplete in place of a value. Select mode shows the selected total next to the
 count with the same rules. The trailing swipe shows Trash outermost and Duplicate

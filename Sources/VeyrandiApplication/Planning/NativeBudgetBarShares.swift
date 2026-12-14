@@ -16,11 +16,12 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     public let overBy: NativeBudgetFigure?
     public let category: ScopedReference<VeyrandiCore.Category>?
     public let color: CategoryColor?
+    public let time: NativeBudgetTime?
 
     public var limitShare: Double { status == .over ? 1 / (1 + overflow) : 1 }
 
     public static func make(
-        plan: BudgetPlan, calculation: BudgetPeriodCalculation?, catalog: LedgerCatalog
+        plan: BudgetPlan, calculation: BudgetPeriodCalculation?, catalog: LedgerCatalog, time: NativeBudgetTime? = nil
     ) -> NativeBudgetBarShares {
         let category = singleCategory(of: plan.rules)
         let color = category.flatMap { reference in catalog.categories.first { $0.id == reference.id }?.color }
@@ -31,20 +32,26 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         do {
             let positive = capacity.value.isPositive
             let over = remaining.value.isNegative
-            let ratio = positive ? calculation.ratio : nil
-            let overBy = try over ? NativeBudgetFigure(remaining.negated()) : nil
+            let follows =
+                NativeLifeTime.follows(time?.left, remaining.value) != nil
+                && NativeLifeTime.follows(time?.spent, calculation.spending.value) != nil
+            let shown = follows ? time : nil
+            let ratio = positive ? try shown.map { try $0.spent.divided(by: $0.limit) } ?? calculation.ratio : nil
+            let converted = calculation.balanceUsesConversion
+            let overBy = try over ? NativeBudgetFigure(remaining.negated(), converted: converted) : nil
             return NativeBudgetBarShares(
                 status: over ? .over : .within, fill: try fillShare(ratio, over: over, positive: positive),
                 overflow: try overflowShare(ratio, over: over, positive: positive),
-                spent: NativeBudgetFigure(calculation.spending), remaining: over ? nil : NativeBudgetFigure(remaining),
-                overBy: overBy, category: category, color: color)
+                spent: calculation.spentFigure, remaining: over ? nil : calculation.remainingFigure,
+                overBy: overBy, category: category, color: color, time: shown)
         } catch {
             return .state(.unavailable, category: category, color: color)
         }
     }
 
     public static func rows(
-        read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis] = []
+        read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis] = [],
+        lifeTime: NativeLifeTime? = nil
     ) -> [EntityID<Budget>: NativeBudgetBarShares] {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
@@ -57,8 +64,15 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
                 NativeFailureLog.record("budget bar evaluation", error)
             }
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
+            let calculation = calculations?.first { $0.period == period?.id }
+            let time: NativeBudgetTime? = calculation.flatMap { current in
+                guard let lifeTime else { return nil }
+                return NativeBudgetTime.periods(
+                    in: lifeTime, plan: plan, calculations: [current], at: (read, today, rates))[
+                        current.period]
+            }
             result[plan.budget.id] = make(
-                plan: plan, calculation: calculations?.first { $0.period == period?.id }, catalog: read.ledger.catalog)
+                plan: plan, calculation: calculation, catalog: read.ledger.catalog, time: time)
         }
         return result
     }
@@ -68,7 +82,7 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     ) -> Self {
         NativeBudgetBarShares(
             status: status, fill: 0, overflow: 0, spent: nil, remaining: nil, overBy: nil, category: category,
-            color: color)
+            color: color, time: nil)
     }
 
     private static func fillShare(_ ratio: ExactRational?, over: Bool, positive: Bool) throws -> Double {

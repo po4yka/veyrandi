@@ -80,16 +80,28 @@ struct NativeOverviewSampleDatasetTests {
         #expect(rate.pair == CurrencyPair(source: Currency.gel, destination: Currency.eur))
         #expect(rate.rate == (try ExactDecimal("0.35")))
         #expect(snapshot.reportUsesConversion)
+        #expect(!snapshot.incomeUsesConversion)
+        #expect(snapshot.expenseUsesConversion)
         let converted = try #require(
             snapshot.days.first { $0.date == (try? FinancialDate(year: 2026, month: 9, day: 22)) })
-        #expect(converted.isEstimated)
+        #expect(converted.expenseEstimated)
+        #expect(!converted.incomeEstimated)
+        let calendar = try NativeCalendarCalculation.make(
+            report: #require(snapshot.report.value), month: NativeStoryMonth(year: 2026, month: 9),
+            today: sample.referenceDate, firstWeekday: 2)
+        #expect(calendar.estimated)
+        #expect(calendar.days[21].estimated)
+        #expect(!calendar.days[23].estimated)
         let trip = try #require(seeded.state.trips.first)
         let tripResult = try NativeOverviewTripProjection.calculate(
             trip: trip, read: seeded.read, today: sample.referenceDate)
         #expect(tripResult.spent?.money == (try Money("48.03", currency: .eur)))
         let work = try #require(seeded.state.workInsight)
+        let resolved = try NativeWorkComparison.resolve(
+            work, jobs: [], plans: [], book: seeded.read.ledger, read: seeded.read
+        ).get()
         #expect(
-            try work.calculate(read: seeded.read, cutoff: sample.referenceDate).value?.workHours
+            try resolved.calculate(read: seeded.read, cutoff: sample.referenceDate)?.workHours
                 == ExactRational(try ExactDecimal("80")))
         let edited = try seeded.state.replacing(blocks: [])
         let accepted = try await store.save(edited, expectedRevision: seeded.state.revision)

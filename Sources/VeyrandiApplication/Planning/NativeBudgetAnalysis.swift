@@ -9,13 +9,6 @@ public struct NativeBudgetEvaluation: Hashable, Sendable {
 }
 
 public enum NativeBudgetAnalysis {
-    public static func displayAmount(_ quantity: ExactQuantity) throws -> QuantizedMoney {
-        guard case .money(let currency) = quantity.unit else {
-            throw DomainValidationError.invalidValue("budget display quantity")
-        }
-        return try MoneyCalculations.quantize(quantity, using: DecimalQuantization(scale: currency.minorUnits))
-    }
-
     public static func evaluate(
         _ plan: BudgetPlan, read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> NativeBudgetEvaluation {

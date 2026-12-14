@@ -13,21 +13,23 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
+        @State private var showingSource = false
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
         var body: some View {
             Section {
                 toggle
-                Picker(selection: categoryBinding) {
-                    Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
-                    ForEach(categories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(Optional(category.id))
+                if !hidden {
+                    Picker(selection: categoryBinding) {
+                        Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
+                        ForEach(categories, id: \.id) { category in
+                            Text(verbatim: category.name).tag(Optional(category.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
+                    .disabled(session.busy || session.isLocked(card))
                 }
-                .disabled(session.busy || session.isLocked(card))
-                Text(quote)
-                    .font(.footnote)
-                    .foregroundStyle(Lumen.secondaryInk)
                 ForEach(issues, id: \.self) { issue in
                     Label {
                         Text.shell(message(issue))
@@ -53,7 +55,7 @@
                         amount
                         Text(verbatim: "·").foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                         Text(verbatim: day).foregroundStyle(Lumen.secondaryInk)
-                        if card.item.kind == .income {
+                        if !hidden, card.item.kind == .income {
                             Text.shell("Income").foregroundStyle(Lumen.secondaryInk)
                         }
                         if card.planned {
@@ -89,10 +91,16 @@
 
         private var actions: some View {
             VStack(alignment: .leading) {
-                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
-                edits
+                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) {
+                    answers.disabled(session.busy || session.isLocked(card))
+                }
+                DisclosureGroup {
+                    if !hidden, !card.item.quote.isEmpty { sourceExcerpt }
+                    edits.disabled(session.busy || session.isLocked(card))
+                } label: {
+                    Text.shell("Source and corrections")
+                }
             }
-            .disabled(session.busy || session.isLocked(card))
         }
 
         private var answers: some View {
@@ -127,6 +135,8 @@
                     Text.shell("Edit in form")
                 }
                 .buttonStyle(.actionCapsule)
+                .disabled(session.unit == nil)
+                .accessibilityIdentifier("native.capture.edit")
                 Button(role: .destructive) {
                     session.remove(card)
                 } label: {
@@ -139,15 +149,13 @@
         private var money: Money? { NativeCaptureReview.money(card, unit: session.unit) }
         private var issues: [NativeCaptureIssue] { NativeCaptureReview.issues(card, unit: session.unit) }
         private var categories: [VeyrandiCore.Category] {
-            session.ledger.book.map { NativeCaptureReview.categories(for: card.item.kind, in: $0) } ?? []
+            session.book.map { NativeCaptureReview.categories(for: card.item.kind, in: $0) } ?? []
         }
 
         private var checked: Binding<Bool> {
             .init(
-                get: { session.selected.contains(card.id) },
-                set: { value in
-                    if value { session.selected.insert(card.id) } else { session.selected.remove(card.id) }
-                })
+                get: { session.isSelected(card.id) },
+                set: { session.select(card.id, $0) })
         }
 
         private var categoryBinding: Binding<EntityID<VeyrandiCore.Category>?> {
@@ -177,16 +185,6 @@
             return NativeFinancialDay.display(date)?.formatted(style) ?? ""
         }
 
-        private var quote: AttributedString {
-            var value = AttributedString(Localizer(locale: locale)("From:") + " ")
-            value.foregroundColor = Lumen.secondaryInk
-            var passage = AttributedString(hidden ? NativeCaptureVoiceInput.masked(card.item.quote) : card.item.quote)
-            passage.foregroundColor = .primary
-            passage.backgroundColor = tint.opacity(0.14)
-            value.append(passage)
-            return value
-        }
-
         private var repeatMessage: LocalizedStringKey {
             switch card.item.repeatRule {
             case .weekly: "Repeats every week. Edit it in the form to record one payment."
@@ -210,5 +208,49 @@
                 "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form."
             }
         }
+    }
+
+    private extension NativeCaptureCardView {
+        var sourceExcerpt: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(quote).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                if let context, context != card.item.quote {
+                    Button {
+                        withAnimation(reduceMotion ? nil : Motion.settle()) { showingSource.toggle() }
+                    } label: {
+                        Text.shell(showingSource ? "Hide source" : "Show in source")
+                            .font(.subheadline).frame(minHeight: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("native.capture.sourceExcerpt")
+                }
+            }
+            .onDisappear { showingSource = false }
+        }
+
+        var context: String? {
+            let text = session.text
+            guard let match = text.range(of: card.item.quote),
+                text[match.upperBound...].range(of: card.item.quote) == nil
+            else { return nil }
+            let before = text[..<match.lowerBound].suffix(60)
+            let after = text[match.upperBound...].prefix(60)
+            return String(before) + card.item.quote + String(after)
+        }
+
+        var quote: AttributedString {
+            var value = AttributedString(Localizer(locale: locale)("From:") + " ")
+            value.foregroundColor = Lumen.secondaryInk
+            let excerpt = card.item.quote
+            var passage = AttributedString(showingSource ? context ?? excerpt : excerpt)
+            if let match = passage.range(of: excerpt) {
+                passage[match].foregroundColor = .primary
+                passage[match].backgroundColor = tint.opacity(0.14)
+                passage[match].inlinePresentationIntent = .stronglyEmphasized
+            }
+            value.append(passage)
+            return value
+        }
+
     }
 #endif

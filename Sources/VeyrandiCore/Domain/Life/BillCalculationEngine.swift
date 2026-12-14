@@ -14,7 +14,7 @@ extension LifeCalculationEngine {
     public static func validateBillPortfolio(
         _ reads: [BillCalculationRead], currentReadBasis: CalculationReadBasis
     ) throws {
-        try PlanningValidation.unique(reads.map(\.bill.id))
+        try DomainValidation.unique(reads.map(\.bill.id))
         var coverage = BillReceivableCoverage()
         var claims: [ScopedReference<EventComponent>: ExactRational] = [:]
         for read in reads {
@@ -57,11 +57,11 @@ enum BillCalculationValidation {
         guard read.bill.metadata.state.hasFinancialEffect else {
             throw DomainValidationError.invalidState("inactive bill")
         }
-        try PlanningValidation.unique(read.participants.map(\.id))
-        try PlanningValidation.unique(read.settlements.map(\.id))
+        try DomainValidation.unique(read.participants.map(\.id))
+        try DomainValidation.unique(read.settlements.map(\.id))
         guard read.settlements.count <= 100000 else { throw DomainValidationError.outOfRange("bill settlements") }
-        try PlanningValidation.unique(read.shares.map(\.id))
-        try PlanningValidation.unique(read.debts.map(\.id))
+        try DomainValidation.unique(read.shares.map(\.id))
+        try DomainValidation.unique(read.debts.map(\.id))
         for share in read.shares { try share.metadata.require(spaceID: space) }
         for debt in read.debts { try debt.metadata.require(spaceID: space) }
         _ = try read.bill.reconciledShares(read.shares)

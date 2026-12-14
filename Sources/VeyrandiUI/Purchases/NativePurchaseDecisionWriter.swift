@@ -17,9 +17,9 @@
             _ wait: NativePurchaseWait, installment: NativePlan?, life: NativeLifeSession?,
             ledger: NativeLedgerSession, referenceDate: Date?
         ) async -> Bool {
-            guard let life, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard let life, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
             else { return false }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             var command: LedgerCommand?

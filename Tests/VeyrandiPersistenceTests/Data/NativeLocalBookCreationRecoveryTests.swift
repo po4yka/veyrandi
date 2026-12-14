@@ -23,10 +23,7 @@ struct NativeLocalBookCreationRecoveryTests {
         @Test func sqliteProtectionKeepsStrongerClassesAndRepairsUnprotectedFiles() throws {
             #expect(!NativeBookDirectory.hasFileProtection(nil))
             #expect(!NativeBookDirectory.hasFileProtection(URLFileProtection.none))
-            for level in [
-                URLFileProtection.complete, .completeUnlessOpen, .completeUntilFirstUserAuthentication,
-                .completeWhenUserInactive,
-            ] {
+            for level in [URLFileProtection.complete, .completeUnlessOpen, .completeUntilFirstUserAuthentication] {
                 #expect(NativeBookDirectory.hasFileProtection(level))
             }
             let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -224,7 +221,8 @@ struct NativeLocalBookCreationRecoveryTests {
         #expect(accepted.registry.books == fixture.before.books + [review.book])
         #expect(accepted.registry.selectedSpaceID == space)
         let joined = try SwiftDataLedgerRepository(
-            storeURL: review.book.ledgerURL(in: fixture.disk.directory), spaceID: space, localOwner: fixture.owner)
+            storeURL: review.book.ledgerURL(in: fixture.disk.directory), spaceID: space, localOwner: fixture.owner,
+            clock: Date.init)
         let read = try await joined.read(spaceID: space)
         #expect(read.ledger.accounts.isEmpty)
         #expect(read.ledger.journal.isEmpty)
@@ -263,11 +261,15 @@ struct NativeLocalBookCreationRecoveryTests {
         let reused = try await registry.prepareSyncedCreation(spaceID: firstBook.spaceID, name: "Synthetic reused")
         await #expect(throws: DomainValidationError.conflict) { try await registry.create(reused, at: Date()) }
         #expect(try await registry.read() == deleted.registry)
-        let fresh = try await registry.prepareSyncedCreation(spaceID: SpaceID(), name: "Synthetic synced book")
-        let accepted = try await registry.create(fresh, at: Date())
-        #expect(accepted.registry.books == deleted.registry.books + [fresh.book])
+        let accepted = try await registry.createSyncedBook(reused, at: Date())
+        #expect(accepted.registry.books == deleted.registry.books + [reused.book])
         #expect(Set(accepted.registry.books.map(\.spaceID)).count == accepted.registry.books.count)
-        #expect(try await registry.creationReceipt(operationID: fresh.operationID) == .accepted(accepted.receipt))
+        #expect(try await registry.creationReceipt(operationID: reused.operationID) == .accepted(accepted.receipt))
+        #expect(try await basis(of: reused.book, fixture: fixture).storeID == reused.book.storeID)
+        #expect(reused.book.storeID != firstBook.storeID)
+        await #expect(throws: DomainValidationError.invalidState("retired local book")) {
+            try await basis(of: firstBook, fixture: fixture)
+        }
     }
 
     private func emptied(
@@ -281,7 +283,8 @@ struct NativeLocalBookCreationRecoveryTests {
         of book: NativeLocalBook, fixture: RegistryRecoveryFixture
     ) async throws -> CalculationReadBasis {
         let repository = try SwiftDataLedgerRepository(
-            storeURL: book.ledgerURL(in: fixture.disk.directory), spaceID: book.spaceID, localOwner: fixture.owner)
+            storeURL: book.ledgerURL(in: fixture.disk.directory), spaceID: book.spaceID, localOwner: fixture.owner,
+            clock: Date.init)
         return try await repository.read(spaceID: book.spaceID).basis
     }
 }

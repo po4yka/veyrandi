@@ -5,7 +5,7 @@ import VeyrandiCore
 struct FundingProposalBoundaryTests {
     @Test func noMoneyIsSuggestedWhileAShortageExists() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "100", assigned: "150")
         let original = try #require(records.allocations.first)
         let first = try #require(records.units.first)
@@ -39,7 +39,7 @@ struct FundingProposalBoundaryTests {
 extension FundingProposalBoundaryTests {
     @Test func priorityDecidesProposalOrderBeforeAnyReserve() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "100", assigned: "1")
         records.allocations = []
         let hundred = try Money("100", currency: .eur)
@@ -68,7 +68,7 @@ extension FundingProposalBoundaryTests {
 
     @Test func equalPriorityUsesExplicitOrderThenIdentity() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "100", assigned: "1")
         records.allocations = []
         let hundred = try Money("100", currency: .eur)
@@ -171,7 +171,7 @@ extension FundingProposalBoundaryTests {
 extension FundingProposalBoundaryTests {
     @Test func missingTargetCurrencyRateStillProposesWithoutAnEstimate() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "1")
         records.allocations = []
         let target = try FundingTarget(
@@ -214,7 +214,8 @@ private func acceptAll(_ plan: FundingPlan, run: FundingRun, basis: CalculationR
         guard let assignment = proposal.assignment else { continue }
         mutation.allocations.append(
             try FundingAllocation(
-                metadata: RecordMetadata(spaceID: basis.spaceID), target: proposal.request.target,
+                metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                target: proposal.request.target,
                 assignment: assignment))
     }
     return try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)

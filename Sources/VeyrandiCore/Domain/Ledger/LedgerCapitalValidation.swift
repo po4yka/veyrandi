@@ -2,14 +2,14 @@ extension LedgerBook {
     func validateCapital() throws {
         try validateInvestments()
         guard capital.noncash.count <= 4096 else { throw DomainValidationError.outOfRange("noncash positions") }
-        try PlanningValidation.unique(capital.noncash.map(\.id))
+        try DomainValidation.unique(capital.noncash.map(\.id))
         for value in capital.noncash { try value.metadata.require(spaceID: spaceID) }
         guard capital.snapshots.count <= 4096 else { throw DomainValidationError.outOfRange("capital snapshots") }
-        try PlanningValidation.unique(capital.snapshots.map(\.id))
+        try DomainValidation.unique(capital.snapshots.map(\.id))
         for value in capital.snapshots { try value.metadata.require(spaceID: spaceID) }
         guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
-        try PlanningValidation.unique(capital.debts.map { $0.debt.id })
-        try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
+        try DomainValidation.unique(capital.debts.map { $0.debt.id })
+        try DomainValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
         let inputs = try capital.debts.map { plan in
             try plan.debt.metadata.require(spaceID: spaceID)
             if let unit = plan.debt.definition.liabilityAccount {

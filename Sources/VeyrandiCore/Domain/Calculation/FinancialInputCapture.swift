@@ -22,7 +22,7 @@ extension FinancialInputCapture {
 extension FinancialCalculationResult where Value == ExactQuantity {
     public func inputValue(name: String, currentReadBasis: CalculationReadBasis) throws -> CalculationInputValue {
         try requireCurrent(currentReadBasis)
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         if let value, gaps.isEmpty { return .exact(name: name, value: value) }
         return .missing(
             name: name, reason: gaps.isEmpty ? "unavailable financial result" : gaps.joined(separator: "; "))

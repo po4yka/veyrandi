@@ -118,8 +118,20 @@ public enum NativeRecordEdit {
             if NativeRecordSplit.isSplit(event) { return .skipped(.split) }
             let existing = event.content.classifications.first
             guard let category else {
-                guard existing != nil else { return .skipped(.alreadySet) }
-                return .changed(try NativeRecordCommand.event(event) { $0.with(classifications: []) })
+                guard let existing, existing.category != nil else { return .skipped(.alreadySet) }
+                let hasTags = event.content.tagLinks.contains {
+                    if case .split(let reference) = $0.target { return reference.id == existing.id }
+                    return false
+                }
+                let kept: [ClassificationSplit] =
+                    if hasTags || existing.note != nil {
+                        [
+                            try ClassificationSplit(
+                                id: existing.id, metadata: existing.metadata, component: existing.component,
+                                amount: existing.amount, category: nil, note: existing.note)
+                        ]
+                    } else { [] }
+                return .changed(try NativeRecordCommand.event(event) { $0.with(classifications: kept) })
             }
             let direction: TransferDirection = part.purpose == .income ? .incoming : .outgoing
             guard category.applicability.permits(part.purpose, direction: direction) else {

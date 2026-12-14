@@ -30,7 +30,7 @@ extension SwiftDataLocalDataRegistry {
         }
     }
     public func selectionReceipt(operationID: UUID) async throws -> NativeLocalBookSelectionReceipt? {
-        try LedgerStoreGate.forStore(registryURL).criticalSection.withLock { _ in
+        try LedgerStoreGate.forStore(registryURL).withLock {
             try load(makeContext())?.value.selections.first { $0.operationID == operationID }
         }
     }

@@ -26,10 +26,9 @@ the caller's actor; mark work that must leave that actor with `@concurrent`.
 for each module whose members a file uses. Read the full list of upcoming features
 in `Package.swift` and `project.yml`.
 
-For isolation, Sendable, actor reentrancy, and callback bridges, use
-[swift-concurrency](../../swift-concurrency/SKILL.md). For view state and UI work,
-use [swiftui-expert-skill](../../swiftui-expert-skill/SKILL.md). Keep those skills as
-the detailed implementation guides rather than copying their procedures here.
+For view state and UI work, use
+[swiftui-expert-skill](../../swiftui-expert-skill/SKILL.md). Keep that skill as the
+detailed implementation guide rather than copying its procedures here.
 
 ## Choose semantics, then verify
 
@@ -47,9 +46,8 @@ the detailed implementation guides rather than copying their procedures here.
   not prove a performance benefit. Use [ios-performance](../../ios-performance/SKILL.md)
   to select the measurement.
 
-Use [swift-testing-expert](../../swift-testing-expert/SKILL.md) for test design and
-`docs/testing.md` for repository layers. Keep strict checks, warnings, and required
-test lanes intact. Fix the cause of a diagnostic rather than weakening a gate.
+Use `docs/testing.md` for test design and repository layers. Keep strict checks,
+warnings, and required test lanes intact. Fix the cause of a diagnostic rather than weakening a gate.
 Apply the pre-release data policy in `AGENTS.md` to schema or storage changes.
 
 ## Diagnostics

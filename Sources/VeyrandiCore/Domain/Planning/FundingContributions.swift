@@ -4,7 +4,7 @@ public struct FundingContributionInput: Hashable, Sendable {
     public let recurringAmounts: [FinancialDate: Money]
 
     public init(asOf: FinancialDate, slots: [FinancialDate], recurringAmounts: [FinancialDate: Money] = [:]) throws {
-        try PlanningValidation.unique(slots)
+        try DomainValidation.unique(slots)
         guard slots.count <= 4096 else { throw DomainValidationError.outOfRange("contribution slots") }
         self.asOf = asOf
         self.slots = slots.sorted()
@@ -28,7 +28,7 @@ extension FundingEngine {
     public static func contributions(
         target: FundingTarget, funded: Money, input: FundingContributionInput
     ) throws -> FundingContributionPlan {
-        try PlanningValidation.nonnegative(funded)
+        try DomainValidation.nonnegative(funded)
         let calculation = try FundingContributionCalculation(target: target, funded: funded, input: input)
         let result = try calculation.resolve()
         return FundingContributionPlan(

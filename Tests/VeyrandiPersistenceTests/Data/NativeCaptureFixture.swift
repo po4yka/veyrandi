@@ -30,7 +30,7 @@ struct NativeCaptureFixture {
         let (preferences, preferenceSources, auth) = try await makePreferences(disk: disk, source: source)
         let connectors = try SwiftDataConnectorStore(
             storeURL: disk.directory.appending(path: "connections.sqlite"),
-            ledger: disk.repository, spaceID: source.basis.spaceID)
+            ledger: disk.repository, spaceID: source.basis.spaceID, options: .init(clock: Date.init))
         let snapshotSource = NativeDataSnapshotBookSource(
             spaceID: source.basis.spaceID, repository: disk.repository, connectors: connectors, inputs: stores)
         let deliveryHistory = SwiftDataDeferredDeliveryStore(
@@ -87,14 +87,15 @@ struct NativeCaptureFixture {
         let owner = try LocalIdentity(id: registryRead.basis.principal, displayName: "Synthetic capture owner")
         let folder = descriptor.directoryURL(in: disk.directory)
         let repository = try SwiftDataLedgerRepository(
-            storeURL: descriptor.ledgerURL(in: disk.directory), spaceID: descriptor.spaceID, localOwner: owner)
+            storeURL: descriptor.ledgerURL(in: disk.directory), spaceID: descriptor.spaceID, localOwner: owner,
+            clock: Date.init)
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: descriptor.spaceID)
         return .init(
             spaceID: descriptor.spaceID, repository: repository,
             connectors: try SwiftDataConnectorStore(
                 storeURL: folder.appending(path: "connections.sqlite"),
-                ledger: repository, spaceID: descriptor.spaceID),
+                ledger: repository, spaceID: descriptor.spaceID, options: .init(clock: Date.init)),
             inputs: .init(
                 entry: try SwiftDataEntryDraftStore(
                     storeURL: folder.appending(path: "basis-entry-drafts.sqlite"), spaceID: descriptor.spaceID),
@@ -130,7 +131,7 @@ struct NativeCaptureFixture {
         let history = try SwiftDataAnalysisHistoryStore(
             storeURL: disk.directory.appending(path: "analysis-history.sqlite"), spaceID: space)
         let service = NativeAnalysisService(
-            repository: disk.repository, model: CaptureBoundaryModel(), history: history)
+            repository: disk.repository, model: CaptureBoundaryModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(disk.request)
         _ = try await service.perform(prepared)
         let reviews = try SwiftDataLedgerCommandReviewStore(

@@ -150,7 +150,7 @@ struct NativeSyncAvailabilityTests {
             spaceID: SpaceID(),
             services: .init(
                 ledger: nil, transport: UnusedTransport(), crypto: UnusedCrypto(), keys: UnusedKeyStore(),
-                state: FailableStateStore(failing: failing)))
+                state: FailableStateStore(failing: failing)), now: Date.init)
     }
 
     @Test func aBookWithNoSyncStateReadsAsOff() async {

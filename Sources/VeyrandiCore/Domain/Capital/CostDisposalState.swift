@@ -9,7 +9,7 @@ enum CostDisposalState {
             throw DomainValidationError.outOfRange("future inventory acquisition")
         }
         if policy == .selectedLots {
-            try PlanningValidation.unique(selected.map(\.lot))
+            try DomainValidation.unique(selected.map(\.lot))
             let total = try selected.reduce(ExactDecimal.zero) { try $0.adding($1.quantity) }
             guard total == trade.terms.quantity else {
                 throw DomainValidationError.invalidValue("selected disposal quantity")

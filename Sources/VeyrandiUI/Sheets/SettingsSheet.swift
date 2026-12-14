@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct SettingsSheet: View {
+        @Environment(\.nativeRootNotice) private var exampleNotice
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(NativeLedgerSession.self) private var ledger
@@ -78,7 +79,7 @@
                 VStack(alignment: .leading) {
                     Text.shell("This space")
                         .accessibilityIdentifier("native.settings.scope.space")
-                    Text(verbatim: state.space.name)
+                    if exampleNotice != nil { Text.shell("Example book") } else { Text(verbatim: state.space.name) }
                 }.foregroundStyle(Color.primary)
             }
         }
@@ -100,11 +101,15 @@
             }
             if let dataExport {
                 NavigationLink {
-                    NativeDataExport(session: dataExport)
+                    NativeDataExport(session: dataExport, isExample: exampleNotice != nil) {
+                        NativeSettingsImportButton()
+                    }
                 } label: {
                     Text.shell("Import and export")
                 }
                 .accessibilityIdentifier("native.settings.data")
+            } else {
+                NativeSettingsImportButton()
             }
             Button {
                 pendingReviews = true
@@ -113,6 +118,7 @@
             }
             .accessibilityIdentifier("native.settings.reviews")
             if let localBooks { SettingsRenameSpaceRow(session: localBooks) }
+            NativeDataDeletionLink()
         }
 
         private var personSettings: some View {
@@ -132,7 +138,6 @@
                 }
                 .accessibilityIdentifier("native.settings.connections")
                 preferenceLink(.aiAnalysis)
-                NativeSettingsImportButton()
                 if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)
@@ -141,7 +146,6 @@
                     }
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
-                NativeDataDeletionLink()
             } header: {
                 Text.shell("You across all spaces").foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.settings.scope.personAll")

@@ -25,7 +25,7 @@ extension LifeCalculationEngine {
     ) throws -> FinancialCalculationResult<ShoppingEstimate> {
         try read.context.requireCurrent(currentReadBasis)
         try read.list.metadata.require(spaceID: read.context.basis.spaceID)
-        try PlanningValidation.unique(read.items.map(\.id))
+        try DomainValidation.unique(read.items.map(\.id))
         guard read.items.count <= 10000 else { throw DomainValidationError.outOfRange("shopping items") }
         let linked = Set(read.list.items.map(\.id))
         guard linked.isSubset(of: Set(read.items.map(\.id))) else {

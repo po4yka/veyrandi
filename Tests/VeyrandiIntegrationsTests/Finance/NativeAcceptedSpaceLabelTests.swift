@@ -14,7 +14,8 @@ struct NativeAcceptedSpaceLabelTests {
         defer { try? FileManager.default.removeItem(at: fixture.root) }
         let initial = try await fixture.registry.read()
         let personal = ShellState(
-            space: try .accepted(registry: initial, source: fixture.source, locale: .init(identifier: "en_US")))
+            space: try .accepted(registry: initial, source: fixture.source, locale: .init(identifier: "en_US")),
+            now: Date())
         personal.setAmountsHidden(true)
         #expect(personal.space.name == "Personal")
         personal.refreshSpace(locale: .init(identifier: "ru_RU"))
@@ -28,7 +29,7 @@ struct NativeAcceptedSpaceLabelTests {
         let second = try await fixture.restore()
         let read = try await fixture.read(second.registry)
         let space = try ShellSpace.accepted(registry: second.registry, source: read, locale: .init(identifier: "en_US"))
-        let shell = ShellState(space: space)
+        let shell = ShellState(space: space, now: Date())
         shell.open(.analytics(.askAI)); shell.present(.add, from: "shell.toolbar.add"); shell.setAmountsHidden(true)
         #expect(shell.space.name == "Local space 3")
         #expect(shell.space.monogram == "3")
@@ -46,7 +47,7 @@ struct NativeAcceptedSpaceLabelTests {
         let reopened = try await fixture.registry.read()
         #expect(reopened == second.registry)
         let russian = ShellState(
-            space: try .accepted(registry: reopened, source: read, locale: .init(identifier: "ru_RU")))
+            space: try .accepted(registry: reopened, source: read, locale: .init(identifier: "ru_RU")), now: Date())
         russian.setAmountsHidden(true)
         #expect(russian.space.name == "Локальное пространство 3")
         #expect(russian.space.monogram == "3")
@@ -94,7 +95,7 @@ private struct AcceptedSpaceFixture {
     func read(_ registry: NativeLocalRegistryRead) async throws -> FinancialEngineRead {
         let descriptor = try #require(registry.books.first { $0.spaceID == registry.selectedSpaceID })
         return try await SwiftDataLedgerRepository(
-            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner
+            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner, clock: Date.init
         ).read(spaceID: descriptor.spaceID)
     }
     func restore() async throws -> NativeLocalRestoreAcceptance {
@@ -127,7 +128,7 @@ private struct AcceptedSpaceFixture {
         let opening = try AccountOpening(
             metadata: metadata, unit: unit, amount: Money("500", currency: .eur), date: day)
         let url = root.appending(path: "ledger.sqlite")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner)
+        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner, clock: Date.init)
         let before = try await store.read(spaceID: space)
         let command = try LedgerCommand(
             identity: .init(payloadDigest: "synthetic space setup"),

@@ -117,7 +117,7 @@ struct ConnectionRecordsTests {
         let spaceID = SpaceID()
         let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: .init(), accountID: "ext-1")
         let checkpoint = try FeedCheckpoint(
-            metadata: RecordMetadata(spaceID: spaceID),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             scope: .init(source: identity, dataset: .transactions, connectionGeneration: Revision(1)),
             progress: FeedProgress(batchStartCursor: "start", acceptance: .staged))
         try checkpoint.requireCurrent(generation: Revision(1))
@@ -166,7 +166,7 @@ struct ConnectionRecordsTests {
         let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: connection, accountID: "ext-1")
         func checkpoint(_ dataset: SourceDataset, generation: Revision) throws -> FeedCheckpoint {
             try FeedCheckpoint(
-                metadata: RecordMetadata(spaceID: spaceID),
+                metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)),
                 scope: .init(source: identity, dataset: dataset, connectionGeneration: generation),
                 progress: FeedProgress(finalCursor: "cursor", acceptance: .complete))
         }

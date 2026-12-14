@@ -90,7 +90,7 @@
         }
 
         private var result: NativeCapitalGrowthResult? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let start = decimal(startText, digits: currency.minorUnits),
                 let flow = decimal(contributionText, digits: currency.minorUnits),
                 let rate = decimal(returnText), let inflation = decimal(inflationText), let fee = decimal(feeText),

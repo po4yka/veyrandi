@@ -68,9 +68,11 @@ struct SystemSurfaceDisplayTests {
         let upcoming = SystemSurfaceUpcoming(
             horizonEnd: try .init(year: 2026, month: 9, day: 28), total: nil, items: items)
         let thursday = try FinancialDate(year: 2026, month: 9, day: 24)
+        let monday = try thursday.adding(days: 4)
+        #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: monday, firstWeekday: 2) == nil)
         #expect(SystemSurfaceDisplay.items(upcoming, on: thursday).map(\.date.day) == [24, 27, 28])
         #expect(
-            SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2).map(\.date.day) == [24, 27])
-        #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1).map(\.date.day) == [24])
+            SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 2)?.map(\.date.day) == [24, 27])
+        #expect(SystemSurfaceDisplay.itemsThisWeek(upcoming, on: thursday, firstWeekday: 1)?.map(\.date.day) == [24])
     }
 }

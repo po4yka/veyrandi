@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
@@ -78,7 +79,7 @@ private struct PurchaseProbe: View {
 
 private struct TemporaryInbox {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    var inbox: NativeWalletInbox { .init(directory: folder.appendingPathComponent("wallet-inbox")) }
+    var inbox: NativeWalletInbox { .init(directory: folder.appendingPathComponent("wallet-inbox"), now: Date.init) }
     func dispose() { try? FileManager.default.removeItem(at: folder) }
 }
 

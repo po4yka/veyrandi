@@ -16,7 +16,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         private var suggestions: [NativeAskAISuggestion] {
-            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
+            guard let read = ledger.financialRead,
+                let cutoff = NativeAnalysisConsent.day(ledger.instant(referenceDate)),
                 let period,
                 !units.isEmpty
             else { return [] }
@@ -39,6 +40,11 @@
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .disabled(!enabled)
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: NativeAskAISuggestionText.question(
+                                suggestion, hidden: hidden, say: say, spoken: true))
+                    )
                     .accessibilityIdentifier("native.analysis.suggestion.\(index)")
                 }
             }

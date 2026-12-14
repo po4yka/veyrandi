@@ -47,6 +47,10 @@ struct ShellCatalogTests {
     @Test(
         "Native command labels resolve in both supported languages",
         arguments: [
+            ("Choose the charge currency.", "Выберите валюту списания."),
+            ("Price options", "Варианты цены"),
+            ("Schedule options", "Настройки расписания"),
+            ("Enter a positive quantity.", "Введите количество больше нуля."),
             ("English", "Английский"),
             ("Russian", "Русский"),
             ("Check again", "Проверить ещё раз"),

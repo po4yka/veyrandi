@@ -50,7 +50,8 @@ public struct NativeBudgetEnvelopeFigures: Hashable, Sendable {
     public let remaining: Money?
     public let available: Money?
     public let isOver: Bool
-    let exactRemaining: ExactQuantity?
+    public let exactRemaining: ExactQuantity?
+    public let isEstimated: Bool
 }
 
 extension NativeBudgetAnalysis {
@@ -79,14 +80,18 @@ public enum NativeBudgetEnvelopeAnalysis {
                     throw DomainValidationError.invalidValue("budget envelope shape")
                 }
                 let capacity = try plan.envelopeCapacity(rule: rule.id, period: period.id)
-                let spending = try spending(plan, rule: rule, period: period, read: read, cutoff: cutoff, rates: rates)
+                let calculation = try spending(
+                    plan, rule: rule, period: period, read: read, cutoff: cutoff, rates: rates)
+                let spending = calculation?.spending
                 let remaining = try spending.map { try MoneyCalculations.quantity(capacity).subtracting($0) }
+                let estimated = NativeBudgetFigure(remaining, converted: calculation?.converted ?? false)?.isEstimated
                 return NativeBudgetEnvelopeFigures(
                     ruleID: rule.id, categoryID: category.id, name: names[category.id] ?? "", limit: limit,
-                    capacity: capacity, spent: try spending.map { try NativeBudgetAnalysis.displayAmount($0).money },
-                    remaining: try remaining.map { try NativeBudgetAnalysis.displayAmount($0).money },
+                    capacity: capacity, spent: try spending.map { try NativeMoneyDisplay.displayAmount($0).money },
+                    remaining: try remaining.map { try NativeMoneyDisplay.displayAmount($0).money },
                     available: try remaining.map(NativeBudgetAnalysis.availableAmount),
-                    isOver: remaining?.value.isNegative ?? false, exactRemaining: remaining)
+                    isOver: remaining?.value.isNegative ?? false, exactRemaining: remaining,
+                    isEstimated: estimated ?? false)
             }
     }
 
@@ -97,7 +102,7 @@ public enum NativeBudgetEnvelopeAnalysis {
     private static func spending(  // swiftlint:disable:this function_parameter_count
         _ plan: BudgetPlan, rule: BudgetRule, period: BudgetPeriod, read: FinancialEngineRead, cutoff: FinancialDate,
         rates: [ExchangeRateBasis]
-    ) throws -> ExactQuantity? {
+    ) throws -> (spending: ExactQuantity, converted: Bool)? {
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: plan.budget.definition.currency, rates: rates)
         var selection = BudgetCalculationSelection()
@@ -108,6 +113,6 @@ public enum NativeBudgetEnvelopeAnalysis {
         guard let calculation = result.value?.first(where: { $0.period == period.id }), calculation.isComplete else {
             return nil
         }
-        return calculation.spending
+        return (calculation.spending, calculation.balanceUsesConversion)
     }
 }

@@ -2,7 +2,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-@Suite("Native daily logging notification control")
+@Suite("Native daily logging notification control", .timeLimit(.minutes(1)))
 struct NativeNotificationServiceTests {
     @Test func explicitOptInPersistsAndReadsBackOneOwnedScheduleWithoutPrompt() async throws {
         let store = try NotificationTestStore()
@@ -191,15 +191,22 @@ private actor PausedNotificationTestCenter: NativeNotificationCenter {
     func authorization() -> NativeNotificationAuthorization { .authorized }
     func requestAuthorization() -> NativeNotificationAuthorization { .authorized }
     func pendingDailyLogging() -> NativeDailyLoggingSchedule? { pending }
+    private var replacementWatchers: [AsyncStream<Void>.Continuation] = []
     func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) async {
         replacements += 1
+        let watchers = replacementWatchers
+        replacementWatchers = []
+        for watcher in watchers { watcher.finish() }
         await withCheckedContinuation { completion = $0 }
         pending = schedule
     }
     func removeDailyLogging() { removals += 1; pending = nil }
     func waitForReplacement() async -> Bool {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
-        while replacements == 0, ContinuousClock.now < deadline { await Task.yield() }
+        if replacements == 0 {
+            let (started, continuation) = AsyncStream<Void>.makeStream()
+            replacementWatchers.append(continuation)
+            for await _ in started {}
+        }
         return replacements > 0
     }
     func releaseReplacement() { completion?.resume(); completion = nil }

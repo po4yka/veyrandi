@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -72,8 +71,7 @@ public enum NativeDebtAdjustmentPreparation {
         let command = try LedgerCommand(
             identity: .init(
                 operationID: operationID,
-                payloadDigest: SHA256.hash(data: try JSONEncoder().encode(values))
-                    .map { String(format: "%02x", $0) }.joined(),
+                payloadDigest: try CommandFingerprint.digest(values),
                 expectedRevisions: [.init(target: target, revision: source.debt.metadata.revision)]),
             operations: [.debt(plan)], authorDeviceID: deviceID, detailedHistory: true)
         let trial = try read.ledger.applying(command, at: instant)

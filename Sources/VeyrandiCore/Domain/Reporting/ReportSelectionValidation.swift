@@ -6,17 +6,18 @@ enum ReportSelectionValidation {
         let selection = read.query.selection
         for ref in selection.categories { try ref.require(spaceID: space) }
         for ref in selection.accounts { try ref.require(spaceID: space) }
+        for ref in selection.units { try ref.require(spaceID: space) }
         for ref in selection.tags { try ref.require(spaceID: space) }
         for ref in selection.counterparties { try ref.require(spaceID: space) }
         for ref in selection.contexts { try ref.require(spaceID: space) }
-        guard read.source.ledger.events.count <= 100000, read.tagLinks.count <= 100000,
+        guard read.source.ledger.eventRows.count <= 100000, read.tagLinks.count <= 100000,
             read.contextLinks.count <= 100000
         else { throw DomainValidationError.outOfRange("report read") }
         for link in read.tagLinks {
             try link.tag.require(spaceID: space)
             guard link.target.spaceID == space else { throw DomainValidationError.scopeMismatch }
         }
-        try PlanningValidation.unique(read.contextLinks.map(\.id))
+        try DomainValidation.unique(read.contextLinks.map(\.id))
         for link in read.contextLinks { try link.metadata.require(spaceID: space) }
         let index = ReportIndex(read)
         try ReportAssociationValidation.validate(read, index: index)
@@ -56,12 +57,12 @@ enum ContextReportAllocation {
     static func validate(_ read: FinancialReportRead, index: ReportIndex) throws {
         let targets = index.contextLinksByEvent.sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
         for (ref, group) in targets {
-            guard let event = index.eventsByID[ref.id] else {
+            guard let event = read.source.ledger.event(id: ref.id) else {
                 throw DomainValidationError.missingReference("context event")
             }
             for (currency, shares) in sharesByCurrency(group) {
                 let available = try componentsTotal(event, currency: currency)
-                let total = try PlanningValidation.total(shares, currency: currency)
+                let total = try DomainValidation.total(shares, currency: currency)
                 guard total.amount <= available.amount else { throw DomainValidationError.outOfRange("context shares") }
             }
         }
@@ -77,7 +78,7 @@ enum ContextReportAllocation {
         let currency = component.amount.currency
         guard let shares = sharesByCurrency(links)[currency] else { return .zero }
         let available = try componentsTotal(event, currency: currency)
-        let selectedAmount = try PlanningValidation.total(shares, currency: currency)
+        let selectedAmount = try DomainValidation.total(shares, currency: currency)
         return try ExactRational(selectedAmount.amount).divided(by: ExactRational(available.amount))
     }
 
@@ -90,7 +91,7 @@ enum ContextReportAllocation {
     }
 
     private static func componentsTotal(_ event: LedgerEvent, currency: Currency) throws -> Money {
-        try PlanningValidation.total(
+        try DomainValidation.total(
             event.components.map(\.amount).filter { $0.currency == currency }, currency: currency)
     }
 }

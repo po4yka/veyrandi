@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 import VeyrandiCore
 
 public actor NativeAnalysisService {
@@ -8,11 +8,13 @@ public actor NativeAnalysisService {
     var pending: Set<EntityID<AnalysisRun>> = []
     var cancelled: Set<EntityID<AnalysisRun>> = []
     var tasks: [EntityID<AnalysisRun>: Task<NativeAnalysisSelection, any Error>] = [:]
+    let now: @Sendable () -> Date
 
     public init(
-        repository: any LedgerRepository, model: any NativeAnalysisModel, history: any NativeAnalysisHistoryStore
+        repository: any LedgerRepository, model: any NativeAnalysisModel, history: any NativeAnalysisHistoryStore,
+        now: @escaping @Sendable () -> Date
     ) {
-        self.repository = repository; self.model = model; self.history = history
+        self.repository = repository; self.model = model; self.history = history; self.now = now
     }
 
     public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
@@ -28,7 +30,7 @@ public actor NativeAnalysisService {
 
     public func prepare(_ request: NativeAccountAnalysisRequest) async throws -> NativeAnalysisPrepared {
         let read = try await repository.read(spaceID: request.run.metadata.spaceID)
-        try NativeAnalysisValidation.authorize(request, source: read.basis, at: Date())
+        try NativeAnalysisValidation.authorize(request, source: read.basis, at: now())
         let info: NativeAnalysisModelInfo
         switch await model.readiness(language: request.language) {
         case .available(let value): info = value
@@ -45,7 +47,7 @@ public actor NativeAnalysisService {
         guard !trimmed.isEmpty, trimmed.count <= NativeConversationRequest.longestQuestion else {
             throw NativeAnalysisFailure.invalidScope
         }
-        let capturedAt = Date()
+        let capturedAt = now()
         let draft = NativeAnalysisPrepared(
             request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
             spending: spending, conversation: .init(thread: [], records: [], categories: []))
@@ -76,16 +78,22 @@ public actor NativeAnalysisService {
         )
         .filter { $0.prepared.request.run.conversation.id == request.run.conversation.id }
         .sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
-        let small = draft.model.contextSize.map { $0 < NativeConversationContext.smallModel } ?? false
-        let records = NativeConversationSource.records(
-            draft.spending, read: read, limit: small ? 10 : NativeConversationContext.recordLimit)
-        let categories = NativeConversationSource.categories(
-            read: read, limit: small ? 20 : NativeConversationContext.categoryLimit)
-        let tags = NativeConversationSource.tags(read: read, limit: small ? 10 : NativeConversationContext.tagLimit)
-        let accounts = NativeConversationSource.accounts(draft.facts)
-        let context = NativeConversationDomainSource.context(
-            .init(thread: [], records: records, categories: categories, tags: tags, accounts: accounts),
-            domains: request.domains, read: read, cutoff: request.cutoff, rates: request.spending.rates)
+        let context: NativeConversationContext
+        if request.spending.period.isCard {
+            context = .init(thread: [], records: [], categories: [])
+        } else {
+            let small = draft.model.contextSize.map { $0 < NativeConversationContext.smallModel } ?? false
+            let records = NativeConversationSource.records(
+                draft.spending, read: read, units: request.selectedUnits,
+                limit: small ? 10 : NativeConversationContext.recordLimit)
+            let categories = NativeConversationSource.categories(
+                read: read, limit: small ? 20 : NativeConversationContext.categoryLimit)
+            let tags = NativeConversationSource.tags(read: read, limit: small ? 10 : NativeConversationContext.tagLimit)
+            let accounts = NativeConversationSource.accounts(draft.facts)
+            context = NativeConversationDomainSource.context(
+                .init(thread: [], records: records, categories: categories, tags: tags, accounts: accounts),
+                domains: request.domains, read: read, cutoff: request.cutoff, rates: request.spending.rates)
+        }
         let values = NativeAnalysisPrepared(
             request: request, source: draft.source, facts: draft.facts, capturedAt: draft.capturedAt,
             model: draft.model, spending: draft.spending, conversation: context
@@ -113,12 +121,13 @@ public actor NativeAnalysisService {
 
 enum NativeConversationSource {
     static func records(
-        _ spending: NativeSpendingFacts, read: FinancialEngineRead, limit: Int
+        _ spending: NativeSpendingFacts, read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, limit: Int
     ) -> [NativeConversationRecord] {
         let references = Set(spending.categories.flatMap(\.events))
         let events = read.ledger.events.filter { event in
             event.metadata.state.isActive && references.contains(.init(spaceID: read.basis.spaceID, id: event.id))
                 && spending.window.current.contains(event.dates.financialDate)
+                && event.movements.allSatisfy { units.contains($0.accountUnit.id) }
                 && event.content.classifications.count <= 1 && event.components.count == 1
         }
         return

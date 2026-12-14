@@ -104,7 +104,7 @@ public struct NativeSyncState: Hashable, Sendable {
 
 public enum NativeSyncNotice: String, Hashable, Sendable, Codable {
     case leftKeyRecord, refusedKeyRecord, zoneKeyRecordMissing, otherZoneKeyRecord, otherCopy, keyRecordNotWritten
-    case manyCopies
+    case manyCopies, listFull, manyDevices
 }
 
 public struct NativeCloudCopyTarget: Codable, Hashable, Sendable {
@@ -160,5 +160,13 @@ extension NativeSyncState {
         state.dismissed = dismissed
         state.received = received
         return state
+    }
+}
+
+extension NativeSyncState {
+    var unconfirmedDevices: [NativeSyncDevice] {
+        return awaiting.filter { awaited in
+            !devices.contains { $0.id == awaited.id && $0.entered != nil && !$0.recordDeleted }
+        }
     }
 }

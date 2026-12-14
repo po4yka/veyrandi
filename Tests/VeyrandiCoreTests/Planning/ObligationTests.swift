@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct ObligationTests {
     @Test func acceptedCoverageReducesNeedOnce() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let obligation = try Obligation(
             metadata: metadata,
             terms: ObligationTerms(
@@ -21,7 +22,7 @@ struct ObligationTests {
     }
 
     @Test func overcoverageIsRejected() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let obligation = try Obligation(
             metadata: metadata,
             terms: ObligationTerms(

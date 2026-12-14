@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct DebtCalculationTests {
     @Test func missingDebtRatesCannotAssertZeroInterest() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -20,7 +21,7 @@ struct DebtCalculationTests {
 
 extension DebtCalculationTests {
     @Test func namedThirty360AccruesOneEconomicSegment() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -42,7 +43,7 @@ extension DebtCalculationTests {
 
 extension DebtCalculationTests {
     @Test func principalPaymentKeepsOverpaymentSeparateAndCapturesInputs() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -79,7 +80,7 @@ extension DebtCalculationTests {
         #expect(result.value?.input == input)
     }
     @Test func twoDebtsCannotSpendMoreThanTheSharedEventComponent() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let first = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -108,7 +109,7 @@ extension DebtCalculationTests {
     }
 
     @Test func aPaymentWithIncomingCashOnAnOwedDebtFailsOnItsDirection() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -132,7 +133,7 @@ extension DebtCalculationTests {
 
 extension DebtCalculationTests {
     @Test func excessWriteOffCannotCreateCashCredit() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -160,7 +161,7 @@ extension DebtCalculationTests {
 
 extension DebtCalculationTests {
     @Test func mixedPaymentPartsKeepPrincipalInterestAndFeesClassified() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let start = try CapitalCalculationFixture.date(year: 2025)
         let end = try CapitalCalculationFixture.date()
         let debt = try Debt(
@@ -183,7 +184,7 @@ extension DebtCalculationTests {
                 unit: unit, amount: component.amount.negated())
         }
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: end),
+            metadata: metadata, dates: DateRoles(financialDate: end, recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: components, movements: movements))
         let settlement = try DebtSettlement(
             metadata: metadata,

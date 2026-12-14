@@ -31,10 +31,6 @@ struct NativeAgentChange {
 }
 
 struct NativeAgentWrite {
-    static let reviewLimit = 20
-    static let hourlyLimit = 100
-    static let entityLimit = 500
-    static let writesPerMinute = 60
     static let reasonLimit = 200
     static let attempts = 3
 
@@ -87,24 +83,20 @@ struct NativeAgentWrite {
                 try files.record(.init(grant: book.grant, digest: request.digest), for: request.operation)
                 return emptyResponse(request, status: "unchanged")
             }
-            guard change.entities <= Self.entityLimit else {
-                throw NativeAgentToolError(.invalid, "One call changes at most \(Self.entityLimit) entities.")
-            }
+            try requireCapacity(change.entities)
             let draft = try command(change, request)
             let next = try applied(draft, to: read.ledger, at: instant)
+            let count = max(change.entities, NativeAgentWritePolicy.affected(next.result))
+            try requireCapacity(count)
             if request.preview {
                 return try NativeAgentWritePreview.result(
                     operation: request.operation, book: next.book, events: change.events,
                     targets: NativeAgentWritePreview.targets(of: next, for: tool), today: book.day())
             }
-            try await limit(in: read.ledger, at: instant)
+            let review = try await requiresReview(count, in: read.ledger, at: instant)
             let receipt = try receipt(request, events: change.events, in: next.book)
             let command = try command(change, request, receipt: receipt)
-            let size = max(change.entities, Self.affected(next.result))
-            let overHour = try await hourUse(in: read.ledger, at: instant) + size > Self.hourlyLimit
-            if level < .edit || size > Self.reviewLimit || overHour {
-                return try await propose(command, request, change, at: instant)
-            }
+            if review { return try await propose(command, request, change, at: instant) }
             do {
                 _ = try await book.repository.commit(command, expectedBasis: read.basis, at: instant)
             } catch DomainValidationError.conflict { continue } catch {
@@ -149,7 +141,7 @@ struct NativeAgentWrite {
                 .conflict, "The book no longer holds this operationId. Use a new operationId.",
                 items: ["operationId"])
         }
-        if let prior = ledger.journal.first(where: { $0.command.identity.operationID == request.operation }) {
+        if let prior = ledger.receipt(for: request.operation) {
             guard prior.command.identity.payloadDigest == request.digest, let receipt = prior.command.agentReceipt,
                 receipt.grantID == book.grant
             else { throw Self.identifierConflict }
@@ -208,35 +200,30 @@ struct NativeAgentWrite {
 }
 
 extension NativeAgentWrite {
-    private func limit(in ledger: LedgerBook, at instant: Date) async throws(NativeAgentToolError) {
-        let commits = ledger.journal.filter {
-            $0.command.agentReceipt?.grantID == book.grant
-                && instant.timeIntervalSince($0.result.metadata.createdAt) < 60
+    private func requireCapacity(_ entities: Int) throws(NativeAgentToolError) {
+        guard entities <= NativeAgentWritePolicy.entityLimit else {
+            throw NativeAgentToolError(
+                .invalid, "One call changes at most \(NativeAgentWritePolicy.entityLimit) entities.")
         }
-        let committedIDs = Set(commits.map { $0.command.identity.operationID })
-        let proposals = try await book.proposals.all(at: instant).filter {
-            $0.grant == book.grant && !committedIDs.contains($0.id) && instant.timeIntervalSince($0.createdAt) < 60
-        }
-        let recent = commits.map(\.result.metadata.createdAt) + proposals.map(\.createdAt)
-        guard recent.count >= Self.writesPerMinute, let oldest = recent.min() else { return }
-        let wait = max(1, Int((60 - instant.timeIntervalSince(oldest)).rounded(.up)))
-        throw NativeAgentToolError(
-            .rate, "A grant makes at most \(Self.writesPerMinute) writes in one minute. Wait \(wait) seconds.")
     }
 
-    private static func affected(_ result: CommandResult) -> Int {
-        guard case .committed(let entities) = result.outcome else { return 0 }
-        return entities.count
-    }
-
-    private func hourUse(in ledger: LedgerBook, at instant: Date) async throws(NativeAgentToolError) -> Int {
-        let reviewed = Set(try await book.proposals.all(at: instant).filter { $0.grant == book.grant }.map(\.id))
-        return ledger.journal.reduce(0) { total, record in
-            guard record.command.agentReceipt?.grantID == book.grant,
-                !reviewed.contains(record.command.identity.operationID),
-                instant.timeIntervalSince(record.result.metadata.createdAt) < 3_600
-            else { return total }
-            return total + Self.affected(record.result)
+    private func requiresReview(_ count: Int, in ledger: LedgerBook, at instant: Date)
+        async throws(NativeAgentToolError) -> Bool
+    {
+        let proposals = try await book.proposals.all(at: instant)
+        var reviewed: [UUID: Date] = [:]
+        for proposal in proposals where proposal.grant == book.grant { reviewed[proposal.id] = proposal.createdAt }
+        let policy = NativeAgentWritePolicy(grant: book.grant, ledger: ledger, proposals: reviewed, at: instant)
+        switch policy.decision(for: level, entities: count) {
+        case .forbidden:
+            throw NativeAgentToolError(.forbidden, "The grant does not allow writes.")
+        case .rateLimited(let seconds):
+            throw NativeAgentToolError(
+                .rate,
+                "A grant makes at most \(NativeAgentWritePolicy.writesPerMinute) writes in one minute. "
+                    + "Wait \(seconds) seconds.")
+        case .propose: return true
+        case .commit: return false
         }
     }
 

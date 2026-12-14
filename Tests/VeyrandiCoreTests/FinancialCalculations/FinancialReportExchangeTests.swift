@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -19,7 +20,7 @@ import VeyrandiCore
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.8"),
             provenance: .init(source: "Synthetic accepted conversion", date: base.day))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [part], movements: [outgoing, incoming], annotations: .init(conversionRates: [accepted])))
         let ledger = try LedgerBook(
@@ -66,7 +67,7 @@ extension FinancialReportExchangeTests {
             pair: .init(source: .eur, destination: .usd), rate: .one,
             provenance: .init(source: "Synthetic later observation", date: later))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [outgoing, incoming],
                 annotations: .init(conversionRates: [accepted])))

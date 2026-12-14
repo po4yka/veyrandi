@@ -6,6 +6,11 @@ extension FoundationModelsAnalysisModel {
         if error is CancellationError { return .cancelled }
         if let error = error as? NativeAnalysisFailure { return error }
         if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) {
+            if let modelError = error as? SystemLanguageModel.Error,
+                case .assetsUnavailable = modelError
+            {
+                return .resourcesNotReady
+            }
             guard let error = error as? LanguageModelError else { return .generationFailed }
             return currentFailure(error)
         } else {
@@ -39,6 +44,7 @@ extension FoundationModelsAnalysisModel {
         case .guardrailViolation: .guardrail
         case .refusal: .refused
         case .unsupportedLanguageOrLocale: .unsupportedLanguage
+        case .timeout: .timedOut
         default: .generationFailed
         }
     }

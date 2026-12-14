@@ -2,6 +2,29 @@ import Foundation
 import XCTest
 
 extension NativeCapitalTests {
+    func testHiddenReconciliationCannotPostAnUnseenDifference() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday", opening: "500"), ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hide = app.shellElement("shell.settings.amounts")
+        setShellSwitch(hide, to: "1")
+        XCTAssertTrue(waitForShell(hide, property: "value", equals: "1"))
+        app.buttons["shell.sheet.close"].tap()
+        app.shellRootControl(.capital).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
+        account.tap()
+        let more = app.buttons["native.account.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
+        more.tap()
+        app.buttons["Reconcile"].firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.account.reconcile.hidden").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.textFields["native.account.reconcile.statement"].exists)
+        XCTAssertFalse(app.buttons["native.account.reconcile.save"].exists)
+        XCTAssertFalse(app.staticTexts["native.account.reconcile.difference"].exists)
+    }
+
     func testAccountRowAndDetailShowStoredTime() {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Everyday", opening: "120"),

@@ -87,7 +87,9 @@
                 date("Anchor date", plan.schedule.anchor)
                 date("Horizon end", plan.schedule.horizon.end)
                 Text.shell(rolloverTitle(plan.schedule.rollover.mode))
-                if plan.schedule.rollover.cap != nil { amount("Rollover cap", plan.schedule.rollover.cap) }
+                if plan.schedule.rollover.cap != nil {
+                    amount("Rollover cap", plan.schedule.rollover.cap, valuedToday: true)
+                }
             }
         }
 
@@ -105,17 +107,17 @@
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
-                                let time = periodTime(times[period.id], result)
+                                let time = times[period.id]
                                 quantity(
-                                    "Spending", result.spending,
+                                    "Spending", result.spentFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending",
                                     time: time?.spent)
                                 quantity(
-                                    "Outgoing carry", result.carry,
+                                    "Outgoing carry", result.carryFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry",
                                     time: time?.carry)
                                 quantity(
-                                    "Remaining", result.remaining,
+                                    "Remaining", result.remainingFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining",
                                     time: time?.remaining)
                             } else {
@@ -132,11 +134,10 @@
         }
 
         private func quantity(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String,
+            _ title: LocalizedStringKey, _ projection: NativeBudgetFigure?, identifier: String,
             time: (shown: String, spoken: String)? = nil
         ) -> some View {
-            let projection = value.flatMap(NativeBudgetAnalysis.displayAmountIfAvailable)
-            return LabeledContent {
+            LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let time {
@@ -144,10 +145,9 @@
                         .accessibilityLabel(Text(verbatim: time.spoken))
                         .accessibilityIdentifier(identifier + ".value")
                 } else if let projection {
-                    Text(
-                        verbatim: (projection.quantization.wasRounded ? "≈ " : "")
-                            + Localizer(locale: locale).money(projection.money)
-                    ).monospacedDigit().foregroundStyle(Color.primary)
+                    Text(verbatim: NativeBudgetPaceText.shown(projection, locale: locale))
+                        .monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: NativeBudgetPaceText.spoken(projection, locale: locale)))
                         .accessibilityIdentifier(identifier + ".value")
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -175,7 +175,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money, valuedToday,
-                    let time = figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                    let time = figures.text(money, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)
                 {
                     Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
                         .accessibilityLabel(Text(verbatim: time.spoken))
@@ -213,7 +213,7 @@
 
     extension NativeBudgetDetail {
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
-            guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeBudgetAnalysis.evaluateIfAvailable(
@@ -221,29 +221,49 @@
                 .calculation.value
         }
 
-        private func periodTime(_ time: NativeBudgetTime?, _ result: BudgetPeriodCalculation) -> (
+        typealias PeriodTime = (
             spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)
-        )? {
-            guard let time, let left = time.left, let remaining = result.remaining,
-                left.isNegative == remaining.value.isNegative, left.isZero == remaining.value.isZero,
-                let spent = figures.text(NativeFigure(.hours(time.spent), as: .level)),
-                let rest = figures.text(NativeFigure(.hours(left), as: .level))
-            else { return nil }
+        )
+
+        private func periodTime(_ times: [FigureTime], _ result: BudgetPeriodCalculation) -> PeriodTime? {
+            guard let remaining = result.remaining else { return nil }
+            let (spent, rest) = (times[0].text, times[1].text)
             guard let carry = result.carry else { return (spent, nil, rest) }
-            if carry.value.isZero { return (spent, figures.text(NativeFigure(.hours(.zero), as: .level)), rest) }
+            if carry.value.isZero {
+                let zero = FigureEntry(hours: .zero, money: carry.value, as: .level, estimated: false)
+                return (spent, figures.text(zero), rest)
+            }
             guard carry.value == remaining.value else { return nil }
             return (spent, rest, rest)
         }
 
         private func periodTimes(
             _ plan: BudgetPlan, _ results: [BudgetPeriodCalculation]
-        ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
-            guard let basis = figures.basis, let read = ledger.financialRead,
-                let day = NativeFinancialDay.current(referenceDate)
+        ) -> [EntityID<BudgetPeriod>: PeriodTime] {
+            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate),
+                let times = figures.block({ basis in
+                    let hours = basis.periods(
+                        plan, calculations: results, at: (read, day, currency?.value?.activeRates ?? []))
+                    return FigureBlock(
+                        entries: results.flatMap { result in
+                            [
+                                FigureEntry(
+                                    hours: hours[result.period]?.spent, money: result.spending.value, as: .level,
+                                    estimated: result.spentFigure?.isEstimated == true),
+                                FigureEntry(
+                                    hours: hours[result.period]?.left, money: result.remaining?.value, as: .level,
+                                    estimated: result.remainingFigure?.isEstimated == true),
+                            ]
+                        })
+                })
             else { return [:] }
-            return basis.budgetPeriods(
-                plan: plan, calculations: results, read: read, today: day, rates: currency?.value?.activeRates ?? [])
+            var shown: [EntityID<BudgetPeriod>: PeriodTime] = [:]
+            for (index, result) in results.enumerated() {
+                guard let time = periodTime(Array(times[(index * 2)..<(index * 2 + 2)]), result) else { return [:] }
+                shown[result.period] = time
+            }
+            return shown
         }
     }
 

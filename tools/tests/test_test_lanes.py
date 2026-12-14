@@ -659,7 +659,8 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "    sys.exit(int(os.environ['CHECK_COVERAGE_STATUS']))\n", encoding="utf-8",
             )
             stub.chmod(0o755)
-            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "ruff", "shellcheck", "python3", "plutil", "swift", "xcrun"):
+            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "ruff", "shellcheck", "python3", "plutil", "swift", "xcrun",
+                         "deslop-please"):
                 (root / "bin" / name).symlink_to(stub)
             environment = os.environ.copy()
             # A CI phase sets this for the real check; the test asserts the plain command.

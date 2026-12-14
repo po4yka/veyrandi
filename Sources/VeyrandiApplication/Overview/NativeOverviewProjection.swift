@@ -19,8 +19,10 @@ public enum NativeOverviewProjection {
         }
         return try .init(
             query: query, basis: read.basis, report: report,
-            reportUsesConversion: NativeOverviewQualification.usesConversion(
-                value.rows, currency: query.reportingCurrency),
+            incomeUsesConversion: value.rows.contains { $0.income && $0.original.currency != query.reportingCurrency },
+            expenseUsesConversion: value.rows.contains {
+                ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
+            },
             days: NativeOverviewReportProjection.days(report: value, period: query.period, today: query.today),
             categories: categories(report: value, book: read.ledger), week: week, capital: capital,
             upcoming: NativeOverviewUpcomingProjection.calculate(read: read, query: query),
@@ -55,8 +57,8 @@ public enum NativeOverviewProjection {
         let grouped = Array(categories.prefix(4)) + [other]
         let weights = grouped.map(\.amount.value)
         let complete = grouped.allSatisfy(\.complete)
-        let full = try complete ? NativeOverviewShares.allocate(weights, scale: 2) : nil
-        let compact = try complete ? NativeOverviewShares.allocate(weights, scale: 0) : nil
+        let full = try complete ? PercentageAllocation.allocate(weights, scale: 2) : nil
+        let compact = try complete ? PercentageAllocation.allocate(weights, scale: 0) : nil
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         return try grouped.enumerated().map { index, item in
             try .init(

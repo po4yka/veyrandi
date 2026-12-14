@@ -21,7 +21,7 @@ Each source owns its part. Report a conflict; do not resolve it in code.
 | Places report composition, card, list, filters, search order, states, iPad layout, open items | [Places report design](references/places-report.md) |
 | Place data is optional; unavailable map routes keep manual entry and local views | [Product decisions](../../../docs/product-decisions.md) |
 | Purchase location, location precision (open), location kept out of diagnostics | [F-017](../../../docs/features/records/f-017-attachments-and-location.md) |
-| `Place`, `GeoLocation`, the event place reference | [Data model](../../../docs/data-model.md) and `Sources/VeyrandiCore/Domain/Life/Contexts.swift` |
+| `Place`, `GeoLocation`, the event place reference | [Data model](../../../docs/data-model.md) and `Sources/VeyrandiCore/Domain/Ledger/Contexts.swift` |
 | Hidden values in text, accessibility values, and charts | [Execution and privacy](../../../docs/architecture/execution-and-privacy.md) |
 | Shared spaces, export, and restore of records with places | [Security and recovery](../../../docs/architecture/security-and-recovery.md) |
 

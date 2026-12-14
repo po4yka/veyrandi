@@ -53,9 +53,11 @@ An advisory exception requires an explicit owner decision. No exception is activ
 ## Security workflows
 
 The repository is public. Secret scanning, push protection, and private
-vulnerability reporting are on. The repository does not use GitHub code scanning
-or the dependency review action. Dependabot alerts, security updates, and
-version updates remain available.
+vulnerability reporting are on. Dependabot alerts are on (2026-12-11).
+Dependabot security updates are off. CodeQL default setup scans Actions,
+JavaScript/TypeScript, and Python with the default query suite; GitHub owns
+that analysis, and no workflow file in the repository defines it. The
+repository does not use the dependency review action.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
@@ -82,10 +84,11 @@ local CI lanes for every push. The history scan does not inspect uncommitted
 files. CI scans incoming commits when it can establish the complete range. Unknown ranges use the full history. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
-No Swift or Actions code scanning runs. zizmor covers workflow security. ruff and
+CodeQL does not scan Swift. zizmor also covers workflow security. ruff and
 shellcheck lint the Python and shell tools ([code quality](code-quality.md#python-and-shell-tools)).
-CodeQL needs GitHub Code Security on private repositories, and the Xcode 27
-tracer was unsupported upstream on 2026-10-06
+CodeQL needs GitHub Code Security on private repositories. Add Swift to the
+default setup only after CodeQL supports Xcode 27: its tracer was unsupported
+upstream on 2026-10-06
 ([issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)).
 
 Check jobs use `contents: read`. Checkout does not retain credentials.
@@ -111,8 +114,9 @@ optional native RE2 package is absent; verify extraction before bot activation.
 ## Activation and evidence
 
 Files must reach `main` before scheduled scans and version updates run.
-Publishing follows normal Git authorization. Enable Dependabot alerts and
-security updates in repository Settings. They remain available after the
+Publishing follows normal Git authorization. Dependabot alerts and CodeQL
+default setup are on. Enable Dependabot security updates in repository Settings.
+These features remain available after the
 repository becomes private. [SECURITY.md](../.github/SECURITY.md) directs reports
 to a private maintainer channel.
 
@@ -146,6 +150,26 @@ zod 4.6.7, the version that OpenSpec and the MCP SDK already use. The bridge
 uses only zod object, enum, describe, strict, and issues; it writes its MCP
 input schemas by hand. Remove the override when an `lsp-mcp-server` release
 accepts zod 4. After each bridge upgrade, run `node tools/test-swift-lsp.mjs`.
+
+On 2026-12-02, npm audit reported three advisories for cross-spawn 7.0.6
+(Critical, Windows command injection, for example
+[GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)) and
+21 advisories for tar 7.5.23 (High, for example
+[GHSA-7c32-79xj-j3jp](https://github.com/advisories/GHSA-7c32-79xj-j3jp)).
+OpenSpec 2.2.0 pins cross-spawn 7.0.6 and `skills` 1.8.1. Each `skills` release
+requires tar `^7.5.22`, and tar 7 has no fixed release. Two npm overrides in
+`package.json` correct the lock:
+
+- `cross-spawn` 7.1.2 for all packages. It is the fixed release of the 7 line,
+  the version that OpenSpec 2.3.0 pins, and in the `^7.0.5` range of the MCP SDK.
+  Remove the override when the installed OpenSpec release pins a fixed version.
+- tar 8.1.3 for `skills`. tar 8 has a new API. `skills` calls only `tar.x` with
+  a file and `tar.ReadEntry`, when it downloads a skill archive.
+  `node tools/test-skills-archive.mjs` runs that download: with tar 8.1.3 it
+  extracts the same files as with tar 7.5.23 from a `.tgz` and a `.tar` file,
+  and does not extract a symbolic link entry. The repository commands do not
+  download skill archives. Remove the override when a `skills` release accepts
+  tar 8. While the override stays, run the check after each OpenSpec upgrade.
 
 ## Checks
 

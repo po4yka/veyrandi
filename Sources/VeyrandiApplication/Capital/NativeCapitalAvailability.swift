@@ -140,7 +140,7 @@ public enum NativeInvestmentCalculation {
         _ source: InvestmentHoldingPlan, read: FinancialEngineRead, cutoff: FinancialDate, at instant: Date
     ) -> InvestmentEvaluation? {
         do {
-            return try InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: instant)
+            return try InvestmentEngine.evaluate(source, read: read.investments, cutoff: cutoff, at: instant)
         } catch {
             return nil
         }
@@ -215,5 +215,43 @@ extension NativeCapitalSnapshotPreparation {
         query: NativeOverviewQuery, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) -> NativeCapitalSnapshotPrepared? {
         do { return try monthEnds(query: query, read: read, deviceID: deviceID, at: instant) } catch { return nil }
+    }
+}
+
+extension NativeInvestmentRetainedPreparation {
+    public static func openingIfAvailable(
+        _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
+    ) -> NativeInvestmentOpeningPrepared? {
+        do { return try opening(retained, read: read) } catch { return nil }
+    }
+
+    public static func tradeIfAvailable(
+        _ retained: NativeReviewedLedgerCommand, read: FinancialEngineRead
+    ) -> NativeInvestmentTradePrepared? {
+        do { return try trade(retained, read: read) } catch { return nil }
+    }
+}
+
+extension NativeInvestmentReversalPreparation {
+    public static func retainedIfAvailable(
+        _ command: NativeReviewedLedgerCommand, read: FinancialEngineRead
+    ) -> NativeInvestmentReversalPrepared? {
+        do { return try retained(command, read: read) } catch { return nil }
+    }
+}
+
+extension NativeInvestmentActionPreparation {
+    public static func retainedIfAvailable(
+        _ command: NativeReviewedLedgerCommand, read: FinancialEngineRead
+    ) -> NativeInvestmentActionPrepared? {
+        do { return try retained(command, read: read) } catch { return nil }
+    }
+}
+
+extension NativeActionReversalPreparation {
+    public static func retainedIfAvailable(
+        _ command: NativeReviewedLedgerCommand, read: FinancialEngineRead
+    ) -> NativeActionReversalPrepared? {
+        do { return try retained(command, read: read) } catch { return nil }
     }
 }

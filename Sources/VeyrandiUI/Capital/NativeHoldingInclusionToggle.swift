@@ -42,7 +42,7 @@
 
         private func save(_ included: Bool) async {
             guard let read = ledger.financialRead else { failed = true; return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let prepared = try NativeHoldingInclusionPreparation.prepare(
                     position: source.position.id, included: included, read: read, deviceID: ledger.deviceID,

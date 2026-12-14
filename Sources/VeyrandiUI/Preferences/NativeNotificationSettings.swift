@@ -16,54 +16,71 @@
                     controls(session, status: status)
                     Text.shell(LocalizedStringKey(status.authorization.labelKey))
                         .accessibilityIdentifier("native.settings.notificationAuthorization")
-                    Text.shell(LocalizedStringKey(status.schedule.labelKey))
-                        .accessibilityIdentifier("native.settings.notificationSchedule")
+                    if let schedule = status.schedule.labelKey {
+                        Text.shell(LocalizedStringKey(schedule))
+                            .accessibilityIdentifier("native.settings.notificationSchedule")
+                    }
                     if case .pending(let schedule) = status.schedule { pending(schedule) }
-                    Button {
-                        Task { await session.requestPermission() }
-                    } label: {
-                        Text.shell("Allow notifications")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.settings.notificationPermission")
-                    Button {
-                        Task { await session.reconcile() }
-                    } label: {
-                        Text.shell("Recheck daily schedule")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.settings.notificationReconcile")
-                    if status.authorization == .denied {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            Link(destination: url) { Text.shell("Open system settings") }
-                                .buttonStyle(.actionCapsule)
-                        }
-                    }
+                    actions(session, status: status)
                     if session.failed { Text.shell("Notification settings were not saved. Try again.") }
                 } else if let session, !session.failed {
                     ProgressView { Text.shell("Notifications") }
                 } else {
                     Text.shell("Notification settings could not be opened.")
-                    Button {
-                        Task { await session?.load() }
-                    } label: {
-                        Text.shell("Check again")
+                    if let session {
+                        Button {
+                            Task { await session.load() }
+                        } label: {
+                            Text.shell("Check again")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.settings.notificationRetry")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.settings.notificationRetry")
                 }
-            } header: {
-                Text.shell("Notifications").foregroundStyle(Color.primary)
             } footer: {
-                Text.shell("Daily logging uses generic text on this device. A pending request does not mean delivery.")
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                if session?.status?.preferences.dailyLoggingEnabled == true {
+                    Text.shell(
+                        "Daily logging uses generic text on this device. A pending request does not mean delivery."
+                    )
+                    .foregroundStyle(Lumen.secondaryInk)
+                }
             }
             .disabled(session?.busy == true)
             .task {
-                if session?.status == nil { await session?.load() }
+                if let session, !session.failed { await session.load() }
             }
             .onChange(of: session?.status?.preferences, initial: true) {
                 editor.receive(session?.status?.preferences)
+            }
+        }
+
+        @ViewBuilder private func actions(_ session: NativeNotificationSession, status: NativeNotificationStatus)
+            -> some View
+        {
+            let request = status.authorization == .notDetermined
+            Button {
+                Task {
+                    if request { await session.requestPermission() } else { await session.load() }
+                }
+            } label: {
+                Text.shell(request ? "Allow notifications" : "Check permission")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.settings.notificationPermission")
+            if status.schedule != .off {
+                Button {
+                    Task { await session.reconcile() }
+                } label: {
+                    Text.shell("Recheck daily schedule")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.settings.notificationReconcile")
+            }
+            if status.authorization == .denied {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Link(destination: url) { Text.shell("Open system settings") }
+                        .buttonStyle(.actionCapsule)
+                }
             }
         }
 
@@ -75,22 +92,36 @@
                     Text.shell("Daily logging")
                 }
                 .accessibilityIdentifier("native.settings.dailyLogging")
-                DatePicker(selection: $editor.time, displayedComponents: .hourAndMinute) {
-                    Text.shell("Daily logging time")
+                if status.preferences.dailyLoggingEnabled {
+                    schedule(session, status: status)
+                } else {
+                    DisclosureGroup {
+                        schedule(session, status: status)
+                    } label: {
+                        Text.shell("Daily schedule")
+                    }
                 }
-                .environment(\.timeZone, .gmt)
-                .accessibilityIdentifier("native.settings.dailyLoggingTime")
-                NativeTimeZoneLink(zone: $editor.zone)
-                    .accessibilityIdentifier("native.settings.dailyLoggingZone")
-                Button {
-                    apply(session, enabled: status.preferences.dailyLoggingEnabled)
-                } label: {
-                    Text.shell("Save daily schedule")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.settings.saveDailyLogging")
             }
             .disabled(!editor.initialized)
+        }
+
+        @ViewBuilder private func schedule(_ session: NativeNotificationSession, status: NativeNotificationStatus)
+            -> some View
+        {
+            DatePicker(selection: $editor.time, displayedComponents: .hourAndMinute) {
+                Text.shell("Daily logging time")
+            }
+            .environment(\.timeZone, .gmt)
+            .accessibilityIdentifier("native.settings.dailyLoggingTime")
+            NativeTimeZoneLink(zone: $editor.zone)
+                .accessibilityIdentifier("native.settings.dailyLoggingZone")
+            Button {
+                apply(session, enabled: status.preferences.dailyLoggingEnabled)
+            } label: {
+                Text.shell("Save daily schedule")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.settings.saveDailyLogging")
         }
 
         private func pending(_ schedule: NativeDailyLoggingSchedule) -> some View {
@@ -145,9 +176,9 @@
         }
     }
     private extension NativeNotificationScheduleState {
-        var labelKey: String {
+        var labelKey: String? {
             switch self {
-            case .off: "Daily logging is off."
+            case .off: nil
             case .pending: "Daily logging is pending on this device."
             case .blocked: "Daily logging is blocked by system permission."
             case .needsReconciliation: "The saved daily schedule needs reconciliation."

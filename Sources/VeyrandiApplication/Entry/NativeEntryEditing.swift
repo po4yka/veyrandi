@@ -6,7 +6,7 @@ extension NativeEntryDraft {
         _ event: LedgerEvent, book: LedgerBook, inputLocaleIdentifier: String? = nil
     ) throws -> NativeEntryDraft {
         try NativeEntryReviewSupport.requireSimple(event)
-        guard book.events.contains(event), event.metadata.state.isActive,
+        guard book.event(id: event.id) == event, event.metadata.state.isActive,
             event.content.annotations.transferTopology == .local,
             let principal = event.components.first(where: { $0.purpose != .fee }),
             event.components.filter({ $0.purpose != .fee }).count == 1,
@@ -40,7 +40,7 @@ extension NativeEntryDraft {
             feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event,
             counterparty: principal.counterparty, tags: event.eventTags,
             excludedFromReports: event.content.annotations.excludedFromReports,
-            amountCurrency: principal.amount.currency,
+            amountCurrency: principal.amount.currency, destinationCurrency: destination?.amount.currency,
             foreignCurrency: source.amount.currency == principal.amount.currency ? nil : principal.amount.currency)
     }
 }

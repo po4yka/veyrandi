@@ -14,12 +14,15 @@
         @Figures private var figures
         @State private var threshold = ""
         @State private var pay = ""
-        @State private var invalid = false
+        @State private var invalid: String?
+        @State private var loaded = false
 
         var body: some View {
             LumenList {
-                leadSection
-                groupsSection
+                if !hidden {
+                    leadSection
+                    groupsSection
+                }
                 smallSection
                 settingsSection
                 tiersSection
@@ -27,6 +30,8 @@
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
             .onAppear {
+                guard !loaded else { return }
+                loaded = true
                 let settings = session.book.settings
                 threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
                 pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
@@ -68,8 +73,10 @@
             } header: {
                 Text.shell("Not worth it, by group").foregroundStyle(Lumen.secondaryInk)
             } footer: {
-                Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
-                    .foregroundStyle(Lumen.secondaryInk)
+                if !groups.isEmpty {
+                    Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
+                        .foregroundStyle(Lumen.secondaryInk)
+                }
             }
         }
 
@@ -139,13 +146,18 @@
 
     extension NativePurchasePatternsPage {
         private func smallLine(_ limit: Money) -> NativeSmallPurchases? {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return nil }
             return NativePurchasePatterns.smallIfAvailable(ledger: book, threshold: limit, today: today)
         }
 
         private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {
-            let time = figures.basis.flatMap { $0.flow(line.parts).expense }
-                .flatMap { figures.text(NativeFigure(.hours($0), as: .cost))?.shown }
+            let time = figures.block({ basis in
+                FigureBlock(entries: [
+                    FigureEntry(
+                        hours: basis.flow(line.parts).expense, money: ExactRational(line.total.amount), as: .cost,
+                        estimated: false)
+                ])
+            })?.first?.shown
             return Text.shell(
                 "Purchases below \(text.money(limit)) this month: \(line.count), \(time ?? text.money(line.total))"
             )
@@ -170,12 +182,19 @@
             }
         }
 
-        private var settingsSection: some View {
-            Section {
-                ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) { category in
-                    Toggle(isOn: reviewed(category.id)) { Text(verbatim: category.name) }
+        @ViewBuilder private var settingsSection: some View {
+            let categories = NativePurchaseCatalog.categories(ledger.book)
+            if !hidden, !categories.isEmpty {
+                Section {
+                    ForEach(categories, id: \.id) { category in
+                        Toggle(isOn: reviewed(category.id)) { Text(verbatim: category.name) }
+                    }
+                } header: {
+                    Text.shell("Review purchases of \(reviewMinimum) or more in").foregroundStyle(Lumen.secondaryInk)
                 }
-                if let jobs = life?.book?.jobs.filter({ !$0.archived }), !jobs.isEmpty {
+            }
+            Section {
+                if !hidden, let jobs = life?.book?.jobs.filter({ !$0.archived }), !jobs.isEmpty {
                     Picker(selection: payJob) {
                         Text.shell("Typed rate").tag(EntityID<Job>?.none)
                         ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
@@ -184,33 +203,61 @@
                     }
                     .accessibilityIdentifier("native.purchases.payJob")
                 }
+                amountRow(
+                    "Net pay an hour", text: $pay, key: \.payPerHour,
+                    identifier: "native.purchases.payBasis", saveLabel: "Save hourly rate"
+                )
+                amountRow(
+                    "Small purchase limit", text: $threshold, key: \.smallPurchaseThreshold,
+                    identifier: "native.purchases.threshold", saveLabel: "Save small purchase limit"
+                )
+            }
+        }
+
+        private func amountRow(
+            _ title: LocalizedStringKey, text: Binding<String>, key: WritableKeyPath<NativePurchaseSettings, Money?>,
+            identifier: String,
+            saveLabel: LocalizedStringKey
+        ) -> some View {
+            let current = session.book.settings[keyPath: key]
+            let currency =
+                current?.currency ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
+            return VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    TextField(text: $pay) { Text.shell("Net pay an hour").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.payBasis")
+                    Text.shell(title)
+                    Spacer()
+                    Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityIdentifier(identifier + ".currency")
+                }
+                HStack {
+                    NativePurchaseInputField(
+                        label: title, value: text, identifier: identifier, showsLabel: true,
+                        savedRevision: session.book.revision
+                    )
+                    .disabled(session.isSaving)
                     Button {
-                        Task { await savePay() }
+                        let setting = NativePurchaseAmountInput.setting(
+                            text.wrappedValue, currency: currency, locale: locale)
+                        guard setting != .invalid else { invalid = identifier; return }
+                        invalid = nil
+                        let value: Money? = if case .value(let money) = setting { money } else { nil }
+                        Task {
+                            if await session.update({ $0.settings[keyPath: key] = value }) {
+                                text.wrappedValue = value.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
+                            }
+                        }
                     } label: {
                         Text.shell("Save")
                     }
+                    .disabled(
+                        session.isSaving
+                            || text.wrappedValue == (current.map { LocalizedMoneyInput.text($0, locale: locale) } ?? "")
+                    )
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(Text.shell(saveLabel))
+                    .accessibilityIdentifier(identifier + ".save")
                 }
-                HStack {
-                    TextField(text: $threshold) {
-                        Text.shell("Small purchase limit").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(.decimalPad)
-                    Button {
-                        Task { await saveThreshold() }
-                    } label: {
-                        Text.shell("Save")
-                    }
-                    .buttonStyle(.borderless)
-                }
-            } header: {
-                Text.shell("Review purchases of \(reviewMinimum) or more in").foregroundStyle(Lumen.secondaryInk)
-            } footer: {
-                if invalid { Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk) }
+                if invalid == identifier { Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk) }
             }
         }
 
@@ -241,22 +288,5 @@
                 })
         }
 
-        private func savePay() async {
-            await save(pay) { $0.settings.payPerHour = $1 }
-        }
-
-        private func saveThreshold() async {
-            await save(threshold) { $0.settings.smallPurchaseThreshold = $1 }
-        }
-
-        private func save(_ text: String, _ set: (inout NativePurchaseBook, Money?) -> Void) async {
-            let currency = ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
-            let setting = NativePurchaseAmountInput.setting(text, currency: currency, locale: locale)
-            invalid = setting == .invalid
-            guard !invalid else { return }
-            var value: Money?
-            if case .value(let money) = setting { value = money }
-            await session.update { set(&$0, value) }
-        }
     }
 #endif

@@ -72,27 +72,27 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Accounts
 
-- Account.init rejects liquidFunding true for credit and investment accounts. Readers need no account type check. (`Sources/VeyrandiCore/Domain/Ledger/AccountModels.swift`)
-- inTotals false keeps the account and its records out of the account total and net worth. It moves no money. (`Sources/VeyrandiCore/Domain/Ledger/AccountModels.swift`)
+- Account.init rejects liquidFunding true for credit and investment accounts. Readers need no account type check. (`Sources/VeyrandiCore/Domain/Records/Journal/AccountModels.swift`)
+- inTotals false keeps the account and its records out of the account total and net worth. It moves no money. (`Sources/VeyrandiCore/Domain/Records/Journal/AccountModels.swift`)
 
 ### VeyrandiCore: Bank import
 
-- The prior-import key is the source content digest plus the row identity inside that source. Equal row numbers in different files never match. (`Sources/VeyrandiCore/Domain/Ledger/CaptureModels.swift`)
-- bankImportRow is a stable source identity across attempts to import one bank-file row. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift`)
+- The prior-import key is the source content digest plus the row identity inside that source. Equal row numbers in different files never match. (`Sources/VeyrandiCore/Domain/Records/Journal/CaptureModels.swift`)
+- bankImportRow is a stable source identity across attempts to import one bank-file row. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEvent.swift`)
 - The origin of an event names the agent grant that added it. No origin means that the person entered the record. The book keeps the origin of the first save: a later command does not add, change, or remove it, so an agent that changes a record of the person gives it no mark, and the edit builders do not carry the origin. (`Sources/VeyrandiCore/Domain/Ledger/LedgerCommandWorkingRead.swift`)
 - An origin of a history import adds the import, the source kind and label, a quote, and the fields that the agent inferred. A later command of the person that changes the value of an inferred field (the set of categories, the set of counterparties, the set of kinds, or the date) removes that field from the set; the rest of the origin stays. A command with an agent receipt keeps the set, because its value is also a guess of a model. The core applies the rule, so no edit builder carries it. (`Sources/VeyrandiCore/Domain/Ledger/LedgerCommandWorkingRead.swift`)
 
 ### VeyrandiCore: Capture drafts
 
-- Only purposes whose money direction follows from the purpose can be drafted. A draft has one account unit and one positive amount. (`Sources/VeyrandiCore/Domain/Ledger/CaptureModels.swift`)
+- Only purposes whose money direction follows from the purpose can be drafted. A draft has one account unit and one positive amount. (`Sources/VeyrandiCore/Domain/Records/Journal/CaptureModels.swift`)
 
 ### VeyrandiCore: Classification
 
-- Expense, fee, refund and outgoing interest components take expense categories. Income and incoming interest take income categories. Every other purpose takes no category. (`Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift`)
-- A new category gets the first unused color in table order. When all are used, it gets the least used color, first in table order on a tie. (`Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift`)
-- Tag links are unique per target and not repeated at a lower level. The levels are event, component, split. (`Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift`)
-- A lower rule rank wins, as for budget rules. Funding priority orders the other way: higher first. (`Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift`)
-- Rules of equal rank merge. Tags are united, exclusion is on when any action is on, and categories and account units must agree or be absent. Otherwise the result is a conflict. (`Sources/VeyrandiCore/Domain/Ledger/ClassificationModels.swift`)
+- Expense, fee, refund and outgoing interest components take expense categories. Income and incoming interest take income categories. Every other purpose takes no category. (`Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift`)
+- A new category gets the first unused color in table order. When all are used, it gets the least used color, first in table order on a tie. (`Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift`)
+- Tag links are unique per target and not repeated at a lower level. The levels are event, component, split. (`Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift`)
+- A lower rule rank wins, as for budget rules. Funding priority orders the other way: higher first. (`Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift`)
+- Rules of equal rank merge. Tags are united, exclusion is on when any action is on, and categories and account units must agree or be absent. Otherwise the result is a conflict. (`Sources/VeyrandiCore/Domain/Records/Journal/ClassificationModels.swift`)
 
 ### VeyrandiCore: Command identity
 
@@ -109,21 +109,21 @@ the decisions here. Each entry names the file that holds the code.
 - A command that changes a foreign return states the cash of next at the rate of the deposit. Plan settlements read the rate of the return. (`Sources/VeyrandiCore/Domain/Ledger/DepositReturnCash.swift`)
 - A restored return takes up what the other returns changed while it was in Trash. Their cash stays on the exact total. A return that would then move no cash keeps its cash, and the deposit limits decide. (`Sources/VeyrandiCore/Domain/Ledger/DepositReturnCash.swift`)
 - Settlements of a deposit stay inside its amount and cash. Trash can only lower both totals. (`Sources/VeyrandiCore/Domain/Ledger/DepositReturnCash.swift`)
-- The return of a foreign deposit needs the other returns of that deposit. DepositReturnCash validates it. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
+- The return of a foreign deposit needs the other returns of that deposit. DepositReturnCash validates it. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
 
 ### VeyrandiCore: Deposits
 
-- A retained deposit moves no money. Nothing converts it. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
-- A retained deposit reclassifies money that its deposit exposure already took. It moves none. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
+- A retained deposit moves no money. Nothing converts it. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
+- A retained deposit reclassifies money that its deposit exposure already took. It moves none. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
 
 ### VeyrandiCore: Draft review
 
-- Report exclusion is on when the review or the matched rule action sets it. An explicit exclusion wins and nothing can switch it off. (`Sources/VeyrandiCore/Domain/Ledger/DraftReviewDetails.swift`)
+- Report exclusion is on when the review or the matched rule action sets it. An explicit exclusion wins and nothing can switch it off. (`Sources/VeyrandiCore/Domain/Records/Journal/DraftReviewDetails.swift`)
 
 ### VeyrandiCore: Exchange rates
 
-- Consumers select a rate dated on or before the financial date. A later rate would be invisible, so it is rejected. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
-- A deposit keeps the rate that it accepted, also as an exact inverse. Another entry stores its direct rate. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
+- Consumers select a rate dated on or before the financial date. A later rate would be invisible, so it is rejected. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
+- A deposit keeps the rate that it accepted, also as an exact inverse. Another entry stores its direct rate. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
 
 ### VeyrandiCore: Funding
 
@@ -149,7 +149,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiCore: Ledger events
 
-- A zero AccountMovement amount is the neutral movement of a retained deposit. It names the unit that held the deposit and moves no money. LedgerEvent requires every other movement to be nonzero. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift`)
+- A zero AccountMovement amount is the neutral movement of a retained deposit. It names the unit that held the deposit and moves no money. LedgerEvent requires every other movement to be nonzero. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEvent.swift`)
 
 ### VeyrandiCore: Ledger projection
 
@@ -159,8 +159,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - A committed journal result names every explicit target of its command. A restore names its events through the trash entry, which the restore removes, so only other operations count. (`Sources/VeyrandiCore/Domain/Ledger/LedgerBookConsistency.swift`)
 - The sum of magnitudes bounds every partial signed sum of a unit. A representable bound proves that each balance and activity total can be computed. (`Sources/VeyrandiCore/Domain/Ledger/LedgerBookValidation.swift`)
-- Currencies are sorted so that the first reported error does not depend on hash order. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
-- Offsetting movements on one unit net out. They cannot stand for a second side. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEventValidation.swift`)
+- Currencies are sorted so that the first reported error does not depend on hash order. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
+- Offsetting movements on one unit net out. They cannot stand for a second side. (`Sources/VeyrandiCore/Domain/Records/Journal/LedgerEventValidation.swift`)
 
 ### VeyrandiCore: Storage
 
@@ -180,27 +180,27 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiPersistence: Reviewed commands
 
-- A sync rebuild raises the access generation, so such a review can never run and must stay discardable. A review of another store or person can never run here either, because execute refuses its identity. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- The receipt is read before the cancellation. Sync keeps a command that a rebuild rejected and tries it again, so a command that ran here can get its receipt back after its lost review was cancelled. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- The pointer of a form can carry an older store generation than the review that was cancelled. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- Only this store can prove that no receipt exists. A lost review of another store keeps the refusal. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- The cancellation rows belong to this store and person, so this removal writes none. Without the review and with another identity, the command still cannot run. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- No receipt exists under the store lock, so the command has no financial outcome. For a lost review, the cancellation is the proof, and execute refuses this operation from now on. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
-- The cancellation is durable before the review is removed. A failed removal cannot revive execution. (`Sources/VeyrandiPersistence/Ledger/SwiftDataReviewedCommandExecutor.swift`)
+- A sync rebuild raises the access generation, so such a review can never run and must stay discardable. A review of another store or person can never run here either, because execute refuses its identity. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- The receipt is read before the cancellation. Sync keeps a command that a rebuild rejected and tries it again, so a command that ran here can get its receipt back after its lost review was cancelled. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- The pointer of a form can carry an older store generation than the review that was cancelled. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- Only this store can prove that no receipt exists. A lost review of another store keeps the refusal. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- The cancellation rows belong to this store and person, so this removal writes none. Without the review and with another identity, the command still cannot run. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- No receipt exists under the store lock, so the command has no financial outcome. For a lost review, the cancellation is the proof, and execute refuses this operation from now on. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
+- The cancellation is durable before the review is removed. A failed removal cannot revive execution. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataReviewedCommandExecutor.swift`)
 
 ### VeyrandiPersistence: Storage
 
-- The operation is durable at this point. A failure after it leaves the prior result discoverable. (`Sources/VeyrandiPersistence/Ledger/SwiftDataLedgerRepository.swift`)
+- The operation is durable at this point. A failure after it leaves the prior result discoverable. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataLedgerRepository.swift`)
 
 ### VeyrandiPersistence: Storage concurrency
 
-- The host app is the only cross-process writer. Instances in this process share one store critical section. (`Sources/VeyrandiPersistence/Ledger/LedgerStoreGate.swift`)
+- The host app is the only cross-process writer. Instances in this process share one store critical section. (`Sources/VeyrandiPersistence/Store/LedgerStoreGate.swift`)
 - The synchronous helpers are called only while the ordered ledger, review and cancellation gates are held. (`Sources/VeyrandiPersistence/Ledger/NativeCancelledCommandDisk.swift`)
 
 ### VeyrandiPersistence: Sync
 
-- The orders column holds the sync order of each journal command. It is empty for a book that never had one, such as a restored book. The journal position then gives the order. (`Sources/VeyrandiPersistence/Ledger/SwiftDataLedgerRepository.swift`)
-- The access check is nil for a store that is never shared. A merge from sync does not pass this check, because iCloud already decided. (`Sources/VeyrandiPersistence/Ledger/SwiftDataLedgerRepository.swift`)
+- The orders column holds the sync order of each journal command. It is empty for a book that never had one, such as a restored book. The journal position then gives the order. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataLedgerRepository.swift`)
+- The access check is nil for a store that is never shared. A merge from sync does not pass this check, because iCloud already decided. (`Sources/VeyrandiPersistence/Ledger/Repository/SwiftDataLedgerRepository.swift`)
 
 ### VeyrandiPersistence: Sync rebuild
 

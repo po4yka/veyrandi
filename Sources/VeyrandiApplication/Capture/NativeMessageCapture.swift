@@ -12,6 +12,12 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         self.receivedAt = receivedAt
     }
 
+    public static func sharedText(_ items: [String?]) -> String? {
+        let loaded = items.compactMap { $0 }
+        guard !loaded.isEmpty, loaded.count == items.count else { return nil }
+        return loaded.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func limited(_ text: String) -> String {
         let head = text.prefix(NativeCaptureInput.textLimit)
         guard head.endIndex != text.endIndex else { return text }
@@ -73,9 +79,11 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
 }
 
 public struct NativeMessageCaptureStore: Sendable {
-    private let files: NativeCaptureEntryFiles<NativeMessageCaptureRequest>
+    private let files: any NativeCaptureEntries<NativeMessageCaptureRequest>
 
-    public init(directory: URL) { files = .init(directory: directory, stage: "message capture queue read") }
+    public init(files: any NativeCaptureEntries<NativeMessageCaptureRequest>) {
+        self.files = files
+    }
 
     public func pending() -> [NativeMessageCaptureRequest] {
         do {
@@ -83,6 +91,26 @@ public struct NativeMessageCaptureStore: Sendable {
         } catch {
             NativeFailureLog.record("message capture queue read", error)
             return []
+        }
+    }
+
+    public enum Submission: Hashable, Sendable {
+        case saved(shortened: Bool)
+        case noAmount(shortened: Bool)
+        case unavailable
+    }
+
+    public static func submit(
+        _ text: String, spaceID: UUID?, receivedAt: Date, to store: Self?
+    ) -> Submission {
+        guard let store else { return .unavailable }
+        let request = NativeMessageCaptureRequest(spaceID: spaceID, text: text, receivedAt: receivedAt)
+        let shortened = request.text != text
+        do {
+            return try store.add(request) ? .saved(shortened: shortened) : .noAmount(shortened: shortened)
+        } catch {
+            NativeFailureLog.record("message capture save", error)
+            return .unavailable
         }
     }
 
@@ -98,22 +126,14 @@ public struct NativeMessageCaptureStore: Sendable {
         else { return nil }
         let scoped = NativeMessageCaptureRequest(
             spaceID: spaceID, text: held.entry.text, receivedAt: held.entry.receivedAt, id: id)
-        if held.entry.spaceID == nil { try files.write(scoped, to: held.url) }
+        if held.entry.spaceID == nil { try files.write(scoped, to: held.id) }
         return scoped
     }
 
     public func remove(_ done: [NativeMessageCaptureRequest]) throws {
         let removed = Set(done.map(\.id))
         for held in try files.stored() where removed.contains(held.entry.id) {
-            try FileManager.default.removeItem(at: held.url)
-        }
-    }
-}
-
-extension NativeMessageCaptureStore {
-    public static var shared: NativeMessageCaptureStore? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.dev.po4yka.veyrandi").map {
-            NativeMessageCaptureStore(directory: $0.appending(path: "Capture").appending(path: "Messages"))
+            try files.remove(held.id)
         }
     }
 }

@@ -36,19 +36,8 @@ enum NativeDeferredDeliveryDisk {
         let context = ModelContext(try ModelContainer(for: schema, configurations: [config]))
         context.autosaveEnabled = false; return context
     }
-    static func registry(root: URL) throws -> NativeLocalRegistryRead { try registryContents(root: root).read }
-    static func registryContents(root: URL) throws -> NativeLocalRegistryContents {
-        let url = root.appending(path: "local-registry.sqlite")
-        guard FileManager.default.fileExists(atPath: url.path) else { throw LedgerPersistenceError.invalidArchive }
-        let schema = Schema([StoredNativeLocalRegistry.self, StoredNativeRestoreStaging.self])
-        let config = ModelConfiguration(
-            "NativeLocalRegistry", schema: schema, url: url, allowsSave: false, cloudKitDatabase: .none)
-        let context = ModelContext(try ModelContainer(for: schema, configurations: [config]))
-        let rows = try context.fetch(FetchDescriptor<StoredNativeLocalRegistry>())
-        guard rows.count == 1, let row = rows.first, row.key == "registry" else {
-            throw LedgerPersistenceError.invalidArchive
-        }
-        return try JSONDecoder().decode(NativeLocalRegistryWire.self, from: row.contents).value()
+    static func registry(root: URL) throws -> NativeLocalRegistryRead {
+        try NativeLocalRegistryDisk.contents(root: root).read
     }
     static func rows(_ context: ModelContext) throws -> [StoredNativeDeferredDelivery] {
         let rows = try context.fetch(FetchDescriptor<StoredNativeDeferredDelivery>())

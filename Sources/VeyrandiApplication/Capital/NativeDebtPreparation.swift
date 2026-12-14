@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -31,6 +30,31 @@ public struct NativeDebtInput: Hashable, Sendable {
         let terms = source.terms.filter { $0.metadata.state.hasFinancialEffect }
         annualRate = terms.count == 1 ? terms[0].annualRate : nil
         firstTermID = terms.first?.id ?? .init()
+    }
+    public mutating func selectCurrency(_ value: Currency?) {
+        guard value != currency else { return }
+        currency = value
+        linkedUnit = nil
+    }
+
+    public var isNew: Bool { original == nil }
+    public var originalPrincipal: Money? { original?.debt.definition.principal }
+    public var isSettled: Bool {
+        original?.settlements.contains { $0.settlement.metadata.state.hasFinancialEffect } ?? false
+    }
+    public func continued(among debts: [DebtPlan]) -> Self {
+        var fresh: Self
+        if let original {
+            guard let value = Self.value(editing: debts.first { $0.debt.id == original.debt.id } ?? original) else {
+                return self
+            }
+            fresh = value
+        } else {
+            fresh = Self(spaceID: spaceID, opened: opened)
+        }
+        fresh.name = name; fresh.direction = direction; fresh.currency = currency; fresh.opened = opened
+        fresh.policy = policy; fresh.annualRate = annualRate; fresh.repayment = repayment; fresh.linkedUnit = linkedUnit
+        return fresh
     }
     public var hasRateHistory: Bool {
         (original?.terms.filter { $0.metadata.state.hasFinancialEffect }.count ?? 0) > 1
@@ -147,7 +171,7 @@ public enum NativeDebtPreparation {
                 input.original.map { String($0.debt.metadata.revision.rawValue) } ?? "new",
                 deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
             ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
 }

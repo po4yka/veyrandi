@@ -1,4 +1,5 @@
 #if DEBUG && os(iOS)
+    import Combine
     public import SwiftUI
     import UIKit
     import VeyrandiCore
@@ -111,8 +112,11 @@
                     responses.start()
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-                Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(
+                    on: DispatchQueue.main)
+            ) { _ in
+                lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
             }
         }
 

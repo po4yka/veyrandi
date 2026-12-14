@@ -1,9 +1,15 @@
 #if os(iOS)
-    import SwiftUI
-    import VeyrandiApplication
+    public import SwiftUI
+    public import VeyrandiApplication
+
+    extension EnvironmentValues {
+        @Entry public var nativePersonalAPIStore: NativePersonalAPIStore?
+    }
 
     struct NativeConnectionsPage: View {
         @Environment(\.nativePurchases) private var purchases
+        @Environment(\.nativePersonalAPIStore) private var personalAPI
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
             LumenForm {
@@ -15,9 +21,9 @@
                         Text.shell("Shortcuts and Siri")
                     }
                     .accessibilityIdentifier("native.settings.shortcuts")
-                    if let api = NativePersonalAPIStore.standard {
+                    if let api = personalAPI {
                         NavigationLink {
-                            NativePersonalAPIPage(store: api)
+                            NativePersonalAPIPage(store: api, now: ledger.now)
                         } label: {
                             Text.shell("Personal data API")
                         }

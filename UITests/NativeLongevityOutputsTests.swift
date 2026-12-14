@@ -1,4 +1,3 @@
-import UIKit
 import XCTest
 
 @MainActor
@@ -62,13 +61,17 @@ final class NativeLongevityOutputsTests: XCTestCase {
 
         flip(toggle("native.longevity.reminder", in: app))
         let day = app.descendants(matching: .any).matching(identifier: "native.longevity.reminder.day").firstMatch
+        lifeReveal(day, in: app, inSheet: true)
         XCTAssertTrue(day.waitForExistence(timeout: shellTimeout), "A reminder shows its weekly schedule.")
-        XCTAssertTrue(
-            app.descendants(matching: .any).matching(identifier: "native.longevity.reminder.time").firstMatch.exists)
+        let time = app.descendants(matching: .any).matching(identifier: "native.longevity.reminder.time").firstMatch
+        lifeReveal(time, in: app, inSheet: true)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout), "A reminder shows its time.")
+        XCTAssertTrue(time.isHittable, "The reminder time must be accessible on screen.")
         attach("Both outputs on", app: app)
 
         flip(toggle("native.longevity.reminder", in: app))
         XCTAssertTrue(day.waitForNonExistence(timeout: shellTimeout), "The reminder turns off.")
+        XCTAssertTrue(time.waitForNonExistence(timeout: shellTimeout), "Turning off the reminder removes its time.")
         XCTAssertTrue(isOn(toggle("native.longevity.widget", in: app)), "Turning off the reminder keeps the widget.")
 
         let delete = app.buttons["native.longevity.delete"]

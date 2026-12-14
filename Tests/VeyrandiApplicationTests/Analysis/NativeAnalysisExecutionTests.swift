@@ -8,7 +8,7 @@ struct NativeAnalysisExecutionTests {
         let fixture = try AnalysisPreparationFixture()
         let model = ExecutionModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let delivery = try await service.perform(prepared)
         guard case .saved(let record, .current) = delivery else {

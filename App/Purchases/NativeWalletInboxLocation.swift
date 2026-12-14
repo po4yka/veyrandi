@@ -11,7 +11,7 @@ enum NativeWalletInboxLocation {
             return nil
         }
         let name = namespace.map { "WalletInbox-\($0.uuidString)" } ?? "WalletInbox"
-        return NativeWalletInbox(directory: base.appending(path: "Purchases").appending(path: name))
+        return NativeWalletInbox(directory: base.appending(path: "Purchases").appending(path: name), now: Date.init)
     }
 
     static func setActiveSpace(_ spaceID: UUID, namespace: UUID?) {

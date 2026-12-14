@@ -52,7 +52,9 @@
         }
 
         @ViewBuilder private func facts(_ wait: NativePurchaseWait) -> some View {
-            row("Plan status", value: NativeWaitStatusText(wait: wait), id: "native.plan.decision.status")
+            row(
+                "Plan status", value: NativeWaitStatusText(wait: wait, now: ledger.now()),
+                id: "native.plan.decision.status")
             row("Last price", value: Text(verbatim: text.money(wait.price)).monospacedDigit(), id: nil)
             if wait.tierDays > 0 {
                 row("Wait started", value: Text(verbatim: text.instant(wait.startedAt)), id: nil)
@@ -92,6 +94,7 @@
 
     struct NativeWaitStatusText: View {
         let wait: NativePurchaseWait
+        let now: Date
 
         var body: some View {
             switch wait.outcome {
@@ -99,7 +102,6 @@
             case .skipped: Text.shell("Skipped")
             case .removed: Text.shell("Removed")
             case nil:
-                let now = Date()
                 if wait.status(at: now) == .readyToDecide {
                     Text.shell("Ready to decide")
                 } else {

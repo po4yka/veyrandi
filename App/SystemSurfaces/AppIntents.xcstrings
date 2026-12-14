@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The message was too long. No amount was found in the part read. Nothing was saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message was too long. No amount was found in the part read. Nothing was saved."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщение слишком длинное. В начале сообщения сумма не найдена. Ничего не сохранено."
+          }
+        }
+      }
+    },
+    "Only the start of the message was saved for review in Veyrandi. Not confirmed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the start of the message was saved for review in Veyrandi. Not confirmed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для проверки в Veyrandi сохранено только начало сообщения. Операция не подтверждена."
+          }
+        }
+      }
+    },
     "%@ a day · Short by %@." : {
       "extractionState" : "manual",
       "localizations" : {

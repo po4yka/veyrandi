@@ -27,6 +27,19 @@ struct NativeChartGeometryTests {
         #expect(NativeChartGeometry.axis(values: []).domain == 0...1)
     }
 
+    @Test func largeCoordinatesKeepFiniteAscendingTicks() {
+        let low = 1e16
+        let close = NativeChartGeometry.axis(values: [low, low.nextUp])
+        #expect(close.ticks == [low, low.nextUp])
+
+        let limit = Double.greatestFiniteMagnitude
+        let wide = NativeChartGeometry.axis(values: [-limit, limit])
+        #expect(wide.ticks == [-limit, limit])
+        let flat = NativeChartGeometry.axis(values: [limit])
+        #expect(flat.domain.lowerBound < limit)
+        #expect(flat.ticks == [limit.nextDown, limit])
+    }
+
     @Test func axisIncludesZeroForAChartWithAZeroLine() {
         let axis = NativeChartGeometry.axis(values: [-1334.22, 2075.78], includeZero: true)
         #expect(axis.domain.lowerBound <= -1334.22)

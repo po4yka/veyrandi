@@ -101,7 +101,7 @@ extension ManualExchangeRateTests {
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
             unit: unit, amount: MoneyCalculations.converted(amount, using: basis).money.negated())
         return try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day),
+            metadata: fixture.metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement], annotations: .init(conversionRates: [basis])))
     }

@@ -128,7 +128,7 @@ public enum NativeAIFailure: String, Error, Hashable, Sendable {
     case missingKey, keyRejected, permissionDenied, creditExhausted, spendLimit, rateLimited, overloaded
     case timedOut, offline, modelUnavailable, refused, truncated, noPermittedEndpoint, invalidOutput
     case requestRejected, serverError, routeChanged, cancelled, signInFailed, keyStoreUnavailable
-    case keyProviderMismatch, incompleteCatalog
+    case cancelledBeforeSend, keyProviderMismatch, incompleteCatalog
     case connectionLost
     case overLimit
     case limitUnchecked

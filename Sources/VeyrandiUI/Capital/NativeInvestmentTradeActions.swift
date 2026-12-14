@@ -17,7 +17,7 @@
                     reviewedInput.selectedLots = selected
                     pending = try NativeInvestmentTradePreparation.prepare(
                         reviewedInput, amounts: amounts, read: read, deviceID: ledger.deviceID,
-                        at: NativeFinancialDay.instant(referenceDate))
+                        at: ledger.instant(referenceDate))
                     failed = false; blocked = false; focused = nil
                 } catch {
                     failed = true; blocked = error as? DomainValidationError == .investmentTradeBlocked
@@ -33,7 +33,7 @@
                 return
             }
             saved = await ledger.commit(
-                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                pending.command, expectedBasis: pending.expectedBasis, at: ledger.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         func discard(close: Bool) async {
@@ -55,7 +55,7 @@
                     $0.position.id == input.source.position.id
                         && $0.position.metadata.spaceID == input.source.position.metadata.spaceID
                 }),
-                let cutoff = NativeFinancialDay.current(referenceDate)
+                let cutoff = ledger.financialDay(referenceDate)
             else { failed = true; return }
             let old = input
             input = .init(

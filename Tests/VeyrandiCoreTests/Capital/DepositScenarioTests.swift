@@ -21,7 +21,7 @@ struct DepositScenarioTests {
         principal: String = "1000", terms: [(start: FinancialDate, end: FinancialDate, policy: DepositPolicy)],
         maturity: FinancialDate, cashFlows: [DepositCashFlow] = []
     ) throws -> Scenario {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let agreement = try DepositAgreement(
             metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             principal: Money(principal, currency: .usd))
@@ -353,13 +353,13 @@ struct DepositScenarioTests {
             metadata: record, component: ScopedReference(spaceID: metadata.spaceID, id: component.id), unit: unit,
             amount: Money("10", currency: .usd))
         let event = try LedgerEvent(
-            metadata: record, dates: DateRoles(financialDate: day(5)),
+            metadata: record, dates: DateRoles(financialDate: day(5), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [movement]))
         return (event, ScopedReference(spaceID: metadata.spaceID, id: component.id))
     }
 
     @Test func receivedInterestMustLinkToAnActiveInterestComponent() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let interest = try event(metadata: metadata, purpose: .interest)
         let principal = try event(metadata: metadata, purpose: .depositReturn)
         let trashed = try event(metadata: metadata, purpose: .interest, trashed: true)

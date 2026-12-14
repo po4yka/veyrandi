@@ -15,6 +15,7 @@ extension DifferenceCardContent {
         var chipTrailing = ""
         var action: Action?
         var menu: [Action] = []
+        var accessibilityHeading = ""
         var accessibilityLabel = ""
 
         init(summary: DifferenceSummary, locale: Locale) {
@@ -25,6 +26,7 @@ extension DifferenceCardContent {
             case .loading:
                 menu = menuActions(text, chip: nil, hidden: summary.isHidden)
                 accessibilityLabel = Localizer.endingOnce(text("Difference, Loading, \(period)."))
+                accessibilityHeading = accessibilityLabel
                 return
             case .failed:
                 noFigure(.error, word: text("Unavailable"), sentence: .error)
@@ -46,7 +48,8 @@ extension DifferenceCardContent {
             chipTrailing = trailingPunctuation(text)
             caption = captionText(text)
             menu = menuActions(text, chip: chip, hidden: summary.isHidden)
-            accessibilityLabel = "\(labelHead(text, locale: locale)) \(self.text)"
+            accessibilityHeading = labelHead(text, locale: locale)
+            accessibilityLabel = "\(accessibilityHeading) \(self.text)"
         }
 
         private func trailingPunctuation(_ text: Localizer) -> String {
@@ -55,7 +58,7 @@ extension DifferenceCardContent {
             let probe = SummaryChip(kind: chip.kind, name: marker, glyph: chip.glyph)
             let named = sentences.compactMap { sentence -> DifferenceSentence? in
                 switch sentence {
-                case .largest(_, let amount): .largest(probe, amount)
+                case .largest(_, let amount, let estimated): .largest(probe, amount, estimated: estimated)
                 case .lifeLargest(_, let value): .lifeLargest(probe, value)
                 default: nil
                 }
@@ -94,9 +97,9 @@ extension DifferenceCardContent {
                 return
             }
             sentences = [.flow(income: totals.income, expense: totals.expense)]
-            if totals.expense != nil, let share = Self.largestSentence(totals.largest) {
+            if totals.expense != nil, let share = DifferenceSentence.largest(totals.largest) {
                 sentences.append(share)
-                if case .largest(let named, _) = share { chip = named }
+                if case .largest(let named, _, _) = share { chip = named }
             }
         }
 
@@ -108,21 +111,15 @@ extension DifferenceCardContent {
                 sentences = [
                     .lifeFlow(
                         income: totals.income == nil ? nil : life.income,
-                        expense: totals.expense == nil ? nil : life.expense,
-                        estimated: [totals.income?.isEstimated == true, totals.expense?.isEstimated == true])
+                        expense: totals.expense == nil ? nil : life.expense)
                 ]
             } else {
                 hero = .word(text("Unavailable"))
                 sentences = Self.sideSentences(income: totals.income, expense: totals.expense, life: life)
             }
-            if let first = life.largest.first, totals.expense != nil {
-                switch life.largest.count {
-                case 1:
-                    sentences.append(.lifeLargest(first.chip, first.value))
-                    chip = first.chip
-                case 2: sentences.append(.lifeTie(first.chip.name, life.largest[1].chip.name, first.value))
-                default: sentences.append(.lifeTieCount(life.largest.count, first.value))
-                }
+            if totals.expense != nil, let share = DifferenceSentence.largest(life.largest) {
+                sentences.append(share)
+                if case .lifeLargest(let named, _) = share { chip = named }
             }
             if totals.expense != nil, life.expense?.hours.isPositive == true { sentences.append(.reflection) }
         }
@@ -131,11 +128,11 @@ extension DifferenceCardContent {
             income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?, life: DifferenceTotals.Life?
         ) -> [DifferenceSentence] {
             let earned = income.map { side in
-                life?.income.map { DifferenceSentence.lifeSide($0, income: true, estimated: side.isEstimated) }
+                life?.income.map { DifferenceSentence.lifeSide($0, income: true) }
                     ?? .earned(side)
             }
             let spent = expense.map { side in
-                life?.expense.map { DifferenceSentence.lifeSide($0, income: false, estimated: side.isEstimated) }
+                life?.expense.map { DifferenceSentence.lifeSide($0, income: false) }
                     ?? .spent(side)
             }
             return [earned, spent].compactMap { $0 }
@@ -152,15 +149,6 @@ extension DifferenceCardContent {
             status = estimated ? .estimate : inProgress ? .inProgress : nil
             sentences = Self.sideSentences(income: income, expense: expense, life: totals.life) + [.incomplete(missing)]
             action = Action(intent: .addRate, title: text("Add rate"), glyph: .system("plus"))
-        }
-
-        private static func largestSentence(_ largest: [DifferenceTotals.Share]) -> DifferenceSentence? {
-            guard let first = largest.first else { return nil }
-            switch largest.count {
-            case 1: return .largest(first.chip, first.amount)
-            case 2: return .tie(first.chip.name, largest[1].chip.name, first.amount)
-            default: return .tieCount(largest.count, first.amount)
-            }
         }
 
         private func statusText(_ text: Localizer) -> String? {
@@ -180,7 +168,7 @@ extension DifferenceCardContent {
             let figure: String
             switch hero {
             case .value(let value): figure = String(HeroFigure.parts(for: .amount(value), locale: locale).characters)
-            case .time(let value): figure = text.lifeTimeLong(value, signed: true)
+            case .time(let value): figure = value.spoken
             case .word(let word): figure = word
             case .hidden, .placeholder:
                 guard let status = statusText(text) else {

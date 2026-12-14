@@ -51,7 +51,8 @@ struct LifeTimeWidgetView: View {
     private var isAccessory: Bool { family != .systemSmall }
 
     var body: some View {
-        content
+        let snapshot = snapshot
+        content(snapshot)
             .widgetURL(snapshot?.spaces.first.map { SystemSurfaceLink.overview(spaceID: $0.spaceID).url })
             .surfaceBackground(isAccessory: isAccessory)
     }
@@ -63,8 +64,7 @@ struct LifeTimeWidgetView: View {
         return entry.isPlaceholder ? nil : SystemSurfaceSnapshotReader.read()
     }
 
-    @ViewBuilder private var content: some View {
-        let snapshot = snapshot
+    @ViewBuilder private func content(_ snapshot: SystemSurfaceSnapshot?) -> some View {
         let text = SystemSurfaceText(localeIdentifier: snapshot?.localeIdentifier ?? locale.identifier)
         if entry.isPlaceholder {
             SurfaceNotice(block: .lifeTime, text: text, family: family, kind: .loading)

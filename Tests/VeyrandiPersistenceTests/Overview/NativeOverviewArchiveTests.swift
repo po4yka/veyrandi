@@ -103,8 +103,8 @@ struct NativeOverviewArchiveTests {
                 sharing: .init(members: ["You", "Ana"], payers: [draft.eventID.rawValue: 1])))
         try trip.requireValidLinks(in: source, scope: .init(ownerID: source.basis.principal, spaceID: fixture.space))
         let work = try NativeOverviewWorkInsight(
-            name: "Synthetic capture laptop", cost: Money("100", currency: .eur), netPay: Money("1000", currency: .eur),
-            paidHours: ExactDecimal("160"), period: period)
+            cost: .price(name: "Synthetic capture laptop", amount: Money("100", currency: .eur)),
+            earnings: .entered(netPay: Money("1000", currency: .eur), paidHours: ExactDecimal("160")), period: period)
         let proposed = try NativeOverviewState(
             scope: .init(ownerID: source.basis.principal, spaceID: fixture.space),
             blocks: [.init(kind: .accounts), .init(kind: .week, hidden: true)],

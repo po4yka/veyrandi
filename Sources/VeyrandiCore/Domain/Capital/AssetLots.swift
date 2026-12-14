@@ -5,7 +5,7 @@ public struct LotBasis: Hashable, Sendable {
 
     public init(acquired: FinancialDate, quantity: ExactDecimal, cost: Money? = nil) throws {
         guard quantity.isPositive else { throw DomainValidationError.outOfRange("lot quantity") }
-        if let cost { try PlanningValidation.nonnegative(cost) }
+        if let cost { try DomainValidation.nonnegative(cost) }
         self.acquired = acquired
         self.quantity = quantity
         self.cost = cost
@@ -31,7 +31,7 @@ public struct CostLot: DomainEntity, Hashable, Sendable {
     }
 
     public func remainingQuantity(after disposals: [LotDisposal]) throws -> ExactDecimal {
-        try PlanningValidation.unique(disposals.map(\.id))
+        try DomainValidation.unique(disposals.map(\.id))
         var used = ExactDecimal.zero
         for disposal in disposals {
             try disposal.metadata.require(spaceID: metadata.spaceID)
@@ -104,11 +104,11 @@ public struct CorporateAction: DomainEntity, Hashable, Sendable {
         case .quantityAdjustment(let position, _, let quantity):
             try position.require(spaceID: metadata.spaceID)
             guard quantity.isPositive else { throw DomainValidationError.outOfRange("corporate action quantity") }
-        case .distribution(let perUnit): try PlanningValidation.nonnegative(perUnit)
+        case .distribution(let perUnit): try DomainValidation.nonnegative(perUnit)
         case .positionDistribution(let position, let amount, let event):
             try position.require(spaceID: metadata.spaceID)
             try event.require(spaceID: metadata.spaceID)
-            try PlanningValidation.nonnegative(amount)
+            try DomainValidation.nonnegative(amount)
             guard !amount.isZero else { throw DomainValidationError.outOfRange("distribution amount") }
         case .conversion(let target, let ratio):
             try target.require(spaceID: metadata.spaceID)

@@ -65,17 +65,17 @@ extension NativePurchaseRefund {
             return try shares(of: expense, amount: amount, in: book, categories: categories)
         } catch { return [] }
     }
-}
 
-extension NativeWaitDecisions {
-    public static func matchesIfAvailable(
-        for event: EntityID<LedgerEvent>, book: NativePurchaseBook, ledger: LedgerBook
-    ) -> [NativePurchaseWait] {
-        do { return try matches(for: event, book: book, ledger: ledger) } catch { return [] }
+    public static func remainingIfAvailable(
+        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>], in book: LedgerBook
+    ) -> Money? {
+        do { return try remaining(of: expense, earlier: earlier, in: book) } catch { return nil }
     }
 
-    public static func varianceIfAvailable(_ wait: NativePurchaseWait, actual: Money) -> Money? {
-        do { return try variance(wait, actual: actual) } catch { return nil }
+    public static func overRefundIfAvailable(
+        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>], in book: LedgerBook
+    ) -> Money? {
+        do { return try overRefund(of: expense, earlier: earlier, in: book) } catch { return nil }
     }
 }
 
@@ -104,31 +104,8 @@ extension NativeRecordActions {
     }
 }
 
-extension NativeTemplateSeed {
-    public static func templateIfAvailable(
-        from event: LedgerEvent, in book: LedgerBook, at instant: Date
-    ) -> EntryTemplate? {
-        do { return try template(from: event, in: book, at: instant) } catch { return nil }
-    }
-}
-
-extension NativeMonthStep {
-    public static func stepIfAvailable(_ range: FinancialDateRange, by months: Int) -> FinancialDateRange? {
-        do { return try step(range, by: months) } catch { return nil }
-    }
-}
-
 extension FinancialDateRange {
     public static func ifValid(start: FinancialDate, end: FinancialDate) -> FinancialDateRange? {
         do { return try FinancialDateRange(start: start, end: end) } catch { return nil }
-    }
-}
-
-extension NativeOverviewScope {
-    public func accepts(_ read: FinancialEngineRead) -> Bool {
-        do {
-            try require(read)
-            return true
-        } catch { return false }
     }
 }

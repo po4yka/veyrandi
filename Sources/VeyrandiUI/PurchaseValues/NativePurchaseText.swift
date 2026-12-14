@@ -1,0 +1,110 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativePurchaseText {
+        let locale: Locale
+        let hidden: Bool
+        var figures: FigureRenderer?
+        var today: FinancialDate?
+
+        func money(_ value: Money?) -> String {
+            guard let value, !hidden else { return "" }
+            return Localizer(locale: locale).money(value)
+        }
+
+        func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
+            shown: String, spoken: String
+        ) {
+            if !hidden, let time = figures?.text(value, on: day ?? today, as: meaning, estimated: false) { return time }
+            let text = money(value)
+            return (text, text)
+        }
+
+        func shown(_ value: Money, as meaning: NativeFigure.Meaning = .cost) -> String {
+            amount(value, as: meaning).shown
+        }
+
+        func total(_ prices: [Money]) -> (shown: String, spoken: String)? {
+            guard !hidden, let today, let figures else { return nil }
+            let money = FigureEntry.sign(of: prices.map { ExactRational($0.amount) })
+            return figures.block({ basis in
+                FigureBlock(entries: [
+                    FigureEntry(
+                        hours: basis.total(prices.map { ($0, today) }), money: money, as: .cost, estimated: false
+                    )
+                ])
+            })?.first?.text
+        }
+
+        func signed(_ value: Money) -> String {
+            hidden ? "" : Localizer(locale: locale).money(value, signed: true)
+        }
+
+        func day(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+        }
+
+        func dayAndMonth(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month()) ?? ""
+        }
+
+        func spokenDayAndMonth(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.wide)) ?? ""
+        }
+
+        func sources(_ rate: NativeMissingRate) -> String {
+            rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))
+        }
+
+        func instant(_ value: Date) -> String {
+            value.formatted(.dateTime.locale(locale).day().month().hour().minute())
+        }
+    }
+
+    @propertyWrapper
+    struct PurchaseText: DynamicProperty {
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Figures private var figures
+
+        @MainActor var wrappedValue: NativePurchaseText {
+            .init(
+                locale: locale, hidden: hidden, figures: figures,
+                today: ledger.financialDay(referenceDate))
+        }
+    }
+
+    @MainActor
+    enum NativePurchaseCatalog {
+        static func categories(_ book: LedgerBook?, expense: Bool = true) -> [VeyrandiCore.Category] {
+            (book?.catalog.categories ?? []).filter {
+                $0.metadata.state.isActive && (!expense || $0.applicability != .income)
+            }.sorted { $0.name < $1.name }
+        }
+
+        static func payees(_ book: LedgerBook?) -> [Counterparty] {
+            (book?.catalog.counterparties ?? []).filter { $0.metadata.state.isActive }.sorted { $0.name < $1.name }
+        }
+
+        static func tags(_ book: LedgerBook?) -> [Tag] {
+            (book?.catalog.tags ?? []).filter { $0.metadata.state.isActive }.sorted { $0.name < $1.name }
+        }
+
+        static func categoryName(_ id: EntityID<VeyrandiCore.Category>?, in book: LedgerBook?) -> String? {
+            guard let id else { return nil }
+            return book?.catalog.categories.first { $0.id == id }?.name
+        }
+
+        static func title(of event: EntityID<LedgerEvent>, in book: LedgerBook?) -> String {
+            guard let event = book?.events.first(where: { $0.id == event }) else { return "" }
+            let payee = event.components.first?.counterparty.flatMap { ref in
+                book?.catalog.counterparties.first { $0.id == ref.id }?.name
+            }
+            return payee ?? event.content.annotations.note ?? ""
+        }
+    }
+#endif

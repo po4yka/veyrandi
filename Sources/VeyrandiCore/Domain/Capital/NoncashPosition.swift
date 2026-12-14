@@ -10,8 +10,8 @@ public struct NoncashValuation: Hashable, Sendable, Identifiable {
     public let recordedAt: Date
 
     public init(id: UUID = UUID(), date: FinancialDate, value: Money, source: String, recordedAt: Date) throws {
-        try PlanningValidation.nonnegative(value)
-        try PlanningValidation.name(source)
+        try DomainValidation.nonnegative(value)
+        try DomainValidation.name(source)
         guard recordedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.outOfRange("valuation time")
         }
@@ -35,12 +35,12 @@ public struct NoncashDefinition: Hashable, Sendable {
         freshnessDays: Int = defaultFreshnessDays,
         includedInNetWorth: Bool = true, economicIdentity: String? = nil, note: String? = nil
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.fraction(ownership)
+        try DomainValidation.name(name)
+        try DomainValidation.fraction(ownership)
         guard ownership.isPositive, Self.freshnessRange.contains(freshnessDays) else {
             throw DomainValidationError.outOfRange("noncash position")
         }
-        if let economicIdentity { try PlanningValidation.name(economicIdentity) }
+        if let economicIdentity { try DomainValidation.name(economicIdentity) }
         self.name = name; self.direction = direction; self.ownership = ownership
         self.freshnessDays = freshnessDays; self.includedInNetWorth = includedInNetWorth
         self.economicIdentity = economicIdentity; self.note = note
@@ -96,21 +96,5 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
     public func isStale(asOf day: FinancialDate) throws -> Bool {
         guard let valuation = valuation(asOf: day), archivedOn.map({ $0 > day }) ?? true else { return false }
         return valuation.date.days(to: day) > definition.freshnessDays
-    }
-}
-
-extension LedgerCommandWorkingRead {
-    mutating func updateNoncash(_ value: NoncashPosition, at instant: Date) throws {
-        let old = noncash.first { $0.id == value.id }
-        if let old {
-            guard old.valuations.allSatisfy({ value.valuations.contains($0) }), old.metadata.state.isActive else {
-                throw DomainValidationError.invalidState("noncash valuation history")
-            }
-        }
-        noncash.upsert(
-            try .init(
-                id: value.id, metadata: rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
-                definition: value.definition, valuations: value.valuations, archivedOn: value.archivedOn),
-            id: \.id)
     }
 }

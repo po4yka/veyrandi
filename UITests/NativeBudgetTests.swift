@@ -19,7 +19,8 @@ final class NativeBudgetTests: XCTestCase {
         let limitField = app.textFields["native.budget.limit"]
         limitField.tap()
         XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout))
-        limitField.typeText("150")
+        await checkZeroLimit(limitField, in: app)
+        await replaceSoftwareBudgetInput(limitField, with: "150", previous: "0", in: app)
         await completeNativeBudgetInput(limitField, raw: "150", in: app, numeric: true)
         XCTAssertEqual(app.textFields["native.budget.limit"].value as? String, "150")
         app.shellElement("native.budget.cycle").tap(); app.buttons["Weeks"].tap()
@@ -86,6 +87,20 @@ final class NativeBudgetTests: XCTestCase {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native anchored budget after correction and relaunch EN"
         screenshot.lifetime = .keepAlways; add(screenshot)
+    }
+
+    private func checkZeroLimit(_ field: XCUIElement, in app: XCUIApplication) async {
+        field.typeText("0")
+        await completeNativeBudgetInput(field, raw: "0", in: app, numeric: true)
+        let preview = app.shellElement("native.budget.preview")
+        let save = app.buttons["native.budget.save"]
+        showCoreControl(preview, in: app, completeFrame: true)
+        XCTAssertLessThanOrEqual(preview.frame.maxY, save.frame.minY)
+        XCTAssertTrue(preview.label.contains("0.00 euros limit"), preview.label)
+        XCTAssertTrue(save.isEnabled)
+        attachRolloverState(app, name: "Zero budget limit above Save")
+        showCoreControl(field, in: app, searchUpward: true, completeFrame: true)
+        field.tap()
     }
 
     private func assertSavedBudget(_ app: XCUIApplication, limit: String) {

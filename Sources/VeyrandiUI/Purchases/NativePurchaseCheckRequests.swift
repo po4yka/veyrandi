@@ -61,7 +61,7 @@
             let (ledger, currency, hidden, referenceDate, lock) = (ledger, currency, hidden, referenceDate, lock)
             return { request in
                 guard lock?.preference.isEnabled != true, let price = request.price, let read = ledger.financialRead,
-                    let today = NativeFinancialDay.current(referenceDate)
+                    let today = ledger.financialDay(referenceDate)
                 else { return .generic }
                 let input = NativePurchaseCheckInput(
                     price: price, category: request.category,
@@ -71,7 +71,7 @@
                     input,
                     context: .init(
                         read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
-                        now: Date()))
+                        now: ledger.now()))
                 return .init(check, amountsHidden: hidden)
             }
         }

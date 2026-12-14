@@ -10,7 +10,16 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         private var saved: [CapitalSnapshot] {
-            (ledger.book?.capital.snapshots ?? []).sorted {
+            guard let book = ledger.book else { return [] }
+            let capital = book.capital
+            let accountsOnly = capital.debts.isEmpty && capital.holdings.isEmpty && capital.noncash.isEmpty
+            let firstOpening = book.openings.filter { $0.metadata.state.hasFinancialEffect }.map(\.date).min()
+            return capital.snapshots.filter { value in
+                guard accountsOnly, value.origin == .monthEnd, value.netWorth == nil, let firstOpening else {
+                    return true
+                }
+                return value.date >= firstOpening
+            }.sorted {
                 $0.date == $1.date ? $0.metadata.createdAt > $1.metadata.createdAt : $0.date > $1.date
             }
         }
@@ -66,7 +75,7 @@
                 failed = true
                 return
             }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let prepared = try NativeCapitalSnapshotPreparation.save(
                     capital: snapshot.capital, today: snapshot.query.today,
@@ -80,44 +89,12 @@
 
         private func saveMonthEnds() async {
             guard let snapshot, let read = ledger.financialRead, read.basis == snapshot.basis else { return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             guard
                 let prepared = NativeCapitalSnapshotPreparation.monthEndsIfPreparable(
                     query: snapshot.query, read: read, deviceID: ledger.deviceID, at: instant)
             else { return }
             _ = await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
-        }
-    }
-
-    struct NativeCapitalSnapshotRow: View {
-        let snapshot: CapitalSnapshot
-        let stale: Bool
-
-        private var origin: Text {
-            switch snapshot.origin {
-            case .monthEnd: Text.shell("Month end")
-            case .saved: Text.shell("Saved")
-            case .imported: Text.shell("Imported")
-            }
-        }
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                LabeledContent {
-                    OverviewAmount(money: snapshot.netWorth)
-                } label: {
-                    if let date = NativeFinancialDay.display(snapshot.date) {
-                        Text(date, format: .dateTime.day().month().year())
-                    }
-                }
-                origin
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                if stale {
-                    Text.shell("Later records changed this figure.").font(.footnote)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.capital.snapshot.\(snapshot.origin.rawValue)")
         }
     }
 #endif

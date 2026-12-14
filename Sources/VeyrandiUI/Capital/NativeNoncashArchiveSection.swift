@@ -59,7 +59,7 @@
                 failed = true
                 return
             }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let prepared = try NativeNoncashArchivePreparation.prepare(
                     position: position.id, on: archiveDay, cutoff: day, read: read, deviceID: ledger.deviceID,

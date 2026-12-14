@@ -39,7 +39,7 @@ extension VeyrandiCLI {
         guard let scope = scopes[level] else { throw Failure(description: usage) }
         let identity = try Book.open(book).1
         let issued = try grants(book).issue(
-            name: name, scope: scope, lifetime: .days(days), book: identity.space, at: Date())
+            name: name, scope: scope, lifetime: .days(days), book: identity.space, at: VeyrandiCLIClock.now())
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
         encoder.dateEncodingStrategy = .iso8601
@@ -50,25 +50,31 @@ extension VeyrandiCLI {
     }
 
     private static func server(book: URL, token: String?) async throws -> NativeAgentServer {
-        let (repository, identity) = try Book.open(book)
+        let access = NativeAgentAccess(store: grants(book), token: token, now: VeyrandiCLIClock.now)
+        let grant: NativePersonalAPIGrant
+        do throws(NativeAgentRefusal) {
+            grant = try access.grant()
+        } catch {
+            return refusing(error.reason)
+        }
+        guard let space = grant.book else { return refusing("book-absent") }
+        let repository: SwiftDataLedgerRepository
+        let identity: Book
+        do { (repository, identity) = try Book.open(book, serving: space) } catch {
+            return refusing("book-absent")
+        }
         let proposals = NativeAgentProposalStore(
             folder: automation(book).appending(path: "Proposals"), grants: grants(book)
         ) { space in
             guard identity.spaceID == space else { return nil }
             return try await repository.read(spaceID: space).ledger
         }
-        try await proposals.cleanUp(at: Date())
-        let access = NativeAgentAccess(store: grants(book), token: token)
-        let grant: NativePersonalAPIGrant?
-        do { grant = try access.grant() } catch { grant = nil }
+        try await proposals.cleanUp(at: VeyrandiCLIClock.now())
         let context = NativeAgentBook(
-            repository: repository, space: identity.spaceID, grant: grant?.id ?? UUID(), agent: grant?.name ?? "",
+            repository: repository, space: identity.spaceID, grant: grant.id, agent: grant.name,
             device: identity.owner,
             proposals: proposals,
-            today: {
-                let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
-                return try FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
-            })
+            today: today, now: VeyrandiCLIClock.now)
         return NativeAgentServer(
             version: "development", instructions: NativeAgentGuidance.instructions,
             skills: [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport],
@@ -77,12 +83,18 @@ extension VeyrandiCLI {
         ) { () throws(NativeAgentRefusal) in try access.level(serving: identity.space) }
     }
 
+    private static func refusing(_ reason: String) -> NativeAgentServer {
+        NativeAgentServer(version: "development", instructions: NativeAgentGuidance.instructions, tools: []) {
+            () throws(NativeAgentRefusal) in throw NativeAgentRefusal(reason: reason)
+        }
+    }
+
     static func serve(
-        book: URL, token: String?, lines: some AsyncSequence<String, any Error>, write: (Data) -> Void
+        book: URL, token: String?, lines: some AsyncSequence<String, any Error>, write: (Data) throws -> Void
     ) async throws {
         let server = try await server(book: book, token: token)
         for try await line in lines where !line.isEmpty {
-            if let reply = await server.handle(Data(line.utf8)) { write(reply + Data("\n".utf8)) }
+            if let reply = await server.handle(Data(line.utf8)) { try write(reply + Data("\n".utf8)) }
         }
     }
 }

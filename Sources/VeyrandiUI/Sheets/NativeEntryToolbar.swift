@@ -1,15 +1,11 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
 
     struct NativeEntryToolbar: ToolbarContent {
         let entry: NativeEntrySession
         let close: () -> Void
         let askToLeave: (_ returningToChooser: Bool) -> Void
-
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.displayScale) private var displayScale
-        @Environment(\.colorSchemeContrast) private var contrast
 
         @ToolbarContentBuilder var body: some ToolbarContent {
             if entry.saved {
@@ -38,19 +34,21 @@
                     }
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        askToLeave(true)
-                    } label: {
-                        Label {
-                            Text.shell("Choose method")
-                        } icon: {
-                            NativeToolbarInkSymbol.image(
-                                systemName: "square.grid.2x2", palette: palette,
-                                colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
+                if entry.draft?.original == nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            askToLeave(true)
+                        } label: {
+                            Label {
+                                Text.shell("Entry method")
+                            } icon: {
+                                Image(systemName: "square.grid.2x2")
+                            }
+                            .labelStyle(.titleOnly)
                         }
+                        .accessibilityIdentifier("native.entry.method")
+                        .disabled(entry.busy)
                     }
-                    .disabled(entry.busy)
                 }
             }
         }

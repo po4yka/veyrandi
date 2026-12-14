@@ -20,14 +20,15 @@ struct LumenReserve: Equatable, Sendable {
 
     func lit(spent amount: Double) -> Int {
         guard limit > 0, amount < limit else { return 0 }
+        guard amount > 0 else { return LumenHeroThreads.count }
         let share = Int(((limit - amount) / limit * Double(LumenHeroThreads.count)).rounded())
-        return min(max(share, 1), amount > 0 ? LumenHeroThreads.count - 1 : LumenHeroThreads.count)
+        return min(max(share, 1), LumenHeroThreads.count - 1)
     }
 
     func overs(spent amount: Double) -> Int {
         guard limit > 0, amount > limit else { return 0 }
-        let share = Int(((amount - limit) / limit * Double(LumenHeroThreads.count)).rounded())
-        return min(max(share, 1), Self.overLimit)
+        let share = ((amount - limit) / limit * Double(LumenHeroThreads.count)).rounded()
+        return Int(min(max(share, 1), Double(Self.overLimit)))
     }
 
     func depth(_ amount: Double) -> Double {

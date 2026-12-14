@@ -19,7 +19,7 @@
                                 Text(verbatim: text.money(capture.amount)).monospacedDigit().foregroundStyle(
                                     Lumen.secondaryInk)
                             } label: {
-                                Text(verbatim: capture.merchant)
+                                if hidden { Text.shell("Wallet payment") } else { Text(verbatim: capture.merchant) }
                                 Text.shell("\(text.instant(capture.capturedAt)) · Not confirmed")
                             }
                             NativeWalletEnvelopeLine(capture: capture)
@@ -68,7 +68,9 @@
         let capture: NativeWalletCapture
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.locale) private var locale
         @State private var unit: EntityID<AccountUnit>?
+        @Environment(\.amountsHidden) private var hidden
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var failed = false
         @State private var saving = false
@@ -84,7 +86,7 @@
                             .accessibilityIdentifier("native.purchases.wallet.unmarked")
                     }
                 }
-                .navigationTitle(Text(verbatim: capture.merchant))
+                .navigationTitle(hidden ? Text.shell("Wallet payment") : Text(verbatim: capture.merchant))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -125,13 +127,16 @@
                 } label: {
                     Text.shell("Account")
                 }
-                Picker(selection: $category) {
-                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                .accessibilityIdentifier("native.purchases.wallet.account")
+                if !hidden {
+                    Picker(selection: $category) {
+                        Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
+                            Text(verbatim: $0.name).tag(Optional($0.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
                     }
-                } label: {
-                    Text.shell("Category")
                 }
             } footer: {
                 if units.isEmpty { Text.shell("No account holds the currency of this payment.") }
@@ -144,7 +149,10 @@
                 guard unit.metadata.state.isActive, unit.currency == capture.amount.currency,
                     let account = book.accounts.first(where: { $0.id == unit.account.id && $0.metadata.state.isActive })
                 else { return nil }
-                return (unit, account.name)
+                guard hidden else { return (unit, account.name) }
+                let label = NativeAccountUnitLabel.textIfInBook(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale)
+                return (unit, label ?? Localizer(locale: locale)("Unavailable"))
             }
             .sorted { $0.name < $1.name }
         }
@@ -163,12 +171,12 @@
                     let prepared = NativeWalletConfirmation.prepareIfAvailable(
                         capture, unit: .init(spaceID: space, id: unit),
                         category: category.map { .init(spaceID: space, id: $0) },
-                        read: read, stamp: (ledger.deviceID, Date())),
+                        read: read, stamp: (ledger.deviceID, ledger.now())),
                     let event = prepared.command.operations.compactMap({ operation -> EntityID<LedgerEvent>? in
                         if case .event(let value) = operation { return value.id }
                         return nil
                     }).first,
-                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: Date())
+                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: ledger.now())
                 else {
                     failed = true
                     return

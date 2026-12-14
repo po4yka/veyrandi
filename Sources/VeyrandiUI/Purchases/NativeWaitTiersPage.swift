@@ -21,9 +21,9 @@
                 Section {
                     ForEach($rows) { $row in
                         HStack {
-                            TextField(text: $row.from) { Text.shell("Price from").foregroundStyle(Lumen.secondaryInk) }
-                                .keyboardType(.decimalPad)
-                                .accessibilityIdentifier("native.purchases.tiers.from")
+                            NativePurchaseInputField(
+                                label: "Price from", value: $row.from, identifier: "native.purchases.tiers.from",
+                                savedRevision: session.book.revision)
                             Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk)
                             Stepper(value: $row.days, in: 1...365) { Text.shell("\(row.days) days") }
                                 .fixedSize()

@@ -14,7 +14,8 @@ struct NativeGoalFundingAuthorityTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
-            storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner,
+            clock: Date.init)
         let setup = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
         let initialBasis = try await writer.read(spaceID: fixture.space).basis

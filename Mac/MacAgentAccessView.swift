@@ -1,18 +1,22 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 
 struct MacAgentAccessView: View {
     let ledger: MacLedger
     let close: () -> Void
     @State private var grants: [NativePersonalAPIGrant] = []
+    @State private var lastUse: [UUID: Date] = [:]
     @State private var name = ""
     @State private var scope = NativePersonalAPIScope.readAndPropose
     @State private var days = 30
     @State private var issued: NativePersonalAPIIssued?
     @State private var revoking: NativePersonalAPIGrant?
     @State private var failed = false
+    @State private var replacing = false
+    @State private var request: MacAgentGrantRequest?
 
     private var book: UUID? { ledger.read?.ledger.spaceID.rawValue }
     private var store: NativePersonalAPIStore? { ledger.agentRoot.map(MacAgentFiles.grants(root:)) }
@@ -35,10 +39,18 @@ struct MacAgentAccessView: View {
         }
         .formStyle(.grouped)
         .task {
-            load()
+            await load()
             if let root = ledger.agentRoot {
                 do { try await MacAgentFiles.proposals(root: root).cleanUp(at: Date()) } catch { failed = true }
             }
+        }
+        .task(id: request) {
+            if let request { await issue(request) }
+        }
+        .confirmationDialog("Replace the token file?", isPresented: $replacing) {
+            Button("Replace tokens", role: .destructive) { beginIssue(replacingUnreadable: true) }
+        } message: {
+            Text("The token file cannot be read. Continue to make a new token and revoke the earlier tokens.")
         }
         .confirmationDialog(
             "Revoke this token?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }),
@@ -68,9 +80,9 @@ struct MacAgentAccessView: View {
             .accessibilityIdentifier("agentDisclosure")
         if failed { Text("Agent access could not be updated.") }
         Button("Make token") {
-            Task { if await MacOwnerCheck.passes(String(localized: "make an agent token")) { issue() } }
+            beginIssue()
         }
-        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil)
+        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil || request != nil)
         .accessibilityIdentifier("agentMake")
     }
 
@@ -78,7 +90,7 @@ struct MacAgentAccessView: View {
         MacAgentConnect(issued: issued)
         Button("Done") {
             self.issued = nil
-            load()
+            Task { await load() }
         }
         .keyboardShortcut(.defaultAction)
     }
@@ -92,7 +104,7 @@ struct MacAgentAccessView: View {
             Text(verbatim: grant.name)
             Text(level(grant.scope))
             Text(state(grant))
-            if let used = store?.lastUse(grant.id) {
+            if let used = lastUse[grant.id] {
                 Text("Last request \(used, format: .dateTime.day().month().hour().minute())")
             }
         }
@@ -122,31 +134,103 @@ struct MacAgentAccessView: View {
         return "Expires \(grant.expiresAt, format: .dateTime.day().month().year())"
     }
 
-    private func load() {
-        grants = store?.grants().filter { $0.book == book } ?? []
-    }
+}
 
-    private func issue() {
+extension MacAgentAccessView {
+    private func load() async {
         guard let store, let book else { return }
         do {
-            issued = try store.issue(name: name, scope: scope, lifetime: .days(days), book: book, at: Date())
+            let snapshot = try await Self.snapshot(store, book: book)
+            guard !Task.isCancelled, book == self.book else { return }
+            (grants, lastUse) = snapshot
+        } catch {
+            failed = true
+        }
+    }
+
+    @concurrent private static func snapshot(_ store: NativePersonalAPIStore, book: UUID) async throws
+        -> ([NativePersonalAPIGrant], [UUID: Date])
+    {
+        let grants = try store.readGrants().filter { $0.book == book }
+        let use = grants.compactMap { grant in store.lastUse(grant.id).map { (grant.id, $0) } }
+        return (grants, Dictionary(uniqueKeysWithValues: use))
+    }
+
+    private func beginIssue(replacingUnreadable: Bool = false) {
+        guard let book else { return }
+        request = MacAgentGrantRequest(
+            book: book, name: name, scope: scope, days: days, replacingUnreadable: replacingUnreadable)
+    }
+
+    private func issue(_ request: MacAgentGrantRequest) async {
+        defer { self.request = nil }
+        do {
+            guard let next = try await request.confirmed(for: ledger) else { return }
+            issued = next
             name = ""
             scope = .readAndPropose
             failed = false
+        } catch NativeAutomationSealError.invalid {
+            if !Task.isCancelled { replacing = true }
         } catch {
-            failed = true
+            if !Task.isCancelled { failed = true }
         }
     }
 
     private func revoke(_ grant: NativePersonalAPIGrant) async {
         guard let root = ledger.agentRoot else { return }
         do {
-            try await MacAgentFiles.proposals(root: root).revoke(grant: grant.id, at: Date())
+            try await MacAgentFiles.imports(root: root).revoke(
+                grant, proposals: MacAgentFiles.proposals(root: root), at: Date())
+            try await Self.removeRegistration(grant.id)
             failed = false
         } catch {
             failed = true
         }
-        load()
+        await load()
         await ledger.refreshProposals()
+    }
+
+    @concurrent private static func removeRegistration(_ grant: UUID) async throws {
+        #if DEBUG
+            if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil { return }
+        #endif
+        try NativeAutomationKeychain.device.removeRegistration(for: grant)
+    }
+}
+
+struct MacAgentGrantRequest: Equatable, Sendable {
+    let book: UUID
+    let name: String
+    let scope: NativePersonalAPIScope
+    let days: Int
+    let replacingUnreadable: Bool
+
+    @MainActor func confirmed(for ledger: MacLedger) async throws -> NativePersonalAPIIssued? {
+        guard let root = ledger.agentRoot, book == ledger.read?.ledger.spaceID.rawValue,
+            await MacOwnerCheck.passes(String(localized: "make an agent token")),
+            !Task.isCancelled, book == ledger.read?.ledger.spaceID.rawValue
+        else { return nil }
+        let store = MacAgentFiles.grants(root: root)
+        let next = try await issue(in: store)
+        guard !Task.isCancelled, book == ledger.read?.ledger.spaceID.rawValue else {
+            try await Self.discard(store, next: next)
+            return nil
+        }
+        return next
+    }
+
+    @concurrent private func issue(in store: NativePersonalAPIStore) async throws -> NativePersonalAPIIssued {
+        try Task.checkCancellation()
+        if replacingUnreadable {
+            return try store.replaceUnreadable(name: name, scope: scope, lifetime: .days(days), book: book, at: Date())
+        }
+        return try store.issue(name: name, scope: scope, lifetime: .days(days), book: book, at: Date())
+    }
+
+    @concurrent private static func discard(
+        _ store: NativePersonalAPIStore, next: NativePersonalAPIIssued
+    ) async throws {
+        try store.revoke(next.grant.id, at: Date())
     }
 }

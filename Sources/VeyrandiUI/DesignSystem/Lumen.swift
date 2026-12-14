@@ -110,15 +110,4 @@
             }
         }
     }
-
-    extension DifferenceCardContent {
-        var lumenMood: LumenMood {
-            guard state == .values || state == .estimate else { return .neutral }
-            switch hero {
-            case .value(let money): return money.amount.isNegative ? .deficit : .surplus
-            case .time(let value): return value.hours.isNegative ? .deficit : .surplus
-            case .hidden, .word, .placeholder: return .neutral
-            }
-        }
-    }
 #endif

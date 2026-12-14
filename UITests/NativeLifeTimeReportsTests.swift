@@ -80,6 +80,16 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: shellTimeout), "The Year view has a week comparison.")
         XCTAssertTrue(lifeTime.evaluate(with: card), card.label)
         XCTAssertFalse(card.label.contains("euro"), card.label)
+        let groups = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "lumen.spectrum.group."))
+        XCTAssertTrue(groups.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(groups.count, 5, "The sample has four named categories and Other.")
+        for group in groups.allElementsBoundByIndex {
+            let value = group.value as? String ?? ""
+            XCTAssertFalse(group.label.isEmpty)
+            XCTAssertTrue(value.contains("%"), value)
+            XCTAssertTrue(value.range(of: #"[0-9] (minutes?|hours?|days?)"#, options: .regularExpression) != nil, value)
+            XCTAssertFalse(value.contains("euro"), value)
+        }
         open("native.analytics.weekOverWeek", in: app)
         XCTAssertTrue(app.shellElement("native.analytics.comparison").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(labels(lifeTime, app).firstMatch.waitForExistence(timeout: shellTimeout))
@@ -87,16 +97,6 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertFalse(labels(euro, app).firstMatch.exists, labels(euro, app).firstMatch.label)
         attach("Week over week, life time", app)
         back(app)
-        let rows = categoryRows(app)
-        for _ in 0..<15 where !(rows.firstMatch.exists && rows.firstMatch.isHittable) {
-            app.swipeUp()
-            _ = rows.firstMatch.waitForExistence(timeout: 1)
-        }
-        XCTAssertTrue(rows.firstMatch.exists, "The Analytics root must list its categories.")
-        for row in rows.allElementsBoundByIndex {
-            XCTAssertTrue(lifeTime.evaluate(with: row), row.label)
-            XCTAssertFalse(row.label.contains("euro"), row.label)
-        }
         open("native.analytics.report.categories", in: app)
         let account = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analytics.account.")

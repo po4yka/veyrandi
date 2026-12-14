@@ -83,7 +83,9 @@ struct ChatGPTPlanTests {
             return .init(status: 503, data: Data())
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
-        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in
+        let client = NativeAIClient(
+            transport: network, keys: NativeAIMemoryKeys(), plan: session, now: Date.init
+        ) { _ in
             var expired = record
             expired.expiry = .distantPast
             if switchAccount { expired.handle = UUID() }
@@ -129,7 +131,10 @@ struct ChatGPTPlanTests {
             return .init(status: 200, data: stream, headers: ["content-type": "text/event-stream"])
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
-        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: session) { _ in }
+        let client = NativeAIClient(
+            transport: network, keys: NativeAIMemoryKeys(), plan: session, now: Date.init
+        ) { _ in
+        }
         let catalog = try await client.catalog(.chatGPTPlan, handle: record.handle, at: Date())
         #expect(catalog.credentialHandle == record.handle)
         #expect(catalog.models.map(\.id) == ["visible", "another"])
@@ -160,9 +165,11 @@ struct ChatGPTPlanTests {
             return .init(status: 200, data: Data(reply.utf8), headers: [:])
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
-        await #expect(throws: NativeAIFailure.routeChanged) { try await session.token(expected: UUID()) }
-        async let first = session.token(expected: record.handle)
-        async let second = session.token(expected: record.handle)
+        await #expect(throws: NativeAIFailure.routeChanged) {
+            try await session.token(expected: UUID(), now: Date.init)
+        }
+        async let first = session.token(expected: record.handle, now: Date.init)
+        async let second = session.token(expected: record.handle, now: Date.init)
         let results = try await [first, second]
         #expect(results.map { $0.handle } == [record.handle, record.handle])
         #expect(results.map { $0.secret } == ["renewed", "renewed"])
@@ -172,7 +179,9 @@ struct ChatGPTPlanTests {
         #expect(requests.map(\.url.lastPathComponent) == ["token", "revoke"])
         let form = String(data: requests.last?.body ?? Data(), encoding: .utf8)
         #expect(form?.contains("token=second") == true)
-        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
+        await #expect(throws: NativeAIFailure.permissionDenied) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
     }
 
     @Test func connectingAfterDisconnectLetsThePersonChooseAnyAccount() async throws {
@@ -186,7 +195,7 @@ struct ChatGPTPlanTests {
         let session = ChatGPTPlanSession(transport: network, vault: storage)
         #expect(try await session.disconnect() == false)
         let (pages, page) = AsyncStream<URL>.makeStream()
-        let attempt = Task { try await session.authorize(switchAccount: false) { page.yield($0) } }
+        let attempt = Task { try await session.authorize(switchAccount: false, now: Date.init) { page.yield($0) } }
         var opened: URL?
         for await url in pages {
             opened = url
@@ -245,12 +254,82 @@ struct ChatGPTPlanTests {
     }
 }
 
+private struct RefreshResponse: SecureHTTPTransport {
+    let respond: @Sendable () async throws -> SecureHTTPResponse
+
+    func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse { try await respond() }
+}
+
 extension ChatGPTPlanTests {
     private var expiredSession: ChatGPTPlanRecord {
         ChatGPTPlanRecord(
             handle: UUID(), client: "synthetic-client", subject: "example", label: "Example",
             access: "expired", refresh: "test+refresh", idToken: "example-id",
             scopes: ["chatgpt.tokens.use.direct"], expiry: .distantPast)
+    }
+
+    @Test(arguments: [SecureHTTPError.offline, .timedOut, .transport, .invalidResponse])
+    func aTransportFailureLeavesTheGrantAvailableForRetry(_ failure: SecureHTTPError) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        let original = try JSONEncoder().encode(record)
+        storage.save(original, as: "session")
+        let session = ChatGPTPlanSession(
+            transport: RefreshResponse { throw failure }, vault: storage)
+        let expected: NativeAIFailure =
+            switch failure {
+            case .offline: .offline
+            case .timedOut: .timedOut
+            case .transport: .connectionLost
+            default: .signInFailed
+            }
+        await #expect(throws: expected) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
+        #expect(storage.read("session") == original)
+        #expect(try await session.account()?.handle == record.handle)
+    }
+
+    @Test(arguments: ["{}", #"{"token_type":"Basic","access_token":"replacement","expires_in":3600}"#])
+    func anInvalidTokenReplyPreservesTheCurrentGrant(_ response: String) async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        let original = try JSONEncoder().encode(record)
+        storage.save(original, as: "session")
+        let session = ChatGPTPlanSession(
+            transport: FXScriptedTransport { _ in .init(status: 200, data: Data(response.utf8)) }, vault: storage)
+        await #expect(throws: NativeAIFailure.signInFailed) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
+        #expect(storage.read("session") == original)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func cancellingAWaiterDoesNotDropTheRefreshResult() async throws {
+        let storage = SessionStorage()
+        let record = expiredSession
+        storage.save(try JSONEncoder().encode(record), as: "session")
+        let (started, sendStarted) = AsyncStream<Void>.makeStream()
+        let (release, sendRelease) = AsyncStream<Void>.makeStream()
+        let requests = Mutex(0)
+        let session = ChatGPTPlanSession(
+            transport: RefreshResponse {
+                requests.withLock { $0 += 1 }
+                sendStarted.yield()
+                var released = release.makeAsyncIterator()
+                _ = await released.next()
+                let reply = #"{"token_type":"Bearer","access_token":"renewed","expires_in":3600}"#
+                return .init(status: 200, data: Data(reply.utf8))
+            }, vault: storage)
+        defer { sendStarted.finish(); sendRelease.finish() }
+        let waiting = Task { try await session.token(expected: record.handle, now: Date.init) }
+        var network = started.makeAsyncIterator()
+        try #require(await network.next() != nil)
+        waiting.cancel()
+        await #expect(throws: CancellationError.self) { try await waiting.value }
+        sendRelease.finish()
+        let next = try await session.token(expected: record.handle, now: Date.init)
+        #expect(next.handle == record.handle && next.secret == "renewed")
+        #expect(requests.withLock { $0 } == 1)
     }
 
     @Test(arguments: [#"{"error":"invalid_grant"}"#, #"{"error":{"code":"refresh_token_expired"}}"#])
@@ -260,12 +339,16 @@ extension ChatGPTPlanTests {
         storage.save(try JSONEncoder().encode(record), as: "session")
         let network = FXScriptedTransport { _ in .init(status: 401, data: Data(error.utf8)) }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
-        await #expect(throws: NativeAIFailure.keyRejected) { try await session.token(expected: record.handle) }
+        await #expect(throws: NativeAIFailure.keyRejected) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
         #expect(try await session.account() == nil)
         let saved = try JSONDecoder().decode(ChatGPTPlanRecord.self, from: #require(storage.read("session")))
         #expect(saved.access.isEmpty && saved.refresh.isEmpty && saved.idToken.isEmpty)
         #expect(saved.scopes.isEmpty)
-        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
+        await #expect(throws: NativeAIFailure.permissionDenied) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
         #expect(await network.recorded().count == 1)
     }
 
@@ -288,10 +371,10 @@ extension ChatGPTPlanTests {
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
         await #expect(throws: rejected ? NativeAIFailure.keyRejected : .routeChanged) {
-            try await session.token(expected: record.handle)
+            try await session.token(expected: record.handle, now: Date.init)
         }
         #expect(storage.read("session") == replacementData)
-        let grant = try await session.token(expected: replacement.handle)
+        let grant = try await session.token(expected: replacement.handle, now: Date.init)
         #expect(grant.handle == replacement.handle && grant.secret == replacement.access)
         #expect(await network.recorded().count == 1)
     }
@@ -308,9 +391,13 @@ extension ChatGPTPlanTests {
             return .init(status: 503, data: Data())
         }
         let session = ChatGPTPlanSession(transport: network, vault: storage)
-        await #expect(throws: NativeAIFailure.routeChanged) { try await session.token(expected: record.handle) }
+        await #expect(throws: NativeAIFailure.routeChanged) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
         #expect(try await session.account()?.permitsUsage == false)
-        await #expect(throws: NativeAIFailure.permissionDenied) { try await session.token(expected: record.handle) }
+        await #expect(throws: NativeAIFailure.permissionDenied) {
+            try await session.token(expected: record.handle, now: Date.init)
+        }
         #expect(try await session.disconnect() == false)
         #expect(try await session.account() == nil)
         let requests = await network.recorded()
@@ -322,7 +409,7 @@ extension ChatGPTPlanTests {
 }
 
 extension ChatGPTPlanTests {
-    @Test func authorizedAccountCanUseItsReviewedGrantAndDisconnect() async throws {
+    @Test(.timeLimit(.minutes(1))) func authorizedAccountCanUseItsReviewedGrantAndDisconnect() async throws {
         let signer = try PlanIdentityFixture()
         let keys = signer.keys
         let tokenReply = Mutex(Data())
@@ -336,15 +423,10 @@ extension ChatGPTPlanTests {
         }
         let storage = SessionStorage()
         let plan = ChatGPTPlanSession(transport: network, vault: storage)
-        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: plan) { _ in }
+        let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: plan, now: Date.init) { _ in }
         let (pages, opened) = AsyncStream<URL>.makeStream()
         let attempt = Task { try await client.authorize(switchAccount: false) { opened.yield($0) } }
-        let timeout = Task {
-            try await Task.sleep(for: .seconds(30))
-            attempt.cancel()
-            opened.finish()
-        }
-        defer { timeout.cancel(); attempt.cancel(); opened.finish() }
+        defer { attempt.cancel(); opened.finish() }
         var iterator = pages.makeAsyncIterator()
         let url = try #require(await iterator.next())
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
@@ -362,7 +444,7 @@ extension ChatGPTPlanTests {
         let account = try await attempt.value
         #expect(account.label == "person@example.invalid" && account.permitsUsage)
         #expect(try await client.account()?.handle == account.handle)
-        let grant = try await plan.token(expected: account.handle)
+        let grant = try await plan.token(expected: account.handle, now: Date.init)
         #expect(grant.handle == account.handle && grant.secret == "granted")
         #expect(try await client.disconnect())
         #expect(try await client.account() == nil)

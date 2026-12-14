@@ -10,7 +10,7 @@
             NativePreviewFixture(make) { pace in
                 List {
                     Section {
-                        NativeBudgetPaceChart(pace: pace)
+                        NativeBudgetPaceChart(pace: pace, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24))
                     } header: {
                         Text.shell("Cumulative spending")
                     }
@@ -97,7 +97,9 @@
 
         var body: some View {
             NativePreviewFixture(make) { pace in
-                NavigationStack { NativeBudgetPaceDaysList(pace: pace) }
+                NavigationStack {
+                    NativeBudgetPaceDaysList(pace: pace, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24))
+                }
             }
         }
     }

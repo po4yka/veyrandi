@@ -53,7 +53,7 @@ public enum NativePurchasePlans {
                 plan.wishlist = .wanted
             }
         }
-        try NativeLifeRules.validate(plan)
+        try NativePlanRules.validate(plan)
         if let index = book.plans.firstIndex(where: { $0.id == plan.id }) {
             book.plans[index] = plan
         } else {
@@ -115,7 +115,7 @@ public enum NativePurchasePlans {
             id: wait.plan, name: wait.name, kind: .purchase, status: .active, targetDate: preview.payments.last?.day,
             category: wait.category, wishlist: .wanted, costs: costs, stages: stages,
             history: [.init(status: .active, at: instant)], createdAt: instant, updatedAt: instant)
-        try NativeLifeRules.validate(plan)
+        try NativePlanRules.validate(plan)
         return plan
     }
 
@@ -130,7 +130,7 @@ public enum NativePurchasePlans {
         plan.estimate = nil
         plan.targetDate = installment.targetDate
         plan.updatedAt = max(instant, plan.createdAt)
-        try NativeLifeRules.validate(plan)
+        try NativePlanRules.validate(plan)
         book.plans[index] = plan
     }
 }

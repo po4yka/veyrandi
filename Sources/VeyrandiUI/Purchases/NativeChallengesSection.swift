@@ -18,7 +18,6 @@
                 } label: {
                     Text.shell("Add challenge")
                 }
-                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
                 ForEach(session.book.challenges) { challenge in
                     NavigationLink {
@@ -39,7 +38,7 @@
                 Text(verbatim: challenge.name).font(.headline)
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) {
+                if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) {
                     NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                     days(challenge, book: read.ledger, today: today)
                 }
@@ -80,17 +79,16 @@
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
-        private func time(over: Bool) -> (spent: ExactRational, left: ExactRational)? {
-            figures.basis.flatMap {
-                NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: $0)
+        private func amount(_ money: Money, over: Bool) -> (shown: String, spoken: String) {
+            let time = figures.block { basis in
+                let time = basis.challenge(challenge, ledger: read.ledger, today: today, over: over)
+                return FigureBlock(entries: [
+                    FigureEntry(
+                        hours: over ? time?.spent : time?.left, money: ExactRational(money.amount),
+                        as: over ? .cost : .level, estimated: false)
+                ])
             }
-        }
-
-        private func amount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
-            shown: String, spoken: String
-        ) {
-            if let hours, let time = figures.text(NativeFigure(.hours(hours), as: meaning)) { return time }
-            return (text.money(money), text.money(money))
+            return time?.first?.text ?? (text.money(money), text.money(money))
         }
 
         var body: some View {
@@ -101,7 +99,7 @@
             case .over(let spent, let records)?:
                 Text.shell("Over · records: \(records.count)").font(.subheadline)
                 if !hidden {
-                    let spent = amount(spent, hours: time(over: true)?.spent, as: .cost)
+                    let spent = amount(spent, over: true)
                     Text.shell("Spent \(spent.shown)").font(.footnote)
                         .accessibilityLabel(Text.shell("Spent \(spent.spoken)"))
                 }
@@ -111,7 +109,7 @@
                 if hidden {
                     Text.shell("On track").font(.subheadline)
                 } else {
-                    let left = amount(left, hours: time(over: false)?.left, as: .level)
+                    let left = amount(left, over: false)
                     Text.shell("On track · \(left.shown) left").font(.subheadline)
                         .accessibilityLabel(Text.shell("On track · \(left.spoken) left"))
                 }
@@ -127,14 +125,15 @@
 
     struct NativeChallengeForm: View {
         let session: NativePurchaseSession
-        var original: NativeSpendingChallenge?
+        let original: NativeSpendingChallenge?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var name = ""
-        @State private var start = Date()
-        @State private var end = Date().addingTimeInterval(29 * 86_400)
+        @State private var start: Date
+        @State private var end: Date
         @State private var categories: Set<EntityID<VeyrandiCore.Category>> = []
         @State private var payees: Set<EntityID<Counterparty>> = []
         @State private var tags: Set<EntityID<Tag>> = []
@@ -142,40 +141,49 @@
         @State private var currency: Currency?
         @State private var failed = false
 
+        init(session: NativePurchaseSession, original: NativeSpendingChallenge? = nil, now: Date) {
+            self.session = session
+            self.original = original
+            _start = State(initialValue: now)
+            _end = State(initialValue: now.addingTimeInterval(29 * 86_400))
+        }
+
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    periodSection
-                    categoriesSection
-                    payeesSection
-                    tagsSection
-                    if failed {
-                        Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.")
+                    if hidden {
+                        NativeShowAmountsButton(identifier: "native.purchases.challenge.showAmounts")
+                    } else {
+                        periodSection
+                        categoriesSection
+                        payeesSection
+                        tagsSection
+                        if failed {
+                            Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.")
+                        }
                     }
                 }
                 .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                    }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             Task { await save() }
                         } label: {
                             Text.shell("Save")
                         }
-                        .disabled(session.isSaving)
+                        .disabled(hidden || session.isSaving)
                         .accessibilityIdentifier("native.purchases.challenge.save")
                     }
                 }
-                .onAppear(perform: fill)
+                .modifier(
+                    NativeDraftCancellation(fields: draft, busy: session.isSaving, dismiss: dismiss, prepare: fill)
+                )
             }
-            .interactiveDismissDisabled()
+        }
+
+        private func draft() -> [AnyHashable] {
+            [name, start, end, categories, payees, tags, allowance, currency as AnyHashable]
         }
 
         @ViewBuilder private var periodSection: some View {

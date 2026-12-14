@@ -51,7 +51,7 @@ private actor FailingSettingsStore: NativeAutomaticBackupStore {
     struct Full: Error {}
     private let inner = AutomaticBackupTestStore()
     func settings() async -> NativeAutomaticBackupSettings { await inner.settings() }
-    func save(_ settings: NativeAutomaticBackupSettings) throws { throw Full() }
+    func updateSettings(_ update: @Sendable (inout NativeAutomaticBackupSettings) -> Void) throws { throw Full() }
     func backups() async -> [NativeAutomaticBackup] { await inner.backups() }
     func keep(_ backup: NativeProtectedBackup, at instant: Date) async -> NativeAutomaticBackup {
         await inner.keep(backup, at: instant)

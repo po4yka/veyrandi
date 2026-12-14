@@ -18,7 +18,7 @@ public struct DepositPolicy: Hashable, Sendable {
         userTaxRate: ExactDecimal = .zero, earlyWithdrawal: EarlyWithdrawal = .allowed
     ) throws {
         guard !annualRate.isNegative else { throw DomainValidationError.outOfRange("deposit rate") }
-        try PlanningValidation.fraction(userTaxRate)
+        try DomainValidation.fraction(userTaxRate)
         if case .compound(let schedule) = interest {
             try schedule.validate()
             if dayCount == .thirtyU360 {
@@ -30,7 +30,7 @@ public struct DepositPolicy: Hashable, Sendable {
         }
         switch earlyWithdrawal {
         case .prohibited, .allowed: break
-        case .fee(let money): try PlanningValidation.nonnegative(money)
+        case .fee(let money): try DomainValidation.nonnegative(money)
         case .replacementAnnualRate(let rate):
             guard !rate.isNegative else { throw DomainValidationError.outOfRange("early-close rate") }
         }
@@ -56,7 +56,7 @@ public struct DepositAgreement: DomainEntity, Hashable, Sendable {
     ) throws {
         try accountUnit.require(spaceID: metadata.spaceID)
         try principal.requirePositive()
-        try PlanningValidation.unique(receivedInterest)
+        try DomainValidation.unique(receivedInterest)
         for reference in receivedInterest { try reference.require(spaceID: metadata.spaceID) }
         self.id = id
         self.metadata = metadata

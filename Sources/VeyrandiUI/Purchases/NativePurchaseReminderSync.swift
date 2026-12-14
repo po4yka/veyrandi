@@ -21,10 +21,10 @@
             content.task(
                 id: Trigger(
                     generation: ledger?.book?.generation, revision: purchases?.book.revision,
-                    today: NativeFinancialDay.current(nil), currency: currency?.value?.revision,
+                    today: ledger?.financialDay(nil), currency: currency?.value?.revision,
                     active: scenePhase == .active)
             ) {
-                guard let book = ledger?.book, let today = NativeFinancialDay.current(nil) else { return }
+                guard let ledger, let book = ledger.book, let today = ledger.financialDay(nil) else { return }
                 await purchases?.reschedule(ledger: book, currency: currency?.value, today: today)
             }
         }

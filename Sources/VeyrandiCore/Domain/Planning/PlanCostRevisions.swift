@@ -14,7 +14,7 @@ extension PlanCostEngine {
     }
 
     static func validateRevisions(_ input: PlanCostInput, spaceID: SpaceID) throws {
-        try PlanningValidation.unique(input.revisions.map(\.id))
+        try DomainValidation.unique(input.revisions.map(\.id))
         let components = Dictionary(uniqueKeysWithValues: input.components.map { ($0.id, $0) })
         for revision in input.revisions {
             try revision.metadata.require(spaceID: spaceID)

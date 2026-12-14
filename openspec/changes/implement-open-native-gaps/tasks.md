@@ -18,6 +18,9 @@ next to the row key. Tick a task when every row in it is implemented or deferred
 
 - [ ] 3.1 AN-10, AN-12, AN-13 (purchase and plan integration, Buy now, entry points).
 - [ ] 3.2 AN-15, AN-16, AN-19 (work-time comparison and pay basis).
+  - [x] AN-15 (2026-12-06): saved inputs are references (plan, accepted purchase record less its linked refunds, or entered price; own jobs with net or gross pay and hours from shifts, or an exact rate an hour from the pay terms that several jobs average; or entered pay and hours), resolved at each read, so a correction updates the card, page, bar, and accessibility values. A missing input names its gap and opens its setup. Outside Personal the jobs come from the viewer's Personal book, read-only, and the page and the inputs sheet show "Uses your own jobs and pay". Evidence: `NativeWorkComparisonTests.swift`, `NativeOverviewContentAvailabilityTests`, `NativeOverviewStoreTests`, `NativeWorkComparisonSpaceTests`; checks in PR #99 (the coverage floor of 95.75% already fails on main at 95.47%; this branch measures 95.48%).
+  - [x] AN-16 (2026-12-06): each non-Personal space shows the row after the purchase block, or both rows in one group under the empty state of an empty space; the sub line shows the hours, the gap, or "Amounts are hidden"; the untouched default cost follows the first priced purchase plan; the cost list has "Choose a cost", priced plans, and accepted purchase records; an unavailable saved cost reads "The selected purchase is unavailable."; a Viewer gets the read-only line. Evidence: `NativeWorkComparisonSpaceTests`, `workComparisonDefaultCost`.
+  - [ ] AN-19: open; the pay basis and fix actions of the purchase check lines are a later pass.
 - [ ] 3.3 AN-17, AN-22, AN-29 (system surfaces and notifications).
 - [ ] 3.4 AN-18, AN-20, AN-21, AN-23, AN-24, AN-25, AN-27, AN-28 (effects, waits,
   patterns, commitments).

@@ -46,7 +46,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Currency rates
 
-- A new rate starts on the day of the book. The example book has its own today, and a rate dated after it would not apply there. (`Sources/VeyrandiUI/Preferences/NativeCurrencyRateEditor.swift`)
+- A new rate starts on the day of the book. The example book has its own today, and a rate dated after it would not apply there. (`Sources/VeyrandiUI/CurrencyRates/NativeCurrencyRateEditor.swift`)
 
 ### VeyrandiUI: Diagnostics
 
@@ -68,9 +68,9 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Rate feed
 
-- A failed feed read also counts for the once-a-day limit. (`Sources/VeyrandiUI/Preferences/NativeCurrencySession.swift`)
-- When the bank answered but the rates were not saved, the session reports a save failure. It does not report an unreachable bank. (`Sources/VeyrandiUI/Preferences/NativeCurrencySession.swift`)
-- Each bank is off until the person accepts its disclosure (owner decision 2026-11-09). A request then goes only to that bank. (`Sources/VeyrandiUI/Preferences/NativeRateFeedPage.swift`)
+- A failed feed read also counts for the once-a-day limit. (`Sources/VeyrandiUI/CurrencyRates/NativeCurrencySession.swift`)
+- When the bank answered but the rates were not saved, the session reports a save failure. It does not report an unreachable bank. (`Sources/VeyrandiUI/CurrencyRates/NativeCurrencySession.swift`)
+- Each bank is off until the person accepts its disclosure (owner decision 2026-11-09). A request then goes only to that bank. (`Sources/VeyrandiUI/CurrencyRates/NativeRateFeedPage.swift`)
 
 ### VeyrandiUI: Statistics sources
 

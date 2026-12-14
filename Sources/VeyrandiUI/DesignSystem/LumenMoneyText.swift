@@ -68,53 +68,6 @@ public enum LumenFigureParts {
         }
     }
 
-    struct LumenTimeText: View {
-        let value: NativeLifeTimeValue
-        var size: LumenMoneyText.Size = .card
-        var estimated = false
-        var signed = true
-        @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            if !hidden { figure }
-        }
-
-        private var figure: some View {
-            let text = Localizer(locale: locale)
-            return Text(styled(text.lifeTime(value, signed: signed)))
-                .fittedLumenFigure()
-                .contentTransition(reduceMotion ? .identity : .numericText())
-                .accessibilityLabel(Text(verbatim: spoken(text)))
-        }
-
-        private func spoken(_ text: Localizer) -> String {
-            let long = text.lifeTimeLong(value, signed: signed)
-            return estimated ? text("About \(long)") : long
-        }
-
-        private func styled(_ short: String) -> AttributedString {
-            let (points, style, weight): (CGFloat, Font.TextStyle, Font.Weight) =
-                switch size {
-                case .hero: (60, .largeTitle, .bold)
-                case .card: (28, .title2, .semibold)
-                case .row: (17, .body, .semibold)
-                }
-            let minor = Lumen.figureFont((points * Lumen.minorScale).rounded(), weight: .medium, relativeTo: style)
-            let cut = short.lastIndex { $0 == " " || $0 == "\u{00A0}" } ?? short.endIndex
-            var figure = AttributedString(String(short[..<cut]))
-            figure.font = Lumen.figureFont(points, weight: weight, relativeTo: style)
-            var unit = AttributedString("\u{00A0}" + short[cut...].trimmingCharacters(in: .whitespacesAndNewlines))
-            unit.font = minor
-            unit.foregroundColor = Lumen.secondaryInk
-            var lead = AttributedString(estimated ? "≈\u{00A0}" : "")
-            lead.font = minor
-            lead.foregroundColor = Lumen.secondaryInk
-            return lead + figure + unit
-        }
-    }
-
     struct LumenMoneyText: View {
         enum Size: Hashable {
             case hero
@@ -133,10 +86,10 @@ public enum LumenFigureParts {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            if let time, !hidden {
-                Text(verbatim: time.shown)
-                    .font(wholeFont).tracking(size == .hero ? -1.6 : 0).foregroundStyle(Color.primary)
+            if let time = time, !hidden {
+                Text(styled(timeParts(time.shown)))
                     .fittedLumenFigure()
+                    .contentTransition(reduceMotion ? .identity : .numericText())
                     .accessibilityLabel(Text(verbatim: time.spoken))
             } else if let currency = money?.currency ?? currency, money != nil || hidden {
                 let figure = LumenFigureParts.parts(
@@ -174,6 +127,13 @@ public enum LumenFigureParts {
             return Lumen.figureFont((points * Lumen.minorScale).rounded(), weight: .medium, relativeTo: style)
         }
 
+        private func timeParts(_ shown: String) -> AttributedString {
+            let mark = "\u{2248}\u{00A0}"
+            var figure = AttributedString(shown.hasPrefix(mark) ? String(shown.dropFirst(mark.count)) : shown)
+            figure[LumenFigureRoleAttribute.self] = .whole
+            return shown.hasPrefix(mark) ? LumenFigureParts.estimate(figure) : figure
+        }
+
         private func styled(_ parts: AttributedString) -> AttributedString {
             var runs = parts
             for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
@@ -190,8 +150,7 @@ public enum LumenFigureParts {
         private func accessibilityText(_ currency: Currency) -> Text {
             guard !hidden else { return Text.shell("Amounts are hidden") }
             guard let money else { return Text.shell("Unavailable") }
-            return Text(
-                verbatim: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed))
+            return Text(verbatim: Localizer(locale: locale).spokenMoney(money, estimated: estimated, signed: signed))
         }
     }
 #endif

@@ -1,7 +1,6 @@
 #if canImport(CloudKit)
     import CloudKit
-    import Foundation
-    import Synchronization
+    public import Foundation
     public import VeyrandiApplication
     public import VeyrandiCore
 
@@ -10,14 +9,22 @@
         static let envelopeType = "SyncEnvelope"
         static let grantType = "SyncGrant"
         static let keyType = "SyncKey"
-        final class VerifiedZones: Sendable { let values = Mutex<[SpaceID: CKRecordZone.ID]>([:]) }
-        let verified = VerifiedZones()
         private let identifier: String
         let sharedZone: NativeSharedZone?
+        let relatedSalt: Data?
 
         public init(containerIdentifier: String = Self.containerIdentifier, sharedZone: NativeSharedZone? = nil) {
+            self.init(containerIdentifier: containerIdentifier, sharedZone: sharedZone, relatedSalt: nil)
+        }
+
+        private init(containerIdentifier: String, sharedZone: NativeSharedZone?, relatedSalt: Data?) {
             identifier = containerIdentifier
             self.sharedZone = sharedZone
+            self.relatedSalt = relatedSalt
+        }
+
+        public func scoped(to salt: Data?) -> any NativeRelatedTransport {
+            Self(containerIdentifier: identifier, sharedZone: sharedZone, relatedSalt: salt)
         }
 
         var container: CKContainer { CKContainer(identifier: identifier) }
@@ -45,7 +52,7 @@
 
     extension CloudKitSyncTransport {
         public func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
-            let zoneID = Self.zone(spaceID, generation: target.generation, owner: target.account)
+            let zoneID = Self.zone(spaceID, generation: target.generation)
             do {
                 try await database.configuredWith(configuration: Self.boundedRequest) { database in
                     guard try await accountIdentity() == target.account else { throw NativeSyncCopyFailure.denied }
@@ -71,7 +78,7 @@
         public func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool)
             async throws -> Bool
         {
-            let zoneID = Self.zone(spaceID, generation: target.generation, owner: target.account)
+            let zoneID = Self.zone(spaceID, generation: target.generation)
             do {
                 return try await database.configuredWith(configuration: Self.boundedRequest) { database in
                     guard try await accountIdentity() == target.account else { throw NativeSyncCopyFailure.denied }
@@ -131,14 +138,12 @@
 
         func activeZone(_ spaceID: SpaceID) async throws -> CKRecordZone.ID {
             if let sharedZone { return .init(zoneName: sharedZone.name, ownerName: sharedZone.owner) }
-            if let zone = verified.values.withLock({ $0[spaceID] }) { return zone }
             do {
                 guard let key = try await accountKeyRecord(spaceID: spaceID)?.activeKey else {
                     throw NativeSyncError.cloudCopyRemoved
                 }
                 let zone = Self.zone(spaceID, salt: key.salt)
                 _ = try await database.recordZone(for: zone)
-                verified.values.withLock { $0[spaceID] = zone }
                 return zone
             } catch let error as NativeSyncError {
                 throw error

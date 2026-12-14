@@ -137,12 +137,12 @@
         private func dated(_ path: WritableKeyPath<NativePlanDiscovery.Filters, FinancialDate?>) -> Binding<Bool> {
             Binding(
                 get: { draft[keyPath: path] != nil },
-                set: { draft[keyPath: path] = $0 ? NativeFinancialDay.current(referenceDate) : nil })
+                set: { draft[keyPath: path] = $0 ? ledger.financialDay(referenceDate) : nil })
         }
 
         private func day(_ path: WritableKeyPath<NativePlanDiscovery.Filters, FinancialDate?>) -> Binding<Date> {
             Binding(
-                get: { draft[keyPath: path].flatMap(NativeFinancialDay.display) ?? Date() },
+                get: { draft[keyPath: path].flatMap(NativeFinancialDay.display) ?? ledger.now() },
                 set: { draft[keyPath: path] = NativeFinancialDay.from($0) })
         }
     }

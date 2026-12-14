@@ -7,6 +7,7 @@
     struct NativePlanEstimateSheet: View {
         let plan: NativePlan
         @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -56,8 +57,17 @@
 
         private var currency: Currency? { plan.currency ?? chosen }
 
+        private func draftValues() -> [AnyHashable] {
+            [
+                target, ranged, low, high, source, observed as AnyHashable, validUntil as AnyHashable,
+                confidence as AnyHashable, reason, chosen as AnyHashable,
+            ]
+        }
+
         var body: some View {
-            NativePlanEditor(title: "Estimate", message: message, save: save) {
+            NativePlanEditor(
+                draft: draftValues, title: "Estimate", message: message, save: save
+            ) {
                 if plan.costs.isEmpty {
                     Section {
                         NativeLifeAmountField(title: "Target", text: $target, identifier: "native.plan.estimate.target")
@@ -117,12 +127,12 @@
             Toggle(
                 isOn: Binding(
                     get: { value.wrappedValue != nil },
-                    set: { value.wrappedValue = $0 ? NativeFinancialDay.current(referenceDate) : nil })
+                    set: { value.wrappedValue = $0 ? ledger.financialDay(referenceDate) : nil })
             ) { Text.shell(title) }
             if let day = value.wrappedValue {
                 DatePicker(
                     selection: Binding(
-                        get: { NativeFinancialDay.display(day) ?? Date() },
+                        get: { NativeFinancialDay.display(day) ?? ledger.now() },
                         set: { value.wrappedValue = NativeFinancialDay.from($0) }),
                     displayedComponents: .date
                 ) { Text.shell("Date") }
@@ -150,13 +160,13 @@
                 message = "Enter a valid amount."
                 return false
             }
-            if let today = NativeFinancialDay.current(referenceDate), let observed, observed > today {
+            if let today = ledger.financialDay(referenceDate), let observed, observed > today {
                 message = "The observed day cannot be after today."
                 return false
             }
             do {
                 _ = try NativePlanEstimates.revise(
-                    plan, estimate: estimate, quote: quote, reason: reason, at: Date())
+                    plan, estimate: estimate, quote: quote, reason: reason, at: ledger.now())
             } catch DomainValidationError.conflict {
                 message = "Nothing changed."
                 return false
@@ -166,8 +176,9 @@
             }
             message = nil
             let reason = reason
-            return await life.updatePlan(plan.id) {
-                $0 = try NativePlanEstimates.revise($0, estimate: estimate, quote: quote, reason: reason, at: Date())
+            return await life.updatePlan(plan.id, at: ledger.now()) {
+                $0 = try NativePlanEstimates.revise(
+                    $0, estimate: estimate, quote: quote, reason: reason, at: ledger.now())
             }
         }
     }

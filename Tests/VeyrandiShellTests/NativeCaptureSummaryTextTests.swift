@@ -37,7 +37,7 @@ enum NativeCaptureSummaryFixture {
                     kind: noun == .income ? .income : .expense, name: name, amount: amount, date: today, quote: name),
                 categoryName: category)
         }
-        let selected = Set(cards.prefix(entries.count).filter { $0.item.amount != nil }.map(\.id))
+        let selected = Set(cards.filter { $0.item.amount != nil }.map(\.id))
         return NativeCaptureReview.summary(
             cards, selected: selected, unit: unit, hidden: false, notUnderstood: notUnderstood)
     }
@@ -66,9 +66,17 @@ struct NativeCaptureSummaryTextTests {
         #expect(sentence(value, russianLocale) == "5 расходов: coffee, taxi и ещё 3.")
     }
 
-    @Test func notUnderstoodIsASecondSentence() throws {
+    @Test func incompleteDraftsDoNotMisstateExpensesOrLoseTheUnrecognizedCount() throws {
         let value = try summary([("coffee", "4.50"), ("taxi", nil)], notUnderstood: 1)
-        #expect(sentence(value, englishLocale) == "Two expenses: coffee €4.50 and taxi. 1 not understood.")
+        #expect(sentence(value, englishLocale) == "Two items. 1 not understood.")
+        #expect(sentence(value, russianLocale) == "Две позиции. Не распознано: 1.")
+        let remaining = try summary([], notUnderstood: 1)
+        #expect(sentence(remaining, englishLocale) == "1 not understood.")
+    }
+
+    @Test func notUnderstoodIsASecondSentence() throws {
+        let value = try summary([("coffee", "4.50"), ("taxi", "9")], notUnderstood: 1)
+        #expect(sentence(value, englishLocale) == "Two expenses: coffee €4.50 and taxi €9.00. 1 not understood.")
         #expect(sentence(value, russianLocale).hasSuffix(" Не распознано: 1."))
     }
 }

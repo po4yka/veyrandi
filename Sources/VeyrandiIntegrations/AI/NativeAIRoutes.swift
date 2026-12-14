@@ -120,6 +120,7 @@ extension NativeAnalysisFailure {
         .offline: .offline,
         .refused: .refused, .modelUnavailable: .modelUnavailable, .noPermittedEndpoint: .modelUnavailable,
         .truncated: .invalidOutput, .invalidOutput: .invalidOutput, .cancelled: .cancelled,
+        .cancelledBeforeSend: .cancelled,
         .routeChanged: .answeredByAnotherModel, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
     ]
 
@@ -134,7 +135,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public init(
         preferences: any NativeAIPreferencesStore, service: any NativeAIService, onDevice: any NativeAnalysisModel,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.preferences = preferences; self.service = service; self.onDevice = onDevice; self.now = now
     }

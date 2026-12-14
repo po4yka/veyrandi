@@ -10,7 +10,7 @@
 
         func cost(_ value: Money?, on day: FinancialDate?) -> String {
             guard let value, !hidden else { return "" }
-            return figures?.text(value, on: day, as: .cost)?.shown ?? money(value)
+            return figures?.text(value, on: day, as: .cost, estimated: false)?.shown ?? money(value)
         }
 
         func money(_ value: Money?) -> String {
@@ -26,9 +26,9 @@
     struct NativeSubscriptionDecisionSection: View {
         let points: [SubscriptionDecisionPoint]
         let accounts: [Account]
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
@@ -68,7 +68,7 @@
                 return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")
             case .largeRenewal(let charge, let day):
                 if hidden || charge == nil { return Text.shell("The plan renews on \(text.day(day)).") }
-                let cost = text.cost(charge, on: NativeFinancialDay.current(referenceDate))
+                let cost = text.cost(charge, on: today)
                 return Text.shell("The plan renews for \(cost) on \(text.day(day)).")
             }
         }
@@ -78,7 +78,6 @@
         let checks: [SubscriptionChargeCheck]
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {

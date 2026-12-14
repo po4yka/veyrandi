@@ -17,14 +17,13 @@ extension NativeSyncEngine {
         try await queue.run {
             let salts = try await self.services.transport.zoneSalts(spaceID: self.spaceID)
             try await self.services.transport.deleteZones(salts: salts, spaceID: self.spaceID)
-            try await self.endPendingRemoval()
+            try await self.removal.endPendingRemoval()
         }
     }
 
     private func earlierZones() async throws -> [Data] {
         guard let vault = try await services.keys.vault(spaceID: spaceID) else { return [] }
-        let earlier = Set(vault.leftCopies.map(\.salt) + vault.otherCopies)
-            .subtracting([vault.lastCopy?.salt].compactMap(\.self))
+        let earlier = vault.earlierCopySalts
         return try await services.transport.zoneSalts(spaceID: spaceID).filter(earlier.contains)
     }
 }

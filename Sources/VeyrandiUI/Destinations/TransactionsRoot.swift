@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct TransactionsRoot: View {
+        var exportScope = NativeRecordExportScope()
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
@@ -12,8 +13,7 @@
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(\.verticalSizeClass) var verticalSizeClass
-        @Environment(\.nativeLifeTime) private var lifeTime
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
         var besideRecordPane = false
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -23,7 +23,7 @@
         @State var batchEditing = false
         @State var rowTrash: LedgerEvent?
         @State var rowEditing = false
-        @State var rowAdd: AddSheet.InitialSource?
+        @State var rowAdd: EntrySource?
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
         @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?
@@ -45,14 +45,14 @@
             let rowEditing: Bool
         }
 
-        var today: FinancialDate? { NativeFinancialDay.current(referenceDate ?? shell.now) }
+        var today: FinancialDate? { ledger.financialDay(referenceDate ?? shell.now) }
 
         var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
             return ResultsKey(
                 query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
                 generation: book.generation, locale: locale, hidden: hidden,
-                today: today, lifeTime: lifeTimeUnit && !hidden ? lifeTime : nil)
+                today: today, lifeTime: figures.modelBasis)
         }
 
         var recents: [String] {
@@ -67,9 +67,9 @@
         var selecting: Bool { shell.transactions.selecting }
         var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
-        var body: some View {
+        private var records: some View {
             @Bindable var shell = shell
-            List(selection: besideRecordPane ? openRecord : nil) {
+            return List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(
                     isSearchPresented: isSearchPresented,
                     period: AnyView(NativeTransactionsPeriodRow()))
@@ -82,13 +82,15 @@
                                 .font(.footnote).foregroundStyle(Color.primary)
                                 .accessibilityIdentifier("native.transactions.hiddenSearch")
                         }
-                        if isSearchPresented { NativeTransactionsFiltersButton { filtersPresented = true } }
+                        if isSearchPresented {
+                            searchFilters
+                        }
                         if query != NativeTransactionQuery(), let book = ledger.book {
                             NativeTransactionFilterTokens(
                                 query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
                                 openCalendar: {
                                     shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
-                                })
+                                }, today: ledger.financialDay(referenceDate))
                         }
                     }
                     if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }
@@ -101,11 +103,22 @@
             .accessibilityIdentifier("native.transactions.results")
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .environment(\.transactionsMenu, menu)
-            .searchable(
-                text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
-                placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search"),
-            )
-            .searchPresentationToolbarBehavior(.avoidHidingContent)
+        }
+
+        var body: some View {
+            @Bindable var shell = shell
+            Group {
+                if isSearchPresented {
+                    records
+                        .searchable(
+                            text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
+                            placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search")
+                        )
+                        .searchPresentationToolbarBehavior(.avoidHidingContent)
+                } else {
+                    records
+                }
+            }
             .onSubmit(of: .search) {
                 shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
             }
@@ -177,7 +190,12 @@
                 select: { shell.transactions.selecting = true },
                 filters: { filtersPresented = true },
                 importStatement: { importPresented = true },
-                export: hidden || records.isEmpty ? nil : ledger.book.map { (records, $0) })
+                export: hidden || records.isEmpty
+                    ? nil
+                    : exportScope.request.map {
+                        NativeCSVDocument(
+                            fileName: Localizer(locale: locale)("Records"), records: records.map(\.id), request: $0)
+                    })
         }
 
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
@@ -192,6 +210,38 @@
         var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }
             return memo.results
+        }
+    }
+
+    extension TransactionsRoot {
+        private var filtersButton: some View {
+            NativeTransactionsFiltersButton { filtersPresented = true }
+                .labelStyle(.titleAndIcon)
+        }
+
+        private var searchScope: some View {
+            Text.shell("All time").font(.subheadline)
+                .accessibilityIdentifier("native.transactions.allTime")
+        }
+
+        @ViewBuilder private var searchFilters: some View {
+            if query.day == nil, query.start == nil, query.end == nil, query.state != .planned,
+                query.state != .draft
+            {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        filtersButton
+                        searchScope
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 8) {
+                        searchScope
+                        filtersButton
+                    }
+                }
+            } else {
+                filtersButton
+            }
         }
     }
 #endif

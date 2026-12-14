@@ -22,13 +22,15 @@ struct NativeBackupProtectionTests {
             metadata: metadata, unit: unit, amount: Money("100.25", currency: .eur), date: day)
         let owner = try LocalIdentity(displayName: "Synthetic backup owner")
         let storeURL = root.appending(path: "synthetic-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: storeURL, spaceID: space, localOwner: owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: storeURL, spaceID: space, localOwner: owner, clock: Date.init)
         let command = try LedgerCommand(
             identity: CommandIdentity(payloadDigest: "synthetic backup setup"),
             operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
         let initial = try await repository.read(spaceID: space)
         _ = try await repository.commit(command, expectedBasis: initial.basis, at: metadata.createdAt)
-        let reopened = try SwiftDataLedgerRepository(storeURL: storeURL, spaceID: space, localOwner: owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: storeURL, spaceID: space, localOwner: owner, clock: Date.init)
         let book = try await reopened.read(spaceID: space).ledger
         let plaintext = try LedgerArchive.encode(book)
         let protection = CryptoKitNativeBackupProtection()

@@ -8,7 +8,7 @@ extension LedgerCommandWorkingRead {
             throw DomainValidationError.invalidState("retired subscription child state")
         }
         guard !value.state.hasFinancialEffect else {
-            return try rebasedMetadata(value, previous: previous, at: instant)
+            return try revisionRules.rebasedMetadata(value, previous: previous, at: instant)
         }
         guard let previous else { throw DomainValidationError.invalidState("direct removed record") }
         if value.state != previous.state {
@@ -16,7 +16,7 @@ extension LedgerCommandWorkingRead {
                 removedAt == reviewedAt
             else { throw DomainValidationError.invalidState("subscription child retirement instant") }
         }
-        return try rebasedMetadata(value, previous: previous, at: instant, state: value.state)
+        return try revisionRules.rebasedMetadata(value, previous: previous, at: instant, state: value.state)
     }
     private func subscriptionRemoval(_ value: SubscriptionPlan, previous old: SubscriptionPlan?) throws
         -> LifecycleState?
@@ -42,13 +42,13 @@ extension LedgerCommandWorkingRead {
         let removal = try subscriptionRemoval(value, previous: old)
         let subscription = try Subscription(
             id: value.subscription.id,
-            metadata: rebasedMetadata(
+            metadata: revisionRules.rebasedMetadata(
                 value.subscription.metadata, previous: old?.subscription.metadata, at: instant, state: removal),
             name: value.subscription.name, recurrence: value.subscription.recurrence,
             counterparty: value.subscription.counterparty, profile: value.subscription.profile)
         let rule = try RecurrenceRule(
             id: value.rule.id,
-            metadata: rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),
+            metadata: revisionRules.rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),
             name: value.rule.name, terms: value.rule.terms)
         let recurrences = try subscriptionRecurrences(
             value.recurrences, previous: old, reviewedAt: reviewedAt, at: instant)
@@ -64,7 +64,7 @@ extension LedgerCommandWorkingRead {
         let access = try value.access.map { interval in
             try ServiceInterval(
                 id: interval.id,
-                metadata: rebasedMetadata(
+                metadata: revisionRules.rebasedMetadata(
                     interval.metadata, previous: old?.access.first { $0.id == interval.id }?.metadata, at: instant),
                 subscription: interval.subscription, dates: interval.dates, kind: interval.kind)
         }

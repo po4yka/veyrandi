@@ -12,15 +12,20 @@ struct NativeLedgerConflictTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let command = try fixture.setup()
         let originalBasis = try await writer.read(spaceID: fixture.space).basis
         _ = try await writer.commit(
             command, expectedBasis: originalBasis,
             at: fixture.instant)
-        let restarted = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let restarted = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await restarted.read(spaceID: fixture.space).ledger
         let changed = try fixture.command("same", [.event(fixture.transfer())], identity: command.identity)
+        #expect(before.accepted(command))
+        #expect(!before.accepted(changed))
+        #expect(before.receipt(for: command.identity.operationID) == before.journal.first)
         await #expect(throws: DomainValidationError.conflict) {
             try await restarted.commit(
                 changed, expectedBasis: originalBasis,
@@ -36,7 +41,8 @@ struct NativeLedgerConflictTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let repository = try SwiftDataLedgerRepository(
-            storeURL: folder.appendingPathComponent("ledger.store"), spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: folder.appendingPathComponent("ledger.store"), spaceID: fixture.space, localOwner: fixture.owner,
+            clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis,
             at: fixture.instant)

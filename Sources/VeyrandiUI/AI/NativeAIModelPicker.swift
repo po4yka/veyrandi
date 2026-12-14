@@ -31,7 +31,7 @@
                     VStack(alignment: .leading, spacing: 4) {
                         if let catalog {
                             Text.shell("Updated \(catalog.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
-                            if catalog.isStale(at: Date()) { Text.shell("This list is more than a week old.") }
+                            if catalog.isStale(at: session.now()) { Text.shell("This list is more than a week old.") }
                         } else {
                             Text.shell("The model list is not loaded yet.")
                         }
@@ -60,7 +60,9 @@
                 }
             }
             .task {
-                if catalog == nil || catalog?.isStale(at: Date()) == true { await session.refreshCatalog(provider) }
+                if catalog == nil || catalog?.isStale(at: session.now()) == true {
+                    await session.refreshCatalog(provider)
+                }
             }
         }
     }

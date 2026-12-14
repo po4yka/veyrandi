@@ -26,7 +26,7 @@ struct NativeLocalRegistrySelectionTests {
         let descriptor = try #require(fixture.review.destinations.first?.book)
         let copied = try SwiftDataLedgerRepository(
             storeURL: descriptor.ledgerURL(in: fixture.disk.directory), spaceID: descriptor.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         #expect(try await copied.read(spaceID: descriptor.spaceID) == active)
     }
 
@@ -100,7 +100,8 @@ struct NativeLocalRegistrySelectionTests {
 
         let earlierInstant = Date(timeIntervalSince1970: 1_000_000)
         let other = try SwiftDataLedgerRepository(
-            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: fixture.owner)
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: fixture.owner,
+            clock: Date.init)
         let earlier = try Account(
             metadata: RecordMetadata(spaceID: space, createdAt: earlierInstant), name: "Earlier", type: .cash)
         _ = try await other.commit(
@@ -144,7 +145,7 @@ struct NativeLocalRegistrySelectionTests {
         let descriptor = try #require(receipt.destinations.first?.book)
         let repository = try SwiftDataLedgerRepository(
             storeURL: descriptor.ledgerURL(in: fixture.disk.directory), spaceID: descriptor.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         return try await repository.read(spaceID: descriptor.spaceID)
     }
 

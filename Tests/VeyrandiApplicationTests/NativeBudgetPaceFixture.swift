@@ -168,6 +168,6 @@ struct NativeBudgetPaceFixture {
     func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
     func money(_ quantity: ExactQuantity) throws -> Money {
-        try NativeBudgetAnalysis.displayAmount(quantity).money
+        try NativeMoneyDisplay.displayAmount(quantity).money
     }
 }

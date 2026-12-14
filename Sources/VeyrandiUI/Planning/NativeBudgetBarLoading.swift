@@ -17,16 +17,20 @@
         let today: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
+        @Figures private var figures
 
         private struct Key: Hashable {
             let basis: CalculationReadBasis?
             let today: FinancialDate?
             let rates: [ExchangeRateBasis]
+            let lifeTime: NativeLifeTime?
         }
 
         func body(content: Content) -> some View {
             let rates = currency?.value?.activeRates ?? []
-            return content.task(id: Key(basis: ledger.financialRead?.basis, today: today, rates: rates)) {
+            let key = Key(
+                basis: ledger.financialRead?.basis, today: today, rates: rates, lifeTime: figures.modelBasis)
+            return content.task(id: key) {
                 await reload()
             }
         }
@@ -37,7 +41,10 @@
                 return
             }
             let rates = currency?.value?.activeRates ?? []
-            let result = await offMainActor { NativeBudgetBarShares.rows(read: read, today: today, rates: rates) }
+            let lifeTime = figures.modelBasis
+            let result = await offMainActor {
+                NativeBudgetBarShares.rows(read: read, today: today, rates: rates, lifeTime: lifeTime)
+            }
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis { bars = result }
         }
     }

@@ -18,6 +18,20 @@ struct ShellPresentationTests {
         #expect(state.transactions.selected.isEmpty)
     }
 
+    @Test("A day from the calendar sets the matching month and replaces an old date range")
+    func calendarDay() throws {
+        let state = makeShellState()
+        state.transactions.query.start = try FinancialDate(year: 2026, month: 10, day: 1)
+        state.transactions.query.currency = .eur
+        let day = try FinancialDate(year: 2026, month: 9, day: 24)
+        state.showRecords(on: day)
+        let month = try #require(state.transactions.month)
+        #expect(Calendar(identifier: .gregorian).component(.month, from: month) == 9)
+        #expect(state.transactions.query.day == day)
+        #expect(state.transactions.query.start == nil)
+        #expect(state.transactions.query.currency == .eur)
+    }
+
     @Test("Overview month and Transactions state survive tab changes")
     func survivesSelectionChanges() throws {
         let state = makeShellState()
