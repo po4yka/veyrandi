@@ -109,7 +109,7 @@
         ]
 
         private static var records: [PrototypeRecord] {
-            var records = (0 ..< 60).map { index in
+            var records = (0..<60).map { index in
                 let entry = payees[index % payees.count]
                 return PrototypeRecord(
                     id: UUID(), kind: .expense, day: today.addingTimeInterval(-86400 * Double(index / 2)),
