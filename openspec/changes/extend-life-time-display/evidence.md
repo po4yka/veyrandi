@@ -49,6 +49,44 @@ A "renderer" test checks `FigureRenderer` or a `VeyrandiApplication` conversion 
 | Charts in the life-time unit | Axis of a daily chart | `NativeChartTimeAxisTests.dailyAxis`; UI `NativeLifeTimeUnitTests/testTheDailyChartPlotsTimeInTheLifeTimeUnit` | Renderer and screen |
 | Charts in the life-time unit | Readout of a point | `NativeChartTimeAxisTests.readout`; UI `NativeLifeTimeReportsTests/testTheMonthStoryChartsSpeakTheirValuesInTime` | Renderer and screen |
 
+## Review fixes (tasks 8.1 to 8.11)
+
+The money and design reviewers ran eight rounds on the fixes. Each round reviewed the merged or open fix pull request with synthetic data, a job with a dated pay change, and linked refunds valued at their purchase date. Its major defects became the next task. The final round blocked only on major defects; the minor ones are under "Known limits".
+
+| Round | Code under review | Major defects found | Fixed by |
+| --- | --- | --- | --- |
+| 1 (2026-12-06) | `main` after PR #92 | Refund parts left their period; views dropped the estimate mark; budget rows stayed in money | Tasks 8.1, 8.2, 8.3: PR #95, PR #96, PR #98 |
+| 2 (2026-12-06) | PR #98 at `9d074c017` | Blocks and net figures whose sign differs; lost estimate marks | Task 8.5: PR #103 |
+| 3 (2026-12-06) | PR #103 at `092323d61` | Even pace in one direction; money shares next to time | Task 8.6: PR #103 at `c584bd43f` |
+| 4 (2026-12-06) | PR #103 at `c584bd43f` | Views that applied the block rule on their own | Task 8.7: PR #107 |
+| 5 (2026-12-06) | PR #107 at `2bf71c7c1` | Time shown outside the shared gate; lists and charts in mixed units | Task 8.8: PR #160 |
+| 6 (2026-12-13) | PR #160 at `b7bcb5263` | Ways around the gate; lost estimate marks; blocks in mixed units | Task 8.9: PR #160 at `a23b71b49` |
+| 7 (2026-12-14) | PR #160 at `a23b71b49` | Lists ranked by money; zero days outside the grid block; a basis that left a closure; chart summaries with no unit | Task 8.10: PR #160 at `60284a6f1` |
+| 8 (2026-12-14) | PR #160 at `60284a6f1` | Trip category rows without an over state; three lost estimate marks; a repeated story phrase | Task 8.11: PR #160 at `eb29ea213`, confirmed by a targeted check of each item |
+
+Checks of PR #160 at `eb29ea213`, run by its author in its worktree:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Package build | `build-gate -- swift build --build-tests -Xswiftc -warnings-as-errors` | Exit 0 |
+| Package tests | `swift test --skip-build` with the life-time suites of VeyrandiCardTests, VeyrandiShellTests, and VeyrandiApplicationTests | 997, 122, and 227 tests passed |
+| Lint | `mise exec -- ./tools/lint.sh` | Exit 0 |
+| iOS test build | `xcodebuild build-for-testing` of all iOS test targets | Exit 0 |
+| iOS unit tests | `./tools/test-ios.sh unit` with seven life-time classes | 92 of 92 passed |
+| UI tests | `./tools/test-ios.sh ui` with 15 life-time tests on a new Simulator | 15 of 15 passed; at `60284a6f1` the 22 targeted UI tests of task 8.8 passed |
+
+The design reviews kept their screenshots and accessibility trees under `.local-output/review-8.4/` to `.local-output/review-8.10/` of the worktree that held this change. These folders are local and not in the repository.
+
+## Known limits
+
+- The life-time widget formats its own time and shows no estimate mark. The widget target cannot import the figure renderer; the fitness test lists this one exception.
+- The fitness test is a pattern scan, not a semantic check. A view that gates each row of a list alone, or that selects a row by money and then shows its time, passes the scan; review owns these cases.
+- The per-day VoiceOver elements of the cumulative budget chart and the spoken label of the envelope "Over by" sentence were read from the accessibility tree, not heard with VoiceOver.
+- No UI test opens the trip "Budget by category" rows; a unit test covers their block.
+- The week-over-week list leaves out a category whose money change is zero, so its time contributions can differ from the time change.
+- A goal's money target is in the goal's own currency and shows no estimate mark; its time figure shows the goal's estimate.
+- The Russian spoken envelope sentence ("Сверх лимита на примерно …") reads awkwardly.
+
 ## Gaps
 
 Three scenarios have only a renderer test: Pay change inside a budget period, Figure with no equivalent in a block, and Debt interest. Screen outside the scope has an existing Mac money test and a code search, but no test selects the unit on the iPhone and then opens the Mac app.
