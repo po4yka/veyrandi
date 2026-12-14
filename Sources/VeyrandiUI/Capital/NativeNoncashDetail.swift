@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeNoncashDetail: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

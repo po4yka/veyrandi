@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension NativeEntryForm {
         private var planCurrency: Currency? {

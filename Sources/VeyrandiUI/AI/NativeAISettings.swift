@@ -2,6 +2,7 @@
     import AuthenticationServices
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry public var nativeAISettingsSession: NativeAISettingsSession?

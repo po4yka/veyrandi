@@ -2,7 +2,7 @@
 paths:
   - tools/color_tokens.py
   - docs/design/color-tokens.json
-  - Sources/VeyrandiUI/Resources/Colors.xcassets
+  - Sources/VeyrandiPresentation/Resources/Colors.xcassets
   - Sources/VeyrandiUI/DesignSystem/OverviewColors.swift
   - Sources/VeyrandiUI/DesignSystem/ShellTint.swift
   - Sources/VeyrandiUI/Preferences/NativeAppearance.swift

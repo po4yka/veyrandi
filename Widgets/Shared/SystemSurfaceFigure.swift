@@ -2,6 +2,7 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 #if !VEYRANDI_WIDGET
+    import VeyrandiPresentation
     import VeyrandiUI
 #endif
 
@@ -75,7 +76,7 @@ enum SystemSurfaceColor {
     }
 
     private static func named(_ name: String) -> Color {
-        Color(name, bundle: VeyrandiTypography.localizationBundle)
+        Color(name, bundle: Bundle.presentation)
     }
 }
 

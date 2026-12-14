@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum ChartReadoutPreviewFixture {
         static var month: Money? { Money.ifValid("1920.00", currency: .eur) }

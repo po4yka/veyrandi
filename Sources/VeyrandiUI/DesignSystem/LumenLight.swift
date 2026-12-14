@@ -1,6 +1,7 @@
 #if os(iOS)
     import Combine
     import SwiftUI
+    import VeyrandiPresentation
 
     @MainActor @Observable
     final class LumenScroll {
@@ -22,7 +23,6 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.displayScale) private var displayScale
         @Environment(\.lumenClock) private var clock
         @State private var loop = LumenLoop()
 
@@ -47,9 +47,9 @@
                     let top = proxy.safeAreaInsets.top
                     let reach = 420 - 240 * scrolled
                     LumenClockSource(clock: clock, paused: paused) { date in
-                        field(
-                            time: reduceMotion ? 0 : Self.time(loop.time(at: date)), top: top,
-                            reach: reach, crown: Self.crown * strength, base: Self.base * strength)
+                        LumenLightField(
+                            mood: mood, seed: Self.seed, time: reduceMotion ? 0 : Self.time(loop.time(at: date)),
+                            top: top, reach: reach, crown: Self.crown * strength, base: Self.base * strength)
                     }
                     .id(mood)
                     .transition(.opacity)
@@ -65,16 +65,6 @@
         private static func time(_ elapsed: Double) -> Double {
             let phase = elapsed.truncatingRemainder(dividingBy: 2 * period)
             return period - abs(phase - period)
-        }
-
-        private func field(time: Double, top: Double, reach: Double, crown: Double, base: Double) -> some View {
-            let stops = zip(mood.stops, mood.limits(colorScheme)).map { $0.opacity($1) }
-            return Rectangle().fill(.white)
-                .colorEffect(
-                    NativeShaderLibrary.library.lumenAurora(
-                        .float(time), .color(stops[0]), .color(stops[1]), .color(stops[2]),
-                        .float2(Self.seed), .float(top), .float(reach), .float(crown), .float(base),
-                        .float(displayScale)))
         }
     }
 

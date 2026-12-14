@@ -124,7 +124,7 @@ custom_rules:
     regex: '\.(?:foregroundStyle|foregroundColor|tint)\(\s*(?:Color)?\.red\s*\)|\bColor\.red\b'
     included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: 'DESIGN.md section 9: an error uses the negative token, Color("OverviewNegative", bundle: .module).'
+    message: 'DESIGN.md section 9: an error uses the negative token, Lumen.overspend.'
   native_shadow:
     name: Native shadow
     regex: '\.shadow\('

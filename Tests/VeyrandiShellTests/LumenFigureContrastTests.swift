@@ -1,6 +1,7 @@
 #if os(iOS)
     import Testing
     import UIKit
+    import VeyrandiPresentation
     @testable import VeyrandiUI
 
     @MainActor struct LumenFigureContrastTests {
@@ -22,7 +23,7 @@
             let traits = UITraitCollection {
                 $0.userInterfaceStyle = style; $0.accessibilityContrast = high ? .high : .normal
             }
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.presentation
             let back = try #require(UIColor(named: ground, in: bundle, compatibleWith: traits)).resolvedColor(
                 with: traits)
             let front = try #require(UIColor(named: ink, in: bundle, compatibleWith: traits)).resolvedColor(

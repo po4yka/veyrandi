@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/design/color-tokens.json'
-COLORSETS = ROOT / 'Sources/VeyrandiUI/Resources/Colors.xcassets'
+COLORSETS = ROOT / 'Sources/VeyrandiPresentation/Resources/Colors.xcassets'
 MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}

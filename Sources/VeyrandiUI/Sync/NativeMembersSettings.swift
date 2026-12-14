@@ -4,6 +4,7 @@
     public import SwiftUI
     import UniformTypeIdentifiers
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     enum NativeSharingText {
         static func role(_ role: NativeSpaceRole) -> LocalizedStringKey {

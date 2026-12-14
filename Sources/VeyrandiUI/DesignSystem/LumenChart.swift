@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     extension Lumen {
         static func daySlot(_ color: Color, lit: Bool, flat: Bool) -> LinearGradient {

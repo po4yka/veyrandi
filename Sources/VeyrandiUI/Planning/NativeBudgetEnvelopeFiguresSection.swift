@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetEnvelopeFiguresSection: View {
         let plan: BudgetPlan
@@ -97,7 +98,7 @@
             {
                 SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
                     let amount = Text(verbatim: over.shown).foregroundStyle(Color.primary)
-                    return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
+                    return Text("Over by \(amount) in \(chip).", bundle: Bundle.veyrandiUI)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.overLabel(worst, spoken: over.spoken, locale: locale)))
@@ -141,7 +142,7 @@
                 .font(.subheadline).monospacedDigit()
                 .foregroundStyle(
                     row.isOver && !hidden
-                        ? Color("OverviewNegative", bundle: .module) : Color("ShellSecondaryLabel", bundle: .module))
+                        ? Lumen.overspend : Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.budget.envelope.row." + row.categoryID.rawValue.uuidString)

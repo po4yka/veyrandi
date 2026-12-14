@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativeOverviewCategoryKey: Hashable {
         case category(EntityID<VeyrandiCore.Category>)
@@ -309,7 +310,7 @@
                     Color.clear.frame(width: 0)
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color("OverviewOnIdentity", bundle: .module))
+                .foregroundStyle(Color("OverviewOnIdentity", bundle: .presentation))
                 .padding(.horizontal, 8)
                 .frame(width: width, alignment: .leading)
                 .clipped()

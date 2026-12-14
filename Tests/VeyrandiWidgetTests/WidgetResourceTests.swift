@@ -10,7 +10,7 @@ struct WidgetResourceTests {
 
     @Test func widgetRegistersItsOwnGeistFaces() throws {
         let bundle = Bundle(for: BundleToken.self)
-        #expect(VeyrandiTypography.localizationBundle == bundle)
+        #expect(Bundle.presentation == bundle)
         _ = SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)
         for name in ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"] {
             #expect(bundle.url(forResource: name, withExtension: "ttf") != nil)
@@ -21,7 +21,7 @@ struct WidgetResourceTests {
     }
 
     @Test func widgetResolvesEachPaletteAndStatusColor() {
-        let bundle = VeyrandiTypography.localizationBundle
+        let bundle = Bundle.presentation
         let names = SystemSurfacePaletteAsset.allCases.flatMap { asset in
             NativePalette.allCases.map { asset.name($0) }
         }
@@ -31,7 +31,7 @@ struct WidgetResourceTests {
     }
 
     @Test func widgetResolvesCategoryAndFallbackSymbols() {
-        let bundle = VeyrandiTypography.localizationBundle
+        let bundle = Bundle.presentation
         for name in CategoryIcon.allCases.map(\.rawValue) + ["circle-dashed", "tag"] {
             #expect(UIImage(named: name, in: bundle, with: nil)?.isSymbolImage == true, "\(name)")
         }

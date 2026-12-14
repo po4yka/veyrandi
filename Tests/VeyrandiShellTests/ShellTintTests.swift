@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiPresentation
 
 @testable import VeyrandiUI
 
@@ -35,7 +36,7 @@ private struct Appearance: CustomTestStringConvertible, Sendable {
 private let repository = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardized
 
 private func color(_ assetName: String, _ appearance: Appearance) throws -> RGB {
-    let url = repository.appending(path: "Sources/VeyrandiUI/Resources/Colors.xcassets")
+    let url = repository.appending(path: "Sources/VeyrandiPresentation/Resources/Colors.xcassets")
         .appending(path: "\(assetName).colorset/Contents.json")
     let set = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
     let entries = try #require(set["colors"] as? [[String: Any]])
@@ -126,7 +127,7 @@ struct ShellTintTests {
                 traits.accessibilityContrast = appearance.highContrast ? .high : .normal
             }
             let named = try #require(
-                UIColor(named: assetName, in: VeyrandiTypography.localizationBundle, compatibleWith: traits))
+                UIColor(named: assetName, in: Bundle.presentation, compatibleWith: traits))
             var red: CGFloat = 0
             var green: CGFloat = 0
             var blue: CGFloat = 0

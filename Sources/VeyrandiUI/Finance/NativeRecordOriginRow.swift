@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRecordOriginRow: View {
         let origin: LedgerEventOrigin?

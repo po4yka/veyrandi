@@ -63,8 +63,8 @@ the resource notice. The research report does not replace these notices.
 ### Imported assets
 
 The summary sentence chip glyphs (DESIGN.md section 4) are in
-`Sources/VeyrandiUI/Resources/Symbols.xcassets`, with the complete upstream license in
-`Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt`.
+`Sources/VeyrandiPresentation/Resources/Symbols.xcassets`, with the complete upstream license in
+`Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt`.
 
 | Files | Source revision | Local changes |
 | --- | --- | --- |

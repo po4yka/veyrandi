@@ -8,7 +8,7 @@ executable dependency, network request, or runtime download.
 
 Source: [official release](https://github.com/vercel/geist-font/releases/tag/v1.7.2).
 Specimen: [Geist](https://fonts.google.com/specimen/Geist).
-License: [OFL 1.1](../Sources/VeyrandiUI/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
+License: [OFL 1.1](../Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
 
 Use `VeyrandiTypography.font` for content. Its title, headline, body, callout,
 caption, `cardCaption`, `stateWordLead`, and `stateWord` styles use the system font;

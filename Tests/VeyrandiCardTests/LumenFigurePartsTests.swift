@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiPresentation
 @testable import VeyrandiUI
 
 private func text(_ parts: AttributedString, _ role: LumenFigureRole) -> String {

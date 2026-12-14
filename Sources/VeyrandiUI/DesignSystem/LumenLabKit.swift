@@ -1,6 +1,7 @@
 #if os(iOS) && DEBUG
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry var lumenLabTilt: Double?

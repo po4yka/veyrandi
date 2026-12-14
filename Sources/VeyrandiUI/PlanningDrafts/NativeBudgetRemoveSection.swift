@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetRemoveSection: View {
         let budgetID: EntityID<Budget>
@@ -27,7 +28,7 @@
                 } label: {
                     Text.shell("Remove budget")
                         .foregroundStyle(
-                            Color(unavailable ? "ShellSecondaryLabel" : "OverviewNegative", bundle: .module))
+                            Color(unavailable ? "ShellSecondaryLabel" : "OverviewNegative", bundle: .presentation))
                 }
                 .disabled(unavailable)
                 .accessibilityIdentifier("native.budget.remove").nativeWriteControl()

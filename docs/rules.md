@@ -83,7 +83,7 @@ bad sample, a good sample and an exempt path.
 | `widget-control` | A widget has no `Button` or `Toggle`; only the add-entry control acts | [16-widgets](design/spec/16-widgets.md) |
 | `widget-motion` | A widget has no custom motion | [16-widgets](design/spec/16-widgets.md) |
 | `ui-test-hardware-key` | A UI test does not send hardware key events | [0057-uitests](adr/0057-uitests.md) |
-| `ui-bundle-module` | `VeyrandiUI` reads resources through `localizationBundle` or `resourceBundle`, not `Bundle.module` | [0067-veyrandi-ui](adr/0067-veyrandi-ui.md) |
+| `ui-bundle-module` | `VeyrandiUI` and `VeyrandiPresentation` read resources through `Bundle.veyrandiUI`, `Bundle.presentation`, or `resourceBundle`, not `Bundle.module` | [0067-veyrandi-ui](adr/0067-veyrandi-ui.md) |
 | `system-text-style` | System text uses Body, Subheadline or Footnote | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `system-text-weight` | System text is Regular or Medium | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `spacing-scale` | Padding and stack spacing use 0 or the scale 4 to 32 in steps of 4 | [DESIGN](../DESIGN.md) |

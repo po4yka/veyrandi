@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeTripMembersEditor: View {
         let tripID: UUID
@@ -47,7 +48,7 @@
         }
 
         private func add() async {
-            let you = String(localized: "You", table: nil, bundle: VeyrandiTypography.localizationBundle)
+            let you = String(localized: "You", table: nil, bundle: Bundle.veyrandiUI)
             let next = (members.isEmpty ? [you] : members) + [name]
             if await save(members: next, payers: sharing.payers) { name = "" }
         }

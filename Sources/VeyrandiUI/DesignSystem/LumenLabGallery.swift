@@ -2,6 +2,7 @@
     #if os(iOS)
         public import SwiftUI
         import VeyrandiCore
+        import VeyrandiPresentation
 
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case spectrum

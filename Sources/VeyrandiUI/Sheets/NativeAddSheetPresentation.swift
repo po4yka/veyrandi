@@ -4,6 +4,7 @@
     import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeAddSheetOptions: Equatable, Sendable {
         let largeOnly: Bool

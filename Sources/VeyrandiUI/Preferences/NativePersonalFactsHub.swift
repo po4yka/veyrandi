@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativePersonalFactsHub: View {
         @Environment(\.nativeStatisticsSession) private var statistics

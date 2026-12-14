@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct LumenTripFigure: View {
         let money: Money

@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
     struct NativePurchaseCheckForm: View {
         @Environment(RouteDestination.self) private var destination
         let session: NativePurchaseSession
@@ -260,7 +261,7 @@
         }
 
         private var names: NativeInstallmentNames {
-            let (bundle, locale) = (VeyrandiTypography.localizationBundle, locale)
+            let (bundle, locale) = (Bundle.veyrandiUI, locale)
             return .init(
                 fees: String(localized: "Fees", bundle: bundle, locale: locale),
                 interest: String(localized: "Interest", bundle: bundle, locale: locale),

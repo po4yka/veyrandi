@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeInvestmentPriceForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

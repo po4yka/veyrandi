@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCategoryChoiceList: View {
         let categories: [VeyrandiCore.Category]

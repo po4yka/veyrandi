@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSubscriptionProfileFields: View {
         @Binding var fields: NativeSubscriptionFields

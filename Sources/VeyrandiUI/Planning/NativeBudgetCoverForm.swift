@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetCoverForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
@@ -108,7 +109,7 @@
                             limit.
                             """
                         )
-                        .foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityIdentifier("native.budget.cover.error")
                     }
                 }

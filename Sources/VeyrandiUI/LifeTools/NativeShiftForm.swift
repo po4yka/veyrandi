@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeShiftForm: View {
         @Environment(NativeLedgerSession.self) private var ledger
@@ -180,7 +181,7 @@
                         .accessibilityIdentifier("native.life.source.row")
                     }
                     if failed {
-                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                     }
                 }
                 .navigationTitle(Text.shell(title))

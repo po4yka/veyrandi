@@ -14,9 +14,9 @@ struct NativeOpenFailure: View {
                 if isExample {
                     Text(
                         "The example could not be opened. Your data is kept.",
-                        bundle: VeyrandiTypography.localizationBundle)
+                        bundle: Bundle.veyrandiUI)
                 } else {
-                    Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Your records could not be opened.", bundle: Bundle.veyrandiUI)
                 }
             } icon: {
                 Image(systemName: "exclamationmark.circle")
@@ -24,13 +24,13 @@ struct NativeOpenFailure: View {
         } actions: {
             if let reset {
                 Button(action: reset) {
-                    Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Reset example", bundle: Bundle.veyrandiUI)
                 }
                 .accessibilityIdentifier("native.example.reset")
                 .disabled(opening || leavingExample)
             } else {
                 Button(action: retry) {
-                    Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Retry", bundle: Bundle.veyrandiUI)
                 }
                 .disabled(opening)
             }

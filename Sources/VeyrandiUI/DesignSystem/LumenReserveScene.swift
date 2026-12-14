@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenReserveLook: Equatable, Sendable {
         static let pad: CGFloat = 6

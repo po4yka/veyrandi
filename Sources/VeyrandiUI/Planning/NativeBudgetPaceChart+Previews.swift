@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct PaceChartPreviewHost: View {
         let make: () throws -> NativeBudgetPace

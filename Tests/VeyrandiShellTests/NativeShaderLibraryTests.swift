@@ -7,12 +7,12 @@ import VeyrandiUI
 
 @MainActor
 struct NativeShaderLibraryTests {
-    private var library: ShaderLibrary { .bundle(VeyrandiTypography.localizationBundle) }
+    private var library: ShaderLibrary { .bundle(Bundle.veyrandiUI) }
 
     #if os(iOS)
         @Test func unlockFrostGrainLoadsFromTheUIBundle() throws {
             let url = try #require(
-                VeyrandiTypography.localizationBundle.url(forResource: "PageFrostGrain", withExtension: "png"))
+                Bundle.veyrandiUI.url(forResource: "PageFrostGrain", withExtension: "png"))
             let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
             let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
             #expect([.first, .last, .premultipliedFirst, .premultipliedLast].contains(image.alphaInfo))

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeDebtPayoffStory: View {
         @Environment(NativeLedgerSession.self) private var ledger
@@ -55,7 +56,7 @@
                 } caption: {
                     Text(
                         "Repayment plan · Planned · \(strategyName(payoff.strategy))",
-                        bundle: VeyrandiTypography.localizationBundle)
+                        bundle: Bundle.veyrandiUI)
                 }
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             }
@@ -70,7 +71,7 @@
 
         @ViewBuilder private func title(_ payoff: RetainedDebtPayoff) -> some View {
             if payoff.completed, let last = payoff.rows.last {
-                Text("Debt-free in \(month(last.date))", bundle: VeyrandiTypography.localizationBundle)
+                Text("Debt-free in \(month(last.date))", bundle: Bundle.veyrandiUI)
             } else {
                 Text.shell("Debt remains after the plan")
             }
@@ -86,13 +87,13 @@
                             The plan pays \(amount(total, as: .cost)) in \(payoff.spanMonths) months, \
                             from \(month(first.date)) to \(month(last.date)).
                             """,
-                            bundle: VeyrandiTypography.localizationBundle))
+                            bundle: Bundle.veyrandiUI))
                 }
                 if payoff.interest.isPositive {
                     paragraph(
                         Text(
                             "Interest adds ≈ \(amount(payoff.interest, as: .cost)) to it.",
-                            bundle: VeyrandiTypography.localizationBundle))
+                            bundle: Bundle.veyrandiUI))
                 } else {
                     paragraph(Text.shell("The plan adds no interest."))
                 }
@@ -103,7 +104,7 @@
                     paragraph(
                         Text(
                             "\(amount(payoff.remaining, as: .level)) remains after the plan ends.",
-                            bundle: VeyrandiTypography.localizationBundle))
+                            bundle: Bundle.veyrandiUI))
                 }
                 if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                     !NativeDebtPayoffPreparation.isCurrent(payoff, read: read, cutoff: today)

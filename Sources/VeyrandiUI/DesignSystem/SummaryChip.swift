@@ -1,5 +1,6 @@
 public import SwiftUI
 public import VeyrandiCore
+import VeyrandiPresentation
 
 public struct SummaryChip: Hashable, Sendable {
     public enum Kind: Hashable, Sendable {
@@ -45,7 +46,7 @@ public struct SummaryChip: Hashable, Sendable {
             .map(String.init).joined(separator: "\u{2060}")
     }
 
-    public static var glyphBundle: Bundle { .module }
+    public static var glyphBundle: Bundle { .presentation }
 
     public var style: Style {
         switch kind {

@@ -67,6 +67,8 @@ targets:
         product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiIntegrations
+      - package: Veyrandi
+        product: VeyrandiPresentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac
@@ -123,6 +125,8 @@ targets:
       - package: Veyrandi
         product: VeyrandiUI
       - package: Veyrandi
+        product: VeyrandiPresentation
+      - package: Veyrandi
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiPersistence
@@ -162,12 +166,12 @@ targets:
     sources:
       - path: Widgets
         excludes: [Info.plist]
-      - Sources/VeyrandiUI/VeyrandiTypography.swift
+      - Sources/VeyrandiPresentation/VeyrandiTypography.swift
       - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
-      - Sources/VeyrandiUI/Resources/Colors.xcassets
-      - Sources/VeyrandiUI/Resources/Symbols.xcassets
-      - Sources/VeyrandiUI/Resources/Fonts
-      - Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt
+      - Sources/VeyrandiPresentation/Resources/Colors.xcassets
+      - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/Fonts
+      - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
     dependencies:
       - package: Veyrandi
         product: VeyrandiApplication
@@ -246,7 +250,7 @@ targets:
       - Tests/VeyrandiTypographyTests
     dependencies:
       - package: Veyrandi
-        product: VeyrandiUI
+        product: VeyrandiPresentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.typographytests
@@ -263,6 +267,8 @@ targets:
         product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPresentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.cardtests
@@ -281,6 +287,8 @@ targets:
         product: VeyrandiIntegrations
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPresentation
       - package: Veyrandi
         product: VeyrandiPersistence
     settings:
@@ -348,12 +356,12 @@ targets:
       - Tests/VeyrandiWidgetTests
       - path: Widgets
         excludes: [Info.plist, VeyrandiWidgetBundle.swift, VeyrandiWidgets.entitlements, PrivacyInfo.xcprivacy, InfoPlist.xcstrings]
-      - Sources/VeyrandiUI/VeyrandiTypography.swift
+      - Sources/VeyrandiPresentation/VeyrandiTypography.swift
       - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
-      - Sources/VeyrandiUI/Resources/Colors.xcassets
-      - Sources/VeyrandiUI/Resources/Symbols.xcassets
-      - Sources/VeyrandiUI/Resources/Fonts
-      - Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt
+      - Sources/VeyrandiPresentation/Resources/Colors.xcassets
+      - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/Fonts
+      - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
     dependencies:
       - package: Veyrandi
         product: VeyrandiApplication
@@ -460,6 +468,8 @@ targets:
         product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPresentation
       - package: SnapshotTesting
         product: SnapshotTesting
     settings:

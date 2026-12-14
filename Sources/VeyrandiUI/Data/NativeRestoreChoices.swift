@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct NativeRestoreSelection {
     private(set) var request: UUID?

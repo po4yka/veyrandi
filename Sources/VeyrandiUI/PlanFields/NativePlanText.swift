@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativePlanText {
         static let expenseKinds: [PlanKind] = [.event, .relocation, .repair, .other]

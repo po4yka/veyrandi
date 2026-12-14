@@ -58,7 +58,7 @@ Summary chip text SHALL use locally bundled Geist Medium.
 
 The owner decided on 2026-12-14 that the Mac app gets its own interface with the conventions of macOS, with one look and feel shared with the iPhone and iPad app. This covers steps 1 to 4 of the order of work in DESIGN.md section 17 (docs/design/spec/17-mac.md).
 
-Decision to keep: Mac views stay in the Mac target and never import VeyrandiUI; a new shared module (working name VeyrandiPresentation) holds the identity elements and the book session, Undo uses the undo manager of the window, and the Mac keeps DomainTimeZone for the day of a record.
+Decision to keep: Mac views stay in the Mac target and never import VeyrandiUI; the shared module VeyrandiPresentation holds the identity elements and the book session, Undo uses the undo manager of the window, and the Mac keeps DomainTimeZone for the day of a record.
 
 The requirements "Native Mac local ledger", "Mac ledger audit guarantees", and "Mac financial date display" of app-shell stay as they are, except that they name the Transactions table and the record detail in place of the journal. That wording change is part of this work; the rest of the requirements are unchanged. The texts below are the changed requirements with the new wording.
 
@@ -450,11 +450,10 @@ The Mac Transactions table, the record detail, and the agent proposal review SHA
 - Measure the light and the veil in a large Mac window: text contrast over a table and the frame time while a table scrolls.
 - Record the owner selection in DESIGN.md section 17 and the decision log, and update the requirements above that the selection changes.
 - List for each catalog feature whether the Mac app has it, and get the owner to confirm the list.
-- Add the shared module to Package.swift and project.yml, link it from VeyrandiUI and the Mac target, and add it to the scope of the view rules.
-- Move the color sets, the Geist fonts with their registration, VeyrandiTypography, the Lumen values, and the motion tokens into the shared module. Give it its own resource bundle, keep the string bundle of VeyrandiUI for App and Widgets, and move the color set path of tools/color_tokens.py.
-- Move the amount text with its tests and strings into the shared module, with the row size given by the caller.
+- Move the motion tokens into VeyrandiPresentation. The color sets, Geist, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
+- Show amounts on the Mac with LumenMoneyText in place of the own format of MacLedgerWindow, so that the requirement "Shared identity elements have one implementation" is met and can go to mac-interface.
 - Move the book session into the shared module and replace the reading and committing of MacLedger and MacEntrySession with it. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
-- Move the light, its shader source, and the veil. Keep LumenCoverProbe and the touch response of the veil in VeyrandiUI. The iOS snapshot comparison must show no difference.
+- Run the complete iOS snapshot comparison after the move of the light and the veil to VeyrandiPresentation; it must show no difference.
 - Build the sidebar, content area, and inspector with Overview, Transactions, and Review, and the space menu. Keep the Overview content, the history import offer, and the Review pages. Restore the window state.
 - Build the menu bar with each command and its dimmed state, and the toolbar. Add takes Command-N and New Window moves to Option-Command-N.
 - Build the Settings window with Sync and backup and Agent access, covered by the book cover.

@@ -1,7 +1,7 @@
 import CoreText
 import SwiftUI
 import Testing
-@testable import VeyrandiUI
+@testable import VeyrandiPresentation
 
 private typealias Spec = VeyrandiTypography.Specification
 
@@ -80,14 +80,14 @@ func displayTextRegistersGeist() {
 
     @Test("An absent resource bundle is nil and does not trap")
     func anAbsentResourceBundleIsNil() {
-        #expect(VeyrandiTypography.resourceBundle(named: "VeyrandiUI_DoesNotExist") == nil)
+        #expect(VeyrandiTypography.resourceBundle(named: "VeyrandiUI_DoesNotExist", near: NSObject.self) == nil)
     }
 }
 
-@Test("Localization uses the resource bundle, and the main bundle when the resources are absent")
+@Test("The presentation bundle is the resource bundle, and the main bundle when the resources are absent")
 @MainActor
-func localizationBundleFallsBackToTheMainBundle() throws {
+func presentationBundleFallsBackToTheMainBundle() throws {
     let resources = try #require(VeyrandiTypography.resourceBundle())
-    #expect(VeyrandiTypography.localizationBundle(resources) == resources)
-    #expect(VeyrandiTypography.localizationBundle(nil) == Bundle.main)
+    #expect(VeyrandiTypography.presentationBundle(resources) == resources)
+    #expect(VeyrandiTypography.presentationBundle(nil) == Bundle.main)
 }

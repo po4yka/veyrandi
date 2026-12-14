@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum OverviewPresentation {
         static func money(_ quantity: ExactQuantity?) -> Money? {

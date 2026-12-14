@@ -2,6 +2,7 @@
     import SwiftUI
     import UniformTypeIdentifiers
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeBackupDeletionPage: View {
         let session: NativeAutomaticBackupSession

@@ -71,7 +71,8 @@
   },
   "mac-ui-import": {},
   "minimum-scale-factor": {
-    "Sources/VeyrandiUI": 3,
+    "Sources/VeyrandiPresentation": 1,
+    "Sources/VeyrandiUI": 2,
     "Widgets": 1
   },
   "model-container-owner": {},
@@ -141,7 +142,7 @@
   },
   "try-optional": {},
   "ui-bundle-module": {
-    "Sources/VeyrandiUI": 4
+    "Sources/VeyrandiUI": 3
   },
   "ui-test-hardware-key": {
     "UITests": 5

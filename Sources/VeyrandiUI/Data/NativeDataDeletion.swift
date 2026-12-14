@@ -3,6 +3,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct NativeDeletionSessionKey: EnvironmentKey {
         static let defaultValue: NativeDataDeletionSession? = nil

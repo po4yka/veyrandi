@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRateFeedPage: View {
         @Environment(\.nativeCurrencySession) private var session
@@ -111,7 +112,7 @@
 
         private func bankName(_ feed: NativeRateFeed) -> String {
             String(
-                localized: String.LocalizationValue(feed.provenance), bundle: VeyrandiTypography.localizationBundle,
+                localized: String.LocalizationValue(feed.provenance), bundle: Bundle.veyrandiUI,
                 locale: locale)
         }
 

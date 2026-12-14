@@ -22,9 +22,9 @@
                 if let date = month.displayDate(in: .current) {
                     let name = Text(date, format: .dateTime.month(.wide))
                     if key == "story" {
-                        Text("\(name) story", bundle: VeyrandiTypography.localizationBundle)
+                        Text("\(name) story", bundle: Bundle.veyrandiUI)
                     } else {
-                        Text("\(name) so far", bundle: VeyrandiTypography.localizationBundle)
+                        Text("\(name) so far", bundle: Bundle.veyrandiUI)
                     }
                 }
             }

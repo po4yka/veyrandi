@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum ChartKitPreviewFixture {
         static let tracks: [(name: String, fraction: Double?)] = [

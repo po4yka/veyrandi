@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativePlanSheet: Identifiable {
         case cost(NativePlanCost?, option: EntityID<PlanVariant>?)
@@ -133,7 +134,7 @@
         }
 
         private func stageDetails(_ stage: NativePlanStage, figures: NativePlanFigures?) -> String {
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.veyrandiUI
             func text(_ key: String) -> String {
                 String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
             }

@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum NativeBudgetCheckPreviewData {
         static func money(_ amount: String) throws -> Money {

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeDebtForm: View {
         @Environment(NativeLedgerSession.self) private var ledger

@@ -43,7 +43,7 @@
                 }
             } label: {
                 HStack(spacing: 12) {
-                    Image(icon.previewName, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
+                    Image(icon.previewName, bundle: Bundle.veyrandiUI).accessibilityHidden(true)
                     Text.shell(icon.name).foregroundStyle(Color.primary)
                     Spacer()
                     if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }

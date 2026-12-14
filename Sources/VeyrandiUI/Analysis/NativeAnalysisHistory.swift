@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeAnalysisRunsPage: View {
         @Environment(\.nativeAnalysisSession) private var session

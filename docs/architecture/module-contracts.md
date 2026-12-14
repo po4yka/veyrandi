@@ -11,10 +11,11 @@ set scope. A catalog item does not authorize every module at once.
 and module settings. [project.yml](../../project.yml) owns app composition and
 Xcode test targets. The iPhone and iPad app starts in [App/](../../App/).
 The Mac app starts in [Mac/](../../Mac/) and owns its desktop views. Both apps use
-the shared financial modules in [Sources/](../../Sources/). Planned (change
-`add-native-mac-interface`, in Git history): one more shared module for the design tokens, the
-identity elements, and the book session, so that the Mac views get the look of
-the iPhone app with no import of `VeyrandiUI`.
+the shared financial modules in [Sources/](../../Sources/). `VeyrandiPresentation`
+holds the identity elements that both apps link: the color tokens, the Geist fonts,
+the amount text, the category mark, the light, and the veil. The Mac views get the
+look of the iPhone app from it with no import of `VeyrandiUI`. The shared book
+session is planned ([backlog](../backlog.md)).
 
 ```mermaid
 flowchart TD
@@ -22,13 +23,17 @@ flowchart TD
     Mac --> Application
     Mac --> Persistence
     Mac --> Integrations
+    Mac --> Presentation[Presentation]
     App[Veyrandi for iPhone and iPad] --> UI[UI]
     App --> Application[Application]
     App --> Persistence[Persistence]
     App --> Integrations[Integrations]
     App --> Core[Core]
+    UI --> Presentation
     UI --> Application
     UI --> Core
+    Presentation --> Application
+    Presentation --> Core
     Persistence --> Application
     Persistence --> Core
     Integrations --> Application

@@ -95,13 +95,13 @@ struct NativeAppView: View {
             if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
         }
         .alert(
-            Text("The change could not be saved. Try again.", bundle: VeyrandiTypography.localizationBundle),
+            Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
             isPresented: $exitFailed
         ) {
-            Button(action: leaveExample) { Text("Retry", bundle: VeyrandiTypography.localizationBundle) }
+            Button(action: leaveExample) { Text("Retry", bundle: Bundle.veyrandiUI) }
             Button(role: .cancel) {
             } label: {
-                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                Text("Cancel", bundle: Bundle.veyrandiUI)
             }
         }
         .privacyCover(state: shell)

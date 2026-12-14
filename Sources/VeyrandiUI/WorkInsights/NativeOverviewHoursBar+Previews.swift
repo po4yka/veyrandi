@@ -1,5 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiPresentation
 
     private enum HoursBarPreviewFixture {
         static let paidHours = "160"

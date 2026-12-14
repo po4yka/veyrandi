@@ -1,4 +1,5 @@
 import VeyrandiApplication
+import VeyrandiPresentation
 #if os(iOS)
     import SwiftUI
 #endif
@@ -25,12 +26,12 @@ enum ShellTint {
     #if os(iOS)
         @MainActor
         static func color(for palette: NativePalette) -> Color {
-            Color(assetName(for: palette), bundle: VeyrandiTypography.localizationBundle)
+            Color(assetName(for: palette), bundle: Bundle.presentation)
         }
 
         @MainActor
         static func ink(for palette: NativePalette) -> Color {
-            Color(inkAssetName(for: palette), bundle: VeyrandiTypography.localizationBundle)
+            Color(inkAssetName(for: palette), bundle: Bundle.presentation)
         }
     #endif
 }

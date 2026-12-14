@@ -4,6 +4,7 @@
     import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     @MainActor
     public struct NativeLockView: View {
@@ -33,12 +34,12 @@
         private var authenticationControl: some View {
             if session.isAuthenticating {
                 ProgressView {
-                    Text("Authenticating", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Authenticating", bundle: Bundle.veyrandiUI)
                 }
                 Button {
                     session.cancelAuthentication()
                 } label: {
-                    Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Cancel", bundle: Bundle.veyrandiUI)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
@@ -73,9 +74,9 @@
 
         private var unlockTitle: Text {
             switch session.authenticationMethod {
-            case .faceID: Text("Unlock with Face ID", bundle: VeyrandiTypography.localizationBundle)
-            case .touchID: Text("Unlock with Touch ID", bundle: VeyrandiTypography.localizationBundle)
-            case .passcode: Text("Unlock", bundle: VeyrandiTypography.localizationBundle)
+            case .faceID: Text("Unlock with Face ID", bundle: Bundle.veyrandiUI)
+            case .touchID: Text("Unlock with Touch ID", bundle: Bundle.veyrandiUI)
+            case .passcode: Text("Unlock", bundle: Bundle.veyrandiUI)
             }
         }
 
@@ -93,7 +94,7 @@
                     .font(.title.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.lock.title")
-                Text("Unlock to continue", bundle: VeyrandiTypography.localizationBundle)
+                Text("Unlock to continue", bundle: Bundle.veyrandiUI)
                     .foregroundStyle(Lumen.secondaryInk)
                 authenticationControl
                 NativeAuthenticationStatus(status: session.status)

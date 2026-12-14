@@ -51,16 +51,16 @@ public enum VeyrandiTypography {
 
     private final class BundleToken {}
 
-    static func resourceBundle() -> Bundle? {
+    nonisolated static func resourceBundle() -> Bundle? {
         #if VEYRANDI_WIDGET
             Bundle(for: BundleToken.self)
         #else
-            resourceBundle(named: "Veyrandi_VeyrandiUI")
+            resourceBundle(named: "Veyrandi_VeyrandiPresentation", near: BundleToken.self)
         #endif
     }
 
-    static func resourceBundle(named name: String) -> Bundle? {
-        let own = Bundle(for: BundleToken.self)
+    public nonisolated static func resourceBundle(named name: String, near anchor: AnyClass) -> Bundle? {
+        let own = Bundle(for: anchor)
         let roots = [
             Bundle.main.resourceURL, Bundle.main.bundleURL, own.resourceURL,
             own.bundleURL.deletingLastPathComponent(),
@@ -71,9 +71,7 @@ public enum VeyrandiTypography {
         return nil
     }
 
-    public static let localizationBundle: Bundle = localizationBundle(resourceBundle())
-
-    static func localizationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
+    nonisolated static func presentationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
 
     static func register(names: [String], in bundle: Bundle?) -> Set<String> {
         guard let bundle else { return [] }
@@ -126,4 +124,8 @@ public enum VeyrandiTypography {
         }
         return .custom(display.name, size: display.size, relativeTo: style.textStyle)
     }
+}
+
+extension Bundle {
+    public static let presentation: Bundle = VeyrandiTypography.presentationBundle(VeyrandiTypography.resourceBundle())
 }

@@ -3,6 +3,7 @@ paths:
   - Sources/VeyrandiUI/Motion
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
+  - Sources/VeyrandiPresentation/LumenLight.metal
   - Sources/VeyrandiUI/DesignSystem/LumenLight.swift
   - App/NativeLightOpticsMotion.swift
 ---

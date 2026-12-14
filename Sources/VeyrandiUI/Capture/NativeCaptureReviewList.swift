@@ -3,6 +3,7 @@
     import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCaptureReviewList: View {
         @Bindable var session: NativeCaptureSession

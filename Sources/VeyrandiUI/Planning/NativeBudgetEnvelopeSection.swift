@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetEnvelopeSection: View {
         @Binding var envelopes: [NativeBudgetEnvelopeInput]
@@ -51,7 +52,7 @@
                 limitRow(envelope)
                 if let reason = reasons[envelope.ruleID] {
                     Text(verbatim: reason).font(.footnote)
-                        .foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityIdentifier(Self.rowID(envelope.categoryID) + ".reason")
                 }
             }

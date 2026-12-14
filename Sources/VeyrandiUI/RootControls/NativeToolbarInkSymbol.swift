@@ -2,6 +2,7 @@
     import SwiftUI
     import UIKit
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     enum NativeToolbarInkSymbol {
         private struct Key: Hashable {
@@ -36,7 +37,7 @@
             let configuration = UIImage.SymbolConfiguration(font: font, scale: .large)
             guard
                 let color = UIColor(
-                    named: ShellTint.inkAssetName(for: key.palette), in: VeyrandiTypography.localizationBundle,
+                    named: ShellTint.inkAssetName(for: key.palette), in: Bundle.presentation,
                     compatibleWith: traits),
                 let symbol = UIImage(systemName: key.systemName, withConfiguration: configuration)
             else {

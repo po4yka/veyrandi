@@ -4,6 +4,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewChartHover: View {
         let proxy: ChartProxy

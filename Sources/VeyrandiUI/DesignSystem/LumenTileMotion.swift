@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry var lumenTileGrowth: Double = 1
@@ -8,7 +9,7 @@
 
     extension Lumen {
         static func tint(_ palette: NativePalette) -> Color {
-            Color(ShellTint.assetName(for: palette), bundle: .module)
+            Color(ShellTint.assetName(for: palette), bundle: .presentation)
         }
 
         static func growthDelay(_ index: Int) -> Double {

@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenInsightSegments: View {
         let fraction: Double?
@@ -25,7 +26,7 @@
                     LumenSegmentsShape(progress: Double(Self.count)).fill(track)
                 }
                 LumenSegmentsShape(progress: progress)
-                    .fill(Color(ShellTint.assetName(for: palette), bundle: .module))
+                    .fill(Color(ShellTint.assetName(for: palette), bundle: .presentation))
                     .opacity(reduceMotion && !appeared ? 0 : 1)
                     .id(reduceMotion ? filled : 0)
                     .transition(.opacity)
