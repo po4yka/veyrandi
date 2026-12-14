@@ -41,7 +41,7 @@ Three shapes were compared.
 - `meaning`: `cost` (no sign), `income` (shown as an equivalent, signed), `level` (a balance, value, or target: sign as the money form; an account row keeps the stage-1 word "stored"), or `change` (a signed gain, loss, refund, or difference);
 - `NativeFigure.block(_:in:)` values the figures of one comparison block, all in time or none (the block fallback).
 
-`VeyrandiUI` gets one renderer, `FigureRenderer` (`Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift`). A view declares `@Figures private var figures`; the property wrapper is the only view code that reads the unit, the basis, Hide amounts, and the locale. Its outputs:
+`VeyrandiUI` gets one renderer, `FigureRenderer` (`Sources/VeyrandiUI/Figures/FigureRenderer.swift`). A view declares `@Figures private var figures`; the property wrapper is the only view code that reads the unit, the basis, Hide amounts, and the locale. Its outputs:
 
 - `text(_:)` returns the shown and the spoken form of a figure through `Localizer.figure(_:as:)`, or nil when the figure shows money;
 - `times(_:)` returns the values of a comparison block, or nil (the block fallback);

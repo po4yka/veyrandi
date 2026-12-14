@@ -106,7 +106,7 @@ the title wrap. At an accessibility text size, stack the title above the amount
 ## Life-time unit
 
 A figure that follows the display unit uses the renderer in
-`Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift`: declare
+`Sources/VeyrandiUI/Figures/FigureRenderer.swift`: declare
 `@Figures private var figures`, then ask `figures.text(NativeFigure(.dated(money, date),
 as: .cost))`, or `figures.times(_:)` for a comparison block. A nil result means:
 show money as before. Give the meaning of the money form (`cost`, `income`, `level`,
