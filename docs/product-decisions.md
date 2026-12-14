@@ -222,7 +222,9 @@ authorized mechanism; there is no server implementation commitment.
 
 The native Mac development app supports account setup, balances and an expense journal.
 It can join a personal iPhone book through opt-in encrypted iCloud sync. The first
-release still targets iPhone and iPad. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
+release still targets iPhone and iPad. The Mac app gets its own interface with the same scope and
+look and feel (owner decision 2026-12-14, [DESIGN.md section 17](design/spec/17-mac.md)); the
+part that is not built is planned work. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
 for the local-first sequence and observed acceptance gates.
 
 ## Checks

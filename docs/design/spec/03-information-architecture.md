@@ -27,6 +27,9 @@ space menu.
 Personal facts open only from Settings › Privacy, not from Analytics
 (owner decision 2026-11-08).
 
+The Mac app shows the same five destinations in the sidebar of its window
+([section 17](17-mac.md#window)).
+
 **Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
 Only the selected item takes the tint (the tab tint decision of section 9); the other
 items stay monochrome. Its rows have no veil (section 9, iPad). When the sidebar is an overlay, as in portrait, a scrim dims
