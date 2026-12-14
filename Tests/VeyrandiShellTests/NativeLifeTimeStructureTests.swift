@@ -214,7 +214,11 @@
             let plotted = try #require(
                 NativeBudgetPaceHours(pace: pace, figures: figures(try flat()), today: try september(24)))
             #expect(plotted.limitText == "10 h")
-            #expect(plotted.spoken.allSatisfy { $0.hasSuffix("hours") || $0.hasSuffix("hour") })
+            #expect(!plotted.cumulative.isEmpty)
+            #expect(
+                plotted.cumulative.indices.allSatisfy {
+                    plotted.spoken($0).hasSuffix("hours") || plotted.spoken($0).hasSuffix("hour")
+                })
         }
 
         @Test("The story flow sentence names income in its phrase form")
