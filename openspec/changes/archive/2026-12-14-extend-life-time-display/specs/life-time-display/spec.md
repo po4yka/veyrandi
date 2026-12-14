@@ -86,12 +86,36 @@ A block that combines figures, such as a limit with its spending and the amount 
 
 ### Requirement: Block state follows money
 
-If the over or under state of a comparison block, or the sign of its amount left or of its change, in time differs from money, each figure of the block SHALL show money.
+If the over or under state of a comparison block, or the sign or zero of its amount left, its change, or a net or spent figure, in time differs from money, each figure of the block SHALL show money. A figure outside a block follows the same rule alone. A list of rows, a calendar grid, and a chart, with its points and its limit line, are each one block.
 
 #### Scenario: Over state differs in time
 
 - **WHEN** the life-time unit is selected, a monthly budget has a limit of 1,200, spending is 1,100 at 10 for each eligible hour, and the job pays 20 from today
 - **THEN** the budget shows money, because it is not over in money and its spending of 110 hours is over its limit of 60 hours
+
+#### Scenario: Net sign differs in time
+
+- **WHEN** the life-time unit is selected and a week has an expense of 100 at 20 an hour and a linked refund of 110 for a purchase made at 40 an hour
+- **THEN** the week total shows money, because the net is -10.00 in money and 2.25 hours of spending in time
+
+#### Scenario: Chart point differs in time
+
+- **WHEN** the life-time unit is selected and one day of a daily chart is +89.37 in money and -20 hours in time
+- **THEN** the chart plots money for each day, with its money axis and readouts
+
+### Requirement: Share in time
+
+In the life-time unit a share shown next to time figures SHALL be calculated from their time values, and SHALL keep its percent form. Ranked rows and segments SHALL follow the time order in the life-time unit.
+
+#### Scenario: Category share after a pay change
+
+- **WHEN** the life-time unit is selected and a period has 3 days of Housing in a total of 4.3 days, while Housing is 52% of the money spending
+- **THEN** the Housing share shows 70%
+
+#### Scenario: Rank after a pay change
+
+- **WHEN** the life-time unit is selected, Food is 480 of money spending at 10 an hour and Housing is 520 at 20 an hour
+- **THEN** Food is ranked first with 48 hours, and Housing second with 26 hours
 
 ### Requirement: Basis of a future amount
 

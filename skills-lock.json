@@ -506,7 +506,7 @@
     },
     "ios-amount-display": {
       "files_sha256": {
-        "SKILL.md": "599060a937fd8cb6c68460de8822393a281daaf0eb8e8afc268bcc51d8666a86",
+        "SKILL.md": "7381115ac4c577b48f31d327559dd415f7d4827037c7f6744d946293ea6b1916",
         "references/observed-formats.md": "fd18d281f448fefeb1bcd64d4c3967750c10b89fb0d569db2f879a5261246460"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -514,7 +514,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "c659f5d5cf40b2402f99636e391ee07c020a5e7bd5eb4af294ff482ad2b672b5"
+      "tree_sha256": "878dd3c074071f006bb51cb19ab6c67917a6d4b5f519f8fd054bd2cbcb90c835"
     },
     "ios-localization": {
       "files_sha256": {
