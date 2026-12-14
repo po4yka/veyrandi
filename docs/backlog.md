@@ -469,6 +469,152 @@ The Mac Transactions table, the record detail, and the agent proposal review SHA
 - Review each Mac screen in the running app in light and dark appearance, with Reduce Transparency, Increase Contrast, and Reduce Motion, in English and Russian, and with the keyboard only.
 - Check the Mac string catalog for a missing Russian string and for a name that differs from the iOS name.
 
+## Build the Mac Overview page
+
+This is step 5 of the order of work in DESIGN.md section 17 (docs/design/spec/17-mac.md). It starts after the section "Give the Mac app a native window, menus, and Transactions": it needs the shared module, the book window, and the owner selection of the prototype. The current Mac Overview shows only the balance of one account.
+
+### Requirement: Mac Overview shows the iPhone blocks
+Target spec: mac-interface
+
+The Mac Overview SHALL show the summary sentence and the blocks of DESIGN.md section 4, with the content and the order of the iPhone Overview of the same space and period. The page SHALL follow the column rules and the readable width that DESIGN.md section 11 gives an iPad window.
+
+#### Scenario: Same content as iPhone
+
+- **WHEN** a book has accounts, records of the current month, and upcoming payments
+- **THEN** the Mac Overview shows the same summary sentence and the same block values as the iPhone Overview for the same period
+
+#### Scenario: Wide window
+
+- **WHEN** the person makes the window wider than the readable width of one column
+- **THEN** the page adds a column, and no block or line of text becomes wider than its readable width
+
+### Requirement: Chart value on hover
+Target spec: mac-interface
+
+A pointer over a chart mark SHALL show the value of that mark in the place where a touch selection shows it on iPhone. A click SHALL keep the selection. The keyboard SHALL reach the same selection.
+
+#### Scenario: Hover a cash flow bar
+
+- **WHEN** the pointer is over a bar of the cash flow chart
+- **THEN** the chart shows the period and the amount of that bar, and hides them when the pointer leaves, unless a click kept the selection
+
+#### Scenario: Hidden amounts
+
+- **WHEN** Hide amounts is on and the pointer is over a chart mark
+- **THEN** the value shows the mask of the amount text
+
+### Requirement: Light of the Mac Overview
+Target spec: mac-interface
+
+The Mac Overview SHALL show the mood of the light that the iPhone Overview shows for the same state. The light and the veil SHALL have no response to the pointer or to other input.
+
+#### Scenario: Same mood
+
+- **WHEN** the iPhone Overview shows a given mood of the light for a book state
+- **THEN** the Mac Overview shows the same mood for that state
+
+### Open tasks
+- Move the chart marks, the category marks, and the cash flow chart into the shared module. The iOS snapshot comparison must show no difference.
+- Move the presentation of the summary sentence and of the block values into the shared module, with no UIKit dependency.
+- Build the Mac Overview page in the Mac target with the column rules of section 11, and remove the single account balance page.
+- Add the hover and click selection of chart marks, with a keyboard route.
+- Get the owner decision whether block configuration (F-079) comes to the Mac in this step.
+- Add a desktop UI test for the Overview content and run the design review in light and dark appearance, with the accessibility settings of the layers, in English and Russian.
+- Update F-087, the feature coverage map, and the stage boundary of section 17.
+
+## Build the Mac Planning, Capital, and Analytics pages
+
+This is step 6 of the order of work in DESIGN.md section 17. Each destination is a separate batch of work, in the order that the owner selects. The proposed order is Analytics, Planning, then Capital, because large charts and comparisons gain the most from a large window. The catalog feature list of the Mac (an open task of the window section) sets which features each page has.
+
+### Requirement: A destination shows when its page exists
+Target spec: mac-interface
+
+The sidebar SHALL show Planning, Capital, or Analytics only when the Mac app has its page, at its place in the order of DESIGN.md section 3. Its shortcut from Command-1 to Command-5 SHALL open it.
+
+#### Scenario: Analytics page added
+
+- **WHEN** the Mac app has the Analytics page and no Planning or Capital page
+- **THEN** the sidebar shows Overview, Transactions, and Analytics in that order, and Command-5 opens Analytics
+
+### Requirement: Lists are tables with the detail in the inspector
+Target spec: mac-interface
+
+The lists of a destination, such as budgets, subscriptions, recurring payments, goals, accounts, investments, and debts, SHALL be tables with sorting. The selected item SHALL show its detail in the inspector, and Edit SHALL change that detail into its form in the same place.
+
+#### Scenario: Select a subscription
+
+- **WHEN** the person selects a subscription in the Planning table
+- **THEN** the inspector shows its detail with the same values as the iPhone detail page
+
+### Requirement: Same figures as iPhone
+Target spec: mac-interface
+
+Each figure of a Mac page SHALL be equal to the figure of the iPhone page for the same space, period, and filters, because both apps take it from the same application services.
+
+#### Scenario: Net worth
+
+- **WHEN** a book has assets and liabilities in two currencies
+- **THEN** the Mac Capital page shows the same net worth and the same conversion basis as the iPhone Capital page
+
+### Requirement: Ask AI on the Mac
+Target spec: mac-interface
+
+Analytics SHALL offer Ask AI with the consent, the data paths, and the processing limits of F-076. The Mac app SHALL compose the analysis services that the iPhone app composes.
+
+#### Scenario: No consent
+
+- **WHEN** the person opens Ask AI and has not given consent
+- **THEN** the Mac app shows the consent step first and sends no book data
+
+### Open tasks
+- Get the owner decision on the order of the three destinations.
+- For each destination: move the presentation that has no UIKit dependency from VeyrandiUI into the shared module, build the page in the Mac target, add the shortcut and the menu commands, add a desktop UI test for its main path, and run the design review.
+- Compose the AI and analysis services for the Mac target; today NativeAIComposition and NativeAnalysisComposition are in the iOS target.
+- Show the chart and table alternatives of DESIGN.md section 11 on each page.
+- Update F-087, the feature coverage map, and the stage boundary of section 17 after each destination.
+
+## Bring capture and system surfaces to the Mac
+
+This is step 7 of the order of work in DESIGN.md section 17. It starts after the Transactions table exists, because each capture route ends in the review of records.
+
+### Requirement: Import and export with Mac commands
+Target spec: mac-interface
+
+File › Import a bank file (Shift-Command-I) and a file dropped on a book window SHALL open the file import review of F-024. File › Export records (Shift-Command-E) SHALL export the selected records, or all records of the period when no record is selected, in the formats of F-025.
+
+#### Scenario: Drop a bank file
+
+- **WHEN** the person drops a supported bank file on a book window
+- **THEN** the Mac app opens the import review and changes no record before the person approves it
+
+### Requirement: Capture from a file
+Target spec: mac-interface
+
+A receipt image or a document file that the person opens or drops SHALL become an editable draft for review, with the extraction rules of F-015 and F-016. Extraction SHALL run on the device.
+
+#### Scenario: Receipt image
+
+- **WHEN** the person drops a receipt image on the entry form
+- **THEN** the form shows a draft with the amount, the date, and the payee that it found, and saves nothing before the person saves it
+
+### Requirement: Menu bar summary respects privacy
+Target spec: mac-interface
+
+The menu bar summary SHALL show the same summary figures as the Overview. It SHALL show the mask when Hide amounts is on, and it SHALL show no book data while the cover of the book is on.
+
+#### Scenario: Covered book
+
+- **WHEN** the cover of the book is on
+- **THEN** the menu bar summary shows no amount and no name from the book
+
+### Open tasks
+- Check which VisionKit and Vision APIs for document and receipt extraction exist on macOS 26, and record the result in docs/apple-platform-research.md.
+- Build the import and export commands and the drop target of the book window.
+- Build the menu bar summary with MenuBarExtra and a setting to turn it off.
+- Bring the widgets of DESIGN.md section 16 to the Mac with the code of the Widgets target, the App Intents of the system surfaces, and Spotlight indexing (F-085) that excludes private books.
+- Review usage descriptions, entitlements, and PrivacyInfo.xcprivacy of the Mac target for each new route.
+- Update F-087, the feature coverage map, and the stage boundary of section 17.
+
 ## Verify the Planning reserve on the Simulator
 
 The main budget block of Planning shows the reserve in code. One run check is open: AXe cannot read the app while the Overview root is on screen, so it did not read the spoken value of the reserve.
