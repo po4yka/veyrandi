@@ -55,12 +55,12 @@ public enum VeyrandiTypography {
         #if VEYRANDI_WIDGET
             Bundle(for: BundleToken.self)
         #else
-            resourceBundle(named: "Veyrandi_VeyrandiPresentation")
+            resourceBundle(named: "Veyrandi_VeyrandiPresentation", near: BundleToken.self)
         #endif
     }
 
-    public nonisolated static func resourceBundle(named name: String) -> Bundle? {
-        let own = Bundle(for: BundleToken.self)
+    public nonisolated static func resourceBundle(named name: String, near anchor: AnyClass) -> Bundle? {
+        let own = Bundle(for: anchor)
         let roots = [
             Bundle.main.resourceURL, Bundle.main.bundleURL, own.resourceURL,
             own.bundleURL.deletingLastPathComponent(),

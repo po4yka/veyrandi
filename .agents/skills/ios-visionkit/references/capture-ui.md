@@ -78,14 +78,14 @@ change with [ios-privacy](../../ios-privacy/SKILL.md):
 if #available(iOS 27, *) {
     PhotosPicker("Choose photo", selection: $photo, matching: .images)
         .photosPickerMetadataOptions([.removeLocation, .removeCaptions])
-        .photosPickerSearchText(String(localized: "receipt", bundle: VeyrandiTypography.localizationBundle))
+        .photosPickerSearchText(String(localized: "receipt", bundle: Bundle.veyrandiUI))
 } else {
     PhotosPicker("Choose photo", selection: $photo, matching: .images)
 }
 ```
 
 The search text is a `String` that the person sees, so localize it with
-[ios-localization](../../ios-localization/SKILL.md), through `VeyrandiTypography.localizationBundle`.
+[ios-localization](../../ios-localization/SKILL.md), through `Bundle.veyrandiUI`.
 
 ## Live scanner (optional)
 

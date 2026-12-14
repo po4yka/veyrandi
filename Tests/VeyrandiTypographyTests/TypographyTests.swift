@@ -80,7 +80,7 @@ func displayTextRegistersGeist() {
 
     @Test("An absent resource bundle is nil and does not trap")
     func anAbsentResourceBundleIsNil() {
-        #expect(VeyrandiTypography.resourceBundle(named: "VeyrandiUI_DoesNotExist") == nil)
+        #expect(VeyrandiTypography.resourceBundle(named: "VeyrandiUI_DoesNotExist", near: NSObject.self) == nil)
     }
 }
 

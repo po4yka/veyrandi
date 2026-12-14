@@ -489,7 +489,7 @@ RULES: dict[str, Rule] = {
     ),
     "ui-bundle-module": Rule(
         re.compile(r"\bBundle\s*\.\s*module\b"),
-        "Use localizationBundle or resourceBundle; Bundle.module stops the process without its bundle "
+        "Use Bundle.veyrandiUI, Bundle.presentation, or resourceBundle; Bundle.module stops the process without its bundle "
         "(docs/adr/0067-veyrandi-ui.md).",
         ("Sources/VeyrandiPresentation", "Sources/VeyrandiUI"),
     ),
