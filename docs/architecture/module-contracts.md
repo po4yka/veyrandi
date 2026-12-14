@@ -11,7 +11,10 @@ set scope. A catalog item does not authorize every module at once.
 and module settings. [project.yml](../../project.yml) owns app composition and
 Xcode test targets. The iPhone and iPad app starts in [App/](../../App/).
 The Mac app starts in [Mac/](../../Mac/) and owns its desktop views. Both apps use
-the shared financial modules in [Sources/](../../Sources/).
+the shared financial modules in [Sources/](../../Sources/). Planned (OpenSpec change
+`add-native-mac-interface`): one more shared module for the design tokens, the
+identity elements, and the book session, so that the Mac views get the look of
+the iPhone app with no import of `VeyrandiUI`.
 
 ```mermaid
 flowchart TD

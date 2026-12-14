@@ -4,8 +4,10 @@ Status: design baseline from the owner's interview on 2026-10-03, with the dated
 decisions of the [decision log](docs/design/decision-log.md).
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
-The [native Mac ledger](docs/features/experience/f-087-mac-companion.md) uses a desktop
-sidebar, a journal and a separate entry form in each window.
+The Mac app has its own interface with the conventions of macOS and the look and
+feel of the iPhone and iPad app ([section 17](docs/design/spec/17-mac.md)). The
+[native Mac ledger](docs/features/experience/f-087-mac-companion.md) is the part
+that is built: a desktop sidebar, a journal and a separate entry form in each window.
 
 This document defines the planned experience. The app implements part of it with
 native flows; a screen counts as validated only when its own check says so. The
@@ -30,7 +32,7 @@ extends life (2026-11-27).
 | Simplicity | Simple purpose, architecture, design, and implementation; each word on a screen carries content; each decision serves the user, the developer, and the next agent (2026-11-03) |
 | Life-time estimate | Opt-in group estimate: a median with a 10th to 90th percentile range; "≈" on the day count; no date of death and no timer to the second ([section 7](docs/design/spec/07-reports-facts-and-ai-dialogue.md), 2026-11-27) |
 | Identity | Veyrandi, consistently throughout the project |
-| Devices | iPhone and iPad in the first release |
+| Devices | iPhone and iPad in the first release; the Mac app has its own interface and the same look and feel ([section 17](docs/design/spec/17-mac.md), 2026-12-14) |
 | Languages and markets | EN/RU; EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections; no application backend |
 | Cloud protection | Mandatory E2EE for financial synchronization |
@@ -65,7 +67,7 @@ extends life (2026-11-27).
 
 Each section marks its owner decisions as **Owner decision (date)** and keeps them in
 force. The [decision log](docs/design/decision-log.md) lists by date what each round of
-decisions covered, from 2026-10-03 to 2026-11-28.
+decisions covered, from 2026-10-03 to 2026-12-14.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -121,6 +123,13 @@ the direction, [section 9](docs/design/spec/09-visual-system.md#stage-boundary)
 owns the stages, and the
 [light optics research](docs/design/light-optics-research.md) holds the audit.
 
+**Owner decision (2026-12-14, Mac):** the Mac app has its own interface. It does
+not show the iPhone and iPad screens in a window: its windows, navigation, forms,
+and commands follow the conventions of macOS. The two apps have one look and
+feel: the same destinations, palette, figures, charts, surfaces, and copy.
+[Section 17](docs/design/spec/17-mac.md) owns the rules that are different on the
+Mac; each other rule of this document applies to the Mac app as it stands.
+
 **Owner decision (2026-11-15):** SwiftUI code is the only design source. Design
 and review a screen in SwiftUI previews, snapshot tests, and the Simulator. The
 repository keeps no HTML, CSS, or JavaScript screen mockups. This document and
@@ -163,7 +172,7 @@ action. Apply this screen text test to each new screen and to each screen that a
 
 ## Section map
 
-Sections 2 to 16 are in `docs/design/spec/`, one file per section. Read section 1 above for
+Sections 2 to 17 are in `docs/design/spec/`, one file per section. Read section 1 above for
 every UI task. Then read only the files whose trigger matches the change. A citation such as
 "DESIGN.md §5" means the row with that number.
 
@@ -185,5 +194,6 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 14 | Implementation acceptance flows | [spec/14-implementation-acceptance-flows.md](docs/design/spec/14-implementation-acceptance-flows.md) | you plan or check an acceptance flow |
 | 15 | Remaining implementation decisions | [spec/15-remaining-implementation-decisions.md](docs/design/spec/15-remaining-implementation-decisions.md) | you look for an open implementation decision |
 | 16 | Widgets | [spec/16-widgets.md](docs/design/spec/16-widgets.md) | a change adds or edits a widget, a Live Activity, or Lock Screen output |
+| 17 | Mac | [spec/17-mac.md](docs/design/spec/17-mac.md) | a change touches a view, a window, a menu, or a command of the Mac app |
 
 [Rules and their checks](docs/rules.md) maps the design rules to their checks, for example [`spacing-scale`](docs/rules.md#source-rules).

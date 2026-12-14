@@ -12,7 +12,7 @@ elsewhere in the repository.
 
 | Path | Role |
 | --- | --- |
-| `spec/*.md` | Sections 2 to 16 of DESIGN.md, one file per section. Read the files that the section map in DESIGN.md names for the change. |
+| `spec/*.md` | Sections 2 to 17 of DESIGN.md, one file per section. Read the files that the section map in DESIGN.md names for the change. |
 | `decision-log.md` | The dated owner decisions. Add an entry when an owner decision changes a rule. |
 | `chart-recipes.md` | Long chart recipes of section 5. |
 | `overview-visual-foundation.md` | The Lumen foundation: the light, the veil, the surface components, and the Lumen values that are exceptions to sections 2, 9, and 10. It is the one home of those values. |
