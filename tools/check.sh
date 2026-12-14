@@ -56,7 +56,7 @@ start() {
   pids+=("$!")
 }
 if [ "$mode" != host ]; then
-  start specs ./tools/check-specs.sh
+  start specs python3 tools/check-specs.py
   if [ "$mode" = all ]; then
     start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
   else
@@ -65,6 +65,8 @@ if [ "$mode" != host ]; then
 fi
 if [ "$mode" = specs ]; then
   start doc-links python3 -m unittest tools.tests.test_repository_rules.RepositoryRuleTests.test_document_links
+  start doc-commands python3 -m unittest \
+    tools.tests.test_harness_consistency.HarnessConsistencyTests.test_documented_ios_test_commands_pass_the_argument_check
 fi
 if [ "$mode" = all ] || [ "$mode" = portable ]; then
   start lfs python3 tools/verify-lfs.py

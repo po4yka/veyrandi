@@ -105,4 +105,4 @@ Preserve prototype evidence unless the user authorizes its removal.
 After the selection, list the files of the variants that were not selected and
 propose their removal in one step. Keep the selected variant for production
 integration. Remove the others only on the user's word, and keep their
-screenshots with the selection record in the OpenSpec change.
+screenshots with the selection record in the pull request.

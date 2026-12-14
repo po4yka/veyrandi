@@ -8,10 +8,8 @@ prefix_rule(pattern = ["gh"], decision = "allow", justification = "GitHub CLI fo
 TOOL_SCRIPTS = [
     "./tools/analyze.sh",
     "./tools/build.sh",
-    "./tools/check-specs.sh",
     "./tools/check.sh",
     "./tools/lint.sh",
-    "./tools/openspec.sh",
     "./tools/prepare-swift-lsp.sh",
     "./tools/record-snapshots.sh",
     "./tools/run-analysis-groups.sh",
@@ -27,6 +25,7 @@ PYTHON_TOOLS = [
     "tools/agent-hooks.py",
     "tools/analysis_platforms.py",
     "tools/analysis_scope.py",
+    "tools/check-specs.py",
     "tools/ci-analysis-plan.py",
     "tools/ci-ios.py",
     "tools/ci-source.py",
@@ -38,7 +37,6 @@ PYTHON_TOOLS = [
     "tools/install-xcode-build-server.py",
     "tools/life_tables.py",
     "tools/lucide_symbol.py",
-    "tools/openspec-strict-report.py",
     "tools/run-python-tests.py",
     "tools/screen_text_lint.py",
     "tools/skill_trigger_eval.py",
@@ -85,9 +83,4 @@ prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")
 
 # axe agent sends the accessibility tree to external model services; agent mode (--agent) stays local.
 prefix_rule(pattern = ["axe", "agent"], decision = "forbidden", justification = "axe agent sends screen data to external services")
-prefix_rule(pattern = ["openspec"], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
-OPENSPEC = ["openspec", "@fission-ai/openspec", "@fission-ai/openspec@latest"]
-prefix_rule(pattern = ["npx", OPENSPEC], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
-prefix_rule(pattern = ["npx", "-y", OPENSPEC], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
-prefix_rule(pattern = ["node", "node_modules/@fission-ai/openspec/bin/openspec.js"], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
 prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]], decision = "prompt", justification = "A force push needs an explicit request")

@@ -19,7 +19,7 @@ The first round started on 2026-12-04. The Glass coin was installed on 2026-12-0
 5. Put the variants on a sheet with the real app image and the strip of iOS 27 system icons on the same sheet.
 6. Run blind readers on single images. Run judges on the sheet.
 7. Send the owner one sheet with one question. Build the Icon Composer documents only for the picked sketch.
-8. After the owner pick, bring the pick to production in a separate session, with an OpenSpec change and a pull request. The Glass coin went through pull request 82. The Spindle went through pull request 105. The owner approved each publication step in chat. The steps of that session are in [Icons in the app and the production pipeline](pipeline.md).
+8. After the owner pick, bring the pick to production in a separate session, with a spec update and a pull request. The Glass coin went through pull request 82. The Spindle went through pull request 105. The owner approved each publication step in chat. The steps of that session are in [Icons in the app and the production pipeline](pipeline.md).
 
 ## Craft research of 2026-12-04: order, gates and precedents
 
@@ -273,7 +273,7 @@ What worked:
 - A shared folder that holds one source for the facts: the app facts file with a file and line for each fact, the real images and the strip of system icons. This is the rule of one canonical definition for parallel writers.
 - An audit of the sessions by eight independent auditors and then three skeptics who checked the common findings against primary evidence. It produced brief v2.
 - Roles by question: "through glass" (the owner picked this sketch family, 2026-12-06), glass as the one object, and the thread with no glass. After the owner closed two roles, the object and abstract sessions drew nothing until the coordinator gave them part of the open work.
-- Production in a separate session with an OpenSpec change and a pull request, and the owner answering the merge question and the archive question ("Да, слей", "Да, архивируй": yes merge, yes archive, 2026-12-06).
+- Production in a separate session with a spec update and a pull request, and the owner answering the merge question and the archive question of that time ("Да, слей", "Да, архивируй": yes merge, yes archive, 2026-12-06).
 - Dedicated Simulators for a session that changes the system appearance, so that a sibling session does not replace the build.
 
 What went wrong:
@@ -374,7 +374,7 @@ Never fully verified: the exact wording of the Human Interface Guidelines page, 
 
 ## Procedure for the next icon task
 
-1. Read [Owner rules in force](owner-rules.md), the contract [application-icon spec](../../../openspec/specs/application-icon/spec.md) and the [decision log](../decision-log.md) in date order. Where two decisions disagree, the later decision wins.
+1. Read [Owner rules in force](owner-rules.md), the contract [application-icon spec](../../specs/application-icon.md) and the [decision log](../decision-log.md) in date order. Where two decisions disagree, the later decision wins.
 2. Ask the owner one question only if a fact is missing. Use the answers of the owner as the only authority for rules.
 3. Write or update the brief: app facts with sources, colour list from the app, owner rules in force, refused defaults, gates, report format, write rules. Put the shared facts in one folder.
 4. Study. Read the facts, look at the real images and the strip of system icons, and write ten lines "what the app looks like".
@@ -386,5 +386,5 @@ Never fully verified: the exact wording of the Human Interface Guidelines page, 
 10. Drop each sketch that reads as a letter, a digit, a chart, a rune, an everyday object or a mark of the app. If all are weak, say so and propose a new direction.
 11. Send the owner the judged sheet with one question. Stop.
 12. After the pick, build the `.icon` document. Render six appearances at the seven sizes with the real renderer. Check Clear and Tinted by eye and by one-colour silhouette.
-13. Produce the icon through [Icons in the app and the production pipeline](pipeline.md): an OpenSpec change, a pull request, the checks of the project, and the Simulator Home Screen capture. State every gap: physical device, Icon Composer interactive check, other tints, other wallpapers.
+13. Produce the icon through [Icons in the app and the production pipeline](pipeline.md): a spec update, a pull request, the checks of the project, and the Simulator Home Screen capture. State every gap: physical device, Icon Composer interactive check, other tints, other wallpapers.
 14. Report: the rule that the result conflicts with, the nearest in-app mark, the checks with their exit codes, the unfavourable remarks word for word, and the gaps.

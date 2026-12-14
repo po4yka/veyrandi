@@ -155,7 +155,7 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
   6. Planning, Capital, and Analytics, one destination at a time.
   7. Capture from files and devices, then the system surfaces (a menu bar summary, widgets, Spotlight).
 
-The OpenSpec change `add-native-mac-interface` holds the requirements and the tasks of steps 1 to 4. Each later step gets its own change, after the owner selection of step 1 and the feature list below.
+The change `add-native-mac-interface` holds the requirements and the tasks of steps 1 to 4. Each later step gets its own change, after the owner selection of step 1 and the feature list below.
 
 ### Open points
 

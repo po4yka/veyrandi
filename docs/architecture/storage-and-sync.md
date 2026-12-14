@@ -17,7 +17,7 @@ planned user outcomes. A selected framework must prove those outcomes.
 
 Use the local-only SwiftData ledger adapter behind `LedgerRepository`. Its
 observed acceptance, replay, rollback and two-instance serialization checks are
-recorded in `openspec/changes/archive/2026-11-15-complete-native-ui-inventory/evidence.md`.
+recorded in the change `complete-native-ui-inventory` (Git history).
 Each commit saves changed ledger rows, the command receipt and the book header in
 one transaction. A repository checks the header token before it reuses a read.
 The event ID and operation ID identify event and receipt rows within the

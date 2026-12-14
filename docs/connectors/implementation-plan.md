@@ -1,7 +1,7 @@
 # Connector implementation backlog
 
 Status: Planned. The actionable TDD task list is
-[OpenSpec tasks](../../openspec/changes/define-financial-connector-plugins/tasks.md).
+in the tasks of the change `define-financial-connector-plugins` (Git history).
 No implementation task is marked complete by this planning request.
 
 ## Delivery order

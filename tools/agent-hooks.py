@@ -123,14 +123,6 @@ def locked_state(path):
             os.replace(temporary, path)
 
 
-def tasks_done(path):
-    try:
-        text = path.read_text(errors="replace")
-    except OSError:
-        return False
-    return bool(re.search(r"^\s*- \[x\]", text, re.MULTILINE)) and not re.search(r"^\s*- \[ \]", text, re.MULTILINE)
-
-
 def merged_worktrees(root):
     """Return the session worktrees under .claude/worktrees/ whose branch or detached commit is merged into HEAD.
 
@@ -176,14 +168,10 @@ def mise_simulator(root):
 
 def session_start(root, data):
     lines = []
-    changes = root / "openspec" / "changes"
-    folders = sorted(folder for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
-        if changes.is_dir() else []
-    lines.append(f"Active OpenSpec changes: {len(folders)}. Run ./tools/openspec.sh list --json for task progress.")
-    ready = [folder.name for folder in folders if tasks_done(folder / "tasks.md")]
-    if ready:
-        lines.append(shorten(f"Every task is done in {', '.join(ready)}. Verify the evidence and archive "
-                             "(docs/development-workflow.md#3-verify-and-archive).", LINE_LIMIT * 2))
+    runs = sorted(path.parent.name for path in (root / ".work").glob("*/progress.md"))
+    if runs:
+        lines.append(shorten(f"Open long runs: {', '.join(runs)}. Read .work/<name>/progress.md before you "
+                             "continue one (docs/development-workflow.md#long-runs).", LINE_LIMIT * 2))
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
     elif mise_simulator(root):

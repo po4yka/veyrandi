@@ -228,7 +228,7 @@ The project documents own the decisions. Use each skill for API and technique on
 | `app-intents` | The automation features, for example F-021, F-227, F-229, F-233, and F-237, own intent scope. Intents that expose financial values need an `ios-privacy` review |
 | `foundation-models` | [Foundation Models notes](ai/foundation-models.md) and F-160 own model selection. Private Cloud Compute follows F-188, and third-party models follow [BYOK providers](ai/byok-providers.md); both need F-076 consent. A local failure never moves a request off the device |
 | `widget-generator` | DESIGN.md section 16 and F-084 own widget content, hidden mode, and the Lock Screen and StandBy rules. Do not copy its App Group `UserDefaults` or network templates; shared storage needs an `ios-privacy` review |
-| `fitness-functions` | Take rules from `AGENTS.md`, [module contracts](architecture/module-contracts.md), and OpenSpec specs, not from `CLAUDE.md`, `APP.md`, or `/apple:review`. Select meaningful architecture coverage under [test value](testing.md#test-value) |
+| `fitness-functions` | Take rules from `AGENTS.md`, [module contracts](architecture/module-contracts.md), and the living specs in `docs/specs/`, not from `CLAUDE.md`, `APP.md`, or `/apple:review`. Select meaningful architecture coverage under [test value](testing.md#test-value) |
 
 The skills also name upstream skills that are not installed, for example
 `design/animation-patterns` or `foundation/attributed-string`. Use the project
@@ -280,70 +280,6 @@ reports, product names, links, and images stay in `.local-output/design-research
 Tracked files describe patterns in Veyrandi terms only. Treat 60fps SwiftUI samples as
 references; production use needs a license review.
 
-
-## OpenSpec integrations
-
-The core profile of OpenSpec 2.2.0 adds six generated shared skills:
-`openspec-propose`, `openspec-explore`, `openspec-apply-change`,
-`openspec-update-change`, `openspec-sync-specs`, and `openspec-archive-change`.
-OpenSpec 2.0 removed the `/opsx:*` commands. Claude Code reads the skills through
-the `.claude/skills` link; Codex uses them directly. All tools read the same
-repository specs.
-
-Generation used the locked project CLI with `init --tools claude,codex
---profile core --scope project` in a temporary project. The canonical copies
-retain their MIT license. `skills-lock.json` records the generator version, the
-npm package integrity and the upstream v2.2.0 commit
-`f1cd852f4edce22b8df9548a4df889172ca8ff25`. The stock text of 2.2.0 has no
-`generatedBy` field.
-The `.openspec-target` discovery marker is tracked and hashed separately.
-[Generator source](https://github.com/Fission-AI/OpenSpec/tree/f1cd852f4edce22b8df9548a4df889172ca8ff25).
-
-The stock text of the six skills and the marker is the same in 2.1.1 and 2.2.0.
-OpenSpec 2.2.0 also generates an `openspec` router skill with three reference
-files. This repository does not keep it. The router routes to six skills that
-the core profile does not install, and it tells the agent to run `openspec
-update` and `openspec init`. The project notes in the tracked skills forbid
-both commands, because they rewrite the generated skills and the project setup.
-The routing table in this document does the same work for the installed skills.
-After a regeneration, delete the router folder again.
-
-Use `./tools/openspec.sh` for every CLI example in these generated files.
-Keep test value and validation in `docs/testing.md`, authority in `AGENTS.md`,
-and specification mechanics in `docs/development-workflow.md`. They take priority
-over generic generated examples. Regeneration must preserve the directory link
-and existing skills; use the upgrade procedure in the development workflow.
-
-Local change: the generated skills omit the `allowed-tools:
-Bash(openspec:*)` frontmatter line. That line pre-approves the bare `openspec`
-binary, which can be an unpinned global installation, and does not cover the
-wrapper. Removal keeps tool permissions under the user's control. After a
-regeneration, remove the line again.
-
-Local change: in `openspec-archive-change`, step 5 runs the archive gate of the
-development workflow and archives with `./tools/openspec.sh archive <change-name> --yes`
-instead of a plain `mv`. It adds `--skip-specs` only when step 4 synced the specs or
-found them synced; a sync-blocked change is not archived. After a regeneration, apply
-this change again.
-
-Local change: `openspec-propose` and `openspec-update-change` follow `AGENTS.md`
-for authority. An existing implementation or update authorization stays valid;
-the generated text makes each workflow planning-only and asks before each write.
-`openspec-apply-change`, `openspec-explore`, and `openspec-propose` reuse unchanged
-status and file reads within a batch instead of a refresh after each artifact or
-task. After a regeneration, apply these changes again: the diff from the stock
-generated files to the locked copies is the record.
-
-Local change: in `openspec-update-change`, step 6 keeps `openspec-archive-change`
-as the archive route. That skill has the project archive gate; the stock text of
-2.2.0 names the bare `openspec archive` command. After a regeneration, apply
-this change again.
-
-Local change: the six generated skills do not contain the store-selection,
-project-check, and missing-root paragraphs. Those paragraphs told the agent to
-run `openspec store list` and to offer `openspec init`, against the project note
-in the same file; this repository always has its local root. After a
-regeneration, remove these paragraphs again.
 
 ## Local SDK 27 corrections
 
@@ -422,7 +358,7 @@ the result here.
   instead of the undefined `${SKILL_DIR}`, and traces and stop files go to
   `.local-output/` instead of `~/Desktop` and `/tmp`.
 - `fitness-functions`: rule sources are `AGENTS.md`, the module contracts, and the
-  OpenSpec specs instead of `CLAUDE.md`, `APP.md`, and `/apple:review`; the
+  living specs in `docs/specs/` instead of `CLAUDE.md`, `APP.md`, and `/apple:review`; the
   detector evidence follows the test-value policy; Phase 5 no longer commits; references to
   uninstalled skills point to the project workflow, lint, and coverage files.
 
@@ -435,13 +371,11 @@ Local policy adaptations on 2026-10-25:
 - Native privacy, performance and fitness skills use selected checks and
   coverage instead of blanket TDD, full matrices, or fixed critique rounds.
   `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
-- Generated OpenSpec skills keep the local changes in
-  [OpenSpec integrations](#openspec-integrations); retain authoritative task checks.
 
 Local corrections on 2026-11-13. An audit read each skill against the project rules,
-the repository, and the Xcode 27.2 SDK. The vendored and generated skills below
-differ from their source by these corrections also. After an upstream update or a
-regeneration, apply a correction again only when the source has not fixed it.
+the repository, and the Xcode 27.2 SDK. The vendored skills below
+differ from their source by these corrections also. After an upstream update,
+apply a correction again only when the source has not fixed it.
 
 - Project block: `widget-generator`, `foundation-models`, `app-intents`,
   `sf-symbols`, `typography`, and `ux-writing` state the
@@ -449,13 +383,6 @@ regeneration, apply a correction again only when the source has not fixed it.
   `swiftdata-pro` states it in its core rules. An
   agent that loads a skill does not load this document. Names of skills that are
   not installed point to installed skills.
-- OpenSpec skills: a project note sends each `openspec` example to
-  `./tools/openspec.sh` and forbids `init` and `store`. `openspec-archive-change`
-  stops on incomplete tasks and has the archive branches of
-  [OpenSpec integrations](#openspec-integrations). `openspec-update-change` does not run `openspec update`.
-  `openspec-apply-change` marks a task only after its check passed.
-  `openspec-propose` validates the change with `--strict`. `openspec-sync-specs`
-  uses `npm run spec:check`.
 - `swiftui-expert-skill`: `#available` only for APIs newer than iOS 27.0; no gates
   or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
   reference keeps glass on the control layer and on floating elements (DESIGN.md
@@ -569,9 +496,7 @@ Local corrections on 2026-11-28. An audit of the agent harness found these debts
 file SHA-256 hashes, and tree SHA-256 hashes. A tree hash is SHA-256 of the UTF-8
 concatenation of sorted `relative-path`, NUL, file hash, and newline records.
 File hashes include all regular files, including scripts, assets, and licenses.
-Local skills have project provenance and the same hash rules. Generated skills
-record their CLI version, profile, source revision, and npm package integrity;
-the verifier checks these against the development manifest and package lock.
+Local skills have project provenance and the same hash rules.
 
 Run `./tools/verify-skills.py` after installation, local edits, or an upstream
 update. The check validates the inventory, provenance, hashes, frontmatter,
@@ -590,7 +515,7 @@ or run Instruments recording. It also checks these limits:
   pair, and `design-review`) send the neighbor's
   task to the neighbor with "use <name>".
 - Routing: each skill folder is in the first column of a skill table in this
-  file or in the OpenSpec list, each such entry names a folder, each link to
+  file, each such entry names a folder, each link to
   `.agents/skills` resolves, and the Vague asks table has at most 8 rows.
 
 The limit and routing checks adapt

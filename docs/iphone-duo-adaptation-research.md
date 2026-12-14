@@ -110,8 +110,8 @@ as evidence; that architecture passage is not proof of present capability.
 
 ## Proposed implementation and acceptance order
 
-1. **Navigation and entry continuity.** Specify a bounded OpenSpec change before
-   behavior edits. Cover search dismissal, native toolbar adaptation, active
+1. **Navigation and entry continuity.** Update the spec in `docs/specs/` in the same
+   commit as the behavior edits. Cover search dismissal, native toolbar adaptation, active
    record input, validation failure, and task preservation across resizing.
 2. **Duo Simulator validation.** Make Xcode 27.1 and a dedicated Duo Simulator
    available. Run outer, inner portrait, inner landscape, partially folded book,
@@ -136,7 +136,7 @@ change needs its own specified contract. Run heavy builds and tests through
 Reviewed official Apple web pages and Tech Talk transcripts, current manifest,
 shell, toolbar, input, state, and privacy sources. No build, Simulator interaction,
 physical-device session, or snapshot comparison ran for this research. TDD and an
-OpenSpec behavior change are not applicable to this findings document. Full Duo
+spec update are not applicable to this findings document. Full Duo
 readiness remains unverified until the required toolchain and behavioral checks
 are available.
 

@@ -7,12 +7,7 @@
   "engines": {
     "node": ">=26.13.1 <27"
   },
-  "scripts": {
-    "openspec": "./tools/openspec.sh",
-    "spec:check": "./tools/check-specs.sh"
-  },
   "devDependencies": {
-    "@fission-ai/openspec": "2.2.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "lsp-mcp-server": "1.1.28"
   },
@@ -20,9 +15,6 @@
     "cross-spawn": "7.1.2",
     "lsp-mcp-server": {
       "zod": "4.6.7"
-    },
-    "skills": {
-      "tar": "8.1.4"
     }
   }
 }

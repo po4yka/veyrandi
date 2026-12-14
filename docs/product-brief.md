@@ -79,6 +79,6 @@ Tax support uses user rates, scenarios and export, without a statutory tax engin
 Both user-funded and application-funded external service routes are represented;
 each application-funded route needs a secure provider-supported native mechanism.
 
-Follow the [development workflow](development-workflow.md): define and validate
-a bounded OpenSpec change before implementing behavior. The full target model
+Follow the [development workflow](development-workflow.md): update the spec in
+`docs/specs/` in the same commit as the behavior. The full target model
 does not mean all catalog features are selected for the first release or live.

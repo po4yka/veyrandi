@@ -83,7 +83,7 @@ to avoid resizing. Every screen must work at every window size the system allows
   Dragging records or amounts out of the app is an export: review it with
   `ios-privacy`, including hidden amounts and the active space.
 - More than one window is a product change. Each scene then needs its own shell
-  state, privacy cover, and Hide amounts behavior. Use an OpenSpec change before
+  state, privacy cover, and Hide amounts behavior. Update the spec in `docs/specs/` before
   setting `UIApplicationSupportsMultipleScenes` to `true`.
 
 ## Verify

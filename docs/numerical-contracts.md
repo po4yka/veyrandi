@@ -180,7 +180,7 @@ Public tests cover fraction equality, signed identities, zero division,
 cross-cancellation, the 4,096-digit boundary, comparison without cross products,
 signed ties and directed modes, recurring near ties, decimal output failures,
 unit mismatches and outward intervals. Numeric red/green evidence is in the
-active OpenSpec change. These checks prove pure Core behavior. Persistence,
+test results of the change in Git history. These checks prove pure Core behavior. Persistence,
 provider-rate correctness, database coverage and UI disclosure require their
 own validation. Stored schema compatibility is not part of this unreleased app.
 

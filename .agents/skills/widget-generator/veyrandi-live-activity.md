@@ -1,6 +1,6 @@
 # Live Activity and system surface proposal
 
-This text keeps the Live Activity and system surface proposal of 2026-10-07 to 2026-10-12. Board and catalog names belong to retired HTML mockups; their checks are history and not evidence for native code. The Live Activity stays a proposal; `DESIGN.md` sections 12 and 16 and `openspec/specs/` win over this file.
+This text keeps the Live Activity and system surface proposal of 2026-10-07 to 2026-10-12. Board and catalog names belong to retired HTML mockups; their checks are history and not evidence for native code. The Live Activity stays a proposal; `DESIGN.md` sections 12 and 16 and `docs/specs/` win over this file.
 
 ## System surfaces (2026-10-07)
 

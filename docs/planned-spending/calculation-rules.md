@@ -78,4 +78,4 @@ requires fulfilled required components and settled required stages or explicit
 waiver. Reopening is an accepted action; archiving changes visibility and trash
 has 30-day recovery. Use the [domain model](../domain-model.md) and
 [logical data model](../data-model.md) for accepted date, funding and lifecycle
-contracts. These rules still need observed OpenSpec/TDD scenarios in each slice.
+contracts. These rules still need observed spec scenarios and tests in each slice.

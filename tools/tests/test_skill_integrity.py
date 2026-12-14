@@ -55,31 +55,22 @@ class SkillIntegrityTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
 
-    def test_locked_generated_skills_and_metadata_pass(self):
+    def test_locked_skills_pass(self):
         result = self.run_cli()
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_changed_generator_marker_fails(self):
-        (self.root / ".agents/skills/.openspec-target").write_text("changed\n")
+    def test_unlocked_metadata_file_fails(self):
+        (self.root / ".agents/skills/.marker").write_text("changed\n")
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Skill metadata differs from lock", result.stderr)
+        self.assertIn("Skill metadata inventory differs from lock", result.stderr)
 
-    def test_changed_generated_skill_fails(self):
-        path = self.root / ".agents/skills/openspec-apply-change/SKILL.md"
+    def test_changed_skill_fails(self):
+        path = self.root / ".agents/skills/design-review/SKILL.md"
         path.write_text(path.read_text() + "\nChanged content\n")
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Skill content differs from lock", result.stderr)
-
-    def test_generator_package_mismatch_fails(self):
-        path = self.root / "package.json"
-        manifest = json.loads(path.read_text())
-        manifest["devDependencies"]["@fission-ai/openspec"] = "0.0.0"
-        path.write_text(json.dumps(manifest))
-        result = self.run_cli()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Generator dependency differs from provenance", result.stderr)
 
     def archive_source(self, license="NOASSERTION", **overrides):
         path = self.root / "skills-lock.json"
@@ -162,11 +153,11 @@ class SkillIntegrityTests(unittest.TestCase):
 
     def test_all_failures_report_in_one_run(self):
         self.edit(".agents/skills/ios-build-test/SKILL.md", "Use for", "Helps with")
-        path = self.root / ".agents/skills/openspec-apply-change/SKILL.md"
+        path = self.root / ".agents/skills/design-review/SKILL.md"
         path.write_text(path.read_text() + "\nChanged content\n")
         result = self.run_cli()
         self.assertIn("Missing trigger clause: ios-build-test", result.stderr)
-        self.assertIn("Skill content differs from lock: openspec-apply-change", result.stderr)
+        self.assertIn("Skill content differs from lock: design-review", result.stderr)
 
     def test_long_body_needs_a_shape_exception_and_a_stale_exception_fails(self):
         self.edit(".agents/skills/ios-build-test/SKILL.md", "# ", "\n" * 500 + "# ")
@@ -223,10 +214,9 @@ class SkillIntegrityTests(unittest.TestCase):
         self.edit("docs/skills.md", row + "\n", "")
         self.assert_fails("Unrouted skill: ios-build-test")
 
-    def test_html_and_openspec_skills_are_routed_outside_the_inventory(self):
+    def test_html_skill_is_routed_outside_the_inventory(self):
         inventory = verify_skills.section((self.root / "docs/skills.md").read_text(), "Inventory")
         self.assertNotIn("`html`", inventory)
-        self.assertNotIn("`openspec-propose`", inventory)
         self.assert_passes()
 
     def test_stale_route_and_skill_link_fail(self):

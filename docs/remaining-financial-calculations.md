@@ -826,10 +826,10 @@ limit. One synthetic set fails at 683 rows. The report then fails with
 quantization boundary for report totals is a product decision that is still open.
 
 The change retains actual commands and observed red/green scenarios in
-[analytics evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-analytics.md)
-and [capital evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-capital.md).
-See also [planning formulas](../openspec/changes/archive/2026-10-04-complete-financial-calculations/planning-formulas.md),
-[planning evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-planning.md)
-and [report review evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-report-review.md).
+analytics evidence (change `complete-financial-calculations`, Git history)
+and capital evidence (change `complete-financial-calculations`, Git history).
+See also planning formulas (change `complete-financial-calculations`, Git history),
+planning evidence (change `complete-financial-calculations`, Git history)
+and report review evidence (change `complete-financial-calculations`, Git history).
 Those focused records do not substitute for the parent repository and Simulator
 gates. This inventory states no full validation count or provider coverage claim.

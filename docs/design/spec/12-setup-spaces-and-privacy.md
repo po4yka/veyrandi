@@ -68,8 +68,8 @@ notifications, and share previews where implemented. A percentile remains
 sensitive even if exact money is hidden.
 
 Financial notifications show the kind of fact in plain text, with no names or
-amounts. The one exception is the opt-in weekly life-time reminder (OpenSpec change
-`add-life-time-outputs`): it shows the day count of the life-time estimate and the
+amounts. The one exception is the opt-in weekly life-time reminder (change
+`add-life-time-outputs`, in Git history): it shows the day count of the life-time estimate and the
 work time of this month, with the period and the as-of date. Its switch explains that
 the system can show it on the Lock Screen and on a paired device. Hidden mode, the
 app lock, the opt-out, and a deleted profile remove its pending and delivered

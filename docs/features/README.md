@@ -54,8 +54,8 @@ explains the additions and clarified scope.
 
 ## From catalog to implementation
 
-Select one bounded flow using the approved product/domain defaults. Create and validate
-an OpenSpec change using the [development workflow](../development-workflow.md),
+Select one bounded flow using the approved product/domain defaults. Update the spec
+in `docs/specs/` using the [development workflow](../development-workflow.md),
 then implement and test that flow. The acceptance bullets here are planning
 checks; they do not replace detailed scenarios, public test boundaries, or
 observed runtime validation. Provider access, external dependencies, commercial

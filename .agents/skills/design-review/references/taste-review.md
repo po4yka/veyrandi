@@ -113,7 +113,7 @@ that show the same component.
 
 - **B1 Same meaning, same component.** A row, sheet shell, menu, chip, chart form, status
   banner, or empty state looks and works the same on each screen. A difference is a finding
-  unless DESIGN.md or the OpenSpec change records it as a proposal. A proposal that differs
+  unless DESIGN.md or the spec records it as a proposal. A proposal that differs
   from DESIGN.md stays out of the shipped screen; on the shipped screen it is a finding.
 - **B2 Same symbol, same copy.** One command uses one SF Symbol and one label on all screens.
 - **B3 Flow logic.** Each pushed page or sheet has an entry point, a back or close path, and a

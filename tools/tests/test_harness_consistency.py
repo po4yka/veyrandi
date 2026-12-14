@@ -30,6 +30,7 @@ COMMAND_DOCUMENT_GLOBS = ("AGENTS.md", "CLAUDE.md", "README.md", "docs/**/*.md",
 COMMAND_DOCUMENT_EXCLUSIONS = {
     "docs/research/": "research notes quote commands from other projects and past states",
     "docs/setup-validation.md": "a historical record that keeps each command as it ran",
+    "docs/specs/": "spec scenarios name the commands that the scripts must reject",
 }
 SAMPLE_LANE = "ui"
 LANE_TARGETS = {
@@ -103,8 +104,7 @@ def codex_rules(root):
 
 
 REFUSED_COMMANDS = {
-    "deny": ("axe agent", "axe agent run", "openspec validate", "npx openspec list", "npx -y openspec list",
-             "npx @fission-ai/openspec@latest init", "node node_modules/@fission-ai/openspec/bin/openspec.js list"),
+    "deny": ("axe agent", "axe agent run"),
     "ask": ("git push --force origin main", "git push -f origin main", "git push --force-with-lease"),
 }
 CODEX_DECISION = {"deny": "forbidden", "ask": "prompt"}
@@ -332,7 +332,7 @@ class HarnessConsistencyTests(unittest.TestCase):
                     failures.append(f"{CLAUDE_SETTINGS}: `{command}` is not in permissions.{kind}.")
                 if codex_decision(rules, command) != CODEX_DECISION[kind]:
                     failures.append(f"{CODEX_RULES}: `{command}` is not `{CODEX_DECISION[kind]}`.")
-        for command in ("axe describe-ui --agent", "./tools/openspec.sh list --json", "git push origin main"):
+        for command in ("axe describe-ui --agent", "./tools/check.sh specs", "git push origin main"):
             if claude_decision(ROOT, command) != "allow" or codex_decision(rules, command) != "allow":
                 failures.append(f"`{command}` must stay allowed in both clients.")
         self.assertEqual([], failures, "\n" + "\n".join(failures))

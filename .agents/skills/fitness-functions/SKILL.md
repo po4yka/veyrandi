@@ -1,6 +1,6 @@
 ---
 name: fitness-functions
-description: Write architecture fitness functions — deterministic tests that enforce a project's hard rules (module boundaries, offline guarantees, content contracts) from inside its own test target. Use when a constraint lives only in prose (AGENTS.md, module contracts, OpenSpec specs, code review) and should become un-arguable.
+description: Write architecture fitness functions — deterministic tests that enforce a project's hard rules (module boundaries, offline guarantees, content contracts) from inside its own test target. Use when a constraint lives only in prose (AGENTS.md, module contracts, specs, code review) and should become un-arguable.
 last_verified: 2026-07-24
 review_by: 2027-07-01
 ---
@@ -14,7 +14,7 @@ A fitness function is an ordinary test that enforces an architectural rule inste
 ## When This Skill Activates
 
 Use this skill when:
-- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, OpenSpec specs, file-header comments, review checklists ("the ledger never sends a network request", "only the sync layer may import CloudKit")
+- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, specs in `docs/specs/`, file-header comments, review checklists ("the ledger never sends a network request", "only the sync layer may import CloudKit")
 - A code review keeps re-checking the same structural rule by hand
 - A structural review finding is being graduated into permanent enforcement
 - A count, boundary, or content format was broken silently once already
@@ -87,7 +87,7 @@ Template: `templates/ContractPinTests.swift`
 
 ### Phase 1: Identify the Invariant
 
-Name the violated or unprotected contract in `AGENTS.md`, module contracts, or OpenSpec. Check existing behavior tests and tooling under [test value](../../../docs/testing.md#test-value) before adding a detector. A prose rule alone does not require another test.
+Name the violated or unprotected contract in `AGENTS.md`, module contracts, or specs. Check existing behavior tests and tooling under [test value](../../../docs/testing.md#test-value) before adding a detector. A prose rule alone does not require another test.
 
 ### Phase 2: Pick the Pattern
 
@@ -119,7 +119,7 @@ Keep the suite in the relevant existing test target. Select local execution by r
 ```markdown
 ## Fitness Function: [invariant]
 
-- **Rule source**: AGENTS.md rule / module contract / OpenSpec requirement / [file header]
+- **Rule source**: AGENTS.md rule / module contract / spec requirement / [file header]
 - **Pattern**: import-boundary | runtime sentinel | contract pin
 - **Suite**: Tests/[Name]Tests.swift
 - **Detection evidence**: [existing detector test, observed failure, or selected drill] and actual result

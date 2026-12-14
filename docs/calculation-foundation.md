@@ -130,7 +130,7 @@ Public tests cover mixed reads, duplicate fields, date coverage, missing
 selection and dependencies, query membership, bounded horizons, dimensional
 arithmetic, currency conversion, rounding traces, strict and partial coverage,
 cycles, foreign asset and gap references, resource ceilings, and stale saving.
-Implementation evidence is retained in OpenSpec change records. Parent validation
+Implementation evidence is retained in Git history. Parent validation
 covers the combined package and snapshot consumers. Storage capture, persistence,
 security authority and durable application execution remain separate work.
 The [financial engines](financial-engines.md) implement accounting, calendars,

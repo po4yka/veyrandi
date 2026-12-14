@@ -1,6 +1,6 @@
 # F-195 — Provider usage, cost, and error recovery
 
-Status: Implemented without live-key checks (OpenSpec changes `add-byok-cloud-ai` and `add-ai-token-counts-and-costs`).
+Status: Implemented without live-key checks (changes `add-byok-cloud-ai` and `add-ai-token-counts-and-costs`, in Git history).
 
 Implemented on 2026-11-03:
 

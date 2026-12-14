@@ -424,7 +424,7 @@ Part 2 is the production change. It waits for the shared hero kit and it is not 
 
 ## Part 8. Production (2026-11-29)
 
-The OpenSpec change `replace-goal-ring-with-focus` puts Focus into the app. Its `evidence.md` has the checks and their results. This part states what production has and where it differs from the lab frames that the owner saw.
+The change `replace-goal-ring-with-focus` puts Focus into the app. Its `evidence.md` has the checks and their results. This part states what production has and where it differs from the lab frames that the owner saw.
 
 ### 8.1 What production has
 
