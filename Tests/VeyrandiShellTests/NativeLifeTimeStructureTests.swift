@@ -226,8 +226,72 @@
                 ]))
             #expect(
                 NativeStoryBody.flowLabel(times, locale: english)
-                    == "You earned the equivalent of 8 hours and spent about 3 hours of your life.")
+                    == "You earned the equivalent of 8 hours and spent about 3 hours.")
             #expect(!times[0].phrase.shown.contains("+"))
+        }
+
+        private func tripRow(_ planned: String, spent: String, on day: Int) throws -> NativeTripCategorySpending.Row {
+            NativeTripCategorySpending.Row(
+                category: EntityID<VeyrandiCore.Category>(), planned: try Money(planned, currency: .eur),
+                spent: try Money(spent, currency: .eur), life: report([try part(.expense, spent, day: day)]))
+        }
+
+        @Test("Trip category rows are one block, and a row over in time but under in money sends them to money")
+        func tripCategoryRows() throws {
+            let row = try tripRow("100", spent: "90", on: 1)
+            let shown = try #require(
+                NativeTripCategoryPlanSection.times([row], on: try september(5), figures: figures(try flat())))
+            #expect(shown[row.category]?.shown == "4.5 h spent of 5 h planned")
+            let changed = try pay("10", then: "20", from: september(3))
+            let other = try tripRow("100", spent: "20", on: 4)
+            #expect(
+                NativeTripCategoryPlanSection.times([other, row], on: try september(5), figures: figures(changed))
+                    == nil)
+        }
+
+        @Test("The goals tile marks its time figures when the goal is an estimate")
+        func goalEstimate() throws {
+            let amounts = [
+                try Money("540", currency: .eur), try Money("1000", currency: .eur), try Money("360", currency: .eur),
+            ]
+            let marked = try #require(
+                NativeOverviewTile.goalTimes(
+                    amounts, estimated: true, on: try september(5), figures: figures(try flat())))
+            #expect(marked.map(\.shown) == ["\u{2248}\u{00A0}27 h", "\u{2248}\u{00A0}2.1 d", "\u{2248}\u{00A0}18 h"])
+            let exact = try #require(
+                NativeOverviewTile.goalTimes(
+                    amounts, estimated: false, on: try september(5), figures: figures(try flat())))
+            #expect(exact.map(\.shown) == ["27 h", "2.1 d", "18 h"])
+        }
+
+        @Test("A planned money total speaks its estimate as a word, not as a sign")
+        func plannedSpokenEstimate() throws {
+            let text = NativePlannedText(locale: english, hidden: false, figures: nil, today: try september(26))
+            let day = try NativePlannedDay(date: try september(26), items: [try item("45", estimate: true)])
+            #expect(text.total(day) == "\u{2248}\u{00A0}\u{20AC}45.00")
+            let spoken = try #require(text.spokenTotal(day))
+            #expect(spoken.hasPrefix("About "))
+            #expect(!spoken.contains("\u{2248}"))
+        }
+
+        @Test("An envelope row and its over sentence mark a converted row's estimate in money")
+        func envelopeMoneyEstimate() throws {
+            let over = try envelope("-65.85", estimated: true)
+            let status = NativeBudgetEnvelopeFiguresSection.moneyStatus(
+                over, remaining: try #require(over.remaining), locale: english)
+            #expect(status.shown == "Over \u{2248}\u{00A0}\u{20AC}65.85")
+            #expect(status.spoken.hasPrefix("Over about "))
+            let left = try envelope("100")
+            #expect(
+                NativeBudgetEnvelopeFiguresSection.moneyStatus(
+                    left, remaining: try #require(left.remaining), locale: english
+                )
+                .shown == "\u{20AC}100.00 left")
+            let sentence = try #require(NativeBudgetEnvelopeFiguresSection.over(over, time: nil, locale: english))
+            #expect(sentence.shown == "\u{2248}\u{00A0}\u{20AC}65.85")
+            let label = NativeBudgetEnvelopeFiguresSection.overLabel(over, spoken: sentence.spoken, locale: english)
+            #expect(label.hasPrefix("Over by about ") && label.hasSuffix(" in Food."))
+            #expect(!label.contains("  "))
         }
 
         @Test("The transaction summary keeps the minus of a net refund expense in time")

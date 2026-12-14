@@ -217,7 +217,7 @@
             if let times = flowFigures, times.count == 2 {
                 let (earned, spent) = (emphasis(times[0].phrase.shown), emphasis(times[1].phrase.shown))
                 Text(
-                    "You earned the equivalent of \(earned) and spent \(spent) of your life.",
+                    "You earned the equivalent of \(earned) and spent \(spent).",
                     bundle: VeyrandiTypography.localizationBundle
                 )
                 .accessibilityLabel(Self.flowLabel(times, locale: locale))
@@ -230,7 +230,7 @@
 
         static func flowLabel(_ times: [FigureTime], locale: Locale) -> String {
             let (earned, spent) = (times[0].phrase.spoken, times[1].phrase.spoken)
-            return Localizer(locale: locale)("You earned the equivalent of \(earned) and spent \(spent) of your life.")
+            return Localizer(locale: locale)("You earned the equivalent of \(earned) and spent \(spent).")
         }
 
         private func emphasis(_ text: String) -> Text {

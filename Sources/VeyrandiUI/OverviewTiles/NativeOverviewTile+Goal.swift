@@ -66,9 +66,15 @@
             guard kind == .goals, let funded = amount, let target = goalTarget,
                 let needed = OverviewPresentation.money(completeGoal?.value?.needed)
             else { return nil }
-            return figures.texts(
-                [funded, target, needed].map { FigureEntry($0, on: snapshot.query.today, as: .level, estimated: false) }
-            )
+            return Self.goalTimes(
+                [funded, target, needed], estimated: goal?.isEstimated == true, on: snapshot.query.today,
+                figures: figures)
+        }
+
+        static func goalTimes(
+            _ amounts: [Money], estimated: Bool, on today: FinancialDate, figures: FigureRenderer
+        ) -> [(shown: String, spoken: String)]? {
+            figures.texts(amounts.map { FigureEntry($0, on: today, as: .level, estimated: estimated) })
         }
 
         var goalReached: Bool {

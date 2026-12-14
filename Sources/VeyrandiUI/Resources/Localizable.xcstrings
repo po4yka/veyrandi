@@ -66434,6 +66434,23 @@
         }
       }
     },
+    "You earned the equivalent of %@ and spent %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earned the equivalent of %1$@ and spent %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход в пересчёте на время — %1$@, потрачено — %2$@."
+          }
+        }
+      }
+    },
     "You earned the equivalent of %@ and recorded no expense." : {
       "extractionState" : "manual",
       "localizations" : {

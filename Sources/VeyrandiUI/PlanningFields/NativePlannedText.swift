@@ -114,7 +114,9 @@
             guard !hidden else { return nil }
             let gap = day.hasGap ? [localizer("No price")] : []
             var shown = day.totals.map { payment.money($0, estimated: Self.estimated($0, in: day)) }
-            var spoken = shown
+            var spoken = day.totals.map {
+                OverviewPresentation.spoken($0, estimated: Self.estimated($0, in: day), locale: locale)
+            }
             if !day.totals.isEmpty {
                 let times = timeTotals(day, sum: sum)
                 shown = times?.map(\.shown) ?? shown

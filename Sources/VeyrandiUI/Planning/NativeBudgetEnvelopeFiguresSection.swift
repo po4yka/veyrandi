@@ -92,13 +92,15 @@
         @ViewBuilder private func overSentence(
             _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: FigureTime]
         ) -> some View {
-            if let worst = Self.mostOver(rows, times: times), let sentence = sentence(worst) {
-                let over = times[worst.ruleID]
+            if let worst = Self.mostOver(rows, times: times), let sentence = sentence(worst),
+                let over = Self.over(worst, time: times[worst.ruleID], locale: locale)
+            {
                 SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
-                    let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
-                        .foregroundStyle(Color.primary)
+                    let amount = Text(verbatim: over.shown).foregroundStyle(Color.primary)
                     return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: Self.overLabel(worst, spoken: over.spoken, locale: locale)))
                 .accessibilityIdentifier("native.budget.sentence")
             }
         }
@@ -125,14 +127,12 @@
                     if hidden {
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
-                        let localizer = Localizer(locale: locale)
                         if let time {
                             let text = NativeBudgetPaceText.status(time, over: time.hours.isNegative, locale: locale)
                             Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
-                        } else if row.isOver, let over = row.overAmount {
-                            Text.shell("Over \(localizer.money(over))")
                         } else {
-                            Text.shell("\(localizer.money(remaining)) left")
+                            let text = Self.moneyStatus(row, remaining: remaining, locale: locale)
+                            Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                         }
                     } else {
                         Text.shell("Unavailable")
@@ -145,6 +145,39 @@
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.budget.envelope.row." + row.categoryID.rawValue.uuidString)
+        }
+
+        static func over(
+            _ row: NativeBudgetEnvelopeFigures, time: FigureTime?, locale: Locale
+        ) -> (shown: String, spoken: String)? {
+            if let time { return (time.spoken, time.spoken) }
+            return row.overAmount.map { phrase($0, estimated: row.isEstimated, locale: locale) }
+        }
+
+        static func overLabel(_ row: NativeBudgetEnvelopeFigures, spoken: String, locale: Locale) -> String {
+            Localizer(locale: locale)("Over by \(spoken) in \(row.name).")
+        }
+
+        static func moneyStatus(
+            _ row: NativeBudgetEnvelopeFigures, remaining: Money, locale: Locale
+        ) -> (shown: String, spoken: String) {
+            let localizer = Localizer(locale: locale)
+            let money = row.isOver ? row.overAmount ?? remaining : remaining
+            let amount = phrase(money, estimated: row.isEstimated, locale: locale)
+            guard !row.isOver else { return (localizer("Over \(amount.shown)"), localizer("Over \(amount.spoken)")) }
+            return (
+                localizer("\(amount.shown) left"), localizer.sentence(localizer("\(amount.spoken) left"))
+            )
+        }
+
+        private static func phrase(
+            _ money: Money, estimated: Bool, locale: Locale
+        ) -> (shown: String, spoken: String) {
+            let localizer = Localizer(locale: locale)
+            return (
+                (estimated ? "\u{2248}\u{00A0}" : "") + localizer.money(money),
+                localizer.spokenMoney(money, estimated: estimated, phrase: true)
+            )
         }
 
         static func mostOver(
