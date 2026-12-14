@@ -218,19 +218,9 @@
         fileprivate func times(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?
         ) -> (planned: Shown?, spent: Shown?) {
-            let time = figures.trip(trip, projection, today: today)
-            let planned = time.flatMap {
-                figures.text(
-                    FigureEntry(hours: $0.limit, money: ExactRational(trip.definition.budget.amount), as: .cost))
-            }
             let approximate = projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
-            let spent = time.flatMap {
-                figures.text(
-                    FigureEntry(
-                        hours: $0.spent, money: projection?.spent.map { ExactRational($0.money.amount) }, as: .level,
-                        estimated: approximate))
-            }
-            return (planned, spent)
+            let time = figures.trip(trip, projection, today: today, estimated: approximate)
+            return (time?.limit.text, time?.spent.text)
         }
     }
 #endif

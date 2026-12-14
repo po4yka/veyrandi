@@ -48,7 +48,7 @@
             if let report = session.report, let published = session.input, published.scope == scope,
                 published.today == today
             {
-                let block = NativeAnalyticsHours.of(report, figures.basis)?
+                let block = NativeAnalyticsHours.of(report, figures)?
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
@@ -106,14 +106,9 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        private func ordered(_ groups: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
-            guard let order = block?.order, order.count == groups.count else { return groups }
-            return order.compactMap { key in groups.first { $0.selectionKey == key } }
-        }
-
         var body: some View {
             let grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories)
-            let groups = ordered(grouped ?? Array(categories.prefix(5)))
+            let groups = block?.groups ?? grouped ?? Array(categories.prefix(5))
             let state = LumenSpectrumShares.state(
                 hidden: hidden,
                 amounts: categories.map { $0.complete ? OverviewChartGeometry.number($0.amount.value) : nil },
@@ -169,52 +164,68 @@
     }
 
     struct NativeAnalyticsWeekHours {
-        let comparison: NativeAnalyticsWeekComparison
-        let first: NativeLifeTimeFlow
-        let second: NativeLifeTimeFlow
+        private let totals: [FigureTime]
+        let contributions: [NativeAnalyticsContribution]
+        private let rows: [NativeAnalyticsContribution: [FigureTime]]
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
-            guard let first = figures.basis?.expense(comparison.firstLife),
-                let second = figures.basis?.expense(comparison.secondLife)
+            guard
+                let times = figures.block({ basis in
+                    guard let first = basis.expense(comparison.firstLife),
+                        let second = basis.expense(comparison.secondLife)
+                    else { return nil }
+                    return FigureBlock(entries: entries(comparison, first: first, second: second))
+                })
             else { return nil }
-            return .init(comparison: comparison, first: first, second: second)
+            let rows = comparison.contributions.enumerated().map { index, row in
+                (row, Array(times[(3 + index * 3)..<(6 + index * 3)]))
+            }
+            let order: [Int]
+            do {
+                order = try FigureRenderer.order(rows.map { $0.1[2] }, magnitude: true)
+            } catch {
+                NativeFailureLog.record("week contribution order", error)
+                return nil
+            }
+            return .init(
+                totals: Array(times.prefix(3)), contributions: order.map { rows[$0].0 },
+                rows: Dictionary(rows) { first, _ in first })
         }
 
-        private var totalEntries: [FigureEntry] {
-            [
+        private static func entries(
+            _ comparison: NativeAnalyticsWeekComparison, first: NativeLifeTimeFlow, second: NativeLifeTimeFlow
+        ) -> [FigureEntry] {
+            let estimates = comparison.estimates
+            var entries = [
                 FigureEntry(
                     hours: first.expense, money: comparison.firstTotal.value, as: .level,
-                    estimated: comparison.estimates.previous),
+                    estimated: estimates.previous),
                 FigureEntry(
                     hours: second.expense, money: comparison.secondTotal.value, as: .level,
-                    estimated: comparison.estimates.current),
+                    estimated: estimates.current),
                 FigureEntry(
                     hours: NativeLifeTime.difference(second.expense, first.expense), money: comparison.change.value,
-                    as: .cost, estimated: comparison.estimates.change),
+                    as: .cost, estimated: estimates.change, phrase: true),
             ]
+            for row in comparison.contributions {
+                let before = first.categories[row.categoryID] ?? .zero
+                let after = second.categories[row.categoryID] ?? .zero
+                entries += [
+                    FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.estimates.previous),
+                    FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.estimates.current),
+                    FigureEntry(
+                        hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
+                        estimated: row.estimates.change),
+                ]
+            }
+            return entries
         }
 
-        func totals(_ figures: FigureRenderer) -> [NativeLifeTimeValue]? {
-            figures.values(totalEntries)
-        }
+        var previous: FigureTime { totals[0] }
+        var current: FigureTime { totals[1] }
+        var change: FigureTime { totals[2] }
 
-        func totalTexts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
-            figures.texts(totalEntries)
-        }
-
-        func contribution(
-            _ row: NativeAnalyticsContribution, _ figures: FigureRenderer
-        ) -> [(shown: String, spoken: String)]? {
-            let before = first.categories[row.categoryID] ?? .zero
-            let after = second.categories[row.categoryID] ?? .zero
-            return figures.texts([
-                FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.estimates.previous),
-                FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.estimates.current),
-                FigureEntry(
-                    hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
-                    estimated: row.estimates.change),
-            ])
-        }
+        func contribution(_ row: NativeAnalyticsContribution) -> [FigureTime]? { rows[row] }
     }
 
     struct NativeAnalyticsRootPeriodRow: View {

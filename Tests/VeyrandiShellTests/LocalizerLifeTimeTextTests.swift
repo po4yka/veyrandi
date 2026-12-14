@@ -5,11 +5,21 @@ import VeyrandiCore
 @testable import VeyrandiUI
 
 struct LocalizerLifeTimeTextTests {
-    private let english = Localizer(locale: Locale(identifier: "en_US"))
-    private let russian = Localizer(locale: Locale(identifier: "ru_RU"))
+    private let english = Locale(identifier: "en_US")
+    private let russian = Locale(identifier: "ru_RU")
 
-    private func time(_ hours: String) throws -> NativeLifeTimeValue {
-        try NativeLifeTimeValue(hours: ExactRational(ExactDecimal(hours)))
+    private func time(
+        _ hours: String, _ meaning: NativeFigure.Meaning = .level, estimated: Bool = false, in locale: Locale? = nil
+    ) throws -> FigureTime {
+        let value = try ExactRational(ExactDecimal(hours))
+        let entry = FigureEntry(hours: value, money: value, as: meaning, estimated: estimated)
+        return try #require(renderer(locale ?? english).times([entry])?.first)
+    }
+
+    private func renderer(_ locale: Locale) throws -> FigureRenderer {
+        let pay = try Money("20", currency: .eur)
+        let basis = try #require(NativeLifeTime(settings: .init(payPerHour: pay), jobs: [], rates: nil))
+        return FigureRenderer(selected: true, lifeTime: basis, hidden: false, locale: locale)
     }
 
     @Test(
@@ -20,7 +30,7 @@ struct LocalizerLifeTimeTextTests {
             ("0", true, "0 h"), ("0.75", true, "+45 min"),
         ])
     func shortEnglish(hours: String, signed: Bool, expected: String) throws {
-        #expect(try english.lifeTime(time(hours), signed: signed) == expected)
+        #expect(try time(hours, signed ? .change : .level).shown == expected)
     }
 
     @Test(
@@ -30,7 +40,7 @@ struct LocalizerLifeTimeTextTests {
             ("72", false, "3\u{00A0}дн."), ("60", true, "+2,5\u{00A0}дн."), ("0", true, "0 ч"),
         ])
     func shortRussian(hours: String, signed: Bool, expected: String) throws {
-        #expect(try russian.lifeTime(time(hours), signed: signed) == expected)
+        #expect(try time(hours, signed ? .change : .level, in: russian).shown == expected)
     }
 
     @Test(
@@ -43,7 +53,8 @@ struct LocalizerLifeTimeTextTests {
             ("5", true, "+5 hours"),
         ])
     func longEnglish(hours: String, signed: Bool, expected: String) throws {
-        #expect(try english.lifeTimeLong(time(hours), signed: signed) == expected)
+        let value = try time(hours, signed ? .change : .level)
+        #expect((signed ? value.spoken : value.long) == expected)
     }
 
     @Test(
@@ -56,7 +67,8 @@ struct LocalizerLifeTimeTextTests {
             ("-60", true, "\u{2212}2,5\u{00A0}дня"), ("60", true, "+2,5\u{00A0}дня"),
         ])
     func longRussian(hours: String, signed: Bool, expected: String) throws {
-        #expect(try russian.lifeTimeLong(time(hours), signed: signed) == expected)
+        let value = try time(hours, signed ? .change : .level, in: russian)
+        #expect((signed ? value.spoken : value.long) == expected)
     }
 
     @Test(
@@ -67,7 +79,7 @@ struct LocalizerLifeTimeTextTests {
             ("-0.5", "\u{2212}30\u{2011}minute"),
         ])
     func limitEnglish(hours: String, expected: String) throws {
-        #expect(try english.lifeTimeLimit(time(hours)) == expected)
+        #expect(try time(hours).limit.shown == expected)
     }
 
     @Test(
@@ -77,7 +89,7 @@ struct LocalizerLifeTimeTextTests {
             ("72", "3 дня"), ("120", "5 дней"), ("60", "2,5 дня"), ("-20", "\u{2212}20 часов"),
         ])
     func limitRussian(hours: String, expected: String) throws {
-        #expect(try russian.lifeTimeLimit(time(hours)) == expected)
+        #expect(try time(hours, in: russian).limit.shown == expected)
     }
 
     @Test(
@@ -92,7 +104,7 @@ struct LocalizerLifeTimeTextTests {
             ("-1.5", NativeFigure.Meaning.level, "\u{2212}1.5 h", "\u{2212}1.5 hours"),
         ])
     func figureEnglish(hours: String, meaning: NativeFigure.Meaning, shown: String, spoken: String) throws {
-        let figure = try english.figure(time(hours), as: meaning)
+        let figure = try time(hours, meaning)
         #expect(figure.shown == shown)
         #expect(figure.spoken == spoken)
     }
@@ -106,33 +118,30 @@ struct LocalizerLifeTimeTextTests {
             ("72", NativeFigure.Meaning.level, "3\u{00A0}дн.", "3 дня"),
         ])
     func figureRussian(hours: String, meaning: NativeFigure.Meaning, shown: String, spoken: String) throws {
-        let figure = try russian.figure(time(hours), as: meaning)
+        let figure = try time(hours, meaning, in: russian)
         #expect(figure.shown == shown)
         #expect(figure.spoken == spoken)
     }
 
     @Test("An estimated English time gets an approximate mark on screen and the word About for VoiceOver")
-    func estimatedEnglish() {
-        let estimated = english.estimate((shown: "5 h", spoken: "5 hours"), if: true)
+    func estimatedEnglish() throws {
+        let estimated = try time("5", estimated: true)
         #expect(estimated.shown == "\u{2248}\u{00A0}5 h")
         #expect(estimated.spoken == "About 5 hours")
     }
 
     @Test("An estimated Russian time gets an approximate mark on screen and the word for VoiceOver")
-    func estimatedRussian() {
-        let estimated = russian.estimate((shown: "5 ч", spoken: "5\u{00A0}часов"), if: true)
+    func estimatedRussian() throws {
+        let estimated = try time("5", estimated: true, in: russian)
         #expect(estimated.shown == "\u{2248}\u{00A0}5 ч")
         #expect(estimated.spoken == "Примерно 5\u{00A0}часов")
     }
 
-    @Test("An exact time and a time that already has the approximate mark stay as they are")
-    func estimateKeepsTime() {
-        let exact = english.estimate((shown: "5 h", spoken: "5 hours"), if: false)
+    @Test("An exact time has no approximate mark")
+    func exactTime() throws {
+        let exact = try time("5")
         #expect(exact.shown == "5 h")
         #expect(exact.spoken == "5 hours")
-        let marked = english.estimate((shown: "\u{2248}\u{00A0}5 h", spoken: "About 5 hours"), if: true)
-        #expect(marked.shown == "\u{2248}\u{00A0}5 h")
-        #expect(marked.spoken == "About 5 hours")
     }
 
     @Test(
@@ -144,7 +153,7 @@ struct LocalizerLifeTimeTextTests {
             ("-60", "\u{2212}2.5 days of your life"), ("-1", "\u{2212}1 hour of your life"),
         ])
     func lifeOfYoursEnglish(hours: String, expected: String) throws {
-        #expect(try english.lifeOfYours(time(hours)) == expected)
+        #expect(try renderer(english).life(hours: ExactRational(ExactDecimal(hours))) == expected)
     }
 
     @Test(
@@ -156,6 +165,6 @@ struct LocalizerLifeTimeTextTests {
             ("-60", "\u{2212}2,5\u{00A0}дня вашей жизни"),
         ])
     func lifeOfYoursRussian(hours: String, expected: String) throws {
-        #expect(try russian.lifeOfYours(time(hours)) == expected)
+        #expect(try renderer(russian).life(hours: ExactRational(ExactDecimal(hours))) == expected)
     }
 }

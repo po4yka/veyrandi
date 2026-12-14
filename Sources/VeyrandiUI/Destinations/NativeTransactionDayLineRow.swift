@@ -14,7 +14,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private var selection: Int? { data.slot(of: query.day) }
-        private var quiet: Bool { hidden || figures.selected }
+        private var quiet: Bool { hidden || figures.showsTime }
 
         var body: some View {
             control

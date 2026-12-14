@@ -59,7 +59,7 @@ extension DifferenceCardContent {
             let named = sentences.compactMap { sentence -> DifferenceSentence? in
                 switch sentence {
                 case .largest(_, let amount, let estimated): .largest(probe, amount, estimated: estimated)
-                case .lifeLargest(_, let value, let estimated): .lifeLargest(probe, value, estimated: estimated)
+                case .lifeLargest(_, let value): .lifeLargest(probe, value)
                 default: nil
                 }
             }
@@ -111,8 +111,7 @@ extension DifferenceCardContent {
                 sentences = [
                     .lifeFlow(
                         income: totals.income == nil ? nil : life.income,
-                        expense: totals.expense == nil ? nil : life.expense,
-                        estimated: [totals.income?.isEstimated == true, totals.expense?.isEstimated == true])
+                        expense: totals.expense == nil ? nil : life.expense)
                 ]
             } else {
                 hero = .word(text("Unavailable"))
@@ -120,7 +119,7 @@ extension DifferenceCardContent {
             }
             if totals.expense != nil, let share = DifferenceSentence.largest(life.largest) {
                 sentences.append(share)
-                if case .lifeLargest(let named, _, _) = share { chip = named }
+                if case .lifeLargest(let named, _) = share { chip = named }
             }
             if totals.expense != nil, life.expense?.hours.isPositive == true { sentences.append(.reflection) }
         }
@@ -129,11 +128,11 @@ extension DifferenceCardContent {
             income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?, life: DifferenceTotals.Life?
         ) -> [DifferenceSentence] {
             let earned = income.map { side in
-                life?.income.map { DifferenceSentence.lifeSide($0, income: true, estimated: side.isEstimated) }
+                life?.income.map { DifferenceSentence.lifeSide($0, income: true) }
                     ?? .earned(side)
             }
             let spent = expense.map { side in
-                life?.expense.map { DifferenceSentence.lifeSide($0, income: false, estimated: side.isEstimated) }
+                life?.expense.map { DifferenceSentence.lifeSide($0, income: false) }
                     ?? .spent(side)
             }
             return [earned, spent].compactMap { $0 }
@@ -169,7 +168,7 @@ extension DifferenceCardContent {
             let figure: String
             switch hero {
             case .value(let value): figure = String(HeroFigure.parts(for: .amount(value), locale: locale).characters)
-            case .time(let value): figure = text.lifeTimeLong(value, signed: true)
+            case .time(let value): figure = value.spoken
             case .word(let word): figure = word
             case .hidden, .placeholder:
                 guard let status = statusText(text) else {

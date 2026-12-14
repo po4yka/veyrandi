@@ -36,30 +36,25 @@
 
         private var cost: NativeSubscriptionMonthCost { data.cost }
         private var plan: NativeSubscriptionPlan { data.plan }
-        private var times: [(shown: String, spoken: String)]? {
+        private var costTime: NativeCalendarCostTime? {
             guard cost.isComplete else { return nil }
-            let total = FigureEntry(
-                hours: data.hours.costTotal, money: cost.total.map { ExactRational($0.amount) }, as: .cost)
-            return figures.texts([total] + cost.rows.map(figure))
-        }
-
-        private func figure(_ row: NativeSubscriptionMonthCostRow) -> FigureEntry {
-            FigureEntry(row.amount, on: min(row.date, data.today), as: .cost)
+            return NativeCalendarCostTime(cost: cost, hours: data.hours.costRows, figures: figures)
         }
 
         private func time(_ row: NativeSubscriptionMonthCostRow) -> (shown: String, spoken: String)? {
-            if let index = cost.rows.firstIndex(where: { $0.id == row.id }) { return times.map { $0[index + 1] } }
-            return figures.text(figure(row))
+            costTime?.rows[row.id]
         }
 
         private var percents: [EntityID<Subscription>: Int] {
-            if times != nil { return data.hours.costShares ?? [:] }
+            if let costTime { return costTime.percents }
             return cost.rows.reduce(into: [:]) { result, row in result[row.id] = row.percent }
         }
 
+        private var ranked: [NativeSubscriptionMonthCostRow] { costTime?.order ?? cost.rows }
+
         private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
         private var rows: [NativeSubscriptionMonthCostRow] {
-            let all = cost.rows + cost.otherCurrency
+            let all = ranked + cost.otherCurrency
             return hidden ? all.sorted { $0.date < $1.date } : all
         }
         private var monthName: String {
@@ -73,12 +68,14 @@
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Localizer(locale: locale)("Subscriptions in \(monthName)"))
                             .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                        OverviewAmount(money: cost.isComplete ? cost.total : nil, prominent: true, time: times?.first)
-                            .accessibilityIdentifier("native.calendar.cost.total")
+                        OverviewAmount(
+                            money: cost.isComplete ? cost.total : nil, prominent: true, time: costTime?.total
+                        )
+                        .accessibilityIdentifier("native.calendar.cost.total")
                     }
                     .accessibilityElement(children: .combine)
                     if !hidden, !percents.isEmpty {
-                        NativeRankShareStrip(percents: cost.rows.compactMap { percents[$0.id] })
+                        NativeRankShareStrip(percents: ranked.compactMap { percents[$0.id] })
                     }
                     ForEach(rows) { row in
                         Button {
@@ -124,6 +121,45 @@
         }
     }
 
+    struct NativeCalendarCostTime {
+        let total: (shown: String, spoken: String)
+        let rows: [EntityID<Subscription>: (shown: String, spoken: String)]
+        let order: [NativeSubscriptionMonthCostRow]
+        let percents: [EntityID<Subscription>: Int]
+
+        init?(
+            cost: NativeSubscriptionMonthCost, hours: [EntityID<Subscription>: ExactRational],
+            figures: FigureRenderer
+        ) {
+            let all = cost.rows + cost.otherCurrency
+            let sum = cost.rows.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, hours[$1.id]) }
+            let entries =
+                [
+                    FigureEntry(
+                        hours: sum, money: cost.total.map { ExactRational($0.amount) }, as: .cost, estimated: false)
+                ]
+                + all.map {
+                    FigureEntry(
+                        hours: hours[$0.id], money: ExactRational($0.amount.amount), as: .cost, estimated: false)
+                }
+            guard let times = figures.times(entries) else { return nil }
+            let plotted = Array(times.dropFirst().prefix(cost.rows.count))
+            do {
+                let order = try FigureRenderer.order(plotted)
+                let shares = try PercentageAllocation.allocate(order.map { plotted[$0].hours }, scale: 0)
+                self.order = order.map { cost.rows[$0] }
+                percents = Dictionary(
+                    zip(self.order.map(\.id), shares?.compactMap { Int($0.canonicalString) } ?? [])
+                ) { first, _ in first }
+            } catch {
+                NativeFailureLog.record("calendar cost time", error)
+                return nil
+            }
+            total = times[0].text
+            rows = Dictionary(zip(all.map(\.id), times.dropFirst().map(\.text))) { first, _ in first }
+        }
+    }
+
     private struct NativeCalendarForecast: View {
         let plan: NativeSubscriptionPlan
         let hours: ExactRational?
@@ -135,7 +171,9 @@
 
         private var forecast: (shown: String, spoken: String)? {
             plan.isComplete
-                ? figures.text(FigureEntry(hours: hours, money: plan.total.map { ExactRational($0.amount) }, as: .cost))
+                ? figures.text(
+                    FigureEntry(
+                        hours: hours, money: plan.total.map { ExactRational($0.amount) }, as: .cost, estimated: false))
                 : nil
         }
 

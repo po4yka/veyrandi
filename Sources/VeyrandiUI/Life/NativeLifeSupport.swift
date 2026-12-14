@@ -23,7 +23,7 @@
                         Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                     } else if let value {
                         let shown = Localizer(locale: locale).money(value)
-                        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + shown).monospacedDigit()
+                        Text(verbatim: (estimated && !value.isZero ? "≈\u{00A0}" : "") + shown).monospacedDigit()
                     } else {
                         Text.shell(missing)
                     }

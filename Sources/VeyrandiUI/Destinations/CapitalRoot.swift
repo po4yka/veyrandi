@@ -161,7 +161,8 @@
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
                             caption: debtTimelines[plan.debt.id].flatMap(nextPayment),
                             time: value?.amount.flatMap {
-                                figures.text($0, on: snapshot?.capital.asOf, as: .level)
+                                figures.text(
+                                    $0, on: snapshot?.capital.asOf, as: .level, estimated: value?.isEstimated ?? false)
                             })
                     }
                     .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
@@ -197,7 +198,7 @@
             let text = Localizer(locale: locale)
             let count = timeline.steps.count
             let amount =
-                figures.text(step.amount, on: ledger.financialDay(referenceDate), as: .cost)?.shown
+                figures.text(step.amount, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)?.shown
                 ?? text.money(step.amount)
             switch (hidden, timeline.clears) {
             case (false, true): return text("Next \(amount) on \(date) · \(count) payments left")

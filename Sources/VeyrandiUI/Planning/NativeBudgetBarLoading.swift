@@ -28,7 +28,8 @@
 
         func body(content: Content) -> some View {
             let rates = currency?.value?.activeRates ?? []
-            let key = Key(basis: ledger.financialRead?.basis, today: today, rates: rates, lifeTime: figures.basis)
+            let key = Key(
+                basis: ledger.financialRead?.basis, today: today, rates: rates, lifeTime: figures.modelBasis)
             return content.task(id: key) {
                 await reload()
             }
@@ -40,7 +41,7 @@
                 return
             }
             let rates = currency?.value?.activeRates ?? []
-            let lifeTime = figures.basis
+            let lifeTime = figures.modelBasis
             let result = await offMainActor {
                 NativeBudgetBarShares.rows(read: read, today: today, rates: rates, lifeTime: lifeTime)
             }

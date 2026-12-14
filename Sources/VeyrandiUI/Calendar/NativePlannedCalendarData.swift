@@ -20,9 +20,8 @@
         let month: ExactRational?
         let handled: ExactRational?
         let stillToCome: ExactRational?
-        let costTotal: ExactRational?
         let forecast: ExactRational?
-        let costShares: [EntityID<Subscription>: Int]?
+        let costRows: [EntityID<Subscription>: ExactRational]
     }
 
     struct NativePlannedCalendarRequest: Sendable {
@@ -48,8 +47,9 @@
                 lifeTime: lifeTime)
         }
 
-        private func hours(_ parts: [(amount: Money, date: FinancialDate)]) -> ExactRational? {
-            guard let lifeTime else { return nil }
+        static func hours(
+            _ parts: [(amount: Money, date: FinancialDate)], lifeTime: NativeLifeTime, today: FinancialDate
+        ) -> ExactRational? {
             var sum: ExactRational? = .zero
             for part in parts {
                 let time = lifeTime.hours(
@@ -59,23 +59,20 @@
             return sum
         }
 
-        private func hours(_ items: [NativePlannedItem]) -> ExactRational? {
-            hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
+        static func rowHours(
+            _ rows: [NativeSubscriptionMonthCostRow], lifeTime: NativeLifeTime, today: FinancialDate
+        ) -> [EntityID<Subscription>: ExactRational] {
+            rows.reduce(into: [:]) { result, row in
+                result[row.id] = hours(row.charges.map { ($0.amount, $0.date) }, lifeTime: lifeTime, today: today)
+            }
         }
 
-        private func shares(_ rows: [NativeSubscriptionMonthCostRow]) -> [EntityID<Subscription>: Int]? {
-            let values = rows.compactMap { hours([($0.amount, $0.date)]) }
-            let allocated: [ExactDecimal]?
-            do {
-                allocated = values.count == rows.count ? try PercentageAllocation.allocate(values, scale: 0) : nil
-            } catch {
-                NativeFailureLog.record("calendar cost shares", error)
-                return nil
-            }
-            guard let percents = allocated else { return nil }
-            let counts = percents.compactMap { Int($0.canonicalString) }
-            guard counts.count == rows.count else { return nil }
-            return Dictionary(zip(rows.map(\.id), counts)) { first, _ in first }
+        private func hours(_ parts: [(amount: Money, date: FinancialDate)]) -> ExactRational? {
+            lifeTime.flatMap { Self.hours(parts, lifeTime: $0, today: today) }
+        }
+
+        private func hours(_ items: [NativePlannedItem]) -> ExactRational? {
+            hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
         func calculate() throws -> NativePlannedCalendarData {
@@ -90,9 +87,9 @@
             let pending = items.filter { !$0.isHandled(asOf: today) }
             let summed = NativePlannedHours(
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
-                costTotal: hours(cost.rows.map { ($0.amount, $0.date) }),
                 forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
-                costShares: shares(cost.rows))
+                costRows: lifeTime.map { Self.rowHours(cost.rows + cost.otherCurrency, lifeTime: $0, today: today) }
+                    ?? [:])
             return .init(
                 today: today, items: items,
                 month: try NativePlannedCalendar.month(month, items: items, firstWeekday: firstWeekday),

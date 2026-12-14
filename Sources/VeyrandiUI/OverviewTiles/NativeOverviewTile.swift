@@ -143,7 +143,7 @@
                     liabilityChange(change)
                 }
                 if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost)
+                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost, estimated: false)
                     let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
                     let day = date.formatted(.dateTime.locale(locale).day().month())
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -202,9 +202,10 @@
 
     extension NativeOverviewTile {
         private var weekTimes: WeekTimes? {
-            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
+            guard kind == .week, snapshot.week.total != nil, figures.showsTime else { return nil }
             return Self.weekTimes(
-                basis.expense(snapshot.week.life), basis.expense(snapshot.week.previousLife),
+                figures.measure { $0.expense(snapshot.week.life) },
+                figures.measure { $0.expense(snapshot.week.previousLife) },
                 money: (snapshot.week.total?.value, snapshot.week.change?.value),
                 estimates: snapshot.week.estimates, figures: figures)
         }
@@ -226,11 +227,14 @@
             }
         }
 
-        var topSpending: (category: NativeOverviewCategory, time: NativeLifeTimeValue?)? {
+        var topSpending: (category: NativeOverviewCategory, time: FigureTime?)? {
             let money = snapshot.week.categories
-            if let flow = figures.basis?.expense(snapshot.week.life),
-                let top = figures.ranked(money, hours: money.map { $0.hours(in: flow.categories, among: money) })?.first
-            {
+            let top = figures.ranked(money) { basis in
+                basis.expense(snapshot.week.life).map { flow in
+                    money.map { $0.hours(in: flow.categories, among: money) }
+                }
+            }
+            if let top = top?.first {
                 return (top.category, top.time)
             }
             return money.first.map { ($0, nil) }
@@ -240,10 +244,7 @@
             guard kind == .topSpending, let top = topSpending, let time = top.time, !top.category.isOther else {
                 return nil
             }
-            return figures.text(
-                FigureEntry(
-                    hours: time.hours, money: top.category.amount.value, as: .cost,
-                    estimated: top.category.isEstimated))
+            return time.text
         }
 
         private var emptySentence: LocalizedStringKey? {

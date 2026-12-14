@@ -9,6 +9,15 @@
         @Binding var selected: FinancialDate?
         let firstWeekday: Int
         let now: Date
+        @Figures private var figures
+
+        static func times(
+            _ model: NativeCalendarMonth, figures: FigureRenderer
+        ) -> [FinancialDate: (shown: String, spoken: String)] {
+            let shown = model.days.filter { day in day.spending.map { OverviewPresentation.money($0) != nil } == true }
+            guard let times = figures.spending(shown.map { ($0.life, $0.spending, $0.estimated) }) else { return [:] }
+            return Dictionary(uniqueKeysWithValues: zip(shown.map(\.date), times.map(\.text)))
+        }
 
         private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 4), count: 7) }
 
@@ -16,8 +25,11 @@
             LazyVGrid(columns: columns, spacing: 4) {
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
+                let times = Self.times(model, figures: figures)
                 ForEach(model.days, id: \.date) { day in
-                    NativeCalendarCell(day: day, isSelected: day.date == selected, now: now) { selected = day.date }
+                    NativeCalendarCell(day: day, time: times[day.date], isSelected: day.date == selected, now: now) {
+                        selected = day.date
+                    }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -27,16 +39,12 @@
 
     private struct NativeCalendarCell: View {
         let day: NativeCalendarDay
+        let time: (shown: String, spoken: String)?
         let isSelected: Bool
         let now: Date
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Figures private var figures
-
-        private var time: (shown: String, spoken: String)? {
-            money == nil ? nil : figures.spending(day.life, money: day.spending, estimated: day.estimated)
-        }
 
         private var money: Money? {
             guard let spending = day.spending, !spending.value.isZero else { return nil }
@@ -96,6 +104,7 @@
         var leave: (@escaping () -> Void) -> Void = { $0() }
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Figures private var figures
 
         private var events: [LedgerEvent] {
@@ -104,17 +113,39 @@
                 .sorted { day.eventIDs.firstIndex(of: $0.id) ?? 0 < day.eventIDs.firstIndex(of: $1.id) ?? 0 }
         }
 
+        private var total: (shown: String, spoken: String)? {
+            guard OverviewPresentation.money(day.spending) != nil else { return nil }
+            return figures.spending(day.life, money: day.spending, estimated: day.estimated)
+        }
+
+        private var rowsFollow: Bool {
+            Self.rowsFollow(events, refunds: ledger?.lifeTimeRefunds, figures: figures)
+        }
+
+        static func rowsFollow(
+            _ events: [LedgerEvent], refunds: NativeLifeTimeRefunds?, figures: FigureRenderer
+        ) -> Bool {
+            do {
+                let entries = try events.flatMap { event in
+                    try event.components.compactMap { try NativeTransactionRow.entry($0, in: event, refunds: refunds) }
+                }
+                return entries.isEmpty || figures.times(entries) != nil
+            } catch {
+                NativeFailureLog.record("calendar day time", error)
+                return false
+            }
+        }
+
         var body: some View {
+            let time = figures.showsTime && (day.isFuture || total != nil) && rowsFollow
             Section {
                 if !day.isFuture {
                     HStack {
                         Text.shell("Day total")
                         Spacer()
-                        let money = OverviewPresentation.money(day.spending)
                         OverviewAmount(
-                            money: money, estimated: day.estimated,
-                            time: money == nil
-                                ? nil : figures.spending(day.life, money: day.spending, estimated: day.estimated))
+                            money: OverviewPresentation.money(day.spending), estimated: day.estimated,
+                            time: time ? total : nil)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")
@@ -132,6 +163,7 @@
                         }
                     } label: {
                         NativeTransactionRow(event: event, showsDate: false).contentShape(Rectangle())
+                            .environment(\.lifeTimeUnit, time)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.calendar.record.\(event.id.rawValue.uuidString)")

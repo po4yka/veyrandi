@@ -121,7 +121,8 @@
                 ForEach(Array(payoff.rows.enumerated()), id: \.offset) { _, row in
                     let time =
                         keepsMoney
-                        ? nil : figures.text(row.total, on: ledger.financialDay(referenceDate), as: .cost)
+                        ? nil
+                        : figures.text(row.total, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)
                     LabeledContent {
                         Text(verbatim: time?.shown ?? Localizer(locale: locale).money(row.total)).monospacedDigit()
                             .foregroundStyle(Color.primary)

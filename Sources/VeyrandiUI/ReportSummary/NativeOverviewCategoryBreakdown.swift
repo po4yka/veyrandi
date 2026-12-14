@@ -36,7 +36,7 @@
     }
 
     extension FigureRenderer {
-        typealias Ranked = [(category: NativeOverviewCategory, time: NativeLifeTimeValue)]
+        typealias Ranked = [(category: NativeOverviewCategory, time: FigureTime)]
 
         func breakdown(
             _ categories: [NativeOverviewCategory], life: [EntityID<VeyrandiCore.Category>?: ExactRational]
@@ -63,7 +63,7 @@
         @State private var sweep = 0
         @Namespace private var plate
         private let grouped: [NativeOverviewCategory]
-        private let times: [NativeOverviewCategoryKey: NativeLifeTimeValue]?
+        private let times: [NativeOverviewCategoryKey: FigureTime]?
 
         init(
             categories: [NativeOverviewCategory], fullList: Bool = false,
@@ -280,26 +280,17 @@
 
         private func spoken(_ category: NativeOverviewCategory) -> String {
             let text = Localizer(locale: locale)
-            if let value = time(category),
-                let time = figures.text(
-                    FigureEntry(
-                        hours: value.hours, money: category.amount.value, as: .level, estimated: category.isEstimated))
-            {
-                return time.spoken
-            }
+            if let time = time(category) { return time.spoken }
             guard let money = amount(category) else { return text("Unavailable") }
             return OverviewPresentation.spoken(money, estimated: category.isEstimated, locale: locale)
         }
 
-        @ViewBuilder private func figure(_ category: NativeOverviewCategory) -> some View {
-            if let value = time(category) {
-                LumenTimeText(value: value, size: .row, estimated: category.isEstimated, signed: false)
-            } else {
-                LumenMoneyText(money: amount(category), size: .row, estimated: category.isEstimated)
-            }
+        private func figure(_ category: NativeOverviewCategory) -> some View {
+            LumenMoneyText(
+                money: amount(category), size: .row, estimated: category.isEstimated, time: time(category)?.text)
         }
 
-        private func time(_ category: NativeOverviewCategory) -> NativeLifeTimeValue? {
+        private func time(_ category: NativeOverviewCategory) -> FigureTime? {
             times?[category.selectionKey]
         }
     }

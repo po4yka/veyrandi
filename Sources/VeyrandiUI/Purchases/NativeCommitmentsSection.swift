@@ -97,15 +97,17 @@
         private func capAmount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
             shown: String, spoken: String
         ) {
-            if let time = figures.text(FigureEntry(hours: hours, money: ExactRational(money.amount), as: meaning)) {
+            if let time = figures.text(
+                FigureEntry(hours: hours, money: ExactRational(money.amount), as: meaning, estimated: false))
+            {
                 return time
             }
             return (text.money(money), text.money(money))
         }
 
         private func capTime(_ status: NativeCapStatus) -> NativeCapTime? {
-            guard let basis = figures.basis, let today = ledger.financialDay(referenceDate) else { return nil }
-            return status.time(in: basis, today: today)
+            guard let today = ledger.financialDay(referenceDate) else { return nil }
+            return figures.measure { $0.cap(status, today: today) }
         }
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {

@@ -58,7 +58,7 @@
 
         @ViewBuilder private func shown(_ balance: Money, on date: FinancialDate) -> some View {
             let text = Localizer(locale: locale)
-            if let time = figures.text(balance, on: date, as: .level) {
+            if let time = figures.text(balance, on: date, as: .level, estimated: false) {
                 Text(verbatim: text("\(time.shown) stored"))
                     .font(lumen ? Lumen.figureFont(17, weight: .semibold, relativeTo: .body) : .body)
                     .monospacedDigit()

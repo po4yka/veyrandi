@@ -10,7 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.accessibilityReduceMotion) private var reduced
         @State private var amount = ""
@@ -165,24 +165,16 @@
             return .value(value)
         }
 
-        private var lifeTimeValue: NativeLifeTimeValue? {
-            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
-            do {
-                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
-                return money.isNegative ? nil : lifeTime?.value(of: money, on: today)
-            } catch { return nil }
-        }
-
         @ViewBuilder private var lifeTimeLine: some View {
-            if let value = lifeTimeValue {
+            if let time = lifeTime {
                 Section {
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                        Text(verbatim: time.ofYourLife).monospacedDigit()
                     } label: {
                         Text.shell("Time")
                     }
                     .accessibilityIdentifier("native.converter.lifeTime")
-                    NativeLifeShareText(hours: value.hours)
+                    NativeLifeShareText(hours: time.hours)
                 }
             }
         }
@@ -273,6 +265,23 @@
         private var rateText: String {
             let decimal = value.sixDigitRateText ?? "?"
             return decimal.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+        }
+    }
+
+    extension NativeConverterSheet {
+        private var lifeTime: FigureTime? {
+            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
+            do {
+                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
+                guard !money.isNegative else { return nil }
+                return figures.lifeBlock { basis in
+                    FigureBlock(entries: [
+                        FigureEntry(
+                            hours: basis.hours(money, on: today), money: ExactRational(money.amount),
+                            as: .level, estimated: false)
+                    ])
+                }?.first
+            } catch { return nil }
         }
     }
 #endif

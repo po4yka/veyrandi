@@ -16,9 +16,11 @@
         }
 
         private var life: [EntityID<VeyrandiCore.Category>?: ExactRational]? {
-            guard let basis = figures.basis else { return nil }
-            guard weekly else { return NativeOverviewReadoutTime(snapshot, basis: basis)?.categories() ?? [:] }
-            return basis.expense(snapshot.week.life)?.categories ?? [:]
+            guard figures.showsTime else { return nil }
+            guard weekly else {
+                return figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?.categories() ?? [:]
+            }
+            return figures.measure { $0.expense(snapshot.week.life) }?.categories ?? [:]
         }
 
         private var scope: OverviewRoute.Scope { weekly ? .week : .month }

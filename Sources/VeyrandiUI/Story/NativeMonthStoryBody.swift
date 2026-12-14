@@ -4,29 +4,45 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeMonthStoryHours: Hashable, Sendable {
+    struct NativeMonthStoryHours: Hashable, Sendable, FigureModel {
         let income: ExactRational?
         let spending: ExactRational?
         let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
         let weeks: [Int: ExactRational]
 
-        init(story: NativeMonthStory, parts: NativeLifeTimeReportParts, lifeTime: NativeLifeTime) {
-            let flow = lifeTime.flow(parts.parts)
+        init(story: NativeMonthStory, parts: NativeLifeTimeReportParts, basis: FigureBasis) {
+            let flow = basis.flow(parts.parts)
             income = parts.incomeComplete ? flow.income : nil
             spending = parts.expenseComplete ? flow.expense : nil
             categories = parts.expenseComplete ? flow.categories : [:]
             var weeks: [Int: ExactRational] = [:]
             for week in story.weeks where week.covered && parts.expenseComplete {
                 let inWeek = parts.parts.filter { $0.kind != .income && week.dates.contains($0.date) }
-                weeks[week.firstDay] = lifeTime.flow(inWeek).expense
+                weeks[week.firstDay] = basis.flow(inWeek).expense
             }
             self.weeks = weeks
+        }
+
+        func busiest(_ story: NativeMonthStory) throws -> NativeMonthStory.Week? {
+            var best: (week: NativeMonthStory.Week, hours: ExactRational)?
+            for week in story.weeks where week.covered {
+                guard let value = weeks[week.firstDay], value.isPositive else { continue }
+                guard let current = best else {
+                    best = (week, value)
+                    continue
+                }
+                let order = try value.compared(to: current.hours)
+                let more = try week.spending.value.compared(to: current.week.spending.value) == .orderedDescending
+                if order == .orderedDescending || (order == .orderedSame && more) { best = (week, value) }
+            }
+            return best?.week
         }
     }
 
     struct NativeMonthStoryLife: Hashable {
         let parts: NativeLifeTimeReportParts
         let estimated: Bool
+        var incomeEstimated = false
         var hours: NativeMonthStoryHours?
     }
 
@@ -34,18 +50,23 @@
         let story: NativeMonthStory
         var life: NativeMonthStoryLife?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeAnalytics) private var analytics
         @Figures private var figures
         @Environment(ShellState.self) private var shell: ShellState?
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
-        private var flowTimes: [(shown: String, spoken: String)]? {
+        private var flowTimes: [(shown: String, spoken: String)]? { flowFigures?.map(\.text) }
+
+        private var flowFigures: [FigureTime]? {
             life?.hours.flatMap {
-                figures.texts([
-                    FigureEntry(hours: $0.income, money: story.income.value, as: .income),
-                    FigureEntry(hours: $0.spending, money: story.spending.value, as: .level),
+                figures.times([
+                    FigureEntry(
+                        hours: $0.income, money: story.income.value, as: .income,
+                        estimated: life?.incomeEstimated == true || OverviewPresentation.wasRounded(story.income)),
+                    FigureEntry(
+                        hours: $0.spending, money: story.spending.value, as: .level,
+                        estimated: spendingEstimated(story.spending)),
                 ])
             }
         }
@@ -68,7 +89,7 @@
             life?.hours.flatMap { hours in
                 figures.text(
                     FigureEntry(
-                        hours: hours.categories[top.categoryID], money: top.amount.value, as: .cost,
+                        hours: hours.categories[top.categoryID], money: top.amount.value, as: .level,
                         estimated: top.isEstimated))
             }
         }
@@ -86,8 +107,26 @@
             let covered = story.weeks.filter(\.covered)
             guard let weeks = life?.hours?.weeks, weeks.count == covered.count else { return nil }
             return figures.texts(
-                covered.map { FigureEntry(hours: weeks[$0.firstDay], money: $0.spending.value, as: .level) }
+                covered.map {
+                    FigureEntry(
+                        hours: weeks[$0.firstDay], money: $0.spending.value, as: .level,
+                        estimated: spendingEstimated($0.spending))
+                }
             ).map { Dictionary(uniqueKeysWithValues: zip(covered.map(\.firstDay), $0)) }
+        }
+
+        private func spendingEstimated(_ quantity: ExactQuantity) -> Bool {
+            life?.estimated == true || OverviewPresentation.wasRounded(quantity)
+        }
+
+        private var busiestWeek: NativeMonthStory.Week? {
+            guard let hours = life?.hours, weekTimes != nil else { return story.busiestWeek }
+            do {
+                return try hours.busiest(story)
+            } catch {
+                NativeFailureLog.record("story busiest week", error)
+                return nil
+            }
         }
 
         private func span(_ quantity: ExactQuantity, time: (shown: String, spoken: String)? = nil) -> Text {
@@ -105,7 +144,7 @@
             {
                 category(top, percent: percent, among: time ?? story.categories, inTime: time != nil)
             }
-            if let week = story.busiestWeek { busiest(week) }
+            if let week = busiestWeek { busiest(week) }
             if story.daysLeft > 0 { coverage }
             sources
         }
@@ -128,7 +167,7 @@
                 }
                 .padding(.vertical, 8)
                 .accessibilityIdentifier("native.story.daysCovered")
-                if let week = story.busiestWeek {
+                if let week = busiestWeek {
                     Divider()
                     NavigationLink {
                         NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")
@@ -156,30 +195,51 @@
             .foregroundStyle(.primary)
         }
 
-        private var cost: NativeLifeTimeValue? {
-            guard let life, let hours = lifeTime?.expense(life.parts)?.expense, hours.isPositive else { return nil }
-            return NativeLifeTimeValue.shown(hours)
+        private var cost: FigureWords? {
+            guard let hours = life?.hours?.spending, hours.isPositive else { return nil }
+            return figures.life(
+                FigureEntry(
+                    hours: hours, money: story.spending.value, as: .level, estimated: life?.estimated == true))
         }
 
-        private func lifeSection(_ value: NativeLifeTimeValue) -> some View {
-            let spent = localizer.lifeOfYours(value)
-            let sentence =
-                life?.estimated == true
-                ? localizer("You spent an estimated \(spent).") : localizer("You spent \(spent).")
-            var styled = AttributedString(sentence + " " + localizer("Was it worth the time?"))
-            if let range = styled.range(of: spent) { styled[range].foregroundColor = Color.primary }
+        private func lifeSection(_ spent: FigureWords) -> some View {
+            let question = localizer("Was it worth the time?")
+            var styled = AttributedString(localizer("You spent \(spent.shown).") + " " + question)
+            if let range = styled.range(of: spent.shown) { styled[range].foregroundColor = Color.primary }
             return Text(styled).monospacedDigit().modifier(NativeStoryParagraph())
+                .accessibilityLabel(localizer("You spent \(spent.spoken).") + " " + question)
                 .accessibilityIdentifier("native.story.lifeTime")
+        }
+    }
+
+    extension NativeStoryBody {
+        @ViewBuilder private var flowSentence: some View {
+            if let times = flowFigures, times.count == 2 {
+                let (earned, spent) = (emphasis(times[0].phrase.shown), emphasis(times[1].phrase.shown))
+                Text(
+                    "You earned the equivalent of \(earned) and spent \(spent).",
+                    bundle: VeyrandiTypography.localizationBundle
+                )
+                .accessibilityLabel(Self.flowLabel(times, locale: locale))
+            } else {
+                Text(
+                    "You earned \(span(story.income)) and spent \(span(story.spending)).",
+                    bundle: VeyrandiTypography.localizationBundle)
+            }
+        }
+
+        static func flowLabel(_ times: [FigureTime], locale: Locale) -> String {
+            let (earned, spent) = (times[0].phrase.spoken, times[1].phrase.spoken)
+            return Localizer(locale: locale)("You earned the equivalent of \(earned) and spent \(spent).")
+        }
+
+        private func emphasis(_ text: String) -> Text {
+            Text(verbatim: text).foregroundStyle(Color.primary).monospacedDigit()
         }
 
         private var flow: some View {
-            let spent = span(story.spending, time: flowTimes?.last)
-            return VStack(alignment: .leading, spacing: 12) {
-                Text(
-                    "You earned \(span(story.income, time: flowTimes?.first)) and spent \(spent).",
-                    bundle: VeyrandiTypography.localizationBundle
-                )
-                .modifier(NativeStoryParagraph())
+            VStack(alignment: .leading, spacing: 12) {
+                flowSentence.modifier(NativeStoryParagraph()).accessibilityIdentifier("native.story.flow")
                 NativeStoryFlowTracks(story: story, time: flowTime)
                 NativeStorySourceRow(
                     title: Text.shell("Income"), count: story.incomeRecords, amount: story.income,

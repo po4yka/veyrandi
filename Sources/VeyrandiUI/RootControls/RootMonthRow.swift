@@ -23,7 +23,7 @@
             else { return nil }
             return .init(
                 read: read, reportingCurrency: reporting, rates: preferences.activeRates, today: today,
-                months: months, locale: locale, basis: figures.basis)
+                months: months, locale: locale, figures: figures)
         }
 
         private var months: [NativeStoryMonth] {

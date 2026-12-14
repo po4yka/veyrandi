@@ -79,24 +79,23 @@
         private let changes: [EntityID<Subscription>: [FinancialDate: Entry]]
 
         init?(stream: NativeSubscriptionStream, today: FinancialDate, figures: FigureRenderer) {
-            guard figures.basis != nil else { return nil }
-            func entry(_ money: Money, _ date: FinancialDate) -> Entry? {
-                let day = min(date, today)
-                guard let hours = figures.hours(money, on: day),
-                    let text = figures.text(money, on: day, as: .cost)
-                else { return nil }
-                return Entry(hours: hours, shown: text.shown, spoken: text.spoken)
-            }
+            guard figures.showsTime else { return nil }
+            let rows = stream.rows
+            let block =
+                rows.flatMap(\.charges).map {
+                    FigureEntry($0.amount, on: min($0.date, today), as: .cost, estimated: false)
+                }
+                + rows.flatMap(\.priceChanges).map {
+                    FigureEntry($0.price, on: min($0.day, today), as: .cost, estimated: false)
+                }
+            guard let plotted = figures.plot(block) else { return nil }
+            var points = plotted.map { Entry(hours: $0.hours, shown: $0.time.shown, spoken: $0.time.spoken) }[...]
             var charges: [String: Entry] = [:]
             var changes: [EntityID<Subscription>: [FinancialDate: Entry]] = [:]
-            for row in stream.rows {
-                for charge in row.charges {
-                    guard let value = entry(charge.amount, charge.date) else { return nil }
-                    charges[charge.id] = value
-                }
+            for charge in rows.flatMap(\.charges) { charges[charge.id] = points.removeFirst() }
+            for row in rows {
                 for mark in row.priceChanges {
-                    guard let value = entry(mark.price, mark.day) else { return nil }
-                    changes[row.subscriptionID, default: [:]][mark.day] = value
+                    changes[row.subscriptionID, default: [:]][mark.day] = points.removeFirst()
                 }
             }
             self.charges = charges

@@ -40,13 +40,15 @@
                 .accessibilityLabel(text(spoken: true))
         }
 
-        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, in basis: NativeLifeTime?)
+        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, figures: FigureRenderer)
             -> NativeBudgetTime?
         {
-            guard let basis, let time = lead.pace.shownTime(in: basis, today: lead.through),
-                day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
-            else { return nil }
-            return time
+            figures.measure { basis in
+                guard let time = basis.budget(lead.pace, today: lead.through),
+                    day.map({ basis.budget(lead.pace, today: lead.through, after: $0) != nil }) ?? true
+                else { return nil }
+                return time
+            }
         }
 
         private func text(spoken: Bool) -> Text {
@@ -64,15 +66,18 @@
             }
             var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
             var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
-            if let time = Self.time(lead, day: selected, in: figures.basis) {
-                let entries = [
-                    FigureEntry(hours: time.spent, money: lead.spent.exact.value, as: .level),
-                    FigureEntry(hours: time.limit, money: lead.limit.exact.value, as: .level),
-                ]
-                if let values = figures.values(entries), let texts = figures.texts(entries) {
-                    spent = figure(texts[0].spoken, lead.spent.isEstimated)
-                    limit = figure(money.lifeTimeLimit(values[1]), lead.limit.isEstimated)
-                }
+            if let time = Self.time(lead, day: selected, figures: figures),
+                let times = figures.times([
+                    FigureEntry(
+                        hours: time.spent, money: lead.spent.exact.value, as: .level,
+                        estimated: lead.spent.isEstimated),
+                    FigureEntry(
+                        hours: time.limit, money: lead.limit.exact.value, as: .level,
+                        estimated: lead.limit.isEstimated),
+                ])
+            {
+                spent = span(spoken ? times[0].phrase.spoken : times[0].phrase.shown)
+                limit = span(spoken ? times[1].limit.spoken : times[1].limit.shown)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)
@@ -167,22 +172,17 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
-            if let time = figures.trip(trip, projection, today: today),
-                let left = NativeLifeTime.difference(time.limit, time.spent)
-            {
-                guard
-                    let shown = figures.text(
-                        FigureEntry(hours: left, money: ExactRational(difference.amount), as: .cost))?.shown
-                else { return nil }
+            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
+            if let left = figures.trip(trip, projection, today: today, estimated: estimated)?.left {
+                let shown = left.shown
                 if left.isZero { return Text("Spending matches the plan.", bundle: bundle) }
-                if left.isNegative {
+                if left.hours.isNegative {
                     return Text("Spending is \(span(shown, estimated: false)) over the plan.", bundle: bundle)
                 }
                 return trip.isClosed
                     ? Text("Spending stayed \(span(shown, estimated: false)) under the plan.", bundle: bundle)
                     : Text("\(span(shown, estimated: false)) of the plan is left.", bundle: bundle)
             }
-            let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }
             if difference.isNegative {

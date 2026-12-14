@@ -75,10 +75,13 @@
         private func label(_ lead: NativePlanningLead) -> String {
             guard !hidden, let amount = lead.remaining ?? lead.pace.overBy else { return name }
             let over = lead.remaining == nil
-            let hours = figures.basis.flatMap { lead.pace.shownTime(in: $0, today: lead.through)?.left }
-            let time = NativeBudgetPaceText.status(
-                hours, money: NativeBudgetPaceText.signed(amount, over: over),
-                estimated: amount.isEstimated, figures: figures)
+            let time = figures.block({ basis in
+                FigureBlock(entries: [
+                    NativeBudgetPaceText.margin(
+                        basis.budget(lead.pace, today: lead.through)?.left,
+                        money: NativeBudgetPaceText.signed(amount, over: over), estimated: amount.isEstimated)
+                ])
+            })?.first.map { NativeBudgetPaceText.status($0, over: over, locale: locale) }
             let status =
                 over
                 ? NativeBudgetPaceText.over(amount, locale: locale, spoken: true)
@@ -95,19 +98,24 @@
         @Environment(\.locale) private var locale
         @Figures private var figures
 
-        private var timeLeft: ExactRational? {
-            guard let basis = figures.basis else { return nil }
-            guard let day else { return lead.pace.shownTime(in: basis, today: lead.through)?.left }
-            return lead.pace.shownTime(in: basis, today: lead.through, after: day)?.left
-        }
         private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
             day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
         }
         private var time: (shown: String, spoken: String)? {
-            figures.text(
-                FigureEntry(
-                    hours: timeLeft, money: NativeBudgetPaceText.signed(figure, over: isOver), as: .cost))
+            figures.block({ basis in
+                let left =
+                    if let day {
+                        basis.budget(lead.pace, today: lead.through, after: day)?.left
+                    } else {
+                        basis.budget(lead.pace, today: lead.through)?.left
+                    }
+                return FigureBlock(entries: [
+                    FigureEntry(
+                        hours: left, money: NativeBudgetPaceText.signed(figure, over: isOver), as: .cost,
+                        estimated: figure?.isEstimated == true)
+                ])
+            })?.first?.text
         }
 
         var body: some View {
@@ -145,17 +153,18 @@
 
         var body: some View {
             if !hidden, !pace.isOver, let even = pace.even, let amount = even.amount {
+                let time = times(amount, even.status)
                 Group {
                     if textSize.isAccessibilitySize {
-                        stacked(amount, even.status)
+                        stacked(amount, even.status, time)
                     } else {
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                evenText(amount).fixedSize()
+                                evenText(amount, time?.even).fixedSize()
                                 Spacer(minLength: 8)
-                                aheadText(even.status).fixedSize()
+                                aheadText(even.status, time?.ahead).fixedSize()
                             }
-                            stacked(amount, even.status)
+                            stacked(amount, even.status, time)
                         }
                     }
                 }
@@ -165,26 +174,40 @@
             }
         }
 
-        private func stacked(_ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status) -> some View {
+        private func stacked(
+            _ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status,
+            _ time: (even: FigureTime, ahead: FigureTime?)?
+        ) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                evenText(amount)
-                aheadText(status)
+                evenText(amount, time?.even)
+                aheadText(status, time?.ahead)
             }
         }
 
-        private var times: (even: ExactRational, ahead: ExactRational?)? {
+        private func times(
+            _ amount: NativeBudgetFigure, _ status: NativeBudgetEvenPace.Status
+        ) -> (even: FigureTime, ahead: FigureTime?)? {
             guard let today = pace.today else { return nil }
-            return figures.basis.flatMap { pace.evenTime(in: $0, today: today) }
+            let excess: NativeBudgetFigure? = if case .ahead(let excess) = status { excess } else { nil }
+            guard
+                let times = figures.block({ basis in
+                    guard let time = basis.even(pace, today: today) else { return nil }
+                    let even = FigureEntry(
+                        hours: time.even, money: amount.exact.value, as: .level, estimated: amount.isEstimated,
+                        phrase: true)
+                    let ahead = excess.map {
+                        FigureEntry(
+                            hours: time.ahead, money: $0.exact.value, as: .level, estimated: $0.isEstimated,
+                            phrase: true)
+                    }
+                    return FigureBlock(entries: [even] + (ahead.map { [$0] } ?? []))
+                })
+            else { return nil }
+            return (times[0], times.count > 1 ? times[1] : nil)
         }
 
-        private func evenText(_ amount: NativeBudgetFigure) -> some View {
+        private func evenText(_ amount: NativeBudgetFigure, _ time: FigureTime?) -> some View {
             let localizer = Localizer(locale: locale)
-            let time = times.flatMap {
-                figures.text(
-                    FigureEntry(
-                        hours: $0.even, money: amount.exact.value, as: .level, estimated: amount.isEstimated,
-                        phrase: true))
-            }
             let shown = time.map { localizer("Even pace: \($0.shown)") }
             let spoken = time.map { localizer("Even pace: \($0.spoken)") }
             return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
@@ -193,18 +216,13 @@
                     Text(verbatim: spoken ?? NativeBudgetPaceText.evenPace(amount, locale: locale, spoken: true)))
         }
 
-        @ViewBuilder private func aheadText(_ status: NativeBudgetEvenPace.Status) -> some View {
+        @ViewBuilder private func aheadText(_ status: NativeBudgetEvenPace.Status, _ time: FigureTime?) -> some View {
             if case .ahead(let excess) = status {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(Lumen.warning)
                         .accessibilityHidden(true)
                     let localizer = Localizer(locale: locale)
-                    let excessTime = times?.ahead.flatMap {
-                        figures.text(
-                            FigureEntry(
-                                hours: $0, money: excess.exact.value, as: .level, estimated: excess.isEstimated,
-                                phrase: true))
-                    }
+                    let excessTime = time
                     Text(
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)

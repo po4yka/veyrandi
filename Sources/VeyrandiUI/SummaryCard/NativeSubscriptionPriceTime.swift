@@ -12,14 +12,14 @@ struct NativeSubscriptionPriceTime {
     private let entries: [FinancialDate: Entry]
 
     init?(steps: NativeSubscriptionPriceSteps, figures: FigureRenderer) {
-        guard figures.basis != nil else { return nil }
+        guard figures.showsTime else { return nil }
+        let block = steps.steps.map {
+            FigureEntry($0.amount, on: min($0.start, steps.today), as: .cost, estimated: false)
+        }
+        guard let points = figures.plot(block) else { return nil }
         var entries: [FinancialDate: Entry] = [:]
-        for step in steps.steps {
-            let day = min(step.start, steps.today)
-            guard let hours = figures.hours(step.amount, on: day),
-                let text = figures.text(step.amount, on: day, as: .cost)
-            else { return nil }
-            entries[step.start] = Entry(hours: hours, shown: text.shown, spoken: text.spoken)
+        for (step, point) in zip(steps.steps, points) {
+            entries[step.start] = Entry(hours: point.hours, shown: point.time.shown, spoken: point.time.spoken)
         }
         self.entries = entries
         axis = NativeChartTimeAxis(largest: entries.values.map(\.hours))

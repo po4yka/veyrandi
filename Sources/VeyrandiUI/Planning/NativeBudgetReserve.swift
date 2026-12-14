@@ -78,16 +78,22 @@
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
             if let today = ledger?.financialDay(referenceDate),
-                let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
-                let spent = figures.text(
-                    FigureEntry(
-                        hours: time.spent, money: day.cumulative.value, as: .level,
-                        estimated: day.cumulativeFigure.isEstimated, phrase: true)),
-                let margin = NativeBudgetPaceText.status(
-                    time.left, money: NativeBudgetPaceText.signed(pace.margin(after: day), over: day.isOver),
-                    estimated: pace.margin(after: day)?.isEstimated == true, figures: figures)
+                let times = figures.block({ basis in
+                    guard let time = basis.budget(pace, today: today, after: day) else { return nil }
+                    let left = time.left
+                    let margin = pace.margin(after: day)
+                    return FigureBlock(entries: [
+                        FigureEntry(
+                            hours: time.spent, money: day.cumulative.value, as: .level,
+                            estimated: day.cumulativeFigure.isEstimated, phrase: true),
+                        NativeBudgetPaceText.margin(
+                            left, money: NativeBudgetPaceText.signed(margin, over: day.isOver),
+                            estimated: margin?.isEstimated == true),
+                    ])
+                })
             {
-                return [date, spent.spoken, margin.spoken].joined(separator: ", ")
+                let margin = NativeBudgetPaceText.status(times[1], over: times[1].hours.isNegative, locale: locale)
+                return [date, times[0].spoken, margin.spoken].joined(separator: ", ")
             }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
             if let margin = pace.margin(after: day) {
@@ -202,9 +208,15 @@
                     Text.shell("Spent").foregroundStyle(Lumen.secondaryInk)
                     LumenMoneyText(
                         money: spending.money, size: .row, estimated: spending.isEstimated,
-                        time: figures.basis.flatMap { pace.shownTime(in: $0, today: today, after: day) }.flatMap {
-                            figures.text(FigureEntry(hours: $0.spending, money: day.spending.value, as: .level))
-                        })
+                        time: figures.block({ basis in
+                            basis.budget(pace, today: today, after: day).map {
+                                FigureBlock(entries: [
+                                    FigureEntry(
+                                        hours: $0.spending, money: day.spending.value, as: .level,
+                                        estimated: spending.isEstimated)
+                                ])
+                            }
+                        })?.first?.text)
                 }
                 .font(.subheadline)
                 .accessibilityHidden(true)

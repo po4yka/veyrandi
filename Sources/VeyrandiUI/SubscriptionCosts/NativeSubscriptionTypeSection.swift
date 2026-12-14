@@ -145,7 +145,7 @@
 
         @ViewBuilder private func planned(_ value: Money) -> some View {
             let today = ledger.financialDay(referenceDate)
-            if let today, let time = figures.text(value, on: today, as: .cost) {
+            if let today, let time = figures.text(value, on: today, as: .cost, estimated: false) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 money(value)
@@ -155,17 +155,21 @@
         private func times(
             _ comparison: NativeSubscriptionYearComparison
         ) -> (last: (shown: String, spoken: String), change: (shown: String, spoken: String))? {
-            let last = figures.hours(spent: comparison.lastParts)
-            let next = figures.hours(comparison.next, on: ledger.financialDay(referenceDate))
+            let today = ledger.financialDay(referenceDate)
             guard
-                let texts = figures.texts([
-                    FigureEntry(hours: last, money: ExactRational(comparison.last.amount), as: .level),
-                    FigureEntry(
-                        hours: NativeLifeTime.difference(next, last),
-                        money: comparison.change.map { ExactRational($0.amount) }, as: .change),
-                ])
+                let times = figures.block({ basis in
+                    let last = comparison.lastParts.flatMap { basis.flow($0).expense }
+                    let next = today.flatMap { basis.hours(comparison.next, on: $0) }
+                    return FigureBlock(entries: [
+                        FigureEntry(
+                            hours: last, money: ExactRational(comparison.last.amount), as: .level, estimated: false),
+                        FigureEntry(
+                            hours: NativeLifeTime.difference(next, last),
+                            money: comparison.change.map { ExactRational($0.amount) }, as: .change, estimated: false),
+                    ])
+                })
             else { return nil }
-            return (texts[0], texts[1])
+            return (times[0].text, times[1].text)
         }
 
         private func refresh() {

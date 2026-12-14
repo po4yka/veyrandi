@@ -13,9 +13,9 @@
         @Figures private var figures
 
         private var time: (shown: String, spoken: String)? {
-            guard let parts else { return figures.text(money, on: day, as: meaning) }
+            guard let parts else { return figures.text(money, on: day, as: meaning, estimated: false) }
             let figure = NativeFigure(.parts(parts), as: meaning)
-            return figures.text(FigureEntry(figure, money: ExactRational(money.amount)))
+            return figures.text(FigureEntry(figure, money: ExactRational(money.amount), estimated: false))
         }
 
         var body: some View {

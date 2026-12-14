@@ -124,7 +124,7 @@
         }
 
         private func time(_ money: Money, on day: FinancialDate?) -> (shown: String, spoken: String)? {
-            figures.text(money, on: day, as: .level)
+            figures.text(money, on: day, as: .level, estimated: false)
         }
 
         private func amount(_ money: Money, on day: FinancialDate?) -> Text {

@@ -181,17 +181,20 @@
             _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
             guard let today,
-                let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
-                let texts = figures.texts([
-                    FigureEntry(
-                        hours: time.spending, money: day.spending.value, as: .level,
-                        estimated: day.spendingFigure?.isEstimated == true),
-                    FigureEntry(
-                        hours: time.spent, money: day.cumulative.value, as: .level,
-                        estimated: day.cumulativeFigure.isEstimated),
-                ])
+                let times = figures.block({ basis in
+                    basis.budget(pace, today: today, after: day).map { time in
+                        FigureBlock(entries: [
+                            FigureEntry(
+                                hours: time.spending, money: day.spending.value, as: .level,
+                                estimated: day.spendingFigure?.isEstimated == true),
+                            FigureEntry(
+                                hours: time.spent, money: day.cumulative.value, as: .level,
+                                estimated: day.cumulativeFigure.isEstimated),
+                        ])
+                    }
+                })
             else { return nil }
-            return (texts[0], texts[1])
+            return (times[0].text, times[1].text)
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {

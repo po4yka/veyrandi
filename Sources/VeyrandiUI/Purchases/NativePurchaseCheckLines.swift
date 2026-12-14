@@ -12,6 +12,7 @@
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
@@ -42,7 +43,7 @@
             row("Envelope after") { envelope }
             row("Daily allowance after") { allowance }
             row("Time") { hours }
-            if case .value(let value) = check.workHours, NativeLifeTimeValue.shown(value) != nil {
+            if case .value(let value) = check.workHours, figures.life(hours: value) != nil {
                 NativeLifeShareText(hours: value)
             }
             row("Goal delay") { goalDelay }
@@ -173,8 +174,8 @@
         @ViewBuilder private var hours: some View {
             switch check.workHours {
             case .value(let value):
-                if let time = NativeLifeTimeValue.shown(value) {
-                    Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
+                if let time = figures.life(hours: value) {
+                    Text(verbatim: time)
                 }
             case .unavailable(let reason): gap(reason)
             }

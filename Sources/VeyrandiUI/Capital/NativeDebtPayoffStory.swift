@@ -117,7 +117,7 @@
         }
 
         private func amount(_ money: Money, as meaning: NativeFigure.Meaning) -> String {
-            figures.text(money, on: ledger.financialDay(referenceDate), as: meaning)?.spoken
+            figures.text(money, on: ledger.financialDay(referenceDate), as: meaning, estimated: false)?.spoken
                 ?? Localizer(locale: locale).money(money)
         }
 

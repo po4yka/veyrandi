@@ -11,7 +11,10 @@ extension NativeOverviewCategory {
             let total = try hours.reduce(ExactRational.zero) { try $0.adding($1) }
             let order = try categories.indices.sorted { left, right in
                 guard categories[left].isOther == categories[right].isOther else { return categories[right].isOther }
-                let order = try hours[left].compared(to: hours[right])
+                var order = try hours[left].compared(to: hours[right])
+                if order == .orderedSame {
+                    order = try categories[left].amount.value.compared(to: categories[right].amount.value)
+                }
                 return order == .orderedSame ? left < right : order == .orderedDescending
             }
             return try order.map { index in

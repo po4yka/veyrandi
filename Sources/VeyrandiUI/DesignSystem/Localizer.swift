@@ -51,9 +51,14 @@ struct Localizer {
             .replacingOccurrences(of: "-", with: "\u{2212}", options: .anchored)
     }
 
-    func spokenMoney(_ money: Money, estimated: Bool, signed: Bool = false) -> String {
+    func spokenMoney(_ money: Money, estimated: Bool, signed: Bool = false, phrase: Bool = false) -> String {
         let value = spokenMoney(money, signed: signed)
-        return estimated ? self("About \(value)") : value
+        guard estimated else { return value }
+        return phrase ? self("life.about \(value)") : self("About \(value)")
+    }
+
+    func sentence(_ text: String) -> String {
+        text.prefix(1).uppercased(with: locale) + text.dropFirst()
     }
 
     private func moneyStyle(_ currency: Currency, signed: Bool) -> Decimal.FormatStyle.Currency {

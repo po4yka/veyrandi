@@ -102,7 +102,7 @@
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else {
                 let shown = signed(component)
-                let time = lifeText(component, shown.value)
+                let time = lifeText(component)
                 let money = Localizer(locale: locale).money(shown.value, signed: shown.signed)
                 Text(verbatim: time?.shown ?? money)
                     .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
@@ -112,27 +112,39 @@
             }
         }
 
-        private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
-            guard figures.basis != nil else { return nil }
+        private func lifeText(_ component: EventComponent) -> (shown: String, spoken: String)? {
+            guard figures.showsTime else { return nil }
             do {
-                let flow = try ReportFlow.kind(component: component, movements: event.movements)
-                let date = event.dates.financialDate
-                if flow.refund {
-                    guard let refunds = ledger?.lifeTimeRefunds else { return nil }
-                    return figures.text(
-                        FigureEntry(
-                            NativeFigure(.refund(component, date, refunds), as: .change),
-                            money: ExactRational(shown.amount)))
+                return try Self.entry(component, in: event, refunds: ledger?.lifeTimeRefunds).flatMap {
+                    figures.text($0)
                 }
-                guard flow.income || flow.expense else { return nil }
-                return figures.text(FigureEntry(shown, on: date, as: flow.expense ? .cost : .income))
             } catch {
                 NativeFailureLog.record("transaction row time", error)
                 return nil
             }
         }
 
+        static func entry(
+            _ component: EventComponent, in event: LedgerEvent, refunds: NativeLifeTimeRefunds?
+        ) throws -> FigureEntry? {
+            let shown = signed(component, in: event).value
+            let flow = try ReportFlow.kind(component: component, movements: event.movements)
+            let date = event.dates.financialDate
+            if flow.refund {
+                guard let refunds else { return nil }
+                return FigureEntry(
+                    NativeFigure(.refund(component, date, refunds), as: .change), money: ExactRational(shown.amount),
+                    estimated: false)
+            }
+            guard flow.income || flow.expense else { return nil }
+            return FigureEntry(shown, on: date, as: flow.expense ? .cost : .income, estimated: false)
+        }
+
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {
+            Self.signed(component, in: event)
+        }
+
+        private static func signed(_ component: EventComponent, in event: LedgerEvent) -> (value: Money, signed: Bool) {
             let outflow = component.amount.negated()
             switch component.purpose {
             case .expense, .fee: return (outflow, true)

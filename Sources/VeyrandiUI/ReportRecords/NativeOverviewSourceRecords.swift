@@ -86,9 +86,10 @@
                                 time: reportCategory.complete
                                     ? figures.text(
                                         FigureEntry(
-                                            hours: NativeAnalyticsHours.of(report, figures.basis)?.categories[
+                                            hours: NativeAnalyticsHours.of(report, figures)?.categories[
                                                 reportCategory.categoryID],
-                                            money: reportCategory.amount.value, as: .level)) : nil)
+                                            money: reportCategory.amount.value, as: .level,
+                                            estimated: reportCategory.isEstimated)) : nil)
                         }
                     }
                     .lumenOpenRows()

@@ -67,7 +67,7 @@
                     Spacer(minLength: 8)
                     OverviewAmount(
                         money: money,
-                        time: figures.text(money, on: today, as: .cost))
+                        time: figures.text(money, on: today, as: .cost, estimated: false))
                 }
                 track
             }

@@ -36,10 +36,11 @@
                 } else if loading {
                     ProgressView().frame(maxWidth: .infinity, alignment: .leading)
                 } else if let spent = projection?.spent {
-                    let time = figures.trip(trip, projection, today: today)
+                    let approximate = projection?.isEstimated == true || spent.quantization.wasRounded
+                    let time = figures.trip(trip, projection, today: today, estimated: approximate)
                     let share = share(spent.money, time: time, scale: 6)
                     spentReadout(
-                        spent, estimated: projection?.isEstimated == true,
+                        spent, approximate: approximate,
                         share: self.share(spent.money, time: time, scale: 2), over: share.map { $0 > 1 } ?? false,
                         time: time)
                     if let share {
@@ -70,20 +71,12 @@
         }
 
         private func spentReadout(
-            _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool,
-            time: (limit: ExactRational, spent: ExactRational)?
+            _ spent: QuantizedMoney, approximate: Bool, share: Decimal?, over: Bool,
+            time: (limit: FigureTime, spent: FigureTime, left: FigureTime)?
         ) -> some View {
-            let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
-            let spentTime = time.flatMap {
-                figures.text(
-                    FigureEntry(
-                        hours: $0.spent, money: ExactRational(spent.money.amount), as: .level, estimated: approximate))
-            }
-            let plannedTime = time.flatMap {
-                figures.text(
-                    FigureEntry(hours: $0.limit, money: ExactRational(trip.definition.budget.amount), as: .cost))
-            }
+            let spentTime = time?.spent.text
+            let plannedTime = time?.limit.text
             let planned = plannedTime?.shown ?? localizer.money(trip.definition.budget)
             let spokenSpent =
                 spentTime?.spoken ?? OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
@@ -131,13 +124,14 @@
         }
 
         private func share(
-            _ spent: Money, time: (limit: ExactRational, spent: ExactRational)?, scale: Int
+            _ spent: Money, time: (limit: FigureTime, spent: FigureTime, left: FigureTime)?,
+            scale: Int
         ) -> Decimal? {
             if let time {
-                guard time.limit.isPositive else { return nil }
+                guard time.limit.hours.isPositive else { return nil }
                 do {
-                    return try time.spent.divided(by: time.limit).quantized(using: .init(scale: scale)).value
-                        .decimalValue
+                    return try time.spent.hours.divided(by: time.limit.hours)
+                        .quantized(using: .init(scale: scale)).value.decimalValue
                 } catch {
                     NativeFailureLog.record("trip time share", error)
                     return nil
@@ -192,23 +186,30 @@
 
     extension FigureRenderer {
         func trip(
-            _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, today: FinancialDate?
-        ) -> (limit: ExactRational, spent: ExactRational)? {
+            _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, today: FinancialDate?,
+            estimated: Bool
+        ) -> (limit: FigureTime, spent: FigureTime, left: FigureTime)? {
             let budget = trip.definition.budget
-            guard let basis, let life = projection?.life, life.expenseComplete,
+            guard let life = projection?.life, life.expenseComplete,
                 let spent = projection?.spent?.money, let money = budget.subtractingIfAvailable(spent), let today
             else { return nil }
             let day = min(today, trip.definition.dates.end)
-            let hours = basis.flow(life.parts).expense
-            let left = NativeLifeTime.difference(basis.value(of: budget, on: day)?.hours, hours)
             guard
-                let values = values(
-                    [
-                        FigureEntry(budget, on: day, as: .cost),
-                        FigureEntry(hours: hours, money: ExactRational(spent.amount), as: .level),
-                    ], states: [FigureState(time: left, money: ExactRational(money.amount))])
+                let values = block({ basis in
+                    let hours = basis.flow(life.parts).expense
+                    let limit = basis.hours(budget, on: day)
+                    return FigureBlock(
+                        entries: [
+                            FigureEntry(hours: limit, money: ExactRational(budget.amount), as: .cost, estimated: false),
+                            FigureEntry(
+                                hours: hours, money: ExactRational(spent.amount), as: .level, estimated: estimated),
+                            FigureEntry(
+                                hours: NativeLifeTime.difference(limit, hours), money: ExactRational(money.amount),
+                                as: .cost, estimated: estimated),
+                        ])
+                })
             else { return nil }
-            return (values[0].hours, values[1].hours)
+            return (values[0], values[1], values[2])
         }
     }
 #endif

@@ -21,7 +21,7 @@
         }
 
         private var categoryRows: some View {
-            let life = NativeOverviewReadoutTime(snapshot, basis: figures.basis)?.categories()
+            let life = figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?.categories()
             let ranked = life.flatMap { figures.breakdown(snapshot.categories, life: $0)?.groups }
             let groups =
                 ranked?.map(\.category)
@@ -52,7 +52,8 @@
             shown: String, spoken: String
         )]? {
             guard snapshot.report.value?.flowTotalsComplete == true else { return nil }
-            return NativeOverviewReadoutTime(snapshot, basis: figures.basis)?.month(figures)
+            return figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }?
+                .month(figures, estimates: snapshot.readoutEstimates)
         }
         var body: some View {
             Group {

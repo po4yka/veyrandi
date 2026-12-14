@@ -68,10 +68,13 @@
 
         private func avoidedTime(_ summary: NativeHabitRecords.Summary?) -> (shown: String, spoken: String)? {
             guard let summary, let cost = summary.avoidedCost else { return nil }
-            return figures.text(
-                FigureEntry(
-                    hours: figures.hours(spent: summary.avoidedParts), money: ExactRational(cost.amount), as: .cost,
-                    estimated: true))
+            return figures.block({ basis in
+                FigureBlock(entries: [
+                    FigureEntry(
+                        hours: summary.avoidedParts.flatMap { basis.flow($0).expense },
+                        money: ExactRational(cost.amount), as: .cost, estimated: true)
+                ])
+            })?.first?.text
         }
 
         private func count(_ title: LocalizedStringKey, _ value: Int?, id: String) -> some View {

@@ -12,7 +12,7 @@
         @Figures private var figures
 
         private var hours: NativeBudgetPaceHours? {
-            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: today)
+            NativeBudgetPaceHours(pace: pace, figures: figures, today: today)
         }
 
         var body: some View {

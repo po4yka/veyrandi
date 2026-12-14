@@ -33,7 +33,7 @@
         }
 
         static func sentence(
-            _ comparison: NativeAnalyticsWeekComparison, change time: NativeLifeTimeValue?, locale: Locale
+            _ comparison: NativeAnalyticsWeekComparison, change time: FigureTime?, locale: Locale
         ) -> (shown: String, spoken: String) {
             let localizer = Localizer(locale: locale)
             let first = OverviewPresentation.period(comparison.first, locale: locale)
@@ -47,15 +47,15 @@
             let money =
                 OverviewPresentation.money(rose ? comparison.change : magnitude)
                 .map { localizer.money($0, signed: false) } ?? ""
-            let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
             let text = { (amount: String) in
                 Localizer.endingOnce(
                     rose
                         ? localizer("Expense rose \(amount) from \(first) to \(second).")
                         : localizer("Expense fell \(amount) from \(first) to \(second)."))
             }
-            guard comparison.estimates.change else { return (text(value.shown), text(value.spoken)) }
-            return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))
+            if let time { return (text(time.shown), text(time.spoken)) }
+            guard comparison.estimates.change else { return (text(money), text(money)) }
+            return (text("≈\u{00A0}" + money), text(localizer("life.about \(money)")))
         }
     }
 #endif

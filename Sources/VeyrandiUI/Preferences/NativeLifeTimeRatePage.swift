@@ -5,6 +5,7 @@
 
     struct NativeLifeTimeRatePage: View {
         @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -100,8 +101,8 @@
         }
 
         private func timeText(_ rate: MoneyTimeRate) -> String? {
-            guard let money = entered(amount, rate.currency), let value = rate.shownTime(for: money) else { return nil }
-            return Localizer(locale: locale).lifeOfYours(value)
+            guard let money = entered(amount, rate.currency) else { return nil }
+            return figures.life(money, at: rate)
         }
 
         static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {

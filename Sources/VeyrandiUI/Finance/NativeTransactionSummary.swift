@@ -14,34 +14,41 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private struct LifeLine {
-            let income: NativeLifeTimeValue
-            let expense: NativeLifeTimeValue
-            let difference: NativeLifeTimeValue
+            let income: FigureTime
+            let expense: FigureTime
+            let difference: FigureTime
         }
 
         private var life: LifeLine? {
-            guard figures.basis != nil, !days.isEmpty else { return nil }
+            guard figures.showsTime, !days.isEmpty,
+                let entries = Self.entries(days.map(\.totals.life), lines: totals.lines),
+                let times = figures.times(entries)
+            else { return nil }
+            return LifeLine(income: times[0], expense: times[1], difference: times[2])
+        }
+
+        static func entries(
+            _ flows: [NativeLifeTimeFlow?], lines: [NativeTransactionTotals.Line]
+        ) -> [FigureEntry]? {
             var income: ExactRational? = .zero
             var expense: ExactRational? = .zero
-            for day in days {
-                guard let flow = day.totals.life else { return nil }
+            for flow in flows {
+                guard let flow else { return nil }
                 income = NativeLifeTime.sum(income, flow.income)
                 expense = NativeLifeTime.sum(expense, flow.expense)
             }
-            let lines = totals.lines
-            let block = [
+            return [
                 FigureEntry(
                     hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
-                    as: .income),
+                    as: .level, estimated: false),
                 FigureEntry(
                     hours: expense, money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) }),
-                    as: .cost),
+                    as: .level, estimated: false),
                 FigureEntry(
                     hours: NativeLifeTime.difference(income, expense),
-                    money: FigureEntry.sign(of: lines.map { ExactRational($0.difference.amount) }), as: .change),
+                    money: FigureEntry.sign(of: lines.map { ExactRational($0.difference.amount) }), as: .change,
+                    estimated: false),
             ]
-            guard let values = figures.values(block) else { return nil }
-            return LifeLine(income: values[0], expense: values[1], difference: values[2])
         }
 
         var body: some View {
@@ -91,12 +98,11 @@
         }
 
         private func timeTile(_ time: LifeLine) -> some View {
-            let localizer = Localizer(locale: locale)
-            return VStack(alignment: .leading, spacing: 8) {
-                LumenTimeText(value: time.difference)
+            VStack(alignment: .leading, spacing: 8) {
+                LumenMoneyText(money: nil, time: time.difference.text)
                 VStack(alignment: .leading, spacing: 4) {
-                    part("Income", text: localizer.lifeTime(time.income), stacked: textSize.isAccessibilitySize)
-                    part("Expense", text: localizer.lifeTime(time.expense), stacked: textSize.isAccessibilitySize)
+                    part("Income", text: time.income.shown, stacked: textSize.isAccessibilitySize)
+                    part("Expense", text: time.expense.shown, stacked: textSize.isAccessibilitySize)
                 }
                 .font(.footnote).lineLimit(1)
             }
@@ -155,9 +161,9 @@
                 amounts = []
             } else if let time = life {
                 amounts = [
-                    localizer("Difference, \(localizer.lifeTimeLong(time.difference, signed: true))"),
-                    localizer("Income, equivalent of \(localizer.lifeTimeLong(time.income))"),
-                    localizer("Expense, \(localizer.lifeTimeLong(time.expense))"),
+                    localizer("Difference, \(time.difference.spoken)"),
+                    localizer("Income, equivalent of \(time.income.spoken)"),
+                    localizer("Expense, \(time.expense.spoken)"),
                 ]
             } else {
                 amounts = totals.lines.map { line in
@@ -212,24 +218,26 @@
         @Environment(\.locale) private var locale
 
         private var life: (income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?)? {
-            guard figures.basis != nil, let flow = day.totals.life, let income = flow.income,
-                let expense = flow.expense
-            else { return nil }
-            let spent = NativeLifeTime.difference(.zero, expense)
-            let lines = day.totals.lines
-            guard
-                let texts = figures.texts([
-                    FigureEntry(
-                        hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
-                        as: .income),
-                    FigureEntry(
-                        hours: spent,
-                        money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) })
-                            .flatMap { NativeLifeTime.difference(.zero, $0) },
-                        as: spent?.isNegative == true ? .cost : .change),
-                ])
+            guard figures.showsTime, let income = day.totals.life?.income, let expense = day.totals.life?.expense,
+                let entries = Self.entries(day), let texts = figures.texts(entries)
             else { return nil }
             return (income.isZero ? nil : texts[0], expense.isZero ? nil : texts[1])
+        }
+
+        static func entries(_ day: NativeTransactionDay) -> [FigureEntry]? {
+            guard let flow = day.totals.life, let income = flow.income, let expense = flow.expense else { return nil }
+            let spent = NativeLifeTime.difference(.zero, expense)
+            let lines = day.totals.lines
+            return [
+                FigureEntry(
+                    hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
+                    as: .income, estimated: false),
+                FigureEntry(
+                    hours: spent,
+                    money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) })
+                        .flatMap { NativeLifeTime.difference(.zero, $0) },
+                    as: spent?.isNegative == true ? .cost : .change, estimated: false),
+            ]
         }
 
         var body: some View {
@@ -309,6 +317,31 @@
                 return localizer("Yesterday") + " · " + text
             }
             return text
+        }
+    }
+
+    struct NativeTransactionDayBlock: ViewModifier {
+        let day: NativeTransactionDay
+        @Figures private var figures
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+
+        private var inTime: Bool {
+            guard figures.showsTime, let header = NativeTransactionDayHeader.entries(day) else { return false }
+            do {
+                let rows = try day.records.flatMap { event in
+                    try event.components.compactMap {
+                        try NativeTransactionRow.entry($0, in: event, refunds: ledger?.lifeTimeRefunds)
+                    }
+                }
+                return figures.times(header + rows) != nil
+            } catch {
+                NativeFailureLog.record("transaction day time", error)
+                return false
+            }
+        }
+
+        func body(content: Content) -> some View {
+            content.environment(\.lifeTimeUnit, inTime)
         }
     }
 #endif
