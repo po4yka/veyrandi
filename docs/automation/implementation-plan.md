@@ -59,7 +59,7 @@ identity, unknown outcome, partial batches, and genuine undo explicit.
    storage/shared templates, widget launcher, or extended work where a real flow
    needs them. Add intelligent composition only with its separate disclosure.
 
-Each slice needs a bounded OpenSpec behavior change, public command/query test
+Each slice needs a spec update in `docs/specs/`, public command/query test
 boundary, and observed red/green cycle. Keep adapters thin, UI on the main actor,
 and async work structured with cancellation. No schema migration or old-format
 adapter is selected under the project's pre-release policy. No extension or new

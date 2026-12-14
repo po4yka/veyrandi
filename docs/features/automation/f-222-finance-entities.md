@@ -1,6 +1,6 @@
 # F-222 — Finance entity identity and system context
 
-Status: Partly implemented (OpenSpec change `complete-native-ui-inventory`): book, account, category, and result entities exist with stable identifiers; actual Siri and Shortcuts execution is not verified.
+Status: Partly implemented (change `complete-native-ui-inventory`, in Git history): book, account, category, and result entities exist with stable identifiers; actual Siri and Shortcuts execution is not verified.
 
 ## Purpose
 

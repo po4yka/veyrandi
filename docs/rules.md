@@ -145,7 +145,6 @@ sample.
 | `deployment-target` | `project.yml`, `Package.swift` and AGENTS.md state the same iOS and macOS deployment targets | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `signing-local` | No signing team or profile in the project; installed test lanes sign ad hoc | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `test-lint-config` | Each test folder links `config/swiftlint-tests.yml` and `project.yml` excludes the link | [code-quality](code-quality.md#size-and-complexity-budgets) |
-| `archived-tasks-done` | An archived OpenSpec change has no open task | [development-workflow](development-workflow.md) |
 | `workflow-runner` | Each Apple job runs on the hosted `xcode-27` runner and each Security job on `ubuntu-latest` | [ci](ci.md) |
 | `workflow-permissions` | Each workflow has top-level `contents: read` or no permissions | [ci](ci.md) |
 | `workflow-triggers` | No path filter, code scanning, dependency review or pull request merge in a workflow | [ci](ci.md) |
@@ -157,8 +156,7 @@ sample.
 | `module-graph` | The module diagram equals the target dependencies of `Package.swift` | [module-contracts](architecture/module-contracts.md) |
 | `package-tests` | Each package target has a test target | [module-contracts](architecture/module-contracts.md) |
 | `gate-scripts` | No gate runs AXe or the StoreKit lane; CI does not call `test-ios.sh`; no script passes warnings as errors to `xcodebuild` | [testing](testing.md) |
-| `no-html-design` | No HTML design file in `docs/design`, `openspec`, `Sources` or `App` | [development-workflow](development-workflow.md) |
-| `openspec-wrapper` | Scripts run OpenSpec only through `tools/openspec.sh` | [AGENTS](../AGENTS.md#specifications-and-tests) |
+| `no-html-design` | No HTML design file in `docs/design`, `docs/specs`, `Sources` or `App` | [development-workflow](development-workflow.md) |
 | `cloudkit-container` | The entitlements name the CloudKit container of `CloudKitSyncTransport` | [storage-and-sync](architecture/storage-and-sync.md) |
 | `bundled-fonts` | The font folder holds the four Geist faces and their license | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `app-icon-set` | The iOS target names the alternate app icons of `NativeAppIcon.swift`, each with its document in `App`; no other target names one | [03-information-architecture](design/spec/03-information-architecture.md#system-surfaces) |
@@ -196,16 +194,17 @@ English text and `emoji` for both languages
 | [tools/color_tokens.py](../tools/color_tokens.py), [tools/tests/test_design_md_colors.py](../tools/tests/test_design_md_colors.py) | Color sets equal the token source and meet the contrast floors; the DESIGN.md color tables equal the tokens | [visual system](design/spec/09-visual-system.md) |
 | [tools/verify-project.py](../tools/verify-project.py) | The Xcode project equals the output of `project.yml` | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | [tools/verify-skills.py](../tools/verify-skills.py) | Each skill has a valid entry and one source | [skills](skills.md) |
-| [tools/check-specs.sh](../tools/check-specs.sh) | Each OpenSpec change and spec passes strict validation | [development workflow](development-workflow.md) |
+| [tools/check-specs.py](../tools/check-specs.py) | Each spec in `docs/specs` lists existing covered paths, and each requirement has SHALL or MUST and a WHEN/THEN scenario | [development workflow](development-workflow.md#specs) |
+| [tools/git-hooks/spec_impact.py](../tools/git-hooks/spec_impact.py) | The commit-msg hook warns when covered code changes without its spec or a `Spec-Impact: none` trailer, and when code, tests and spec change in one commit | [development workflow](development-workflow.md#specs) |
 | [tools/verify-coverage.py](../tools/verify-coverage.py) | Package line coverage meets `config/coverage-floor.json` | [testing](testing.md) |
 | [tools/tests/test_app_identity.py](../tools/tests/test_app_identity.py), [test_location_privacy.py](../tools/tests/test_location_privacy.py) | The app identity equals `project.yml`; location access is when-in-use and stays out of logs | [privacy](architecture/execution-and-privacy.md) |
 | [tools/tests/test_ci_ios.py](../tools/tests/test_ci_ios.py), [test_ci_phase_budgets.py](../tools/tests/test_ci_phase_budgets.py), [test_test_lanes.py](../tools/tests/test_test_lanes.py) | Checkout keeps no credentials; CI phases keep their budgets; a lane refuses a missing filter | [CI](ci.md), [testing](testing.md) |
 | `gitleaks`, `zizmor`, `actionlint`, `ruff`, `shellcheck`, `plutil` | No secret in history; workflows are safe and valid; Python and shell tools are clean; the privacy manifests parse | [dependency security](dependency-security.md), [code quality](code-quality.md#python-and-shell-tools) |
 | [tools/git-hooks/commit_rules.py](../tools/git-hooks/commit_rules.py) | A Conventional subject; no `codex`; no `Co-Authored-By`; no CI-skip marker | [AGENTS](../AGENTS.md#work-and-authority) |
-| `permissions.deny` and `ask` in [.claude/settings.json](../.claude/settings.json), `forbidden` and `prompt` in [.codex/rules/veyrandi.rules](../.codex/rules/veyrandi.rules), [tools/tests/test_harness_consistency.py](../tools/tests/test_harness_consistency.py) | Both clients refuse `axe agent` and the direct OpenSpec CLI, and ask before a force push | [agent workflow](agent-workflow.md#shared-automation) |
+| `permissions.deny` and `ask` in [.claude/settings.json](../.claude/settings.json), `forbidden` and `prompt` in [.codex/rules/veyrandi.rules](../.codex/rules/veyrandi.rules), [tools/tests/test_harness_consistency.py](../tools/tests/test_harness_consistency.py) | Both clients refuse `axe agent` and ask before a force push | [agent workflow](agent-workflow.md#shared-automation) |
 
 Product behavior that a person can see, such as what a sheet shows or how a total
-changes, is checked by the unit, UI and screenshot tests and by the OpenSpec
+changes, is checked by the unit, UI and screenshot tests and by the spec
 scenarios that map to them ([testing](testing.md), [development workflow](development-workflow.md)).
 
 ## Review-only rules
@@ -228,5 +227,5 @@ the reason says why no check is possible.
 | Which values are user data in a log, generic notification text, no credential in a DTO, the recovery kit never leaves the device, invitation secrets in memory, tests use a file Keychain, a key only in a header, advisory and allowlist exceptions | [execution and privacy](architecture/execution-and-privacy.md), [security and recovery](architecture/security-and-recovery.md), [dependency security](dependency-security.md) | Needs a data-flow review; `console-log`, `log-public-value`, `keychain-scope` and `insecure-crypto` check the patterns |
 | No business tools, no merchant logos, no image sharing of a day, no clock image for a work equivalent, the first-release widget set, an extension only for a selected need, Liabilities and not Debts as the tile name, sentence case, fixed names, lowercase вы, the U+2212 minus | [product decisions](product-decisions.md), [spec 02](design/spec/02-native-foundation-and-identity.md), [widgets](design/spec/16-widgets.md) | Scope and wording judgment: the same words are correct in other places |
 | Typography sizes, Lumen constants and mood limits, widget figure sizes, iPad thresholds, sticker and layout values | [spec 02](design/spec/02-native-foundation-and-identity.md), [overview foundation](design/overview-visual-foundation.md), [spec 09](design/spec/09-visual-system.md), [widgets](design/spec/16-widgets.md) | The spec records values that the owner tunes on the device; the code constant is the source, and the design review compares the result |
-| One bounded OpenSpec change, a validated plan, evidence before archive, new requirements under 500 characters, the upgrade procedure, reruns after a toolchain upgrade | [development workflow](development-workflow.md), [code quality](code-quality.md) | A process step; `check-specs.sh` checks the structure |
+| A behavior change updates its spec in the same commit; a scenario names its test; a non-obvious trade-off gets an ADR | [development workflow](development-workflow.md), [code quality](code-quality.md) | Review judges intent; `check-specs.py` checks the structure and the commit-msg hook warns |
 | CI tuning: the concurrency group, matrix width, timeouts, package resolution flags built in code | [CI](ci.md) | Tuning values; `test_ci_phase_budgets.py` and the Xcode identity check cover budgets and the toolchain |

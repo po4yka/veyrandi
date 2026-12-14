@@ -146,7 +146,7 @@ The tools, the staging, the approval operation of the store, the Mac review
 page that calls the approval, the addition in parts of at most 500 events with a
 continue action, the removal of an import, and the imported-history mark of
 analytics are implemented. The
-[agent history import specification](../../openspec/specs/agent-history-import/spec.md)
+[agent history import specification](../specs/agent-history-import.md)
 owns this behavior.
 
 ## Durable pages and complete change batches

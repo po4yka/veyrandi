@@ -44,7 +44,7 @@ Refuse these patterns:
 
 Proof is real or absent. Before launch, a purchase screen shows no rating, review, press logo, or user count.
 
-Each promise on the screen ("We remind you 2 days before the trial ends") is a requirement. Add it to the OpenSpec change of the feature.
+Each promise on the screen ("We remind you 2 days before the trial ends") is a requirement. Add it to the spec of the feature.
 
 In a preview or a fixture, take prices as exact decimal strings in EN and RU, and follow [ios-amount-display](../../ios-amount-display/SKILL.md) for their format.
 

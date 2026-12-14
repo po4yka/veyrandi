@@ -3,7 +3,7 @@
 ## Shared instructions and skills
 
 `AGENTS.md` owns project rules. `CLAUDE.md` imports it with `@AGENTS.md`.
-`docs/development-workflow.md` owns OpenSpec mechanics; `docs/testing.md` owns
+`docs/development-workflow.md` owns the spec and backlog mechanics; `docs/testing.md` owns
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
 
@@ -92,8 +92,7 @@ writes a duplicate skill into `.claude/commands`, which competes with the real o
 `tools/agent-hooks.py` serves both clients. Command tests live in
 `tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
 call. In both clients, the permission rules refuse `axe agent`, which sends the
-accessibility tree to external model services, and the direct OpenSpec CLI, which
-skips `tools/openspec.sh`; they ask before a force push. A Codex prefix rule sees a
+accessibility tree to external model services; they ask before a force push. A Codex prefix rule sees a
 flag only in the third word, so AGENTS.md still states the force-push rule. When the stop hook has a new finding, it blocks the end of the turn one
 time and names only the findings that it did not report before.
 

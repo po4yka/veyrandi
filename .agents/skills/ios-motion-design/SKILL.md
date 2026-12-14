@@ -9,7 +9,7 @@ license: PolyForm-Noncommercial-1.0.0
 Read [DESIGN.md](../../../DESIGN.md), especially the affected flow and motion
 table. Keep owner decisions separate from design defaults and new proposals.
 The result is a bounded motion plan. Implementation follows the authorized
-OpenSpec change; this skill does not turn a design request into code changes.
+spec update; this skill does not turn a design request into code changes.
 
 ## Select the motion
 

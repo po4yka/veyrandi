@@ -302,4 +302,4 @@ ExchangeRate-API Open and Treasury on 2026-10-04. Source dates
 were checked separately from retrieval dates. Paid routes and both TBC variants
 have contract tests; no live user key was available. Keychain persistence and
 provider access from each target market have no live acceptance evidence.
-See the archived OpenSpec change for regression tests and repository gate results.
+See the change that implemented it (in Git history) for regression tests and repository gate results.

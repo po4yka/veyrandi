@@ -4,7 +4,7 @@ Status: approved planning scope and selected design defaults, 2026-10-03.
 The owner approved documentation of the full catalog and delegated the remaining
 product choices. This document does not claim implemented behavior, production
 access, provider approval, or publication. All 200 features and 149 journeys
-remain Planned. Implementation proceeds through bounded OpenSpec changes.
+remain Planned. Implementation proceeds by updating the spec in `docs/specs/` with the code.
 
 ## Authority and document ownership
 

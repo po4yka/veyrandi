@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from commit_rules import problems  # noqa: E402
+from spec_impact import notes, specs  # noqa: E402
 
 
 def config(key: str) -> str:
@@ -49,7 +50,26 @@ def main() -> int:
     found = problems(message, allow_autosquash=True)
     for reason in found:
         print(f"commit-msg: {reason}", file=sys.stderr)
+    if not found:
+        warn_spec_impact(message)
     return 1 if found else 0
+
+
+def warn_spec_impact(message: str) -> None:
+    """Print spec-impact warnings; a failure here never blocks the commit."""
+    try:
+        git_dir = Path(git_output("rev-parse", "--git-dir"))
+        if (git_dir / "MERGE_HEAD").exists():
+            return
+        staged = git_output("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0")[:-1]
+        for note in notes(message, staged, specs(Path(git_output("rev-parse", "--show-toplevel")))):
+            print(f"commit-msg: warning: {note}", file=sys.stderr)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"commit-msg: warning: the spec-impact check did not run: {error}", file=sys.stderr)
+
+
+def git_output(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout.decode("utf-8", "replace").strip("\n")
 
 
 if __name__ == "__main__":

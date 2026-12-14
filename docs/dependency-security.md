@@ -38,9 +38,8 @@ pins. Do not merge until the affected checks pass.
 - For mise tools, update explicit version assertions in `tools/check.sh`,
   `tools/lint.sh`, and `tools/analyze.sh` when relevant. Check documentation and
   generated project output. Node updates must match `package.json` engines.
-- For OpenSpec, follow the integration regeneration and provenance procedure in
-  [development-workflow.md](development-workflow.md). npm bot PRs do not update
-  vendored skills or `skills-lock.json`; those checks must still pass.
+- npm bot PRs do not update vendored skills or `skills-lock.json`; those checks
+  must still pass.
 - For the LSP bridge, check `tools/swift-lsp-dependencies.json` and the provenance
   tests. Vendored skill sources, build-server archives, Xcode versions, and
   snapshot environment profiles remain manually reviewed updates.
@@ -138,15 +137,16 @@ No new App access was granted. Its first update PR remains unverified.
 
 On 2026-10-07, the owner accepted the braces advisory
 [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), which
-came in through OpenSpec, until an upstream fix. OpenSpec 2.0.0 no longer depends on braces,
-and on 2026-11-13 the raw npm audit passed. The exception was removed.
+came in through a tooling dependency that the repository no longer uses, until an
+upstream fix. That dependency's version 2.0.0 no longer depended on braces, and on
+2026-11-13 the raw npm audit passed. The exception was removed.
 
 On 2026-11-02, npm audit reported
 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (High)
 for zod 3.25.76 through `lsp-mcp-server` 1.1.27. The latest `lsp-mcp-server`
 release still requires zod `^3.25.0`, and zod 3 has no fixed release. The owner
 chose an npm override: `package.json` `overrides` makes `lsp-mcp-server` use
-zod 4.6.7, the version that OpenSpec and the MCP SDK already use. The bridge
+zod 4.6.7, the version that the MCP SDK already uses. The bridge
 uses only zod object, enum, describe, strict, and issues; it writes its MCP
 input schemas by hand. Remove the override when an `lsp-mcp-server` release
 accepts zod 4. After each bridge upgrade, run `node tools/test-swift-lsp.mjs`.
@@ -156,20 +156,16 @@ On 2026-12-02, npm audit reported three advisories for cross-spawn 7.0.6
 [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)) and
 21 advisories for tar 7.5.23 (High, for example
 [GHSA-7c32-79xj-j3jp](https://github.com/advisories/GHSA-7c32-79xj-j3jp)).
-OpenSpec 2.2.0 pins cross-spawn 7.0.6 and `skills` 1.8.1. Each `skills` release
-requires tar `^7.5.22`, and tar 7 has no fixed release. Two npm overrides in
-`package.json` correct the lock:
+A tooling dependency that the repository has since removed pinned cross-spawn 7.0.6
+and `skills` 1.8.1. Each `skills` release requires tar `^7.5.22`, and tar 7 has no
+fixed release. An npm override in `package.json` corrects the lock:
 
-- `cross-spawn` 7.1.2 for all packages. It is the fixed release of the 7 line,
-  the version that OpenSpec 2.3.0 pins, and in the `^7.0.5` range of the MCP SDK.
-  Remove the override when the installed OpenSpec release pins a fixed version.
-- tar 8.1.3 for `skills`. tar 8 has a new API. `skills` calls only `tar.x` with
-  a file and `tar.ReadEntry`, when it downloads a skill archive.
-  `node tools/test-skills-archive.mjs` runs that download: with tar 8.1.3 it
-  extracts the same files as with tar 7.5.23 from a `.tgz` and a `.tar` file,
-  and does not extract a symbolic link entry. The repository commands do not
-  download skill archives. Remove the override when a `skills` release accepts
-  tar 8. While the override stays, run the check after each OpenSpec upgrade.
+- `cross-spawn` 7.1.2 for all packages. It is the fixed release of the 7 line and
+  in the `^7.0.5` range of the MCP SDK, the only package of the lock that needs
+  cross-spawn now. Remove the override when the installed MCP SDK release pins a
+  fixed version.
+
+The tar override for `skills` went away with the dependency that brought `skills`.
 
 ## Checks
 

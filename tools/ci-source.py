@@ -11,10 +11,7 @@ import sys
 
 SHA = re.compile(r"[0-9a-f]{40}")
 SOURCE_EPOCH = 946684800
-PROPOSAL = re.compile(
-    rb"openspec/changes/(?!archive/)[a-z0-9][a-z0-9-]*/"
-    rb"(?:\.openspec\.yaml|proposal\.md|design\.md|tasks\.md|specs/(?:[a-z0-9][a-z0-9-]*/)+spec\.md)"
-)
+SPEC_ONLY = re.compile(rb"docs/specs/[a-z0-9][a-z0-9-]*\.md|docs/backlog\.md")
 
 
 def git(*args):
@@ -79,7 +76,7 @@ def source_scope(revisions):
         return "full"
     for meta, path in zip(entries[::2], entries[1::2], strict=True):
         old, new, _old_oid, _new_oid, status = meta.removeprefix(b":").split()
-        if (status not in {b"A", b"M", b"D"} or not PROPOSAL.fullmatch(path)
+        if (status not in {b"A", b"M", b"D"} or not SPEC_ONLY.fullmatch(path)
                 or {old, new} - {b"100644", b"000000"}):
             return "full"
     return "specs"

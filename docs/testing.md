@@ -14,7 +14,7 @@ exact UI union. See
 [CI execution and cache rules](ci.md#compiled-plan-and-receipts).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
-Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
+Use [the development workflow](development-workflow.md) for spec scenarios,
 implementation, and observed evidence. See [framework research](testing-research.md)
 for the source-based selection.
 
@@ -880,7 +880,7 @@ obligation coverage, forecast replacement and funding backing. Cross-engine test
 check ledger-derived balances, linked lifecycle review and common-read freshness.
 These tests use immutable synthetic values. They do not prove durable transaction
 rollback, saved-store restart or live financial screen interaction. See the
-[financial engines](financial-engines.md) and their OpenSpec evidence.
+[financial engines](financial-engines.md) and the evidence in Git history.
 
 The complete-financial-calculations evidence maps worked vectors and failure
 boundaries to planning, capital, analytics, reports and life tools. Record

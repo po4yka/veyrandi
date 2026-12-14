@@ -84,10 +84,10 @@ Load only the sources relevant to that boundary:
 
 ## Specifications and tests
 
-For product behavior or workflow contracts, use `docs/development-workflow.md`
-and the relevant `openspec/specs/` contracts. Reuse one bounded change, validate
-its completed plan before changing behavior, and run OpenSpec through
-`./tools/openspec.sh`. Verify tasks and evidence before archiving.
+Before you change behavior, read the spec in `docs/specs/` whose `paths:` cover
+the files you change. If the behavior changes, update that spec in the same
+commit; planned work lives in `docs/backlog.md`. `docs/development-workflow.md`
+owns the spec format, the backlog, plans, long runs, and ADRs.
 
 `docs/testing.md` owns test value, implementation checks, result reuse, and
 stopping. Select existing coverage before adding tests; skills supply technique,
@@ -142,4 +142,4 @@ Lints, tests, Git hooks, and permission rules enforce the checkable rules;
 [Rules and their checks](docs/rules.md) maps them and lists the review-only rules.
 Checks with their home here: `data-migration`, `obsolete-availability`,
 `console-log`, `log-public-value`, `dev-warning`, `deployment-target`,
-`signing-local`, `openspec-wrapper`, `privacy-reasons`.
+`signing-local`, `privacy-reasons`.

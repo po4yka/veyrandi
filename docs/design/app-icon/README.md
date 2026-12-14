@@ -2,7 +2,7 @@
 
 This directory holds the rules, the tools, the technique, the method, and the history of the Veyrandi app icons. Read it before you draw, change, add, or review an app icon. It records the work of 2026-10 to 2026-12-06, so that the next task does not repeat a rejected idea or a known dead end.
 
-[DESIGN.md](../../../DESIGN.md) owns design decisions. The contract [application-icon](../../../openspec/specs/application-icon/spec.md) owns the required behavior of the icons. This directory explains how to do the work and why the icons are the way they are. When this directory and the contract disagree, the contract wins, and the difference is a fault of this directory.
+[DESIGN.md](../../../DESIGN.md) owns design decisions. The contract [application-icon](../../specs/application-icon.md) owns the required behavior of the icons. This directory explains how to do the work and why the icons are the way they are. When this directory and the contract disagree, the contract wins, and the difference is a fault of this directory.
 
 ## Icons in the app
 
@@ -45,7 +45,7 @@ Each line is a summary. The linked file holds the full rule, the words of the ow
 - A panel of readers and judges finds faults. It does not select the icon. The pick of the owner differed from the leaders of the panel ([Working method](method.md)).
 - A generated image is a reference only. It is never a layer of an icon ([Working method](method.md)).
 - Do not use a sign that extremist groups use. Screen each rune and each historic sign before you draw it ([Owner rules in force](owner-rules.md)).
-- An icon reaches the app through an OpenSpec change and a pull request, with renders and Home Screen captures as evidence ([Icons in the app and the production pipeline](pipeline.md)).
+- An icon reaches the app through a spec update and a pull request, with renders and Home Screen captures as evidence ([Icons in the app and the production pipeline](pipeline.md)).
 
 ## Kinds of statement
 

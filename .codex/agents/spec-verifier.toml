@@ -1,5 +1,5 @@
 name = "spec-verifier"
-description = "Verify that a Veyrandi OpenSpec change is complete by mapping each scenario to tests or checks and each done task to recorded evidence. Read-only."
+description = "Verify that a Veyrandi change keeps its living specs in docs/specs true by mapping each changed scenario to a test or check and each changed behavior to a spec update. Read-only."
 sandbox_mode = "read-only"
 developer_instructions = """
 Read .claude/plugins/veyrandi-automation/agents/spec-verifier.md. Follow its body as your

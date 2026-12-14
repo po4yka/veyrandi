@@ -76,7 +76,7 @@ The family reuses these owners. It does not copy their records or formulas.
 
 ## Accepted model and implementation gates
 
-The [domain model](../domain-model.md), [logical data model](../data-model.md), and [product decisions](../product-decisions.md) define actuals, refunds, funding, plans, and habit estimates. Specify one bounded journey through OpenSpec before code. These gates apply:
+The [domain model](../domain-model.md), [logical data model](../data-model.md), and [product decisions](../product-decisions.md) define actuals, refunds, funding, plans, and habit estimates. Specify one bounded journey in a spec of `docs/specs/` with the code. These gates apply:
 
 - No payment is blocked or made. A wait, a commitment, or a challenge changes only what the app shows, reminds, and asks. Buy now first shows match candidates and opens the filled Expense form only on "Add new"; the user saves it.
 - Selected defaults: wait tiers below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days; review on day 14; review minimum 50; return reminder 2 days before; commitment loosening delay fixed at 48 hours for every commitment, with no user choice; commitment kinds: a wait at or above an amount and a weekly or monthly cap for a category (a no-spend period is a challenge with allowance 0); pattern minimum 5 answers; no gamification. A skip without a wait counts as a not-spent estimate.

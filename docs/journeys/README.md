@@ -21,7 +21,7 @@ Feature descriptions own shared rules; a journey does not override them.
 ## Use in a feature change
 
 Select one bounded journey using the approved product/domain defaults. Turn the path
-and its failure alternatives into OpenSpec WHEN/THEN scenarios and public test
+and its failure alternatives into WHEN/THEN scenarios of a spec and public test
 boundaries. Implement one vertical slice using the
 [development workflow](../development-workflow.md). Verify actual behavior
 before changing a feature's status. Future companions and provider routes need

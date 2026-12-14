@@ -11,7 +11,7 @@ difference.
 
 | Rule | Owner |
 | --- | --- |
-| Hero figure: Geist Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `openspec/specs/summary-card/spec.md` |
+| Hero figure: Geist Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `docs/specs/summary-card.md` |
 | Exact values; whole units only on a compact surface with an exact accessible value; minor units, zero, large values, shrink floor, symbol or code | DESIGN.md section 2, Number display (owner decision 2026-10-05) |
 | Estimates: "≈" and a no-break space before each estimated or converted figure; the word Estimate once, in the hero caption | DESIGN.md section 2, Number display (owner decision 2026-10-14) |
 | Sign and color by record type | DESIGN.md section 6 |
@@ -112,7 +112,7 @@ as: .cost))`, or `figures.times(_:)` for a comparison block. A nil result means:
 show money as before. Give the meaning of the money form (`cost`, `income`, `level`,
 `change`); the renderer keeps its sign and wording. Do not read `\.lifeTimeUnit` or
 `\.nativeLifeTime` in a view; `LifeTimeUnitReadersTests` keeps the list of the files
-that may (openspec change `extend-life-time-display`).
+that may (change `extend-life-time-display`, in Git history).
 
 These values keep money in each unit: unit prices and quotes, exchange and interest
 rates, percents and shares, quantities, durations, amount entry fields, the review

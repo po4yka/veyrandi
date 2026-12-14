@@ -150,5 +150,5 @@ Before each slice, use the approved money/time, retention and failure defaults
 in the domain, data and security contracts. Define its public test boundary.
 Shared encrypted sync/role enforcement, statistical rights/coverage and native
 conditional provider access require observed evidence before enablement.
-Follow [OpenSpec and TDD](development-workflow.md), record observed evidence, and
+Follow the [development workflow](development-workflow.md), record observed evidence, and
 preserve the pre-release policy.

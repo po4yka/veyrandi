@@ -5,8 +5,8 @@ Historical trends and a menu-bar summary remain planned.
 
 **Owner decision (2026-12-14):** the Mac app gets its own interface with the five
 destinations of the iPhone app and the conventions of macOS.
-[DESIGN.md section 17](../../design/spec/17-mac.md) owns its design, and the OpenSpec
-change `add-native-mac-interface` holds its requirements and tasks. The text below
+[DESIGN.md section 17](../../design/spec/17-mac.md) owns its design, and the spec
+`docs/specs/mac-interface.md` holds its requirements. The text below
 describes the part that is built.
 
 ## Use the ledger

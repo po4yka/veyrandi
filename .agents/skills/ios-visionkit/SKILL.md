@@ -15,9 +15,9 @@ input aid ([F-015](../../../docs/features/records/f-015-receipt-image-extraction
 with `RecognizeDocumentsRequest` and PDFs with PDFKit; the Receipt or photo and File
 import steps are in `Sources/VeyrandiUI/Capture`. `project.yml` has the camera usage
 description; the privacy manifest declares no collected data types, because nothing
-leaves the device. The image is not kept with the record. The archived change
-`openspec/changes/archive/2026-11-03-add-native-assisted-entry/` and the spec
-`openspec/specs/ledger-models/spec.md` (requirement "Native assisted entry methods")
+leaves the device. The image is not kept with the record. The change
+`add-native-assisted-entry` (Git history) and the spec
+`docs/specs/ledger-models.md` (requirement "Native assisted entry methods")
 record the decisions.
 
 ## Owners
@@ -123,7 +123,7 @@ Details and verified code are in [recognition](references/recognition.md) and
 ## When you change the feature
 
 1. Record a new decision about image types, languages, retention, processing route, or
-   limits in an OpenSpec change. Read the archived change and the spec of
+   limits in the spec `docs/specs/ledger-models.md` or an ADR. Read the spec and the change of
    [Current state](#current-state) first.
 2. Keep `INFOPLIST_KEY_NSCameraUsageDescription` in `project.yml` and its Russian text in
    `App/InfoPlist.xcstrings` true to what the feature does. Review the manifest of the app and

@@ -66,7 +66,7 @@ The author can decline an ask with a one-line reason in the record. Always decli
 
 ## Record
 
-Put the record in the `evidence.md` of the OpenSpec change. For each round, record:
+Put the record in the pull request description. For each round, record:
 
 - The score table.
 - Concrete findings and corrections.

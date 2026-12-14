@@ -34,7 +34,7 @@ Run it on the change, not on the whole app.
    dark page.
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, the owning DESIGN.md sections, the removed-signal hits, and the stated purpose of the change
-   (the request or the OpenSpec task). It returns findings with a region, an evidence grade, and a class.
+   (the request or the backlog item). It returns findings with a region, an evidence grade, and a class.
    Where no subagent is available, apply its rubric in
    [.claude/plugins/veyrandi-automation/agents/design-reviewer.md](../../../.claude/plugins/veyrandi-automation/agents/design-reviewer.md)
    yourself, in a separate pass after the edits.
@@ -42,7 +42,7 @@ Run it on the change, not on the whole app.
    a hypothesis. Fix confirmed `introduced` and `regressed` findings that are in the requested scope;
    record `pre-existing` findings as debt unless the request includes them. A finding that needs a new design
    decision goes to the owner. Repeat steps 2 and 3 for the states that a fix touched.
-6. **Record.** Put the evidence folder, the findings, and their outcomes in the OpenSpec evidence.
+6. **Record.** Put the evidence folder, the findings, and their outcomes in the pull request description.
 
 ## Native checklist
 

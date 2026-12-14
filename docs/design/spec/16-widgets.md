@@ -92,7 +92,7 @@ owns the scope and platform gates.
   stay visible on an unlocked device for a short time. A full-color small widget
   with no background can be in StandBy or in CarPlay; it shows the same content
   as the Lock Screen and has the same privacy mark.
-- Life time: **Owner decision (2026-11-27, OpenSpec change `add-life-time-outputs`):** the Life time widget is off until
+- Life time: **Owner decision (2026-11-27, change `add-life-time-outputs`):** the Life time widget is off until
   the person turns on "Show in widget" in Personal facts, Life-time estimate. The switch explains that the system can show
   the values on the Lock Screen and on a paired device. Before the opt-in the widget says Turned off and shows no value.
   The snapshot holds only the day count with its calculation date and the work time of the month with the period and the

@@ -55,7 +55,7 @@ class SourceRangeTests(unittest.TestCase):
                 self.assertTrue(changed((previous, current)))
                 previous = current
         for name in ("Mac/Entry.swift", "Tests/VeyrandiCoreTests/EntryTests.swift", "UITests/EntryTests.swift",
-                     "openspec/specs/example/spec.md"):
+                     "docs/specs/example.md"):
             with self.subTest(path=name):
                 current = self.commit_file(name)
                 self.assertFalse(changed((previous, current)))
@@ -72,7 +72,7 @@ class SourceRangeTests(unittest.TestCase):
         self.git("config", "user.email", "test@example.org")
         self.git("config", "commit.gpgsign", "false")
         self.git("config", "core.hooksPath", os.devnull)
-        self.proposal = self.root / "openspec/changes/example/proposal.md"
+        self.proposal = self.root / "docs/specs/example.md"
         self.proposal.parent.mkdir(parents=True)
         self.proposal.write_text("proposal")
         (self.root / "source.swift").write_text("source")
@@ -92,14 +92,18 @@ class SourceRangeTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_EVENT_PATH=str(self.event), GITHUB_SHA=head):
             return ci.source_scope(ci.event_range())
 
-    def test_changed_and_deleted_active_proposal_are_short(self):
+    def test_changed_and_deleted_spec_and_backlog_are_short(self):
         self.proposal.write_text("new")
         self.assertEqual(self.scope(self.commit("update")), "specs")
         self.proposal.unlink()
         self.assertEqual(self.scope(self.commit("remove")), "specs")
+        (self.root / "docs/backlog.md").write_text("backlog")
+        self.assertEqual(self.scope(self.commit("backlog")), "specs")
+        (self.root / "docs/guide.md").write_text("guide")
+        self.assertEqual(self.scope(self.commit("guide")), "full")
 
     def test_rename_from_code_and_a_mixed_push_use_full_checks(self):
-        (self.root / "source.swift").rename(self.proposal.with_name("tasks.md"))
+        (self.root / "source.swift").rename(self.proposal.with_name("other.md"))
         self.assertEqual(self.scope(self.commit("rename")), "full")
 
     def test_symlinks_and_unknown_ranges_use_full_checks(self):

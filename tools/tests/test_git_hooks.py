@@ -179,6 +179,28 @@ class CommitMessageHookTests(unittest.TestCase):
         repository.git("merge", "--no-ff", "-m", "feat: merge the row", "topic")
         self.assertEqual(repository.git("log", "-1", "--format=%s"), "feat: merge the row")
 
+    def test_covered_code_without_its_spec_warns_and_passes(self):
+        repository = self.repository
+        repository.write("docs/specs/card.md", "---\npaths:\n  - Sources/Card\n---\n# card Specification\n")
+        repository.commit("docs: add the card spec", "docs/specs/card.md")
+        repository.write("Sources/Card/View.swift", "struct View {}\n")
+        repository.git("add", "-A")
+        result = repository.commit_msg("feat: show the card\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("warning: docs/specs/card.md covers Sources/Card/View.swift", result.stderr)
+        quiet = repository.commit_msg("refactor: rename the card view\n\nSpec-Impact: none\n")
+        self.assertEqual((quiet.returncode, quiet.stderr), (0, ""))
+
+    def test_unreadable_specs_never_block_the_commit(self):
+        repository = self.repository
+        (repository.root / "docs/specs/folder.md").mkdir(parents=True)
+        (repository.root / "docs/specs/bytes.md").write_bytes(b"---\npaths:\n  - Sources/\xff\n---\n")
+        repository.write("Sources/Card/View.swift", "struct View {}\n")
+        repository.git("add", "-A")
+        result = repository.commit_msg("feat: show the card\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 class PrePushHookTests(unittest.TestCase):
     def setUp(self):

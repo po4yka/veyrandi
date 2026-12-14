@@ -19,8 +19,8 @@ BATCH = 4
 PORTABLE = frozenset({
     "test_analysis_compiler", "test_app_identity", "test_ci_source", "test_color_asset_parity",
     "test_color_tokens", "test_design_md_colors", "test_git_hooks", "test_lfs", "test_location_privacy",
-    "test_lucide_symbol", "test_openspec_strict_report", "test_python_test_runner", "test_repository_rules",
-    "test_screen_text_lint", "test_skill_integrity", "test_skill_trigger_eval", "test_swift_comments",
+    "test_lucide_symbol", "test_python_test_runner", "test_repository_rules",
+    "test_screen_text_lint", "test_skill_integrity", "test_spec_checks", "test_skill_trigger_eval", "test_swift_comments",
     "test_swift_rules", "test_trip_live_activity_links", "test_verify_coverage",
     "test_verify_test_results",
 })

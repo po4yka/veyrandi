@@ -122,7 +122,7 @@ Interaction, axes, performance, and tests are in
 
 ## Procedure
 
-1. Read the DESIGN.md text for the form, the feature document, and the OpenSpec
+1. Read the DESIGN.md text for the form, the feature document, and the spec
    requirement. List the states, the selection behavior, and the hidden mode.
 2. Write the projection. Select its coverage under
    [docs/testing.md](../../../docs/testing.md#test-value): plotted values, the scale
