@@ -642,3 +642,19 @@ Sync and backup SHALL offer an encrypted backup, readable JSON and record CSV in
 - **WHEN** the person opens a backup with its code and reviews the retained records, drafts, reviews, analysis and attachments
 - **THEN** approval creates new private spaces and keeps the existing books
 - **AND** Open restored space selects the destination of that operation
+
+### Requirement: Trips in the Mac Overview
+
+Overview SHALL open the list of trips even if the Overview block is hidden. Each trip SHALL keep its dates, budget, category plan, members, payers and linked records in the current book. Edits SHALL check the original revision.
+
+#### Scenario: Link and settle costs
+
+- **WHEN** the person links expenses, chooses the payer and reviews the split
+- **THEN** each currency shows the remaining transfers between participants
+- **AND** confirmation records a settlement without changing account balances
+
+#### Scenario: Close and reopen a trip
+
+- **WHEN** the person closes a trip and opens the list again
+- **THEN** the filter for closed trips can show it and the person can reopen it
+- **AND** removing the trip keeps all financial records

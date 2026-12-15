@@ -9,6 +9,7 @@ struct MacOverview: View {
     let capitalSelection: MacCapitalSelection
     @Environment(MacTimeDisplay.self) private var display
     @State private var editing = false
+    @State private var showingTrips = false
     let report: MacReport
     let empty: Bool
     @Binding var showingHistory: Bool
@@ -46,9 +47,15 @@ struct MacOverview: View {
                 await display.refresh(root: ledger.store?.root)
             }
             .toolbar {
+                Button("Trips", systemImage: "suitcase") { showingTrips = true }
+                    .disabled(hidden || ledger.dashboard == nil).accessibilityIdentifier("trips")
                 Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
                     .disabled(!ledger.canSave || ledger.dashboard == nil)
                     .accessibilityIdentifier("customizeOverview")
+            }
+            .sheet(isPresented: $showingTrips) {
+                MacTrips(ledger: ledger, request: report.request, showRecords: showRecords)
+                    .modifier(MacSheetPrivacy())
             }
             .sheet(isPresented: $editing) {
                 if let value = ledger.dashboard { MacDashboardEditor(ledger: ledger, initial: value) }
@@ -151,17 +158,21 @@ struct MacOverview: View {
 
     @ViewBuilder private var trips: some View {
         if let active = ledger.dashboard?.trips.filter({ !$0.isClosed }), !active.isEmpty {
-            MacBlock("Trips", action: nil) {
-                ForEach(active, id: \.id) { trip in
-                    Button {
-                        showRecords(trip.linkedEventIDs.map { EntityID<LedgerEvent>($0) })
-                    } label: {
-                        LabeledContent {
-                            LumenMoneyText(money: trip.definition.budget, size: .row)
+            MacBlock("Trips", action: hidden ? nil : { showingTrips = true }) {
+                if hidden {
+                    Text("Amounts hidden")
+                } else {
+                    ForEach(active, id: \.id) { trip in
+                        Button {
+                            showRecords(trip.linkedEventIDs.map { EntityID<LedgerEvent>($0) })
                         } label: {
-                            Text(verbatim: trip.definition.name)
-                        }
-                    }.buttonStyle(.plain).disabled(trip.linkedEventIDs.isEmpty)
+                            LabeledContent {
+                                LumenMoneyText(money: trip.definition.budget, size: .row)
+                            } label: {
+                                Text(verbatim: trip.definition.name)
+                            }
+                        }.buttonStyle(.plain).disabled(trip.linkedEventIDs.isEmpty)
+                    }
                 }
             }
         }
