@@ -446,9 +446,7 @@ The Mac Transactions table, the record detail, and the agent proposal review SHA
 - **THEN** the Mac review shows its record and permits approval while its basis remains valid
 
 ### Open tasks
-- Build a SwiftUI prototype of the book window with synthetic data in two or three variants for the open points of DESIGN.md section 17: the place of the entry form, the table surface, the sidebar parts, the text styles, and the shortcuts. The owner selects a variant in the running app.
 - Measure the light and the veil in a large Mac window: text contrast over a table and the frame time while a table scrolls.
-- Record the owner selection in DESIGN.md section 17 and the decision log, and update the requirements above that the selection changes.
 - List for each catalog feature whether the Mac app has it, and get the owner to confirm the list.
 - Move the motion tokens into VeyrandiPresentation. The color sets, Geist, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
 - Show amounts on the Mac with LumenMoneyText in place of the own format of MacLedgerWindow, so that the requirement "Shared identity elements have one implementation" is met and can go to mac-interface.

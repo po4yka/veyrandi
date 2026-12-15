@@ -37,7 +37,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Container | Tabs, or a sidebar at regular width | A window with a sidebar, a content area, and an inspector |
 | Depth | A push in the stack of a destination | A selection in the sidebar or in the content area. The detail of the selection shows in the inspector |
 | Records | A list with a detail page or a detail pane | A table with columns, sorting, and a selection of more than one record |
-| Entry and editing | A sheet with the input-method chooser | A form of the book window (open point) |
+| Entry and editing | A sheet with the input-method chooser | A form in the inspector of the book window |
 | Commands | The toolbar, the More menu, and context menus | The menu bar holds each command. The toolbar and the context menus repeat the frequent ones |
 | Undo | A glass banner with Undo | Edit › Undo and Edit › Redo |
 | Settings | A full-screen cover | The Settings window of the app |
@@ -54,7 +54,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 
 **Design default:** a book window has three columns.
 
-- **Sidebar.** Its header shows the current space; with more than one space it is the space menu. The destinations follow in the order of section 3. The sidebar shows a destination only when the Mac app has its page. A separate group below the destinations holds Review, with the count of the proposals that wait for the person. Review keeps the proposal queue and the entry to history import that [F-087](../../features/experience/f-087-mac-companion.md) has. The sidebar is system glass and its rows have no veil, as on iPad.
+- **Sidebar.** Its header shows the current space; with more than one space it is the space menu. The destinations follow in the order of section 3. The sidebar shows a destination only when the Mac app has its page. **Owner decision (2026-12-15):** the sidebar shows the destinations only, and no parts of a destination. A separate group below the destinations holds Review, with the count of the proposals that wait for the person. Review keeps the proposal queue and the entry to history import that [F-087](../../features/experience/f-087-mac-companion.md) has. The sidebar is system glass and its rows have no veil, as on iPad.
 - **Content area.** It shows the page of the selected sidebar item: a page of blocks, or a table.
 - **Inspector.** It shows the detail of the one selected record or item. The person opens and closes it. When nothing is selected it shows nothing, and no placeholder sentence.
 
@@ -66,16 +66,16 @@ A page of blocks follows the column rules and the readable width that section 11
 
 ## Tables
 
-**Design default:** the Transactions table has these columns: date, payee or note, category, account, and amount. The amount column aligns its digits at the trailing edge. The person can sort by a column, hide a column, and change the column order.
+**Owner decision (2026-12-15):** the Transactions table has these columns: the record (the payee or the note, with the category in its second line), the account, the date, and the amount. The amount column aligns its digits at the trailing edge. The person can sort by a column, hide a column, and change the column order.
 
-- With the sort by date, records are in groups by day, and a group header shows the day and its total. With a sort by another column, the table is one list with no groups, and each row shows its date.
+- With the sort by date, records are in groups by day, and a group header shows the day and its total. The table then has no date column. A button in the table header, after the title of the record column, shows the order of the days (Newest first or Oldest first) and changes it; it stays in place while the rows scroll. With a sort by another column, the table is one list with no groups, the date column shows, and the button does not. A click on the date column header brings back the groups, with the newest day first.
 - A selection can hold more than one record. The commands for a selection are the batch commands of iPhone Transactions (change the selected records, move them to Trash, export them), and each shows the review that it shows on iPhone.
 - The day line of the Transactions root shows above the table and selects a day, as on iPhone.
 - In hidden mode the amount column offers no sort, because the order shows the size of the amounts.
 
 ## Entry and editing
 
-Add opens the entry form in the active window, with the cursor in the amount field. **Design default:** the form is in the inspector. The form is the full form of section 6 with its record types; the entry mode setting of iPhone does not apply on the Mac.
+Add opens the entry form in the active window, with the cursor in the amount field. **Owner decision (2026-12-15):** the form is in the inspector. The form is the full form of section 6 with its record types; the entry mode setting of iPhone does not apply on the Mac.
 
 - Keyboard: Tab moves between the fields in their order. Return saves. Command-Return saves and starts the next record of the same type. Escape cancels, with the Keep editing or Discard question of section 6 when the form has typed input.
 - A change of the sidebar selection or of the table selection does not discard a draft.
@@ -125,14 +125,14 @@ Add on ⌘N replaces the current New Window on ⌘N and New expense on ⇧⌘N o
 The three layers of section 9 apply, with its iPad rules for a window: one light that does not break between the columns, system glass for the sidebar, and the veil for the content.
 
 - The inspector is content: it has veil sections and no glass of its own.
-- **Design default:** a table is one veil section that fills the content area inside the page margin, and its rows have no surface of their own.
+- **Owner decision (2026-12-15):** a table is one veil section that fills the content area inside the page margin, and its rows have no surface of their own.
 - The Mac app draws the light and the veil with the design system code that the iPhone app uses. A Mac view sets no opacity, material, blur, or gradient of its own for a surface.
 
 ## Typography
 
 The typefaces, the text roles, and the Lumen values of section 2 and of the Lumen foundation apply. Geist figures keep their sizes.
 
-**Design default:** system text uses the semantic text styles at the sizes that macOS gives them. The text styles of rows, of secondary lines, and of the row figure at those sizes are an open point.
+**Owner decision (2026-12-15):** system text uses the semantic text styles at the sizes that macOS gives them. A row title and the row figure use Body. The account and the date of a row and a day header use Subheadline. The second line of a row uses Footnote.
 
 ## Settings
 
@@ -145,9 +145,10 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
 ## Stage boundary
 
 - **Built (F-087):** a sidebar with Overview, Journal, and Review; the balance of one account; an expense form; the review of agent proposals and of a history import; the sync panel, the agent access panel, and the cover of the book. These screens use the standard controls of macOS and none of the shared visual elements.
+- **Prototype (Debug builds only):** the book window of step 1 with synthetic data, in `Mac/Prototype`. The launch argument `-show-book-window-prototype` opens it in place of the app. It is the reference for steps 3 and 4, and it reads and changes no book.
 - **Not built:** each other rule of this section.
 - **Order of the work:**
-  1. A SwiftUI prototype of the book window with synthetic data, in two or three variants, for the open points below. The owner selects a variant.
+  1. Done: a SwiftUI prototype of the book window with synthetic data. The owner selected the variant "table on the veil" (2026-12-15).
   2. The shared visual elements and the shared book session, in a module that both apps use.
   3. The window, the menu bar, the Settings window, and Undo.
   4. Transactions, with entry and editing. It replaces Journal.
@@ -155,16 +156,12 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
   6. Planning, Capital, and Analytics, one destination at a time.
   7. Capture from files and devices, then the system surfaces (a menu bar summary, widgets, Spotlight).
 
-The backlog (`docs/backlog.md`) holds the requirements and the tasks of each step: steps 1 to 4 in one section, and steps 5, 6, and 7 in a section each. The owner selection of step 1 and the feature list below can change the later sections.
+The backlog (`docs/backlog.md`) holds the requirements and the tasks of each step: steps 1 to 4 in one section, and steps 5, 6, and 7 in a section each. The feature list below can change the later sections.
 
 ### Open points
 
-The prototype of step 1 answers the first five points. Until then the design defaults above apply.
+The prototype of step 1 answered the place of the entry form, the surface of a table, the parts of the sidebar, and the text styles of a row; the sections above hold the answers. The prototype has only the Add shortcut, so the shortcuts stay open. Until an answer, the design defaults above apply.
 
-- The place of the entry form: the inspector, a sheet of the window, or a new row in the table.
-- The surface of a table: one veil section, or the system table background with no veil.
-- The parts of a destination in the sidebar, such as the lists of Planning and Capital, or the destinations only.
-- The text styles of rows, secondary lines, and the row figure at the macOS sizes.
 - The shortcuts of the second Commands table, and a shortcut for the previous and the next period.
 - A window of its own for one record or one account.
 - Which catalog features the Mac app does not need. The candidates are the life tools, the shopping lists, and the purchase decisions.
