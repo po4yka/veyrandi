@@ -16,6 +16,16 @@ extension NativeBackupTests {
         XCTAssertTrue(transfer.isHittable)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         guard await hideBookNames(in: app) else { return }
+        guard await openBookData(in: app) else { return }
+        let restore = app.buttons["native.data.restore.open"]
+        showCoreControl(restore, in: app, searchUpward: true)
+        restore.tap()
+        let replace = app.switches["native.data.restore.replace"].firstMatch
+        XCTAssertTrue(replace.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(replace.label, "Replace Local space 3")
+        XCTAssertFalse(replace.isEnabled)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         await selectFirstHiddenBook(in: app)
     }
 
