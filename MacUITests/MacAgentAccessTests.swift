@@ -208,6 +208,9 @@ extension MacAgentAccessTests {
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.click()
         picker.menuItems[name].click()
+        let selected = window.popUpButtons.matching(
+            NSPredicate(format: "identifier == %@ AND value == %@ AND enabled == YES", "bookPicker", name))
+        XCTAssertTrue(selected.firstMatch.waitForExistence(timeout: 10))
         window.buttons["Done"].click()
     }
 
