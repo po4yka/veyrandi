@@ -96,7 +96,7 @@ struct MacCapitalTrend: View {
                 if data.offersRecentRange {
                     Picker("Period", selection: $range) {
                         Text("Recent").tag(NativeNetWorthHistory.Range.recent)
-                        Text("All").tag(NativeNetWorthHistory.Range.all)
+                        Text("All time").tag(NativeNetWorthHistory.Range.all)
                     }.pickerStyle(.segmented).labelsHidden()
                 }
                 if selected != nil {

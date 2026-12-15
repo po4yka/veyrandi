@@ -86,7 +86,7 @@ struct MacCatalog: View {
                     Text(item.archived ? LocalizedStringKey("Archived") : "Active")
                 }.width(90)
             }
-            Button("New", systemImage: "plus") {
+            Button("Create", systemImage: "plus") {
                 editing = Editing(source: read, item: newItem())
             }.disabled(!ledger.canSave)
         }.padding(.trailing, 8)

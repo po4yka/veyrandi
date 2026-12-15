@@ -121,7 +121,7 @@ struct MacSpendingPlans: View {
                 Toggle("Show cancelled", isOn: $filters.showCancelled)
                 Button("Clear filters") { clear() }
             }.fixedSize()
-            Menu("New", systemImage: "plus") {
+            Menu("Create", systemImage: "plus") {
                 Button("Purchase") { editing = .init(life: life, original: nil, kind: .purchase) }
                 Button("Expense") { editing = .init(life: life, original: nil, kind: .event) }
             }.disabled(!ledger.canSave).fixedSize().accessibilityIdentifier("newSpendingPlan")

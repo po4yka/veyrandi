@@ -125,7 +125,7 @@ private struct MacTermEditor: View {
             Text("Fee").tag(CostKind.fee)
             Text("Delivery").tag(CostKind.delivery)
             Text("Contingency").tag(CostKind.contingency)
-            Text("Deposit").tag(CostKind.deposit)
+            Text("Refundable deposit").tag(CostKind.deposit)
             Text("Running cost").tag(CostKind.runningCost)
         }
         Picker("Frequency", selection: $frequency) {
@@ -140,7 +140,7 @@ private struct MacTermEditor: View {
 
     @ViewBuilder private var stage: some View {
         Picker("Type", selection: $kind) {
-            Text("Deposit").tag(NativePlanStageKind.deposit)
+            Text("Refundable deposit").tag(NativePlanStageKind.deposit)
             Text("Payment").tag(NativePlanStageKind.payment)
             Text("Balance").tag(NativePlanStageKind.balance)
         }

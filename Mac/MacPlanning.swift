@@ -137,7 +137,7 @@ struct MacPlanning: View {
                 Picker("Planning", selection: $kind) {
                     ForEach(MacPlanKind.allCases) { section in Text(section.title).tag(section) }
                 }.pickerStyle(.segmented).labelsHidden().accessibilityIdentifier("planKind")
-                Button("New", systemImage: "plus", action: create).disabled(!ledger.canSave || hidden)
+                Button("Create", systemImage: "plus", action: create).disabled(!ledger.canSave || hidden)
                     .accessibilityIdentifier("newPlan")
             }
             Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {

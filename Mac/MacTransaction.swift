@@ -61,7 +61,7 @@ struct MacTransaction: Identifiable {
         switch purpose {
         case .debtPrincipal: String(localized: "Debt")
         case .assetPrincipal: String(localized: "Asset")
-        case .depositExposure, .depositReturn, .retainedDeposit: String(localized: "Deposit")
+        case .depositExposure, .depositReturn, .retainedDeposit: String(localized: "Refundable deposit")
         default: String(localized: "Record")
         }
     }
