@@ -3,14 +3,6 @@
     import SwiftUI
     import VeyrandiCore
 
-    struct NativeTrashSnapshots: View {
-        let values: [CapitalSnapshot]
-
-        var body: some View {
-            ForEach(values, id: \.id) { NativeCapitalSnapshotRow(snapshot: $0, stale: false) }
-        }
-    }
-
     struct NativeTrashList: View {
         enum NavigationContext { case root, settings }
         let spaceID: UUID

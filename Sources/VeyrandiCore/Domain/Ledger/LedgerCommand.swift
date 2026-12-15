@@ -163,7 +163,7 @@ public struct LedgerTrashEntry: Hashable, Sendable {
     }
 
     static func members(_ events: [LedgerEvent], _ snapshots: [CapitalSnapshot]) -> Set<LedgerEntityReference> {
-        Set(events.flatMap(LedgerEntityReference.owned)).union(snapshots.map(\.reference))
+        Set(events.flatMap(LedgerEntityReference.owned)).union(snapshots.map(LedgerEntityReference.snapshot))
     }
 }
 

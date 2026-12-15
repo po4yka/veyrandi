@@ -153,7 +153,7 @@ extension LedgerBook {
                 throw DomainValidationError.missingReference("trash group")
             }
             return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
-                + entry.snapshots.map(\.reference)
+                + entry.snapshots.map(LedgerEntityReference.snapshot)
         default:
             guard let reference = operation.directTarget else {
                 throw DomainValidationError.invalidValue("missing command target")

@@ -53,7 +53,7 @@ extension LedgerOwnerSource {
         }
         for (reference, metadata) in capitalMetadataEntries() { add(reference, metadata) }
         for entry in trash {
-            for value in entry.snapshots { add(value.reference, value.metadata) }
+            for value in entry.snapshots { add(.snapshot(value), value.metadata) }
         }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }

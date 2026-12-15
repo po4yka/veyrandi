@@ -17,9 +17,13 @@ extension LedgerCommandWorkingRead {
     }
 }
 
-extension CapitalSnapshot {
-    var reference: LedgerEntityReference { .capitalSnapshot(.init(spaceID: metadata.spaceID, id: id)) }
+extension LedgerEntityReference {
+    static func snapshot(_ value: CapitalSnapshot) -> Self {
+        .capitalSnapshot(.init(spaceID: value.metadata.spaceID, id: value.id))
+    }
+}
 
+extension CapitalSnapshot {
     func replacingMetadata(_ value: RecordMetadata) throws -> Self {
         try Self(
             id: id, metadata: value, date: date, origin: origin, currency: currency, assets: assets,

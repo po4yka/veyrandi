@@ -21,7 +21,8 @@ extension LedgerBook {
     {
         let expiring = events.filter { eventIDs.contains($0.id) }
         let snapshots = trash.filter { expired.contains($0.group.id) }.flatMap(\.snapshots)
-        let members = Set(expiring.flatMap(LedgerEntityReference.owned)).union(snapshots.map(\.reference))
+        let members = Set(expiring.flatMap(LedgerEntityReference.owned)).union(
+            snapshots.map(LedgerEntityReference.snapshot))
         let components = Set(expiring.flatMap(\.components).map(\.id))
         let removedUses = planning.uses.filter { use in
             if case .consumed(let component) = use.kind { return members.contains(.component(component)) }
