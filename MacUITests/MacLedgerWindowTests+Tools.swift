@@ -58,6 +58,44 @@ extension MacLedgerWindowTests {
         XCTAssertEqual(place.value as? String, "3026")
     }
 
+    func testInstallmentsRequireExplicitChargesAndKeepTheBalance() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        window.staticTexts["Planning"].firstMatch.click()
+        let purchases = window.buttons["purchaseDecisions"]
+        XCTAssertTrue(purchases.waitForExistence(timeout: 8))
+        purchases.click()
+        let name = app.textFields["checkName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("704")
+        let price = app.textFields["checkPrice"]
+        price.click()
+        price.typeText("90")
+        app.checkBoxes["partsEnabled"].click()
+        let check = app.buttons["purchaseCheck"]
+        XCTAssertFalse(check.isEnabled)
+        let fees = app.textFields["purchaseFees"]
+        fees.click()
+        fees.typeText("0")
+        XCTAssertFalse(check.isEnabled)
+        let interest = app.textFields["purchaseInterest"]
+        interest.click()
+        interest.typeText("3")
+        XCTAssertTrue(check.isEnabled)
+        check.click()
+        let save = app.buttons["Save installment plan"]
+        XCTAssertTrue(save.waitForExistence(timeout: 8))
+        save.click()
+        XCTAssertTrue(app.staticTexts["Installment plan saved"].waitForExistence(timeout: 8))
+        app.sheets.buttons["Done"].firstMatch.click()
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testTemporaryConversionDoesNotChangeTheBook() {
         let app = launchBook()
         let window = app.windows.firstMatch

@@ -21,7 +21,11 @@ struct MacPurchaseDecisions: View {
                     Text("Waiting list").tag(1)
                     Text("Purchase reviews").tag(2)
                     Text("Earnings").tag(3)
-                }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                    Text("Commitments").tag(4)
+                    Text("Challenges").tag(5)
+                    Text("Purchase patterns").tag(6)
+                    Text("Purchase settings").tag(7)
+                }.pickerStyle(.menu).fixedSize().accessibilityIdentifier("purchasePage")
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
@@ -36,7 +40,11 @@ struct MacPurchaseDecisions: View {
                     case 0: MacPurchaseCheck(context: context) { page = 1 }
                     case 1: MacWaitingList(context: context)
                     case 2: MacPurchaseReviews(context: context)
-                    default: MacEarningBasis(context: context)
+                    case 3: MacEarningBasis(context: context)
+                    case 4: MacCommitments(context: context)
+                    case 5: MacChallenges(context: context)
+                    case 6: MacPurchasePatterns(context: context)
+                    default: MacPurchaseSettings(context: context)
                     }
                 }.disabled(session.isSaving || !ledger.canSave)
             } else if failed {
@@ -80,7 +88,7 @@ struct MacPurchaseContext {
             && read.basis.principal == request.basis.principal
     }
 
-    func save(_ wait: NativePurchaseWait) async -> Bool {
+    func save(_ wait: NativePurchaseWait, installment: NativePlan? = nil) async -> Bool {
         guard valid, let life = ledger.life, let device = ledger.session?.deviceID,
             life.scope.accepts(read), !session.isSaving
         else { return false }
@@ -90,6 +98,7 @@ struct MacPurchaseContext {
                 cutoff: request.today, timeZoneIdentifier: request.zone.identifier, deviceID: device, at: now)
             var command: LedgerCommand?
             let saved = await ledger.updateLife(life) { book in
+                if let installment { try NativePurchasePlans.adopt(installment, in: &book, at: now) }
                 command = try NativePurchasePlans.sync(wait, in: &book, read: read, context: context)
             }
             guard saved, valid else { return false }

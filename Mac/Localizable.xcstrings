@@ -12558,6 +12558,686 @@
           }
         }
       }
+    },
+    "0–2 days after income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0–2 дня после дохода"
+          }
+        }
+      }
+    },
+    "3–7 days after income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–7 дней после дохода"
+          }
+        }
+      }
+    },
+    "8 or more days after income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 и больше дней после дохода"
+          }
+        }
+      }
+    },
+    "Add threshold": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить порог"
+          }
+        }
+      }
+    },
+    "Allowance": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит"
+          }
+        }
+      }
+    },
+    "Answers": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответы"
+          }
+        }
+      }
+    },
+    "Cancel pending change": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить отложенное изменение"
+          }
+        }
+      }
+    },
+    "Category limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит категории"
+          }
+        }
+      }
+    },
+    "Challenges": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Челленджи"
+          }
+        }
+      }
+    },
+    "Change takes effect": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вступит в силу"
+          }
+        }
+      }
+    },
+    "Check the price, number of payments, fees and interest.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте цену, число платежей, комиссии и проценты."
+          }
+        }
+      }
+    },
+    "Commitment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обязательство"
+          }
+        }
+      }
+    },
+    "Commitments": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обязательства"
+          }
+        }
+      }
+    },
+    "Current savings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Накоплено сейчас"
+          }
+        }
+      }
+    },
+    "Enter zero if there are no fees or interest.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если комиссий или процентов нет, введите ноль."
+          }
+        }
+      }
+    },
+    "Extra cost": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переплата"
+          }
+        }
+      }
+    },
+    "Fees": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комиссии"
+          }
+        }
+      }
+    },
+    "Financial independence": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Финансовая независимость"
+          }
+        }
+      }
+    },
+    "First payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Первый платёж"
+          }
+        }
+      }
+    },
+    "Forecast over limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогноз превышения"
+          }
+        }
+      }
+    },
+    "Include at least one category, payee or tag": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите хотя бы одну категорию, получателя или тег"
+          }
+        }
+      }
+    },
+    "Installment plan saved": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "План рассрочки сохранён"
+          }
+        }
+      }
+    },
+    "New challenge": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый челлендж"
+          }
+        }
+      }
+    },
+    "New commitment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое обязательство"
+          }
+        }
+      }
+    },
+    "No payee": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без получателя"
+          }
+        }
+      }
+    },
+    "No prior income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет предыдущих доходов"
+          }
+        }
+      }
+    },
+    "No purchase reviews": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет оценок покупок"
+          }
+        }
+      }
+    },
+    "No time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без времени"
+          }
+        }
+      }
+    },
+    "Over limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Превышение лимита"
+          }
+        }
+      }
+    },
+    "Over limit · Spent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит превышен · Потрачено"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отложить"
+          }
+        }
+      }
+    },
+    "Pay in parts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплата частями"
+          }
+        }
+      }
+    },
+    "Payment %lld of %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платёж %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "Pending drafts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Черновики на проверке"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ход плана"
+          }
+        }
+      }
+    },
+    "Purchase patterns": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закономерности покупок"
+          }
+        }
+      }
+    },
+    "Purchase settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки покупок"
+          }
+        }
+      }
+    },
+    "Real return (%)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реальная доходность (%)"
+          }
+        }
+      }
+    },
+    "Remaining before drafts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаток без учёта черновиков"
+          }
+        }
+      }
+    },
+    "Remove challenge": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить челлендж"
+          }
+        }
+      }
+    },
+    "Remove challenge?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить челлендж?"
+          }
+        }
+      }
+    },
+    "Remove scenario": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить сценарий"
+          }
+        }
+      }
+    },
+    "Restore defaults": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть стандартные значения"
+          }
+        }
+      }
+    },
+    "Review categories": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категории для оценки"
+          }
+        }
+      }
+    },
+    "Save challenge": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить челлендж"
+          }
+        }
+      }
+    },
+    "Save commitment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить обязательство"
+          }
+        }
+      }
+    },
+    "Save installment plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить план платежей"
+          }
+        }
+      }
+    },
+    "Save preferences": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить настройки"
+          }
+        }
+      }
+    },
+    "Save scenario": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить сценарий"
+          }
+        }
+      }
+    },
+    "Save waiting periods": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить сроки ожидания"
+          }
+        }
+      }
+    },
+    "Savings target": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель накоплений"
+          }
+        }
+      }
+    },
+    "Small purchases": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мелкие покупки"
+          }
+        }
+      }
+    },
+    "The target is out of reach with these assumptions.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При этих условиях достичь цели не получится."
+          }
+        }
+      }
+    },
+    "Threshold": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порог"
+          }
+        }
+      }
+    },
+    "Total fees": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сумма комиссий"
+          }
+        }
+      }
+    },
+    "Total interest": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сумма процентов"
+          }
+        }
+      }
+    },
+    "Total paid": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всего к оплате"
+          }
+        }
+      }
+    },
+    "Upcoming": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предстоящее"
+          }
+        }
+      }
+    },
+    "Use distinct positive thresholds. Waiting periods must not decrease as the price rises.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задайте разные пороги выше нуля. С ростом цены срок ожидания не должен сокращаться."
+          }
+        }
+      }
+    },
+    "Waiting period": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок ожидания"
+          }
+        }
+      }
+    },
+    "Waiting periods": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сроки ожидания"
+          }
+        }
+      }
+    },
+    "Weaker rules, pauses and removal take effect after 48 hours.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смягчение правил, пауза и удаление вступят в силу через 48 часов."
+          }
+        }
+      }
+    },
+    "Withdrawal rate (%)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля снятия (%)"
+          }
+        }
+      }
+    },
+    "Yearly saving": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбережения в год"
+          }
+        }
+      }
+    },
+    "Yearly spending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы в год"
+          }
+        }
+      }
+    },
+    "Years to target": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лет до цели"
+          }
+        }
+      }
+    },
+    "Years with the purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лет с покупкой"
+          }
+        }
+      }
+    },
+    "Years without the purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лет без покупки"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

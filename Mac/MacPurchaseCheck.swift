@@ -16,16 +16,22 @@ struct MacPurchaseCheck: View {
     @State private var failed = false
     @State private var busy = false
     @State private var pending: NativePurchaseWait?
+    @State private var installments = MacInstallments()
+    @State private var note = ""
+    @State private var plan: NativePlan?
+    @State private var planSaved = false
 
     private var input: NativePurchaseCheckInput? {
         guard let currency, let money = LocalizedMoneyInput.money(price, currency: currency, locale: locale),
             money.isPositive
         else { return nil }
+        let terms = installments.terms(currency: currency, locale: locale)
+        if installments.enabled && terms == nil { return nil }
         let payJob = context.session.book.settings.payJob
         return NativePurchaseCheckInput(
             price: money, category: category,
             payees: NativePurchaseEnvelopes.payees(named: name, in: context.read.ledger),
-            reportingCurrency: context.request.currency, repeats: repeats,
+            reportingCurrency: context.request.currency, repeats: repeats, parts: terms,
             payJob: context.ledger.life?.jobs.first(where: { $0.id == payJob }))
     }
 
@@ -37,11 +43,7 @@ struct MacPurchaseCheck: View {
                 MacCapitalCurrency(currency: $currency)
                 Picker("Category", selection: $category) {
                     Text("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(
-                        context.read.ledger.catalog.categories.filter {
-                            $0.metadata.state.isActive && $0.applicability != .income
-                        }, id: \.id
-                    ) { item in
+                    ForEach(context.expenseCategories, id: \.id) { item in
                         Text(verbatim: item.name).tag(Optional(item.id))
                     }
                 }
@@ -51,36 +53,59 @@ struct MacPurchaseCheck: View {
                     Text("Monthly").tag(Optional(NativeRepeat.monthly))
                     Text("Yearly").tag(Optional(NativeRepeat.yearly))
                 }
+                MacInstallmentFields(draft: $installments)
+                TextField("Note", text: $note)
+                if planSaved { Text("Installment plan saved") }
                 Button("Check a purchase") { Task { await check() } }
                     .disabled(input == nil).keyboardShortcut(.defaultAction).accessibilityIdentifier("purchaseCheck")
                 if failed { Text("Check the fields and the latest changes to this book.") }
             }.formStyle(.grouped).frame(minWidth: 310)
-            Group {
-                if busy {
-                    ProgressView()
-                } else if let result {
-                    Form {
-                        MacPurchaseFigures(check: result)
-                        if case .value(let days) = result.waitDays {
-                            LabeledContent("Waiting period in days") { Text(days, format: .number) }
-                            Button("Add to waiting list") { Task { await wait(result.price, days: days) } }
-                                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        }
-                    }.formStyle(.grouped)
-                } else {
-                    ContentUnavailableView("Check a purchase", systemImage: "cart")
-                }
-            }.frame(minWidth: 360)
+            resultPanel
         }
         .disabled(busy)
         .onAppear { if currency == nil { currency = context.request.currency } }
         .onChange(of: input) { clear() }
         .onChange(of: name) { clear() }
+        .onChange(of: note) { clear() }
+        .onChange(of: currency) { old, _ in
+            if old != nil {
+                price = ""
+                installments.fees = ""
+                installments.interest = ""
+            }
+        }
         .onChange(of: context.read.basis) { clear() }
-        .onChange(of: context.session.book.revision) { clear() }
+        .onChange(of: context.session.book.revision) { clear(keepConfirmation: true) }
     }
 
-    private func clear() {
+    private var resultPanel: some View {
+        Group {
+            if busy {
+                ProgressView()
+            } else if let result {
+                Form {
+                    MacPurchaseFigures(check: result)
+                    MacInstallmentResult(check: result)
+                    if case .value = result.parts {
+                        Button("Save installment plan") {
+                            Task { await wait(result.price, days: 0, installment: true) }
+                        }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    if case .value(let days) = result.waitDays {
+                        LabeledContent("Waiting period in days") { Text(days, format: .number) }
+                        Button("Add to waiting list") { Task { await wait(result.price, days: days) } }
+                            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }.formStyle(.grouped)
+            } else {
+                ContentUnavailableView("Check a purchase", systemImage: "cart")
+            }
+        }.frame(minWidth: 360)
+    }
+
+    private func clear(keepConfirmation: Bool = false) {
+        if !keepConfirmation { planSaved = false }
+        plan = nil
         result = nil
         pending = nil
         failed = false
@@ -107,15 +132,35 @@ struct MacPurchaseCheck: View {
                 read: read, rates: request.preferences.activeRates, book: book, today: request.today, now: Date()))
     }
 
-    private func wait(_ money: Money, days: Int) async {
+    private func wait(_ money: Money, days: Int, installment: Bool = false) async {
+        guard context.valid, installment == (plan != nil) || pending == nil else { failed = true; return }
+        busy = true
+        defer { busy = false }
         do {
-            let wait =
+            var wait =
                 try pending
                 ?? NativePurchaseWait(
                     name: name, price: money, category: category, startedAt: Date(), tierDays: days,
-                    timeZoneIdentifier: context.request.zone.identifier)
+                    timeZoneIdentifier: context.request.zone.identifier,
+                    note: note.trimmingCharacters(in: .whitespacesAndNewlines))
+            wait.parts = input?.parts
+            if installment, let terms = wait.parts {
+                if wait.outcome == nil { try wait.decide(.bought(event: nil), desire: nil, at: Date()) }
+                let language = locale
+                let names = NativeInstallmentNames(
+                    fees: String(localized: "Fees", locale: language),
+                    interest: String(localized: "Interest", locale: language),
+                    payment: { String(localized: "Payment \($0) of \($1)", locale: language) })
+                if plan == nil {
+                    plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
+                }
+            }
             pending = wait
-            if await context.save(wait) { showWaits() } else { failed = true }
+            if await context.save(wait, installment: plan) {
+                if installment { planSaved = true } else { showWaits() }
+            } else {
+                failed = true
+            }
         } catch { failed = true }
     }
 }

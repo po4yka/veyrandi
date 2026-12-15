@@ -463,6 +463,30 @@ The Mac app SHALL publish a local snapshot only with the widget switch on, an au
 - **WHEN** a person opens a link to an account of another book
 - **THEN** the active book and selection stay unchanged
 
+### Requirement: Purchase terms, commitments and challenges
+
+Purchase decisions SHALL use the shared decision store, checks, calendar dates and planning commands. A check SHALL NOT post a payment. A saved installment plan SHALL preserve principal, fees, interest and payment dates.
+
+#### Scenario: Check a purchase in parts
+
+- **WHEN** the person selects Pay in parts and enters the term, first payment, total fees and total interest
+- **THEN** the result shows the scheduled payments, total paid and extra cost
+- **AND** blank charges block the check but explicit zero is valid
+- **AND** a currency change clears amounts in the old currency
+- **AND** Save installment plan adds a spending plan without a posted expense
+
+#### Scenario: Change a spending commitment
+
+- **WHEN** the person weakens, pauses or removes a commitment
+- **THEN** the prior rule stays in force for 48 hours and the person can cancel the pending change
+- **AND** a challenge keeps its dates, allowance, categories, payees and tags and distinguishes pending drafts from recorded spending
+
+#### Scenario: Adjust purchase settings
+
+- **WHEN** the person changes waiting thresholds, a small purchase limit, review categories or the independence scenario
+- **THEN** a later check uses the saved preferences
+- **AND** the patterns page links answers to the purchases and shows percentages only when the shared minimum is met
+
 ### Requirement: The month in Overview and Planning
 
 The calendar SHALL use the book, month, rates and currency of its window. The first column SHALL follow the first weekday of the locale. The calendar SHALL hide behind the sheet cover and use only results for the current request.
