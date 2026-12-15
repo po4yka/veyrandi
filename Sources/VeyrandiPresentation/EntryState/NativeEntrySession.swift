@@ -30,7 +30,12 @@ public final class NativeEntrySession {
     public var book: LedgerBook? { ledger.book }
     public var spaceID: SpaceID { ledger.spaceID }
     package var lifeTimeRefunds: NativeLifeTimeRefunds { ledger.lifeTimeRefunds }
-    public init(ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil) {
+    private let suggestedSource: AccountUnit?
+    public init(
+        ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil,
+        suggestedSource: AccountUnit? = nil
+    ) {
+        self.suggestedSource = suggestedSource
         self.ledger = ledger
         self.attachments = attachments
     }
@@ -51,8 +56,7 @@ public final class NativeEntrySession {
 
     public func start(
         date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
-        mode: NativeEntryMode = .fullForm, followsDateMode: Bool = false,
-        suggestedSource: AccountUnit? = nil
+        mode: NativeEntryMode = .fullForm, followsDateMode: Bool = false
     ) async {
         guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
@@ -66,15 +70,16 @@ public final class NativeEntrySession {
         } else {
             defaultSelection = .unassigned
         }
-        if case .available(let unit) = defaultSelection {
-            value.source = .init(spaceID: ledger.spaceID, id: unit.id)
-        } else if defaultSelection == .unassigned, let suggestedSource, suggestedSource.metadata.state.isActive,
+        if defaultSelection == .unassigned || kind == .transfer, let suggestedSource,
+            suggestedSource.metadata.state.isActive,
             ledger.book?.units.contains(suggestedSource) == true,
             ledger.book?.accounts.contains(where: {
                 $0.id == suggestedSource.account.id && $0.metadata.state.isActive
             }) == true
         {
             value.source = .init(spaceID: ledger.spaceID, id: suggestedSource.id)
+        } else if case .available(let unit) = defaultSelection {
+            value.source = .init(spaceID: ledger.spaceID, id: unit.id)
         }
         if loaded, let book = ledger.book, let defaults {
             if followsDateMode { value.date = defaults.startDate(today: date, book: book) }
@@ -86,30 +91,6 @@ public final class NativeEntrySession {
             }
         }
         await beginCleanDraft(value)
-    }
-
-    public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
-        guard draftReadState == .ready, !busy, draft == nil || saved, let book = ledger.book else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            var value = try repeatedDraft(operation, book: book, date: date, locale: locale)
-            inputMode = .fullForm
-            defaultSelection = .unassigned
-            if await loadDefaults(), let defaults {
-                defaultSelection = defaults.selection(in: book)
-                switch defaultSelection {
-                case .available(let unit):
-                    value.source =
-                        unit.currency == operation.source.currency && unit.id != value.destination?.id
-                        ? .init(spaceID: book.spaceID, id: unit.id) : nil
-                case .unavailable: value.source = nil
-                case .unassigned: break
-                }
-            }
-            draft = value; saved = false
-            await persist(value)
-        } catch { failure = .changedSource }
     }
 
     public func adopt(_ value: NativeEntryDraft) async {
@@ -175,6 +156,9 @@ public final class NativeEntrySession {
         await flushInput()
     }
 
+}
+
+extension NativeEntrySession {
     public func save(amounts: NativeEntryAmounts?) async {
         guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true

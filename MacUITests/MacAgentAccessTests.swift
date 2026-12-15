@@ -202,12 +202,10 @@ extension MacAgentAccessTests {
     }
 
     private func selectBook(_ name: String, in window: XCUIElement) {
-        window.buttons["iCloud sync"].click()
         let picker = window.popUpButtons["bookPicker"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.click()
         picker.menuItems[name].click()
-        window.buttons["Done"].click()
     }
 
     private func queueFault(_ action: String, book: String) throws {

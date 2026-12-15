@@ -6,7 +6,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 enum MacSelectionCommand {
-    case trash, change, restore, export
+    case trash, change, restore
 }
 
 struct MacSelectionActions: ViewModifier {
@@ -14,11 +14,13 @@ struct MacSelectionActions: ViewModifier {
     let history: MacRecordHistory
     let available: Bool
     let covered: Bool
+    let visible: MacRecordHistory.IDs
     @Binding var selection: MacRecordHistory.IDs
+    @Binding var hidden: Bool
+    @Binding var locked: Bool
     @State private var review: MacSelectionReview?
     @State private var exportFailed = false
     @Environment(\.undoManager) private var manager
-    @Environment(\.amountsHidden) private var hidden
 
     func body(content: Content) -> some View {
         content
@@ -29,14 +31,16 @@ struct MacSelectionActions: ViewModifier {
                             Group {
                                 Button("Change records…") { commands?.wrappedValue = .change }
                                 Button("Move to Trash") { commands?.wrappedValue = .trash }
-                                Button("Export records…") { commands?.wrappedValue = .export }
                             }.disabled(commands == nil)
+                            Button("Export records…") { exportAction?.wrappedValue = true }
+                                .disabled(exportAction == nil)
                             trash
                         }
                     }
                 }
             }
             .focusedSceneValue(\.macSelection, commands)
+            .focusedSceneValue(\.macExport, exportAction)
             .sheet(item: $review) { value in
                 if covered || hidden {
                     Label("Veyrandi", systemImage: "eye.slash").padding(32)
@@ -76,18 +80,25 @@ struct MacSelectionActions: ViewModifier {
     }
 
     private var commands: Binding<MacSelectionCommand?>? {
-        guard available, !covered, !hidden, !selection.isEmpty, ledger.canSave, review == nil else { return nil }
+        guard available, !covered, !hidden, !selection.isEmpty, selection.isSubset(of: visible), ledger.canSave,
+            review == nil
+        else { return nil }
         return Binding(
             get: { nil },
             set: { request in
                 guard let request, let read = ledger.read, let device = ledger.session?.deviceID else { return }
-                if request == .export {
-                    let ids = selection
-                    Task { await export(ids, read: read) }
-                } else {
-                    review = MacSelectionReview(command: request, read: read, device: device, ids: selection)
-                }
+                review = MacSelectionReview(command: request, read: read, device: device, ids: selection)
             })
+    }
+
+    private var exportAction: Binding<Bool>? {
+        guard available, !covered, !hidden, !locked, review == nil, !ledger.bookReadFailed,
+            !visible.isEmpty, selection.isSubset(of: visible), let read = ledger.read
+        else { return nil }
+        let ids = selection.isEmpty ? visible : selection
+        return Binding(
+            get: { false },
+            set: { _ in Task { await export(ids, read: read) } })
     }
 
     private func export(_ ids: MacRecordHistory.IDs, read: FinancialEngineRead) async {
@@ -100,7 +111,7 @@ struct MacSelectionActions: ViewModifier {
             let csv = try await request.prepare { book in
                 try NativeRecordCSV.encode(ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }, book: book)
             }
-            guard NSApp.isActive, !covered, !hidden, ledger.read?.basis == read.basis else {
+            guard NSApp.isActive, !locked, !hidden, !ledger.bookReadFailed, ledger.read?.basis == read.basis else {
                 throw DomainValidationError.conflict
             }
             try csv.data.write(to: url, options: .atomic)
@@ -139,7 +150,6 @@ struct MacSelectionReview: Identifiable {
             let restore = try NativeRecordActions.restore(
                 group, book: book, deviceID: device, operationID: operation, at: instant)
             return .init(command: restore, basis: read.basis, instant: instant, ids: ids)
-        case .export: return nil
         }
     }
 }

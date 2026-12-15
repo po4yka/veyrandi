@@ -3,9 +3,9 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension NativeBankImportSession {
-    var undone: Bool { undoSubmission?.saved == true }
+    public var undone: Bool { undoSubmission?.saved == true }
 
-    func undo() async {
+    public func undo() async {
         guard undoSubmission == nil, submission?.saved == true, let importedCommand,
             let read = ledger.financialRead
         else { return }
@@ -24,7 +24,7 @@ extension NativeBankImportSession {
         }
     }
 
-    func retryUndo() async {
+    public func retryUndo() async {
         guard let undoSubmission else { return }
         if !undoSubmission.isRetained, await !undoSubmission.retryRetention() { return }
         await undoSubmission.submit(at: ledger.instant(nil))

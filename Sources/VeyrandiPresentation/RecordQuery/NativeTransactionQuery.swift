@@ -5,6 +5,7 @@ public import VeyrandiCore
 
 public struct NativeTransactionQuery: Hashable, Sendable {
     public var text = ""
+    public var eventIDs: Set<EntityID<LedgerEvent>>?
     public var account: ScopedReference<AccountUnit>?
     public var purpose: ComponentPurpose?
     public var category: ScopedReference<VeyrandiCore.Category>?
@@ -82,6 +83,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         let tagNames = Dictionary(uniqueKeysWithValues: book.catalog.tags.map { ($0.id, $0.name) })
         return try book.events.filter { event in
             try Task.checkCancellation()
+            guard eventIDs?.contains(event.id) != false else { return false }
             guard event.metadata.state.isActive, matchesDate(event.dates.financialDate, today: today),
                 tag.map({ reference in event.content.tagLinks.contains { $0.tag == reference } }) ?? true
             else { return false }

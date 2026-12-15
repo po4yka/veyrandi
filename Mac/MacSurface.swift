@@ -2,6 +2,7 @@ import SwiftUI
 import VeyrandiPresentation
 
 struct MacLight: View {
+    var mood: LumenMood = .neutral
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -16,7 +17,7 @@ struct MacLight: View {
             GeometryReader { proxy in
                 let frame = proxy.frame(in: .global)
                 LumenLightField(
-                    mood: .neutral, seed: Self.seed, time: 0, top: 52, reach: 420, crown: strength,
+                    mood: mood, seed: Self.seed, time: 0, top: 52, reach: 420, crown: strength,
                     base: 0.7 * strength
                 )
                 .frame(width: max(frame.maxX, 1), height: max(frame.maxY, 1))

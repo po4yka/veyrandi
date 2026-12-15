@@ -43,12 +43,12 @@ A book window SHALL have a sidebar, a content area, and an inspector. The sideba
 #### Scenario: English launch
 
 - **WHEN** the Mac app opens a book in English and has the pages of this change
-- **THEN** the sidebar shows Overview and Transactions in that order, then Review, and Overview is selected
+- **THEN** the sidebar shows Overview, Transactions, Planning, Capital, Analytics, and Review in that order, and Overview is selected
 
 #### Scenario: Russian launch
 
 - **WHEN** the Mac app opens a book in Russian
-- **THEN** the sidebar shows Обзор and Операции
+- **THEN** the sidebar shows Обзор, Операции, Планирование, Капитал, and Аналитика before the review queue
 
 #### Scenario: Review count
 
@@ -183,3 +183,114 @@ Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person
 
 - **WHEN** the person made no record change in the window
 - **THEN** Undo is dimmed
+
+### Requirement: Settings window
+
+The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
+
+#### Scenario: Open Settings
+
+- **WHEN** a person presses Command-Comma
+- **THEN** the Settings window opens, and no book window shows a sheet
+
+#### Scenario: Setting that is absent on the Mac
+
+- **WHEN** the person opens the appearance settings
+- **THEN** the window shows no haptics switch and no app icon choice
+
+#### Scenario: Sync state in the toolbar
+
+- **WHEN** a person selects the sync state in the toolbar of a book window
+- **THEN** the Settings window shows Sync and backup
+
+### Requirement: A destination shows when its page exists
+
+The sidebar SHALL show Planning, Capital, or Analytics only when the Mac app has its page, at its place in the order of DESIGN.md section 3. Its shortcut from Command-1 to Command-5 SHALL open it.
+
+#### Scenario: Open Capital
+
+- **WHEN** the person selects Capital or presses Command-4
+- **THEN** the window shows the account table and net worth of the selected space
+
+### Requirement: Mac reports show the accepted book
+
+The report pages SHALL use the accepted book, the local day, the reporting currency, and the active exchange rates. A report with an incomplete flow total SHALL show the missing rate state. A chart and its table SHALL use the same report.
+
+#### Scenario: Open the source records
+
+- **WHEN** a person opens a day or category and searches the records
+- **THEN** both the results and their totals include only matching source records until the person clears the filter
+
+#### Scenario: An account transfer preserves net worth
+
+- **WHEN** a person creates EUR accounts with 100 and 20, then transfers 40 from the first to the second without a fee
+- **THEN** each account shows 60 and net worth stays at 120
+
+### Requirement: Payment planning on Mac
+
+Planning SHALL use the same payment, budget, and goal commands as the iPhone app. A payment plan SHALL stay separate from the recorded transactions until the person records a payment.
+
+#### Scenario: Schedule a payment
+
+- **WHEN** a person creates a payment for today
+- **THEN** the payment appears in Planning and the account balance stays the same
+
+### Requirement: Export the current records
+
+File export SHALL use the visible records when the table has no selection. It SHALL check the book and export permission before and after rendering the file.
+
+#### Scenario: Search before export
+
+- **WHEN** two records match a search and none is selected
+- **THEN** the CSV contains only the two matching records
+
+### Requirement: Subscription review on Mac
+
+Planning SHALL build the proposed subscription with the same fields and command preparation as the iPhone app. A review SHALL show the scheduled charges, the monthly cost, and the next charge dates when available.
+
+#### Scenario: Review before save
+
+- **WHEN** a person sets a subscription name, price, currency, and renewal schedule and selects Review changes
+- **THEN** the inspector shows the proposed terms and the book stays unchanged until Save subscription
+
+### Requirement: Import a bank file
+
+The File menu command (Shift-Command-I) and a single file dropped on a book window SHALL use the bank import session of F-024. The review SHALL show the destination book, row status, and balance effects. It SHALL apply only the ready rows after explicit confirmation. A change of book SHALL close the review. An uncertain result SHALL use the retained command for recovery.
+
+#### Scenario: Drop a bank file
+
+- **WHEN** the person drops a supported bank file on a book window
+- **THEN** the person can change the mapping and review the rows before any change to the book
+
+#### Scenario: Confirm an import
+
+- **WHEN** a person excludes a row and confirms the other ready rows
+- **THEN** only the accepted rows affect the book and the person can undo that import
+
+#### Scenario: Another window changes the book
+
+- **WHEN** the person selects another book in a second window before confirmation
+- **THEN** the first window closes the import and neither book receives the file
+
+### Requirement: Restore and reconcile accounts
+
+Capital SHALL let a person restore an archived account with its currencies. The account inspector SHALL compare a statement balance with the book on the selected date. It SHALL show the adjustment before confirmation and reject an outdated review.
+
+#### Scenario: Reconcile against a statement
+
+- **WHEN** the book has EUR 100 and the statement has EUR 96 for the same date
+- **THEN** the inspector shows a difference of EUR -4 and the balance stays at EUR 100 until confirmation
+
+#### Scenario: Restore an archived account
+
+- **WHEN** a person restores an account from Capital
+- **THEN** the account and its archived currencies return to the table with their records
+
+### Requirement: Menu bar summary respects privacy
+
+A person SHALL be able to enable or remove the menu bar summary in Settings. The summary SHALL use the current month and the Overview cash flow figures. Hide amounts SHALL mask the figures. The cover SHALL hide all book data.
+
+#### Scenario: Covered book
+
+- **WHEN** the app is inactive or the book is locked
+- **THEN** the menu bar summary shows no book name or amount

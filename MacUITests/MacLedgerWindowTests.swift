@@ -69,7 +69,8 @@ final class MacLedgerWindowTests: XCTestCase {
         amount.typeText("42")
         let note = window.textFields["expenseNote"]
         note.click()
-        note.typeText("Unfinished")
+        note.typeText("7941603582")
+        XCTAssertEqual(note.value as? String, "7941603582")
         app.menuBars.menuBarItems["File"].click()
         app.menuItems["Close"].click()
         XCTAssertTrue(window.waitForNonExistence(timeout: 5))
@@ -79,7 +80,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(reopened.buttons["Resume record"].waitForExistence(timeout: 6))
         reopened.buttons["Resume record"].click()
         XCTAssertTrue(reopened.textFields["expenseNote"].waitForExistence(timeout: 5))
-        XCTAssertEqual(reopened.textFields["expenseNote"].value as? String, "Unfinished")
+        XCTAssertEqual(reopened.textFields["expenseNote"].value as? String, "7941603582")
         app.terminate()
         app.launch()
         app.activate()
@@ -88,9 +89,9 @@ final class MacLedgerWindowTests: XCTestCase {
         restored.buttons["Resume record"].click()
         XCTAssertTrue(restored.textFields["amount"].waitForExistence(timeout: 5))
         XCTAssertEqual(restored.textFields["amount"].value as? String, "42")
-        XCTAssertEqual(restored.textFields["expenseNote"].value as? String, "Unfinished")
+        XCTAssertEqual(restored.textFields["expenseNote"].value as? String, "7941603582")
         restored.buttons["saveEntry"].click()
-        XCTAssertTrue(restored.staticTexts["Unfinished"].waitForExistence(timeout: 6))
+        XCTAssertTrue(restored.staticTexts["7941603582"].waitForExistence(timeout: 6))
         restored.staticTexts["Overview"].click()
         let balance = restored.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 5))
@@ -141,10 +142,100 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(balance.valueDescription.contains("125.00"))
     }
 
+    func testTransferPreservesNetWorthAcrossTwoAccounts() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Capital"].firstMatch.click()
+        let add = window.buttons["addAccount"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = window.textFields["accountName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("202")
+        let amount = window.textFields["amount"]
+        amount.click()
+        amount.typeText("20")
+        window.buttons["saveEntry"].click()
+        XCTAssertTrue(window.staticTexts["202"].firstMatch.waitForExistence(timeout: 6))
+        window.buttons["Add"].click()
+        let type = window.popUpButtons["recordKind"]
+        XCTAssertTrue(type.waitForExistence(timeout: 5))
+        type.click()
+        type.menuItems["Transfer"].click()
+        choose("101 · EUR", in: window.popUpButtons["recordSource"])
+        choose("202 · EUR", in: window.popUpButtons["recordDestination"])
+        amount.click()
+        amount.typeText("40")
+        window.buttons["saveEntry"].click()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balances = window.staticTexts.matching(identifier: "accountBalance")
+        XCTAssertTrue(balances.element(boundBy: 1).waitForExistence(timeout: 8))
+        XCTAssertEqual(balances.count, 2)
+        for index in 0..<2 { XCTAssertTrue(balances.element(boundBy: index).valueDescription.contains("60.00")) }
+        window.staticTexts["Capital"].firstMatch.click()
+        let net = window.staticTexts["netWorth"]
+        XCTAssertTrue(net.waitForExistence(timeout: 6))
+        XCTAssertTrue(net.valueDescription.contains("120.00"))
+    }
+
+    func testPlanningAndAnalyticsReadTheSameBook() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let add = window.buttons["newPlan"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("702")
+        let amount = window.textFields["planAmount"]
+        amount.click()
+        amount.typeText("17")
+        window.buttons["savePlan"].click()
+        let planned = window.staticTexts["702"].firstMatch
+        XCTAssertTrue(planned.waitForExistence(timeout: 8))
+        planned.click()
+        XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
+        window.staticTexts["Analytics"].firstMatch.click()
+        XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testClosingBankImportLeavesTheBookUnchanged() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Import a bank file…"].click()
+        XCTAssertTrue(window.buttons["Choose file…"].waitForExistence(timeout: 6))
+        XCTAssertFalse(window.buttons["Import ready records"].exists)
+        window.buttons["Close"].click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    private func choose(_ title: String, in picker: XCUIElement) {
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.click()
+        picker.menuItems[title].click()
+    }
+
     func testSyncPanelOnLocalBuild() {
         let app = launchBook()
         let window = app.windows.firstMatch
-        checkLocalSyncPanel(in: window)
+        checkLocalSyncPanel(in: window, app: app)
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
     }
@@ -161,19 +252,26 @@ final class MacLedgerWindowTests: XCTestCase {
         return app
     }
 
-    private func checkLocalSyncPanel(in window: XCUIElement) {
+    private func checkLocalSyncPanel(in window: XCUIElement, app: XCUIApplication) {
         let sync = window.buttons["iCloud sync"]
         XCTAssertTrue(sync.waitForExistence(timeout: 12))
         sync.click()
+        let settings = app.windows.containing(
+            .staticText, identifier: "This build needs an iCloud provisioning profile to sync."
+        ).firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 6))
         XCTAssertTrue(
-            window.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
+            settings.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
                 timeout: 5))
-        XCTAssertFalse(window.buttons["Turn on iCloud sync"].exists)
-        let panel = XCTAttachment(screenshot: window.screenshot())
+        XCTAssertFalse(settings.buttons["Turn on iCloud sync"].exists)
+        let panel = XCTAttachment(screenshot: settings.screenshot())
         panel.name = "Mac sync without a provisioning profile"
         panel.lifetime = .keepAlways
         add(panel)
-        window.buttons["Done"].click()
+        settings.buttons["Done"].click()
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Close"].click()
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 
     private func createAccount(in window: XCUIElement) {

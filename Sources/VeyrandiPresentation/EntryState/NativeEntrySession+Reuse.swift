@@ -3,6 +3,30 @@ public import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeEntrySession {
+    public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
+        guard draftReadState == .ready, !busy, draft == nil || saved, let book = ledger.book else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            var value = try repeatedDraft(operation, book: book, date: date, locale: locale)
+            inputMode = .fullForm
+            defaultSelection = .unassigned
+            if await loadDefaults(), let defaults {
+                defaultSelection = defaults.selection(in: book)
+                switch defaultSelection {
+                case .available(let unit):
+                    value.source =
+                        unit.currency == operation.source.currency && unit.id != value.destination?.id
+                        ? .init(spaceID: book.spaceID, id: unit.id) : nil
+                case .unavailable: value.source = nil
+                case .unassigned: break
+                }
+            }
+            draft = value; saved = false
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
+
     public var editConflict: LedgerEvent? {
         guard !saved, let original = draft?.original,
             let current = ledger.book?.event(id: original.id), current != original

@@ -1,42 +1,42 @@
-import Foundation
-import Observation
-import VeyrandiApplication
-import VeyrandiCore
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
 
 @MainActor @Observable
-final class NativeBankImportSession {
-    enum Step: Hashable { case file, map, review, done }
+public final class NativeBankImportSession {
+    public enum Step: Hashable { case file, map, review, done }
 
-    let ledger: NativeLedgerSession
-    private(set) var step = Step.file
-    private(set) var file: NativeImportFile?
-    private(set) var readFailure: NativeBankFileError?
-    private(set) var isReading = false
-    private(set) var preview: NativeImportPreview?
-    private(set) var isEvaluating = false
-    private(set) var submission: NativeCorrectionSubmission?
-    private(set) var imported: NativeImportPreview?
-    private(set) var prepareFailed = false
-    var balanceDate: FinancialDate?
-    private(set) var importedBalances: [NativeImportBalanceLine] = []
-    var undoSubmission: NativeCorrectionSubmission?
-    var undoPrepareFailed = false
-    @ObservationIgnored var importedCommand: LedgerCommand?
+    public let ledger: NativeLedgerSession
+    public private(set) var step = Step.file
+    public private(set) var file: NativeImportFile?
+    public private(set) var readFailure: NativeBankFileError?
+    public private(set) var isReading = false
+    public private(set) var preview: NativeImportPreview?
+    public private(set) var isEvaluating = false
+    public private(set) var submission: NativeCorrectionSubmission?
+    public private(set) var imported: NativeImportPreview?
+    public private(set) var prepareFailed = false
+    public var balanceDate: FinancialDate?
+    public private(set) var importedBalances: [NativeImportBalanceLine] = []
+    public var undoSubmission: NativeCorrectionSubmission?
+    public var undoPrepareFailed = false
+    @ObservationIgnored package var importedCommand: LedgerCommand?
     @ObservationIgnored private var evaluation: Task<Void, Never>?
     @ObservationIgnored private var isCommitting = false
     @ObservationIgnored private var bytes: Data?
-    var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
+    public var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
     private let files: any NativeSelectedFileReading
 
-    init(ledger: NativeLedgerSession, files: any NativeSelectedFileReading) {
+    public init(ledger: NativeLedgerSession, files: any NativeSelectedFileReading) {
         self.ledger = ledger
         self.files = files
     }
 
-    var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
+    public var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
 
-    var units: [(unit: AccountUnit, name: String)] {
+    public var units: [(unit: AccountUnit, name: String)] {
         guard let book = ledger.book else { return [] }
         return book.units.compactMap { unit in
             guard unit.metadata.state.isActive,
@@ -47,7 +47,7 @@ final class NativeBankImportSession {
         .sorted { ($0.name, $0.unit.currency.code) < ($1.name, $1.unit.currency.code) }
     }
 
-    func open(_ url: URL) async {
+    public func open(_ url: URL) async {
         guard !isReading else { return }
         isReading = true
         defer { isReading = false }
@@ -69,7 +69,7 @@ final class NativeBankImportSession {
         }
     }
 
-    func selectEncoding(_ encoding: NativeTextEncoding) async {
+    public func selectEncoding(_ encoding: NativeTextEncoding) async {
         guard !isReading, submission == nil, let bytes, let current = file, encoding != current.table.encoding
         else { return }
         isReading = true
@@ -87,14 +87,14 @@ final class NativeBankImportSession {
         evaluate()
     }
 
-    func selectSheet(_ index: Int) {
+    public func selectSheet(_ index: Int) {
         guard let file else { return }
         var suggested = NativeImportSettings.suggested(for: file, sheet: index, target: settings.target)
         suggested.currency = settings.currency
         settings = suggested
     }
 
-    func evaluate() {
+    public func evaluate() {
         evaluation?.cancel()
         guard let file, let book = ledger.book else {
             evaluation = nil; preview = nil; isEvaluating = false
@@ -116,11 +116,11 @@ final class NativeBankImportSession {
         }
     }
 
-    func settle() async {
+    public func settle() async {
         while isEvaluating, let evaluation { await evaluation.value }
     }
 
-    func commit() async {
+    public func commit() async {
         guard submission == nil, !isCommitting, let file else { return }
         isCommitting = true
         defer { isCommitting = false }
@@ -156,14 +156,14 @@ final class NativeBankImportSession {
         }
     }
 
-    func retry() async {
+    public func retry() async {
         guard let submission else { return }
         if !submission.isRetained, await !submission.retryRetention() { return }
         await finish(submission)
     }
 
     @discardableResult
-    func reviewAgain() async -> Bool {
+    public func reviewAgain() async -> Bool {
         if let submission {
             guard await submission.reviewAgain() else {
                 if submission.saved { imported = preview; step = .done }
@@ -176,11 +176,11 @@ final class NativeBankImportSession {
         return true
     }
 
-    func showReview() { step = .review }
+    public func showReview() { step = .review }
 
-    func backToMap() async { if await reviewAgain() { step = .map } }
+    public func backToMap() async { if await reviewAgain() { step = .map } }
 
-    var balanceLines: [NativeImportBalanceLine] {
+    public var balanceLines: [NativeImportBalanceLine] {
         guard let preview, let book = ledger.book, let balanceDate else { return [] }
         return preview.balanceLines(book: book, asOf: balanceDate)
     }

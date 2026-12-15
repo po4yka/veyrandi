@@ -102,8 +102,7 @@
         }
 
         static func input(_ value: Money, locale: Locale) -> String {
-            value.amount.decimalValue.formatted(
-                .number.locale(locale).grouping(.never).precision(.fractionLength(0...value.currency.minorUnits)))
+            LocalizedMoneyInput.compact(value, locale: locale)
         }
     }
 

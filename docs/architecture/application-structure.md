@@ -17,7 +17,8 @@ below describe the mobile interface. EN and RU are the first-release languages.
 The `VeyrandiMac` scheme opens [VeyrandiMacApp.swift](../../Mac/VeyrandiMacApp.swift)
 on macOS 26 or later. Its SwiftUI `WindowGroup` shares the selected ledger across windows.
 Each [MacLedgerWindow](../../Mac/MacLedgerWindow.swift) owns its navigation, account selection,
-and entry form. The sidebar opens Overview and Journal. Hiding the book or switching
+period, and entry form. The sidebar opens Overview, Transactions, Planning, Capital,
+Analytics, and Review. The Settings window uses the same book. Hiding the book or switching
 to another app covers every book window and hides its financial accessibility values.
 
 [MacBookStore](../../Mac/MacBookStore.swift) opens the selected book in the Mac sandbox.

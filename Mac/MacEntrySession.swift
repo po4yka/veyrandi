@@ -23,27 +23,32 @@ final class MacEntrySession {
         retentionUnknown = pendingEntry == nil
     }
 
-    func saveAccount(in read: FinancialEngineRead, name: String, opening: Money) async throws -> FinancialEngineRead {
-        try await commit(read) { read, device, instant, day in
-            guard read.ledger.accounts.isEmpty else { throw DomainValidationError.conflict }
+    func reloadPending(in read: FinancialEngineRead) async throws {
+        guard retentionUnknown && pendingEntry == nil else { return }
+        pendingEntry = try await commands.pendingEntry(in: read)
+        retentionUnknown = false
+    }
+
+    func saveAccount(
+        in read: FinancialEngineRead, terms: NativeAccountTerms, first: Bool
+    ) async throws -> FinancialEngineRead {
+        try await commit(read) { read, device, instant in
+            guard read.ledger.accounts.isEmpty == first else { throw DomainValidationError.conflict }
             return try NativeAccountSetup().command(
-                .init(name: name, type: .bank, opening: opening, date: day),
+                terms,
                 spaceID: read.ledger.spaceID, deviceID: device, instant: instant)
         }
     }
 
     private func commit(
         _ read: FinancialEngineRead,
-        _ makeCommand: (FinancialEngineRead, UUID, Date, FinancialDate) throws -> LedgerCommand
+        _ makeCommand: (FinancialEngineRead, UUID, Date) throws -> LedgerCommand
     ) async throws -> FinancialEngineRead {
         guard pendingEntry == nil else {
             throw DomainValidationError.conflict
         }
         let instant = Date()
-        guard let day = try DomainTimeZone.day(of: instant, in: TimeZone.current) else {
-            throw DomainValidationError.invalidValue("financial date")
-        }
-        let command = try makeCommand(read, deviceID, instant, day)
+        let command = try makeCommand(read, deviceID, instant)
         let review = try NativeReviewedLedgerCommand(command: command, source: read, preparedAt: instant)
         return try await executeEntry(review, at: instant)
     }
@@ -89,7 +94,7 @@ final class MacEntrySession {
 }
 
 extension MacLedger {
-    var canSave: Bool { canWrite && !changingBook && !bookReadFailed && pendingEntry == nil }
+    var canSave: Bool { canWrite && !changingBook && !bookReadFailed && !retentionUnknown && pendingEntry == nil }
 
     func submit(_ entry: NativeEntrySession, amounts: NativeEntryAmounts?) async {
         guard canSave, entry.ledger === session, !entry.busy, !entry.saved else { return }
@@ -136,4 +141,25 @@ extension MacLedger {
         }
     }
 
+}
+
+extension MacLedger {
+    func apply(
+        in read: FinancialEngineRead, prepare: (UUID, Date) throws -> LedgerCommand
+    ) async -> Bool {
+        guard canSave, let session, self.read?.basis == read.basis else { return false }
+        let instant = Date()
+        do {
+            let command = try prepare(session.deviceID, instant)
+            var accepted = false
+            await changeRecords {
+                accepted = await session.commitOnce(command, expectedBasis: read.basis, at: instant)
+                if session.failure == .unknownOutcome {
+                    entrySession?.recover(command.identity.operationID, in: session)
+                }
+                return accepted
+            }
+            return accepted
+        } catch { return false }
+    }
 }

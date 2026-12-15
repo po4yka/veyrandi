@@ -24,16 +24,18 @@ enum VeyrandiMacMain {
 struct VeyrandiMacApp: App {
     @State private var amountsHidden = false
     @State private var ledger = MacLedger()
-    @AppStorage(Self.privacyKey) private var hidden = false
+    @AppStorage(Self.setting("macBookHidden")) private var hidden = false
 
-    private static var privacyKey: String {
+    @AppStorage(Self.setting("macMenuSummary")) private var menuSummary = false
+
+    static func setting(_ key: String) -> String {
         #if DEBUG
             let book = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"]
             if let book, let id = UUID(uuidString: book) {
-                return "macBookHidden-" + id.uuidString
+                return key + "-" + id.uuidString
             }
         #endif
-        return "macBookHidden"
+        return key
     }
 
     var body: some Scene {
@@ -45,6 +47,15 @@ struct VeyrandiMacApp: App {
         }
         .defaultSize(width: 1180, height: 760)
         .commands { MacBookCommands(hidden: $hidden, amountsHidden: $amountsHidden) }
+        MenuBarExtra("Veyrandi", systemImage: "chart.bar", isInserted: $menuSummary) {
+            MacMenuSummary(ledger: ledger, locked: hidden)
+                .environment(\.amountsHidden, amountsHidden)
+        }.menuBarExtraStyle(.window)
+        Settings {
+            MacSettings(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
+                .environment(\.amountsHidden, amountsHidden)
+                .tint(Color("ShellTint", bundle: .presentation))
+        }
     }
 }
 
@@ -57,6 +68,8 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macInspector) private var inspector
     @FocusedValue(\.macEdit) private var edit
     @FocusedValue(\.macSelection) private var selection
+    @FocusedValue(\.macBankImport) private var bankImport
+    @FocusedValue(\.macExport) private var exportAction
     @FocusedValue(\.macSearch) private var search
 
     var body: some Commands {
@@ -69,8 +82,10 @@ struct MacBookCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.option, .command])
         }
         CommandGroup(after: .importExport) {
-            Button("Export records…") { selection?.wrappedValue = .export }
-                .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(selection == nil)
+            Button("Import a bank file…") { bankImport?.wrappedValue = true }
+                .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(bankImport == nil)
+            Button("Export records…") { exportAction?.wrappedValue = true }
+                .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(exportAction == nil)
         }
         CommandGroup(after: .pasteboard) {
             Button("Edit record") { edit?.wrappedValue = true }.keyboardShortcut("e").disabled(edit == nil)
@@ -83,6 +98,9 @@ struct MacBookCommands: Commands {
             Group {
                 Button("Overview") { page?.wrappedValue = .overview }.keyboardShortcut("1")
                 Button("Transactions") { page?.wrappedValue = .transactions }.keyboardShortcut("2")
+                Button("Planning") { page?.wrappedValue = .planning }.keyboardShortcut("3")
+                Button("Capital") { page?.wrappedValue = .capital }.keyboardShortcut("4")
+                Button("Analytics") { page?.wrappedValue = .analytics }.keyboardShortcut("5")
                 Button("Review") { page?.wrappedValue = .review }.keyboardShortcut("6")
             }.disabled(page == nil)
         }
@@ -98,6 +116,8 @@ struct MacBookCommands: Commands {
 }
 
 extension FocusedValues {
+    @Entry var macBankImport: Binding<Bool>?
+    @Entry var macExport: Binding<Bool>?
     @Entry var macSelection: Binding<MacSelectionCommand?>?
     @Entry var macExpenseEntry: Binding<Bool>?
     @Entry var macNavigation: Binding<MacPage>?

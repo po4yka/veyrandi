@@ -1,0 +1,240 @@
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPresentation
+
+extension MacLedgerWindow {
+    @ViewBuilder func details(_ book: LedgerBook) -> some View {
+        if entering, let editor {
+            MacRecordForm(ledger: ledger, entry: editor, book: book, units: entryUnits, finish: finish)
+        } else if page == .planning, let read = ledger.read {
+            if let editing = planEdit {
+                planForm(editing)
+            } else if let selectedPlan, report?.request.basis == read.basis {
+                MacPlanDetail(
+                    row: selectedPlan, ledger: ledger, read: read, edit: { planEdit = read },
+                    close: {
+                        inspector = false; planID = nil
+                    }
+                ).id(selectedPlan.id)
+            }
+        } else if page == .capital, let read = ledger.read {
+            if addingAccount {
+                setup(read, first: false)
+            } else if let unit = entryUnits.first(where: { $0.id == selectedUnit }),
+                let account = book.accounts.first(where: { $0.id == unit.account.id })
+            {
+                MacAccountDetail(
+                    account: account, unit: unit, ledger: ledger, records: { showAccount(unit) },
+                    transfer: { begin(.new(.transfer, unit)) },
+                    close: {
+                        selectedUnit = nil; inspector = false
+                    }
+                ).id(unit.id)
+            }
+        } else if let selected {
+            recordDetail(selected, book: book)
+        } else {
+            Color.clear.accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder private func planForm(_ read: FinancialEngineRead) -> some View {
+        if planKind == .subscription {
+            MacSubscriptionForm(ledger: ledger, read: read, original: selectedPlan, finish: finishPlan)
+        } else {
+            MacPlanForm(ledger: ledger, read: read, kind: planKind, original: selectedPlan, finish: finishPlan)
+        }
+    }
+
+    private func finishPlan(_ saved: Bool) {
+        planEdit = nil
+        inspector = false
+        if saved { planID = nil }
+    }
+
+    private func recordDetail(_ selected: LedgerEvent, book: LedgerBook) -> some View {
+        let row = MacTransaction(selected, book: book, names: MacJournalNames(book))
+        return Form {
+            Section {
+                MacTransactionAmounts(row: row)
+                LabeledContent("Record type", value: row.kind)
+                LabeledContent("Account", value: row.account)
+                if !amountsHidden && !row.category.isEmpty { LabeledContent("Category", value: row.category) }
+                LabeledContent("Date") { MacFinancialDateText(day: row.date) }
+                if let note = selected.content.note { LabeledContent("Note", value: note) }
+            }
+            Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
+            Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
+        }.formStyle(.grouped).scrollContentBackground(.hidden)
+    }
+
+    private var selectedPlan: MacPlanRow? {
+        report?.plans.first { $0.id == planID && $0.kind == planKind }
+    }
+}
+
+extension MacLedgerWindow {
+    var mood: LumenMood {
+        guard !amountsHidden, let report, report.request.basis == ledger.read?.basis,
+            page == .overview || page == .capital || page == .analytics
+        else { return .neutral }
+        let value = page == .capital ? report.snapshot.capital.netWorth : report.difference
+        guard let value else { return .neutral }
+        return value.isNegative ? .deficit : .surplus
+    }
+
+    private func showRecords(_ ids: [EntityID<LedgerEvent>]) {
+        query = .init()
+        query.eventIDs = Set(ids)
+        transactionsMonth = 0
+        selection = []
+        page = .transactions
+    }
+
+    private func showAccount(_ unit: AccountUnit) {
+        query = .init()
+        query.account = .init(spaceID: unit.metadata.spaceID, id: unit.id)
+        transactionsMonth = 0
+        selection = []
+        page = .transactions
+    }
+
+    func setup(_ read: FinancialEngineRead, first: Bool) -> some View {
+        let store = read.basis.storeID
+        let input = Binding(get: { drafts[store] }, set: { drafts[store] = $0 })
+        return MacEntryForm(ledger: ledger, input: input, first: first) {
+            drafts.finish(in: store)
+            addingAccount = false
+            inspector = false
+        }
+    }
+
+    @ViewBuilder func reportPage(_ read: FinancialEngineRead) -> some View {
+        if read.ledger.accounts.isEmpty {
+            if !ledger.status.enabled || ledger.status.lastSync != nil {
+                setup(read, first: true)
+            } else {
+                Button("Sync now") { Task { await ledger.sync() } }
+            }
+        } else if let currencies = ledger.currencies, !ledger.currencyFailed,
+            let code = currencies.reportingCurrency ?? read.ledger.units.first?.currency
+        {
+            TimelineView(.everyMinute) { context in
+                if let today = MacFinancialDateText.localDay(context.date) {
+                    let month =
+                        NativeStoryMonth.ifValid(year: reportMonth / 100, month: reportMonth % 100)
+                        ?? NativeStoryMonth(containing: today)
+                    let request = MacReport.Request(
+                        basis: read.basis, month: month, today: today,
+                        weekday: (locale.calendar.firstWeekday + 5) % 7 + 1, currency: code,
+                        preferences: currencies, zone: .current)
+                    reportBody(request, read)
+                        .task(id: request) { await loadReport(request, read: read, now: context.date) }
+                }
+            }
+        } else {
+            Button("Retry") { Task { await ledger.loadCurrencies() } }
+        }
+    }
+
+    private func loadReport(_ request: MacReport.Request, read: FinancialEngineRead, now: Date) async {
+        reportFailed = false
+        do {
+            let result = try await MacReport.load(request, read: read, now: now)
+            guard !Task.isCancelled && ledger.read?.basis == request.basis else { return }
+            report = result
+        } catch {
+            if !Task.isCancelled {
+                reportFailed = true
+                NativeFailureLog.record("mac report", error)
+            }
+        }
+    }
+
+    private func reportHeader(_ request: MacReport.Request) -> some View {
+        HStack {
+            if page != .capital && (page != .planning || planKind == .payment) {
+                MacMonthPicker(month: request.month, key: $reportMonth, day: .constant(nil))
+            } else {
+                MacFinancialDateText(day: request.today)
+            }
+            Spacer()
+            Picker(
+                "Reporting currency",
+                selection: Binding(
+                    get: { request.currency.code },
+                    set: { code in
+                        if let currency = Currency(isoCode: code) { Task { await ledger.chooseCurrency(currency) } }
+                    })
+            ) {
+                ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
+            }.fixedSize()
+        }.padding(.horizontal).padding(.top, 12)
+    }
+
+    private func reportBody(_ request: MacReport.Request, _ read: FinancialEngineRead) -> some View {
+        VStack(spacing: 0) {
+            reportHeader(request)
+            if let report, report.request == request && !reportFailed {
+                switch page {
+                case .capital:
+                    MacCapital(report: report, ledger: ledger, selectedUnit: $selectedUnit) {
+                        entering = false; addingAccount = true; inspector = true
+                    }
+                case .planning:
+                    MacPlanning(report: report, ledger: ledger, kind: $planKind, selection: $planID) {
+                        entering = false; planID = nil; planEdit = read; inspector = true
+                    }
+                default:
+                    MacOverview(
+                        report: report, empty: !read.ledger.events.contains { $0.metadata.state.hasFinancialEffect },
+                        showingHistory: $showingHistory, page: $page,
+                        account: { showAccount($0.unit) }, showRecords: showRecords)
+                }
+            } else if reportFailed {
+                ContentUnavailableView {
+                    Label("Report unavailable", systemImage: "exclamationmark.triangle")
+                } actions: {
+                    Button("Retry") { Task { await loadReport(request, read: read, now: Date()) } }
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+extension MacLedgerWindow {
+    func sidebar(_ book: LedgerBook) -> some View {
+        List(selection: Binding<MacPage?>(get: { page }, set: { if let value = $0 { page = value } })) {
+            if ledger.books.count > 1 {
+                Picker(
+                    "Book",
+                    selection: Binding(
+                        get: { book.spaceID },
+                        set: { id in
+                            Task { await ledger.select(id) }
+                        })
+                ) {
+                    ForEach(ledger.books, id: \.spaceID) { item in
+                        Text(verbatim: item.name).tag(item.spaceID)
+                    }
+                }.disabled(ledger.changingBook || ledger.retentionUnknown)
+                    .accessibilityIdentifier("bookPicker")
+            }
+            if ledger.books.count == 1, let book = ledger.books.first {
+                Text(verbatim: book.name).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Label("Overview", systemImage: "square.grid.2x2").tag(MacPage.overview)
+            Label("Transactions", systemImage: "list.bullet.rectangle").tag(MacPage.transactions)
+            Label("Planning", systemImage: "calendar.badge.clock").tag(MacPage.planning)
+            Label("Capital", systemImage: "building.columns").tag(MacPage.capital)
+            Label("Analytics", systemImage: "chart.bar.xaxis").tag(MacPage.analytics)
+            Section {
+                Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
+            }
+        }
+        .navigationSplitViewColumnWidth(min: 160, ideal: 195, max: 260)
+    }
+}

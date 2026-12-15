@@ -51,7 +51,9 @@ final class MacWindowEntries {
 
     func begin(_ intent: Intent, in window: UUID, locale: Locale) async {
         guard let session, editors[window] == nil else { return }
-        let entry = NativeEntrySession(ledger: session)
+        let source: AccountUnit?
+        if case .new(_, let unit) = intent { source = unit } else { source = nil }
+        let entry = NativeEntrySession(ledger: session, suggestedSource: source)
         if case .resume(let draft) = intent {
             guard retained.contains(draft), !claims.values.contains(draft.id) else { return }
             claims[window] = draft.id
@@ -89,9 +91,9 @@ final class MacWindowEntries {
             await entry.duplicate(duplicate, date: day, locale: locale)
         case .template(let template):
             await entry.startTemplate(template, date: day, locale: locale)
-        case .new(let kind, let source):
+        case .new(let kind, _):
             await entry.start(
-                date: day, kind: kind, locale: locale, followsDateMode: true, suggestedSource: source)
+                date: day, kind: kind, locale: locale, followsDateMode: true)
         }
     }
 

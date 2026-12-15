@@ -11,6 +11,8 @@ final class MacLedger {
     var read: FinancialEngineRead? { session?.financialRead }
     private(set) var bookReadFailed = false
     private(set) var canWrite = false
+    var currencies: NativeCurrencyPreferences?
+    var currencyFailed = false
     let entries = MacWindowEntries()
 
     func accept(_ current: FinancialEngineRead) async throws {
@@ -30,17 +32,17 @@ final class MacLedger {
             bookReadFailed = true
         }
     }
-    private(set) var busy = false { didSet { resumePendingReload() } }
+    var busy = false { didSet { resumePendingReload() } }
     private(set) var openFailed = false
-    private var repository: SwiftDataLedgerRepository?
-    private var store: MacBookStore?
+    private(set) var repository: SwiftDataLedgerRepository?
+    private(set) var store: MacBookStore?
     private(set) var entrySession: MacEntrySession?
     var pendingEntry: NativeReviewedLedgerCommand? { entrySession?.pendingEntry }
     var retentionUnknown: Bool { entrySession?.retentionUnknown == true }
     var recoveryFailed: Bool { entrySession?.recoveryFailed == true }
     private var engine: NativeSyncEngine?
     private(set) var care: NativeSyncCare?
-    private(set) var books: [NativeLocalBook] = []
+    var books: [NativeLocalBook] = []
     private(set) var status = NativeSyncStatus.off
     private(set) var syncFailure: NativeSyncError?
     private(set) var syncing = false { didSet { resumePendingReload() } }
@@ -61,11 +63,12 @@ final class MacLedger {
         do {
             let store = try await MacBookStore.open()
             self.store = store
+            await loadCurrencies()
             try await load(try await store.registry.read(), from: store)
         } catch { openFailed = true }
     }
 
-    private func load(_ registry: NativeLocalRegistryRead, from store: MacBookStore) async throws {
+    func load(_ registry: NativeLocalRegistryRead, from store: MacBookStore) async throws {
         books = registry.books
         guard let book = registry.books.first(where: { $0.spaceID == registry.selectedSpaceID })
         else { throw DomainValidationError.missingReference("book") }
@@ -109,7 +112,9 @@ final class MacLedger {
         guard let repository, let space = read?.ledger.spaceID else { return }
         busy = true
         do {
-            try await accept(repository.read(spaceID: space))
+            let current = try await repository.read(spaceID: space)
+            try await accept(current)
+            try await entrySession?.reloadPending(in: current)
         } catch {
             bookReadFailed = true
             record(error)
@@ -251,14 +256,6 @@ extension MacLedger {
         return proposals.count { $0.state == .waiting } + imports.count { open.contains($0.state) }
     }
 
-    private static var partLimit: Int? {
-        #if DEBUG
-            ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_PART_LIMIT"].flatMap { Int($0) }
-        #else
-            nil
-        #endif
-    }
-
     func refreshProposals() async {
         guard let root = store?.root, let space = read?.ledger.spaceID else {
             proposals = []
@@ -292,10 +289,7 @@ extension MacLedger {
             proposal, store: MacAgentFiles.proposals(root: root), repository: repository, at: Date())
         try await accept(accepted.read)
         await refreshProposals()
-        if status.enabled {
-            syncAfterSave = true
-            Task { await sync() }
-        }
+        scheduleEntrySync()
     }
 
     func reject(_ proposal: NativeAgentProposal) async throws {
@@ -309,40 +303,7 @@ extension MacLedger {
         await refreshProposals()
     }
 
-    func approve(_ content: NativeHistoryContent, decision: NativeHistoryDecision) async throws {
-        guard !changingBook, !reviewUnavailable, let repository, let store, let space = read?.ledger.spaceID,
-            content.header.book == space.rawValue
-        else { throw DomainValidationError.conflict }
-        var approved = decision
-        approved.resolvedAt = Date()
-        let imports = MacAgentFiles.imports(root: store.root)
-        try await changingImport {
-            try await imports.approve(
-                content.header.id, decision: approved, repository: repository, device: store.deviceID)
-            try await imports.add(content.header.id, repository: repository, limit: Self.partLimit)
-        }
-    }
-
-    func add(_ content: NativeHistoryContent) async throws {
-        guard !changingBook, !reviewUnavailable, let repository, let root = store?.root,
-            content.header.book == read?.ledger.spaceID.rawValue
-        else { throw DomainValidationError.conflict }
-        try await changingImport {
-            try await MacAgentFiles.imports(root: root).add(content.header.id, repository: repository)
-        }
-    }
-
-    func remove(_ content: NativeHistoryContent) async throws {
-        guard !changingBook, !reviewUnavailable, let repository, let store,
-            content.header.book == read?.ledger.spaceID.rawValue
-        else { throw DomainValidationError.conflict }
-        try await changingImport {
-            try await MacAgentFiles.imports(root: store.root).remove(
-                content.header.id, repository: repository, device: store.deviceID, at: Date())
-        }
-    }
-
-    private func changingImport(_ work: () async throws -> Void) async throws {
+    func changingImport(_ work: () async throws -> Void) async throws {
         busy = true
         defer { busy = false }
         do {
@@ -363,10 +324,7 @@ extension MacLedger {
             record(error)
         }
         await refreshProposals()
-        if status.enabled {
-            syncAfterSave = true
-            Task { await sync() }
-        }
+        scheduleEntrySync()
     }
 
     func reject(_ content: NativeHistoryContent) async throws {

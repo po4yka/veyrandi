@@ -4,82 +4,52 @@ import VeyrandiCore
 
 struct MacEntryInputTests {
     @Test func transferToRecoveryReleasesOnlyTheSubmittedDraftOnce() {
-        var origin = MacEntryInput(amount: "12.34", note: "Lunch")
-        var other = MacEntryInput(amount: "8", note: "Taxi")
+        var origin = MacEntryInput(account: "Bank", amount: "12.34")
+        var other = MacEntryInput(account: "Cash", amount: "8")
         let submitted = origin.id
-        let submittedReleased = origin.release(submittedID: submitted)
-        #expect(submittedReleased)
-        #expect(origin.amount.isEmpty && origin.note.isEmpty)
+        let released = origin.release(submittedID: submitted)
+        #expect(released)
+        #expect(origin.amount.isEmpty && origin.account.isEmpty)
         let otherReleased = other.release(submittedID: submitted)
         #expect(!otherReleased)
-        #expect(other.amount == "8" && other.note == "Taxi")
+        #expect(other.amount == "8" && other.account == "Cash")
         origin.amount = "7"
         let releasedAgain = origin.release(submittedID: submitted)
         #expect(!releasedAgain)
         #expect(origin.amount == "7")
     }
 
-    @Test func failedEntrySurvivesBookChangesInAnotherWindowUntilReleased() throws {
+    @Test func failedAccountSetupSurvivesBookChangesUntilReleased() {
         let first = UUID(), second = UUID()
-        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date())
-        let unit = try AccountUnit(
-            metadata: metadata, account: .init(spaceID: metadata.spaceID, id: .init()), currency: .eur)
         var inputs = MacWindowDrafts()
-        inputs[first] = MacEntryInput(source: unit, amount: "12,34", note: "Lunch", failed: true)
+        let date = Date()
+        inputs[first] = MacEntryInput(
+            account: "Wallet", code: "USD", amount: "12,34", type: .cash, date: date, failed: true)
         let original = inputs[first].id
-        #expect(inputs[second].amount.isEmpty && inputs[second].note.isEmpty && inputs[second].source == nil)
+        #expect(inputs[second].amount.isEmpty && inputs[second].account.isEmpty)
         inputs[second] = MacEntryInput(account: "Cash", amount: "25", failed: true)
         let input = inputs[first]
-        #expect(input.id == original && input.failed && input.source == unit)
-        #expect(input.amount == "12,34" && input.note == "Lunch")
+        #expect(input.id == original && input.failed && input.type == .cash)
+        #expect(input.amount == "12,34" && input.account == "Wallet" && input.date == date && input.code == "USD")
         let released = inputs[first].release(submittedID: original)
         #expect(released)
         #expect(inputs[second].failed && inputs[second].account == "Cash" && inputs[second].amount == "25")
-        #expect(!inputs[first].failed && inputs[first].amount.isEmpty && inputs[first].note.isEmpty)
+        #expect(!inputs[first].failed && inputs[first].amount.isEmpty && inputs[first].account.isEmpty)
     }
 
-    @Test func losingTheDraftSourceRequiresAnExplicitReplacement() throws {
-        let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space, createdAt: Date())
-        let first = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: .init()), currency: .eur)
-        let other = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: .init()), currency: .usd)
-        var draft = MacEntryInput(source: first, amount: "12.34", note: "Lunch")
-        draft.beginExpense(from: other)
-        #expect(draft.availableSource(in: [other, first]) == first)
-        #expect(draft.availableSource(in: [other]) == nil)
-        #expect(draft.availableSource(in: []) == nil)
-        draft.source = other
-        #expect(draft.availableSource(in: [other]) == other)
-        #expect(draft.amount == "12.34" && draft.note == "Lunch")
-        draft.amount = ""
-        draft.beginExpense(from: first)
-        #expect(draft.source == other && draft.note == "Lunch")
-        draft.note = ""
-        draft.beginExpense(from: first)
-        #expect(draft.source == first && !draft.hasExpenseDraft)
-    }
-
-    @Test func eachWindowKeepsItsOwnDraftForEachBookUntilFinished() throws {
-        let firstStore = UUID()
-        let otherStore = UUID()
-        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date())
-        let source = try AccountUnit(
-            metadata: metadata, account: .init(spaceID: metadata.spaceID, id: .init()), currency: .eur)
+    @Test func eachWindowKeepsItsOwnAccountForEachBookUntilFinished() {
+        let store = UUID(), other = UUID()
         var first = MacWindowDrafts()
         var second = MacWindowDrafts()
-        first[firstStore] = MacEntryInput(source: source, amount: "12.34", note: "Lunch")
-        second[firstStore] = MacEntryInput(source: source, amount: "7", note: "Bus")
-        #expect(
-            !first[otherStore].hasExpenseDraft && first[otherStore].amount.isEmpty && first[otherStore].note.isEmpty)
-        first[otherStore].account = "Bank"
-        first[otherStore].amount = "500"
-        first[firstStore].beginExpense(from: nil)
-        #expect(
-            first[firstStore].source == source && first[firstStore].amount == "12.34"
-                && first[firstStore].note == "Lunch")
-        first.finish(in: firstStore)
-        #expect(first[firstStore].source == nil && first[firstStore].amount.isEmpty && first[firstStore].note.isEmpty)
-        #expect(first[otherStore].account == "Bank" && first[otherStore].amount == "500")
-        #expect(second[firstStore].amount == "7" && second[firstStore].note == "Bus")
+        first[store] = MacEntryInput(account: "Wallet", amount: "12.34")
+        second[store] = MacEntryInput(account: "Card", amount: "7")
+        #expect(first[other].account.isEmpty && first[other].amount.isEmpty)
+        first[other].account = "Bank"
+        first[other].amount = "500"
+        #expect(first[store].amount == "12.34" && first[store].account == "Wallet")
+        first.finish(in: store)
+        #expect(first[store].amount.isEmpty && first[store].account.isEmpty)
+        #expect(first[other].account == "Bank" && first[other].amount == "500")
+        #expect(second[store].amount == "7" && second[store].account == "Card")
     }
 }

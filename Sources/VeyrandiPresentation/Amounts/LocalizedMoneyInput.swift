@@ -29,6 +29,11 @@ public enum LocalizedMoneyInput {
             .number.locale(locale).grouping(.automatic).precision(.fractionLength(scale)))
     }
 
+    package static func compact(_ value: Money, locale: Locale) -> String {
+        value.amount.decimalValue.formatted(
+            .number.locale(locale).grouping(.never).precision(.fractionLength(0...value.currency.minorUnits)))
+    }
+
     public static func text(_ money: Money, locale: Locale) -> String {
         money.amount.decimalValue.formatted(
             .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))

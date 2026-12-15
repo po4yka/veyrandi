@@ -42,7 +42,7 @@ struct MacRecordForm: View {
                 Divider()
                 actions(draft).padding()
             }
-            .disabled(entry.busy || ledger.busy)
+            .disabled(entry.busy)
             .onAppear { editingAmount = true }
             .confirmationDialog("Discard this record?", isPresented: $discard) {
                 Button("Discard", role: .destructive) { cancel() }
@@ -89,9 +89,10 @@ struct MacRecordForm: View {
             if !draft.amountText.isEmpty && entry.parsedInputAmount == nil {
                 Text("Enter a positive amount with valid currency precision.").foregroundStyle(.secondary)
             }
-            account("Account", field(\.source, draft), units)
+            account("Account", field(\.source, draft), units).accessibilityIdentifier("recordSource")
             if draft.kind == .transfer {
                 account("Destination", field(\.destination, draft), units.filter { $0.id != source?.id })
+                    .accessibilityIdentifier("recordDestination")
                 if let source, let destination, destination.currency != source.currency {
                     TextField("Amount received", text: field(\.receivedText, draft))
                     TextField("Exchange rate", text: field(\.rateText, draft))
@@ -207,7 +208,7 @@ extension MacRecordForm {
     }
 
     private func actions(_ draft: NativeEntryDraft) -> some View {
-        let amounts = entry.parsedAmounts()
+        let amounts = entry.parsedAmounts(rates: ledger.currencies?.activeRates ?? [])
         let valid =
             units.contains { $0.id == draft.source?.id } && amounts != nil
             && (draft.kind != .transfer

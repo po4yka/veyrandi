@@ -33,14 +33,16 @@ surface, exact calculation foundation and [financial engines](docs/financial-eng
 Core executes accounting value commands, calendars, forecasts and funding rules.
 [Currency rate integrations](docs/currency-rate-integrations.md) provide twelve direct
 source routes, exact conversion and a shared query service for future UI use.
-The iPhone and Mac apps write expenses to a local command journal. Personal books support opt-in encrypted iCloud sync.
+The iPhone and Mac apps write records to a local command journal. Personal books support opt-in encrypted iCloud sync.
 
 ## Run on Mac
 
 Open `Veyrandi.xcodeproj`, select the **VeyrandiMac** scheme and **My Mac**, then run.
 The development app requires macOS 26 or later. Create a personal account with an opening
 balance and currency. Use **⌘N** to enter or resume a record and **⌥⌘N** to open another window.
-Use **⌘2** for Transactions and **⌘F** to search. The inspector shows the selected record.
+Use **⌘1** through **⌘5** for Overview, Transactions, Planning, Capital, and Analytics.
+Use **⌘F** to search and **⌘E** to edit the selected record. Add accounts in Capital.
+Open Settings with **⌘,** to manage spaces, the default account, currencies, sync, and agent access.
 **⇧⌘A** hides amounts in all windows. **⇧⌘L** covers the book.
 The book stays local until you enable **iCloud sync**. On the device that holds the book,
 turn on sync and save its recovery kit. On the other device, open **iCloud sync** on Mac

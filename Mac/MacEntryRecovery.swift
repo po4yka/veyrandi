@@ -10,19 +10,23 @@ struct MacEntryRecovery: View {
         VStack(spacing: 12) {
             Text("Check the previous save").font(.body.weight(.medium))
             Text(entry.preparedAt, format: .dateTime.day().month().year().hour().minute())
-            ForEach(entry.command.operations.indices, id: \.self) { index in
-                switch entry.command.operations[index] {
-                case .account(let account): Text(verbatim: account.name)
-                case .opening(let opening): MacMoneyText(money: opening.amount)
-                case .event(let event):
-                    if let note = event.content.annotations.note { Text(verbatim: note).lineLimit(3) }
-                    ForEach(event.components, id: \.id) { component in
-                        MacMoneyText(money: component.amount)
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    ForEach(entry.command.operations.indices, id: \.self) { index in
+                        switch entry.command.operations[index] {
+                        case .account(let account): Text(verbatim: account.name)
+                        case .opening(let opening): MacMoneyText(money: opening.amount)
+                        case .event(let event):
+                            if let note = event.content.annotations.note { Text(verbatim: note).lineLimit(3) }
+                            ForEach(event.components, id: \.id) { component in
+                                MacMoneyText(money: component.amount)
+                            }
+                        case .trashEvents(let records):
+                            LabeledContent("Move to Trash", value: records.count.formatted())
+                        case .restore: Text("Restore")
+                        default: EmptyView()
+                        }
                     }
-                case .trashEvents(let records):
-                    LabeledContent("Move to Trash", value: records.count.formatted())
-                case .restore: Text("Restore")
-                default: EmptyView()
                 }
             }
             if ledger.retentionUnknown || ledger.recoveryFailed {

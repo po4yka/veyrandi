@@ -1,7 +1,7 @@
 # F-087 — Native Mac ledger
 
-The native Mac development app supports account setup, balance review and expense entry.
-Historical trends and a menu-bar summary remain planned.
+The native Mac development app uses the same book session and financial
+calculations as the iPhone app. The full feature list is still in development.
 
 **Owner decision (2026-12-14):** the Mac app gets its own interface with the five
 destinations of the iPhone app and the conventions of macOS.
@@ -12,8 +12,16 @@ describes the part that is built.
 ## Use the ledger
 
 - Create an account with its currency and opening balance, or join an existing personal book with its recovery kit.
-- Use Overview to see the selected account balance. Use **⇧⌘N** to enter an expense and Journal to review it.
-- Open another window with **⌘N** to keep the balance visible while entering expenses. Hiding the book covers all windows.
+- Use **⌘1** for Overview. Choose a month. Inspect cash flow, accounts, upcoming payments, categories, and capital. Point at a day for its figures or select it to keep the figures in view. Open the source records from a day or category.
+- Use **⌘2** for Transactions. Search with **⌘F**. Select a record to see its detail. Use **⌘E** to edit it. Select several records to review a change, move them to Trash, or save a CSV file. With no selection, export uses the visible results.
+- Use **⇧⌘I** or drop a bank file on the window. Check the mapping, duplicates, and balance changes. Confirm the ready records or close the review. The result offers Undo import.
+- Use **⌘N** to start or resume a record. The inspector supports an expense, an income, a transfer, or a refund. Open another window with **⌥⌘N**. A record draft stays with its book.
+- Use **⌘3** for Planning. Add a budget, a goal, or a payment. Create or edit a subscription and check its price history and forecast. A planned payment has no effect on a balance until the person records it.
+- Use **⌘4** for Capital. Check net worth, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
+- Use **⌘5** for Analytics. Inspect daily cash flow as a chart or table, compare weeks, and check the category breakdown and monthly net worth.
+- Use **⌘6** for Review and history import. Open Settings with **⌘,** to create or rename a space, select a default account, set a reporting currency or a manual rate, or manage agent access.
+- Turn on the menu bar summary in Settings to check income, spending, and the difference for the current month.
+- Use **⇧⌘A** to hide amounts. **⇧⌘L** covers the book in all windows.
 - Enable **iCloud sync** to exchange encrypted records with the iPhone app. Offline expenses stay in the local journal until sync succeeds.
 
 ## Acceptance

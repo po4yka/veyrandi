@@ -120,26 +120,6 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 - **WHEN** the person has read access only to the open space
 - **THEN** Add, Edit, and Move to Trash are dimmed, and no entry form opens
 
-### Requirement: Settings window
-Target spec: mac-interface
-
-The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
-
-#### Scenario: Open Settings
-
-- **WHEN** a person presses Command-Comma
-- **THEN** the Settings window opens, and no book window shows a sheet
-
-#### Scenario: Setting that is absent on the Mac
-
-- **WHEN** the person opens the appearance settings
-- **THEN** the window shows no haptics switch and no app icon choice
-
-#### Scenario: Sync state in the toolbar
-
-- **WHEN** a person selects the sync state in the toolbar of a book window
-- **THEN** the Settings window shows Sync and backup
-
 ### Requirement: Surface layers in a Mac window
 Target spec: mac-interface
 
@@ -224,22 +204,16 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 - Measure the light and the veil in a large Mac window: text contrast over a table and the frame time while a table scrolls.
 - List for each catalog feature whether the Mac app has it, and get the owner to confirm the list.
 - Move the motion tokens into VeyrandiPresentation. The color sets, Geist, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
-- Show amounts on the Mac with LumenMoneyText in place of the own format of MacLedgerWindow, so that the requirement "Shared identity elements have one implementation" is met and can go to mac-interface.
-- Move the book session into the shared module and replace the reading and committing of MacLedger and MacEntrySession with it. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
+- Verify the shared book session in both apps. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
 - Run the complete iOS snapshot comparison after the move of the light and the veil to VeyrandiPresentation; it must show no difference.
-- Build the sidebar, content area, and inspector with Overview, Transactions, and Review, and the space menu. Keep the Overview content, the history import offer, and the Review pages. Restore the window state.
 - Build the menu bar with each command and its dimmed state, and the toolbar. Add takes Command-N and New Window moves to Option-Command-N.
-- Build the Settings window with Sync and backup and Agent access, covered by the book cover.
-- Update the documents that name the current shortcuts, Journal, or the panels: README.md, docs/testing.md, F-087, the application structure document, the feature coverage map, and the macos-readiness skill.
-- Build the Transactions table with its columns, day groups for the sort by date, sorting, search, and the day line, replacing Journal.
-- Apply Hide amounts to each window, reset it at launch, and remove the sort by amount in hidden mode.
 - Dim the commands that change the book in a space that the person cannot change.
 - Review each Mac screen in the running app in light and dark appearance, with Reduce Transparency, Increase Contrast, and Reduce Motion, in English and Russian, and with the keyboard only.
 - Check the Mac string catalog for a missing Russian string and for a name that differs from the iOS name.
 
 ## Build the Mac Overview page
 
-This is step 5 of the order of work in DESIGN.md section 17 (docs/design/spec/17-mac.md). It starts after the section "Give the Mac app a native window, menus, and Transactions": it needs the shared module, the book window, and the owner selection of the prototype. The current Mac Overview shows only the balance of one account.
+This is step 5 of the order of work in DESIGN.md section 17 (docs/design/spec/17-mac.md). It starts after the section "Give the Mac app a native window, menus, and Transactions": it needs the shared module, the book window, and the owner selection of the prototype. The current page shows the initial blocks. The summary sentence and the full set of blocks remain open.
 
 ### Requirement: Mac Overview shows the iPhone blocks
 Target spec: mac-interface
@@ -284,7 +258,7 @@ The Mac Overview SHALL show the mood of the light that the iPhone Overview shows
 ### Open tasks
 - Move the chart marks, the category marks, and the cash flow chart into the shared module. The iOS snapshot comparison must show no difference.
 - Move the presentation of the summary sentence and of the block values into the shared module, with no UIKit dependency.
-- Build the Mac Overview page in the Mac target with the column rules of section 11, and remove the single account balance page.
+- Complete the Overview blocks and verify each column width under section 11.
 - Add the hover and click selection of chart marks, with a keyboard route.
 - Get the owner decision whether block configuration (F-079) comes to the Mac in this step.
 - Add a desktop UI test for the Overview content and run the design review in light and dark appearance, with the accessibility settings of the layers, in English and Russian.
@@ -293,16 +267,6 @@ The Mac Overview SHALL show the mood of the light that the iPhone Overview shows
 ## Build the Mac Planning, Capital, and Analytics pages
 
 This is step 6 of the order of work in DESIGN.md section 17. Each destination is a separate batch of work, in the order that the owner selects. The proposed order is Analytics, Planning, then Capital, because large charts and comparisons gain the most from a large window. The catalog feature list of the Mac (an open task of the window section) sets which features each page has.
-
-### Requirement: A destination shows when its page exists
-Target spec: mac-interface
-
-The sidebar SHALL show Planning, Capital, or Analytics only when the Mac app has its page, at its place in the order of DESIGN.md section 3. Its shortcut from Command-1 to Command-5 SHALL open it.
-
-#### Scenario: Analytics page added
-
-- **WHEN** the Mac app has the Analytics page and no Planning or Capital page
-- **THEN** the sidebar shows Overview, Transactions, and Analytics in that order, and Command-5 opens Analytics
 
 ### Requirement: Lists are tables with the detail in the inspector
 Target spec: mac-interface
@@ -345,15 +309,7 @@ Analytics SHALL offer Ask AI with the consent, the data paths, and the processin
 
 This is step 7 of the order of work in DESIGN.md section 17. It starts after the Transactions table exists, because each capture route ends in the review of records.
 
-### Requirement: Import and export with Mac commands
-Target spec: mac-interface
-
-File › Import a bank file (Shift-Command-I) and a file dropped on a book window SHALL open the file import review of F-024. File › Export records (Shift-Command-E) SHALL export the selected records, or all records of the period when no record is selected, in the formats of F-025.
-
-#### Scenario: Drop a bank file
-
-- **WHEN** the person drops a supported bank file on a book window
-- **THEN** the Mac app opens the import review and changes no record before the person approves it
+- Add the other export formats of F-025 to the Mac save panel. Keep the selected records or use the filtered period when no record is selected.
 
 ### Requirement: Capture from a file
 Target spec: mac-interface
@@ -365,20 +321,9 @@ A receipt image or a document file that the person opens or drops SHALL become a
 - **WHEN** the person drops a receipt image on the entry form
 - **THEN** the form shows a draft with the amount, the date, and the payee that it found, and saves nothing before the person saves it
 
-### Requirement: Menu bar summary respects privacy
-Target spec: mac-interface
-
-The menu bar summary SHALL show the same summary figures as the Overview. It SHALL show the mask when Hide amounts is on, and it SHALL show no book data while the cover of the book is on.
-
-#### Scenario: Covered book
-
-- **WHEN** the cover of the book is on
-- **THEN** the menu bar summary shows no amount and no name from the book
-
 ### Open tasks
 - Check which VisionKit and Vision APIs for document and receipt extraction exist on macOS 26, and record the result in docs/apple-platform-research.md.
-- Build the import and export commands and the drop target of the book window.
-- Build the menu bar summary with MenuBarExtra and a setting to turn it off.
+- Verify file drop, the menu bar summary, amount masking, and the app cover on a Mac desktop.
 - Bring the widgets of DESIGN.md section 16 to the Mac with the code of the Widgets target, the App Intents of the system surfaces, and Spotlight indexing (F-085) that excludes private books.
 - Review usage descriptions, entitlements, and PrivacyInfo.xcprivacy of the Mac target for each new route.
 - Update F-087, the feature coverage map, and the stage boundary of section 17.

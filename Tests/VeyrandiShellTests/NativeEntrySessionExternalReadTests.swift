@@ -12,11 +12,13 @@ extension NativeEntrySessionTests {
         let current = try await store.read()
         _ = try await store.save(.init(mode: .fullForm, revision: current.revision), expectedRevision: current.revision)
         #expect(await entry.discard())
-        await entry.start(date: date, suggestedSource: source)
-        #expect(entry.draft?.source?.id == source.id)
-        #expect(await entry.canCloseWithoutConfirmation())
-        await entry.change { $0.note = "Bus" }
-        #expect(await !entry.canCloseWithoutConfirmation())
+        let editor = NativeEntrySession(ledger: entry.ledger, suggestedSource: source)
+        await editor.loadDrafts()
+        await editor.start(date: date)
+        #expect(editor.draft?.source?.id == source.id)
+        #expect(await editor.canCloseWithoutConfirmation())
+        await editor.change { $0.note = "Bus" }
+        #expect(await !editor.canCloseWithoutConfirmation())
     }
 
     @Test func restoredInputUsesOriginalPrecisionAndRejectsStaleExternalReads() async throws {

@@ -6,6 +6,7 @@ import VeyrandiPresentation
 struct MacEntryForm: View {
     let ledger: MacLedger
     @Binding var input: MacEntryInput
+    let first: Bool
     let finish: () -> Void
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
@@ -23,6 +24,12 @@ struct MacEntryForm: View {
             Section {
                 TextField("Account name", text: $input.account)
                     .focused($focus).accessibilityIdentifier("accountName")
+                Picker("Account type", selection: $input.type) {
+                    ForEach(AccountType.allCases, id: \.self) { type in
+                        Text(Self.label(type)).tag(type)
+                    }
+                }
+                DatePicker("Opening date", selection: $input.date, displayedComponents: .date)
                 Picker("Currency", selection: $input.code) {
                     ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
                 }
@@ -35,7 +42,10 @@ struct MacEntryForm: View {
                     }
                 }
             } header: {
-                Text("Set up your account").font(.title2.bold())
+                Text(first ? LocalizedStringKey("Set up your account") : "New account").font(.title2.bold())
+            }
+            if !first {
+                Button("Cancel") { finish() }.keyboardShortcut(.cancelAction)
             }
             if input.failed { Text("Could not save. Check the book and try again.") }
             Button("Create account") {
@@ -53,12 +63,25 @@ struct MacEntryForm: View {
         .onAppear { focus = true }
     }
 
+    static func label(_ type: AccountType) -> LocalizedStringKey {
+        switch type {
+        case .bank: "Bank"
+        case .cash: "Cash"
+        case .savings: "Savings"
+        case .deposit: "Deposit"
+        case .credit: "Credit"
+        case .investment: "Investment"
+        }
+    }
+
     private func save(_ money: Money) async {
+        guard let day = MacFinancialDateText.localDay(input.date) else { input.failed = true; return }
+        let terms = NativeAccountTerms(name: name, type: input.type, opening: money, date: day)
         input.failed = false
         let submittedID = input.id
         do {
             _ = try await ledger.saveEntry {
-                try await $0.saveAccount(in: $1, name: name, opening: money)
+                try await $0.saveAccount(in: $1, terms: terms, first: first)
             }
             if input.release(submittedID: submittedID) { finish() }
         } catch {

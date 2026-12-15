@@ -57,19 +57,23 @@ final class MacRecordHistory {
         }
     }
 
+    @ObservationIgnored private let steps = NSHashTable<Step>.weakObjects()
     private var applying = false
     var failed = false
 
     func register(_ draft: NativeEntryDraft, ledger: MacLedger, manager: UndoManager?) {
         guard let read = ledger.read, let saved = read.ledger.event(id: draft.eventID),
             let prepared = draft.prepared,
-            read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
+            read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis),
+            read.basis.storeGeneration.rawValue > prepared.basis.storeGeneration.rawValue,
+            read.basis.storeGeneration.rawValue - prepared.basis.storeGeneration.rawValue == 1
         else { return }
         let step = Step(store: read.basis.storeID, prior: [draft.original].compactMap { $0 }, expected: [saved])
         register(step, ledger: ledger, manager: manager)
     }
 
     private func register(_ step: Step, ledger: MacLedger, manager: UndoManager?) {
+        steps.add(step)
         manager?.registerUndo(withTarget: self) { [weak manager, weak ledger] history in
             guard let ledger, let manager else { return }
             history.reverse(step, ledger: ledger, manager: manager)
@@ -93,6 +97,14 @@ final class MacRecordHistory {
                     return
                 }
                 inverse.expected = action.ids.compactMap { book.event(id: $0) }
+                for item in steps.allObjects where item.store == step.store && item !== inverse {
+                    item.expected = item.expected.map { previous in
+                        guard step.prior.contains(previous), let current = book.event(id: previous.id) else {
+                            return previous
+                        }
+                        return current
+                    }
+                }
             }
         } catch { failed = true }
     }

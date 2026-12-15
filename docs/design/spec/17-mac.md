@@ -144,9 +144,9 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
 
 ## Stage boundary
 
-- **Built (F-087):** a sidebar with Overview, Journal, and Review; the balance of one account; an expense form; the review of agent proposals and of a history import; the sync panel, the agent access panel, and the cover of the book. These screens use the standard controls of macOS and none of the shared visual elements.
+- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. The optional menu bar summary uses the Overview figures and privacy controls. File import opens a review in the book window. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, and agent access.
 - **Prototype (Debug builds only):** the book window of step 1 with synthetic data, in `Mac/Prototype`. The launch argument `-show-book-window-prototype` opens it in place of the app. It is the reference for steps 3 and 4, and it reads and changes no book.
-- **Not built:** each other rule of this section.
+- **Open work**. The [backlog](../../backlog.md) lists the remaining workflows and acceptance checks. A destination can have a page while some of its iPhone tools are still in development.
 - **Order of the work:**
   1. Done: a SwiftUI prototype of the book window with synthetic data. The owner selected the variant "table on the veil" (2026-12-15).
   2. The shared visual elements and the shared book session, in a module that both apps use.
