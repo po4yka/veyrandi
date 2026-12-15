@@ -18,12 +18,14 @@ struct MacPlanForm: View {
     @State private var start = Date()
     @State private var end = Date()
     @State private var goalTerms = MacGoalTerms()
-    @State private var frequency = Frequency.once
+    @State private var payment = MacPaymentTerms()
+    @State private var review: LedgerCommand?
+    @State private var preview: [NativeSchedulePoint] = []
     @State private var failed = false
     @State private var loaded = false
     @FocusState private var focus: Bool
 
-    enum Frequency { case once, daily, weekly, monthly, yearly }
+    private var isPayment: Bool { kind == .payment || kind == .series }
 
     private var units: [AccountUnit] {
         let accounts = read.ledger.accounts.filter { $0.metadata.state.isActive }.map(\.id)
@@ -31,7 +33,7 @@ struct MacPlanForm: View {
     }
 
     private var money: Money? {
-        let code = kind == .payment ? units.first { $0.id == unit }?.currency : Currency(isoCode: currency)
+        let code = isPayment ? units.first { $0.id == unit }?.currency : Currency(isoCode: currency)
         guard let code else { return nil }
         return LocalizedMoneyInput.money(amount, currency: code, locale: locale)
     }
@@ -44,7 +46,7 @@ struct MacPlanForm: View {
                 Section {
                     TextField("Name", text: $name).focused($focus).accessibilityIdentifier("planName")
                     TextField("Amount", text: $amount).accessibilityIdentifier("planAmount")
-                    if kind == .payment {
+                    if isPayment {
                         paymentFields
                     } else {
                         Picker("Currency", selection: $currency) {
@@ -59,23 +61,43 @@ struct MacPlanForm: View {
                 } header: {
                     Text(kind.title).font(.body.weight(.medium))
                 }
-                if failed { Text("Could not save. Check the book and try again.") }
+                .disabled(review != nil)
+                if review != nil {
+                    ForEach(preview) { item in
+                        LabeledContent {
+                            LumenMoneyText(money: item.amount, size: .row, estimated: item.estimated)
+                        } label: {
+                            MacFinancialDateText(day: item.day)
+                        }
+                    }
+                }
+                if failed { Text("Check the fields and try again.") }
                 if ledger.read?.basis != read.basis { Text("The book changed. Check the latest version.") }
             }
+        }
+        .formStyle(.grouped).scrollContentBackground(.hidden)
+        .safeAreaInset(edge: .bottom) { footer.padding() }
+        .onAppear {
+            if !loaded { load(); loaded = true }; focus = true
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        if let review, !hidden {
+            MacPlanConfirmation(
+                ledger: ledger, read: read, command: review, back: { self.review = nil }, finish: { finish(true) })
+        } else {
             HStack {
                 Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Save") { save() }.keyboardShortcut(.defaultAction)
+                Button(isPayment && payment.frequency != .once ? "Review changes" : "Save") { save() }
+                    .keyboardShortcut(.defaultAction)
                     .disabled(
                         hidden || !ledger.canSave || money?.isPositive != true || name.isEmpty
                             || ledger.read?.basis != read.basis
                     )
                     .accessibilityIdentifier("savePlan")
             }
-        }
-        .formStyle(.grouped).scrollContentBackground(.hidden)
-        .onAppear {
-            if !loaded { load(); loaded = true }; focus = true
         }
     }
 
@@ -88,13 +110,7 @@ struct MacPlanForm: View {
                 }
             }
             DatePicker("Date", selection: $start, displayedComponents: .date)
-            Picker("Repeat", selection: $frequency) {
-                Text("Once").tag(Frequency.once)
-                Text("Daily").tag(Frequency.daily)
-                Text("Weekly").tag(Frequency.weekly)
-                Text("Monthly").tag(Frequency.monthly)
-                Text("Yearly").tag(Frequency.yearly)
-            }
+            MacPaymentFields(terms: $payment, book: read.ledger, start: start, editing: kind == .series)
         }
     }
 
@@ -106,10 +122,20 @@ struct MacPlanForm: View {
         {
             end = display(range.end)
         }
+        if kind == .series { payment.frequency = .monthly }
         guard let original else { return }
         name = original.name
         let initial: Money?
         switch original.item {
+        case .series(let row):
+            guard let input = NativeOccurrenceCommands.editInputIfAvailable(row.id, in: read.ledger) else {
+                failed = true; return
+            }
+            payment.load(input)
+            unit = input.account.id
+            initial = input.amount
+            let day = MacFinancialDateText.localDay(Date()) ?? input.start
+            start = display(max(day, input.start))
         case .goal(let value):
             initial = value.source.target.definition.target
             goalTerms.load(value.source, locale: locale)
@@ -127,10 +153,28 @@ struct MacPlanForm: View {
             ?? Date()
     }
 
+}
+
+extension MacPlanForm {
     private func save() {
         guard let money, let first = MacFinancialDateText.localDay(start),
             let last = MacFinancialDateText.localDay(end)
         else { failed = true; return }
+        if isPayment, payment.frequency != .once {
+            guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+                failed = true; return
+            }
+            do {
+                let input = try paymentInput(money, first: first)
+                let now = Date()
+                preview = try NativeOccurrenceCommands.previewSchedule(
+                    input, editing: original != nil, in: read.ledger,
+                    today: MacFinancialDateText.localDay(now) ?? first, at: now)
+                review = try prepare(money, first: first, last: last, device: session.deviceID, now: now)
+                failed = false
+            } catch { failed = true }
+            return
+        }
         Task {
             failed =
                 !(await ledger.apply(in: read) { device, now in
@@ -154,26 +198,29 @@ struct MacPlanForm: View {
             return try NativeGoalPreparation.prepare(
                 input, amount: money, read: read, deviceID: device, at: now
             ).command
-        case .payment:
-            guard let unit else { throw DomainValidationError.conflict }
-            var input = NativeRepeatingPaymentInput(
-                spaceID: space, name: name, amount: money, isEstimate: false, account: .init(spaceID: space, id: unit),
-                category: nil, note: nil, schedule: schedule(first), missingDay: .lastValidDay,
-                start: first, timeZoneIdentifier: TimeZone.current.identifier)
-            input.repeats = frequency != .once
-            return try NativeOccurrenceCommands.save(
-                input, read: read, stamp: .init(operationID: UUID(), deviceID: device, instant: now)
-            ).command
+        case .payment, .series:
+            let input = try paymentInput(money, first: first)
+            let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: device, instant: now)
+            if original != nil {
+                return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp).command
+            }
+            return try NativeOccurrenceCommands.save(input, read: read, stamp: stamp).command
         case .budget, .subscription: throw DomainValidationError.conflict
         }
     }
 
-    private func schedule(_ first: FinancialDate) -> RecurrenceSchedule {
-        switch frequency {
-        case .once, .daily: .daily(every: 1)
-        case .weekly: .weekly(every: 1, weekdays: [NativeStoryMonth.weekday(of: first)])
-        case .monthly: .monthly(every: 1, day: first.day)
-        case .yearly: .yearly(every: 1, month: first.month, day: first.day)
-        }
+    private func paymentInput(_ money: Money, first: FinancialDate) throws -> NativeRepeatingPaymentInput {
+        guard let unit else { throw DomainValidationError.conflict }
+        let space = read.ledger.spaceID
+        var input = NativeRepeatingPaymentInput(
+            spaceID: space, name: name, amount: money, isEstimate: payment.estimate,
+            account: .init(spaceID: space, id: unit),
+            category: payment.category.map { .init(spaceID: space, id: $0) },
+            note: payment.note.isEmpty ? nil : payment.note,
+            schedule: payment.schedule(first), missingDay: payment.missing, start: first,
+            timeZoneIdentifier: payment.zone)
+        if case .series(let row) = original?.item { input.id = row.id }
+        input.repeats = payment.frequency != .once
+        return input
     }
 }

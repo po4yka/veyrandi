@@ -235,6 +235,17 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person creates a payment for today
 - **THEN** the payment appears in Planning and the account balance stays the same
 
+#### Scenario: Select a schedule without a payment this month
+
+- **WHEN** a person pauses a repeating payment
+- **THEN** the schedule stays in Schedules and can resume even when the selected month has no payment
+
+#### Scenario: Unlink a partial payment
+
+- **WHEN** a person records 5 toward a planned payment of 17 from an account with 100
+- **THEN** the open amount is 12 and the account balance is 95
+- **AND** unlinking the record removes its coverage and keeps the expense and the balance of 95
+
 #### Scenario: Divide a budget into envelopes
 
 - **WHEN** a person adds two category limits of 23 and 16 and saves the review

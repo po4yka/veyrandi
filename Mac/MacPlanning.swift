@@ -4,12 +4,13 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 enum MacPlanKind: String, CaseIterable, Identifiable {
-    case payment, budget, goal, subscription
+    case payment, series, budget, goal, subscription
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
         switch self {
         case .payment: "Payments"
+        case .series: "Schedules"
         case .budget: "Budgets"
         case .goal: "Goals"
         case .subscription: "Subscriptions"
@@ -20,6 +21,7 @@ enum MacPlanKind: String, CaseIterable, Identifiable {
 struct MacPlanRow: Identifiable, Sendable {
     enum Item: Sendable {
         case payment(NativeOccurrence)
+        case series(NativeRepeatingPaymentRow)
         case budget(BudgetPlan, NativeBudgetEvaluation)
         case goal(NativeGoalEvaluation)
         case subscription(SubscriptionPlan)
@@ -37,7 +39,7 @@ struct MacPlanRow: Identifiable, Sendable {
         return date.year * 10000 + date.month * 100 + date.day
     }
 
-    static func rows(snapshot: NativeOverviewSnapshot, read: FinancialEngineRead) throws -> [Self] {
+    private static func payments(snapshot: NativeOverviewSnapshot, read: FinancialEngineRead) throws -> [Self] {
         let book = read.ledger
         let query = snapshot.query
         var rows = try NativeOccurrenceAgenda.occurrences(
@@ -47,6 +49,20 @@ struct MacPlanRow: Identifiable, Sendable {
                 id: entry.id, kind: .payment, name: entry.name, date: entry.dueDate,
                 amount: entry.amount, estimated: entry.isEstimate, item: .payment(entry))
         }
+        for rule in try NativeOccurrenceAgenda.rules(in: book, asOf: query.today) where !rule.isOnce {
+            rows.append(
+                Self(
+                    id: rule.id.rawValue.uuidString, kind: .series, name: rule.name,
+                    date: rule.next?.dueDate, amount: rule.current.amount, estimated: rule.current.isEstimate,
+                    item: .series(rule)))
+        }
+        return rows
+    }
+
+    static func rows(snapshot: NativeOverviewSnapshot, read: FinancialEngineRead) throws -> [Self] {
+        let book = read.ledger
+        let query = snapshot.query
+        var rows = try payments(snapshot: snapshot, read: read)
         for budget in snapshot.budgets {
             guard let plan = book.planning.budgets.first(where: { $0.budget.id == budget.id }) else { continue }
             let period = plan.periods.first { $0.definition.dates.contains(query.today) }
@@ -103,7 +119,7 @@ struct MacPlanning: View {
         switch kind {
         case .budget: "Remaining"
         case .goal: "Saved"
-        case .payment: "Amount"
+        case .payment, .series: "Amount"
         case .subscription: "Price"
         }
     }
@@ -120,10 +136,14 @@ struct MacPlanning: View {
             }
             Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
                 TableColumn("Name", value: \.name)
-                if kind == .subscription {
+                if kind == .subscription || kind == .payment || kind == .series {
                     TableColumn("Status") { (row: MacPlanRow) in
-                        if case .subscription(let plan) = row.item {
+                        switch row.item {
+                        case .subscription(let plan):
                             Text(NativeSubscriptionStatus.state(plan, on: report.request.today).macLabel)
+                        case .payment(let item): Text(item.macLabel)
+                        case .series(let item): Text(item.macLabel)
+                        default: EmptyView()
                         }
                     }
                 }
@@ -152,10 +172,6 @@ struct MacPlanDetail: View {
     let edit: () -> Void
     let close: () -> Void
     @Environment(\.amountsHidden) private var hidden
-    @State private var date = Date()
-    @State private var failed = false
-    @State private var confirming = false
-
     var body: some View {
         Form {
             Text(verbatim: row.name).font(.body.weight(.medium))
@@ -184,7 +200,9 @@ struct MacPlanDetail: View {
                 editButton
                 MacGoalContributions(goal: goal.source, ledger: ledger, read: read).id(read.basis)
             case .payment(let occurrence):
-                payment(occurrence)
+                MacPaymentDetail(ledger: ledger, read: read, occurrence: occurrence, close: close).id(read.basis)
+            case .series(let rule):
+                MacSeriesDetail(ledger: ledger, read: read, rule: rule, edit: edit, close: close).id(read.basis)
             case .subscription(let plan):
                 if let today = MacFinancialDateText.localDay(Date()) {
                     MacSubscriptionDetail(
@@ -192,47 +210,10 @@ struct MacPlanDetail: View {
                     ).id(read.basis)
                 }
             }
-            if failed { Text("Could not save. Check the book and try again.") }
         }.formStyle(.grouped).scrollContentBackground(.hidden)
     }
 
     private var editButton: some View {
         Button("Edit", action: edit).disabled(!ledger.canSave || hidden)
-    }
-
-    @ViewBuilder private func payment(_ occurrence: NativeOccurrence) -> some View {
-        if occurrence.isOpen {
-            Section {
-                Button("Record payment") { confirming = true }
-                    .disabled(!occurrence.isDue || occurrence.isEstimate || !occurrence.payments.isEmpty)
-                    .confirmationDialog("Record payment?", isPresented: $confirming) {
-                        Button("Record payment") {
-                            change { try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: $0) }
-                        }
-                    }
-                Button("Skip payment") {
-                    change { try NativeOccurrenceCommands.skip(occurrence, read: read, stamp: $0) }
-                }.disabled(!occurrence.payments.isEmpty)
-                DatePicker("New date", selection: $date, displayedComponents: .date)
-                Button("Postpone") {
-                    guard let day = MacFinancialDateText.localDay(date) else { return }
-                    change { try NativeOccurrenceCommands.postpone(occurrence, to: day, read: read, stamp: $0) }
-                }.disabled(MacFinancialDateText.localDay(date).map { $0 <= occurrence.dueDate } ?? true)
-            }.disabled(!ledger.canSave || hidden)
-        } else if occurrence.status == .skipped {
-            Text("Skipped")
-        } else {
-            Text("Paid")
-        }
-    }
-
-    private func change(_ make: @escaping (NativeOccurrenceStamp) throws -> NativeOccurrencePrepared) {
-        Task {
-            failed =
-                !(await ledger.apply(in: read) { device, now in
-                    try make(.init(operationID: UUID(), deviceID: device, instant: now)).command
-                })
-            if !failed { close() }
-        }
     }
 }

@@ -85,6 +85,50 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
     }
 
+    func testPartialPaymentAndUnlinkKeepTheRecordedExpense() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let add = window.buttons["newPlan"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("704")
+        let amount = window.textFields["planAmount"]
+        amount.click()
+        amount.typeText("17")
+        window.buttons["savePlan"].click()
+        let row = window.staticTexts["704"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        let record = window.buttons["Record amount"]
+        XCTAssertTrue(record.waitForExistence(timeout: 5))
+        record.click()
+        let part = window.textFields["paymentAmount"]
+        part.click()
+        app.typeKey("a", modifierFlags: .command)
+        part.typeText("5")
+        window.buttons["Review changes"].click()
+        window.buttons["Save"].click()
+        XCTAssertTrue(window.staticTexts["Partly paid"].firstMatch.waitForExistence(timeout: 8))
+        row.click()
+        let due = window.staticTexts["paymentRemaining"]
+        XCTAssertTrue(due.waitForExistence(timeout: 6))
+        XCTAssertTrue(due.valueDescription.contains("12.00"))
+        window.buttons["Unlink record"].click()
+        window.buttons["Review changes"].click()
+        window.buttons["Save"].click()
+        XCTAssertTrue(window.staticTexts["Partly paid"].firstMatch.waitForNonExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("95.00"))
+    }
+
     func testPlanningAndAnalyticsReadTheSameBook() {
         let app = launchBook()
         let window = app.windows.firstMatch
