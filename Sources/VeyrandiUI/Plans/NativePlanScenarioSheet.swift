@@ -76,11 +76,10 @@
                     Stepper(value: $months, in: 1...24) { Text.shell("Over \(months) months") }
                         .accessibilityIdentifier("native.plan.scenario.months")
                     HStack {
-                        TextField(text: $floor.text) {
-                            Text.shell("Lowest balance to keep").foregroundStyle(Lumen.secondaryInk)
-                        }
-                        .keyboardType(.numbersAndPunctuation)
-                        .accessibilityIdentifier("native.plan.scenario.floor")
+                        NativeLifeAmountField(
+                            title: "Lowest balance to keep", text: $floor.text,
+                            identifier: "native.plan.scenario.floor",
+                            keyboard: .numbersAndPunctuation)
                         if let reporting { Text(verbatim: floor.currency(reporting: reporting).code) }
                     }
                 }

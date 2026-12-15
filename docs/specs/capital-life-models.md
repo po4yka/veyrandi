@@ -1371,6 +1371,13 @@ A scenario SHALL compare its floor in the reporting currency. A floor in another
 - **WHEN** a floor of 22 USD runs with EUR as the reporting currency and a rate of 0.5
 - **THEN** the shortfall is measured against 11.00 EUR
 
+### Requirement: Hidden scenario floor
+Hidden mode SHALL hide the saved floor and the presence of a shortfall in visible and accessible content.
+
+#### Scenario: Edit a hidden floor
+- **WHEN** the person opens the scenario, focuses the floor field and types a new amount
+- **THEN** only the new digits appear during input and they disappear when the field loses focus
+
 ### Requirement: Native plan status transitions
 A draft, active or on-hold plan MAY move to each other status, but to completed only through the completion check. A completed or cancelled plan SHALL move only to active or draft, which is a reopen (`docs/domain-model.md`: "Reopening is explicit"). Each other move, and a move to the current status, SHALL be refused with `invalidState("plan transition")`. A status change SHALL keep payments, funding and links.
 
