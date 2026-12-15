@@ -110,7 +110,7 @@
                     let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID })
                 {
                     let labels = NativeLocalBookLabels(validating: value.books)
-                    spaceName(book, labels: labels).fontWeight(.semibold)
+                    spaceName(book, labels: labels).fontWeight(.medium)
                     if !remaining.isEmpty {
                         Picker(selection: $replacement) {
                             Text.shell("Choose a remaining space").tag(Optional<SpaceID>.none)
@@ -144,7 +144,7 @@
                 Text.shell("Review local deletion").accessibilityIdentifier("native.data.delete.scope")
                 if let book = review.registry.books.first(where: { $0.spaceID == review.source.spaceID }) {
                     spaceName(book, labels: NativeLocalBookLabels(validating: review.registry.books)).fontWeight(
-                        .semibold)
+                        .medium)
                 }
                 Text.shell("All records, budgets, goals, debts and financial history in this space are removed.")
                 Text.shell("Entry and planning drafts are removed.")
