@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A restore makes a new space from a backup. The files that cannot be opened stay on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A restore makes a new space from a backup. The files that cannot be opened stay on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление создаёт новое пространство из резервной копии. Файлы, которые не удалось открыть, остаются на этом устройстве."
+          }
+        }
+      }
+    },
+    "Automatic backup updates this file every night." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic backup updates this file every night."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
     "Current book" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +46,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текущая книга"
+          }
+        }
+      }
+    },
+    "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию выключено, копии зашифрованы. Последние 7 хранятся на этом устройстве. Папка из раздела «Синхронизация через файл» получает копию."
+          }
+        }
+      }
+    },
+    "The file in the folder was not updated. Open File sync." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file in the folder was not updated. Open File sync."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл в папке не обновлён. Откройте раздел «Синхронизация через файл»."
+          }
+        }
+      }
+    },
+    "This file has the records from before the restore. Upload now replaces it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has the records from before the restore. Upload now replaces it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле записи, сделанные до восстановления. «Загрузить сейчас» заменит его."
+          }
+        }
+      }
+    },
+    "Turn on Automatic backup to update this file every night." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Automatic backup to update this file every night."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите автоматическую копию, чтобы этот файл обновлялся каждую ночь."
           }
         }
       }
@@ -37869,22 +37965,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По умолчанию выключено. В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
-          }
-        }
-      }
-    },
-    "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По умолчанию выключено. Автоматическая копия зашифрована и остаётся на этом устройстве. Хранятся последние 7."
           }
         }
       }

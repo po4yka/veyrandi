@@ -7,6 +7,7 @@ struct NativeOpenFailure: View {
     let retry: () -> Void
     let opening: Bool
     let leavingExample: Bool
+    let restore: NativeDataRestoreSession?
 
     var body: some View {
         ContentUnavailableView {
@@ -21,6 +22,12 @@ struct NativeOpenFailure: View {
             } icon: {
                 Image(systemName: "exclamationmark.circle")
             }
+        } description: {
+            if restore != nil {
+                Text(
+                    "A restore makes a new space from a backup. The files that cannot be opened stay on this device.",
+                    bundle: Bundle.veyrandiUI)
+            }
         } actions: {
             if let reset {
                 Button(action: reset) {
@@ -33,6 +40,9 @@ struct NativeOpenFailure: View {
                     Text("Retry", bundle: Bundle.veyrandiUI)
                 }
                 .disabled(opening)
+                if let restore {
+                    NativeDataRestoreButton(session: restore, onClose: retry).disabled(opening)
+                }
             }
         }
     }

@@ -22,12 +22,14 @@ struct NativeLocalRestoreAuthorityWire: Codable {
         switch value {
         case .selectedBook(let source): kind = "selectedBook"; book = .init(source); registry = nil
         case .emptyRegistry(let basis): kind = "emptyRegistry"; book = nil; registry = .init(basis)
+        case .unopenedBook(let basis): kind = "unopenedBook"; book = nil; registry = .init(basis)
         }
     }
     func value() throws -> NativeLocalRestoreAuthority {
         switch (kind, book, registry) {
         case ("selectedBook", .some(let source), nil): .selectedBook(try source.value())
         case ("emptyRegistry", nil, .some(let basis)): .emptyRegistry(basis.value())
+        case ("unopenedBook", nil, .some(let basis)): .unopenedBook(basis.value())
         default: throw LedgerPersistenceError.invalidArchive
         }
     }
