@@ -4,6 +4,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 @MainActor
 struct NativeInvestmentRetainedPriceTests {
