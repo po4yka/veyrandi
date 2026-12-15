@@ -14,6 +14,7 @@ struct MacLedgerWindow: View {
     @SceneStorage("bookPage") var page = MacPage.overview
     @State var entering = false
     @State var addingAccount = false
+    @State var planningTool: MacPlanningTool?
     @State var planKind = MacPlanKind.payment
     @State var planID: String?
     @State var planEdit: FinancialEngineRead?
@@ -32,8 +33,6 @@ struct MacLedgerWindow: View {
     @Environment(\.amountsHidden) var amountsHidden
     @FocusState private var searching: Bool
 
-    var editor: NativeEntrySession? { ledger.entries[windowID] }
-    private var hasDraft: Bool { editor != nil || !ledger.entries.retained.isEmpty }
     @State var windowID = UUID()
     @Environment(\.openSettings) private var openSettings
     @State private var showingAgents = false
@@ -101,6 +100,7 @@ struct MacLedgerWindow: View {
                 planID = nil
                 planEdit = nil
                 addingAccount = false
+                planningTool = nil
                 report = nil
                 selection = []
                 query = .init()

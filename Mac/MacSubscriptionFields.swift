@@ -141,10 +141,6 @@ struct MacSubscriptionFields: View {
                 Text("\(day) days before").tag(SubscriptionReminder.daysBefore(day))
             }
         }
-        TextField("Website", text: $fields.website).accessibilityIdentifier("subscriptionWebsite")
-        if fields.invalidWebsite {
-            Text("Use a secure website address, such as example.com.")
-        }
     }
 
     private func date(_ label: LocalizedStringKey, _ day: Binding<FinancialDate>) -> some View {

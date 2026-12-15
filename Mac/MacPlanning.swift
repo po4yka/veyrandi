@@ -116,9 +116,9 @@ struct MacPlanning: View {
     let ledger: MacLedger
     @Binding var kind: MacPlanKind
     @Binding var selection: String?
-    let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
-    @State private var tool: MacPlanningTool?
+    @Binding var tool: MacPlanningTool?
+    let create: () -> Void
     @State private var sort = [KeyPathComparator(\MacPlanRow.dateKey)]
 
     private var label: LocalizedStringKey {
@@ -177,15 +177,7 @@ struct MacPlanning: View {
                     .disabled(hidden).accessibilityIdentifier("spendingPlans")
             }
             .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
-            .sheet(item: $tool) { selection in
-                Group {
-                    switch selection {
-                    case .life: MacLifeTools(ledger: ledger, request: report.request)
-                    case .spending: MacSpendingPlans(ledger: ledger, request: report.request)
-                    case .purchases: MacPurchaseDecisions(ledger: ledger, request: report.request)
-                    }
-                }.modifier(MacSheetPrivacy())
-            }
+
     }
 }
 
@@ -197,43 +189,48 @@ struct MacPlanDetail: View {
     let close: () -> Void
     @Environment(\.amountsHidden) private var hidden
     var body: some View {
-        Form {
-            Text(verbatim: row.name).font(.body.weight(.medium))
+        MacInspectorContent {
+            Text(verbatim: row.name).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             if row.kind != .budget {
-                if let day = row.date { MacFinancialDateText(day: day) }
+                if let day = row.date { MacFinancialDateText(day: day).foregroundStyle(.secondary) }
                 LumenMoneyText(money: row.amount, estimated: row.estimated)
             }
-            switch row.item {
-            case .budget(let plan, let evaluation):
-                if let today = MacFinancialDateText.localDay(Date()) {
-                    MacBudgetDetail(
-                        ledger: ledger, read: read, plan: plan, evaluation: evaluation, today: today, edit: edit,
-                        close: close
-                    )
-                }
-            case .goal(let goal):
-                LabeledContent("Target") {
-                    LumenMoneyText(money: goal.source.target.definition.target, size: .row)
-                }
-                LabeledContent("Remaining") {
-                    LumenMoneyText(
-                        money: goal.progress.value?.needed?.quantizedMoney?.money,
-                        size: .row, estimated: goal.isEstimated)
-                }
-                editButton
-                MacGoalContributions(goal: goal.source, ledger: ledger, read: read)
-            case .payment(let occurrence):
-                MacPaymentDetail(ledger: ledger, read: read, occurrence: occurrence, close: close)
-            case .series(let rule):
-                MacSeriesDetail(ledger: ledger, read: read, rule: rule, edit: edit, close: close)
-            case .subscription(let plan):
-                if let today = MacFinancialDateText.localDay(Date()) {
-                    MacSubscriptionDetail(
-                        ledger: ledger, read: read, plan: plan, today: today, edit: edit, close: close
-                    )
-                }
+            Divider()
+            details
+        }.id(read.basis)
+    }
+
+    @ViewBuilder private var details: some View {
+        switch row.item {
+        case .budget(let plan, let evaluation):
+            if let today = MacFinancialDateText.localDay(Date()) {
+                MacBudgetDetail(
+                    ledger: ledger, read: read, plan: plan, evaluation: evaluation, today: today, edit: edit,
+                    close: close
+                )
             }
-        }.formStyle(.grouped).scrollContentBackground(.hidden).id(read.basis)
+        case .goal(let goal):
+            LabeledContent("Target") {
+                LumenMoneyText(money: goal.source.target.definition.target, size: .row)
+            }
+            LabeledContent("Remaining") {
+                LumenMoneyText(
+                    money: goal.progress.value?.needed?.quantizedMoney?.money,
+                    size: .row, estimated: goal.isEstimated)
+            }
+            editButton
+            MacGoalContributions(goal: goal.source, ledger: ledger, read: read)
+        case .payment(let occurrence):
+            MacPaymentDetail(ledger: ledger, read: read, occurrence: occurrence, close: close)
+        case .series(let rule):
+            MacSeriesDetail(ledger: ledger, read: read, rule: rule, edit: edit, close: close)
+        case .subscription(let plan):
+            if let today = MacFinancialDateText.localDay(Date()) {
+                MacSubscriptionDetail(
+                    ledger: ledger, read: read, plan: plan, today: today, edit: edit, close: close
+                )
+            }
+        }
     }
 
     private var editButton: some View {

@@ -59,36 +59,6 @@ extension MacLedgerWindow {
         if saved { planID = nil }
     }
 
-    private func recordDetail(_ selected: LedgerEvent, book: LedgerBook) -> some View {
-        let row = MacTransaction(selected, book: book, names: MacJournalNames(book))
-        return Form {
-            Section {
-                MacTransactionAmounts(row: row)
-                LabeledContent("Record type", value: row.kind)
-                LabeledContent("Account", value: row.account)
-                if !amountsHidden && !row.category.isEmpty { LabeledContent("Category", value: row.category) }
-                LabeledContent("Date") { MacFinancialDateText(day: row.date) }
-                if !amountsHidden {
-                    if let note = selected.content.note { LabeledContent("Note", value: note) }
-                    if let reference = selected.content.annotations.place,
-                        let place = book.catalog.places.first(where: { $0.id == reference.id })
-                    {
-                        LabeledContent("Place", value: place.name).accessibilityIdentifier("recordPlace")
-                        if let address = place.address { LabeledContent("Address", value: address) }
-                    }
-                }
-            }
-            Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
-            Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
-            if selected.metadata.state.isActive {
-                if let read = ledger.read {
-                    MacRecordParts(event: selected, read: read, ledger: ledger, history: history).id(selected.id)
-                }
-                MacAttachments(ledger: ledger, event: selected).id(selected.id)
-            }
-        }.formStyle(.grouped).scrollContentBackground(.hidden)
-    }
-
     private var selectedPlan: MacPlanRow? {
         report?.plans.first { $0.id == planID && $0.kind == planKind }
     }
@@ -227,7 +197,10 @@ extension MacLedgerWindow {
                         entering = false; addingAccount = true; inspector = true
                     }
                 case .planning:
-                    MacPlanning(report: report, ledger: ledger, kind: $planKind, selection: $planID) {
+                    MacPlanning(
+                        report: report, ledger: ledger, kind: $planKind, selection: $planID,
+                        tool: $planningTool
+                    ) {
                         entering = false; planID = nil; planEdit = read; inspector = true
                     }
                 default:
@@ -246,6 +219,14 @@ extension MacLedgerWindow {
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+        }.sheet(item: $planningTool) { selection in
+            Group {
+                switch selection {
+                case .life: MacLifeTools(ledger: ledger, request: request)
+                case .spending: MacSpendingPlans(ledger: ledger, request: request)
+                case .purchases: MacPurchaseDecisions(ledger: ledger, request: request)
+                }
+            }.modifier(MacSheetPrivacy())
         }
     }
 }
@@ -325,9 +306,18 @@ extension MacLedgerWindow {
             .onChange(of: capitalSelection.position) { _, id in
                 if page == .capital && id != nil && !entering { addingAccount = false; inspector = true }
             }
-            .onChange(of: page) { _, _ in
+            .onChange(of: page) { _, destination in
                 visibleRecords = []
-                entering = false; inspector = false
+                entering = false
+                switch destination {
+                case .capital:
+                    inspector =
+                        capitalSelection.kind == .accounts ? selectedUnit != nil : capitalSelection.position != nil
+                case .transactions:
+                    inspector = selected != nil
+                default:
+                    inspector = false
+                }
                 addingAccount = false
                 planEdit = nil
                 planID = nil

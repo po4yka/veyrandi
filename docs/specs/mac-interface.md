@@ -515,6 +515,12 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **THEN** the inspector shows each statement, book balance and difference for the selected account unit only
 - **AND** Hide amounts hides the history
 
+#### Scenario: Return to a selected position
+
+- **WHEN** a person selects a debt, opens Overview and returns to Capital in the same window
+- **THEN** the selected debt and its inspector are visible together
+- **AND** the same rule applies to a selected account and to a single selected transaction
+
 #### Scenario: Record a debt and a payment
 
 - **WHEN** the person records an amount owed, reviews the terms, edits them and saves
@@ -817,6 +823,7 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 
 - **WHEN** a person pays the next unpaid stage
 - **THEN** entry starts with the unpaid amount, the currency and the plan name
+- **AND** the plan stays open when the book refreshes after payment
 - **AND** a refundable deposit stays separate from spending
 - **WHEN** the app closes after saving the record but before linking the payment
 - **THEN** the retained draft lets the person finish the link or keep the record alone without a second payment

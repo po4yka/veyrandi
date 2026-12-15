@@ -38,6 +38,30 @@ extension View {
     }
 }
 
+struct MacInspectorContent<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .labeledContentStyle(InspectorValue())
+                .macVeil()
+                .padding()
+        }
+    }
+
+    private struct InspectorValue: LabeledContentStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                configuration.label.foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                configuration.content.multilineTextAlignment(.trailing)
+            }
+        }
+    }
+}
+
 struct MacSheetPrivacy: ViewModifier {
     @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
     @Environment(\.scenePhase) private var phase

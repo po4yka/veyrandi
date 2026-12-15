@@ -4,6 +4,39 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 extension MacLedgerWindow {
+    var editor: NativeEntrySession? { ledger.entries[windowID] }
+    var hasDraft: Bool { editor != nil || !ledger.entries.retained.isEmpty }
+
+    func recordDetail(_ selected: LedgerEvent, book: LedgerBook) -> some View {
+        let row = MacTransaction(selected, book: book, names: MacJournalNames(book))
+        return MacInspectorContent {
+            Section {
+                MacTransactionAmounts(row: row)
+                LabeledContent("Record type", value: row.kind)
+                LabeledContent("Account", value: row.account)
+                if !amountsHidden && !row.category.isEmpty { LabeledContent("Category", value: row.category) }
+                LabeledContent("Date") { MacFinancialDateText(day: row.date) }
+                if !amountsHidden {
+                    if let note = selected.content.note { LabeledContent("Note", value: note) }
+                    if let reference = selected.content.annotations.place,
+                        let place = book.catalog.places.first(where: { $0.id == reference.id })
+                    {
+                        LabeledContent("Place", value: place.name).accessibilityIdentifier("recordPlace")
+                        if let address = place.address { LabeledContent("Address", value: address) }
+                    }
+                }
+            }
+            Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
+            Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
+            if selected.metadata.state.isActive {
+                if let read = ledger.read {
+                    MacRecordParts(event: selected, read: read, ledger: ledger, history: history)
+                }
+                MacAttachments(ledger: ledger, event: selected)
+            }
+        }.id(selected.id)
+    }
+
     var selected: LedgerEvent? {
         guard page == .transactions, selection.count == 1, let id = selection.first else { return nil }
         return ledger.read?.ledger.event(id: id)

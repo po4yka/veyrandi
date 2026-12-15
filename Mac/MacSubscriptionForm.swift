@@ -79,6 +79,10 @@ struct MacSubscriptionForm: View {
                     TextField("Maximum", text: fields.highest)
                 }
             }
+            TextField("Website", text: fields.website).accessibilityIdentifier("subscriptionWebsite")
+            if fields.wrappedValue.invalidWebsite {
+                Text("Use a secure website address, such as example.com.")
+            }
         }
         MacSubscriptionFields(fields: fields, book: read.ledger)
         if let issue = fields.wrappedValue.inputIssue(locale: locale), !fields.wrappedValue.name.isEmpty {

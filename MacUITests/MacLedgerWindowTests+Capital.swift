@@ -11,7 +11,9 @@ extension MacLedgerWindowTests {
         let account = window.staticTexts["101"].firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: 6))
         account.click()
-        window.buttons["Edit account"].click()
+        let edit = window.buttons["Edit account"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 6))
+        edit.click()
         let sheet = window.sheets.firstMatch
         let opening = sheet.textFields["correctOpening"]
         XCTAssertTrue(opening.waitForExistence(timeout: 6))
@@ -26,7 +28,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.waitForExistence(timeout: 6))
         XCTAssertTrue(balance.valueDescription.contains("120.00"))
         window.staticTexts["Capital"].firstMatch.click()
-        account.click()
+        XCTAssertTrue(edit.waitForExistence(timeout: 6))
         let statement = window.textFields["statementBalance"]
         XCTAssertTrue(statement.waitForExistence(timeout: 6))
         statement.click()
@@ -83,8 +85,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.waitForExistence(timeout: 6))
         XCTAssertTrue(balance.valueDescription.contains("90.00"))
         window.staticTexts["Capital"].firstMatch.click()
-        debts.click()
-        row.click()
+        XCTAssertTrue(repayment.waitForExistence(timeout: 6))
         let reverse = window.buttons["Reverse settlement"]
         XCTAssertTrue(reverse.waitForExistence(timeout: 6))
         reverse.click()
