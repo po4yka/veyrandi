@@ -57,11 +57,13 @@ public struct NativeImportAccountEdit: Hashable, Sendable {
     public var name: String
     public var type: AccountType
     public var choice: NativeImportAccountChoice
+    public var currency: Currency?
 
-    public init(name: String, type: AccountType, choice: NativeImportAccountChoice) {
+    public init(name: String, type: AccountType, choice: NativeImportAccountChoice, currency: Currency? = nil) {
         self.name = name
         self.type = type
         self.choice = choice
+        self.currency = currency
     }
 }
 

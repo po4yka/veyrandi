@@ -260,6 +260,39 @@ import VeyrandiPersistence
         #expect(outside.content.annotations.excludedFromReports)
     }
 
+    @Test func plannedCurrencyAppliesToBothSidesBeforeStaging() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        _ = try await fixture.setUp()
+        let server = fixture.historian()
+        let stage = try await NativeAgentFixture.stage(
+            server,
+            [
+                "accounts": [
+                    ["key": "old", "name": "Old card", "currency": "EUR"],
+                    ["key": "other", "name": "Other card", "currency": "USD"],
+                ],
+                "sources": [NativeAgentFixture.source(account: "old")],
+                "rows": [
+                    NativeAgentFixture.line("wrong", account: "old", extra: ["currency": "USD"]),
+                    NativeAgentFixture.line("also-wrong", account: "old", extra: ["currency": "USD"]),
+                    NativeAgentFixture.line(
+                        "transfer", account: "old", extra: ["kind": "transfer", "toAccount": "other"]),
+                    NativeAgentFixture.line("right", account: "old"),
+                ],
+            ])
+        let rows = try #require(stage.value?["rows"]?.items)
+        #expect(rows.map { $0["state"] } == ["notStaged", "notStaged", "notStaged", "staged"])
+        #expect(rows.prefix(3).allSatisfy { $0["field"] == "currency" })
+        let id = try #require(stage.value?["importId"]?.text)
+        _ = try await NativeAgentFixture.submit(server, id)
+        try await fixture.approve(id)
+        let book = try await fixture.ledger()
+        #expect(book.events.count == 1)
+        let old = try #require(book.accounts.first { $0.name == "Old card" })
+        #expect(book.units.first { $0.account.id == old.id }?.currency == .eur)
+    }
+
     @Test func callsKeepTheLimits() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

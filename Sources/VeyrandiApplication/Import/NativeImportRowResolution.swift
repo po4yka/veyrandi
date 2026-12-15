@@ -90,7 +90,7 @@ extension NativeImportEvaluation {
             key: key, sourceName: source,
             name: edit?.name ?? String(NativeImportValues.plain(source).prefix(40)),
             type: edit?.type ?? recognized ?? .bank, typeRecognized: word.isEmpty || recognized != nil,
-            choice: choice, currency: currency, openingDate: openingDate, rowCount: rows.count,
+            choice: choice, currency: edit?.currency ?? currency, openingDate: openingDate, rowCount: rows.count,
             nameIsValid: true)
     }
 

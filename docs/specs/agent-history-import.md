@@ -178,6 +178,12 @@ An import MAY plan an account for a source that has no account in the book, and 
 - **THEN** the book holds that archived credit account and a transfer with both movements
 - **AND** a transfer to an account outside the book and the plan keeps only the local movement, excluded from reports
 
+#### Scenario: A row uses a different currency from a planned account
+
+- **WHEN** a row in USD names a planned EUR account as the source or destination
+- **THEN** staging rejects the row with a currency error and keeps the account in EUR
+- **AND** other valid rows can enter the same import
+
 #### Scenario: Rejected import
 
 - **WHEN** the person rejects an import that plans two categories

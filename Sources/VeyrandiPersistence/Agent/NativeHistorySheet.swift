@@ -39,7 +39,7 @@ struct NativeHistorySheet {
         for plan in header.accounts {
             guard let type = AccountType(rawValue: plan.type) else { continue }
             settings.accountEdits[NativeImportValues.key(plan.name)] = .init(
-                name: plan.name, type: type, choice: .create)
+                name: plan.name, type: type, choice: .create, currency: Currency(isoCode: plan.currency))
         }
         let excludedSources = decision?.excludedSources ?? []
         settings.excluded = Set(rows.filter { excludedSources.contains($0.source) }.map(\.key))
