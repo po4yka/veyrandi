@@ -19,6 +19,9 @@ describes the part that is built.
 - Open Templates and categories in File or Settings to manage templates, categories, tags, payees and rules. From File, use a template or repeat a recent operation to start a new draft.
 - Use **⌘3** for Planning. Add a budget, a goal, or a payment. Create or edit a subscription and check its price history and forecast. A planned payment has no effect on a balance until the person records it.
 - Use **⌘4** for Capital. Check net worth, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
+- Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save.
+- Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.
+- Select Other positions to add an asset or a liability. You can add or correct a valuation or archive the position.
 - Use **⌘5** for Analytics. Inspect daily cash flow as a chart or table, compare weeks, and check the category breakdown and monthly net worth.
 - Use **⌘6** for Review and history import. Open Settings with **⌘,** to create or rename a space, select a default account, set a reporting currency or a manual rate, or manage agent access.
 - Turn on the menu bar summary in Settings to check income, spending, and the difference for the current month.

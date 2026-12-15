@@ -1,0 +1,207 @@
+import Observation
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPresentation
+
+struct MacCapitalSheet: View {
+    let ledger: MacLedger
+    let edit: MacCapitalEdit
+    let selection: MacCapitalSelection
+    let active: Bool
+    @Binding var locked: Bool
+    @Binding var mask: Bool
+    private var covered: Bool { !active || locked }
+    @Environment(\.amountsHidden) private var hidden
+
+    var body: some View {
+        ZStack {
+            MacLight()
+            if let session = ledger.session, session.spaceID == edit.source.ledger.spaceID {
+                MacCapitalEditor(review: MacCapitalReview(edit: edit, ledger: ledger, session: session)) { saved in
+                    selection.saved = saved
+                    selection.edit = nil
+                }
+                .disabled(covered || hidden)
+                .opacity(covered || hidden ? 0 : 1)
+                .accessibilityHidden(covered || hidden)
+            }
+            if covered {
+                VStack {
+                    Label("Veyrandi", systemImage: "eye.slash")
+                    if active && locked {
+                        Button("Show book") {
+                            Task {
+                                if await MacOwnerCheck.passes(String(localized: "show the book")) { locked = false }
+                            }
+                        }
+                    }
+                }
+            } else if hidden {
+                Button("Show amounts", systemImage: "eye") { mask = false }
+            }
+        }
+        .frame(minWidth: 425, idealWidth: 510, minHeight: 400, idealHeight: 590)
+        .interactiveDismissDisabled()
+    }
+}
+
+@MainActor @Observable
+final class MacCapitalReview {
+    let edit: MacCapitalEdit
+    let ledger: MacLedger
+    let session: NativeLedgerSession
+    private(set) var submission: NativeCorrectionSubmission?
+    private(set) var working = false
+    var invalid = false
+    var ready: Bool { submission != nil }
+    var stale: Bool { ledger.read?.basis != edit.source.basis || session !== ledger.session }
+
+    init(edit: MacCapitalEdit, ledger: MacLedger, session: NativeLedgerSession) {
+        self.edit = edit
+        self.ledger = ledger
+        self.session = session
+    }
+
+    func prepare(at now: Date = Date(), _ make: (UUID, Date) throws -> LedgerCommand) {
+        guard !working, !ready, !stale, ledger.canSave else { return }
+        do {
+            let command = try make(session.deviceID, now)
+            let model = NativeCorrectionSubmission(ledger: session)
+            invalid = false
+            working = true
+            submission = model
+            Task {
+                defer { working = false }
+                guard !stale, ledger.canSave else { submission = nil; invalid = true; return }
+                await ledger.changeRecords {
+                    _ = await model.prepare(command, source: edit.source, at: now)
+                    return false
+                }
+            }
+        } catch { invalid = true }
+    }
+
+    func save(_ finish: @escaping (Bool) -> Void) {
+        guard let submission, !working, ledger.canSave, session === ledger.session,
+            !stale || submission.failure == .unknownOutcome
+        else { return }
+        working = true
+        Task {
+            defer { working = false }
+            guard ledger.canSave, ledger.session === session else { return }
+            await ledger.changeRecords {
+                if !submission.isRetained, await !submission.retryRetention() { return false }
+                await submission.submit(at: Date())
+                return submission.saved
+            }
+            if submission.saved { finish(true) }
+        }
+    }
+
+    func abandon(close: Bool, finish: @escaping (Bool) -> Void) {
+        guard !working else { return }
+        guard let submission else { finish(false); return }
+        working = true
+        Task {
+            defer { working = false }
+            guard ledger.session === session, !ledger.changingBook else { return }
+            var released = false
+            await ledger.changeRecords {
+                released = await submission.reviewAgain()
+                return submission.saved
+            }
+            if submission.saved { finish(true); return }
+            if released {
+                self.submission = nil
+                if close { finish(false) }
+            }
+        }
+    }
+
+    func recoverIfNeeded() {
+        guard ledger.session === session, let submission, !submission.saved,
+            submission.isRetained || submission.failure == .unknownOutcome,
+            let pending = submission.pending
+        else { return }
+        ledger.entrySession?.recover(pending.operationID, in: session)
+    }
+}
+
+private struct MacCapitalEditor: View {
+    @State var review: MacCapitalReview
+    let finish: (Bool) -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Form {
+                fields
+            }.formStyle(.grouped).scrollContentBackground(.hidden)
+            if review.submission?.failure == .unknownOutcome {
+                Text("Could not confirm the save. Check the book and try again.")
+            } else if review.stale {
+                Text("The book changed. Reopen the editor.")
+            } else if review.submission?.failure != nil {
+                Text("Could not save. Check the book and try again.")
+            } else if review.invalid {
+                Text("Check the fields and try again.")
+            }
+            HStack {
+                Button("Cancel") { review.abandon(close: true, finish: finish) }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(review.submission?.canClose == false)
+                Spacer()
+                if let submission = review.submission {
+                    Button("Edit") { review.abandon(close: false, finish: finish) }
+                        .disabled(!submission.canClose || review.stale)
+                    Button(submission.failure == nil ? LocalizedStringKey("Save") : "Retry") {
+                        review.save(finish)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!review.ledger.canSave || (review.stale && submission.failure != .unknownOutcome))
+                }
+            }.padding(.horizontal)
+        }
+        .padding(.bottom)
+        .disabled(review.working || review.ledger.changingBook)
+        .onDisappear { review.recoverIfNeeded() }
+    }
+
+    @ViewBuilder private var fields: some View {
+        switch review.edit.action {
+        case .debt(let original):
+            MacDebtForm(review: review, original: original)
+        case .repayment(let plan):
+            MacDebtPayment(review: review, plan: plan)
+        case .trade(let asset, let plan, let side):
+            MacTradeForm(review: review, asset: asset, source: plan, side: side)
+        case .reverse(let asset, let plan, let trade):
+            MacReverseTrade(review: review, asset: asset, source: plan, trade: trade)
+        case .investment, .metadata, .price:
+            MacInvestmentForm(review: review)
+        case .noncash(let direction, let source, let correction):
+            MacNoncashForm(review: review, direction: direction, source: source, correction: correction)
+        case .archive(let item):
+            MacNoncashArchive(review: review, item: item)
+        }
+    }
+}
+
+struct MacCapitalCurrency: View {
+    @Binding var currency: Currency?
+
+    var body: some View {
+        Picker("Currency", selection: $currency) {
+            Text("Choose").tag(Currency?.none)
+            ForEach(Currency.supportedCodes, id: \.self) { code in
+                Text(verbatim: code).tag(Currency(isoCode: code))
+            }
+        }
+    }
+}
+
+extension FinancialDate {
+    var macDate: Date? {
+        Calendar(identifier: .gregorian).date(from: .init(year: year, month: month, day: day, hour: 12))
+    }
+}

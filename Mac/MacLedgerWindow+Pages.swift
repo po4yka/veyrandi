@@ -21,6 +21,9 @@ extension MacLedgerWindow {
         } else if page == .capital, let read = ledger.read {
             if addingAccount {
                 setup(read, first: false)
+            } else if capitalSelection.kind != .accounts {
+                MacPositionInspector(read: read, selection: capitalSelection, ledger: ledger).id(
+                    capitalSelection.position)
             } else if let unit = entryUnits.first(where: { $0.id == selectedUnit }),
                 let account = book.accounts.first(where: { $0.id == unit.account.id })
             {
@@ -179,7 +182,10 @@ extension MacLedgerWindow {
             if let report, report.request == request && !reportFailed {
                 switch page {
                 case .capital:
-                    MacCapital(report: report, ledger: ledger, selectedUnit: $selectedUnit) {
+                    MacCapital(
+                        report: report, ledger: ledger, read: read, selection: capitalSelection,
+                        selectedUnit: $selectedUnit
+                    ) {
                         entering = false; addingAccount = true; inspector = true
                     }
                 case .planning:
@@ -263,5 +269,42 @@ extension MacLedgerWindow {
             }
         }
         .disabled(!canEnter)
+    }
+}
+
+extension MacLedgerWindow {
+    func withPageSelection(_ view: some View) -> some View {
+        view
+            .onChange(of: capitalSelection.kind) { _, _ in
+                selectedUnit = nil
+                capitalSelection.position = nil
+                capitalSelection.saved = false
+                addingAccount = false
+                entering = false
+                inspector = false
+            }
+            .onChange(of: capitalSelection.position) { _, id in
+                if page == .capital && id != nil && !entering { addingAccount = false; inspector = true }
+            }
+            .onChange(of: page) { _, _ in
+                visibleRecords = []
+                entering = false; inspector = false
+                addingAccount = false
+                planEdit = nil
+                planID = nil
+            }
+            .onChange(of: inspector) { _, shown in
+                if !shown { entering = false; addingAccount = false; planEdit = nil }
+            }
+            .onChange(of: planKind) { _, _ in
+                planID = nil; planEdit = nil; inspector = false
+            }
+            .onChange(of: planID) { _, id in
+                if id != nil && !entering { planEdit = nil; inspector = true }
+            }
+            .onChange(of: selectedUnit) { _, id in
+                if page == .capital && id != nil && !entering { addingAccount = false; inspector = true }
+            }
+            .onChange(of: selection) { _, ids in if ids.count == 1 { inspector = true } }
     }
 }

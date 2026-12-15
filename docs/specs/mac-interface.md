@@ -322,3 +322,38 @@ File and Settings SHALL open a catalog with templates, categories, tags, payees 
 
 - **WHEN** the person sets a condition and an action and chooses Review changes
 - **THEN** the rule stays out of the book until Save and a change to the book invalidates the review
+
+### Requirement: Capital positions in a book window
+
+Capital SHALL keep the net worth chart above the account, debt, investment, or other position table. Each window SHALL keep its own table and row selection. A position inspector SHALL use the selected identifier in the current book. The editor SHALL check the read basis and retain a reviewed command before a save. The privacy cover SHALL also cover the sheet and its accessibility elements.
+
+#### Scenario: Record a debt and a payment
+
+- **WHEN** the person records an amount owed, reviews the terms, edits them and saves
+- **THEN** the debt appears in Capital and account balances stay the same
+- **WHEN** the person records a payment from an account in the same currency
+- **THEN** the inspector shows the new principal and payment history, and cash changes once
+
+#### Scenario: Confirm an overpayment
+
+- **WHEN** a payment would create a credit
+- **THEN** the person must confirm that credit before Save becomes available
+- **AND** the confirmation uses the reviewed amounts, identifiers and date
+
+#### Scenario: Review a trade
+
+- **WHEN** a person buys, sells or reverses a trade
+- **THEN** the review shows the quantity and the affected account balances before and after the change
+- **AND** a sale with a selected lot policy requires matching lot quantities
+
+#### Scenario: Correct a valuation
+
+- **WHEN** the person selects a past valuation of an asset or a liability and enters a correction
+- **THEN** the editor shows the previous amount and keeps the original valuation date
+- **AND** the saved position keeps the valuation history
+
+#### Scenario: The book changes during a review
+
+- **WHEN** a second window changes the book after a person opens an editor
+- **THEN** the editor blocks a new save on the old basis and asks the person to reopen it
+- **AND** a retry after an uncertain save uses the original command

@@ -6,6 +6,8 @@ import VeyrandiPresentation
 struct MacCapital: View {
     let report: MacReport
     let ledger: MacLedger
+    let read: FinancialEngineRead
+    @Bindable var selection: MacCapitalSelection
     @Binding var selectedUnit: EntityID<AccountUnit>?
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
@@ -31,25 +33,22 @@ struct MacCapital: View {
                     if !capital.gaps.isEmpty { Text("Some values are unavailable.").foregroundStyle(.secondary) }
                 }.macVeil()
             }
-            accountHeader
-            Table(report.balances.sorted(using: sort), selection: $selectedUnit, sortOrder: $sort) {
-                TableColumn("Account", value: \.name)
-                TableColumn("Account type") { row in Text(MacEntryForm.label(row.account.type)) }
-                TableColumn("Currency", value: \.code).width(min: 60, ideal: 90)
-                TableColumn("Balance") { row in
-                    LumenMoneyText(money: row.amount, currency: row.unit.currency, size: .row)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            }.scrollContentBackground(.hidden)
-            let positions = (capital.assets + capital.liabilities).filter { $0.kind != .account }
-            if !positions.isEmpty {
-                List(positions, id: \.id) { item in
-                    LabeledContent {
-                        LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated)
-                    } label: {
-                        Text(verbatim: item.name)
+            Picker("Capital", selection: $selection.kind) {
+                ForEach(MacCapitalSelection.Kind.allCases, id: \.self) { kind in Text(kind.title).tag(kind) }
+            }.labelsHidden().pickerStyle(.segmented)
+            if selection.kind == .accounts {
+                accountHeader
+                Table(report.balances.sorted(using: sort), selection: $selectedUnit, sortOrder: $sort) {
+                    TableColumn("Account", value: \.name)
+                    TableColumn("Account type") { row in Text(MacEntryForm.label(row.account.type)) }
+                    TableColumn("Currency", value: \.code).width(min: 60, ideal: 90)
+                    TableColumn("Balance") { row in
+                        LumenMoneyText(money: row.amount, currency: row.unit.currency, size: .row)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                 }.scrollContentBackground(.hidden)
+            } else {
+                MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
         }.padding().navigationTitle("Capital")
     }
