@@ -1653,6 +1653,7 @@
 		DCBFF0863B7D3687BF24D243 /* NativeSubscriptionFoundIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39973DD37B54C4BCAC5972E0 /* NativeSubscriptionFoundIdentityTests.swift */; };
 		DCCBC0EABFBC0193C51208D4 /* NativeAIStreamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE349ACB66586B051FF95FDF /* NativeAIStreamTests.swift */; };
 		DCD0B717605C247C6ED27EF8 /* CryptoKitSyncCryptoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B941BCBDBFEA547B0AFFF6DB /* CryptoKitSyncCryptoTests.swift */; };
+		DCD4C0948F177203B6127D62 /* VeyrandiPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = FF22C6D08F2CF4EEB27BC457 /* VeyrandiPresentation */; };
 		DCDE1BD202569C37F05E2463 /* VeyrandiPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = AE2E87F254729D78D9CE0C24 /* VeyrandiPersistence */; };
 		DD36D2601E1DDA9210A85094 /* MacLedgerWindowTests+Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDBC7C154B6342638860F53 /* MacLedgerWindowTests+Tools.swift */; };
 		DD5C53D68035EF65017B196F /* NativeCaptureGapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08AEA14DE8FC0FF25827A86 /* NativeCaptureGapTests.swift */; };
@@ -3844,6 +3845,7 @@
 				3EF1C5E1321C3155C07901A5 /* VeyrandiApplication in Frameworks */,
 				433FA168E69045915CF8970F /* VeyrandiPersistence in Frameworks */,
 				A778C44C9982732595638076 /* VeyrandiUI in Frameworks */,
+				DCD4C0948F177203B6127D62 /* VeyrandiPresentation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6669,6 +6671,7 @@
 				63CD746FF16329A84FF4131B /* VeyrandiApplication */,
 				1579D81F024C405ED4279272 /* VeyrandiPersistence */,
 				E6493ABA5682F2744842FE0A /* VeyrandiUI */,
+				FF22C6D08F2CF4EEB27BC457 /* VeyrandiPresentation */,
 			);
 			productName = VeyrandiIntegrationsTests;
 			productReference = ACEAF160D34F456B7CD37620 /* VeyrandiIntegrationsTests.xctest */;
@@ -10663,6 +10666,10 @@
 		FCBDB91F664870FF0BDD7210 /* VeyrandiApplication */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VeyrandiApplication;
+		};
+		FF22C6D08F2CF4EEB27BC457 /* VeyrandiPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VeyrandiPresentation;
 		};
 		FFB1A634A5230334B7065963 /* VeyrandiApplication */ = {
 			isa = XCSwiftPackageProductDependency;
