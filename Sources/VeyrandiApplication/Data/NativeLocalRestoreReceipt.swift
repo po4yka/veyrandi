@@ -6,14 +6,16 @@ public struct NativeLocalRestoreReceipt: Hashable, Sendable {
     public let canonicalDigest: Data
     public let acceptedAt: Date
     public let destinations: [NativeLocalRestoreDestination]
+    public let unopenedSpaceID: SpaceID?
     public init(
-        operationID: UUID, canonicalDigest: Data, acceptedAt: Date, destinations: [NativeLocalRestoreDestination]
+        operationID: UUID, canonicalDigest: Data, acceptedAt: Date, destinations: [NativeLocalRestoreDestination],
+        unopenedSpaceID: SpaceID? = nil
     ) throws {
         guard canonicalDigest.count == 32, acceptedAt.timeIntervalSinceReferenceDate.isFinite,
             !destinations.isEmpty, Set(destinations.map { $0.book.spaceID }).count == destinations.count
         else { throw DomainValidationError.invalidValue("restore receipt") }
         self.operationID = operationID; self.canonicalDigest = canonicalDigest
-        self.acceptedAt = acceptedAt; self.destinations = destinations
+        self.acceptedAt = acceptedAt; self.destinations = destinations; self.unopenedSpaceID = unopenedSpaceID
     }
 }
 

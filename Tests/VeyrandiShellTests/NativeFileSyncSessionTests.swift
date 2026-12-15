@@ -31,7 +31,7 @@ struct NativeFileSyncSessionTests {
     private static let code = try? NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
 
     private func services(
-        sealed: Data = Data("sealed".utf8), failSeal: Bool = false, failCode: Bool = false
+        sealed: Data = Data("sealed".utf8), failSeal: Bool = false, failCode: Bool = false, keptBefore: Date? = nil
     ) throws -> NativeFileSyncSession.Services {
         let code = try NativeBackupRecoveryCode(keyMaterial: Data(repeating: 3, count: 32))
         return .init(
@@ -43,7 +43,8 @@ struct NativeFileSyncSessionTests {
             code: {
                 if failCode { throw SealFailure() }
                 return code
-            })
+            },
+            keptBefore: { keptBefore })
     }
 
     @MainActor private final class SessionBox { var session: NativeFileSyncSession? }
@@ -128,6 +129,86 @@ struct NativeFileSyncSessionTests {
         await again.load()
         #expect(again.state == session.state)
         #expect(again.status == .upToDate)
+    }
+
+    @Test("The nightly copy writes once after each 03:00 and leaves a file from another device alone")
+    func uploadIfDue() async throws {
+        let scratch = try Scratch()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let night = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 3)))
+        func session(at instant: Date, _ sealed: String) throws -> NativeFileSyncSession {
+            NativeFileSyncSession(
+                services: try services(sealed: Data(sealed.utf8)), preferences: scratch.preferences, now: { instant })
+        }
+        await (try session(at: night, "none")).uploadIfDue(calendar: calendar)
+        #expect(!FileManager.default.fileExists(atPath: scratch.file.path))
+        let first = try session(at: night, "first")
+        await first.choose(scratch.folder)
+        await first.uploadIfDue(calendar: calendar)
+        #expect(try Data(contentsOf: scratch.file) == Data("first".utf8))
+        await (try session(at: night.addingTimeInterval(3600), "early")).uploadIfDue(calendar: calendar)
+        #expect(try Data(contentsOf: scratch.file) == Data("first".utf8))
+        await (try session(at: night.addingTimeInterval(86400), "second")).uploadIfDue(calendar: calendar)
+        #expect(try Data(contentsOf: scratch.file) == Data("second".utf8))
+        try Data("other device".utf8).write(to: scratch.file)
+        let blocked = try session(at: night.addingTimeInterval(172_800), "third")
+        await blocked.uploadIfDue(calendar: calendar)
+        #expect(try Data(contentsOf: scratch.file) == Data("other device".utf8))
+        #expect(blocked.needsAttention)
+    }
+
+    @Test("A file from before a restore stays until the person uploads")
+    func holdsTheFileFromBeforeARestore() async throws {
+        let scratch = try Scratch()
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let before = NativeFileSyncSession(
+            services: try services(sealed: Data("before".utf8)), preferences: scratch.preferences, now: { start })
+        await before.choose(scratch.folder)
+        await before.upload()
+        let after = NativeFileSyncSession(
+            services: try services(sealed: Data("after".utf8), keptBefore: start.addingTimeInterval(60)),
+            preferences: scratch.preferences, now: { start.addingTimeInterval(172_800) })
+        async let page: Void = after.load()
+        async let nightly: Void = after.uploadIfDue(calendar: .current)
+        async let section: Void = after.load()
+        _ = await (page, nightly, section)
+        #expect(try Data(contentsOf: scratch.file) == Data("before".utf8))
+        #expect(after.holdsEarlierRecords && after.needsAttention)
+        await after.upload()
+        #expect(try Data(contentsOf: scratch.file) == Data("after".utf8))
+        #expect(!after.needsAttention)
+    }
+
+    @Test("A folder that could not be found is looked up again by the next run")
+    func looksUpTheFolderAgain() async throws {
+        let scratch = try Scratch()
+        let chosen = NativeFileSyncSession(services: try services(), preferences: scratch.preferences, now: Date.init)
+        await chosen.choose(scratch.folder)
+        let bookmark = scratch.preferences.value(Data.self, forKey: "native.fileSync.folder")
+        scratch.preferences.set(Data("unreadable".utf8), forKey: "native.fileSync.folder")
+        let session = NativeFileSyncSession(services: try services(), preferences: scratch.preferences, now: Date.init)
+        await session.uploadIfDue(calendar: .current)
+        #expect(session.folderFailed && session.folder == nil)
+        scratch.preferences.set(bookmark, forKey: "native.fileSync.folder")
+        await session.uploadIfDue(calendar: .current)
+        #expect(!session.needsAttention)
+        #expect(try Data(contentsOf: scratch.file) == Data("sealed".utf8))
+    }
+
+    @Test("A failed nightly copy is still reported after a restart, until a copy succeeds")
+    func failedCopySurvivesRestart() async throws {
+        let scratch = try Scratch()
+        let failing = NativeFileSyncSession(
+            services: try services(failSeal: true), preferences: scratch.preferences, now: Date.init)
+        await failing.choose(scratch.folder)
+        await failing.uploadIfDue(calendar: .current)
+        #expect(failing.needsAttention)
+        let again = NativeFileSyncSession(services: try services(), preferences: scratch.preferences, now: Date.init)
+        await again.load()
+        #expect(again.failed)
+        await again.uploadIfDue(calendar: .current)
+        #expect(!again.needsAttention)
     }
 
     @Test("A file changed elsewhere is not overwritten until Replace")

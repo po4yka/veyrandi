@@ -81,7 +81,8 @@ struct NativeAppView: View {
             } else if failed {
                 NativeOpenFailure(
                     isExample: demoAction != nil, reset: resetExample.map { _ in requestExampleReset },
-                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample)
+                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample,
+                    restore: demoAction == nil ? dataRestore : nil)
             } else {
                 ProgressView()
             }

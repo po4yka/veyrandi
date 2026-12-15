@@ -7,6 +7,7 @@ extension SwiftDataLocalDataRegistry: NativeBookTransfers {
     public func transferBooks(at instant: Date) async throws -> [NativeTransferBook] {
         let inventory = try await read()
         let access = NativeSpaceAccessDisk(root: root)
+        let unopened = try await unopenedSpaces()
         var books: [NativeTransferBook] = []
         for descriptor in inventory.books {
             let url = descriptor.ledgerURL(in: root)
@@ -15,10 +16,11 @@ extension SwiftDataLocalDataRegistry: NativeBookTransfers {
                 let record = try access.read(spaceID: descriptor.spaceID)
                 if let record, record.standing != .active || !record.allows(.create, at: instant) { return nil }
                 try LedgerStoreGate.forStore(url).requireActive(spaceID: descriptor.spaceID)
-                return try NativeTransferBook(
-                    book: descriptor,
-                    read: NativeLocalDataDisk.read(url: url, spaceID: descriptor.spaceID, owner: owner),
-                    authority: record)
+                let source: FinancialEngineRead
+                do {
+                    source = try NativeLocalDataDisk.read(url: url, spaceID: descriptor.spaceID, owner: owner)
+                } catch  where unopened[descriptor.spaceID] != nil { return nil }
+                return try NativeTransferBook(book: descriptor, read: source, authority: record)
             }
             if let value { books.append(value) }
         }
