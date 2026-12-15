@@ -1,3 +1,6 @@
+#if os(macOS) && DEBUG
+    import AppKit
+#endif
 import SwiftUI
 import Testing
 @testable import VeyrandiUI
@@ -44,6 +47,70 @@ struct OrbRenderingTests {
         #expect(narrowImage.height > wideImage.height)
         #expect(largeImage.height > wideImage.height)
     }
+
+    #if os(macOS) && DEBUG
+        @Test("The gallery exposes each pattern and restarts a canceled preview in playback")
+        func galleryAccessibility() async throws {
+            _ = NSApplication.shared
+            let host = NSHostingView(rootView: ThinkingOrbGallery())
+            let window = NSWindow(
+                contentRect: CGRect(x: 0, y: 0, width: 600, height: 1400),
+                styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            defer { window.close() }
+
+            func element(_ key: String, showing text: String? = nil) async throws -> any NSAccessibilityProtocol {
+                let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+                var match: (any NSAccessibilityProtocol)?
+                repeat {
+                    if let item = galleryElements(host)[key] {
+                        let labels = [
+                            item.accessibilityTitle(), item.accessibilityLabel(), item.accessibilityValue() as? String,
+                        ]
+                        if text == nil || labels.contains(text) {
+                            match = item
+                            break
+                        }
+                    }
+                    await Task.yield()
+                } while ContinuousClock.now < deadline
+                let keys = galleryElements(host).keys.sorted()
+                return try #require(match, "Expected \(key) showing \(text ?? "any text"). Found \(keys)")
+            }
+
+            let playback = try await element("orb.playback", showing: "Pause")
+            let initial = galleryElements(host)
+            for state in ThinkingOrbState.allCases {
+                #expect(initial["orb.pattern.\(state.rawValue)"] != nil)
+            }
+            try #require(playback.accessibilityPerformPress())
+            _ = try await element("orb.playback", showing: "Play")
+            let cancel = try await element("orb.cancel")
+            try #require(cancel.accessibilityPerformPress())
+            _ = try await element("orb.outcome", showing: "Preview canceled")
+            #expect(galleryElements(host)["orb.cancel"] == nil)
+            let restart = try await element("orb.restart")
+            try #require(restart.accessibilityPerformPress())
+            _ = try await element("orb.playback", showing: "Pause")
+            _ = try await element("orb.cancel")
+            #expect(galleryElements(host)["orb.outcome"] == nil)
+        }
+
+        private func galleryElements(_ host: NSView) -> [String: any NSAccessibilityProtocol] {
+            host.layoutSubtreeIfNeeded()
+            var result: [String: any NSAccessibilityProtocol] = [:]
+            var pending: [Any] = [host]
+            var visited = Set<ObjectIdentifier>()
+            while let next = pending.popLast() {
+                guard let item = next as? any NSAccessibilityProtocol, visited.insert(ObjectIdentifier(item)).inserted
+                else { continue }
+                if let key = item.accessibilityIdentifier() { result[key] = item }
+                pending.append(contentsOf: item.accessibilityChildren() ?? [])
+            }
+            return result
+        }
+    #endif
 
     @Test("The production catalog contains no test or development preview strings")
     func productionCatalog() {
