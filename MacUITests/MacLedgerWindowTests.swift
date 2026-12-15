@@ -248,7 +248,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(history.wait(for: \.isHittable, toEqual: true, timeout: 6))
         capture(window, named: "Mac Capital")
         history.click()
-        let table = window.sheets.tables.firstMatch
+        let table = window.sheets.descendants(matching: .outline).firstMatch
         let ready = table.waitForExistence(timeout: 6)
         if !ready { self.add(XCTAttachment(string: window.debugDescription)) }
         capture(window, named: "Mac net worth history")
