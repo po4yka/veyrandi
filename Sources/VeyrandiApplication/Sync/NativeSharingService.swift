@@ -227,12 +227,4 @@ extension NativeSharingService {
     }
 
     public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }
-
-    public func refreshKeys(spaceID: SpaceID) async throws {
-        if let record = try services.access.read(spaceID: spaceID), let sharedZone = record.sharedZone {
-            try await refreshMemberKeys(record, sharedZone: sharedZone)
-        } else {
-            try await refreshOwnerKeys(spaceID: spaceID)
-        }
-    }
 }

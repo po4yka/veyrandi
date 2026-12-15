@@ -147,9 +147,15 @@ public actor NativeSyncEngine {
         try await enrollment.requireAccount()
         state = try await enrollment.checkedCopy(state)
         try await exchange.saveWhileEnabled(state)
-        let canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
+        var canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
         state = try await exchange.downloadWithSnapshot(state, ring: try await exchange.keyRing())
         try await Task { [state] in try await self.exchange.saveWhileEnabled(state) }.value
+        if canUpload, let access = services.access {
+            let member = try await access.isMember(spaceID: spaceID)
+            if member || !state.keyWaits.isEmpty {
+                canUpload = try await access.prepareSync(spaceID: spaceID, at: instant)
+            }
+        }
         let ring = try await exchange.keyRing()
         if canUpload { state = try await exchange.upload(state, ring: ring) }
         try await exchange.exchangeRelated(ring: ring, salt: state.salt, canWriteBook: canUpload, choice: choice)

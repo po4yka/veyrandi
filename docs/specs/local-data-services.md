@@ -171,6 +171,11 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 - **THEN** the command stays on the device and no command goes to the shared book under an older key
 - **AND** after the key becomes available the command uploads once under the current key
 
+#### Scenario: The key rotates during download
+- **WHEN** an editor starts sync with a valid key and the owner rotates it during the download
+- **THEN** the editor checks the role and current key again before sending any record
+- **AND** a missing or damaged grant keeps the command local until the editor can send it once with the new key
+
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
 - **THEN** the record is sealed under the key of the new copy, and the device holds no epoch key of the old copy
