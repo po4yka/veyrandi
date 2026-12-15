@@ -106,6 +106,11 @@ struct MacPlanRow: Identifiable, Sendable {
     }
 }
 
+enum MacPlanningTool: Identifiable {
+    case life, spending, purchases
+    var id: Self { self }
+}
+
 struct MacPlanning: View {
     let report: MacReport
     let ledger: MacLedger
@@ -113,8 +118,7 @@ struct MacPlanning: View {
     @Binding var selection: String?
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
-    @State private var spending = false
-    @State private var lifeTools = false
+    @State private var tool: MacPlanningTool?
     @State private var sort = [KeyPathComparator(\MacPlanRow.dateKey)]
 
     private var label: LocalizedStringKey {
@@ -165,18 +169,22 @@ struct MacPlanning: View {
             }
         }.padding().navigationTitle("Planning")
             .toolbar {
-                Button("Life tools", systemImage: "list.bullet.rectangle") { lifeTools = true }
+                Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
                     .disabled(hidden).accessibilityIdentifier("lifeTools")
-                Button("Spending plans", systemImage: "list.clipboard") { spending = true }
+                Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
+                    .disabled(hidden).accessibilityIdentifier("purchaseDecisions")
+                Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
                     .disabled(hidden).accessibilityIdentifier("spendingPlans")
             }
-            .sheet(isPresented: $lifeTools) {
-                MacLifeTools(ledger: ledger, request: report.request)
-                    .modifier(MacSheetPrivacy())
-            }
-            .sheet(isPresented: $spending) {
-                MacSpendingPlans(ledger: ledger, request: report.request)
-                    .modifier(MacSheetPrivacy())
+            .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
+            .sheet(item: $tool) { selection in
+                Group {
+                    switch selection {
+                    case .life: MacLifeTools(ledger: ledger, request: report.request)
+                    case .spending: MacSpendingPlans(ledger: ledger, request: report.request)
+                    case .purchases: MacPurchaseDecisions(ledger: ledger, request: report.request)
+                    }
+                }.modifier(MacSheetPrivacy())
             }
     }
 }

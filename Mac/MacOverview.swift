@@ -53,6 +53,9 @@ struct MacOverview: View {
                     .disabled(!ledger.canSave || ledger.dashboard == nil)
                     .accessibilityIdentifier("customizeOverview")
             }
+            .focusedSceneValue(
+                \.macTrips, hidden || ledger.dashboard == nil || editing || showingTrips ? nil : $showingTrips
+            )
             .sheet(isPresented: $showingTrips) {
                 MacTrips(ledger: ledger, request: report.request, showRecords: showRecords)
                     .modifier(MacSheetPrivacy())

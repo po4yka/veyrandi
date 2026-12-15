@@ -658,3 +658,22 @@ Overview SHALL open the list of trips even if the Overview block is hidden. Each
 - **WHEN** the person closes a trip and opens the list again
 - **THEN** the filter for closed trips can show it and the person can reopen it
 - **AND** removing the trip keeps all financial records
+
+### Requirement: Tools for the active window
+
+The Tools menu SHALL open the currency converter in an available book window. Trips SHALL be available in Overview. Spending plans, Purchase decisions and Life tools SHALL be available in Planning. Hide amounts SHALL disable these tools.
+
+#### Scenario: Use a temporary rate
+
+- **WHEN** the person converts 12 at a rate of 2
+- **THEN** the result is 24 in the destination currency
+- **AND** a change to either currency clears the temporary rate and leaves saved rates and balances unchanged
+
+### Requirement: Purchase decisions on the Mac
+
+The purchase check SHALL use the same price, earnings, budget, wait, savings and repeated cost calculations as iPhone. An item on the waiting list SHALL use the linked spending plan. The purchase review SHALL save the answer, reason and return date in the current space.
+
+#### Scenario: Review a price without spending money
+
+- **WHEN** a person adds a trip budget of 50 and checks a purchase of 35 in a book with an opening balance of 100
+- **THEN** the check offers the waiting list and the balance stays at 100

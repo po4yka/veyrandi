@@ -79,6 +79,9 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macBankImport) private var bankImport
     @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
+    @FocusedValue(\.macPlanningTool) private var planning
+    @FocusedValue(\.macTrips) private var trips
+    @FocusedValue(\.macConverter) private var converter
     @FocusedValue(\.macSearch) private var search
 
     var body: some Commands {
@@ -107,6 +110,16 @@ struct MacBookCommands: Commands {
                 .keyboardShortcut(.delete).disabled(selection == nil)
             Button("Search") { search?.wrappedValue = true }.keyboardShortcut("f").disabled(search == nil)
         }
+        CommandMenu("Tools") {
+            Button("Currency converter") { converter?.wrappedValue = true }.disabled(converter == nil)
+            Button("Trips") { trips?.wrappedValue = true }.disabled(trips == nil)
+            Divider()
+            Group {
+                Button("Spending plans") { planning?.wrappedValue = .spending }
+                Button("Purchase decisions") { planning?.wrappedValue = .purchases }
+                Button("Life tools") { planning?.wrappedValue = .life }
+            }.disabled(planning == nil)
+        }
         CommandMenu("Go to") {
             Group {
                 Button("Overview") { page?.wrappedValue = .overview }.keyboardShortcut("1")
@@ -129,6 +142,9 @@ struct MacBookCommands: Commands {
 }
 
 extension FocusedValues {
+    @Entry var macPlanningTool: Binding<MacPlanningTool?>?
+    @Entry var macTrips: Binding<Bool>?
+    @Entry var macConverter: Binding<Bool>?
     @Entry var macCatalog: Binding<Bool>?
     @Entry var macCapture: Binding<MacCaptureStart?>?
     @Entry var macBankImport: Binding<Bool>?

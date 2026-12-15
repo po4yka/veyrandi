@@ -29,6 +29,8 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 - Open Life tools in Planning. Select a shopping list, weekend, job, habit or owned item. Search by name and include archived items if necessary.
 - Add quantities, prices, discounts and tax to a basket. Review the actual expense before you record it. If a save stops, use Retry to check the original operation. A reversal needs a reason and moves the linked expense to Trash.
 - Set pay terms and record shifts. Compare estimated pay with linked income. Review spending for a weekend, record a habit outcome or pause, and link a purchase and warranty to an item.
+- Open Purchase decisions in Planning to check a price, compare repeated costs and use a job or a manual hourly rate. Add a purchase to the waiting list. Review earlier purchases and keep the return date.
+- Choose Currency converter in Tools. Reverse the pair or enter a temporary rate. The converter does not save a rate or change a balance.
 - Use **⌘4** for Capital. Check net worth and its monthly history, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
 - Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save.
 - Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.

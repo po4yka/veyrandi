@@ -40,6 +40,7 @@ struct MacLedgerWindow: View {
     @State var showingHistory = false
     @State private var importing = false
     @State var catalog = false
+    @State private var converter = false
     @State private var capture: MacCaptureStart?
     @State private var droppedFile: URL?
     @State var analyticsSelection = MacAnalyticsSelection()
@@ -54,6 +55,9 @@ struct MacLedgerWindow: View {
                     ledger: ledger, edit: item, selection: capitalSelection, active: active, locked: $hidden,
                     mask: $mask
                 ).id(item.id)
+            }
+            .sheet(isPresented: $converter) {
+                MacConverter(ledger: ledger).modifier(MacSheetPrivacy())
             }
             .sheet(item: $capture) { request in
                 if let source = ledger.session {
@@ -115,8 +119,10 @@ struct MacLedgerWindow: View {
                 ledger.monitoring.scheduleSync(next, lowPower: lowPower, ledger: ledger)
             }
     }
+}
 
-    private var commandWindow: some View {
+extension MacLedgerWindow {
+    private var ledgerSurface: some View {
         surface
             .toolbar { ToolbarItemGroup { tools } }
             .dropDestination(for: URL.self, isEnabled: acceptsFile) { urls, _ in
@@ -135,7 +141,12 @@ struct MacLedgerWindow: View {
                         ? selectedUnit : nil,
                     covered: covered, visible: visibleRecords, selection: $selection, hidden: $mask, locked: $hidden)
             )
+    }
+
+    private var commandWindow: some View {
+        ledgerSurface
             .focusedSceneValue(\.macExpenseEntry, entryCommand)
+            .focusedSceneValue(\.macConverter, converterCommand)
             .focusedSceneValue(\.macCatalog, canImport && editor == nil ? $catalog : nil)
             .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
@@ -143,6 +154,11 @@ struct MacLedgerWindow: View {
             .focusedSceneValue(\.macInspector, covered || showingPanel ? nil : $inspector)
             .focusedSceneValue(\.macEdit, editCommand)
             .focusedSceneValue(\.macSearch, searchCommand)
+    }
+
+    private var converterCommand: Binding<Bool>? {
+        guard !covered, !amountsHidden, !showingPanel, capture == nil else { return nil }
+        return $converter
     }
 
     private var entryCommand: Binding<Bool>? {
@@ -271,7 +287,7 @@ extension MacLedgerWindow {
     }
 
     private var showingPanel: Bool {
-        showingAgents || showingHistory || importing || catalog || capitalSelection.edit != nil
+        showingAgents || showingHistory || importing || catalog || converter || capitalSelection.edit != nil
     }
     private var acceptsNavigation: Bool {
         !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil && capture == nil && editor == nil

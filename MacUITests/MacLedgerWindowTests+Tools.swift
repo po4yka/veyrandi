@@ -1,0 +1,65 @@
+import XCTest
+
+extension MacLedgerWindowTests {
+    func testTemporaryConversionDoesNotChangeTheBook() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        app.menuBars.menuBarItems["Tools"].click()
+        app.menuItems["Currency converter"].click()
+        let amount = app.textFields["convertAmount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 6))
+        amount.click()
+        amount.typeText("12")
+        let rate = app.textFields["convertRate"]
+        rate.click()
+        rate.typeText("2")
+        let converted = app.staticTexts["convertedAmount"]
+        XCTAssertTrue(converted.waitForExistence(timeout: 6))
+        XCTAssertTrue(converted.valueDescription.contains("24.00"))
+        app.sheets.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testTripBudgetAndPurchaseCheckDoNotSpendMoney() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        window.buttons["trips"].click()
+        let add = app.buttons["newTrip"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = app.textFields["tripName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("902")
+        let budget = app.textFields["tripBudget"]
+        budget.click()
+        budget.typeText("50")
+        app.buttons["tripSave"].click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(app.sheets.staticTexts["902"].firstMatch.waitForExistence(timeout: 6))
+        app.sheets.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(add.waitForNonExistence(timeout: 6))
+        window.staticTexts["Planning"].firstMatch.click()
+        let purchase = window.buttons["purchaseDecisions"]
+        XCTAssertTrue(purchase.waitForExistence(timeout: 6))
+        purchase.click()
+        let price = app.textFields["checkPrice"]
+        XCTAssertTrue(price.waitForExistence(timeout: 6))
+        price.click()
+        price.typeText("35")
+        app.buttons["purchaseCheck"].click()
+        XCTAssertTrue(app.buttons["Add to waiting list"].waitForExistence(timeout: 8))
+        app.sheets.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(price.waitForNonExistence(timeout: 6))
+        window.staticTexts["Overview"].firstMatch.click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+}

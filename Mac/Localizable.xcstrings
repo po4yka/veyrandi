@@ -11868,6 +11868,416 @@
           }
         }
       }
+    },
+    "Add to waiting list": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить в лист ожидания"
+          }
+        }
+      }
+    },
+    "All purchases": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все покупки"
+          }
+        }
+      }
+    },
+    "Bought without a link": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куплено без привязки"
+          }
+        }
+      }
+    },
+    "Check a purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить покупку"
+          }
+        }
+      }
+    },
+    "Choose two different currencies.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите две разные валюты."
+          }
+        }
+      }
+    },
+    "Currency converter": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конвертер валют"
+          }
+        }
+      }
+    },
+    "Daily allowance after purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно в день после покупки"
+          }
+        }
+      }
+    },
+    "Enter a new rate for this pair.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите новый курс для этой пары."
+          }
+        }
+      }
+    },
+    "Enter a positive rate.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите положительный курс."
+          }
+        }
+      }
+    },
+    "Enter an amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите сумму."
+          }
+        }
+      }
+    },
+    "Include decisions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать принятые решения"
+          }
+        }
+      }
+    },
+    "Job": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работа"
+          }
+        }
+      }
+    },
+    "Link purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связать покупку"
+          }
+        }
+      }
+    },
+    "Manual rate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ручной курс"
+          }
+        }
+      }
+    },
+    "Monthly savings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Накопления за месяц"
+          }
+        }
+      }
+    },
+    "Months of saving": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месяцев на накопление"
+          }
+        }
+      }
+    },
+    "Net pay per hour": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чистый доход в час"
+          }
+        }
+      }
+    },
+    "No rate for this pair. Enter a rate for this calculation.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет курса для этой пары. Введите курс для расчёта."
+          }
+        }
+      }
+    },
+    "Not sure": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не уверен"
+          }
+        }
+      }
+    },
+    "Not worth it": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не стоило"
+          }
+        }
+      }
+    },
+    "Per day": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В день"
+          }
+        }
+      }
+    },
+    "Purchase decisions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Решения о покупках"
+          }
+        }
+      }
+    },
+    "Purchase reviews": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка покупок"
+          }
+        }
+      }
+    },
+    "Rate entered for this calculation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Курс, введённый для этого расчёта"
+          }
+        }
+      }
+    },
+    "Rate for this calculation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Курс для этого расчёта"
+          }
+        }
+      }
+    },
+    "Repeated cost": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регулярные расходы"
+          }
+        }
+      }
+    },
+    "Result": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат"
+          }
+        }
+      }
+    },
+    "Return by": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть до"
+          }
+        }
+      }
+    },
+    "Return deadline": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок возврата"
+          }
+        }
+      }
+    },
+    "Save this purchase decision?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить решение о покупке?"
+          }
+        }
+      }
+    },
+    "Set net pay or choose a job in Earnings.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите чистый доход или выберите работу в разделе «Заработок»."
+          }
+        }
+      }
+    },
+    "Similar purchases": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожие покупки"
+          }
+        }
+      }
+    },
+    "Skip purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказаться от покупки"
+          }
+        }
+      }
+    },
+    "Swap currencies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поменять валюты местами"
+          }
+        }
+      }
+    },
+    "The rate is out of date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Курс устарел."
+          }
+        }
+      }
+    },
+    "Tools": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инструменты"
+          }
+        }
+      }
+    },
+    "Wait one more day": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождать ещё день"
+          }
+        }
+      }
+    },
+    "Waiting list": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лист ожидания"
+          }
+        }
+      }
+    },
+    "Waiting period in days": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дней на обдумывание"
+          }
+        }
+      }
+    },
+    "Was it worth it?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стоило того?"
+          }
+        }
+      }
+    },
+    "Worth it": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стоило"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

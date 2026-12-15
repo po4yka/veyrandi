@@ -164,7 +164,7 @@ The prototype of step 1 answered the place of the entry form, the surface of a t
 
 - The shortcuts of the second Commands table, and a shortcut for the previous and the next period.
 - A window of its own for one record or one account.
-- Which catalog features the Mac app does not need. The remaining candidates include the purchase decision tools.
+- Which catalog features the Mac app does not need. The Mac includes purchase checks, waiting lists and reviews.
 
 ## Checks
 

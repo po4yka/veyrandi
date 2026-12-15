@@ -50,6 +50,7 @@ class SourceRangeTests(unittest.TestCase):
                      "Sources/VeyrandiUI/Data/NativeDataExportSession.swift",
                      "Sources/VeyrandiUI/Data/NativeDataExportRetention.swift",
                      "Sources/VeyrandiUI/Data/NativeDataRestoreSession.swift",
+                     "Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift",
                      "Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift",
                      "Sources/VeyrandiUI/OverviewTiles/NativeOverviewBlockLayout.swift",
                      "Sources/VeyrandiUI/OverviewTiles/NativeOverviewTileLayout.swift",
