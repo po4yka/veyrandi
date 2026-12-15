@@ -594,3 +594,29 @@ The first block and each group of consecutive tiles SHALL span the content width
 - **WHEN** the book has only an expense of 12.34 in the selected period
 - **THEN** the difference is negative 12.34 and the sentence states that the book has no income
 - **AND** Hide amounts removes the sentence, the leading category and the goal name
+
+### Requirement: Life tools in Planning
+
+Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data.
+
+#### Scenario: A basket estimate without an expense
+
+- **WHEN** a person adds a product with a unit price of 25 to the basket and reopens the book
+- **THEN** the saved estimate is 25 and the opening balance of 100 stays at 100
+
+#### Scenario: An interrupted checkout
+
+- **WHEN** the person confirms a reviewed expense and the app stops before the list records the result
+- **THEN** the app checks the ledger and the retained operation before it retries or discards the pending checkout
+- **AND** reversal requires a reason and moves the recorded expense to Trash
+
+#### Scenario: The person records work and costs
+
+- **WHEN** a person adds pay terms and a shift to a job
+- **THEN** the panel shows the shared engine's gross and net pay separately from linked income
+- **AND** an overlapping shift cannot replace a saved shift
+
+#### Scenario: Information outside the ledger
+
+- **WHEN** the person records a habit outcome, a weekend budget or a warranty
+- **THEN** the selected detail shows the result and the balance stays unchanged

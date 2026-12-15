@@ -144,7 +144,7 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
 
 ## Stage boundary
 
-- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. Overview can also show a work comparison and the personal life-time range. The range has a median marker and a text equivalent. The optional menu bar summary uses the Overview figures and privacy controls. Desktop widgets use the system sizes of section 16 and the current book. The person turns them on in Settings. Shortcuts and Spotlight have separate switches. A shortcut opens a draft in the key book window. Spotlight lists only the five main sections. Bank import opens a review in the book window. Receipt images, documents and text open a review sheet with the source next to editable candidates. Ask AI in Analytics uses a split sheet for scope and conversation. The Spending plans sheet has a search field, a table and a detail pane. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, and agent access.
+- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. Overview can also show a work comparison and the personal life-time range. The range has a median marker and a text equivalent. The optional menu bar summary uses the Overview figures and privacy controls. Desktop widgets use the system sizes of section 16 and the current book. The person turns them on in Settings. Shortcuts and Spotlight have separate switches. A shortcut opens a draft in the key book window. Spotlight lists only the five main sections. Bank import opens a review in the book window. Receipt images, documents and text open a review sheet with the source next to editable candidates. Ask AI in Analytics uses a split sheet for scope and conversation. The Spending plans and Life tools sheets each have a search field, a table and a detail pane. Life tools uses a segmented control for lists, weekends, jobs, habits and items. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, and agent access.
 - **Prototype (Debug builds only):** the book window of step 1 with synthetic data, in `Mac/Prototype`. The launch argument `-show-book-window-prototype` opens it in place of the app. It is the reference for steps 3 and 4, and it reads and changes no book.
 - **Open work**. The [backlog](../../backlog.md) lists the remaining workflows and acceptance checks. A destination can have a page while some of its iPhone tools are still in development.
 - **Order of the work:**
@@ -164,7 +164,7 @@ The prototype of step 1 answered the place of the entry form, the surface of a t
 
 - The shortcuts of the second Commands table, and a shortcut for the previous and the next period.
 - A window of its own for one record or one account.
-- Which catalog features the Mac app does not need. The candidates are the life tools, the shopping lists, and the purchase decisions.
+- Which catalog features the Mac app does not need. The remaining candidates include the purchase decision tools.
 
 ## Checks
 

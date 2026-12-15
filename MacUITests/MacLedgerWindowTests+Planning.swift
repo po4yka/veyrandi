@@ -1,6 +1,55 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testShoppingEstimateSurvivesRelaunchWithoutAnExpense() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let tools = window.buttons["lifeTools"]
+        XCTAssertTrue(tools.waitForExistence(timeout: 6))
+        tools.click()
+        let add = app.buttons["lifeAdd"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = app.textFields["lifeName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("701")
+        app.buttons["lifeSave"].click()
+        let item = app.buttons["shoppingAdd"]
+        XCTAssertTrue(item.waitForExistence(timeout: 6))
+        item.click()
+        let title = app.textFields["shoppingName"]
+        XCTAssertTrue(title.waitForExistence(timeout: 6))
+        title.click()
+        title.typeText("702")
+        let price = app.textFields["shoppingPrice"]
+        price.click()
+        price.typeText("25")
+        app.checkBoxes["In basket"].firstMatch.click()
+        app.buttons["shoppingSave"].click()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 8))
+        let estimate = app.staticTexts["basketEstimate"]
+        XCTAssertTrue(estimate.waitForExistence(timeout: 6))
+        XCTAssertTrue(estimate.valueDescription.contains("25.00"))
+        app.terminate()
+        app.launch()
+        app.activate()
+        let reopened = app.windows.firstMatch
+        let balance = reopened.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+        reopened.staticTexts["Planning"].firstMatch.click()
+        reopened.buttons["lifeTools"].click()
+        let row = app.staticTexts["701"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 6))
+        row.click()
+        XCTAssertTrue(estimate.waitForExistence(timeout: 6))
+        XCTAssertTrue(estimate.valueDescription.contains("25.00"))
+    }
+
     func testSpendingPlanKeepsEstimatedCostOutsideTheLedger() {
         let app = launchBook()
         let window = app.windows.firstMatch
