@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -27,7 +28,11 @@ class MacConnectionTests(unittest.TestCase):
             executable.chmod(0o700)
             for client in ("claude", "codex"):
                 stub = root / client
-                stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+                calls = root / f"{client}-calls"
+                stub.write_text(
+                    f'#!/bin/sh\necho "$*" >> {shlex.quote(str(calls))}\n'
+                    'test "$2" != remove || exit 1\nprintf "%s\\n" "$@"\n'
+                )
                 stub.chmod(0o700)
                 command = ["/bin/bash", resource.name, client]
                 env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"])
@@ -35,9 +40,12 @@ class MacConnectionTests(unittest.TestCase):
                     command, input="sample-input\n", text=True, env=env, cwd=resource.parent,
                     capture_output=True, check=True,
                 )
-                expected = ["mcp", "add"] + (["--transport", "stdio"] if client == "claude" else [])
+                expected = ["mcp", "add"] + (["--scope", "user", "--transport", "stdio"] if client == "claude" else [])
                 expected += ["veyrandi", "--", str(executable.resolve()), "mcp", "--grant", grant]
                 self.assertEqual(reply.stdout.splitlines(), expected)
+                recorded = calls.read_text()
+                removal = ["mcp remove --scope user veyrandi"] if client == "claude" else []
+                self.assertEqual(recorded.splitlines(), removal + [" ".join(expected)])
                 self.assertNotIn("sample-input", reply.stdout + reply.stderr)
                 for invalid in ("", "\n", "different-input\n"):
                     refused = subprocess.run(
@@ -45,3 +53,4 @@ class MacConnectionTests(unittest.TestCase):
                     )
                     self.assertNotEqual(refused.returncode, 0)
                     self.assertEqual(refused.stdout, "")
+                    self.assertEqual(calls.read_text(), recorded)
