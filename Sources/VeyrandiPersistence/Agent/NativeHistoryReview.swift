@@ -10,7 +10,7 @@ extension NativeHistoryImportStore {
         timeZone: TimeZone = .current
     ) async throws -> LedgerCommand? {
         try await access { () throws -> LedgerCommand? in
-            let content = try submitted(id)
+            let content = try await submitted(id)
             try requireGrant(content.header)
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
             let evaluation = try NativeHistoryEvaluation(
@@ -44,7 +44,7 @@ extension NativeHistoryImportStore {
     }
 
     private func addLocked(_ id: UUID, repository: any LedgerRepository, limit: Int?) async throws {
-        guard let content = try content(id, resolvedRows: false),
+        guard let content = try await content(id, resolvedRows: false),
             var decision = content.decision, [.approved, .partlyAdded].contains(decision.state)
         else { throw NativeAgentToolError(.conflict, "The import is not approved.") }
         var read = try await repository.read(spaceID: SpaceID(content.header.book))
@@ -76,7 +76,7 @@ extension NativeHistoryImportStore {
 
     public func remove(_ id: UUID, repository: any LedgerRepository, device: UUID, at instant: Date) async throws {
         try await access {
-            guard let content = try content(id, resolvedRows: false) else {
+            guard let content = try await content(id, resolvedRows: false), var decision = content.decision else {
                 throw NativeAgentToolError(.conflict, "The import is not added.")
             }
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
@@ -86,6 +86,8 @@ extension NativeHistoryImportStore {
             if let command = try NativeImportCommand.remove(
                 importID: id, book: read.ledger, deviceID: device, operationID: UUID(), at: instant)
             {
+                decision.pendingRemoval = command.identity.operationID
+                try save(decision, in: id)
                 try await Self.commit(command, basis: read.basis, repository: repository, at: instant)
             }
             try save(NativeHistoryDecision(state: .removed, resolvedAt: instant), in: id)
@@ -96,7 +98,7 @@ extension NativeHistoryImportStore {
 
     public func reject(_ id: UUID, at instant: Date) async throws {
         try await access {
-            _ = try submitted(id)
+            _ = try await submitted(id)
             try save(NativeHistoryDecision(state: .rejected, resolvedAt: instant), in: id)
         }
     }
@@ -111,8 +113,8 @@ extension NativeHistoryImportStore {
         }
     }
 
-    private func submitted(_ id: UUID) throws -> NativeHistoryContent {
-        guard let content = try content(id) else {
+    private func submitted(_ id: UUID) async throws -> NativeHistoryContent {
+        guard let content = try await content(id) else {
             throw NativeAgentToolError(.invalid, "The book holds no import with this identifier.")
         }
         guard content.state == .submitted else {

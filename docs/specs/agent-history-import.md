@@ -340,6 +340,13 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **THEN** it deletes the staged rows, capital values, source details, review choices and saved commands
 - **AND** the import list keeps the removal status while the trash group holds the data for restore
 
+#### Scenario: The app stops during removal
+
+- **WHEN** the app reopens an import after an interrupted removal
+- **THEN** it checks the removal operation in the book before it reads the staged data
+- **AND** a committed removal clears the local copies even if the trash group has expired
+- **AND** an operation that did not commit leaves the import and its saved commands available
+
 #### Scenario: Removed import in analytics
 
 - **WHEN** the person removes an import

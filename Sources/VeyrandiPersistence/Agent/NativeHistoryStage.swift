@@ -22,10 +22,10 @@ struct NativeHistoryStage {
         let request = try Self.request(arguments)
         let context = Context(ledger: try await book.read().ledger, today: try book.day(), instant: book.now())
         let store = book.imports
-        return try await store.access { try stage(request, context: context, store: store) }
+        return try await store.access { try await stage(request, context: context, store: store) }
     }
 
-    private func stage(_ request: Request, context: Context, store: NativeHistoryImportStore) throws
+    private func stage(_ request: Request, context: Context, store: NativeHistoryImportStore) async throws
         -> NativeAgentJSON
     {
         try store.requireActiveGrant(book.grant, for: book.space.rawValue)
@@ -33,7 +33,7 @@ struct NativeHistoryStage {
         if let owner = try store.header(id), owner.book != book.space.rawValue || owner.grant != book.grant {
             throw NativeAgentToolError(.forbidden, "The import belongs to another book or grant.")
         }
-        let all = try store.entries(book: book.space.rawValue)
+        let all = try await store.entries(book: book.space.rawValue)
         for content in all where content.header.grant == book.grant {
             guard let prior = try store.stageFile(request.operation, in: content.header.id) else { continue }
             guard content.header.id == id, prior.digest == request.digest else {
