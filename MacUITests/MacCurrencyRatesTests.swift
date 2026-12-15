@@ -21,6 +21,11 @@ final class MacCurrencyRatesTests: XCTestCase {
         let feed = app.popUpButtons["rateFeed"]
         XCTAssertTrue(feed.waitForExistence(timeout: 5))
         XCTAssertEqual(feed.value as? String, "Off")
+        let settings = app.windows.containing(.popUpButton, identifier: "rateFeed").firstMatch
+        XCTAssertTrue(settings.exists)
+        let title = "Reporting currency"
+        let heading = NSPredicate(format: "label == %@ OR value == %@ OR title == %@", title, title, title)
+        XCTAssertFalse(settings.descendants(matching: .any).matching(heading).firstMatch.exists)
         feed.click()
         feed.menuItems["European Central Bank (EUR)"].click()
         let turnOn = app.sheets.buttons["Turn on"]
@@ -31,8 +36,7 @@ final class MacCurrencyRatesTests: XCTestCase {
         turnOn.click()
         XCTAssertTrue(app.buttons["Update now"].waitForExistence(timeout: 5))
         XCTAssertEqual(feed.value as? String, "European Central Bank (EUR)")
-        let shot = XCTAttachment(
-            screenshot: app.windows.containing(.popUpButton, identifier: "rateFeed").firstMatch.screenshot())
+        let shot = XCTAttachment(screenshot: settings.screenshot())
         shot.name = "Mac currency and rates"
         shot.lifetime = .keepAlways
         add(shot)

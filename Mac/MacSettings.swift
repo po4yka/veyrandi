@@ -237,10 +237,10 @@ private struct MacRateSettings: View {
     var body: some View {
         Form {
             if let session = ledger.currencySession { MacCurrencySettings(session: session) }
-            Section("Reporting currency") {
-                if let code = ledger.currencies?.reportingCurrency?.code
-                    ?? ledger.read?.ledger.units.first?.currency.code
-                {
+            if let code = ledger.currencies?.reportingCurrency?.code
+                ?? ledger.read?.ledger.units.first?.currency.code
+            {
+                Section("Reporting currency") {
                     currency(
                         "Currency",
                         Binding(

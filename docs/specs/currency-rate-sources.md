@@ -431,6 +431,10 @@ over a feed rate.
 
 The Currencies and rates page of Mac Settings SHALL offer the same rate feed with the same disclosure. The feed, manual rates and reporting currency SHALL use one session for all book windows. The feed SHALL be off by default and SHALL belong to this Mac only. While a feed is on, the app SHALL read its bank at most once a day without a request of the person, at launch or when the app becomes active, and on Update now. The agent process SHALL send no request to a bank.
 
+#### Scenario: No reporting currency yet
+- **WHEN** the book has no account and no reporting currency
+- **THEN** the page offers rate settings and omits the empty reporting currency section
+
 #### Scenario: Turn on a feed on the Mac
 - **WHEN** the person opens the Settings window and chooses a bank
 - **THEN** a confirmation names the bank host and states that no accounts, records or amounts are sent, and the feed starts only after Turn on
