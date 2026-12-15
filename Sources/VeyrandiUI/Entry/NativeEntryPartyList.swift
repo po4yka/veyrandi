@@ -10,6 +10,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
         @State private var created: EntityID<Counterparty>?
         @State private var search = ""
@@ -32,7 +33,7 @@
                     }
                     if writable {
                         Button {
-                            var route = NativeCatalogEditorRoute(counterparty: nil)
+                            var route = NativeCatalogEditorRoute(counterparty: nil, locale: locale)
                             route.forIncome = income
                             route.suggestedName = term
                             created = .init(route.id)

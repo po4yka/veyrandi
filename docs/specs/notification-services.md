@@ -14,6 +14,8 @@ Define the native local notifications: the explicit daily logging control, actua
 
 ## Requirements
 
+Mac Settings also uses the daily logging session and editor. The Mac reads the current book for due reminders and budget warnings without a widget container. The [Mac interface](mac-interface.md) specifies the disclosure and controls.
+
 ### Requirement: Explicit native daily logging notification control
 Native Settings SHALL expose a person-owned daily logging opt-in, local wall-clock time and canonical time zone. The default SHALL be off. Daily logging SHALL remain separate from financial event reminders and SHALL NOT invent a financial reminder target. Local preferences SHALL use durable checked acceptance and retain the prior accepted values after storage failure. Loading Settings SHALL NOT request notification permission or schedule a request.
 

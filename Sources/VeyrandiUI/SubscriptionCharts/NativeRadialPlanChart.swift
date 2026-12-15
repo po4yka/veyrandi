@@ -3,6 +3,7 @@
     import Foundation
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeRadialPlanItem: Identifiable, Equatable {
         enum Mark: Equatable {

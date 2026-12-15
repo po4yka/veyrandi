@@ -11,28 +11,30 @@ struct SurfaceEmpty: View {
     var body: some View {
         Group {
             switch page.family {
-            case .accessoryInline:
-                Label {
-                    Text(verbatim: title)
-                } icon: {
-                    Image(systemName: block.symbol)
-                }
-            case .accessoryCircular:
-                ZStack {
-                    AccessoryWidgetBackground()
-                    Image(systemName: block.symbol).font(.title3)
-                }
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 1) {
+            #if os(iOS)
+                case .accessoryInline:
                     Label {
-                        Text(verbatim: block.name(page.text))
+                        Text(verbatim: title)
                     } icon: {
                         Image(systemName: block.symbol)
                     }
-                    .font(.headline)
-                    Text(verbatim: title)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                case .accessoryCircular:
+                    ZStack {
+                        AccessoryWidgetBackground()
+                        Image(systemName: block.symbol).font(.title3)
+                    }
+                case .accessoryRectangular:
+                    VStack(alignment: .leading, spacing: 1) {
+                        Label {
+                            Text(verbatim: block.name(page.text))
+                        } icon: {
+                            Image(systemName: block.symbol)
+                        }
+                        .font(.headline)
+                        Text(verbatim: title)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            #endif
             default:
                 system
             }

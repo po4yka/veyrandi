@@ -1,6 +1,7 @@
 #if os(iOS)
     import CoreGraphics
     import SwiftUI
+    import VeyrandiPresentation
 
     struct NativeRadialFractions: VectorArithmetic, Equatable {
         var values: [Double]

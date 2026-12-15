@@ -5,6 +5,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeChargeStream: View {
         let stream: NativeSubscriptionStream

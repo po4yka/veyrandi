@@ -66,6 +66,10 @@ Use system text styles, semantic labels, native controls, and layouts that
 support Dynamic Type. Check VoiceOver, contrast, reduced motion, dark mode,
 keyboard focus, and clipped text as applicable. Support accessibility text sizes. [Apple: Accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility?changes=l__3&language=objc).
 
+## Document capture on the Mac
+
+The macOS 27.3 SDK declares [RecognizeDocumentsRequest](https://developer.apple.com/documentation/vision/recognizedocumentsrequest) for macOS 26 and [ImageAnalyzer](https://developer.apple.com/documentation/visionkit/imageanalyzer) for macOS 13. The native Mac interface of VisionKit has no document camera or live data scanner controller. Use the file panel and file drop. Use the same Vision request as on iOS for text lines and their positions. PDFKit reads the text of a PDF page. A page without text goes to Vision. The Mac app requests no camera or photo library permission for these paths.
+
 ## Tests, privacy, and dependencies
 
 Use Swift Testing for new Swift unit tests. Use XCTest and XCUIAutomation for

@@ -1,5 +1,7 @@
 import Testing
-@testable import VeyrandiUI
+import VeyrandiApplication
+import VeyrandiCore
+@testable import VeyrandiPresentation
 
 @Suite("Lumen hem math (docs/design/lumen-elements-hem.md)")
 struct LumenHemMathTests {
@@ -15,6 +17,26 @@ struct LumenHemMathTests {
     }
 
     static func near(_ left: Double, _ right: Double) -> Bool { abs(left - right) < 1e-6 }
+
+    @Test("History keeps negative net worth, unknown sides and a missing snapshot distinct")
+    func historySnapshot() throws {
+        let day = try FinancialDate(year: 2026, month: 4, day: 30)
+        let assets = try Money("4400", currency: .eur)
+        let liabilities = try Money("7900", currency: .eur)
+        let net = try Money("-3500", currency: .eur)
+        func snapshot(_ value: Money?, assets: Money?, liabilities: Money?) -> LumenHemSnapshot? {
+            LumenHemSnapshot(
+                NativeNetWorthHistory.Row(
+                    date: day, assets: assets, liabilities: liabilities, netWorth: value, exactNetWorth: nil,
+                    change: nil, estimates: .exact, changeEstimated: false, isCurrent: false))
+        }
+        #expect(snapshot(nil, assets: assets, liabilities: nil) == nil)
+        #expect(snapshot(net, assets: nil, liabilities: nil) == LumenHemSnapshot(net: -3500))
+        let known = try #require(snapshot(net, assets: assets, liabilities: liabilities))
+        #expect(known.net == -3500)
+        #expect(known.assets == 4400)
+        #expect(known.liabilities == 7900)
+    }
 
     @Test("One scale holds the largest assets and the largest liabilities in the height")
     func trueLengths() {

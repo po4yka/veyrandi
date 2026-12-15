@@ -14,7 +14,7 @@ struct BudgetRemainingIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceSnapshotReader.read(), for: .budgetRemaining)
+        let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceIntentAnswer.snapshot, for: .budgetRemaining)
         return .result(
             dialog: dialog(snapshot), view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .budgetRemaining))
     }

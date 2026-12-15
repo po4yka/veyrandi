@@ -85,3 +85,13 @@ A report SHALL use one read basis and preserve exact totals and required referen
 #### Scenario: Large book with a narrow or broad selection
 - **WHEN** the person selects an empty interval or the full month of a book with 100000 simple expenses
 - **THEN** the report returns the selected rows and totals without dropping a record or failing on the size of the history
+
+### Requirement: Daily values and period totals in Analytics
+
+An Analytics report SHALL use one filtered financial report for the daily values, daily average, income sources, and period rows. If conversion is incomplete, the daily average SHALL be unavailable.
+
+#### Scenario: Filter the report by category
+
+- **WHEN** a person selects one expense category
+- **THEN** the source identifiers of the daily values agree with those of the period rows and the selected category
+- **AND** an income outside that selection is absent from the chart

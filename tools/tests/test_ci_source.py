@@ -43,6 +43,31 @@ class SourceRangeTests(unittest.TestCase):
         self.assertTrue(changed((moved, unit)))
         probe = self.commit_file("tools/test-mac.py")
         self.assertTrue(changed((unit, probe)))
+        for name in ("App/SystemSurfaces/Intents/RecordEntryIntents.swift", "App/SystemSurfaces/AppIntents.xcstrings",
+                     "App/SystemSurfaces/AppShortcuts.xcstrings", "Widgets/BudgetWidget.swift", "Sources/VeyrandiPresentation/Ledger/NativeLedgerSession.swift",
+                     "Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift",
+                     "App/NativeMacLifeTimeComposition.swift", "Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift",
+                     "Sources/VeyrandiUI/Data/NativeDataExportSession.swift",
+                     "Sources/VeyrandiUI/Data/NativeDataExportRetention.swift",
+                     "Sources/VeyrandiUI/Data/NativeDataRestoreSession.swift",
+                     "Sources/VeyrandiUI/DesignSystem/ShellTint.swift",
+                     "Sources/VeyrandiUI/Finance/NativeRefundPurchaseInput.swift",
+                     "Sources/VeyrandiUI/Preferences/NativeAppearanceSession.swift",
+                     "Sources/VeyrandiUI/Preferences/NativeInterfaceSession.swift",
+                     "Sources/VeyrandiUI/Preferences/NativeNotificationEditor.swift",
+                     "Sources/VeyrandiUI/Preferences/NativeNotificationSession.swift",
+                     "App/NativeNotificationComposition.swift",
+                     "App/SystemSurfaces/SystemSurfacePreferenceStore.swift",
+                     "Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift",
+                     "Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift",
+                     "Sources/VeyrandiUI/OverviewTiles/NativeOverviewBlockLayout.swift",
+                     "Sources/VeyrandiUI/OverviewTiles/NativeOverviewTileLayout.swift",
+                     "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
+                     "Tests/VeyrandiApplicationTests/NativeEntryFixture.swift"):
+            with self.subTest(path=name):
+                current = self.commit_file(name)
+                self.assertTrue(changed((probe, current)))
+                probe = current
 
     def test_presentation_source_and_resources_select_both_apps(self):
         previous = self.commit_file("docs/guide.md")

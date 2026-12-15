@@ -12,9 +12,13 @@ struct BudgetWidget: Widget {
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Budget")))
         .description(Text(verbatim: SystemSurfaceText.current("What remains of the main budget.")))
-        .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular,
-        ])
+        #if os(macOS)
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        #else
+            .supportedFamilies([
+                .systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular,
+            ])
+        #endif
     }
 }
 
@@ -87,11 +91,15 @@ struct BudgetView: View {
         Group {
             if let budget = page.content.budget {
                 let facts = BudgetFacts(page: page, budget: budget)
-                if page.isAccessory {
-                    BudgetAccessoryView(facts: facts)
-                } else {
+                #if os(macOS)
                     BudgetSystemView(facts: facts)
-                }
+                #else
+                    if page.isAccessory {
+                        BudgetAccessoryView(facts: facts)
+                    } else {
+                        BudgetSystemView(facts: facts)
+                    }
+                #endif
             } else {
                 SurfaceEmpty(page: page, block: .budget, title: page.text("No budget"))
             }

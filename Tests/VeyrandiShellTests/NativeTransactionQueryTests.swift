@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+@testable import VeyrandiPresentation
 @testable import VeyrandiUI
 
 @Suite("Native transaction investigation")
@@ -30,6 +31,22 @@ struct NativeTransactionQueryTests {
             in: book, locale: Locale(identifier: "en_US"), amountsHidden: false, today: fixture.today)
         #expect(result.map(\.id) == [fixture.expense.id])
         #expect(book.events.count == 3)
+    }
+
+    @Test("A report opens only its source records and search stays within them")
+    func reportSelection() throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        var query = NativeTransactionQuery()
+        let locale = Locale(identifier: "en_US")
+        query.eventIDs = [fixture.expense.id]
+        let subset = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(subset.days.flatMap(\.records).map(\.id) == [fixture.expense.id])
+        #expect(subset.totals.lines == subset.days.first?.totals.lines)
+        query.text = "CAFÉ"
+        query.eventIDs = []
+        let empty = try query.investigate(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(empty.days.isEmpty && empty.totals.lines.isEmpty)
     }
 
     @Test("The month scopes the list until Search or a date filter takes over")

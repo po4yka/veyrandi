@@ -33,13 +33,17 @@ surface, exact calculation foundation and [financial engines](docs/financial-eng
 Core executes accounting value commands, calendars, forecasts and funding rules.
 [Currency rate integrations](docs/currency-rate-integrations.md) provide twelve direct
 source routes, exact conversion and a shared query service for future UI use.
-The iPhone and Mac apps write expenses to a local command journal. Personal books support opt-in encrypted iCloud sync.
+The iPhone and Mac apps write records to a local command journal. Personal books support opt-in encrypted iCloud sync.
 
 ## Run on Mac
 
 Open `Veyrandi.xcodeproj`, select the **VeyrandiMac** scheme and **My Mac**, then run.
 The development app requires macOS 26 or later. Create a personal account with an opening
-balance and currency. Use **⇧⌘N** to enter an expense and **⌘N** to open another window.
+balance and currency. Use **⌘N** to enter or resume a record and **⌥⌘N** to open another window.
+Use **⌘1** through **⌘5** for Overview, Transactions, Planning, Capital, and Analytics.
+Use **⌘F** to search and **⌘E** to edit the selected record. Add accounts in Capital.
+Open Settings with **⌘,** to manage spaces, the default account, currencies, sync, and agent access.
+**⇧⌘A** hides amounts in all windows. **⇧⌘L** covers the book.
 The book stays local until you enable **iCloud sync**. On the device that holds the book,
 turn on sync and save its recovery kit. On the other device, open **iCloud sync** on Mac
 or **Sync and backup** on iPhone and join with that kit. The apps must use the same Apple
@@ -53,6 +57,7 @@ To try the local ledger without a profile, run these commands from the repositor
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
   -configuration Debug -destination 'platform=macOS' -jobs 4 \
   -derivedDataPath .local-output/mac-local \
+  VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
   VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
 open .local-output/mac-local/Build/Products/Debug/Veyrandi.app
 ```

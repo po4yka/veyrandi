@@ -126,7 +126,7 @@
             return LumenHemPaint(
                 thread: thread,
                 neutral: colorScheme == .dark
-                    ? thread.bright(thread.arc(mood.lumen)) : OverviewColors(palette: palette).neutral,
+                    ? thread.bright(thread.arc(mood)) : OverviewColors(palette: palette).neutral,
                 scale: scale)
         }
 

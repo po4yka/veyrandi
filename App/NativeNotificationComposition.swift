@@ -1,14 +1,16 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiIntegrations
-import VeyrandiUI
+#if os(iOS)
+    import VeyrandiUI
+#endif
 
 enum NativeNotificationComposition {
     @MainActor
     static func session(_ store: any NativeNotificationStore, namespace: UUID?) -> NativeNotificationSession {
         var store = store
         var center: any NativeNotificationCenter = UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace)
-        #if DEBUG
+        #if DEBUG && os(iOS)
             store = NativeNotificationTestComposition.store(store, namespace: namespace)
             center = NativeNotificationTestComposition.center(center, namespace: namespace)
         #endif

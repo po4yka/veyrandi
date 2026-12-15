@@ -13,6 +13,10 @@ struct MacFinancialDateText: View {
         }
     }
 
+    nonisolated static func localDay(_ instant: Date) -> FinancialDate? {
+        do { return try DomainTimeZone.day(of: instant, in: TimeZone.current) } catch { return nil }
+    }
+
     nonisolated static func label(_ day: FinancialDate, locale: Locale, calendar: Calendar) -> String? {
         let components = DateComponents(
             calendar: Calendar(identifier: .gregorian), timeZone: .gmt,

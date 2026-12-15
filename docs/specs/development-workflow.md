@@ -1094,8 +1094,13 @@ CI SHALL select the Mac build for each shared Mac source.
 
 #### Scenario: Shared target source coverage
 
-- **WHEN** only a shared Swift source in the app directory changes
+- **WHEN** only a shared app, widget, App Intent, presentation, life-time session, Overview layout, refund input, purchase session, export, restore, capture or analysis source or a shared Shortcuts string catalog changes
 - **THEN** both platform builds are selected
+
+#### Scenario: Mac profile composition
+
+- **WHEN** the local Mac life-time composition changes
+- **THEN** CI selects the Mac build
 
 ### Requirement: Repository Xcode commands bound compiler workers
 The repository build, analysis, test, snapshot recording, Release verification, and Swift LSP preparation commands SHALL pass exactly one `-jobs 4` argument pair to each `xcodebuild` invocation. They SHALL preserve their test selection, package resolution, signing, analysis, recording, and verification rules. The machine-wide build gate SHALL still own heavy command execution.

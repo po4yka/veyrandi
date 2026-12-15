@@ -4,6 +4,14 @@ import VeyrandiApplication
 import VeyrandiCore
 
 enum SystemSurfaceIntentAnswer {
+    static var snapshot: SystemSurfaceSnapshot? {
+        #if os(macOS)
+            NativeAutomationCatalogStore.snapshot
+        #else
+            SystemSurfaceSnapshotReader.read()
+        #endif
+    }
+
     enum Gate {
         case closed(IntentDialog)
         case open(SystemSurfaceContent, SystemSurfaceSnapshot)

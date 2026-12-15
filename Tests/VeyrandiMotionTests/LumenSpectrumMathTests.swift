@@ -2,6 +2,7 @@ import CoreGraphics
 import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
+@testable import VeyrandiPresentation
 @testable import VeyrandiUI
 
 @Suite("Lumen spectrum math (docs/design/lumen-elements-spectrum.md)")

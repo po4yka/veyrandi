@@ -19,16 +19,4 @@
             Lumen.track(ink, in: environment.colorScheme)
         }
     }
-
-    extension LumenMood {
-        func arc(tint: Color) -> [Color] {
-            switch self {
-            case .surplus:
-                [Color("LumenArcSurplusB", bundle: .presentation), Color("LumenArcSurplusA", bundle: .presentation)]
-            case .deficit:
-                [Color("LumenArcDeficitB", bundle: .presentation), Color("LumenArcDeficitA", bundle: .presentation)]
-            case .neutral, .life: [tint, tint]
-            }
-        }
-    }
 #endif

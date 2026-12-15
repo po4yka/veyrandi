@@ -106,6 +106,27 @@ struct NativeCaptureDecisionSessionTests {
         #expect(await repository.commands.count == 2)
     }
 
+    @Test func correctionsCheckDuplicatesAgainAndKeepTheSourceQuote() async throws {
+        let (session, repository) = try await session()
+        try await analyze(session, "coffee 4.50, lunch 12")
+        let first = try #require(session.cards.first)
+        let last = try #require(session.cards.last)
+        session.revise(
+            last, name: first.item.name, kind: .expense, amount: try Money("4.50", currency: .eur), date: today)
+        let changed = try #require(session.cards.last)
+        #expect(changed.item.quote == last.item.quote)
+        #expect(session.needsDecision(changed))
+        #expect(session.selected == [first.id])
+        session.keepBoth(changed)
+        session.revise(changed, name: "Lunch", kind: .income, amount: try Money("12.05", currency: .eur), date: today)
+        let corrected = try #require(session.cards.last)
+        #expect(corrected.item.kind == .income)
+        #expect(corrected.category == nil)
+        #expect(NativeCaptureReview.money(corrected, unit: session.unit) == (try Money("12.05", currency: .eur)))
+        #expect(!session.needsDecision(corrected))
+        #expect(await repository.commands.isEmpty)
+    }
+
     @Test func removingTheEarlierDraftClearsTheDuplicate() async throws {
         let (session, _) = try await session()
         try await analyze(session, "coffee 4.50, coffee 4.50")
