@@ -4,6 +4,7 @@ paths:
   - Sources/VeyrandiCore/Domain/Analytics/DistributionModels.swift
   - Sources/VeyrandiCore/Domain/Analytics/DistributionThresholds.swift
   - Sources/VeyrandiCore/Domain/Analytics/StatisticalComparisonEngine.swift
+  - Sources/VeyrandiApplication/Automation/NativeAutomationCatalog.swift
   - Sources/VeyrandiApplication/Statistics
   - Sources/VeyrandiIntegrations/Statistics
 ---
@@ -1392,6 +1393,11 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 #### Scenario: System entry
 - **WHEN** the user invokes a configured entry shortcut
 - **THEN** the host app opens a scoped review with the supplied values, and no payment is saved before the required confirmation
+
+#### Scenario: Concealed Shortcuts catalog
+- **WHEN** the host writes a catalog while amounts are hidden
+- **THEN** names, notes and amounts are absent from storage and search results
+- **AND** neutral labels distinguish entities of the same kind and retain their identifiers
 
 #### Scenario: Locked snapshot
 - **WHEN** a widget or Live Activity reads while protection requires hiding

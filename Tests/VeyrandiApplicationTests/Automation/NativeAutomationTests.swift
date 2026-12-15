@@ -154,7 +154,18 @@ struct NativeAutomationTests {
     }
 
     @Test func hiddenCatalogWithholdsEveryAmountAndTotal() throws {
-        let value = catalog(hidden: true, in: try booked(["10"]))
+        let ledger = try booked(["10"])
+        let visible = catalog(in: ledger)
+        let value = catalog(hidden: true, in: ledger)
+        #expect(value.spaceName != visible.spaceName)
+        #expect(value.items.map(\.id) == visible.items.map(\.id))
+        #expect(value.items.allSatisfy { $0.amount == nil && $0.name.hasPrefix("#") })
+        #expect(value.find(.init(kind: .account, text: "Source")).items.isEmpty)
+        #expect(value.find(.init(kind: .category, text: "Groceries")).items.isEmpty)
+        let stored = String(decoding: try NativeAutomationCatalog.encode(value), as: UTF8.self)
+        for name in ["Synthetic book", "Groceries", "Shortcut", "Source"] {
+            #expect(!stored.contains(name))
+        }
         let result = value.find(.init(kind: .record))
         #expect(result.items.count == 1)
         #expect(result.items.allSatisfy { $0.amount == nil })

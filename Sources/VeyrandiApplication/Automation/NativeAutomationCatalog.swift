@@ -63,9 +63,20 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
         let items =
             accounts(book) + categories(book) + plans(book) + upcoming.map(dueItem) + records.items
         return .init(
-            spaceID: book.spaceID.rawValue, spaceName: spaceName, day: today,
+            spaceID: book.spaceID.rawValue, spaceName: amountsHidden ? "•••" : spaceName, day: today,
             amountsHidden: amountsHidden, recordsTruncated: records.truncated,
-            items: amountsHidden ? items.map(\.withoutAmount) : items)
+            items: amountsHidden ? concealed(items) : items)
+    }
+
+    private static func concealed(_ items: [Item]) -> [Item] {
+        var counts = [Kind: Int]()
+        return items.map { item in
+            counts[item.kind, default: 0] += 1
+            return Item(
+                kind: item.kind, id: item.id, name: "#\(counts[item.kind, default: 0])",
+                currency: item.currency, date: item.date, permitsExpense: item.permitsExpense,
+                permitsIncome: item.permitsIncome)
+        }
     }
 
     public func find(_ filter: Filter, today: FinancialDate? = nil) -> FindResult {
@@ -211,13 +222,5 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
             return category.name
         }
         return draft.note
-    }
-}
-
-extension NativeAutomationCatalog.Item {
-    fileprivate var withoutAmount: Self {
-        .init(
-            kind: kind, id: id, name: name, currency: currency, date: date, amount: nil,
-            permitsExpense: permitsExpense, permitsIncome: permitsIncome)
     }
 }
