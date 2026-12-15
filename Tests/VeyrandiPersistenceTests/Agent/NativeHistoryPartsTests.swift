@@ -147,11 +147,14 @@ import VeyrandiCore
         let store = fixture.book.imports
         try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
         let read = try await fixture.repository.read(spaceID: fixture.space)
+        let cached = try #require(try await store.summaries(book: fixture.space.rawValue).first)
+        #expect(cached.state == .removed)
         let group = try #require(read.ledger.trash.first?.group)
         let restore = try NativeRecordActions.restore(
             .init(spaceID: fixture.space, id: group.id), book: read.ledger, deviceID: NativeAgentFixture.device,
             operationID: UUID(), at: instant)
-        _ = try await fixture.repository.commit(restore, expectedBasis: read.basis, at: instant)
+        let restored = try await fixture.repository.commit(restore, expectedBasis: read.basis, at: instant)
+        #expect(cached.current(in: restored.read.ledger).state == .added)
         #expect(try await store.find(id)?.state == .added)
         #expect(try await store.summaries(book: fixture.space.rawValue).first?.state == .added)
         try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)

@@ -324,7 +324,7 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 
 - **WHEN** the person restores the records or capital snapshots of a removed import
 - **THEN** the Mac review and the agent list show the import as added
-- **AND** the person can remove the restored group again
+- **AND** the person can remove the restored group again in the same Mac window without a restart
 
 #### Scenario: Remove imported capital
 

@@ -171,7 +171,7 @@ extension NativeHistoryImportStore {
 }
 
 extension NativeHistoryContent {
-    func current(in ledger: LedgerBook) -> Self {
+    public func current(in ledger: LedgerBook) -> Self {
         guard var decision, decision.state == .removed, ledger.spaceID.rawValue == header.book else { return self }
         let hasRecords = ledger.events.contains {
             $0.origin?.imported?.id == header.id && $0.metadata.state.hasFinancialEffect
