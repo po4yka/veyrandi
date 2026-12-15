@@ -2,6 +2,7 @@
     import Foundation
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     enum NativeBalanceHistoryLoad {
         case loaded(NativeBalanceHistory, NativeBalanceHistoryPlot)

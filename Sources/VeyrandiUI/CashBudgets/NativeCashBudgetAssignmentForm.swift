@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCashBudgetAssignmentForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

@@ -1,158 +1,87 @@
 # Development workflow
 
-OpenSpec defines product and workflow contracts. [Testing policy](testing.md)
-owns coverage, validation, result reuse, and stopping. Use the smallest complete
-implementation for the authorized scope. The pre-release data policy in
-`AGENTS.md` remains in force.
+Living specs in `docs/specs/` state the current product and workflow behavior. `docs/backlog.md` holds planned work. [Testing policy](testing.md) owns coverage, validation, result reuse, and stopping. Use the smallest complete implementation for the authorized scope. The pre-release data policy in `AGENTS.md` remains in force.
 
-## Install and use the project tools
+## Specs
 
-```sh
-mise install
-npm ci --ignore-scripts --no-audit --no-fund
-./tools/openspec.sh --version
+Each capability has one spec, `docs/specs/<capability>.md`. A spec states behavior that exists in the code now, so that an agent can check its work against it. Planned behavior goes into the backlog, not into a spec.
+
+Before you change behavior, read the spec whose `paths:` front matter covers the files that you change. If the behavior changes, update the spec in the same commit as the code. Derive expected results from the spec, not from the implementation: a spec that follows a wrong implementation hides the defect. Review the spec diff before the code diff.
+
+A spec has this structure; `tools/check-specs.py` checks it:
+
+```markdown
+---
+paths:
+  - Sources/VeyrandiUI/Summary
+  - App/NativeSummaryComposition.swift
+---
+# summary-card Specification
+
+## Purpose
+One sentence: what the capability does for the user.
+
+## Requirements
+
+### Requirement: Hero figure
+
+The hero figure SHALL show one value on one line.
+
+#### Scenario: Positive value in English
+
+- **WHEN** the Difference is +2031.78 EUR and the locale is English (United Kingdom)
+- **THEN** the hero shows "+€2,031.78"
+- Test: `SummaryCardTests/positiveValueInEnglish`
 ```
 
-Node 26.13.1 is pinned in `.mise.toml`. OpenSpec 2.2.0 is an exact npm development
-dependency; `package-lock.json` pins its transitive packages and integrity values.
-The wrapper uses only that local CLI, disables telemetry and update checks for
-its process, and stops with installation instructions if the CLI is absent.
-These tools are not linked into the Swift application.
-`tools/check-specs.sh` validates strictly but lets OpenSpec's requirement-length
-advice through, because the existing contracts predate it. Keep new requirements
-under 500 characters; every error and other warning still fails.
+- `paths:` lists the folders and files whose behavior the spec owns. A path is a prefix of whole path parts. A new capability gets a new spec with its paths; do not make a second name for the same contract.
+- A requirement uses SHALL or MUST. Each requirement has at least one scenario with a **WHEN** line and a **THEN** line with an observable result. Include invalid inputs, failures, boundaries, and privacy controls when they apply.
+- A scenario names the test that asserts it with a `Test:` line when such a test exists. Add the line when you write or find the test; the check does not require it yet.
 
-The standard `spec-driven` schema is configured in `openspec/config.yaml`.
-Project context and artifact rules route implementation and validation to the
-shared project policy. Generated OpenSpec skills retain upstream provenance and the recorded local
-adaptations in docs/skills.md; project policy stays in its owning documents.
+The commit-msg hook warns when a commit changes code that a spec covers and does not change that spec. When the behavior stays the same, for example in a refactor, add the trailer `Spec-Impact: none` to the commit message. The hook also notes a commit that changes the code, its tests, and its spec together: review that spec change with extra care.
 
-## 1. Define the change
+## Backlog
 
-Read the relevant canonical specs in `openspec/specs/` and existing active changes.
-Use one bounded change for the requested outcome:
+`docs/backlog.md` has one section for each planned piece of work: why it exists, the open requirements in the spec format with a `Target spec:` line, and the open tasks. When you implement an item, move its requirements into the target spec and remove the item in the same commit as the code. A requirement whose heading starts with "Check:" needs a code check before work starts: it can be already implemented or no longer wanted.
 
-```sh
-./tools/openspec.sh list --specs
-./tools/openspec.sh list --json
-./tools/openspec.sh new change <change-name>
-./tools/openspec.sh instructions proposal --change <change-name>
-```
+## Plans and decisions
 
-Prepare `proposal.md`, delta `specs/<capability>/spec.md`, `design.md`, and
-`tasks.md` under `openspec/changes/<change-name>/`. Read each artifact's CLI
-instructions before writing it. State the scope, observable requirements,
-WHEN/THEN scenarios, public test boundaries, and completion checks. Reuse an
-existing capability instead of creating a second name for the same contract.
+Keep a plan for one session out of the repository: use plan mode, or a file in the ignored `.plans/` folder.
 
-The user's clear implementation request authorizes its scope. Ask only about
-ambiguity that materially changes scope, correctness, or external impact.
-Keep unrelated work outside the change. Specs describe requested behavior;
-they do not claim that planned finance or AI features already exist.
+Record a non-obvious trade-off as an ADR in `docs/adr/`. A plan does not keep the reason for a decision, and without the ADR a later change can undo the decision as an "improvement".
 
-SwiftUI code is the only design source. For a screen change, read the
-DESIGN.md sections that its section map names. To compare design options, use
-[ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md); no HTML
-artifact is made.
+### Long runs
 
-```sh
-./tools/openspec.sh validate <change-name> --strict --no-interactive
-./tools/openspec.sh status --change <change-name>
-./tools/openspec.sh instructions apply --change <change-name>
-```
+An autonomous run of several hours or more keeps its state in `.work/<task>/progress.md` on its branch: the goal, the done criteria, and a log of decisions and dead ends. The file survives context compaction and a new session; the session start hook names each open file. Delete the folder in the last commit of the branch, so that it does not reach `main`.
 
-Pass strict validation before implementing behavior. OpenSpec checks structure;
-it does not establish scope approval or prove behavior.
+## Implement a bounded slice
 
-## 2. Implement a bounded slice
+The user's clear implementation request authorizes its scope. Ask only about ambiguity that materially changes scope, correctness, or external impact. Keep unrelated work outside the change.
 
-Select the authorized behavior and inspect its callers and existing coverage.
-Apply [test value](testing.md#test-value), make the smallest complete change,
-and batch related edits before [selected checks](testing.md#select-local-checks).
-Preserve meaningful assertions and failure handling; fix failures at their cause.
+SwiftUI code is the only design source. For a screen change, read the DESIGN.md sections that its section map names. To compare design options, use [ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md); no HTML artifact is made.
 
-When test-first work is selected, observe the expected behavior failure, make
-the smallest fix, and observe the same test pass. Record those actual results;
-a compiler error or broken fixture is not a behavior failure. Other work does
-not need an artificial red/green cycle or a TDD applicability statement.
+Select the authorized behavior and inspect its callers and existing coverage. Apply [test value](testing.md#test-value), make the smallest complete change, and batch related edits before [selected checks](testing.md#select-local-checks). Preserve meaningful assertions and failure handling; fix failures at their cause.
 
-For screen changes, inspect affected behavior and existing references. Snapshot
-recording does not establish native behavior or a comparison pass.
+When test-first work is selected, observe the expected behavior failure, make the smallest fix, and observe the same test pass. A compiler error or broken fixture is not a behavior failure. Other work does not need an artificial red/green cycle.
 
-## 3. Verify and archive
+For screen changes, inspect affected behavior and existing references. Snapshot recording does not establish native behavior or a comparison pass.
 
-Keep `evidence.md` concise: list the relevant commands, outcomes, and material
-gaps. For behavior changes, map scenarios to tests or manual checks; several
-scenarios can share one result. Keep logs in `.local-output/`. Mark
-tasks complete only after their stated checks pass. Review the diff for scope,
-privacy, incorrect data handling, and the current pre-release policy.
+## Verify
 
-Keep the final check of a change in the batch that implements it, and archive
-the change in the session that completes its last task. A change does not stay
-active only for its final check or its archive step. When a task needs a run that
-the session cannot do, such as a live device or a complete lane, record the gap
-in `evidence.md` and ask the owner to run it or to drop the task. The session
-start hook names each active change whose tasks are all done.
+Map each changed scenario to a test or a manual check; several scenarios can share one result. Keep logs in `.local-output/`. Report the commands, the outcomes, and the material gaps in the handoff or the pull request. When a check needs a run that the session cannot do, such as a live device or a complete lane, report the gap and add it to the backlog if it stays open. Review the diff for scope, privacy, incorrect data handling, and the current pre-release policy. The `spec-verifier` agent does this mapping for a larger change.
 
-Reuse valid local results. When ready to archive, validate any changed specs,
-archive the completed change, and check the resulting specs:
-
-```sh
-./tools/openspec.sh validate <change-name> --strict --no-interactive
-./tools/openspec.sh archive <change-name> --yes
-npm run spec:check
-```
-
-Run app build or Simulator tests when the change affects those surfaces. Archive
-only completed changes. Archive updates canonical specs and preserves the
-proposal, tasks, design, and evidence in `openspec/changes/archive/`.
-Use normal Git authority rules after validation; OpenSpec does not grant commit,
-push, signing, release, or external-service authority.
+Use normal Git authority rules after validation.
 
 ## Changes without production behavior
 
-Simple wording and link corrections need text and link review plus
-`git diff --check`; they need no separate OpenSpec artifacts or evidence file.
-Documentation that changes a product or workflow contract still uses a bounded
-OpenSpec change. Dependency changes use a change and relevant checks.
-If no spec-level contract changes in such a change, mark its
-`.openspec.yaml` with `skip_specs: true`, as supported by the installed CLI;
-do not invent product requirements merely to satisfy validation.
-
-For refactors, tooling, documentation and dependency edits, select checks by
-the affected boundary under docs/testing.md. Keep actual results and material
-gaps; do not add tests or evidence files solely to satisfy a generic template.
+Simple wording and link corrections need text and link review plus `git diff --check`. For refactors, tooling, documentation, and dependency edits, select checks by the affected boundary under docs/testing.md, and add `Spec-Impact: none` when covered code changes without a behavior change. Do not add tests or files solely to satisfy a template.
 
 ## CI and limitations
 
-CI installs the pinned runtime through mise and npm dependencies through
-`npm ci --ignore-scripts --no-audit --no-fund`. `tools/check.sh` runs strict spec
-and archived-task checks, tooling regression tests, and the existing Swift gates.
-An invalid spec or incomplete archived task fails the gate.
+CI installs the pinned runtime through mise and npm dependencies through `npm ci --ignore-scripts --no-audit --no-fund`. `tools/check.sh` runs `tools/check-specs.py`, tooling regression tests, and the existing Swift gates. A spec with a broken structure or a covered path that does not exist fails the gate. A change of only `docs/specs/` and `docs/backlog.md` runs the short `specs` scope in CI ([CI](ci.md)).
 
-Review recorded evidence and scenario coverage. Report a remote CI pass, signed
-device build, or App Store publication only after it is observed.
-
-## Sources and upgrades
-
-OpenSpec documentation was checked on 2026-10-03. The installed CLI help is the
-source for supported flags at the pinned version. Primary upstream references:
-[OpenSpec](https://github.com/Fission-AI/OpenSpec/tree/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5),
-[CLI guide](https://github.com/Fission-AI/OpenSpec/blob/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5/docs/cli.md),
-[Customization](https://github.com/Fission-AI/OpenSpec/blob/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5/docs/customization.md).
-
-For an upgrade, change the exact npm dependency and lock, review the upstream
-diff, and generate integrations in a temporary project with the pinned local
-CLI and `--tools claude,codex --profile core --scope project`. Without
-`--scope project`, OpenSpec 2.1 writes the skills into the home folder for all
-projects; set `HOME` to a temporary folder for the generation. Merge the
-difference between the stock skills of the two versions into the tracked copies,
-so that the recorded local changes stay. Copy the generated shared skills
-and the `.openspec-target` marker, retain their MIT licenses, and update `skills-lock.json` hashes
-and provenance. Preserve the Claude directory link, existing skills, root guides,
-and project context. Validate the regenerated instructions and run the gates.
+Report a remote CI pass, signed device build, or App Store publication only after it is observed.
 
 ## Checks
 
-[Rules and their checks](rules.md) maps the rules of this document to these checks:
-[`archived-tasks-done`](rules.md#repository-rules), [`no-html-design`](rules.md#repository-rules).
+[Rules and their checks](rules.md) maps the rules of this document to these checks: [`no-html-design`](rules.md#repository-rules), [`tools/check-specs.py`](../tools/check-specs.py), and the commit-msg hook ([`spec_impact.py`](../tools/git-hooks/spec_impact.py)).

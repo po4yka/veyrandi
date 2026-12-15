@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct NativeRestoreSelection {
     private(set) var request: UUID?
@@ -74,9 +75,6 @@ struct NativeRestoreSelection {
                     .disabled(session.hasOriginalPreparation)
                     .accessibilityIdentifier("native.data.restore.automatic")
                 }
-            }
-            .task {
-                await fileSync?.load(); await automatic?.load()
             }
         }
 

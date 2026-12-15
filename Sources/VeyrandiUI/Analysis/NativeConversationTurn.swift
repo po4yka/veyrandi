@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct AskAITurnScope: Hashable {
         let units: Set<EntityID<AccountUnit>>

@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCurrencySettings: View {
         let onEdit: (NativeManualRateEditorSelection) -> Void
@@ -47,7 +48,7 @@
                     Text.shell(
                         "Reports use this currency. Records keep their original currency and amount."
                     )
-                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: Bundle.presentation))
                 }
             }
         }

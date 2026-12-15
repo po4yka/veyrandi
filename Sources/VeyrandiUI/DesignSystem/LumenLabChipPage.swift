@@ -1,6 +1,7 @@
 #if os(iOS) && DEBUG
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct LumenLabChipPage: View {
         private struct Sample {

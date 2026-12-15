@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct NativeAnalysisMoneyText {
     let shown: String

@@ -440,7 +440,7 @@ The weak first day stays: on the first days the mark is mostly the dim wedge. Th
 
 ## Part 9. The reserve in the app (2026-11-30)
 
-The reserve is the mark of the main budget block of Planning. The OpenSpec change `add-planning-reserve-hero` has the contract, and [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md) have the rule text. The lab page `reserve`, its five variants, its launch arguments, and its tests are removed; Parts 1 to 8 are the record of that lab work. The lab page "Four loops on one page" shows the production mark with synthetic numbers.
+The reserve is the mark of the main budget block of Planning. The change `add-planning-reserve-hero` has the contract, and [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md) have the rule text. The lab page `reserve`, its five variants, its launch arguments, and its tests are removed; Parts 1 to 8 are the record of that lab work. The lab page "Four loops on one page" shows the production mark with synthetic numbers.
 
 ### 9.1 What is in the app
 
@@ -488,7 +488,7 @@ Each log is local, below `.local-output/` of the worktree `lumen-reserve-variant
 | | `mise exec -- python3 tools/verify-project.py --write` | Exit 0 |
 | | `xcodebuild -scheme Veyrandi -destination "platform=iOS Simulator,id=EE911D70-A761-4347-8515-06F447301FFF" build` | BUILD SUCCEEDED, exit 0 (`reserve-app/sim-build-2.log`) |
 | | `swift build --build-system native --jobs 4 --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` | Exit 0 (`reserve-app/host-warnings.log`). The snapshot and UI test targets compiled in their test runs with no flag for warnings |
-| | `./tools/openspec.sh validate add-planning-reserve-hero --strict --no-interactive` | Valid |
+| | Strict validation of the change `add-planning-reserve-hero` (Git history) | Valid |
 
 After the merge of `origin/main` `9ae2564d5` (the spectrum, the hem, the goal mark, the day line) and the ink bleed correction, each check ran again on the merged tree on 2026-11-30:
 
@@ -536,7 +536,7 @@ The run of the ink bleed started at the moment of the change. A save comes from 
 1. **The owner did not see the production mark on a device.** The stronger tracks (9.2), the light on a short thread below the baseline, and the hand-off of the block are the points to look at. The frame rate and the cost of the loop have no device trace (9.5).
 2. **Two parts of the selected form need data that the pace does not have.** The category color of a spent thread needs the spending of a day by category, and the dashed line of a planned payment needs the list of planned items. `NativeBudgetPace` gives the two as totals only.
 3. **The band of a tilt does not show.** The Planning root has no light optics. The reserve calls the band of the hero kit, so the band shows when the root gets the responses of the light optics with a live tilt.
-4. **The OpenSpec change `add-planning-reserve-hero` is not archived.** Its task for a read of the spoken value with AXe is open, and AXe cannot give that evidence for an adjustable element ([testing](../testing.md#inspect-the-running-app)). Until the archive, `openspec/specs/planning-models` does not have the requirements of the reserve.
+4. **The change `add-planning-reserve-hero` is not closed.** Its task for a read of the spoken value with AXe is open, and AXe cannot give that evidence for an adjustable element ([testing](../testing.md#inspect-the-running-app)). Until the task closes, `docs/specs/planning-models.md` does not have the requirements of the reserve.
 5. **The mark has two sources of a cover.** The hero clock stops its lights with the cover of the page, and the hold of the ink bleed has the probe of the mark (9.6).
 6. **No test covers** the scrub by a press and a drag, the adjustable action, the settle of a data change, or a right-to-left layout ([Reserve coverage](../testing.md#reserve-coverage)).
 

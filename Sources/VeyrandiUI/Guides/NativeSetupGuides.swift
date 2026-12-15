@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     enum NativeSetupGuide: String, CaseIterable, Identifiable {
         case widgets, shortcuts, wallet, messages, sharing

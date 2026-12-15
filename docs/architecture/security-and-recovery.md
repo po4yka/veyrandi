@@ -90,7 +90,8 @@ device: the code is in the device-only Keychain (`AfterFirstUnlockThisDeviceOnly
 not synchronizable). File sync writes the same format under one code to a folder
 that the person picks; the provider gets ciphertext only. The person shows the
 code once and enters it on the other device. A file that changed since this
-device wrote it is never overwritten without an explicit Replace.
+device wrote it is never overwritten without an explicit Replace. When Automatic
+backup is on, the nightly run also updates the file in the chosen folder.
 
 In backup settings, **Delete a backup** lets the person select one local backup
 or choose an exported backup in Files. The backup settings are also available
@@ -104,12 +105,12 @@ still has the same contents before it deletes it.
 
 ## Device removal
 
-Status: accepted design, version 11 of the OpenSpec change
+Status: accepted design, version 11 of the change
 `revoke-removed-sync-devices` (owner decision: rotate the recovery kit and the
 key when a sync device is removed; design gate passed 2026-12-05). The
 implementation is in progress, so the code does not do this yet. The
-[design](../../openspec/changes/revoke-removed-sync-devices/design.md) owns
-each rule, and the spec delta owns the scenarios.
+design (change `revoke-removed-sync-devices`, Git history) owns
+each rule and its scenarios.
 
 Threat model. All devices of a person use one Apple Account. CloudKit has no
 identity for one device, so a removed device B keeps read and write access to

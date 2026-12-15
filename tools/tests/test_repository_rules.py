@@ -109,13 +109,6 @@ def test_lint_config(root: Path) -> Finding:
     return findings
 
 
-@rule("archived-tasks-done")
-def archived_tasks_done(root: Path) -> Finding:
-    return [f"{path.relative_to(root)}: an archived change has an open task. Finish it, or move the change back "
-            "(docs/development-workflow.md)." for path in sorted((root / "openspec/changes/archive").glob("*/tasks.md"))
-            if re.search(r"^\s*- \[ \]", path.read_text(encoding="utf-8"), re.MULTILINE)]
-
-
 def workflow_job_blocks(body: str) -> dict[str, str]:
     body = body.partition("\njobs:\n")[2]
     parts = re.split(r"^  ([a-z][a-z0-9-]*):\n", body, flags=re.MULTILINE)
@@ -296,19 +289,8 @@ def gate_scripts(root: Path) -> Finding:
 @rule("no-html-design")
 def no_html_design(root: Path) -> Finding:
     return [f"{path.relative_to(root)}: SwiftUI is the only design source; remove the HTML file "
-            "(docs/development-workflow.md)." for folder in ("docs/design", "openspec", "Sources", "App")
+            "(docs/development-workflow.md)." for folder in ("docs/design", "docs/specs", "Sources", "App")
             for path in sorted((root / folder).rglob("*.html"))]
-
-
-@rule("openspec-wrapper")
-def openspec_wrapper(root: Path) -> Finding:
-    files = [p for p in (root / "tools").glob("*") if p.suffix in (".sh", ".py") and p.name != "openspec.sh"]
-    bodies = {str(p.relative_to(root)): p.read_text(encoding="utf-8") for p in files}
-    bodies.update(workflows(root))
-    scripts = json.loads(text(root, "package.json") or "{}").get("scripts", {})
-    bodies["package.json"] = "\n".join(scripts.values())
-    return [f"{path}: run OpenSpec through ./tools/openspec.sh (AGENTS.md, Specifications and tests)."
-            for path, body in bodies.items() if re.search(r"(?:^|[\s\"'`;(])(?:npx\s+)?openspec\s+[a-z]", body, re.M)]
 
 
 @rule("cloudkit-container")
@@ -327,11 +309,11 @@ def cloudkit_container(root: Path) -> Finding:
 
 @rule("bundled-fonts")
 def bundled_fonts(root: Path) -> Finding:
-    folder = root / "Sources/VeyrandiUI/Resources/Fonts"
+    folder = root / "Sources/VeyrandiPresentation/Resources/Fonts"
     expected = {f"Geist-{face}.ttf" for face in ("Regular", "Medium", "SemiBold", "Bold")} | {"OFL.txt"}
     found = {p.name for p in folder.iterdir()} if folder.is_dir() else set()
     return [] if found == expected else [
-        f"Sources/VeyrandiUI/Resources/Fonts: {sorted(found)}; keep the four Geist faces and OFL.txt "
+        f"Sources/VeyrandiPresentation/Resources/Fonts: {sorted(found)}; keep the four Geist faces and OFL.txt "
         "(docs/design/spec/02-native-foundation-and-identity.md)."]
 
 
@@ -551,7 +533,7 @@ def catalog_russian(root: Path) -> Finding:
 
 @rule("lumen-names")
 def lumen_names(root: Path) -> Finding:
-    code = " ".join(p.stem + " " + p.read_text(encoding="utf-8") for folder in ("Sources/VeyrandiUI", "Tests")
+    code = " ".join(p.stem + " " + p.read_text(encoding="utf-8") for folder in ("Sources/VeyrandiPresentation", "Sources/VeyrandiUI", "Tests")
                     for p in (root / folder).rglob("*.swift"))
     known = set(re.findall(r"\w+", code))
     names = set()
@@ -641,8 +623,7 @@ GOOD = {
     ".github/dependabot.yml": ("updates:\n  - package-ecosystem: npm\n    cooldown:\n      default-days: 7\n"
                                "  - package-ecosystem: github-actions\n    cooldown:\n      default-days: 7\n"),
     ".github/renovate.json": '{"automerge": false, "minimumReleaseAge": "7 days"}',
-    "package.json": '{"engines": {"node": ">=26.13.1 <27"}, "devDependencies": {"a": "1.2.3"}, '
-                    '"scripts": {"openspec": "./tools/openspec.sh"}}',
+    "package.json": '{"engines": {"node": ">=26.13.1 <27"}, "devDependencies": {"a": "1.2.3"}}',
     ".mise.toml": '[tools]\nxcodegen = "2.49.0"\nswiftlint = "0.65.1"\nnode = "26.13.1"\n',
     "tools/check.sh": "test \"$(xcodegen --version)\" = 'Version: 2.49.0'\ntest \"$(node --version)\" = 'v26.13.1'\n",
     "tools/lint.sh": "test \"$(swiftlint version)\" = '0.65.1'\n", "tools/analyze.sh": "= '0.65.1'\n",
@@ -650,11 +631,10 @@ GOOD = {
     "tools/ci-ios.py": "run(['xcodebuild', 'CODE_SIGN_IDENTITY=-', 'DEVELOPMENT_TEAM='])\n",
     ".swiftlint.yml": "analyzer_rules:\n  - unused_import\ncustom_rules:\n  native_shadow:\n    name: S\n",
     "docs/architecture/module-contracts.md": "```mermaid\nflowchart TD\n    Application --> Core\n```\n",
-    "openspec/changes/archive/a/tasks.md": "- [x] 1.1 Done\n",
     "Sources/VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift": 'containerIdentifier = "iCloud.dev.a"\n',
     "App/Veyrandi.entitlements": "<string>iCloud.dev.a</string>", "Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.a</string>",
-    **{f"Sources/VeyrandiUI/Resources/Fonts/Geist-{face}.ttf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
-    "Sources/VeyrandiUI/Resources/Fonts/OFL.txt": "",
+    **{f"Sources/VeyrandiPresentation/Resources/Fonts/Geist-{face}.ttf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
+    "Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt": "",
     "docs/design/spec/16-widgets.md": "| Widget | Families |\n| --- | --- |\n| Net worth | small, medium |\n",
     "Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall, .systemMedium])\n",
     "DESIGN.md": "[log](docs/design/decision-log.md)\n", "docs/design/decision-log.md": "## 2026-11-28\n",
@@ -681,7 +661,6 @@ BAD: dict[str, dict[str, str]] = {
     "signing-local": {"project.yml": GOOD_PROJECT + "    DEVELOPMENT_TEAM: ABCDE12345\n"},
     "test-lint-config": {"project.yml": GOOD_PROJECT.replace("      - path: UITests\n        excludes: [.swiftlint.yml]\n",
                                                              "      - UITests\n")},
-    "archived-tasks-done": {"openspec/changes/archive/a/tasks.md": "- [x] 1.1 Done\n- [ ] 1.2 Open\n"},
     "workflow-runner": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("ubuntu-latest",
                                                                           "macos-latest")},
     "workflow-permissions": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("contents: read", "contents: write")},
@@ -699,9 +678,8 @@ BAD: dict[str, dict[str, str]] = {
     "app-packages": {"project.yml": GOOD_PROJECT.replace("targets:\n  M:", "targets:\n  Veyrandi:\n    dependencies:\n"
                                                          "      - package: SnapshotTesting\n  M:")},
     "no-html-design": {"docs/design/mockup.html": "<html></html>"},
-    "openspec-wrapper": {"tools/check-specs.sh": "npx openspec validate --all\n"},
     "cloudkit-container": {"Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.b</string>"},
-    "bundled-fonts": {"Sources/VeyrandiUI/Resources/Fonts/Inter.ttf": ""},
+    "bundled-fonts": {"Sources/VeyrandiPresentation/Resources/Fonts/Inter.ttf": ""},
     "app-icon-set": {"project.yml": GOOD_PROJECT + "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n"},
     "widget-families": {"Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall])\n"},
     "catalog-count": {"docs/product-decisions.md": "All 2 features and 1 journeys remain Planned.\n"},

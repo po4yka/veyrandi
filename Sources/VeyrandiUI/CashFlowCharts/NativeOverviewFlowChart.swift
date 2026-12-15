@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewFlowChart: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot

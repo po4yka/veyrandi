@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeMarkGallery: View {
         let days: [NativePlannedDay]
@@ -28,10 +29,10 @@
                     trailing: ".", size: .card
                 ) { chip in
                     let amount = Text(verbatim: "€12.50").foregroundStyle(Color.primary)
-                    return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
+                    return Text("Over by \(amount) in \(chip).", bundle: Bundle.veyrandiUI)
                 }
-                NativeCoverSticker(mid: Color("ShellCoverMid", bundle: .module)).background(
-                    Color("ShellCoverDeep", bundle: .module))
+                NativeCoverSticker(mid: Color("ShellCoverMid", bundle: .presentation)).background(
+                    Color("ShellCoverDeep", bundle: .presentation))
             }
             .padding()
             .frame(width: 390)

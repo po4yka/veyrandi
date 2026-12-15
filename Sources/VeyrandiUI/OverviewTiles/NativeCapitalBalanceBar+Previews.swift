@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum BalanceBarPreviewFixture {
         static func shares(_ assets: String?, _ debts: String?, _ net: String?) -> NativeCapitalBalanceShares? {

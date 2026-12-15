@@ -7,6 +7,7 @@ struct NativeOpenFailure: View {
     let retry: () -> Void
     let opening: Bool
     let leavingExample: Bool
+    let restore: NativeDataRestoreSession?
 
     var body: some View {
         ContentUnavailableView {
@@ -14,25 +15,34 @@ struct NativeOpenFailure: View {
                 if isExample {
                     Text(
                         "The example could not be opened. Your data is kept.",
-                        bundle: VeyrandiTypography.localizationBundle)
+                        bundle: Bundle.veyrandiUI)
                 } else {
-                    Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Your records could not be opened.", bundle: Bundle.veyrandiUI)
                 }
             } icon: {
                 Image(systemName: "exclamationmark.circle")
             }
+        } description: {
+            if restore != nil {
+                Text(
+                    "A restore makes a new space from a backup. The files that cannot be opened stay on this device.",
+                    bundle: Bundle.veyrandiUI)
+            }
         } actions: {
             if let reset {
                 Button(action: reset) {
-                    Text("Reset example", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Reset example", bundle: Bundle.veyrandiUI)
                 }
                 .accessibilityIdentifier("native.example.reset")
                 .disabled(opening || leavingExample)
             } else {
                 Button(action: retry) {
-                    Text("Retry", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Retry", bundle: Bundle.veyrandiUI)
                 }
                 .disabled(opening)
+                if let restore {
+                    NativeDataRestoreButton(session: restore, onClose: retry).disabled(opening)
+                }
             }
         }
     }

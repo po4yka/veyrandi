@@ -134,7 +134,7 @@ struct SurfaceRow: View {
             if isPlanned { Circle().strokeBorder(glyphColor, lineWidth: 1.5) }
             Group {
                 if let asset {
-                    Image(asset, bundle: VeyrandiTypography.localizationBundle)
+                    Image(asset, bundle: Bundle.presentation)
                 } else {
                     Image(systemName: symbol)
                 }

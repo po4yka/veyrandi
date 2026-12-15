@@ -2,6 +2,7 @@
     import SafariServices
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct ChatGPTPlanPage: View {
         let session: NativeAISettingsSession

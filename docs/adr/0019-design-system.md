@@ -111,15 +111,15 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Lumen colors
 
-- Lumen.tile mixes the color into the opaque card color, not into the veil. The veil changes with the aurora behind it. (`Sources/VeyrandiUI/DesignSystem/Lumen.swift`)
+- Lumen.tile mixes the color into the opaque card color, not into the veil. The veil changes with the aurora behind it. (`Sources/VeyrandiPresentation/Lumen.swift`)
 - The account monogram has no color of its own. Identity colors belong to categories, and a category color on an account would read as a link between them. (`Sources/VeyrandiUI/DesignSystem/LumenAccountMonogram.swift`)
 - An overspend uses only the negative color, so a change never uses it. A change that needs a look uses the warning color. (`Sources/VeyrandiUI/DesignSystem/LumenTileDelta.swift`)
 
 ### VeyrandiUI: Lumen light
 
-- The neutral mood has no mint, because mint tells a surplus. Its third stop is a sky blue that no other mood has. (`Sources/VeyrandiUI/DesignSystem/Lumen.swift`)
-- Each stop limit is 92 percent of the alpha at which the secondary ink still has 4.5:1 contrast. Calculate the values again when a stop, the page, or the secondary ink changes. (`Sources/VeyrandiUI/DesignSystem/Lumen.swift`)
-- The hero current threads are graphics, so each keeps 3:1 contrast on the page in every mode. The aurora stops do not. (`Sources/VeyrandiUI/DesignSystem/Lumen.swift`)
+- The neutral mood has no mint, because mint tells a surplus. Its third stop is a sky blue that no other mood has. (`Sources/VeyrandiPresentation/Lumen.swift`)
+- Each stop limit is 92 percent of the alpha at which the secondary ink still has 4.5:1 contrast. Calculate the values again when a stop, the page, or the secondary ink changes. (`Sources/VeyrandiPresentation/Lumen.swift`)
+- The hero current threads are graphics, so each keeps 3:1 contrast on the page in every mode. The aurora stops do not. (`Sources/VeyrandiPresentation/Lumen.swift`)
 - LumenLoop counts only the time in which the loop runs. A loop that stops and starts again continues from the frame at which it stopped. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
 - The field time goes up for 14400 seconds and then down again, so the Float argument of the shader stays exact and the pattern never jumps. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
 - Page text can be at each place below the bars, so no curtain strength is more than 1. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
@@ -147,10 +147,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Money display
 
-- LumenFigureParts shows the exact value and does not round. (`Sources/VeyrandiUI/DesignSystem/LumenMoneyText.swift`)
-- A hidden amount keeps the currency symbol in locale order and shows four bullets with no sign. A negative sign is U+2212, and the sign takes the role of the digits (owner decision 2026-11-22). (`Sources/VeyrandiUI/DesignSystem/LumenMoneyText.swift`)
-- An estimate gets a "≈" mark and a no-break space before the parts, in the symbol role. A hidden amount gets no mark. (`Sources/VeyrandiUI/DesignSystem/LumenMoneyText.swift`)
-- The Double passed to numericText is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiUI/DesignSystem/LumenMoneyText.swift`)
+- LumenFigureParts shows the exact value and does not round. (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
+- A hidden amount keeps the currency symbol in locale order and shows four bullets with no sign. A negative sign is U+2212, and the sign takes the role of the digits (owner decision 2026-11-22). (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
+- An estimate gets a "≈" mark and a no-break space before the parts, in the symbol role. A hidden amount gets no mark. (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
+- The Double passed to numericText is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
 - The Double passed to the text transition is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiUI/DesignSystem/LumenTripFigure.swift`)
 
 ### VeyrandiUI: Reserve

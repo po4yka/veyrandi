@@ -306,7 +306,7 @@ Four points have no answer in the lab:
 
 ## Part 6. The production build (2026-11-29)
 
-The change `add-transactions-day-line` puts Fringe into the Transactions root. Its requirements are in the `app-shell` contract of `openspec/`; this part states what the build took from the lab and what it changed.
+The change `add-transactions-day-line` puts Fringe into the Transactions root. Its requirements are in the `app-shell` spec (`docs/specs/app-shell.md`); this part states what the build took from the lab and what it changed.
 
 ### 6.1 What is built
 

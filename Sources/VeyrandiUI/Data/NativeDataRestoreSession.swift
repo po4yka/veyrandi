@@ -29,6 +29,7 @@ public final class NativeDataRestoreSession {
     public private(set) var isBusy = false
     public private(set) var failed = false
     public private(set) var unknown = false
+    public var selectedBookFailed = false
     public var replacing: (spaceID: SpaceID, recoveryName: String)?
     private var candidate: NativeRestoreCandidate?
     private var pendingOpening: NativeReviewedLocalBookSelection?
@@ -100,6 +101,7 @@ public final class NativeDataRestoreSession {
         defer { isBusy = false }
         do {
             try await requireOriginalAccess(review)
+            try await requireUnopenedBook(review)
             guard mayDisclose() else { throw CancellationError() }
             let value = try await services.recovery.execute(review: review, intent: intent, at: now())
             guard mayDisclose() else { unknown = true; failed = true; return false }
@@ -263,8 +265,7 @@ extension NativeDataRestoreSession {
         let registry = try await services.registry.read()
         let authority: NativeLocalRestoreAuthority
         if let selected = registry.selectedSpaceID {
-            let source = try await services.source(selected)
-            authority = .selectedBook(source.basis)
+            authority = try await selectedAuthority(selected, registry: registry)
         } else {
             authority = .emptyRegistry(registry.basis)
         }
@@ -283,6 +284,25 @@ extension NativeDataRestoreSession {
         return try .init(
             opened: opened,
             review: .prepare(archive: opened.archive, registry: registry, authority: authority, names: names))
+    }
+    private func selectedAuthority(
+        _ selected: SpaceID, registry: NativeLocalRegistryRead
+    ) async throws -> NativeLocalRestoreAuthority {
+        do {
+            return .selectedBook(try await services.source(selected).basis)
+        } catch {
+            try Task.checkCancellation()
+            guard selectedBookFailed else { throw error }
+            return .unopenedBook(registry.basis)
+        }
+    }
+    private func requireUnopenedBook(_ review: NativeReviewedLocalRestore) async throws {
+        guard case .unopenedBook = review.authority, let selected = review.registry.selectedSpaceID else { return }
+        guard selectedBookFailed,
+            try await selectedAuthority(selected, registry: review.registry) == review.authority
+        else {
+            throw DomainValidationError.conflict
+        }
     }
     private func requireOriginalAccess(_ review: NativeReviewedLocalRestore) async throws {
         let current = try await services.registry.read()

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private func drawingRatio(_ value: ExactRational, of whole: ExactRational) -> Double {
         guard whole.isPositive, !value.isNegative, let share = value.dividedIfAvailable(by: whole),
@@ -65,7 +66,7 @@
                 time?.spoken.income ?? OverviewPresentation.money(story.income).map { localizer.money($0) } ?? ""
             let spending =
                 time?.spoken.spending ?? OverviewPresentation.money(story.spending).map { localizer.money($0) } ?? ""
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.veyrandiUI
             let incomeTitle = String(localized: "Income", bundle: bundle, locale: locale)
             let spendingTitle = String(localized: "Spending", bundle: bundle, locale: locale)
             return "\(incomeTitle) \(income), \(spendingTitle) \(spending)"

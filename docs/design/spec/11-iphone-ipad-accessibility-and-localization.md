@@ -11,6 +11,9 @@ This file holds section 11 of the [Veyrandi design](../../../DESIGN.md) router.
 | Reports | Progressive detail with a summary of the main figure and its caption | More simultaneous chart and source context |
 | Customization | Visible edit controls and optional drag | Same commands, with pointer and keyboard equivalents |
 
+The Mac app has its own layout and input rules in [section 17](17-mac.md); the
+accessibility and localization rules below apply to it.
+
 The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
 selection and drafts on resizing, rotation, keyboard appearance, and sidebar
 collapse. Large text can reduce the number of dashboard columns.

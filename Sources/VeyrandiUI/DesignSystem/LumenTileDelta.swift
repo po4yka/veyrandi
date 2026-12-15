@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenTileChange: Hashable, Sendable {
         enum Direction: Hashable, Sendable {

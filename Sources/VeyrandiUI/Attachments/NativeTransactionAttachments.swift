@@ -5,6 +5,7 @@
     import UniformTypeIdentifiers
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
@@ -68,7 +69,7 @@
         }
 
         @ViewBuilder private var addButtons: some View {
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.veyrandiUI
             PhotosPicker(selection: $photo, matching: .images) {
                 Label {
                     Text("Add photo", bundle: bundle)

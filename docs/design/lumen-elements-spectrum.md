@@ -619,7 +619,7 @@ What the sheets show that the text did not: the band at 15 % and at 30 % is not 
 
 ## Part 5. The production build (2026-11-29)
 
-The spectrum is in the lead of the Analytics root. The archived OpenSpec change `2026-11-30-add-analytics-spectrum-hero` has the requirements, the tasks, and the evidence.
+The spectrum is in the lead of the Analytics root. The change `add-analytics-spectrum-hero` (Git history) has the requirements, the tasks, and the evidence.
 
 | File | Content |
 | --- | --- |
@@ -639,7 +639,7 @@ What the build changes in this record:
 - **The hold and drag** is on the fan only, with the gesture pattern of the category strip: a tap that is exclusive before the hold and drag. A gesture on the whole mark stopped a scroll that started on the mark, and a UI test found it. A press on a label fades the other groups.
 - **The ranked list** shows at an accessibility text size and when the largest slope is 1 or more, for example at a large text size that is not an accessibility size.
 
-Checks of the build (2026-11-30): the host tests of the math, 10 tests; the snapshot comparison, 14 of 14 in the profile `xcode27.1-ios27.0`, with hidden amounts at an accessibility text size; the UI tests of the Analytics root, 9 of 9, with a test that reads the spoken value of each group, checks that the whole percents add up to 100, and opens a category, and a test that starts a swipe on the fan and checks that the root scrolls; the lint; the screen text check. AXe reads one button for each group with the label "Housing" and the value "€752.50, 52 %". The evidence file of the archived change has the commands and the gaps.
+Checks of the build (2026-11-30): the host tests of the math, 10 tests; the snapshot comparison, 14 of 14 in the profile `xcode27.1-ios27.0`, with hidden amounts at an accessibility text size; the UI tests of the Analytics root, 9 of 9, with a test that reads the spoken value of each group, checks that the whole percents add up to 100, and opens a category, and a test that starts a swipe on the fan and checks that the root scrolls; the lint; the screen text check. AXe reads one button for each group with the label "Housing" and the value "€752.50, 52 %". The evidence of the change `add-analytics-spectrum-hero` (Git history) has the commands and the gaps.
 
 Not built: the caption or the action of an empty period; the ring of a press and hold; the focus of a pointer hover; the action of an empty root; the text zone that fits its labels; the spoken summary of the mark; the mirror of the light vector on the rim in a right-to-left layout (the canvas mirrors); the Flow bands as thread groups; the mark on the category page.
 

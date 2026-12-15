@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct SettingsSheet: View {
         @Environment(\.nativeRootNotice) private var exampleNotice

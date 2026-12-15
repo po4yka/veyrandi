@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct RootPeriodItem: Identifiable, Equatable {
         let id: Int

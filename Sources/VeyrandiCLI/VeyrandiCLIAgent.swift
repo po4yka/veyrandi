@@ -90,11 +90,11 @@ extension VeyrandiCLI {
     }
 
     static func serve(
-        book: URL, token: String?, lines: some AsyncSequence<String, any Error>, write: (Data) throws -> Void
+        book: URL, token: String?, lines: some AsyncSequence<Data, any Error>, write: (Data) throws -> Void
     ) async throws {
         let server = try await server(book: book, token: token)
         for try await line in lines where !line.isEmpty {
-            if let reply = await server.handle(Data(line.utf8)) { try write(reply + Data("\n".utf8)) }
+            if let reply = await server.handle(line) { try write(reply + Data("\n".utf8)) }
         }
     }
 }

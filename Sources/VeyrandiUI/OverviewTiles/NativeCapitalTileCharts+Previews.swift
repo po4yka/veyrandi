@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private enum CapitalTilePreviewFixture {
         static let dates: [FinancialDate] = [(4, 30), (5, 31), (6, 30), (7, 31), (8, 31), (9, 24)]

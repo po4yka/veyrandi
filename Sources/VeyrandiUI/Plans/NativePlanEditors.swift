@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePlanSheetView: View {
         let sheet: NativePlanSheet
@@ -53,12 +54,12 @@
             LumenForm {
                 content
                 if let message {
-                    Text.shell(message).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                    Text.shell(message).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityIdentifier("native.plan.editor.message")
                 }
                 if failed && message == nil {
                     Section {
-                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         Text.shell("Your entry is kept. Nothing was changed.")
                     }
                     .accessibilityElement(children: .combine)

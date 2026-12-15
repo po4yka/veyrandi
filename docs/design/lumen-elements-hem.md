@@ -4,7 +4,7 @@ This is a dated design record, not a rule. It belongs to [Lumen elements plan](l
 
 ## State (2026-11-30)
 
-- **In the app.** The hem is `LumenHem`, the mark of the net worth history on the Capital root and on the net worth page of Overview. [Section 5](spec/05-cash-flow-and-chart-language.md) owns its rule, `openspec/specs/net-worth-hem/spec.md` has its requirements, the [Lumen foundation](overview-visual-foundation.md#components-sourcesveyrandiuidesignsystem) has its values, and [ADR 0019](../adr/0019-design-system.md#veyrandiui-hem) has the reasons of its code. [Part 7](#part-7-the-hem-in-the-app-2026-11-29) has the build and its differences from the lab.
+- **In the app.** The hem is `LumenHem`, the mark of the net worth history on the Capital root and on the net worth page of Overview. [Section 5](spec/05-cash-flow-and-chart-language.md) owns its rule, `docs/specs/net-worth-hem.md` has its requirements, the [Lumen foundation](overview-visual-foundation.md#components-sourcesveyrandiuidesignsystem) has its values, and [ADR 0019](../adr/0019-design-system.md#veyrandiui-hem) has the reasons of its code. [Part 7](#part-7-the-hem-in-the-app-2026-11-29) has the build and its differences from the lab.
 - **Open.** The device gates (the frame time, the cost of a tilt, and the look) have no result. The band of a tilt and the ring of a press do not show, because the two screens of the hem have no light optics. Not checked: a touch in a right-to-left layout and the adjustable action with VoiceOver. A swipe that starts on the mark scrolls the page on the two screens (`NativeCapitalHemTests`). The rule for more than 40 snapshots has no data in the app.
 - **History of the lab.** Parts 1 to 6, the Evidence section, and the Limits section describe the lab work of 2026-11-28 and 2026-11-29. A name with `LumenLab`, the gallery pages `hem` and `capital`, and the launch arguments of the Evidence section do not exist in the code. The band limit of 30 % in Parts 4 and 5 is 25 % for each hero bundle since the hero kit (`LumenHeroBand.limit`).
 
@@ -315,7 +315,7 @@ The color filter of the Simulator does not show in a screenshot, so the gray fra
 
 ## Part 7. The hem in the app (2026-11-29)
 
-The hem is production code from the OpenSpec change `build-hem-on-capital-lead`. The lab pages `hem` and `capital` and the lab hem files are removed. Parts 1 to 6 describe the lab work; a name with `LumenLab` in them is a name of that time.
+The hem is production code from the change `build-hem-on-capital-lead`. The lab pages `hem` and `capital` and the lab hem files are removed. Parts 1 to 6 describe the lab work; a name with `LumenLab` in them is a name of that time.
 
 ### 7.1 Build steps
 
@@ -351,7 +351,7 @@ The hem is production code from the OpenSpec change `build-hem-on-capital-lead`.
 
 ### 7.4 Gates
 
-The [integration record](lumen-elements-integration.md#6-gates-for-each-element) has the gates. The evidence of gates 1, 2, 3, 6, and 8 is in `openspec/changes/archive/2026-11-30-build-hem-on-capital-lead/evidence.md`. Gates 4, 5, and 7 need the device and are open.
+The [integration record](lumen-elements-integration.md#6-gates-for-each-element) has the gates. The evidence of gates 1, 2, 3, 6, and 8 is in the change `build-hem-on-capital-lead` (Git history). Gates 4, 5, and 7 need the device and are open.
 
 For the device trace: the hem shows only with three or more complete month ends, and the example book (`-native-test-demo`) has two, so it shows the two-point comparison. Launch the app with a new store and a prepared book that has an account opened 220 days before today (`-native-test-store <UUID> -native-test-book <JSON>`; `NativeCapitalHemTests` has such a book, and [testing](../testing.md) describes the prepared books). Open the Capital root and keep the lead on screen. The hem loop is the only hero loop of that root. The states to see are the loop at rest, a change of range between "3 months" and "All", a tap, a press with a drag across the mark, and the scroll hand-off.
 

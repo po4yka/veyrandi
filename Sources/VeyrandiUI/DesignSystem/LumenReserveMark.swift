@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry var lumenReserveStill = false

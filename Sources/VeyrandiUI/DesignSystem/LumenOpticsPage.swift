@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry public var lumenOpticsMotion: (any LumenOpticsMotion)?

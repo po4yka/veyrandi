@@ -4,7 +4,7 @@ Status: approved planning scope and selected design defaults, 2026-10-03.
 The owner approved documentation of the full catalog and delegated the remaining
 product choices. This document does not claim implemented behavior, production
 access, provider approval, or publication. All 200 features and 149 journeys
-remain Planned. Implementation proceeds through bounded OpenSpec changes.
+remain Planned. Implementation proceeds by updating the spec in `docs/specs/` with the code.
 
 ## Authority and document ownership
 
@@ -222,7 +222,9 @@ authorized mechanism; there is no server implementation commitment.
 
 The native Mac development app supports account setup, balances and an expense journal.
 It can join a personal iPhone book through opt-in encrypted iCloud sync. The first
-release still targets iPhone and iPad. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
+release still targets iPhone and iPad. The Mac app gets its own interface with the same scope and
+look and feel (owner decision 2026-12-14, [DESIGN.md section 17](design/spec/17-mac.md)); the
+part that is not built is planned work. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
 for the local-first sequence and observed acceptance gates.
 
 ## Checks

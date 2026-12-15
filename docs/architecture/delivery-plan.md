@@ -7,7 +7,7 @@ features; the [journey registry](../journeys/README.md) has 150 planned paths as
 
 ## Delivery method
 
-Implement one useful path through an authorized OpenSpec change. Select WHEN/THEN
+Implement one useful path through an authorized change with its spec update. Select WHEN/THEN
 scenarios, use the [product defaults](../product-decisions.md), observe the expected
 red test, add minimal code,
 then observe green. Record actual commands and outcomes. Add only modules and

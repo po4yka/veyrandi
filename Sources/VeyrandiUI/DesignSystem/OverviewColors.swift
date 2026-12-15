@@ -2,10 +2,11 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct OverviewColors {
         static var secondaryLabel: Color {
-            Color("ShellSecondaryLabel", bundle: .module)
+            Color("ShellSecondaryLabel", bundle: .presentation)
         }
 
         let palette: NativePalette
@@ -14,19 +15,19 @@
         }
 
         var ink: Color {
-            Color(prefix + "ChartInk", bundle: .module)
+            Color(prefix + "ChartInk", bundle: .presentation)
         }
 
         var neutral: Color {
-            Color(prefix + "ChartNeutral", bundle: .module)
+            Color(prefix + "ChartNeutral", bundle: .presentation)
         }
 
         var positive: Color {
-            Color("OverviewPositive", bundle: .module)
+            Color("OverviewPositive", bundle: .presentation)
         }
 
         var negative: Color {
-            Color("OverviewNegative", bundle: .module)
+            Color("OverviewNegative", bundle: .presentation)
         }
 
         static func category(_ category: NativeOverviewCategory) -> Color {
@@ -34,19 +35,7 @@
         }
 
         static func category(_ color: CategoryColor?) -> Color {
-            let role: String
-            switch color {
-            case .housing: role = "Housing"
-            case .eating: role = "Eating"
-            case .fees: role = "Fees"
-            case .groceries: role = "Groceries"
-            case .transport: role = "Transport"
-            case .travel: role = "Travel"
-            case .subscriptions: role = "Subs"
-            case .health: role = "Health"
-            case nil: role = "Uncat"
-            }
-            return Color("OverviewCategory" + role, bundle: .module)
+            Lumen.category(color)
         }
     }
 #endif

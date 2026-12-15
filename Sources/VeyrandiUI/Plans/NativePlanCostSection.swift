@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativePlanFigureRow: View {
         let title: LocalizedStringKey
@@ -176,7 +177,7 @@
         }
 
         private func details(_ cost: NativePlanCost) -> String {
-            let bundle = VeyrandiTypography.localizationBundle
+            let bundle = Bundle.veyrandiUI
             func text(_ key: String) -> String {
                 String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
             }

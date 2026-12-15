@@ -1,0 +1,111 @@
+---
+paths:
+  - Sources/VeyrandiCore/Domain/RecoveryRestore
+  - Sources/VeyrandiApplication/Data/NativeDataArchiveModels.swift
+  - Sources/VeyrandiApplication/Data/NativeDataConnectorBindings.swift
+  - Sources/VeyrandiApplication/Data/NativeDataSnapshotService.swift
+  - Sources/VeyrandiApplication/Capture
+  - Sources/VeyrandiIntegrations/Capture
+  - Sources/VeyrandiUI/Capture
+  - Share
+  - App/NativeCaptureComposition.swift
+  - App/NativeMessageCaptureHost.swift
+  - App/SystemSurfaces/Intents/CaptureMessageIntent.swift
+---
+# source-ingestion Specification
+
+## Purpose
+Retain complete checked connector facts in local snapshots and private restored provenance without reviving source authority or omitting required history.
+
+## Requirements
+
+### Requirement: Complete checked connector family capture
+Every selected book MUST supply immutable connector evidence under the exact current accepted financial basis. Complete capture SHALL include original connection and receipt facts, and SHALL re-read them before publication. Missing, failed, changed or foreign evidence MUST block completion rather than silently become an empty family.
+
+#### Scenario: Real nonempty source family
+- **WHEN** a selected book has accepted connector authorization and binding receipts
+- **THEN** complete capture retains their original identities, recipients, datasets, accounts, bindings and receipt sequence
+
+#### Scenario: Closing evidence changes or fails
+- **WHEN** a closing evidence read differs, fails or belongs to another source basis
+- **THEN** capture publishes no successful complete snapshot
+
+### Requirement: Current-format credential-free canonical archive
+Archives MUST contain the mandatory connector family and decode it through checked structural evidence. Set fields SHALL have a canonical unique array order; receipt order SHALL remain original. Archives SHALL exclude active grants, credential handles, credentials, callbacks and source execution authority.
+
+#### Scenario: Canonical round trip
+- **WHEN** evidence has several read datasets and account currencies
+- **THEN** exact encode/decode/re-encode succeeds without Set-order drift and retains original receipt order
+
+#### Scenario: Invalid decoded evidence
+- **WHEN** evidence has duplicate or unsorted Set entries, impossible states or invalid receipt continuation
+- **THEN** current-format archive decoding fails before publication or restore
+
+### Requirement: Read-only private restore correspondence
+Private restore MUST preserve immutable original connector evidence and validate typed source-to-destination account unit correspondence with exact currency. Restored evidence SHALL not create active connection records, dispatch callbacks, replay source operations or grant read or execution authority.
+
+#### Scenario: First private copy
+- **WHEN** an archive with an explicit connector binding is restored to a fresh private space
+- **THEN** original evidence remains unchanged, the new unit correspondence is checked and the active connector store is empty
+
+#### Scenario: Same-currency wrong destination
+- **WHEN** imported correspondence names another same-currency unit without the exact retained target mapping
+- **THEN** the snapshot or archive is rejected rather than relabeling the original binding
+
+### Requirement: Subsequent private copy preserves original identity
+A later backup and private restore MUST retain the original source evidence and map its prior destination through the checked new financial mapping. It SHALL not substitute current registry identity for original provenance or create a replacement authorization.
+
+#### Scenario: Second private copy
+- **WHEN** a privately restored book is backed up and restored again
+- **THEN** original receipt and source IDs remain immutable while the destination unit maps to the second private book
+
+### Requirement: Owned connector retirement
+Accepted local book retirement MUST immediately block its connector store constructor, reads and writes under the existing ordered gates. Owned connection files and sidecars SHALL join cleanup. Other books, personal preferences and separate backup copies SHALL remain intact.
+
+#### Scenario: Retired actor or constructor
+- **WHEN** a previously opened connector actor or a new constructor is used after book retirement
+- **THEN** no read or late write recreates active connection state
+
+#### Scenario: Owned payload cleanup
+- **WHEN** accepted retirement cleans the book payload
+- **THEN** connection metadata and owned sidecars are removed without claiming adapter credential removal or remote revocation
+
+### Requirement: Lazy explicit capture scopes
+The source factory MUST construct the real connector reader only for an explicitly selected registered book using that book's actual ledger. An unreadable unrelated book SHALL not suppress mounted financial access, while choosing its scope MUST fail visibly.
+
+#### Scenario: Damaged unselected scope
+- **WHEN** the selected current book is valid and another registered book is unreadable
+- **THEN** the current mounted book remains usable and no connector store is silently filtered from reviewed choices
+
+#### Scenario: Chosen damaged scope
+- **WHEN** capture explicitly selects the unreadable book
+- **THEN** preparation fails without a complete artifact
+
+### Requirement: Shared input integrity
+
+Shared capture SHALL preserve complete amount tokens and SHALL import each message to drafts once.
+
+#### Scenario: Shared input integrity remains correct
+
+- **WHEN** A share ends at an amount boundary or a message is replayed after an interrupted import
+- **THEN** No partial amount token is read and each retained draft appears once
+
+### Requirement: Document capture feedback
+
+Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.
+
+#### Scenario: Document capture feedback remains correct
+
+- **WHEN** A camera fails, a document exceeds the read limit, or the person uses assistive input
+- **THEN** The app identifies the failure or omitted material and supplies controls for the supported crop
+
+### Requirement: Durable capture from Shortcuts
+Entry actions SHALL import each request once into its book. The bank message action SHALL report success only for input that contains a payment amount.
+
+#### Scenario: Durable capture from Shortcuts
+- **WHEN** the app processes an entry request again after its draft was stored
+- **THEN** the request produces no second draft
+
+#### Scenario: Bank message without an amount
+- **WHEN** the action receives plain text without a payment amount
+- **THEN** the person sees that no payment was saved

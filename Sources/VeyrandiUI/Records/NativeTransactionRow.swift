@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSyncMarker: View {
         var body: some View {
@@ -12,7 +13,7 @@
                 Image(systemName: "icloud.and.arrow.up")
             }
             .font(.caption)
-            .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+            .foregroundStyle(Color("ShellSecondaryLabel", bundle: Bundle.presentation))
             .accessibilityIdentifier("native.transaction.waitingToSync")
         }
     }
@@ -108,7 +109,7 @@
                     .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
                     .monospacedDigit()
                     .foregroundStyle(
-                        component.purpose == .income ? Color("OverviewPositive", bundle: .module) : Color.primary)
+                        component.purpose == .income ? Color("OverviewPositive", bundle: .presentation) : Color.primary)
             }
         }
 

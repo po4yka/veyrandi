@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension NativeEntrySession {
         var entryCategories: [VeyrandiCore.Category] {

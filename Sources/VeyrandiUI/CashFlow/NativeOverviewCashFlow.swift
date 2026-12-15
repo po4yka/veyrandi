@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewCashFlow: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
@@ -213,9 +214,7 @@
             lead || !showSummary ? .card : .row
         }
 
-        private var tint: Color {
-            Color(ShellTint.assetName(for: palette), bundle: .module)
-        }
+        private var tint: Color { Color(ShellTint.assetName(for: palette), bundle: .presentation) }
 
         private func figure(_ text: LumenMoneyText) -> some View {
             ViewThatFits(in: .horizontal) {

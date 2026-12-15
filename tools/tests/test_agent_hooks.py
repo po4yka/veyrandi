@@ -130,41 +130,31 @@ class SessionStartTests(HookTestCase):
         text = self.context(self.checkout.run("session-start", {"session_id": "s1"}, {"PATH": path}))
         self.assertIn("VEYRANDI_SIMULATOR_ID comes from .mise.local.toml", text)
 
-    def test_names_changes_with_every_task_done(self):
-        self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n")
-        self.checkout.write("openspec/changes/beta/tasks.md", "- [x] 1.1 One\n  - [x] 1.2 Two\n")
-        self.checkout.write("openspec/changes/gamma/proposal.md", "No tasks yet\n")
+    def test_names_open_long_runs(self):
+        self.checkout.write(".work/alpha/progress.md", "Goal\n")
+        self.checkout.write(".work/beta/notes.md", "No progress file\n")
         text = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
-        self.assertIn("Every task is done in beta.", text)
-        self.assertNotIn("alpha.", text)
+        self.assertIn("Open long runs: alpha.", text)
+        self.assertNotIn("beta", text)
 
-    def test_reports_active_change_count_and_progress_command(self):
-        self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n- [x] 1.3 Three\n")
-        self.checkout.write("openspec/changes/archive/2026-01-01-old/tasks.md", "- [x] 1.1 Done\n")
+    def test_reports_environment_without_long_runs(self):
         result = self.checkout.run("session-start", {"session_id": "s1", "source": "startup"})
         context = self.context(result)
         self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["hookEventName"], "SessionStart")
-        self.assertIn("Active OpenSpec changes: 1.", context)
-        self.assertIn("./tools/openspec.sh list --json", context)
-        self.assertNotIn("alpha", context)
-        self.assertNotIn("old", context)
+        self.assertNotIn("Open long runs", context)
         self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
 
     def test_reports_dedicated_simulator(self):
         result = self.checkout.run("session-start", {"session_id": "s1"}, {"VEYRANDI_SIMULATOR_ID": "ABC"})
-        context = self.context(result)
-        self.assertIn("VEYRANDI_SIMULATOR_ID is set", context)
-        self.assertIn("Active OpenSpec changes: 0.", context)
+        self.assertIn("VEYRANDI_SIMULATOR_ID is set", self.context(result))
 
     def test_large_inventory_keeps_context_bounded_and_environment_warnings(self):
         for index in range(250):
-            (self.checkout.root / "openspec/changes" / f"change-{index}").mkdir(parents=True)
-        self.checkout.write("openspec/changes/archive/old/tasks.md", "- [x] Done\n")
+            self.checkout.write(f".work/run-{index:03}/progress.md", "Goal\n")
         self.checkout.write("project.yml", "name: Veyrandi\n")
         context = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
-        self.assertIn("Active OpenSpec changes: 250.", context)
-        self.assertIn("./tools/openspec.sh list --json", context)
-        self.assertNotIn("change-", context)
+        self.assertIn("Open long runs: run-000, run-001", context)
+        self.assertNotIn("run-249", context)
         self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
         self.assertIn("Swift LSP index is not prepared", context)
         self.assertLess(len(context), 1000)
@@ -291,13 +281,13 @@ class ProjectAndContractEditTests(HookTestCase):
                     "raise SystemExit(1)\n")
         for tool in ("xcrun", "swiftlint", "xcodegen", "actionlint", "zizmor", "plutil"):
             self.checkout.fake_tool("bin/" + tool, sentinel)
-        for tool in ("verify-project.py", "openspec.sh", "verify-skills.py"):
+        for tool in ("verify-project.py", "verify-skills.py"):
             self.checkout.fake_tool("tools/" + tool, sentinel)
         files = {
             "Sources/Core/Loose.swift": "struct Loose {\nlet value = 1\n}  \n",
             "project.yml": "name: Veyrandi  \n",
-            "openspec/changes/alpha/proposal.md": "# Proposal  \n",
-            "openspec/changes/alpha/design.md": "# Design  \n",
+            "docs/specs/alpha.md": "# Alpha  \n",
+            "docs/backlog.md": "# Backlog  \n",
             ".agents/skills/example/SKILL.md": "# Skill  \n",
             "skills-lock.json": "{}  \n",
             ".github/workflows/ci.yml": "name: CI  \n",
@@ -451,7 +441,7 @@ class StopScopeTests(HookTestCase):
 
     def test_todo_in_documentation_is_not_reported(self):
         self.checkout.edit("docs/notes.md", f"Notes\nA bare {MARKER} marker is not allowed in code. Avoid XCTSkip.\n")
-        self.checkout.edit("openspec/changes/alpha/evidence.md", f"Checked {MARKER}, record: .all, and .disabled( rules.\n")
+        self.checkout.edit(".work/alpha/progress.md", f"Checked {MARKER}, record: .all, and .disabled( rules.\n")
         self.assertIsNone(self.output(self.checkout.stop()))
 
     def test_late_finding_in_long_diff_is_reported(self):
@@ -604,28 +594,29 @@ class RegisteredCommandTests(unittest.TestCase):
 
 class RootDetectionTests(HookTestCase):
     def test_project_variable_for_another_checkout_is_ignored(self):
-        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        self.checkout.write(".work/alpha/progress.md", "Goal\n")
         with tempfile.TemporaryDirectory() as other:
             result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(self.checkout.root)},
                                        {"CLAUDE_PROJECT_DIR": other})
-        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
+        self.assertIn("Open long runs: alpha.", self.context(result))
 
     def test_root_comes_from_git_without_project_variable(self):
-        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        self.checkout.write(".work/alpha/progress.md", "Goal\n")
         subdirectory = self.checkout.root / "App"
         subdirectory.mkdir()
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
                                    project_variable=False, cwd=subdirectory)
-        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
+        self.assertIn("Open long runs: alpha.", self.context(result))
 
     def test_nested_session_worktree_is_its_own_root(self):
-        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        self.checkout.write(".work/alpha/progress.md", "Goal\n")
         worktree = self.checkout.root / ".claude/worktrees/feature"
-        (worktree / "openspec/changes/beta").mkdir(parents=True)
-        (worktree / "openspec/changes/gamma").mkdir()
+        for name in ("beta", "gamma"):
+            (worktree / ".work" / name).mkdir(parents=True)
+            (worktree / ".work" / name / "progress.md").write_text("Goal\n")
         subprocess.run(["git", "init", "-q"], cwd=worktree, check=True)
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(worktree)}, cwd=worktree)
-        self.assertIn("Active OpenSpec changes: 2.", self.context(result))
+        self.assertIn("Open long runs: beta, gamma.", self.context(result))
 
 
 class MacScopeTests(HookTestCase):

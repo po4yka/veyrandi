@@ -52,17 +52,18 @@ key only when two strings share one English format, as
 and misses the package catalog. The code uses three paths:
 
 - Shell views: `Text.shell("Add")` in `Sources/VeyrandiUI/Chrome/ShellText.swift`. It reads
-  `VeyrandiTypography.localizationBundle`, which falls back to the main bundle
-  when the package bundle is missing.
+  `Bundle.veyrandiUI`, which falls back to the main bundle when the package
+  bundle is missing. Strings of `VeyrandiPresentation` (the amount text) use
+  `Bundle.presentation`.
 - Summary card views: `Text("…", bundle: .module)`.
 - Strings for an explicit locale, outside a view: `Localizer` in
   `Sources/VeyrandiUI/SummaryCard/Localizer.swift`. It builds a `LocalizedStringResource` with the
   locale and the bundle, because `String(localized:locale:bundle:)` does not
   select the translation by its locale argument.
 
-`VeyrandiTypography.swift` states that `Bundle.module` stops the process when
+`VeyrandiTypography.swift` (in `VeyrandiPresentation`) states that `Bundle.module` stops the process when
 the bundle is missing; the summary card still uses `.module`. Use `Text.shell` or
-`localizationBundle` for new views, and report the difference when you touch
+`Bundle.veyrandiUI` for new views, and report the difference when you touch
 summary card code.
 
 ## Write a string

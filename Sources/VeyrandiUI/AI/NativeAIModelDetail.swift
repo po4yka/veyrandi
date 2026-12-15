@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeAIModelDetail: View {
         let session: NativeAISettingsSession

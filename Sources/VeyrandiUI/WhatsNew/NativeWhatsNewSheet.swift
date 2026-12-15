@@ -2,6 +2,7 @@
     public import Foundation
     public import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeWhatsNewList: View {
         let version: String
@@ -26,7 +27,7 @@
                 }
             }
             .accessibilityIdentifier("native.whatsNew.list")
-            .navigationTitle(Text("What's new in \(version)", bundle: VeyrandiTypography.localizationBundle))
+            .navigationTitle(Text("What's new in \(version)", bundle: Bundle.veyrandiUI))
             .toolbarTitleDisplayMode(.inline)
         }
     }

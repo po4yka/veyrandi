@@ -8,7 +8,7 @@
             lead: AttributeContainer
         ) -> AttributedString {
             var text = AttributedString(
-                localized: phrase, bundle: VeyrandiTypography.localizationBundle, locale: locale)
+                localized: phrase, bundle: Bundle.veyrandiUI, locale: locale)
             text.mergeAttributes(base)
             if let range = text.range(of: value) { text[range].mergeAttributes(lead) }
             return text

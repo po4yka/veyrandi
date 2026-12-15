@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     extension EnvironmentValues {
         @Entry var nativeTripZoom: Namespace.ID?

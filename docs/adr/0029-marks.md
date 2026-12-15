@@ -11,4 +11,4 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Entity marks
 
-- A mark is decoration, and the row names the category. In hidden mode a mark has no color and shows no category. (`Sources/VeyrandiUI/Marks/NativeEntityMark.swift`)
+- A mark is decoration, and the row names the category. In hidden mode a mark has no color and shows no category. (`Sources/VeyrandiPresentation/NativeEntityMark.swift`)

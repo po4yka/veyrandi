@@ -132,8 +132,6 @@ def check_routing(root, names, errors):
         if table[0][0] == "Skill":
             for row in table[2:]:
                 homes.update(CODE.findall(row[0]))
-    openspec = section(text, "OpenSpec integrations") or ""
-    homes.update(token for token in CODE.findall(openspec.strip().split("\n\n")[0]) if token.startswith("openspec-"))
     for name in sorted(names - homes):
         errors.append(f"Unrouted skill: {name}: add it to a skill table in docs/skills.md")
     for token in sorted(homes - names):
@@ -214,21 +212,6 @@ def verify(root):
         elif source["type"] == "local":
             if source.get("author") != "po4yka" or entry["license"] != "PolyForm-Noncommercial-1.0.0":
                 errors.append(f"Invalid local provenance: {name}")
-        elif source["type"] == "generated":
-            generator = source["generator"]
-            manifest = json.loads((root / "package.json").read_text())
-            package_lock = json.loads((root / "package-lock.json").read_text())
-            package = package_lock["packages"].get(f"node_modules/{generator}", {})
-            if manifest["devDependencies"].get(generator) != source["version"]:
-                errors.append(f"Generator dependency differs from provenance: {name}")
-            elif package.get("version") != source["version"] or package.get("integrity") != source["package_integrity"]:
-                errors.append(f"Generator lock differs from provenance: {name}")
-            if generator != "@fission-ai/openspec" or source["profile"] != "core":
-                errors.append(f"Unsupported skill generator: {name}")
-            if not re.fullmatch(r"[0-9a-f]{40}", source["revision"]) or not source["repository"].startswith("https://github.com/"):
-                errors.append(f"Invalid generated source: {name}")
-            if entry["license"] != "MIT" or not (folder / "LICENSE").is_file():
-                errors.append(f"Missing generated skill license: {name}")
         else:
             errors.append(f"Unknown source: {name}")
             continue

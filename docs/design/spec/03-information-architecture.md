@@ -27,6 +27,9 @@ space menu.
 Personal facts open only from Settings › Privacy, not from Analytics
 (owner decision 2026-11-08).
 
+The Mac app shows the same five destinations in the sidebar of its window
+([section 17](17-mac.md#window)).
+
 **Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
 Only the selected item takes the tint (the tab tint decision of section 9); the other
 items stay monochrome. Its rows have no veil (section 9, iPad). When the sidebar is an overlay, as in portrait, a scrim dims
@@ -119,7 +122,7 @@ when opening and returning from source records.
 
 **Design default:** each screen, sheet, and cover answers three questions: what opens
 it, can the person come back to it, and what Back, Close, or the edge swipe does.
-The OpenSpec requirement of the screen gives the answers.
+The spec requirement of the screen gives the answers.
 
 - **Presentation.** A deeper level of the same task is a push. A short task or a
   choice is a sheet with Cancel and a confirm action. A separate task with its own

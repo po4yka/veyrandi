@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeGoalContributionSection: View {
         let source: NativeGoalSource
@@ -73,7 +74,7 @@
                         } label: {
                             Text.shell("Reverse")
                         }
-                        .tint(Color("OverviewNegative", bundle: .module))
+                        .tint(Color("OverviewNegative", bundle: .presentation))
                         Button {
                             open(entry, reversal: false)
                         } label: {

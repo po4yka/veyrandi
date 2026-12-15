@@ -45,7 +45,7 @@ public struct ThinkingOrbStatusRow: View {
     private var cancel: some View {
         if let onCancel {
             Button(action: onCancel) {
-                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                Text("Cancel", bundle: Bundle.veyrandiUI)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum SubscriptionLifecycleChoice: String, CaseIterable {
         case pause = "Pause local renewals", resume = "Resume local renewals"

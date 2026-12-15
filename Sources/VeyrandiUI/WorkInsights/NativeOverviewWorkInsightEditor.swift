@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewWorkInsightEditor: View {
         private enum SaveFailure: Equatable { case validation, save }

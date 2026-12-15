@@ -44,3 +44,4 @@ node_modules/
 
 # Local material that stays out of the repository: artwork, research reports, plans.
 /private/
+/.plans/

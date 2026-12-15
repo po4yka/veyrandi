@@ -5,6 +5,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace

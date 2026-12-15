@@ -1,4 +1,5 @@
 import SwiftUI
+import VeyrandiPresentation
 
 struct ChipMark: TextAttribute {}
 
@@ -7,7 +8,7 @@ struct ChipGlyphMark: TextAttribute {}
 struct PeriodMark: TextAttribute {}
 
 extension Color {
-    static let lumenNeutralFill = Color("ShellSecondaryLabel", bundle: .module).opacity(0.18)
+    static let lumenNeutralFill = Color("ShellSecondaryLabel", bundle: .presentation).opacity(0.18)
 }
 
 struct PeriodRenderer: TextRenderer {

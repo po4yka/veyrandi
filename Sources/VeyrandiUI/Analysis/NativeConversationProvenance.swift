@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 enum NativeAnalysisProvenanceText {
     static func line(records: Int, provider: NativeAIProvider?, say: Localizer) -> String {

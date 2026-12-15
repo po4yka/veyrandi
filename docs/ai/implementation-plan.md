@@ -84,8 +84,8 @@ selected account and model before any user-facing retention claim.
    background opportunities do not guarantee an exact review time.
 
 The order is a candidate sequence, not a release commitment. Each slice needs
-an OpenSpec change with WHEN/THEN scenarios and public test boundaries before
-code, following the [development workflow](../development-workflow.md).
+a spec update with WHEN/THEN scenarios and public test boundaries in the same
+commit as the code, following the [development workflow](../development-workflow.md).
 
 ## Observable states and spending
 

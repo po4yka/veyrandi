@@ -51,14 +51,15 @@ public actor NativeAgentServer {
         do {
             level = try await authorize()
         } catch {
-            return Self.failure(id, -32600, "Not authorized", data: ["reason": .string(error.reason)])
+            return Self.failure(id, -32600, error.message, data: ["reason": .string(error.reason)])
         }
         if method == "initialize" {
             handshake = true
             return Self.success(
                 id,
                 [
-                    "protocolVersion": .string(Self.handshakeRevision(params)), "capabilities": ["tools": [:]],
+                    "protocolVersion": .string(Self.handshakeRevision(params)),
+                    "capabilities": capabilities(modern: false),
                     "serverInfo": serverInfo, "instructions": .string(instructions),
                 ])
         }
@@ -96,7 +97,7 @@ public actor NativeAgentServer {
                 id,
                 Self.complete(
                     [
-                        "supportedVersions": Self.revisions, "capabilities": capabilities,
+                        "supportedVersions": Self.revisions, "capabilities": capabilities(modern: true),
                         "instructions": .string(instructions), "_meta": [Self.serverKey: serverInfo],
                     ], modern: true, cached: true))
         case "ping" where !modern:
@@ -110,20 +111,23 @@ public actor NativeAgentServer {
             }
             let result = await call(tool, arguments: params["arguments"] ?? [:], level: level)
             return Self.success(id, Self.complete(result, modern: modern, cached: false))
-        case "skills/list" where modern, "skills/get" where modern, "resources/list" where modern,
-            "resources/templates/list" where modern, "resources/read" where modern:
-            return guidance(id: id, method: method, params: params)
+        case "skills/list" where modern, "skills/get" where modern, "resources/list", "resources/templates/list",
+            "resources/read":
+            return guidance(id: id, method: method, params: params, modern: modern)
         default:
             return Self.failure(id, -32601, "Method not found")
         }
     }
 
-    private var capabilities: NativeAgentJSON {
+    private func capabilities(modern: Bool) -> NativeAgentJSON {
         guard !skills.isEmpty else { return ["tools": [:]] }
+        guard modern else { return ["tools": [:], "resources": [:]] }
         return ["tools": [:], "resources": [:], "extensions": [NativeAgentSkill.extensionKey: [:]]]
     }
 
-    private func guidance(id: NativeAgentJSON, method: String, params: NativeAgentJSON) -> NativeAgentJSON {
+    private func guidance(id: NativeAgentJSON, method: String, params: NativeAgentJSON, modern: Bool)
+        -> NativeAgentJSON
+    {
         guard !skills.isEmpty else { return Self.failure(id, -32601, "Method not found") }
         let declared: Bool
         if case .object? = params["_meta"]?[Self.capabilitiesKey]?["extensions"]?[NativeAgentSkill.extensionKey] {
@@ -144,12 +148,12 @@ public actor NativeAgentServer {
         case "resources/templates/list":
             fields = ["resourceTemplates": []]
         case "resources/read":
-            guard let skill else { return Self.failure(id, -32602, "Unknown resource") }
+            guard let skill else { return Self.failure(id, modern ? -32602 : -32002, "Unknown resource") }
             fields = ["contents": [skill.contents]]
         default:
             return Self.failure(id, -32601, "Method not found")
         }
-        return Self.success(id, Self.complete(fields, modern: true, cached: true))
+        return Self.success(id, Self.complete(fields, modern: modern, cached: true))
     }
 
     private func call(_ tool: NativeAgentTool, arguments: NativeAgentJSON, level: NativeAgentLevel) async
@@ -201,7 +205,9 @@ public actor NativeAgentServer {
         }
         return .object(result)
     }
+}
 
+extension NativeAgentServer {
     private static func success(_ id: NativeAgentJSON, _ result: NativeAgentJSON) -> NativeAgentJSON {
         ["jsonrpc": "2.0", "id": id, "result": result]
     }

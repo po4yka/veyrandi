@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeMonthStoryHours: Hashable, Sendable, FigureModel {
         let income: ExactRational?
@@ -218,13 +219,13 @@
                 let (earned, spent) = (emphasis(times[0].phrase.shown), emphasis(times[1].phrase.shown))
                 Text(
                     "You earned the equivalent of \(earned) and spent \(spent).",
-                    bundle: VeyrandiTypography.localizationBundle
+                    bundle: Bundle.veyrandiUI
                 )
                 .accessibilityLabel(Self.flowLabel(times, locale: locale))
             } else {
                 Text(
                     "You earned \(span(story.income)) and spent \(span(story.spending)).",
-                    bundle: VeyrandiTypography.localizationBundle)
+                    bundle: Bundle.veyrandiUI)
             }
         }
 
@@ -263,7 +264,7 @@
                     let amount = span(top.amount, time: inTime ? categoryTime(top) : nil)
                     return Text(
                         "\(share) of the spending went to \(chipText): \(amount).",
-                        bundle: VeyrandiTypography.localizationBundle)
+                        bundle: Bundle.veyrandiUI)
                 }
                 NativeStoryShareStrip(categories: Array(categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
@@ -280,7 +281,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 Text(
                     "The busiest week was days \(week.firstDay) to \(week.lastDay), with \(weekSpan(week)).",
-                    bundle: VeyrandiTypography.localizationBundle
+                    bundle: Bundle.veyrandiUI
                 )
                 .modifier(NativeStoryParagraph())
                 NativeStoryWeekColumns(weeks: story.weeks, locale: locale, times: weekHours)

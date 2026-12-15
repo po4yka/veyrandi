@@ -81,7 +81,8 @@ struct NativeAppView: View {
             } else if failed {
                 NativeOpenFailure(
                     isExample: demoAction != nil, reset: resetExample.map { _ in requestExampleReset },
-                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample)
+                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample,
+                    restore: demoAction == nil ? dataRestore : nil)
             } else {
                 ProgressView()
             }
@@ -95,13 +96,13 @@ struct NativeAppView: View {
             if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
         }
         .alert(
-            Text("The change could not be saved. Try again.", bundle: VeyrandiTypography.localizationBundle),
+            Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
             isPresented: $exitFailed
         ) {
-            Button(action: leaveExample) { Text("Retry", bundle: VeyrandiTypography.localizationBundle) }
+            Button(action: leaveExample) { Text("Retry", bundle: Bundle.veyrandiUI) }
             Button(role: .cancel) {
             } label: {
-                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                Text("Cancel", bundle: Bundle.veyrandiUI)
             }
         }
         .privacyCover(state: shell)

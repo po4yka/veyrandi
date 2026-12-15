@@ -3,6 +3,7 @@
     import UniformTypeIdentifiers
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeSpreadsheetPage: View {
         @Environment(NativeLedgerSession.self) private var ledger

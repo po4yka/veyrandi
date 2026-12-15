@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeMonthStoryPage: View {
         let year: Int
@@ -123,7 +124,7 @@
             } else if let date = NativeFinancialDay.display(today) {
                 Text(
                     "Incomplete month, through \(Text(date, format: .dateTime.day().month(.wide))).",
-                    bundle: VeyrandiTypography.localizationBundle)
+                    bundle: Bundle.veyrandiUI)
             }
         }
     }

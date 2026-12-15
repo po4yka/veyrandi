@@ -36,8 +36,8 @@ Kinds of statement in this section: a rule or fact of the repository (checked ag
 | `UITests/NativePreferenceRestartTests.swift` | The UI test `testAppIconChoiceChangesTheIconAndSurvivesRestart`. |
 | `tools/tests/test_repository_rules.py` | The rule `app-icon-set` (function `app_icon_set`) and its tests. |
 | `docs/rules.md` | The row of the rule `app-icon-set`. |
-| `openspec/specs/application-icon/spec.md` | The contract (see [The contract](#the-contract)). |
-| `openspec/changes/archive/` | The archived changes of the icon work (see [OpenSpec flow for an icon change](#openspec-flow-for-an-icon-change)). |
+| `docs/specs/application-icon.md` | The contract (see [The contract](#the-contract)). |
+| Git history | The earlier changes of the icon work (see [Flow for an icon change](#flow-for-an-icon-change)). |
 | `docs/design/spec/03-information-architecture.md`, `docs/design/spec/12-setup-spaces-and-privacy.md`, `docs/design/decision-log.md`, `docs/features/experience/f-080-appearance-options.md` | Documents that state the owner decisions about icons. |
 
 Facts about the three documents, read from the files on 2026-12-06:
@@ -52,7 +52,7 @@ Facts about the three documents, read from the files on 2026-12-06:
 
 ## The contract
 
-The contract is [openspec/specs/application-icon/spec.md](../../../openspec/specs/application-icon/spec.md). The Purpose line reads "the primary Veyrandi app icon, its alternate icons, and the choice between them". These requirements bind each icon change:
+The contract is [docs/specs/application-icon.md](../../specs/application-icon.md). The Purpose line reads "the primary Veyrandi app icon, its alternate icons, and the choice between them". These requirements bind each icon change:
 
 | Requirement | What it demands |
 | --- | --- |
@@ -92,7 +92,7 @@ Tool facts and traps that shaped this design:
 
 Use this procedure for a new alternate icon. The Spindle change followed it. The app is not published, so write no migration and no compatibility code. Name the new icon `<Name>` below (for example `VeyrandiSpindle`).
 
-1. Create an OpenSpec change for the icon (see [OpenSpec flow for an icon change](#openspec-flow-for-an-icon-change)). Record the owner decision in the proposal with the owner words verbatim.
+1. Update `docs/specs/application-icon.md` for the icon (see [Flow for an icon change](#flow-for-an-icon-change)). Record the owner decision in the pull request description with the owner words verbatim.
 2. Create the document `App/<Name>.icon` with `icon.json` and the SVG layers in `Assets/`. Follow [Apple rules, Icon Composer and the renderer](icon-composer.md) and [Drawing technique](technique.md). Give each group light, dark and mono layers.
 3. Export the six appearances at 1024, 180, 120, 87, 60, 40 and 29 px with `ictool` (see [Render command and preview image sets](#render-command-and-preview-image-sets)). Review the 42 images before you continue.
 4. Add the name to `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` of the iOS target in `project.yml`. Separate names with one space. Do not add it to the Mac target.
@@ -103,9 +103,9 @@ Use this procedure for a new alternate icon. The Spindle change followed it. The
 9. Create the preview image set `Sources/VeyrandiUI/Resources/AppIcons.xcassets/<Preview>.imageset` with `Contents.json` that lists the `@2x` and `@3x` files. Copy `Contents.json` from an existing set. Export the Default rendition into it (see [Render command and preview image sets](#render-command-and-preview-image-sets)).
 10. Extend `NativeAppIconSessionTests` with the new system name in `startShowsTheIconOfTheSystem`. The test `eachIconHasItsPreviewImageSet` checks the `Contents.json` of each case automatically.
 11. Extend the loop of `testAppIconChoiceChangesTheIconAndSurvivesRestart` in `UITests/NativePreferenceRestartTests.swift` with the new icon identifier.
-12. Update the documents of the owner decision: `docs/design/spec/03-information-architecture.md` (section "System surfaces"), `docs/design/spec/12-setup-spaces-and-privacy.md`, `docs/design/decision-log.md`, `docs/features/experience/f-080-appearance-options.md` (it says "the first release has two alternate icons"), and item SE-32 of `openspec/changes/implement-open-native-gaps/open-gap-requirements.md`. Update the row of `app-icon-set` in `docs/rules.md` only when the rule changes.
+12. Update the documents of the owner decision: `docs/design/spec/03-information-architecture.md` (section "System surfaces"), `docs/design/spec/12-setup-spaces-and-privacy.md`, `docs/design/decision-log.md`, `docs/features/experience/f-080-appearance-options.md` (it says "the first release has two alternate icons"), and item SE-32 of the change `implement-open-native-gaps` (Git history). Update the row of `app-icon-set` in `docs/rules.md` only when the rule changes.
 13. Run the checks in [Checks](#checks). Capture the Home Screen (see [Home Screen capture on the Simulator](#home-screen-capture-on-the-simulator)).
-14. Write `evidence.md` in the change, then archive it.
+14. Write the evidence in the pull request description.
 
 The rule `app-icon-set` fails when a step is missing. It reads the names in the `alternateName` switch of `NativeAppIcon.swift`. These names must equal the names in the iOS target, and each needs `App/<name>.icon/icon.json`.
 
@@ -127,7 +127,7 @@ Case B, new primary icon with a new name (the steps of the Glass coin change):
 2. Change `ASSETCATALOG_COMPILER_APPICON_NAME` in the iOS target and in the Mac target of `project.yml`. Change the Mac source entry `- path: App/<Old>.icon` too.
 3. Change `tools/ci-source.py` and every message that names the old document.
 4. Run `mise exec -- python3 tools/verify-project.py --write`, then `mise exec -- python3 tools/verify-project.py`.
-5. Run `rg "<Old>"` outside `openspec/`. The result must be empty.
+5. Run `rg "<Old>"`. The result must be empty, except in dated history records.
 6. Update `docs/design/spec/03-information-architecture.md` and `docs/design/decision-log.md`.
 7. The rule `app-icon-set` does not check the primary icon name and does not read `xcconfig` files. Nothing else guards the primary name, so check the built `Info.plist` (see [Checks](#checks)).
 
@@ -160,8 +160,7 @@ Run these checks for an icon change. Report each with the command, the exit code
 
 | Check | Command | What it proves |
 | --- | --- | --- |
-| Change validity | `./tools/openspec.sh validate <change> --strict --no-interactive` | The change artefacts follow the OpenSpec rules. |
-| Specs | `./tools/check-specs.sh` | The specs are consistent. |
+| Specs | `python3 tools/check-specs.py` | The specs have a valid structure and each path that they cover exists. |
 | Project graph | `mise exec -- python3 tools/verify-project.py` (run with `--write` first when `project.yml` changed) | `Veyrandi.xcodeproj` matches `project.yml`. |
 | Repository rules | `python3 -m unittest tools.tests.test_repository_rules` | The rule `app-icon-set`: the iOS target names exactly the alternate names of `NativeAppIcon.swift`, each with `App/<name>.icon/icon.json`. A finding also comes from `INCLUDE_ALL_APPICON_ASSETS` set to YES, `CFBundleAlternateIcons` in `App/*.plist`, or another target that names an alternate icon. |
 | Lint | `./tools/lint.sh` | Style and the other repository rules. |
@@ -208,9 +207,9 @@ Physical device. AGENTS.md lets the owner's connected iPhone 17 Pro Max be used 
 
 ## Evidence a change must record
 
-Write these items in `evidence.md` of the change:
+Write these items in the pull request description:
 
-- The result of the strict OpenSpec validation.
+- The result of `python3 tools/check-specs.py`.
 - The six-appearance `ictool` exports of each changed document, with the size ladder.
 - The built `Info.plist` content and the `assetutil` listing, copied into the evidence. One Spindle check read `Info.plist` once and kept no log.
 - The Home Screen captures in Default, Dark, Clear and Tinted, with the device, the runtime, the wallpaper, the tint and the size.
@@ -219,31 +218,28 @@ Write these items in `evidence.md` of the change:
 - A section "Gaps" that lists what nobody observed.
 - The owner words verbatim, with the date.
 
-Evidence files point to working output under `.local-output/` of a worktree. The worktree goes away after the merge. After the merge of the coin changes, the `ictool` exports, the build logs and the UI test logs were gone. Only the Home Screen captures of 2026-12-06 survived in `.local-output/app-icon/` of the main checkout. Copy the exports to a durable place, or write the key numbers into `evidence.md`, before you remove the worktree.
+Evidence files point to working output under `.local-output/` of a worktree. The worktree goes away after the merge. After the merge of the coin changes, the `ictool` exports, the build logs and the UI test logs were gone. Only the Home Screen captures of 2026-12-06 survived in `.local-output/app-icon/` of the main checkout. Copy the exports to a durable place, or write the key numbers into the pull request description, before you remove the worktree.
 
-## OpenSpec flow for an icon change
+## Flow for an icon change
 
-1. Create the change with `./tools/openspec.sh`. Write the proposal, the design, the delta spec for `application-icon`, and the tasks. Read the proposal "Impact" of an archived change for the list of documents to touch.
-2. Validate: `./tools/openspec.sh validate <change> --strict --no-interactive`.
-3. Implement the tasks. Check each task with a real result.
-4. Write `evidence.md` (see [Evidence a change must record](#evidence-a-change-must-record)).
-5. Archive: `./tools/openspec.sh archive <change-name> --yes`. This updates the canonical spec and keeps the proposal, tasks, design and evidence under `openspec/changes/archive/`. Archive only a completed change. Run `./tools/check-specs.sh` afterwards.
-6. A delta cannot change the Purpose line of a spec. The archive commit edited the Purpose of `openspec/specs/application-icon/spec.md` by hand.
-7. Archive changes of the same capability in order of their dependence. `install-glass-coin-app-icon` was archived before `add-app-icon-choice`.
-8. Keep the in-development warnings of `AGENTS.md`, `README.md` and `CLAUDE.md` equal. A rule checks this.
+1. Update `docs/specs/application-icon.md` in the same commit as the icon documents and the code. Change the Purpose line by hand when the purpose changes.
+2. Implement the steps of the procedure that fits the task. Check each step with a real result.
+3. Open a pull request. Write the evidence in its description (see [Evidence a change must record](#evidence-a-change-must-record)).
+4. Run the checks in [Checks](#checks), including `python3 tools/check-specs.py`.
+5. Keep the in-development warnings of `AGENTS.md`, `README.md` and `CLAUDE.md` equal. A rule checks this.
 
-The archived icon changes, with the directory names:
+The earlier icon changes are in Git history under these names:
 
-| Directory under `openspec/changes/archive/` | Subject |
+| Change | Subject |
 | --- | --- |
-| `2026-10-13-document-iconography-motion` | In-app icons and motion, not the app icon. |
-| `2026-11-02-adopt-waterlemon-icon-workflow` | The 24-style icon workflow of 2026-10. Its skill was removed on 2026-11-30 (commit `45e8d91ea`). |
-| `2026-11-02-integrate-primary-norn-icon` | The Norn 04 primary icon. |
-| `2026-11-02-refine-native-icon-appearances` | Refinement of the six appearances of Norn. |
-| `2026-12-04-open-app-icon-artwork` | The owner made the subject free. |
-| `2026-12-06-install-glass-coin-app-icon` | The Glass coin as primary icon. |
-| `2026-12-06-add-app-icon-choice` | The Plain coin and the choice in Settings. |
-| `2026-12-06-add-spindle-app-icon` | The Spindle. |
+| `document-iconography-motion` | In-app icons and motion, not the app icon. |
+| `adopt-waterlemon-icon-workflow` | The 24-style icon workflow of 2026-10. Its skill was removed on 2026-11-30 (commit `45e8d91ea`). |
+| `integrate-primary-norn-icon` | The Norn 04 primary icon. |
+| `refine-native-icon-appearances` | Refinement of the six appearances of Norn. |
+| `open-app-icon-artwork` | The owner made the subject free. |
+| `install-glass-coin-app-icon` | The Glass coin as primary icon. |
+| `add-app-icon-choice` | The Plain coin and the choice in Settings. |
+| `add-spindle-app-icon` | The Spindle. |
 
 ## Git and pull request practice of the icon work
 

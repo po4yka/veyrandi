@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativeContextCoverColor: String {
         case deep = "CoverDeep"
@@ -11,8 +12,8 @@
 
         func color(_ palette: NativePalette) -> Color {
             Color(
-                ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "") + rawValue, bundle: .module
-            )
+                ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "") + rawValue,
+                bundle: .presentation)
         }
     }
 

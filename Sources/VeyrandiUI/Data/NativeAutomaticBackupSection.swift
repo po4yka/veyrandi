@@ -1,6 +1,7 @@
 #if os(iOS)
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     public extension EnvironmentValues {
         @Entry var nativeAutomaticBackupSession: NativeAutomaticBackupSession?
@@ -57,13 +58,20 @@
                     Text.shell("The change could not be saved. Try again.")
                         .accessibilityIdentifier("native.backup.saveFailed")
                 }
+                if session.settings.enabled, let fileSync, fileSync.needsAttention {
+                    Text.shell("The file in the folder was not updated. Open File sync.")
+                        .accessibilityIdentifier("native.backup.folderFailed")
+                }
             } header: {
                 Text.shell("Backup")
             } footer: {
                 Text.shell(
-                    "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay.")
+                    "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy."
+                )
             }
-            .task { await session.load() }
+            .task {
+                await session.load(); await fileSync?.load()
+            }
         }
 
         @ViewBuilder private var deleteLink: some View {

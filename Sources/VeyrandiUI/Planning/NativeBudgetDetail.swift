@@ -4,6 +4,7 @@
     import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeBudgetDetail: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -69,7 +70,7 @@
         private func terms(_ plan: BudgetPlan) -> some View {
             Section {
                 Text.shell("Expense limit").font(.footnote).foregroundStyle(
-                    Color("ShellSecondaryLabel", bundle: .module))
+                    Color("ShellSecondaryLabel", bundle: .presentation))
                 LabeledContent {
                     Text(verbatim: plan.budget.definition.currency.code).foregroundStyle(Color.primary)
                 } label: {

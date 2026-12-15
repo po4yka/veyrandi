@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeShoppingCheckoutSheet: View {
         let session: NativeLifeSession
@@ -42,7 +43,7 @@
                         if let prepared { reviewRows(prepared) }
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($outcomeFocused)
                             .accessibilityIdentifier("native.life.checkout.error")
                     }

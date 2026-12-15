@@ -3,7 +3,7 @@ set +x
 set -eu
 
 case "${1:-}" in
-    claude) client=(claude mcp add --transport stdio veyrandi) ;;
+    claude) client=(claude mcp add --scope user --transport stdio veyrandi) ;;
     codex) client=(codex mcp add veyrandi) ;;
     *) exit 2 ;;
 esac
@@ -16,4 +16,5 @@ printf '\n' >&2
 grant="$(printf '%s' "$token" | "$executable" register-agent)"
 unset token
 [[ "$grant" =~ ^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$ ]] || exit 1
+[[ "$1" != claude ]] || claude mcp remove --scope user veyrandi >/dev/null 2>&1 || true
 exec "${client[@]}" -- "$executable" mcp --grant "$grant"

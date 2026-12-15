@@ -27,7 +27,7 @@ Also in the tree, from another line of work: the light optics field (`LumenOptic
 ## 2. Principles
 
 1. **Lab code is the evidence, not the product.** A production element is new code in `Sources/VeyrandiUI/DesignSystem`. It takes two things from the lab: the math types that have host tests, and the measured values. It does not take the lab pages, the presets, the launch arguments, or a drawing type that a record calls throwaway.
-2. **One element, one bounded change.** Each element changes the contract of a root, so each gets one OpenSpec change as the [development workflow](../development-workflow.md) states: the rule text of the sections first, then the code, then the evidence. The change replaces the old mark in the same change. The app keeps no second path and no switch between the old mark and the new mark.
+2. **One element, one bounded change.** Each element changes the contract of a root, so each gets one change as the [development workflow](../development-workflow.md) states: the rule text of the sections first, then the code and the spec update in one commit, then the evidence. The change replaces the old mark in the same change. The app keeps no second path and no switch between the old mark and the new mark.
 3. **The shared code comes first.** Four elements are thread bundles. Today each has its own band, its own loop clock, and its own paint. A production element must not copy them a fifth time.
 4. **The lab gets smaller with each element.** When an element ships, its lab variant goes in the same change. One lab page stays for it: the production component with the synthetic presets, for a review and for a measurement.
 5. **A device trace is a gate.** The plan measured that a hitch table alone does not show a lost frame. Each element has the gate values of [section 6](#6-gates-for-each-element) before it replaces a production mark.
@@ -131,7 +131,7 @@ Question 2 (the order) has no answer and needs none: the chip, the day line, and
 
 Step 0, the color of the data spans, is merged (commit `c2147fa5f`). The shared work S1 to S8 is merged also: the hero kit (`LumenHero*.swift`, `LumenThreadPaint.swift`) with the current as its first user. The kit reads the tilt with `moment(at:)` of the light optics responses.
 
-The chip, element 4, is merged on 2026-11-30 (OpenSpec change `replace-sentence-chip-with-light-bead`, archived): a solid disc of the category color with a thin rim of light, round, with no tilt. Gates 1, 2, 3, 6, and 8 hold on the merged tree. Gates 4, 5, and 7 are open: no device trace, no loop cost on a device, and no look of the owner on the device. The owner did not answer yet if the solid disc agrees with the style.
+The chip, element 4, is merged on 2026-11-30 (change `replace-sentence-chip-with-light-bead`, archived): a solid disc of the category color with a thin rim of light, round, with no tilt. Gates 1, 2, 3, 6, and 8 hold on the merged tree. Gates 4, 5, and 7 are open: no device trace, no loop cost on a device, and no look of the owner on the device. The owner did not answer yet if the solid disc agrees with the style.
 
 ## 10. State of the integration (2026-11-30)
 

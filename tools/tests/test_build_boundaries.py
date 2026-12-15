@@ -60,7 +60,7 @@ class BuildBoundaries(unittest.TestCase):
         for file, _ in swift_files(sources):
             text = file.read_text()
             if widget:
-                app_import = "#if !VEYRANDI_WIDGET\n    import VeyrandiUI\n#endif"
+                app_import = "#if !VEYRANDI_WIDGET\n    import VeyrandiPresentation\n    import VeyrandiUI\n#endif"
                 text = text.replace(app_import, "")
             missing = (imported_modules(text) & self.package.keys()) - direct - {name}
             self.assertFalse(missing, f"{name} imports {missing} in {file.relative_to(ROOT)} without a direct edge")

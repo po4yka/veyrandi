@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCaptureFailureText: View {
         let failure: NativeCaptureSession.Failure?
@@ -126,7 +127,7 @@
         let session: NativeCaptureSession
 
         private var bundle: LocalizedStringResource.BundleDescription {
-            .atURL(VeyrandiTypography.localizationBundle.bundleURL)
+            .atURL(Bundle.veyrandiUI.bundleURL)
         }
 
         private var isDocumentRun: Bool { session.source == .receipt || session.source == .document }
@@ -176,7 +177,7 @@
                 Text(localized).font(.body).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("orb.status")
                 Button(action: onCancel) {
-                    Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                    Text("Cancel", bundle: Bundle.veyrandiUI)
                 }
                 .buttonStyle(.bordered).controlSize(.large)
                 .accessibilityIdentifier("orb.cancel")

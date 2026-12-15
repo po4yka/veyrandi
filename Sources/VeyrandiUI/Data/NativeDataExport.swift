@@ -2,6 +2,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     private struct NativeDataExportKey: EnvironmentKey {
         static let defaultValue: NativeDataExportSession? = nil

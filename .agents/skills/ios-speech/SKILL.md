@@ -14,12 +14,11 @@ on-device Speech framework and how to verify it.
 `SpeechCaptureTranscriber` (`Sources/VeyrandiIntegrations/Capture`) captures with
 an `AVAudioEngine` tap and transcribes with `SpeechAnalyzer`; the Voice step is
 `Sources/VeyrandiUI/Capture/NativeCaptureVoiceInput.swift`. `project.yml` has the
-microphone and speech recognition usage descriptions. The archived
-change `openspec/changes/archive/2026-11-03-add-native-assisted-entry/` (`design.md`)
-says that voice capture needs a device and that the Simulator tests do not cover it;
-the active change `openspec/changes/verify-ai-entry-and-providers/` owns that device
-run. The requirement "Native assisted entry methods" in
-`openspec/specs/ledger-models/spec.md` owns the behavior.
+microphone and speech recognition usage descriptions. The change
+`add-native-assisted-entry` (Git history) says that voice capture needs a device and
+that the Simulator tests do not cover it; the item "Verify AI entry and own-key
+providers on devices and live accounts" in `docs/backlog.md` holds that device run. The requirement "Native assisted entry methods" in
+`docs/specs/ledger-models.md` owns the behavior.
 
 ## Owners
 
@@ -35,9 +34,9 @@ Each source owns its rules. Link to them; do not restate them.
 | Cancellation, permission denial, diagnostics content | [Execution and privacy](../../../docs/architecture/execution-and-privacy.md) |
 
 F-014 leaves open: providers, on-device eligibility, languages, retention of
-temporary input, and usage limits. Read the decisions that the archived change
-`openspec/changes/archive/2026-11-03-add-native-assisted-entry/` and the synced spec record. Record each new decision in
-a new OpenSpec change before you implement the parts that depend on it.
+temporary input, and usage limits. Read the decisions in the change
+`add-native-assisted-entry` (Git history) and in the spec. Record each new decision in
+`docs/specs/ledger-models.md` or an ADR before you implement the parts that depend on it.
 
 ## Route
 

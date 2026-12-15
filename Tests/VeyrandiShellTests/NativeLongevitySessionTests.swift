@@ -41,6 +41,7 @@ struct NativeLongevitySessionTests {
         let result = await session.save(profile, now: now, zone: zone)
         #expect(result == nil)
         await session.setBase(base)
+        try #require(!session.model.saveFailed && session.model.profile != nil && session.model.base == base)
         return session
     }
 

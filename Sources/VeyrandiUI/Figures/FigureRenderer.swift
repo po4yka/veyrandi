@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 public struct FigureTime: Hashable, Sendable {
     public let shown: String

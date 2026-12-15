@@ -2,6 +2,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeWorkComparisonLink: View {
         @Environment(\.nativeOverviewContentSession) private var content

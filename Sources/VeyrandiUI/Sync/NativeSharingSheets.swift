@@ -4,6 +4,7 @@
     public import SwiftUI
     import UniformTypeIdentifiers
     public import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeInviteSheet: View {
         let session: NativeSharingSession

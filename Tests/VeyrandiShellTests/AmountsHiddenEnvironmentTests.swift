@@ -1,6 +1,7 @@
 import SwiftUI
 import Testing
 
+import VeyrandiPresentation
 @testable import VeyrandiUI
 
 @Suite("Hidden amounts environment value")

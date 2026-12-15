@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct Localizer {
     let locale: Locale
@@ -47,8 +48,7 @@ struct Localizer {
     }
 
     func spokenMoney(_ money: Money, signed: Bool = false) -> String {
-        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed).presentation(.fullName))
-            .replacingOccurrences(of: "-", with: "\u{2212}", options: .anchored)
+        LumenFigureParts.spoken(money, signed: signed, locale: locale)
     }
 
     func spokenMoney(_ money: Money, estimated: Bool, signed: Bool = false, phrase: Bool = false) -> String {

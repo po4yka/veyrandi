@@ -615,7 +615,7 @@ class PackageCheckCommandTests(unittest.TestCase):
             (root / "tools").mkdir()
             (root / "bin").mkdir()
             shutil.copy(ROOT / "tools/check.sh", root / "tools/check.sh")
-            for name in ("check-specs.sh", "lint.sh"):
+            for name in ("lint.sh",):
                 script = root / "tools" / name
                 script.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
                 script.chmod(0o755)

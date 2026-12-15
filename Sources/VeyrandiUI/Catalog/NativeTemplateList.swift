@@ -2,6 +2,7 @@
     import Foundation
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeTemplateList: View {
         @Environment(NativeLedgerSession.self) private var ledger

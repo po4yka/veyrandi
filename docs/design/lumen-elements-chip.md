@@ -414,7 +414,7 @@ The values are the lab values. `em`, the gem, the glyph, the lit color, and the 
 These four points are proposals. None is built.
 
 1. **The hold on the hero shows what the sentence names.** A press and hold on the current shows the exact amounts today. During the hold, the thread group of the chip category keeps its strength and the other outgoing threads go to 30 %, as the selection rule of the grammar states. The person then sees that the gem and these threads are one thing. Cost: S. It needs one parameter of the current.
-2. **The sentence is the readout of the hero.** A scrub across the outgoing threads selects a category, and the chip and the amount of the sentence change to that category for the time of the scrub. The grammar asks "a caret or a readout" for a selection; the sentence is that readout, and the chip is then a live slot in the full sense. This is product behavior: it needs the rules of sections 4 and 5 and an OpenSpec change. Cost: M.
+2. **The sentence is the readout of the hero.** A scrub across the outgoing threads selects a category, and the chip and the amount of the sentence change to that category for the time of the scrub. The grammar asks "a caret or a readout" for a selection; the sentence is that readout, and the chip is then a live slot in the full sense. This is product behavior: it needs the rules of sections 4 and 5 and a spec update. Cost: M.
 3. **A change is a new cast.** When the category changes, the light goes back into the gem (Fast), the gem turns to its new color through its edge, the light goes out again along the new name (Medium, no bounce), and the name fades. The renderer is `Animatable` and a custom transition drives it, in place of the opacity transition of today. With Reduce Motion the sentence fades as today. The first view has no reveal, as section 4 states. Cost: S to M. The lean and the cast are geometry, so the motion has something to move; look A has only a gradient.
 4. **One language for "this is the subject".** `NativeTitleChip` uses the chip as a page title, where a pill is not correct; the gem with its cast light is. The same form can be the selected row of a legend, such as a row of the spectrum. The rule is then one: where an entity is the subject, it stands in the light of its gem.
 
@@ -689,7 +689,7 @@ One motion with one front. The chip is never empty, and each part follows the sa
 
 ## Part 8. The chip in the app (2026-11-29)
 
-The OpenSpec change `replace-sentence-chip-with-light-bead` puts the chip into each summary sentence. This part states what the app has and where it differs from Parts 5 to 7.
+The change `replace-sentence-chip-with-light-bead` puts the chip into each summary sentence. This part states what the app has and where it differs from Parts 5 to 7.
 
 | Point | In the app | Difference from the lab |
 | --- | --- | --- |
@@ -707,7 +707,7 @@ The OpenSpec change `replace-sentence-chip-with-light-bead` puts the chip into e
 
 Not built: the light that fills the capsule while the hero is held (effect 2 of [6.4](#64-motion)), and the continue rule of an interrupted cast (a second change starts a new cast from the complete chip).
 
-Tests of the built form: `LumenChipMathTests` (the geometry, the mirror, the cast math, the form selection, the kept entry, and the light values against the token source), the Difference card suites of `VeyrandiCardTests` (the sentences with the colon), and nineteen cases of `DifferenceCardSnapshotTests`, of which six are for the chip: Values in dark appearance, a category chip alone at AX3, a right-to-left sentence, a chip with Increase Contrast, a category chip and an account chip with Reduce Transparency, and the middle frame of the cast. No UI test plays the cast: the old sentence is hidden from assistive technology, so the accessibility tree holds only the new sentence from the first frame. The evidence of the build is in the archived change `openspec/changes/archive/2026-11-30-replace-sentence-chip-with-light-bead/evidence.md`.
+Tests of the built form: `LumenChipMathTests` (the geometry, the mirror, the cast math, the form selection, the kept entry, and the light values against the token source), the Difference card suites of `VeyrandiCardTests` (the sentences with the colon), and nineteen cases of `DifferenceCardSnapshotTests`, of which six are for the chip: Values in dark appearance, a category chip alone at AX3, a right-to-left sentence, a chip with Increase Contrast, a category chip and an account chip with Reduce Transparency, and the middle frame of the cast. No UI test plays the cast: the old sentence is hidden from assistive technology, so the accessibility tree holds only the new sentence from the first frame. The evidence of the build is in the change `replace-sentence-chip-with-light-bead` (Git history).
 
 Not verified in the app: a device, a frame measurement of the cast, the cast in the Overview hero (the example book has records in one month, so a period change gives a change of state), the cast in a right-to-left layout, and Reduce Motion on a Simulator.
 

@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewWorkInsightDetail: View {
         @Environment(\.nativeOverviewContentSession) private var content

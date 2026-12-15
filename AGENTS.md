@@ -68,6 +68,7 @@ Load only the sources relevant to that boundary:
 | --- | --- |
 | Setup and commands | `README.md` |
 | Product screens, interaction, appearance, accessibility | `DESIGN.md`; its section map names the file for each topic |
+| A view, a window, a menu, or a command of the Mac app | `docs/design/spec/17-mac.md`; `.agents/skills/macos-readiness/SKILL.md` |
 | The light, the veil, their shaders, Metal, or device motion | `docs/design/overview-visual-foundation.md` (the "Light optics" section owns the direction); `docs/design/light-optics-research.md` for the audit and the verdict of each technique |
 | The app icon: its drawing, Icon Composer documents, alternate icons, or the icon choice | `docs/design/app-icon/README.md`; it maps the rules, the pipeline, the technique, the method, and the history by task |
 | Explore or compare screen designs | `.agents/skills/ios-ui-prototype/SKILL.md`; SwiftUI is the only design source, so make no HTML mockups |
@@ -83,10 +84,10 @@ Load only the sources relevant to that boundary:
 
 ## Specifications and tests
 
-For product behavior or workflow contracts, use `docs/development-workflow.md`
-and the relevant `openspec/specs/` contracts. Reuse one bounded change, validate
-its completed plan before changing behavior, and run OpenSpec through
-`./tools/openspec.sh`. Verify tasks and evidence before archiving.
+Before you change behavior, read the spec in `docs/specs/` whose `paths:` cover
+the files you change. If the behavior changes, update that spec in the same
+commit; planned work lives in `docs/backlog.md`. `docs/development-workflow.md`
+owns the spec format, the backlog, plans, long runs, and ADRs.
 
 `docs/testing.md` owns test value, implementation checks, result reuse, and
 stopping. Select existing coverage before adding tests; skills supply technique,
@@ -141,4 +142,4 @@ Lints, tests, Git hooks, and permission rules enforce the checkable rules;
 [Rules and their checks](docs/rules.md) maps them and lists the review-only rules.
 Checks with their home here: `data-migration`, `obsolete-availability`,
 `console-log`, `log-public-value`, `dev-warning`, `deployment-target`,
-`signing-local`, `openspec-wrapper`, `privacy-reasons`.
+`signing-local`, `privacy-reasons`.

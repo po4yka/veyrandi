@@ -235,7 +235,7 @@ assertions; they do not supply authorization or storage isolation.
 
 ## Evidence boundary
 
-See the OpenSpec change `implement-financial-engines` for tests and observed gates.
+See the change `implement-financial-engines` for tests and observed gates.
 Host tests prove public deterministic rules. Simulator UI, e2e and image tests
 continue to validate the existing shell. These checks do not prove persistence,
 crash recovery, cloud encryption, shared access or live provider behavior.

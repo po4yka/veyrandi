@@ -218,7 +218,7 @@ inventory names the implemented calculation families and their additional inputs
 Unit tests exercise public constructors, relationship checks and pure results,
 including invalid and missing inputs. The implementation change records observed
 red/green cycles, aggregate checks, static analysis and the complete Simulator
-suite in its OpenSpec evidence. Existing UI, e2e and screenshot tests still cover
+suite in its pull request evidence. Existing UI, e2e and screenshot tests still cover
 the shell, not future financial workflows. No physical device, signing, paid
 service or external financial connection is part of this validation.
 

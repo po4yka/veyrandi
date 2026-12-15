@@ -72,8 +72,8 @@ success. A forecast or credit indicator is not lender approval or a guaranteed
 return. Conditional provider routes require a selected eligible provider and
 separate authority; browser and Apple companion paths remain future scope.
 
-Use the approved product/domain/data/security defaults in a bounded OpenSpec
-change. Prove conditional provider access, financial authority and protected
+Use the approved product/domain/data/security defaults with a spec update
+in `docs/specs/`. Prove conditional provider access, financial authority and protected
 transport before activation. Determine the final release subset from acceptance. No target, dependency, service, or payment route
 is enabled by this catalog update.
 

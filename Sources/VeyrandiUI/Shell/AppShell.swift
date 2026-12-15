@@ -3,6 +3,7 @@
     public import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     @MainActor
     public struct AppShell: View {

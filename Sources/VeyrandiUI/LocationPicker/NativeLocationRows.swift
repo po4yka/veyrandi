@@ -4,6 +4,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeLocationCurrentRow: View {
         let off: Bool

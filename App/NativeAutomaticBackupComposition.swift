@@ -26,9 +26,10 @@ enum NativeAutomaticBackupComposition {
         let disk = NativeAutomaticBackupDisk(
             directory: configuration.rootURL.appending(path: "automatic-backups", directoryHint: .isDirectory),
             codes: NativeBackupCodeKeychain())
-        return NativeAutomaticBackupService(store: disk) { instant in
-            try await seal(configuration, at: instant)
-        }
+        return NativeAutomaticBackupService(
+            store: disk, seal: { instant in try await seal(configuration, at: instant) },
+            copyOutside: { await fileSync(configuration).uploadIfDue(calendar: .current) },
+            keptBefore: { try await lastUnopenedRestore(configuration) })
     }
 
     @concurrent
@@ -46,7 +47,21 @@ enum NativeAutomaticBackupComposition {
         return backup
     }
 
+    private static func lastUnopenedRestore(_ configuration: NativeStoreConfiguration) async throws -> Date? {
+        try await configuration.registry().unopenedSpaces().values.max()
+    }
+
+    @MainActor private static var fileSyncs: [URL: NativeFileSyncSession] = [:]
+
     @MainActor static func fileSync(_ configuration: NativeStoreConfiguration) -> NativeFileSyncSession {
+        let root = configuration.rootURL.standardizedFileURL
+        if let session = fileSyncs[root] { return session }
+        let session = makeFileSync(configuration)
+        fileSyncs[root] = session
+        return session
+    }
+
+    @MainActor private static func makeFileSync(_ configuration: NativeStoreConfiguration) -> NativeFileSyncSession {
         let vault: any NativeBackupCodeVault = NativeBackupCodeKeychain()
         let codeID = UUID(uuid: (0x6F, 0x1B, 0x3C, 0x2A, 0, 0, 0x40, 0, 0x80, 0, 0xF1, 0x1E, 0x5C, 0x0D, 0xE0, 0x01))
         return NativeFileSyncSession(
@@ -59,7 +74,8 @@ enum NativeAutomaticBackupComposition {
                         keyMaterial: Data((0..<32).map { _ in UInt8.random(in: 0...255) }))
                     try await vault.save(code, id: codeID)
                     return code
-                }),
+                },
+                keptBefore: { try await lastUnopenedRestore(configuration) }),
             preferences: NativeDevicePreferenceComposition.shared.store, now: Date.init)
     }
 
@@ -81,8 +97,11 @@ enum NativeAutomaticBackupComposition {
     {
         let registry = try await configuration.registry()
         let access = NativeSpaceAccessDisk(root: configuration.rootURL)
-        let books = try await registry.read().books.filter {
-            try access.read(spaceID: $0.spaceID)?.isMember != true
+        let unopened = try await registry.unopenedSpaces()
+        var books: [NativeLocalBook] = []
+        for book in try await registry.read().books where try access.read(spaceID: book.spaceID)?.isMember != true {
+            if unopened[book.spaceID] != nil, try await !opens(book, configuration) { continue }
+            books.append(book)
         }
         guard !books.isEmpty else { throw DomainValidationError.invalidState("no own book") }
         let capture = try await configuration.dataCapture(
@@ -90,6 +109,18 @@ enum NativeAutomaticBackupComposition {
             deliveries: try configuration.deliveryStore())
         return try await capture.service.capture(
             spaceIDs: books.map(\.spaceID), at: instant, format: .protectedBackup)
+    }
+
+    private static func opens(_ book: NativeLocalBook, _ configuration: NativeStoreConfiguration) async throws -> Bool {
+        var selected = configuration
+        selected.selectedBook = book
+        do {
+            _ = try await selected.open()
+            return true
+        } catch {
+            try Task.checkCancellation()
+            return false
+        }
     }
 
     @concurrent static func schedule() async {

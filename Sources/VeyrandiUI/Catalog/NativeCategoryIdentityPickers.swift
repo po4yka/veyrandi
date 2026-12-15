@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeCategoryIdentityPickers: View {
         @Binding var icon: CategoryIcon
@@ -12,7 +13,7 @@
                     Label {
                         Text.shell(icon.nativeTitle)
                     } icon: {
-                        Image(icon.rawValue, bundle: .module)
+                        Image(icon.rawValue, bundle: .presentation)
                     }
                     .tag(icon)
                 }

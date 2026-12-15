@@ -7,14 +7,16 @@ struct NativeLocalRestoreReceiptWire: Codable {
     let canonicalDigest: Data
     let acceptedAt: Date
     let destinations: [NativeLocalDestinationWire]
+    let unopenedSpaceID: UUID?
     init(_ value: NativeLocalRestoreReceipt) {
         operationID = value.operationID; canonicalDigest = value.canonicalDigest; acceptedAt = value.acceptedAt
         destinations = value.destinations.map(NativeLocalDestinationWire.init)
+        unopenedSpaceID = value.unopenedSpaceID?.rawValue
     }
     func value() throws -> NativeLocalRestoreReceipt {
         try .init(
             operationID: operationID, canonicalDigest: canonicalDigest, acceptedAt: acceptedAt,
-            destinations: destinations.map { try $0.value() })
+            destinations: destinations.map { try $0.value() }, unopenedSpaceID: unopenedSpaceID.map { SpaceID($0) })
     }
 }
 

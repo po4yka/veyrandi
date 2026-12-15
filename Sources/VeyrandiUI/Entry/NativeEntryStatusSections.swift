@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiPresentation
 
     struct NativeEntryStatusSections: View {
         let entry: NativeEntrySession
@@ -29,7 +30,7 @@
             if let failure = entry.failure {
                 Section {
                     Text.shell(Self.failureKey(failure))
-                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: Bundle.presentation))
                         .accessibilityIdentifier("native.entry.failure")
                 }
                 .lumenSectionID("native.entry.failure")
