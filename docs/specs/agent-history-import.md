@@ -231,6 +231,11 @@ The check SHALL return, for one import: the row count for each source and month,
 
 After the agent submits an import, the Mac app SHALL show it with its sources, period, row counts, totals for each category and currency, the result of each balance check, and the rows that need attention before the other rows. The person SHALL be able to exclude a row or a source, include a possible duplicate, change the category of a row, approve the included rows, or reject the import. An agent SHALL NOT change a submitted import.
 
+#### Scenario: Review capital snapshots
+
+- **WHEN** an import has capital snapshots
+- **THEN** the review shows each date, currency and supplied value for assets, liabilities and net worth before approval
+
 #### Scenario: Approve a part
 
 - **WHEN** the person excludes one source and approves

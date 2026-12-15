@@ -125,7 +125,21 @@ struct NativeHistoryEvaluation {
         }
     }
 
+    func conflictingOpening(_ row: NativeHistoryRow) -> FinancialDate? {
+        guard let evaluated = states[row.key], case .failed(let issues) = evaluated.state, issues.contains(.opening)
+        else { return nil }
+        return conflictingOpening(evaluated)
+    }
+
     private func opening(_ row: NativeImportRow) -> String {
+        guard let date = conflictingOpening(row) else {
+            return "The account has no opening. History is the period before the opening of its account."
+        }
+        return "The date is on or after the opening of the account on "
+            + "\(NativePersonalAPIRecords.dateText(date)). Add current records with add_records."
+    }
+
+    private func conflictingOpening(_ row: NativeImportRow) -> FinancialDate? {
         let units: [AccountUnit] = [row.account, row.transferAccount].compactMap {
             if case .existing(let unit)? = $0 { unit } else { nil }
         }
@@ -133,15 +147,9 @@ struct NativeHistoryEvaluation {
             let opening = book.openings.first {
                 $0.accountUnit.id == unit.id && $0.metadata.state.hasFinancialEffect
             }
-            guard let opening else {
-                return "The account has no opening. History is the period before the opening of its account."
-            }
-            if let date = row.date, date >= opening.date {
-                return "The date is on or after the opening of the account on "
-                    + "\(NativePersonalAPIRecords.dateText(opening.date)). Add current records with add_records."
-            }
+            if let opening, let date = row.date, date >= opening.date { return opening.date }
         }
-        return "The date is on or after the opening of the account. Add current records with add_records."
+        return nil
     }
 }
 

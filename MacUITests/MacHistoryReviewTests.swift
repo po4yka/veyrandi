@@ -27,6 +27,9 @@ final class MacHistoryReviewTests: XCTestCase {
         for value in ["History import", "Bank 2025", "Phone", "Balance differs by", "No balance check", "Inferred"] {
             XCTAssertTrue(window.staticTexts[value].exists, value)
         }
+        for label in ["Assets", "Liabilities", "Net worth"] {
+            XCTAssertTrue(window.staticTexts[label].exists, label)
+        }
         XCTAssertTrue(window.staticTexts["Card ****1111 Grocer"].exists)
         let digits = NSPredicate(format: "value CONTAINS '41111111'")
         XCTAssertFalse(window.staticTexts.matching(digits).firstMatch.exists)
@@ -38,7 +41,7 @@ final class MacHistoryReviewTests: XCTestCase {
         shoot(window, name: "review")
         window.buttons["Hide book"].click()
         XCTAssertTrue(window.buttons["Show book"].waitForExistence(timeout: 5))
-        for value in ["Grocer", "Bank 2025", "Card ****1111 Grocer", "3 of 4"] {
+        for value in ["Grocer", "Bank 2025", "Card ****1111 Grocer", "3 of 4", "Liabilities"] {
             XCTAssertFalse(window.staticTexts[value].exists, value)
         }
         XCTAssertFalse(amount.exists)

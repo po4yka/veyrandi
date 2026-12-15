@@ -100,8 +100,9 @@ struct MacHistoryReviewSection: View {
             Text("\(review.included) of \(review.rows.count)").monospacedDigit()
         }
         .accessibilityIdentifier("historyIncluded")
-        if review.capital > 0 {
-            LabeledContent("Capital values") { Text(review.capital, format: .number) }
+        if !review.capital.isEmpty {
+            LabeledContent("Capital values") { Text(review.capital.count, format: .number) }
+            ForEach(review.capital, id: \.date) { MacHistoryCapital(snapshot: $0) }
         }
         ForEach(review.sources) { source($0) }
         ForEach(Array(review.totals.enumerated()), id: \.offset) { _, total in
@@ -123,7 +124,7 @@ struct MacHistoryReviewSection: View {
         HStack {
             Button("Approve") { act { try await ledger.approve(content, decision: approval(review)) } }
                 .accessibilityIdentifier("historyApprove")
-                .disabled(reviewed != input || (review.included == 0 && review.capital == 0))
+                .disabled(reviewed != input || (review.included == 0 && review.capital.isEmpty))
             Button("Reject", role: .destructive) { act { try await ledger.reject(content) } }
                 .accessibilityIdentifier("historyReject")
             if reviewed != input { ProgressView().controlSize(.small) }
@@ -198,6 +199,31 @@ struct MacHistoryReviewSection: View {
     ]
 }
 
+private struct MacHistoryCapital: View {
+    let snapshot: NativeHistoryImportReview.Capital
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                MacFinancialDateText(day: snapshot.date)
+                Text(verbatim: snapshot.currency.code)
+            }
+            .font(.subheadline).foregroundStyle(.secondary)
+            if let assets = snapshot.assets {
+                LabeledContent("Assets") { MacMoneyText(money: assets) }
+            }
+            if let liabilities = snapshot.liabilities {
+                LabeledContent("Liabilities") { MacMoneyText(money: liabilities) }
+            }
+            if let netWorth = snapshot.netWorth {
+                LabeledContent("Net worth") { MacMoneyText(money: netWorth) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("historyCapital")
+    }
+}
+
 private struct MacHistoryRow: View {
     let row: NativeHistoryImportReview.Row
     let categories: [NativeHistoryImportReview.Category]
@@ -210,27 +236,7 @@ private struct MacHistoryRow: View {
                 .disabled(row.state == .notAddable || decision.excludedSources.contains(row.source))
                 .accessibilityLabel(Text("Add \(row.payee ?? row.note ?? row.source)"))
                 .accessibilityIdentifier("historyInclude")
-            VStack(alignment: .leading, spacing: 4) {
-                if let name = row.payee ?? row.note { Text(verbatim: name) } else { Text("Record") }
-                HStack(spacing: 8) {
-                    if let date = row.date { MacFinancialDateText(day: date) }
-                    Text(verbatim: row.toAccount.map { "\(row.account) → \($0)" } ?? row.account)
-                    Text(verbatim: row.source)
-                    if row.state == .possibleDuplicate || row.kept {
-                        if let match = row.match {
-                            Text("Possible duplicate of \(match)")
-                        } else {
-                            Text("Possible duplicate")
-                        }
-                    }
-                    if row.includedByAgent { Text("Included by the agent") }
-                    if row.state == .notAddable { Text("Cannot be added") }
-                }
-                .font(.footnote).foregroundStyle(.secondary)
-                if let quote = row.quote {
-                    Text(verbatim: quote).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
+            details
             Spacer()
             if row.kind != "transfer" {
                 if row.categoryInferred { Text("Inferred").font(.footnote).foregroundStyle(.secondary) }
@@ -248,6 +254,38 @@ private struct MacHistoryRow: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("historyRow")
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let name = row.payee ?? row.note { Text(verbatim: name) } else { Text("Record") }
+            HStack(spacing: 8) {
+                if let date = row.date { MacFinancialDateText(day: date) }
+                Text(verbatim: row.toAccount.map { "\(row.account) → \($0)" } ?? row.account)
+                Text(verbatim: row.source)
+                if row.state == .possibleDuplicate || row.kept {
+                    if let match = row.match {
+                        Text("Possible duplicate of \(match)")
+                    } else {
+                        Text("Possible duplicate")
+                    }
+                }
+                if row.includedByAgent { Text("Included by the agent") }
+                if row.state == .notAddable { Text("Cannot be added") }
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+            if let opening = row.conflictingOpening {
+                HStack(spacing: 4) {
+                    Text("Record date must precede the opening date")
+                    MacFinancialDateText(day: opening)
+                }
+                .font(.footnote).foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
+            if let quote = row.quote {
+                Text(verbatim: quote).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }
     }
 
     private var category: Binding<String> {

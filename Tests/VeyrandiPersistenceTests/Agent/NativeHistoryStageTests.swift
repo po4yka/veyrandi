@@ -191,7 +191,17 @@ import VeyrandiPersistence
         let reason = try #require(states[1]["reason"]?.text)
         #expect(reason.contains("2026-09-01") && reason.contains("add_records"))
         try await move(unit, to: FinancialDate(year: 2026, month: 8, day: 1), fixture: fixture)
-        let check = try await NativeAgentFixture.check(server, try #require(reply["importId"]?.text))
+        let id = try #require(reply["importId"]?.text)
+        _ = try await NativeAgentFixture.submit(server, id)
+        let uuid = try #require(UUID(uuidString: id))
+        let content = try #require(try await fixture.book.imports.find(uuid))
+        let review = try NativeHistoryImportReview(
+            content, decision: .init(state: .submitted, resolvedAt: NativeAgentFixture.instant),
+            book: try await fixture.ledger())
+        #expect(review.rows.map(\.state) == [.notAddable, .notAddable])
+        let opening = try FinancialDate(year: 2026, month: 8, day: 1)
+        #expect(review.rows.map(\.conflictingOpening) == [opening, opening])
+        let check = try await NativeAgentFixture.check(server, id)
         let blocked = try #require(check["notIncluded"]?.items)
         #expect(blocked.map { $0["reference"] } == ["before", "moved"])
         #expect(blocked.allSatisfy { $0["reason"]?.text?.contains("2026-08-01") == true })
