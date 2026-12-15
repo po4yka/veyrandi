@@ -1,6 +1,5 @@
 public import Foundation
 public import Observation
-public import VeyrandiApplication
 public import VeyrandiCore
 
 @MainActor
@@ -14,13 +13,14 @@ public final class NativeCurrencySession {
     private let store: any NativeCurrencyStore
     private let feeds: (any NativeRateFeedReader)?
     private let clock: @Sendable () -> Date
+    private var lastRequest: Date?
 
     public init(
         store: any NativeCurrencyStore, feeds: (any NativeRateFeedReader)? = nil, now: @escaping @Sendable () -> Date
     ) {
         self.store = store; self.feeds = feeds; self.clock = now
     }
-    func now() -> Date { clock() }
+    public func now() -> Date { clock() }
     public var hasLoaded: Bool { value != nil }
     public func load() async {
         guard !isLoading, !isSaving else { return }
@@ -75,6 +75,7 @@ public final class NativeCurrencySession {
         }
         isSaving = true
         defer { isSaving = false }
+        lastRequest = now()
         let read: [ExchangeRateBasis]
         do {
             read = try await feeds.latest(state.feed, asOf: today)
@@ -99,10 +100,12 @@ public final class NativeCurrencySession {
         }
     }
 
-    public func refreshIfOld(today: FinancialDate, calendar: Calendar = .current) async {
+    public func refreshIfOld(
+        today: FinancialDate, calendar: Calendar = Calendar(identifier: .gregorian)
+    ) async {
         guard let state = value?.feedState else { return }
-        if let updated = state.checkedAt {
-            let parts = calendar.dateComponents([.year, .month, .day], from: updated)
+        if let last = lastRequest ?? state.checkedAt {
+            let parts = calendar.dateComponents([.year, .month, .day], from: last)
             if parts.year == today.year, parts.month == today.month, parts.day == today.day { return }
         }
         await refreshFeed(today: today)

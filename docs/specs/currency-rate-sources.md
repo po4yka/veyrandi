@@ -5,6 +5,8 @@ paths:
   - Sources/VeyrandiIntegrations/Exchange
   - Sources/VeyrandiUI/CurrencyRates
   - App/NativeRateFeedComposition.swift
+  - Mac/MacCurrencyRates.swift
+  - Sources/VeyrandiApplication/Preferences/NativeCurrencySession.swift
 ---
 # Currency Rate Sources Specification
 
@@ -424,6 +426,22 @@ over a feed rate.
 #### Scenario: Manual wins and Off drops the feed rates
 - **WHEN** a manual rate exists for the same currencies and day as a feed rate, or the person turns the feed off or chooses another bank
 - **THEN** reports use the manual rate, and Off or another bank removes the stored rates of the earlier feed
+
+### Requirement: Rate feed on the Mac
+
+The Settings window of the Mac app SHALL offer the same rate feed with the same disclosure. The feed SHALL be off by default and SHALL belong to this Mac only. While a feed is on, the app SHALL read its bank at most once a day without a request of the person, at launch or when the app becomes active, and on Update now. The agent process SHALL send no request to a bank.
+
+#### Scenario: Turn on a feed on the Mac
+- **WHEN** the person opens the Settings window and chooses a bank
+- **THEN** a confirmation names the bank host and states that no accounts, records or amounts are sent, and the feed starts only after Turn on
+
+#### Scenario: App that stays open overnight
+- **WHEN** a feed is on and the Mac app becomes active on a day with no earlier read
+- **THEN** the app reads the bank one time
+
+#### Scenario: Rates that cannot be saved
+- **WHEN** the bank answers but the app cannot save the rates, and the app becomes active again on the same day
+- **THEN** the app sends no second automatic request
 
 ### Requirement: Latest rate in force on the financial date
 A latest read of a source that publishes its own dates and supports dated reads SHALL give a caller in any time zone the rate in force on the financial date. When the latest table has rows and none is dated on or before the financial date, the read SHALL also request the financial date and SHALL add those rows. Rows dated after the financial date SHALL stay excluded. When a row is dated on or before the financial date, no extra request SHALL be sent.

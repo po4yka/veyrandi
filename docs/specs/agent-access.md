@@ -191,8 +191,27 @@ The report tool SHALL return period totals by category and by account that the a
 
 #### Scenario: Total not available
 
-- **WHEN** a period holds amounts in two currencies and the book holds no rate between them
+- **WHEN** a period holds amounts in two currencies and the app holds no rate between them
 - **THEN** the reply holds no combined total and states that a rate is absent
+
+### Requirement: Reports and plans use the rates of the app
+
+The report tool and the plans tool SHALL convert amounts with the rates that the Mac app holds at the time of the request, and SHALL mark a converted value as estimated. A conversion SHALL use the newest rate that is dated on or before the calculation day, also for an earlier record. When the stored rates cannot be read, the tools SHALL use no rate and SHALL still return the values that need none.
+
+#### Scenario: Two currencies with a rate
+
+- **WHEN** a period holds an amount in USD and the app holds a EUR and USD rate of an earlier date
+- **THEN** a report in EUR holds the combined total and marks it as estimated
+
+#### Scenario: Rate changed while the agent runs
+
+- **WHEN** the person turns on a rate feed while an agent is connected
+- **THEN** the next report of that agent uses the new rates
+
+#### Scenario: No rate feed
+
+- **WHEN** the person never turned on a rate feed
+- **THEN** the tools use no rate and make no rate file
 
 ### Requirement: Plans come from the app calculation
 

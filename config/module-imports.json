@@ -25,6 +25,7 @@
   "files": {
     "Sources/VeyrandiApplication/Access/NativeAccessSession.swift": ["Observation"],
     "Sources/VeyrandiApplication/Automation/NativePersonalAPI.swift": ["Security"],
+    "Sources/VeyrandiApplication/Preferences/NativeCurrencySession.swift": ["Observation"],
     "Sources/VeyrandiApplication/Sync/NativeSyncCare.swift": ["Observation"],
     "Sources/VeyrandiIntegrations/Sync/CryptoKitSyncCrypto.swift": ["CommonCrypto"]
   }

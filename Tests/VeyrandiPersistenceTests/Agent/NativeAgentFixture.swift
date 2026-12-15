@@ -40,12 +40,15 @@ struct NativeAgentFixture {
     }
 
     var book: NativeAgentBook { book(at: Self.instant) }
+    var ratesURL: URL { folder.appending(path: "currency.sqlite") }
 
     func book(at instant: Date) -> NativeAgentBook {
+        let ratesURL = ratesURL
         let today = today
         return NativeAgentBook(
             repository: repository, space: space, grant: grant, agent: "Laptop agent", device: Self.device,
-            proposals: proposals, today: { today }, now: { instant })
+            proposals: proposals, today: { today }, now: { instant },
+            rates: { await NativeAgentRates.stored(at: ratesURL) })
     }
 
     func server(level: NativeAgentLevel = .edit, tools: [NativeAgentTool]? = nil) -> NativeAgentServer {
