@@ -10,24 +10,24 @@
 
         @MainActor init(_ view: some View) throws {
             let renderer = ImageRenderer(content: view.transaction { $0.disablesAnimations = true })
-            renderer.scale = 1
-            guard let image = renderer.cgImage else { throw PresentationRenderError.noImage }
-            width = image.width
-            height = image.height
-            var pixels = [UInt8](repeating: 0, count: width * height * 4)
-            guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { throw PresentationRenderError.noImage }
-            let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
-                guard
+            var bitmap: CGContext?
+            renderer.render { size, draw in
+                let width = Int(ceil(size.width)), height = Int(ceil(size.height))
+                guard let space = CGColorSpace(name: CGColorSpace.sRGB),
                     let context = CGContext(
-                        data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
-                        bytesPerRow: image.width * 4, space: space,
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-                else { return false }
-                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-                return true
+                        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                else { return }
+                context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+                draw(context)
+                bitmap = context
             }
-            guard drawn else { throw PresentationRenderError.noImage }
-            self.pixels = pixels
+            guard let bitmap, let bytes = bitmap.data else { throw PresentationRenderError.noImage }
+            width = bitmap.width
+            height = bitmap.height
+            pixels = withExtendedLifetime(bitmap) { context in
+                Array(UnsafeRawBufferPointer(start: bytes, count: context.bytesPerRow * context.height))
+            }
         }
 
         func alpha(column: Int, row: Int) -> UInt8 { pixels[(row * width + column) * 4 + 3] }
