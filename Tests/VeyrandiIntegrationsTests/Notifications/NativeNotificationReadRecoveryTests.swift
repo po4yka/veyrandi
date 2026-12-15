@@ -11,7 +11,7 @@ struct NativeNotificationReadRecoveryTests {
             dailyLoggingEnabled: true, time: .init(hour: 20, minute: 0), timeZoneID: "UTC")
         let pending = try NativeDailyLoggingSchedule(time: preferences.time, timeZoneID: preferences.timeZoneID)
         let store = ReadRecoveryStore(preferences), callback = NotificationReadCallbackFixture()
-        let clock = NotificationReadDeadlineFixture()
+        let clock = IntegrationDeadlineFixture()
         let center = ReadRecoveryCenter(callback: callback, clock: clock, pending: pending)
         let service = NativeNotificationService(store: store, center: center)
         let first = Task { try await service.read() }
@@ -47,12 +47,12 @@ private actor ReadRecoveryStore: NativeNotificationStore {
 
 private actor ReadRecoveryCenter: NativeNotificationCenter {
     let callback: NotificationReadCallbackFixture
-    let clock: NotificationReadDeadlineFixture
+    let clock: IntegrationDeadlineFixture
     let pending: NativeDailyLoggingSchedule
     var reads = 0
     var commands = 0
     init(
-        callback: NotificationReadCallbackFixture, clock: NotificationReadDeadlineFixture,
+        callback: NotificationReadCallbackFixture, clock: IntegrationDeadlineFixture,
         pending: NativeDailyLoggingSchedule
     ) {
         self.callback = callback; self.clock = clock; self.pending = pending
@@ -62,11 +62,13 @@ private actor ReadRecoveryCenter: NativeNotificationCenter {
         if reads == 1 {
             let _: Int = try await NativeNotificationRead.value(deadline: clock.deadline, start: callback.start)
         }
-        return try await NativeNotificationRead.value { $0(.authorized) }
+        return try await NativeNotificationRead.value(deadline: IntegrationDeadlineFixture().deadline) {
+            $0(.authorized)
+        }
     }
     func pendingDailyLogging() async throws -> NativeDailyLoggingSchedule? {
         let observed = pending
-        return try await NativeNotificationRead.value { $0(observed) }
+        return try await NativeNotificationRead.value(deadline: IntegrationDeadlineFixture().deadline) { $0(observed) }
     }
     func requestAuthorization() -> NativeNotificationAuthorization { commands += 1; return .authorized }
     func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) { commands += 1 }

@@ -31,62 +31,19 @@ final class NotificationReadCallbackFixture: Sendable {
     }
 }
 
-final class NotificationReadDeadlineFixture: Sendable {
-    private struct State {
-        var callback: (@Sendable () -> Void)?
-        var active = false
-        var cancellations = 0
-    }
-    private let state = Mutex(State())
-    private let onSchedule: @Sendable () -> Void
-    private let scheduled = AsyncStream<Void>.makeStream()
-
-    init(onSchedule: @escaping @Sendable () -> Void = {}) { self.onSchedule = onSchedule }
-
-    var active: Bool { state.withLock { $0.active } }
-    var cancellations: Int { state.withLock { $0.cancellations } }
-    var deadline: NativeNotificationReadDeadline {
-        .init { callback in
-            self.state.withLock {
-                $0.callback = callback; $0.active = true
-            }
-            self.onSchedule()
-            self.scheduled.continuation.yield(())
-            return {
-                self.state.withLock {
-                    $0.active = false; $0.cancellations += 1
-                }
-            }
-        }
-    }
-
-    func waitForSchedule() async {
-        var iterator = scheduled.stream.makeAsyncIterator()
-        _ = await iterator.next()
-    }
-
-    func expire() {
-        let callback = state.withLock { $0.callback }
-        callback?()
-    }
-}
-
 final class NotificationReadBlockingFixture: Sendable {
-    private struct State { var ended = false; var safetyExpired = false; var released = false }
+    private struct State { var ended = false; var released = false }
     private let state = Mutex(State())
     private let releaseSignal = DispatchSemaphore(value: 0)
     private let began = AsyncStream<Void>.makeStream()
     private let ended = AsyncStream<Void>.makeStream()
 
     var isBlocked: Bool { state.withLock { !$0.ended } }
-    var safetyExpired: Bool { state.withLock { $0.safetyExpired } }
 
     func start(_ reply: @escaping @Sendable (Int) -> Void) {
         began.continuation.yield(())
-        let expired = releaseSignal.wait(timeout: .now() + .seconds(5)) == .timedOut
-        state.withLock {
-            $0.ended = true; $0.safetyExpired = expired
-        }
+        releaseSignal.wait()
+        state.withLock { $0.ended = true }
         ended.continuation.yield(())
         reply(7)
     }

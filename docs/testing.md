@@ -55,7 +55,10 @@ returns. A gate waits on an `AsyncStream`, which ends when the task is
 cancelled. The test has a `.timeLimit`, so a gate signal that does not come
 fails the test. A wait on a task value or on a continuation in product code does
 not end on cancellation. The `time-in-test` lint of `deslop-please` finds a
-sleep or a read of the real clock in a test.
+sleep or a read of the real clock in a test. A product timeout in Integrations
+takes an `IntegrationDeadline`, and a test passes an `IntegrationDeadlineFixture`
+that expires only when the test calls `expire()`. A real timer, such as a
+`URLSession` timeout, cannot time out a test on a busy machine.
 
 A test fixes each calendar, time zone, and locale that its expected value
 depends on: `Calendar(identifier: .gregorian)` with a set `timeZone`, a
