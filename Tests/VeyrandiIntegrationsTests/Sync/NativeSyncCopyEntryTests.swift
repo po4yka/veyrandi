@@ -226,7 +226,8 @@ struct NativeSyncVaultTests {
         let carried = try (0..<10).map { _ in try NativeSyncParentKey(salt: random(), key: random()) }
         return vault.enter(
             .init(
-                salt: salt, sealed: random(), entered: Date(), parentKey: try crypto.parentKey(of: kit, salt: salt),
+                account: "account-a", salt: salt, sealed: random(), entered: Date(),
+                parentKey: try crypto.parentKey(of: kit, salt: salt),
                 carried: carried),
             key: try crypto.newKey(), kit: kit, kitMark: crypto.kitMark(of: kit))
     }

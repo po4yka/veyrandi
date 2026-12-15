@@ -544,6 +544,11 @@ A locally accepted command above the inline field limit SHALL sync as a complete
 ### Requirement: Delete only the reviewed cloud copy
 Every destructive request and its confirmation SHALL refer to the original account and physical copy generation.
 
+#### Scenario: A join stops after the device saves the new key
+- **WHEN** a device joins a new copy but cannot update the separate deletion target
+- **THEN** a deletion uses the account and generation saved with the new key
+- **AND** the next sync repairs the separate target only in that account
+
 #### Scenario: Replacement and account change
 - **WHEN** a device retries or checks a deletion after another device creates a replacement or the person changes account
 - **THEN** the replacement survives and absence on a different account cannot confirm deletion

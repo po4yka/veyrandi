@@ -47,7 +47,7 @@ public actor NativeSyncEngine {
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let record = try services.crypto.seal(key, epoch: 1, with: kit)
         let zone = try enrollment.newZoneRecord(key: key, kit: kit, salt: record.salt, vault: previous)
-        try await enrollment.enter(zone, key: key, kit: kit, turnOn: record)
+        try await enrollment.enter(zone, key: key, kit: kit, account: account, turnOn: record)
         for attempt in 1...NativeSyncServices.keySaveLimit {
             do {
                 try await services.transport.saveAccountKeyRecord(

@@ -105,6 +105,10 @@ public actor NativeSyncCopyDeletionService {
         guard try await services.keys.pendingRemoval(spaceID: spaceID)?.stepSixStarted != true else {
             throw NativeSyncCopyFailure.waiting
         }
+        if let vault = try await services.keys.vault(spaceID: spaceID), let copy = vault.lastCopy {
+            guard !vault.turningOn else { throw NativeSyncCopyFailure.waiting }
+            return copy.target
+        }
         if let enrolled = try await services.state.copyTarget(spaceID: spaceID) { return enrolled }
         guard let account = try await services.transport.accountIdentity(),
             let record = try await services.transport.accountKeyRecord(spaceID: spaceID)?.activeKey,

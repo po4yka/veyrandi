@@ -67,7 +67,10 @@ extension NativeSyncEngine {
             try await removal.endUnfinished(pending)
         }
         let previous = try await services.state.read(spaceID: spaceID)
-        try await enrollment.enter(candidate.zone, key: candidate.key, kit: candidate.kit)
+        guard try await services.transport.accountIdentity() == account else {
+            throw NativeSyncError.accountUnavailable
+        }
+        try await enrollment.enter(candidate.zone, key: candidate.key, kit: candidate.kit, account: account)
         try await services.state.save(restartedState(salt: candidate.zone.salt, from: previous), spaceID: spaceID)
         try await enrollment.remember(generation: candidate.zone.generation, account: account)
         await exchange.announceNow()

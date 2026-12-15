@@ -96,6 +96,46 @@ struct NativeSyncRemovalRecoveryTests {
         #expect(await cloud.zoneSalts(spaceID: space).isEmpty)
     }
 
+    @Test(arguments: [false, true])
+    func interruptedJoinBindsDeletionToTheEnteredCopy(syncFirst: Bool) async throws {
+        let (all, _) = try await base.devices(3)
+        defer { all.forEach { $0.remove() } }
+        let device = all[2]
+        let (kit, _) = try await base.remove([all[1]], on: all[0])
+        let folder = device.directory.appending(path: "sync")
+        let file = folder.appending(path: space.rawValue.uuidString + ".copy")
+        let backup = folder.appending(path: "saved-copy")
+        let files = FileManager.default
+        try files.moveItem(at: file, to: backup)
+        try files.createDirectory(at: file, withIntermediateDirectories: false)
+        await #expect(throws: CocoaError.self) { _ = try await device.engine.enterCopy(.kit(kit.kit)) }
+        try files.removeItem(at: file)
+        try files.moveItem(at: backup, to: file)
+        let generation = try #require(await cloud.key?.generation)
+        let target = NativeCloudCopyTarget(account: "account-a", generation: generation)
+        #expect(try await device.state.copyTarget(spaceID: space) != target)
+        if syncFirst {
+            await cloud.signIn("account-b")
+            await #expect(throws: NativeSyncError.accountUnavailable) { _ = try await device.engine.sync() }
+            #expect(try await device.state.copyTarget(spaceID: space) != target)
+            await cloud.signIn("account-a")
+            _ = try await device.engine.sync(at: base.at(300))
+            #expect(try await device.state.copyTarget(spaceID: space) == target)
+        }
+        let service = NativeSyncCopyDeletionService(
+            services: .init(
+                transport: cloud, keys: device.keys, state: device.state,
+                store: NativeSyncCopyDeletionDisk(root: device.directory)))
+        let receipt = try NativeLocalBookDeletionReceipt(
+            operationID: UUID(), canonicalDigest: Data(repeating: 1, count: 32), deletedSpaceID: space,
+            deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil, acceptedAt: base.at(400))
+        let deletion = try await service.begin(
+            operationID: receipt.operationID, spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: true)
+        #expect(deletion.target == target)
+        #expect(try await service.deleteCloudCopy(receipt)?.iCloud == .confirmed)
+        #expect(await cloud.zoneSalts(spaceID: space).isEmpty)
+    }
+
     @Test func oldZoneThatWasNotDeletedIsDeletedAtTheNextSync() async throws {
         let (all, _) = try await base.devices(3)
         defer { all.forEach { $0.remove() } }
