@@ -1263,6 +1263,16 @@
         }
       }
     },
+    "Record date must precede the opening date": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата записи должна быть раньше даты открытия"
+          }
+        }
+      }
+    },
     "Recovery kit from the other device": {
       "localizations": {
         "ru": {

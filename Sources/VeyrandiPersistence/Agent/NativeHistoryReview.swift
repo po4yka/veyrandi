@@ -140,20 +140,16 @@ extension NativeHistoryImportStore {
         }
         guard !pending.isEmpty else { return nil }
         let operations: [LedgerCommandOperation] = try pending.map { value in
-            guard let date = NativeAgentValue.day(value.date) else {
-                throw DomainValidationError.invalidState("capital date")
-            }
-            let currency = try Currency(code: value.currency)
-            let money = { (text: String?) throws -> Money? in try text.map { try Money($0, currency: currency) } }
+            let capital = try NativeHistoryImportReview.Capital(value)
             return .capitalSnapshot(
                 try CapitalSnapshot(
                     id: EntityID(
                         NativeImportCommand.capitalID(
                             space: book.spaceID, importID: content.header.id,
-                            key: NativePersonalAPIRecords.dateText(date))),
-                    metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: date,
-                    origin: .imported, currency: currency, assets: try money(value.assets),
-                    liabilities: try money(value.liabilities), netWorth: try money(value.netWorth), estimates: .exact))
+                            key: NativePersonalAPIRecords.dateText(capital.date))),
+                    metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: capital.date,
+                    origin: .imported, currency: capital.currency, assets: capital.assets,
+                    liabilities: capital.liabilities, netWorth: capital.netWorth, estimates: .exact))
         }
         let figures = pending.flatMap { value in
             [value.date, value.currency, value.assets ?? "", value.liabilities ?? "", value.netWorth ?? ""]

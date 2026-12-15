@@ -164,6 +164,8 @@ def stage_history(executable, book, fifo):
              "openingBalance": "100.00", "closingBalance": "40.00"},
             {"label": "Phone", "kind": "message", "account": account},
         ],
+        "capital": [{"date": "2025-05-31", "currency": currency, "assets": "980", "liabilities": "200",
+                     "netWorth": "780"}],
         "rows": rows,
     })["result"]["structuredContent"]
     if [row["state"] for row in staged["rows"]] != ["staged", "staged", "possibleDuplicate", "staged"]:
