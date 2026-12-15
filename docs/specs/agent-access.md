@@ -18,7 +18,7 @@ Let a local agent that the person starts on the Mac read the personal book and p
 
 ### Requirement: Local agent endpoint without a network listener
 
-The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes.
+The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes. Only a line feed SHALL end an input message.
 
 #### Scenario: Agent starts the server
 
@@ -31,6 +31,11 @@ The Mac app SHALL serve the Model Context Protocol on the standard input and out
 - **WHEN** the server writes a diagnostic message while it handles a request
 - **THEN** the message goes to standard error
 - **AND** each line of standard output is one protocol message
+
+#### Scenario: Unicode line separator in a message
+
+- **WHEN** a request holds U+2028, U+2029, or U+0085 in a text value
+- **THEN** the server reads the request as one message and replies to its identifier
 
 #### Scenario: Input closes
 
