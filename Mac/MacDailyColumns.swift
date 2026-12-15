@@ -98,7 +98,7 @@ struct MacDailyColumns: View {
             if active {
                 RuleMark(x: position).lineStyle(.init(lineWidth: 1)).foregroundStyle(Lumen.secondaryInk)
             }
-            BarMark(x: position, y: .value("Spending", min(value, upper)), width: .ratio(0.62))
+            column(at: point.center, value: min(value, upper))
                 .cornerRadius(Lumen.barRadius)
                 .foregroundStyle(active ? Color.accentColor : ink.opacity(focus == nil ? 1 : 0.4))
             if value > upper {
@@ -116,9 +116,16 @@ struct MacDailyColumns: View {
             RuleMark(x: position, yStart: .value("Start", 0.0), yEnd: .value("End", upper))
                 .lineStyle(.init(lineWidth: 1, dash: [4, 4])).foregroundStyle(Lumen.secondaryInk)
         } else {
-            BarMark(x: position, y: .value("Future", upper * 0.06), width: .ratio(0.62))
+            column(at: point.center, value: upper * 0.06)
                 .cornerRadius(Lumen.barRadius).foregroundStyle(track)
         }
+    }
+
+    private func column(at center: Double, value: Double) -> RectangleMark {
+        let halfWidth = 0.31
+        return RectangleMark(
+            xStart: .value("Day", center - halfWidth), xEnd: .value("Day", center + halfWidth),
+            yStart: .value("Spending", min(value, 0)), yEnd: .value("Spending", max(value, 0)))
     }
 
     private func controls(_ points: [Point]) -> some View {
