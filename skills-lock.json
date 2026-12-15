@@ -378,14 +378,14 @@
     },
     "macos-readiness": {
       "files_sha256": {
-        "SKILL.md": "8ed00e7c53fe5623099f33a2aaa70a26a1f38deb0d257b3e54c316add50bd532"
+        "SKILL.md": "721379dcb83f73b436b28166aa3a644fbbb88be87725add31422b259e9b0ea08"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "f2f8f95b2f1c87d73c8f89c0574335e5ef11f0607fba452685cc0f3c3f41f6b3"
+      "tree_sha256": "b99f5cb0a40183cc8e9e46d9a5312a28b5f5a9787e9e5d2912f0841735c69a03"
     },
     "ios-charts": {
       "files_sha256": {
