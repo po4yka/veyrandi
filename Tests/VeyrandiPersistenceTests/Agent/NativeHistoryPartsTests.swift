@@ -197,9 +197,10 @@ import VeyrandiCore
             storeURL: fixture.folder.appending(path: "ledger.sqlite"), spaceID: fixture.space,
             localOwner: LocalIdentity(id: principal, displayName: "Local owner"),
             commitObserver: { if $0 == failure { throw CocoaError(.fileWriteUnknown) } }, clock: { clock.read() })
-        await #expect(throws: CocoaError.self) {
+        let result = await #expect(throws: NativeAgentToolError.self) {
             try await store.remove(uuid, repository: interrupted, device: NativeAgentFixture.device, at: instant)
         }
+        #expect(result?.code == .unavailable)
         if interruption == "purged" {
             let entry = try #require(try await fixture.ledger().trash.first)
             clock.advance(to: entry.group.purgeAfter.addingTimeInterval(1))
