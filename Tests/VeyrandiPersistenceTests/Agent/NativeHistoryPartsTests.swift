@@ -147,11 +147,14 @@ import VeyrandiCore
         let store = fixture.book.imports
         try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
         let read = try await fixture.repository.read(spaceID: fixture.space)
+        let cached = try #require(try await store.summaries(book: fixture.space.rawValue).first)
+        #expect(cached.state == .removed)
         let group = try #require(read.ledger.trash.first?.group)
         let restore = try NativeRecordActions.restore(
             .init(spaceID: fixture.space, id: group.id), book: read.ledger, deviceID: NativeAgentFixture.device,
             operationID: UUID(), at: instant)
-        _ = try await fixture.repository.commit(restore, expectedBasis: read.basis, at: instant)
+        let restored = try await fixture.repository.commit(restore, expectedBasis: read.basis, at: instant)
+        #expect(cached.current(in: restored.read.ledger).state == .added)
         #expect(try await store.find(id)?.state == .added)
         #expect(try await store.summaries(book: fixture.space.rawValue).first?.state == .added)
         try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
@@ -160,6 +163,71 @@ import VeyrandiCore
         #expect(removed.trash.count == 1)
         #expect(removed.capital.snapshots.isEmpty)
         #expect(!removed.events.contains { $0.metadata.state.hasFinancialEffect })
+    }
+
+    @Test(arguments: ["before", "committed", "purged"])
+    func interruptedRemovalChecksTheLedgerBeforeReturningHistory(_ interruption: String) async throws {
+        let instant = NativeAgentFixture.instant
+        let clock = ConnectorTestClock(instant)
+        let fixture = try NativeAgentFixture(clock: { clock.read() })
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let server = fixture.historian()
+        let staged = try #require(
+            try await NativeAgentFixture.stage(
+                server,
+                [
+                    "sources": [NativeAgentFixture.source(account: cash)],
+                    "rows": [NativeAgentFixture.line("one", account: cash)],
+                    "capital": [["date": "2024-12-31", "currency": "EUR", "netWorth": "12400"]],
+                ]
+            ).value)
+        let id = try #require(staged["importId"]?.text)
+        let uuid = try #require(UUID(uuidString: id))
+        _ = try await NativeAgentFixture.submit(server, id)
+        let store = fixture.book.imports
+        try await store.approve(
+            uuid, decision: .init(state: .approved, resolvedAt: instant),
+            repository: fixture.repository, device: NativeAgentFixture.device)
+        let partial = interruption == "committed"
+        try await store.add(uuid, repository: fixture.repository, limit: partial ? 1 : nil)
+        let principal = try await fixture.repository.read(spaceID: fixture.space).basis.principal
+        let failure: LedgerCommitStage = interruption == "before" ? .beforeSave : .afterSaveBeforeAcknowledgement
+        let interrupted = try SwiftDataLedgerRepository(
+            storeURL: fixture.folder.appending(path: "ledger.sqlite"), spaceID: fixture.space,
+            localOwner: LocalIdentity(id: principal, displayName: "Local owner"),
+            commitObserver: { if $0 == failure { throw CocoaError(.fileWriteUnknown) } }, clock: { clock.read() })
+        await #expect(throws: CocoaError.self) {
+            try await store.remove(uuid, repository: interrupted, device: NativeAgentFixture.device, at: instant)
+        }
+        if interruption == "purged" {
+            let entry = try #require(try await fixture.ledger().trash.first)
+            clock.advance(to: entry.group.purgeAfter.addingTimeInterval(1))
+            #expect(try await fixture.ledger().trash.isEmpty)
+        }
+        let reopened = fixture.book.imports
+        if interruption == "before" {
+            let available = try #require(try await reopened.find(uuid))
+            #expect(available.state == .added)
+            #expect(available.rows.count == 1)
+            #expect(available.capital.count == 1)
+            #expect(try reopened.part(0, in: uuid) != nil)
+            try await reopened.remove(
+                uuid, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
+        } else {
+            let reply = try await NativeAgentFixture.check(server, id)
+            #expect(reply["state"] == "removed")
+            #expect(reply["capital"]?.items?.isEmpty == true)
+            #expect(reply["notIncluded"]?.items?.isEmpty == true)
+            #expect(reply["totals"]?.items?.isEmpty == true)
+        }
+        let removed = try #require(try await reopened.find(uuid))
+        #expect(removed.state == .removed)
+        #expect(removed.rows.isEmpty)
+        #expect(removed.capital.isEmpty)
+        #expect(removed.header.sources.isEmpty)
+        #expect(try reopened.part(0, in: uuid) == nil)
+        #expect(try reopened.part(1, in: uuid) == nil)
     }
 
     @Test func anApprovalNeedsAKnownSubmittedImport() async throws {

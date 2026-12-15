@@ -45,7 +45,7 @@ public struct NativeHistoryImportStore: Sendable {
 
     public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
         try await access { () throws -> NativeHistoryContent? in
-            guard let stored = try content(id) else { return nil }
+            guard let stored = try await content(id) else { return nil }
             return try await current([stored]).first
         }
     }
@@ -89,17 +89,21 @@ public struct NativeHistoryImportStore: Sendable {
         }
     }
 
-    func entries(book: UUID, resolvedRows: Bool = true) throws -> [NativeHistoryContent] {
+    func entries(book: UUID, resolvedRows: Bool = true) async throws -> [NativeHistoryContent] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        return try names.compactMap(UUID.init(uuidString:)).compactMap { try content($0, resolvedRows: resolvedRows) }
-            .filter { $0.header.book == book }
-            .sorted { ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString) }
+        var items: [NativeHistoryContent] = []
+        for id in names.compactMap(UUID.init(uuidString:)) {
+            if let value = try await content(id, book: book, resolvedRows: resolvedRows) { items.append(value) }
+        }
+        return items.sorted {
+            ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString)
+        }
     }
 
-    func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
-        guard var header = try header(id) else { return nil }
-        let decision = try decision(id)
+    func content(_ id: UUID, book: UUID? = nil, resolvedRows: Bool = true) async throws -> NativeHistoryContent? {
+        guard var header = try header(id), book == nil || header.book == book else { return nil }
+        let decision = try await resolvedDecision(header)
         if decision?.state == .removed { try discardPayload(&header) }
         let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
@@ -196,6 +200,25 @@ public struct NativeHistoryImportStore: Sendable {
         values.isExcludedFromBackup = true
         var target = url
         try target.setResourceValues(values)
+    }
+}
+
+extension NativeHistoryImportStore {
+    private func resolvedDecision(_ header: NativeHistoryImport) async throws -> NativeHistoryDecision? {
+        let stored = try decision(header.id)
+        guard var result = stored, let operation = result.pendingRemoval else { return stored }
+        guard let ledger = try await readBook(SpaceID(header.book)), ledger.spaceID.rawValue == header.book else {
+            throw DomainValidationError.scopeMismatch
+        }
+        if let receipt = ledger.receipt(for: operation), case .committed = receipt.result.outcome {
+            result = NativeHistoryDecision(state: .removed, resolvedAt: receipt.result.metadata.createdAt)
+        } else if ledger.execution.purgedOperationIDs.contains(operation) {
+            result = NativeHistoryDecision(state: .removed, resolvedAt: now())
+        } else {
+            result.pendingRemoval = nil
+        }
+        try save(result, in: header.id)
+        return result
     }
 }
 

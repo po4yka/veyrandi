@@ -46,7 +46,7 @@ public enum NativeHistoryTools {
             let instant = book.now()
             let reply = try await store.access { () throws -> NativeAgentJSON in
                 try store.requireActiveGrant(book.grant, for: book.space.rawValue)
-                let content = try owned(store.content(id), book: book)
+                let content = try await owned(store.content(id), book: book)
                 var header = content.header
                 switch content.state {
                 case .submitted: break

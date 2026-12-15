@@ -324,7 +324,7 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 
 - **WHEN** the person restores the records or capital snapshots of a removed import
 - **THEN** the Mac review and the agent list show the import as added
-- **AND** the person can remove the restored group again
+- **AND** the person can remove the restored group again in the same Mac window without a restart
 
 #### Scenario: Remove imported capital
 
@@ -339,6 +339,13 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **WHEN** the app removes an import
 - **THEN** it deletes the staged rows, capital values, source details, review choices and saved commands
 - **AND** the import list keeps the removal status while the trash group holds the data for restore
+
+#### Scenario: The app stops during removal
+
+- **WHEN** the app reopens an import after an interrupted removal
+- **THEN** it checks the removal operation in the book before it reads the staged data
+- **AND** a committed removal clears the local copies even if the trash group has expired
+- **AND** an operation that did not commit leaves the import and its saved commands available
 
 #### Scenario: Removed import in analytics
 

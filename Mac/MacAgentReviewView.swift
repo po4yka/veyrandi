@@ -30,7 +30,8 @@ struct MacAgentReviewView: View {
                     if failed { Text("The change could not be saved.") }
                     if let read = ledger.read {
                         ForEach(imports, id: \.header.id) { content in
-                            MacHistoryReviewSection(ledger: ledger, content: content, read: read)
+                            MacHistoryReviewSection(
+                                ledger: ledger, content: content.current(in: read.ledger), read: read)
                         }
                     }
                     ForEach(proposals) { proposal in
