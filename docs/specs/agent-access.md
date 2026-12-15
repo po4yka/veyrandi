@@ -18,7 +18,7 @@ Let a local agent that the person starts on the Mac read the personal book and p
 
 ### Requirement: Local agent endpoint without a network listener
 
-The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes.
+The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes. Only a line feed SHALL end an input message.
 
 #### Scenario: Agent starts the server
 
@@ -31,6 +31,11 @@ The Mac app SHALL serve the Model Context Protocol on the standard input and out
 - **WHEN** the server writes a diagnostic message while it handles a request
 - **THEN** the message goes to standard error
 - **AND** each line of standard output is one protocol message
+
+#### Scenario: Unicode line separator in a message
+
+- **WHEN** a request holds U+2028, U+2029, or U+0085 in a text value
+- **THEN** the server reads the request as one message and replies to its identifier
 
 #### Scenario: Input closes
 
@@ -77,7 +82,7 @@ On revision 2026-07-28 each result SHALL hold a result type. The discover result
 
 ### Requirement: Grant token on each request
 
-The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason and SHALL contain no book data.
+The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason, SHALL state the cause and the next step of the person in its message, and SHALL contain no book data.
 
 #### Scenario: Valid token
 
@@ -99,6 +104,7 @@ The server SHALL authorize each request with a token from the process environmen
 
 - **WHEN** a grant expires after the first request of an agent
 - **THEN** the next request fails and names the expiry
+- **AND** the message tells the person to make a new token and connect the client again
 
 ### Requirement: A grant reaches one book
 
@@ -531,7 +537,7 @@ The server SHALL NOT return or change a credential, an encryption key, a grant, 
 
 ### Requirement: Bookkeeping guidance for the agent
 
-The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest.
+The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest. On each revision the server SHALL offer each skill file as a resource, and the instructions SHALL name the address of each file.
 
 #### Scenario: Client with the Skills extension
 
@@ -544,6 +550,12 @@ The discover and initialize replies SHALL hold instructions that state the amoun
 - **WHEN** a client that does not declare the Skills extension sends a discover request
 - **THEN** the reply holds the instructions
 - **AND** a skill list request from that client fails
+
+#### Scenario: Client on a handshake revision
+
+- **WHEN** a client that started with an initialize request lists the resources
+- **THEN** the reply holds the bookkeeping and history import files
+- **AND** a read of each file returns its full text
 
 ### Requirement: Grant page on the Mac
 

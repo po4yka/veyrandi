@@ -17,6 +17,23 @@ public enum NativeAgentEffect: Hashable, Sendable {
 public struct NativeAgentRefusal: Error, Hashable, Sendable {
     public let reason: String
     public init(reason: String) { self.reason = reason }
+
+    var message: String {
+        let renew = "Make a new token in Agent access in Veyrandi and connect this client again."
+        return switch reason {
+        case "token-absent": "This connection has no Veyrandi token. \(renew)"
+        case "token-expired": "The Veyrandi token of this connection expired. \(renew)"
+        case "token-revoked": "The Veyrandi token of this connection was revoked. \(renew)"
+        case "token-unknown":
+            "Veyrandi did not find this token or could not read it. Unlock the Mac and restart this connection. "
+                + "If the error stays: \(renew)"
+        case "book-absent": "The book of this token is not on this Mac. Open the book in Veyrandi. \(renew)"
+        case "book-store": "Veyrandi could not open its books. Open Veyrandi, then restart this connection."
+        case "usage-not-recorded":
+            "Veyrandi could not record the use of this token. Unlock the Mac and send the request again."
+        default: "Veyrandi refused this request."
+        }
+    }
 }
 
 public struct NativeAgentToolError: Error, Hashable, Sendable {

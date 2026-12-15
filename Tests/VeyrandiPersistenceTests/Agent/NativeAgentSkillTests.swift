@@ -65,6 +65,7 @@ struct NativeAgentSkillTests {
         }
         let listing = try #require(try await Self.send(server, "resources/list", skills: true)["result"])
         #expect(listing["resources"]?.items?.compactMap { $0["uri"]?.text } == Self.uris)
+        #expect(listing["resources"]?.items?.allSatisfy { $0["description"]?.text?.isEmpty == false } == true)
         for method in ["skills/get", "resources/read"] {
             let unknown = try await Self.send(server, method, skills: true, uri: "skill://absent/SKILL.md")
             #expect(unknown["error"]?["code"] == .integer(-32602), "\(method)")
@@ -82,19 +83,33 @@ struct NativeAgentSkillTests {
         }
     }
 
-    @Test func aLegacyHandshakeOffersNoSkill() async throws {
+    @Test(arguments: ["2025-11-25", "2025-06-18"])
+    func aLegacyHandshakeOffersTheGuidesAsResources(revision: String) async throws {
         let server = Self.server()
-        let start =
-            #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","#
-            + #""capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"#
-        let reply = try #require(await server.handle(Data(start.utf8)))
-        let started = try #require(try JSONDecoder().decode(NativeAgentJSON.self, from: reply)["result"])
-        #expect(started["instructions"] == .string(NativeAgentGuidance.instructions))
-        #expect(started["capabilities"] == ["tools": [:]])
-        for method in ["skills/list", "skills/get", "resources/list", "resources/templates/list", "resources/read"] {
-            let line = #"{"jsonrpc":"2.0","id":2,"method":"\#(method)","params":{"uri":"\#(Self.uri)"}}"#
-            let reply = try JSONDecoder().decode(
-                NativeAgentJSON.self, from: try #require(await server.handle(Data(line.utf8))))
+        func result(_ method: String, _ params: String) async throws -> NativeAgentJSON {
+            let line = #"{"jsonrpc":"2.0","id":1,"method":"\#(method)","params":\#(params)}"#
+            let reply = try #require(await server.handle(Data(line.utf8)))
+            return try JSONDecoder().decode(NativeAgentJSON.self, from: reply)
+        }
+        let started = try await result(
+            "initialize",
+            #"{"protocolVersion":"\#(revision)","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"#)
+        #expect(started["result"]?["instructions"] == .string(NativeAgentGuidance.instructions))
+        #expect(started["result"]?["capabilities"] == ["tools": [:], "resources": [:]])
+
+        let listed = try #require(try await result("resources/list", "{}")["result"])
+        #expect(listed["resources"]?.items?.compactMap { $0["uri"]?.text } == Self.uris)
+        #expect(listed["resultType"] == nil && listed["ttlMs"] == nil && listed["cacheScope"] == nil)
+        for skill in [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport] {
+            #expect(NativeAgentGuidance.instructions.contains(skill.uri))
+            let read = try await result("resources/read", #"{"uri":"\#(skill.uri)"}"#)
+            #expect(read["result"]?["contents"]?.items?.first?["text"] == .string(skill.text))
+        }
+        #expect(try await result("resources/templates/list", "{}")["result"] == ["resourceTemplates": []])
+        let unknown = try await result("resources/read", #"{"uri":"skill://absent/SKILL.md"}"#)
+        #expect(unknown["error"]?["code"] == .integer(-32002))
+        for method in ["skills/list", "skills/get"] {
+            let reply = try await result(method, #"{"uri":"\#(Self.uri)"}"#)
             #expect(reply["error"]?["code"] == .integer(-32601), "\(method)")
         }
     }

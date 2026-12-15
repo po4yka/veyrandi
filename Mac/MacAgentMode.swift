@@ -84,8 +84,8 @@ enum MacAgentMode {
             server = refusing("book-store")
         }
         do {
-            for try await line in FileHandle.standardInput.bytes.lines where !line.isEmpty {
-                if let reply = await server.handle(Data(line.utf8)) {
+            for try await line in NativeAgentLines(FileHandle.standardInput.bytes) where !line.isEmpty {
+                if let reply = await server.handle(line) {
                     do { try FileHandle.standardOutput.write(contentsOf: reply + Data("\n".utf8)) } catch { return }
                 }
             }

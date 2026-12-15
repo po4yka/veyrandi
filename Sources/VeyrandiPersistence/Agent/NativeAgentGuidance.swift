@@ -1,8 +1,9 @@
 public enum NativeAgentGuidance {
     public static let instructions = """
         Veyrandi is a personal finance book. Use these rules for each call. Before you import a statement, \
-        change many records, or use apply, load the skill veyrandi-bookkeeping when your client has skills. \
-        Before you add history from before an opening, load the skill veyrandi-history-import.
+        change many records, or use apply, load the skill veyrandi-bookkeeping. Before you add history from \
+        before an opening, load the skill veyrandi-history-import. When your client has no skills, read the \
+        resource skill://veyrandi-bookkeeping/SKILL.md or skill://veyrandi-history-import/SKILL.md.
 
         Reading
         - Call overview first. It gives the accounts, the unit and currency of each account, and its opening date.

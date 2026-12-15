@@ -50,8 +50,8 @@ struct VeyrandiCLIAgentTests {
 
     private static func replies(_ folder: URL, token: String?, _ lines: [String]) async throws -> [NativeAgentJSON] {
         var output: [Data] = []
-        let stream = AsyncThrowingStream<String, any Error> { continuation in
-            for line in lines { continuation.yield(line) }
+        let stream = AsyncThrowingStream<Data, any Error> { continuation in
+            for line in lines { continuation.yield(Data(line.utf8)) }
             continuation.finish()
         }
         try await VeyrandiCLI.serve(book: folder, token: token, lines: stream) { output.append($0) }
@@ -154,7 +154,7 @@ struct VeyrandiCLIAgentTests {
             let (process, input, output, errors) = (running.process, running.input, running.output, running.errors)
             defer { if process.isRunning { process.terminate() } }
             let lines = [
-                Self.add("77.25", note: "Synthetic secret note", account: account, id: 1),
+                Self.add("77.25", note: "Synthetic secret\u{2028}\u{2029}\u{85}note", account: account, id: 1),
                 Self.add("12,5O", note: "Synthetic bad row", account: account, id: 2), "not json", Self.search(id: 3),
             ]
             try input.fileHandleForWriting.write(contentsOf: Data((lines.joined(separator: "\n") + "\n").utf8))
@@ -170,7 +170,10 @@ struct VeyrandiCLIAgentTests {
                 let message = try JSONDecoder().decode(NativeAgentJSON.self, from: Data(reply.utf8))
                 #expect(message["jsonrpc"] == "2.0")
             }
-            for secret in [token, "77.25", "Synthetic secret note", "Synthetic cash", "12,5O"] {
+            let first = try JSONDecoder().decode(NativeAgentJSON.self, from: Data(try #require(replies.first).utf8))
+            #expect(first["id"] == 1)
+            #expect(first["result"]?["structuredContent"]?["status"] == "committed")
+            for secret in [token, "77.25", "Synthetic secret", "Synthetic cash", "12,5O"] {
                 #expect(!diagnostics.contains(secret))
             }
         }
