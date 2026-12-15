@@ -2206,6 +2206,12 @@ Stage payments and open deposits SHALL use effective component links at the calc
 - **WHEN** a deposit payment occurs after the cutoff
 - **THEN** paid and exposed amounts exclude it
 
+#### Scenario: A plan has a reserve in a different currency
+- **WHEN** a plan has 300 EUR assigned and an estimate of 500 USD without an exchange rate
+- **THEN** the portfolio is partial and the plan has no assigned, excess or shortage figure in USD
+- **AND** the person can release the original EUR reserve, including when they cancel the plan
+- **AND** the released allocation no longer needs a rate
+
 ### Requirement: Future opening in a forecast
 A forecast SHALL apply a known future opening at the start of its day and include subsequent movements exactly once.
 
