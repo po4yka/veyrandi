@@ -14,11 +14,11 @@
     "VeyrandiUI": [
       "Accessibility", "AppIntents", "AuthenticationServices", "Charts", "Combine", "CoreGraphics", "CoreImage",
       "CoreLocation", "CoreTransferable", "Darwin", "Foundation", "ImageIO", "MapKit", "Observation",
-      "PDFKit", "PhotosUI", "SafariServices", "StoreKit", "SwiftUI", "Synchronization", "UIKit",
+      "PDFKit", "PhotosUI", "SafariServices", "StoreKit", "SwiftUI", "UIKit",
       "UniformTypeIdentifiers", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPresentation", "Vision", "VisionKit"
     ],
     "VeyrandiPresentation": [
-      "CoreText", "Foundation", "SwiftUI", "VeyrandiApplication", "VeyrandiCore"
+      "CoreText", "Foundation", "Observation", "SwiftUI", "Synchronization", "VeyrandiApplication", "VeyrandiCore"
     ],
     "VeyrandiCLI": ["Foundation", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPersistence"]
   },

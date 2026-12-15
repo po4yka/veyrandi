@@ -171,6 +171,29 @@ public enum NativeRecordActions {
         return command
     }
 
+}
+
+extension NativeRecordActions {
+    public static func revertEdits(
+        _ changes: [(edited: LedgerEvent, prior: LedgerEvent)], book: LedgerBook, deviceID: UUID,
+        operationID: UUID, at instant: Date
+    ) throws -> LedgerCommand {
+        guard !changes.isEmpty, Set(changes.map { $0.edited.id }).count == changes.count else {
+            throw DomainValidationError.conflict
+        }
+        let events = try changes.map { edited, prior in
+            try NativeRecordCommand.requireCurrent(edited, in: book)
+            try prior.metadata.require(spaceID: book.spaceID)
+            guard edited.id == prior.id, prior.metadata.state.isActive else { throw DomainValidationError.conflict }
+            return try LedgerEvent(
+                id: prior.id, metadata: edited.metadata, dates: prior.dates, content: prior.content,
+                origin: prior.origin)
+        }
+        let intent = ["revertEdits"] + changes.map { String($0.prior.metadata.revision.rawValue) }
+        return try NativeRecordCommand.correcting(
+            events, intent: intent, book: book, deviceID: deviceID, operationID: operationID, at: instant)
+    }
+
     public static func revert(
         _ change: (edited: LedgerEvent, prior: LedgerEvent), book: LedgerBook, deviceID: UUID,
         operationID: UUID, at instant: Date

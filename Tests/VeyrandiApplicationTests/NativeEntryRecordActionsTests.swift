@@ -87,6 +87,51 @@ struct NativeEntryRecordActionsTests {
         #expect(NativeRecordUndo.trashGroup(of: [event.id], in: restored) == nil)
     }
 
+    @Test func oneNewerEditBlocksTheWholeUndo() throws {
+        let fixture = try NativeEntryFixture()
+        let (book, first) = try saved(fixture)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("3", currency: .eur)), read: fixture.read(book),
+            deviceID: fixture.device, instant: fixture.instant)
+        let before = try book.applying(prepared.command, at: fixture.instant).book
+        let second = try #require(before.event(id: draft.eventID))
+        var current = before
+        for event in [first, second] {
+            let component = try #require(event.components.first)
+            var input = NativeRecordMetadataInput(
+                original: event, component: .init(spaceID: fixture.space, id: component.id))
+            input.note = "Changed"
+            let command = try NativeRecordMetadataPreparation.prepare(
+                input, book: current, deviceID: fixture.device, at: fixture.instant)
+            current = try current.applying(command, at: fixture.instant).book
+        }
+        let revised = try #require(current.event(id: first.id))
+        let other = try #require(current.event(id: second.id))
+        let changes = [(edited: revised, prior: first), (edited: other, prior: second)]
+        let undo = try NativeRecordActions.revertEdits(
+            changes, book: current, deviceID: fixture.device, operationID: UUID(), at: fixture.instant)
+        let restored = try current.applying(undo, at: fixture.instant).book
+        for change in changes {
+            let individual = try NativeRecordActions.revert(
+                change, book: current, deviceID: fixture.device, operationID: UUID(), at: fixture.instant)
+            let expected = try current.applying(individual, at: fixture.instant).book
+            let result = try #require(restored.event(id: change.prior.id))
+            #expect(result == expected.event(id: change.prior.id))
+            #expect(result.content.annotations == change.prior.content.annotations)
+            #expect(result.metadata.revision > change.edited.metadata.revision)
+        }
+        let partial = try NativeRecordActions.revert(
+            changes[0], book: current, deviceID: fixture.device, operationID: UUID(), at: fixture.instant)
+        let newer = try current.applying(partial, at: fixture.instant).book
+        #expect(throws: DomainValidationError.conflict) {
+            try NativeRecordActions.revertEdits(
+                changes, book: newer, deviceID: fixture.device, operationID: UUID(), at: fixture.instant)
+        }
+        #expect(newer.event(id: second.id) == other)
+    }
+
     @Test func editUndoRestoresThePriorContentAndRefusesAnyNewerChange() throws {
         let fixture = try NativeEntryFixture()
         let (book, event) = try saved(fixture)

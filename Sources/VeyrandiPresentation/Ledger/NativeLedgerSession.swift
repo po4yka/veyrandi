@@ -19,7 +19,7 @@ public final class NativeLedgerSession {
     public let now: @Sendable () -> Date
     private var projection: LedgerProjection?
     public var financialRead: FinancialEngineRead? { projection?.read }
-    var lifeTimeRefunds: NativeLifeTimeRefunds { projection?.refunds ?? .init(events: []) }
+    package var lifeTimeRefunds: NativeLifeTimeRefunds { projection?.refunds ?? .init(events: []) }
     public var book: LedgerBook? { financialRead?.ledger }
     public private(set) var isLoading = false
     public private(set) var isSaving = false
@@ -40,9 +40,9 @@ public final class NativeLedgerSession {
 
     public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) { waitingToSync = ids }
 
-    func instant(_ reference: Date?) -> Date { reference ?? now() }
+    package func instant(_ reference: Date?) -> Date { reference ?? now() }
 
-    func exportRead() async throws -> FinancialEngineRead {
+    package func exportRead() async throws -> FinancialEngineRead {
         let read = try await repository.read(spaceID: spaceID)
         guard financialRead?.basis == read.basis else { throw DomainValidationError.conflict }
         return read
@@ -86,6 +86,13 @@ public final class NativeLedgerSession {
         } catch {
             if failure != .unknownOutcome { failure = .open }
         }
+    }
+
+    public func acceptExternalRead(_ read: FinancialEngineRead) async throws {
+        guard !isLoading, !isSaving, read.basis.spaceID == spaceID,
+            financialRead?.basis.isSameStoreNotNewer(than: read.basis) != false
+        else { throw DomainValidationError.conflict }
+        await install(read)
     }
 
     private func install(_ read: FinancialEngineRead) async {

@@ -19,6 +19,9 @@ struct MacEntryRecovery: View {
                     ForEach(event.components, id: \.id) { component in
                         MacMoneyText(money: component.amount)
                     }
+                case .trashEvents(let records):
+                    LabeledContent("Move to Trash", value: records.count.formatted())
+                case .restore: Text("Restore")
                 default: EmptyView()
                 }
             }

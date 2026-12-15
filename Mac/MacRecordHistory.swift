@@ -1,0 +1,128 @@
+import Foundation
+import Observation
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPresentation
+
+@MainActor @Observable
+final class MacRecordHistory {
+    typealias IDs = Set<EntityID<LedgerEvent>>
+    struct Action {
+        let command: LedgerCommand
+        let basis: CalculationReadBasis
+        let instant: Date
+        let ids: IDs
+    }
+
+    private final class Step {
+        let store: UUID
+        let prior: [LedgerEvent]
+        var expected: [LedgerEvent]
+
+        init(store: UUID, prior: [LedgerEvent], expected: [LedgerEvent]) {
+            self.store = store
+            self.prior = prior
+            self.expected = expected
+        }
+
+        func reversal(_ read: FinancialEngineRead, device: UUID) throws -> Action {
+            let book = read.ledger
+            guard store == read.basis.storeID, !expected.isEmpty,
+                expected.allSatisfy({ book.event(id: $0.id) == $0 })
+            else { throw DomainValidationError.conflict }
+            let ids = Set(expected.map(\.id))
+            let command: LedgerCommand
+            let instant = Date()
+            if let group = NativeRecordUndo.trashGroup(of: ids, in: book) {
+                command = try NativeRecordActions.restore(
+                    group, book: book, deviceID: device, operationID: UUID(), at: instant)
+            } else if prior.isEmpty || prior.allSatisfy({ !$0.metadata.state.isActive }) {
+                command = try NativeRecordActions.trash(
+                    ids.map { .init(spaceID: book.spaceID, id: $0) }, book: book,
+                    deviceID: device, operationID: UUID(), at: instant)
+                guard case .trashEvents(let removed) = command.operations.first, removed == ids else {
+                    throw DomainValidationError.conflict
+                }
+            } else {
+                let changes = try expected.map { event in
+                    guard let before = prior.first(where: { $0.id == event.id }) else {
+                        throw DomainValidationError.conflict
+                    }
+                    return (edited: event, prior: before)
+                }
+                command = try NativeRecordActions.revertEdits(
+                    changes, book: book, deviceID: device, operationID: UUID(), at: instant)
+            }
+            return Action(command: command, basis: read.basis, instant: instant, ids: ids)
+        }
+    }
+
+    private var applying = false
+    var failed = false
+
+    func register(_ draft: NativeEntryDraft, ledger: MacLedger, manager: UndoManager?) {
+        guard let read = ledger.read, let saved = read.ledger.event(id: draft.eventID),
+            let prepared = draft.prepared,
+            read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
+        else { return }
+        let step = Step(store: read.basis.storeID, prior: [draft.original].compactMap { $0 }, expected: [saved])
+        register(step, ledger: ledger, manager: manager)
+    }
+
+    private func register(_ step: Step, ledger: MacLedger, manager: UndoManager?) {
+        manager?.registerUndo(withTarget: self) { [weak manager, weak ledger] history in
+            guard let ledger, let manager else { return }
+            history.reverse(step, ledger: ledger, manager: manager)
+        }
+    }
+
+    private func reverse(_ step: Step, ledger: MacLedger, manager: UndoManager) {
+        guard !applying, ledger.canSave, let read = ledger.read, let session = ledger.session else {
+            failed = true
+            return
+        }
+        do {
+            let action = try step.reversal(read, device: session.deviceID)
+            let inverse = Step(store: step.store, prior: step.expected, expected: [])
+            register(inverse, ledger: ledger, manager: manager)
+            applying = true
+            Task {
+                defer { applying = false }
+                guard await commit(action, ledger: ledger), let book = ledger.read?.ledger else {
+                    manager.removeAllActions(withTarget: self)
+                    return
+                }
+                inverse.expected = action.ids.compactMap { book.event(id: $0) }
+            }
+        } catch { failed = true }
+    }
+
+    func apply(_ action: Action, ledger: MacLedger, manager: UndoManager?) async -> Bool {
+        guard !applying, let book = ledger.read?.ledger else { return false }
+        applying = true
+        defer { applying = false }
+        guard await commit(action, ledger: ledger), let accepted = ledger.read?.ledger else { return false }
+        let step = Step(
+            store: action.basis.storeID, prior: action.ids.compactMap { book.event(id: $0) },
+            expected: action.ids.compactMap { accepted.event(id: $0) })
+        register(step, ledger: ledger, manager: manager)
+        return true
+    }
+
+    private func commit(_ action: Action, ledger: MacLedger) async -> Bool {
+        guard ledger.canSave, let session = ledger.session, session.financialRead?.basis == action.basis else {
+            failed = true
+            return false
+        }
+        var accepted = false
+        await ledger.changeRecords {
+            accepted = await session.commitOnce(action.command, expectedBasis: action.basis, at: action.instant)
+            if session.failure == .unknownOutcome {
+                ledger.entrySession?.recover(action.command.identity.operationID, in: session)
+            }
+            return accepted
+        }
+        failed = !accepted
+        return accepted
+    }
+}

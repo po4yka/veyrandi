@@ -20,7 +20,7 @@ public enum LocalizedMoneyInput {
         return money.hasEntryPrecision ? money : nil
     }
 
-    static func grouped(_ raw: String, currency: Currency, locale: Locale) -> String? {
+    package static func grouped(_ raw: String, currency: Currency, locale: Locale) -> String? {
         guard let amount = money(raw, currency: currency, locale: locale) else { return nil }
         let parts = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .components(separatedBy: locale.decimalSeparator ?? ".")

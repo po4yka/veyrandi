@@ -79,7 +79,7 @@ targets:
         VEYRANDI_MAC_ENTITLEMENTS: Mac/VeyrandiMac.entitlements
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
-        ENABLE_USER_SELECTED_FILES: ""
+        ENABLE_USER_SELECTED_FILES: readwrite
   VeyrandiMacTests:
     type: bundle.unit-test
     platform: macOS

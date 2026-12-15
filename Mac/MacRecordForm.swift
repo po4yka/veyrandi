@@ -1,0 +1,262 @@
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPresentation
+
+struct MacRecordForm: View {
+    let ledger: MacLedger
+    let entry: NativeEntrySession
+    let book: LedgerBook
+    let units: [AccountUnit]
+    let finish: (Bool, NativeEntryKind?) -> Void
+    @State private var discard = false
+    @FocusState private var editingAmount: Bool
+    @Environment(\.amountsHidden) private var hidden
+
+    var body: some View {
+        if let draft = entry.draft {
+            VStack(spacing: 0) {
+                Form {
+                    if hidden {
+                        Text("Show amounts to edit this record.")
+                    } else {
+                        Group {
+                            fields(draft)
+                            details(draft)
+                        }
+                        .disabled(draft.prepared != nil || !ledger.canWrite)
+                    }
+                    if draft.prepared != nil {
+                        Button("Check the previous save") {
+                            Task {
+                                await entry.reviewAgain()
+                                if entry.saved { finish(true, nil) }
+                            }
+                        }
+                        .disabled(!ledger.canSave)
+                    }
+                    if let failure = entry.failure { Text(message(failure)).foregroundStyle(Lumen.overspend) }
+                }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                Divider()
+                actions(draft).padding()
+            }
+            .disabled(entry.busy || ledger.busy)
+            .onAppear { editingAmount = true }
+            .confirmationDialog("Discard this record?", isPresented: $discard) {
+                Button("Discard", role: .destructive) { cancel() }
+                Button("Keep editing", role: .cancel) {}
+            }
+        } else {
+            ProgressView("Opening record")
+        }
+    }
+
+    private func field<T>(_ path: WritableKeyPath<NativeEntryDraft, T>, _ draft: NativeEntryDraft) -> Binding<T> {
+        Binding(
+            get: { (entry.draft ?? draft)[keyPath: path] },
+            set: { value in entry.updateInput { $0[keyPath: path] = value } })
+    }
+
+    private func fields(_ draft: NativeEntryDraft) -> some View {
+        let source = units.first { $0.id == draft.source?.id }
+        let destination = units.first { $0.id == draft.destination?.id }
+        return Section {
+            Picker(
+                "Record type",
+                selection: Binding(
+                    get: { draft.kind },
+                    set: { kind in
+                        entry.updateInput {
+                            $0.kind = kind
+                            $0.category = nil
+                            if kind == .transfer {
+                                $0.counterparty = nil
+                            } else {
+                                $0.destination = nil; $0.receivedText = ""; $0.feeText = ""; $0.rateText = ""
+                            }
+                        }
+                    })
+            ) {
+                Text("Expense").tag(NativeEntryKind.expense)
+                Text("Income").tag(NativeEntryKind.income)
+                Text("Transfer").tag(NativeEntryKind.transfer)
+                Text("Refund").tag(NativeEntryKind.refund)
+            }.accessibilityIdentifier("recordKind")
+            TextField("Amount", text: field(\.amountText, draft))
+                .focused($editingAmount).accessibilityIdentifier("amount")
+            if !draft.amountText.isEmpty && entry.parsedInputAmount == nil {
+                Text("Enter a positive amount with valid currency precision.").foregroundStyle(.secondary)
+            }
+            account("Account", field(\.source, draft), units)
+            if draft.kind == .transfer {
+                account("Destination", field(\.destination, draft), units.filter { $0.id != source?.id })
+                if let source, let destination, destination.currency != source.currency {
+                    TextField("Amount received", text: field(\.receivedText, draft))
+                    TextField("Exchange rate", text: field(\.rateText, draft))
+                }
+                TextField("Fee", text: field(\.feeText, draft))
+            } else if let source {
+                currency(draft, source: source)
+            }
+            DatePicker("Date", selection: date(draft), displayedComponents: .date)
+        } header: {
+            Text(draft.original == nil ? LocalizedStringKey("Add record") : "Edit record").font(.body.weight(.medium))
+        }
+    }
+
+    private func date(_ draft: NativeEntryDraft) -> Binding<Date> {
+        let calendar = Calendar(identifier: .gregorian)
+        return Binding(
+            get: {
+                let day = draft.date
+                return calendar.date(from: .init(year: day.year, month: day.month, day: day.day, hour: 12)) ?? Date()
+            },
+            set: { value in
+                if let day = MacFinancialDateText.localDay(value) {
+                    entry.updateInput { $0.date = day }
+                }
+            })
+    }
+
+    private func account(
+        _ title: LocalizedStringKey, _ selection: Binding<ScopedReference<AccountUnit>?>,
+        _ choices: [AccountUnit]
+    ) -> some View {
+        Picker(title, selection: selection) {
+            Text("Choose an account").tag(Optional<ScopedReference<AccountUnit>>.none)
+            ForEach(choices, id: \.id) { unit in
+                let name = book.accounts.first { $0.id == unit.account.id }?.name ?? ""
+                Text(verbatim: name + " · " + unit.currency.code)
+                    .tag(Optional(ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)))
+            }
+        }
+    }
+
+    @ViewBuilder private func currency(_ draft: NativeEntryDraft, source: AccountUnit) -> some View {
+        Picker(
+            "Currency",
+            selection: Binding(
+                get: { (draft.foreignCurrency ?? source.currency).code },
+                set: { code in
+                    guard let currency = Currency(isoCode: code) else { return }
+                    do {
+                        let changed = try draft.selectingCurrency(currency, in: book)
+                        entry.updateInput { $0 = changed }
+                    } catch { NativeFailureLog.record("entry currency", error) }
+                })
+        ) {
+            ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
+        }
+        if draft.foreignCurrency != nil { TextField("Exchange rate", text: field(\.rateText, draft)) }
+    }
+
+}
+
+extension MacRecordForm {
+    private func details(_ draft: NativeEntryDraft) -> some View {
+        Section {
+            if draft.kind != .transfer {
+                Picker("Category", selection: field(\.category, draft)) {
+                    Text("None").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
+                    ForEach(
+                        book.catalog.categories.filter {
+                            $0.metadata.state.isActive
+                                && $0.applicability.permits(
+                                    draft.purpose, direction: draft.kind.isIncoming ? .incoming : .outgoing)
+                        }, id: \.id
+                    ) { category in
+                        Text(verbatim: category.name)
+                            .tag(
+                                Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id))
+                            )
+                    }
+                }
+                Picker("Payee", selection: field(\.counterparty, draft)) {
+                    Text("None").tag(Optional<ScopedReference<Counterparty>>.none)
+                    ForEach(book.catalog.counterparties.filter { $0.metadata.state.isActive }, id: \.id) { payee in
+                        Text(verbatim: payee.name)
+                            .tag(Optional(ScopedReference<Counterparty>(spaceID: book.spaceID, id: payee.id)))
+                    }
+                }
+            }
+            tags(draft)
+            TextField("Note", text: field(\.note, draft)).accessibilityIdentifier("expenseNote")
+            Toggle("Exclude from reports", isOn: field(\.excludedFromReports, draft))
+        }
+    }
+
+    @ViewBuilder private func tags(_ draft: NativeEntryDraft) -> some View {
+        if !book.catalog.tags.isEmpty {
+            Menu("Tags") {
+                ForEach(book.catalog.tags.filter { $0.metadata.state.isActive }, id: \.id) { tag in
+                    let ref = ScopedReference<Tag>(spaceID: book.spaceID, id: tag.id)
+                    Toggle(
+                        tag.name,
+                        isOn: Binding(
+                            get: { draft.tags.contains(ref) },
+                            set: { value in
+                                entry.updateInput {
+                                    if value { $0.tags.insert(ref) } else { $0.tags.remove(ref) }
+                                }
+                            }))
+                }
+            }
+        }
+    }
+
+    private func actions(_ draft: NativeEntryDraft) -> some View {
+        let amounts = entry.parsedAmounts()
+        let valid =
+            units.contains { $0.id == draft.source?.id } && amounts != nil
+            && (draft.kind != .transfer
+                || (draft.source != draft.destination
+                    && units.contains { $0.id == draft.destination?.id }
+                    && amounts?.received?.isPositive != false && amounts?.fee?.isPositive != false))
+        return HStack {
+            Button("Cancel") {
+                Task {
+                    if await entry.canCloseWithoutConfirmation() { cancel() } else { discard = true }
+                }
+            }
+            .keyboardShortcut(.cancelAction)
+            Spacer()
+            Group {
+                if draft.original == nil {
+                    Button("Save and add another", systemImage: "plus.square.on.square") {
+                        save(amounts, next: draft.kind)
+                    }
+                    .labelStyle(.iconOnly).keyboardShortcut(.return, modifiers: .command)
+                }
+                Button(draft.prepared == nil ? LocalizedStringKey("Save") : "Retry original save") {
+                    save(amounts, next: nil)
+                }
+                .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("saveEntry")
+            }
+            .disabled(hidden || !ledger.canSave || (!valid && draft.prepared == nil))
+        }
+    }
+
+    private func cancel() {
+        Task { if await entry.discard() { finish(entry.saved, nil) } }
+    }
+
+    private func save(_ amounts: NativeEntryAmounts?, next: NativeEntryKind?) {
+        Task {
+            await ledger.submit(entry, amounts: amounts)
+            if entry.saved { finish(true, next) }
+        }
+    }
+
+    private func message(_ error: NativeEntrySession.Failure) -> LocalizedStringKey {
+        switch error {
+        case .invalidInput: "Check the amount, accounts and category."
+        case .changedSource: "The record changed. Check the latest version."
+        case .draftStorage, .storageFull: "Could not save the draft. Check free space and retry."
+        case .unresolved: "Could not confirm the save. Check the book and try again."
+        case .notSaved: "Could not save. Check the book and try again."
+        }
+    }
+}

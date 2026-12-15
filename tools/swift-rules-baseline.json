@@ -1,7 +1,7 @@
 {
   "accessibility-unhide": {},
   "ad-hoc-formatter": {
-    "Sources/VeyrandiUI": 5
+    "Sources/VeyrandiUI": 4
   },
   "ai-key-owner": {},
   "ai-sparkle-symbol": {},
@@ -95,7 +95,7 @@
   },
   "spacing-scale": {
     "App": 1,
-    "Mac": 7,
+    "Mac": 6,
     "Sources/VeyrandiUI": 156,
     "Widgets": 17
   },

@@ -1,0 +1,237 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPresentation
+
+enum MacSelectionCommand {
+    case trash, change, restore, export
+}
+
+struct MacSelectionActions: ViewModifier {
+    let ledger: MacLedger
+    let history: MacRecordHistory
+    let available: Bool
+    let covered: Bool
+    @Binding var selection: MacRecordHistory.IDs
+    @State private var review: MacSelectionReview?
+    @State private var exportFailed = false
+    @Environment(\.undoManager) private var manager
+    @Environment(\.amountsHidden) private var hidden
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                if available && !covered {
+                    ToolbarItem {
+                        Menu("Record actions", systemImage: "ellipsis.circle") {
+                            Group {
+                                Button("Change records…") { commands?.wrappedValue = .change }
+                                Button("Move to Trash") { commands?.wrappedValue = .trash }
+                                Button("Export records…") { commands?.wrappedValue = .export }
+                            }.disabled(commands == nil)
+                            trash
+                        }
+                    }
+                }
+            }
+            .focusedSceneValue(\.macSelection, commands)
+            .sheet(item: $review) { value in
+                if covered || hidden {
+                    Label("Veyrandi", systemImage: "eye.slash").padding(32)
+                } else {
+                    MacChangeReview(review: value, ledger: ledger, history: history, manager: manager)
+                }
+            }
+            .onChange(of: ledger.read?.basis.storeID) { _, _ in
+                manager?.removeAllActions(withTarget: history)
+                review = nil
+            }
+            .alert(
+                "The records could not be changed. Check the current book.",
+                isPresented: Binding(
+                    get: { !covered && history.failed }, set: { history.failed = $0 })
+            ) {
+                Button("OK") {}
+            }
+            .alert("Could not export the records.", isPresented: $exportFailed) { Button("OK") {} }
+    }
+
+    @ViewBuilder private var trash: some View {
+        if let read = ledger.read, let device = ledger.session?.deviceID {
+            Menu("Trash") {
+                ForEach(read.ledger.trash, id: \.group.id) { item in
+                    Button {
+                        review = MacSelectionReview(
+                            command: .restore, read: read, device: device,
+                            ids: Set(item.priorEvents.map(\.id)))
+                    } label: {
+                        Text(item.group.removedAt, format: .dateTime.day().month().year().hour().minute())
+                        Text(verbatim: item.priorEvents.first?.content.note ?? "")
+                    }
+                }
+            }.disabled(hidden || !ledger.canSave || read.ledger.trash.isEmpty)
+        }
+    }
+
+    private var commands: Binding<MacSelectionCommand?>? {
+        guard available, !covered, !hidden, !selection.isEmpty, ledger.canSave, review == nil else { return nil }
+        return Binding(
+            get: { nil },
+            set: { request in
+                guard let request, let read = ledger.read, let device = ledger.session?.deviceID else { return }
+                if request == .export {
+                    let ids = selection
+                    Task { await export(ids, read: read) }
+                } else {
+                    review = MacSelectionReview(command: request, read: read, device: device, ids: selection)
+                }
+            })
+    }
+
+    private func export(_ ids: MacRecordHistory.IDs, read: FinancialEngineRead) async {
+        guard let request = ledger.exportRequest(for: read.basis) else { exportFailed = true; return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.commaSeparatedText]
+        panel.nameFieldStringValue = "Veyrandi.csv"
+        guard await panel.begin() == .OK, let url = panel.url else { return }
+        do {
+            let csv = try await request.prepare { book in
+                try NativeRecordCSV.encode(ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }, book: book)
+            }
+            guard NSApp.isActive, !covered, !hidden, ledger.read?.basis == read.basis else {
+                throw DomainValidationError.conflict
+            }
+            try csv.data.write(to: url, options: .atomic)
+        } catch { exportFailed = true }
+    }
+}
+
+struct MacSelectionReview: Identifiable {
+    let id = UUID()
+    let command: MacSelectionCommand
+    let read: FinancialEngineRead
+    let device: UUID
+    let ids: MacRecordHistory.IDs
+
+    func prepare(_ change: NativeRecordEditChange?) throws -> MacRecordHistory.Action? {
+        let book = read.ledger
+        let references = ids.map { ScopedReference<LedgerEvent>(spaceID: book.spaceID, id: $0) }
+        let instant = Date()
+        let operation = UUID()
+        switch command {
+        case .trash:
+            let value = try NativeRecordActions.trash(
+                references, book: book, deviceID: device, operationID: operation, at: instant)
+            guard case .trashEvents(let removed) = value.operations.first else { throw DomainValidationError.conflict }
+            return .init(command: value, basis: read.basis, instant: instant, ids: removed)
+        case .change:
+            guard let change else { return nil }
+            let plan = try NativeRecordEdit.prepare(
+                change, records: references, book: book, deviceID: device, operationID: operation, at: instant)
+            guard let value = plan.command else { return nil }
+            return .init(command: value, basis: read.basis, instant: instant, ids: Set(plan.changed.map(\.id)))
+        case .restore:
+            guard let group = NativeRecordUndo.trashGroup(of: ids, in: book) else {
+                throw DomainValidationError.conflict
+            }
+            let restore = try NativeRecordActions.restore(
+                group, book: book, deviceID: device, operationID: operation, at: instant)
+            return .init(command: restore, basis: read.basis, instant: instant, ids: ids)
+        case .export: return nil
+        }
+    }
+}
+
+struct MacChangeReview: View {
+    let review: MacSelectionReview
+    let ledger: MacLedger
+    let history: MacRecordHistory
+    let manager: UndoManager?
+    @State private var change: NativeRecordEditChange?
+    @State private var action: MacRecordHistory.Action?
+    @State private var unavailable = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(title).font(.body.weight(.medium))
+            if review.command == .change { choices }
+            if let action {
+                LabeledContent("Records to change", value: action.ids.count.formatted())
+                let omitted = review.ids.subtracting(action.ids).count
+                if omitted > 0 { LabeledContent("Unchanged", value: omitted.formatted()) }
+                let book = review.read.ledger
+                let names = MacJournalNames(book)
+                List(book.events.filter { action.ids.contains($0.id) }, id: \.id) { event in
+                    let row = MacTransaction(event, book: book, names: names)
+                    HStack {
+                        Text(verbatim: row.title)
+                        Spacer()
+                        MacTransactionAmounts(row: row)
+                    }
+                }.frame(minHeight: 100, maxHeight: 240)
+            }
+            if unavailable || ledger.read?.basis != review.read.basis {
+                Text("The records could not be changed. Check the current book.")
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(title, role: review.command == .trash ? .destructive : nil) {
+                    guard let action else { return }
+                    Task {
+                        _ = await history.apply(action, ledger: ledger, manager: manager)
+                        dismiss()
+                    }
+                }
+                .disabled(!ledger.canSave || ledger.read?.basis != review.read.basis || action == nil)
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24).frame(width: 460)
+        .onChange(of: change, initial: true) { _, next in
+            do {
+                action = try review.prepare(next)
+                unavailable = action == nil && next != nil
+            } catch { action = nil; unavailable = true }
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch review.command {
+        case .change: "Change records"
+        case .restore: "Restore"
+        default: "Move to Trash"
+        }
+    }
+
+    private var choices: some View {
+        let book = review.read.ledger
+        let names = MacJournalNames(book)
+        return Picker("Change", selection: $change) {
+            Text("Choose a change").tag(Optional<NativeRecordEditChange>.none)
+            Section("Category") {
+                Text("Clear category").tag(Optional(NativeRecordEditChange.category(nil)))
+                ForEach(book.catalog.categories.filter { $0.metadata.state.isActive }, id: \.id) { category in
+                    Text(verbatim: category.name)
+                        .tag(Optional(NativeRecordEditChange.category(.init(spaceID: book.spaceID, id: category.id))))
+                }
+            }
+            Section("Account") {
+                ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                    Text(verbatim: (names.accounts[unit.id] ?? "") + " · " + unit.currency.code)
+                        .tag(Optional(NativeRecordEditChange.account(.init(spaceID: book.spaceID, id: unit.id))))
+                }
+            }
+            Section("Tags") {
+                Text("Clear tags").tag(Optional(NativeRecordEditChange.tags([])))
+                ForEach(book.catalog.tags.filter { $0.metadata.state.isActive }, id: \.id) { tag in
+                    Text(verbatim: tag.name)
+                        .tag(Optional(NativeRecordEditChange.addTags([.init(spaceID: book.spaceID, id: tag.id)])))
+                }
+            }
+        }
+    }
+}

@@ -2,9 +2,11 @@ import Foundation
 import Observation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 @MainActor @Observable
 final class MacEntrySession {
+    var recoveryFailed = false
     private let commands: NativeBookCommands
     private let deviceID: UUID
     private(set) var pendingEntry: NativeReviewedLedgerCommand?
@@ -16,26 +18,17 @@ final class MacEntrySession {
         pendingEntry = mount.pending
     }
 
+    func recover(_ operation: UUID, in session: NativeLedgerSession) {
+        pendingEntry = session.pendingReviews.first { $0.operationID == operation }
+        retentionUnknown = pendingEntry == nil
+    }
+
     func saveAccount(in read: FinancialEngineRead, name: String, opening: Money) async throws -> FinancialEngineRead {
         try await commit(read) { read, device, instant, day in
             guard read.ledger.accounts.isEmpty else { throw DomainValidationError.conflict }
             return try NativeAccountSetup().command(
                 .init(name: name, type: .bank, opening: opening, date: day),
                 spaceID: read.ledger.spaceID, deviceID: device, instant: instant)
-        }
-    }
-
-    func saveExpense(in read: FinancialEngineRead, amount: Money, note: String, source: ScopedReference<AccountUnit>)
-        async throws -> FinancialEngineRead
-    {
-        try await commit(read) { read, device, instant, day in
-            try source.require(spaceID: read.ledger.spaceID)
-            var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: day)
-            draft.source = source
-            draft.note = note
-            return try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: amount), read: read, deviceID: device, instant: instant
-            ).command
         }
     }
 
@@ -93,4 +86,54 @@ final class MacEntrySession {
         retentionUnknown = false
         return result
     }
+}
+
+extension MacLedger {
+    var canSave: Bool { canWrite && !changingBook && !bookReadFailed && pendingEntry == nil }
+
+    func submit(_ entry: NativeEntrySession, amounts: NativeEntryAmounts?) async {
+        guard canSave, entry.ledger === session, !entry.busy, !entry.saved else { return }
+        await changeRecords {
+            await entry.save(amounts: amounts)
+            return entry.saved
+        }
+    }
+
+    func saveEntry(_ save: (MacEntrySession, FinancialEngineRead) async throws -> FinancialEngineRead)
+        async throws -> MacEntryInput.Submission
+    {
+        guard canSave, let session = entrySession, let read else {
+            throw DomainValidationError.conflict
+        }
+        do {
+            try await changeRecords {
+                try await accept(save(session, read))
+                return true
+            }
+            return .saved
+        } catch {
+            guard session.pendingEntry != nil else { throw error }
+            return .recovery
+        }
+    }
+
+    func resolveEntry(_ entry: NativeReviewedLedgerCommand, discard: Bool) async -> NativeReviewedCommandDisposition? {
+        guard !changingBook, let entrySession, discard || entry.basis.accessRevision == read?.basis.accessRevision
+        else { return nil }
+        do {
+            var disposition: NativeReviewedCommandDisposition?
+            try await changeRecords {
+                let result = try await entrySession.resolve(entry, discard: discard)
+                try await accept(result.read)
+                await entries.removeResolved(entry.operationID)
+                disposition = result.disposition
+                return disposition == .saved
+            }
+            return disposition
+        } catch {
+            entrySession.recoveryFailed = true
+            return nil
+        }
+    }
+
 }

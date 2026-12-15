@@ -29,7 +29,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(otherWindows.firstMatch.waitForExistence(timeout: 5))
         let journal = app.windows[otherWindows.firstMatch.identifier]
         app.menuBars.menuBarItems["File"].click()
-        app.menuItems["New expense"].click()
+        app.menuItems["Add"].click()
         enterExpense(in: journal, app: app)
         XCTAssertTrue(journal.staticTexts[Self.note].waitForExistence(timeout: 6))
         XCTAssertTrue(balance.valueDescription.contains("87.66"))
@@ -52,8 +52,93 @@ final class MacLedgerWindowTests: XCTestCase {
         let reopened = window.staticTexts["accountBalance"]
         XCTAssertTrue(reopened.waitForExistence(timeout: 8))
         XCTAssertTrue(reopened.valueDescription.contains("87.66"))
-        window.staticTexts["Journal"].click()
+        window.staticTexts["Transactions"].click()
         XCTAssertTrue(window.staticTexts[Self.note].waitForExistence(timeout: 5))
+    }
+
+    func testUnfinishedRecordSurvivesClosingTheWindowAndRelaunch() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Add"].click()
+        let amount = window.textFields["amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        amount.click()
+        amount.typeText("42")
+        let note = window.textFields["expenseNote"]
+        note.click()
+        note.typeText("Unfinished")
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Close"].click()
+        XCTAssertTrue(window.waitForNonExistence(timeout: 5))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["New Veyrandi Window"].click()
+        let reopened = app.windows.firstMatch
+        XCTAssertTrue(reopened.buttons["Resume record"].waitForExistence(timeout: 6))
+        reopened.buttons["Resume record"].click()
+        XCTAssertTrue(reopened.textFields["expenseNote"].waitForExistence(timeout: 5))
+        XCTAssertEqual(reopened.textFields["expenseNote"].value as? String, "Unfinished")
+        app.terminate()
+        app.launch()
+        app.activate()
+        let restored = app.windows.firstMatch
+        XCTAssertTrue(restored.buttons["Resume record"].waitForExistence(timeout: 8))
+        restored.buttons["Resume record"].click()
+        XCTAssertTrue(restored.textFields["amount"].waitForExistence(timeout: 5))
+        XCTAssertEqual(restored.textFields["amount"].value as? String, "42")
+        XCTAssertEqual(restored.textFields["expenseNote"].value as? String, "Unfinished")
+        restored.buttons["saveEntry"].click()
+        XCTAssertTrue(restored.staticTexts["Unfinished"].waitForExistence(timeout: 6))
+        restored.staticTexts["Overview"].click()
+        let balance = restored.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 5))
+        XCTAssertTrue(balance.valueDescription.contains("58.00"))
+    }
+
+    func testIncomeEditTrashAndUndoUseOneAcceptedBook() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+        window.buttons["Add"].click()
+        let type = window.popUpButtons["recordKind"]
+        XCTAssertTrue(type.waitForExistence(timeout: 5))
+        type.click()
+        type.menuItems["Income"].click()
+        let amount = window.textFields["amount"]
+        amount.click()
+        amount.typeText("50")
+        let note = window.textFields["expenseNote"]
+        note.click()
+        note.typeText("739")
+        window.buttons["saveEntry"].click()
+        let record = window.staticTexts["739"].firstMatch
+        XCTAssertTrue(record.waitForExistence(timeout: 6))
+        record.click()
+        XCTAssertTrue(window.buttons["Edit"].waitForExistence(timeout: 5))
+        window.buttons["Edit"].click()
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        amount.click()
+        selectFieldContents(in: app)
+        app.typeText("25")
+        window.buttons["saveEntry"].click()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 6))
+        record.click()
+        app.menuBars.menuBarItems["Edit"].click()
+        app.menuItems["Move to Trash"].click()
+        let confirm = window.sheets.buttons["Move to Trash"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.click()
+        XCTAssertTrue(record.waitForNonExistence(timeout: 6))
+        app.menuBars.menuBarItems["Edit"].click()
+        app.menuItems["Undo"].click()
+        XCTAssertTrue(record.waitForExistence(timeout: 6))
+        window.staticTexts["Overview"].click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 6))
+        XCTAssertTrue(balance.valueDescription.contains("125.00"))
     }
 
     func testSyncPanelOnLocalBuild() {
@@ -124,10 +209,10 @@ final class MacLedgerWindowTests: XCTestCase {
         note.click()
         note.typeText(Self.note)
         XCTAssertEqual(note.value as? String, Self.note)
-        window.staticTexts["Journal"].click()
+        window.staticTexts["Transactions"].click()
         XCTAssertTrue(note.waitForNonExistence(timeout: 5))
         app.menuBars.menuBarItems["File"].click()
-        app.menuItems["Resume expense"].click()
+        app.menuItems["Resume record"].click()
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         XCTAssertEqual(input.value as? String, "12.34")
         XCTAssertEqual(note.value as? String, Self.note)

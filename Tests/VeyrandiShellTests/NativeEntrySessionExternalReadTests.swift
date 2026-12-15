@@ -1,0 +1,42 @@
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiUI
+
+extension NativeEntrySessionTests {
+    @Test func openingWithAnActiveSuggestedAccountIsStillACleanDraft() async throws {
+        let (entry, _, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        let source = try #require(entry.ledger.book?.units.first)
+        let store = entry.ledger.entryDefaultsStore
+        let current = try await store.read()
+        _ = try await store.save(.init(mode: .fullForm, revision: current.revision), expectedRevision: current.revision)
+        #expect(await entry.discard())
+        await entry.start(date: date, suggestedSource: source)
+        #expect(entry.draft?.source?.id == source.id)
+        #expect(await entry.canCloseWithoutConfirmation())
+        await entry.change { $0.note = "Bus" }
+        #expect(await !entry.canCloseWithoutConfirmation())
+    }
+
+    @Test func restoredInputUsesOriginalPrecisionAndRejectsStaleExternalReads() async throws {
+        let (entry, _, _) = try await harness()
+        let original = try #require(entry.ledger.financialRead)
+        await entry.change { $0.amountText = "12.345" }
+        #expect(entry.parsedAmounts() == nil)
+        await entry.change {
+            $0.kind = .income; $0.amountText = "12.34"
+        }
+        let valid = try #require(entry.parsedAmounts())
+        #expect(valid.amount == (try Money("12.34", currency: .eur)))
+        await entry.save(amounts: valid)
+        #expect(entry.saved)
+        let current = try #require(entry.ledger.financialRead)
+        #expect(current.ledger.events.count == 1)
+        #expect(current.ledger.events.first?.components.first?.purpose == .income)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await entry.ledger.acceptExternalRead(original)
+        }
+        #expect(entry.ledger.financialRead == current)
+    }
+}

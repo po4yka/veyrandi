@@ -31,54 +31,9 @@
         }
         var inputLocale: Locale { .init(identifier: entry.draft?.inputLocaleIdentifier ?? locale.identifier) }
         var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
-        var parsedInputAmount: Money? {
-            guard let amount = inputValue, amount.isPositive else { return nil }
-            return amount
-        }
-        private var inputValue: Money? {
-            guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
-            let currency = draft.foreignCurrency ?? source.currency
-            var amount = LocalizedMoneyInput.money(draft.amountText, currency: currency, locale: inputLocale)
-            if amount == nil, entry.defaults?.arithmetic == true,
-                let value = NativeEntryArithmetic.evaluateIfAvailable(
-                    draft.amountText, maximumFractionDigits: currency.minorUnits,
-                    localeIdentifier: inputLocale.identifier)
-            {
-                let sum = Money(value, currency: currency)
-                if sum.hasEntryPrecision { amount = sum }
-            }
-            return amount
-        }
-        var parsedAmounts: NativeEntryAmounts? {
-            guard let draft = entry.draft, let source = unit(draft.source), let amount = parsedInputAmount else {
-                return nil
-            }
-            do {
-                guard draft.kind == .transfer else {
-                    guard amount.currency != source.currency else { return .init(amount: amount) }
-                    return .init(
-                        amount: amount,
-                        rate: try NativeEntryRate.basis(
-                            for: draft, source: amount.currency, destination: source.currency, rates: rates,
-                            locale: inputLocale))
-                }
-                guard let destination = unit(draft.destination) else { return nil }
-                let received =
-                    crossCurrency
-                    ? try LocalizedMoneyInput.parse(
-                        draft.receivedText, currency: destination.currency, locale: inputLocale)
-                    : nil
-                let fee =
-                    draft.feeText.isEmpty
-                    ? nil : try LocalizedMoneyInput.parse(draft.feeText, currency: source.currency, locale: inputLocale)
-                let rate =
-                    crossCurrency
-                    ? try NativeEntryRate.basis(
-                        for: draft, source: source.currency, destination: destination.currency, rates: [],
-                        locale: inputLocale) : nil
-                return .init(amount: amount, received: received, fee: fee, rate: rate)
-            } catch { return nil }
-        }
+        var parsedInputAmount: Money? { entry.parsedInputAmount }
+        private var inputValue: Money? { entry.inputValue }
+        var parsedAmounts: NativeEntryAmounts? { entry.parsedAmounts(rates: rates) }
 
         func binding<Value>(_ keyPath: WritableKeyPath<NativeEntryDraft, Value>, fallback: Value) -> Binding<
             Value

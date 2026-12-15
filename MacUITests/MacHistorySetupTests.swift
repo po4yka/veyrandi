@@ -49,7 +49,7 @@ final class MacHistorySetupTests: XCTestCase {
         let window = openBook(app, book: UUID().uuidString)
         XCTAssertTrue(window.buttons["historyOffer"].waitForExistence(timeout: 10))
         app.menuBars.menuBarItems["File"].click()
-        app.menuItems["New expense"].click()
+        app.menuItems["Add"].click()
         let amount = window.textFields["amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         amount.click()

@@ -941,11 +941,11 @@ Search and map interactions SHALL remain responsive with a large book. Chart act
 
 ### Requirement: Native Mac local ledger
 
-The native macOS app SHALL support a local account with a chosen currency and opening balance, dated account balances, and an expense journal. It SHALL commit valid expenses with the same financial rules as iOS and use the accepted data after relaunch.
+The native macOS app SHALL support a local account with a chosen currency and opening balance, dated account balances, and the record table of Transactions. It SHALL commit valid records with the same financial rules as iOS and use the accepted data after relaunch.
 
 #### Scenario: Local expense survives relaunch
 - **WHEN** a user opens a new book with EUR 100 and saves an expense of EUR 12.34
-- **THEN** the overview shows EUR 87.66 and the journal contains one expense after relaunch
+- **THEN** the overview shows EUR 87.66 and Transactions contains one expense after relaunch
 
 #### Scenario: Invalid expense
 - **WHEN** the user enters zero, a negative expense or more digits than the currency permits
@@ -1438,7 +1438,7 @@ The native Mac app SHALL preserve the selected expense source during a book refr
 #### Scenario: Split payment
 
 - **WHEN** one expense uses two accounts
-- **THEN** the journal shows the complete expense amount
+- **THEN** its row in Transactions shows the complete expense amount
 
 #### Scenario: Reopen after an external write
 
@@ -1462,12 +1462,12 @@ The native Mac app SHALL preserve the selected expense source during a book refr
 
 ### Requirement: Mac financial date display
 
-The Mac journal and agent proposal review SHALL display the stored financial day in the selected display locale and calendar, including when the device time zone skipped that day.
+The Mac Transactions table, the record detail, and the agent proposal review SHALL display the stored financial day in the selected display locale and calendar, including when the device time zone skipped that day.
 
 #### Scenario: Skipped local day
 
 - **WHEN** a person in Pacific/Apia views a financial record dated December 30, 2011
-- **THEN** both surfaces display the calendar date of that record
+- **THEN** each of these surfaces displays the calendar date of that record
 
 #### Scenario: Review a proposal created between whole seconds
 

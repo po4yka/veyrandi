@@ -81,7 +81,7 @@ extension NativeEntrySession {
         } catch { failure = .changedSource }
     }
 
-    func repeatedDraft(
+    package func repeatedDraft(
         _ operation: NativeEntryRecentOperation, book: LedgerBook, date: FinancialDate, locale: Locale
     ) throws -> NativeEntryDraft {
         var value = try NativeEntryDraft.repeating(

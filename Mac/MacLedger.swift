@@ -3,21 +3,41 @@ import Observation
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 @MainActor @Observable
 final class MacLedger {
-    private(set) var read: FinancialEngineRead? {
-        didSet { bookReadFailed = false }
+    private(set) var session: NativeLedgerSession?
+    var read: FinancialEngineRead? { session?.financialRead }
+    private(set) var bookReadFailed = false
+    private(set) var canWrite = false
+    let entries = MacWindowEntries()
+
+    func accept(_ current: FinancialEngineRead) async throws {
+        guard let session else { throw DomainValidationError.conflict }
+        try await session.acceptExternalRead(current)
+        bookReadFailed = false
+        updateAccess()
     }
-    private var bookReadFailed = false
+
+    private func updateAccess() {
+        guard let store, let read else { canWrite = false; return }
+        do {
+            let access = try NativeSpaceAccessDisk(root: store.root).read(spaceID: read.ledger.spaceID)
+            canWrite = access?.canWrite ?? (read.basis.principal == store.owner.id)
+        } catch {
+            canWrite = false
+            bookReadFailed = true
+        }
+    }
     private(set) var busy = false { didSet { resumePendingReload() } }
     private(set) var openFailed = false
     private var repository: SwiftDataLedgerRepository?
     private var store: MacBookStore?
-    private var entrySession: MacEntrySession?
+    private(set) var entrySession: MacEntrySession?
     var pendingEntry: NativeReviewedLedgerCommand? { entrySession?.pendingEntry }
     var retentionUnknown: Bool { entrySession?.retentionUnknown == true }
-    private(set) var recoveryFailed = false
+    var recoveryFailed: Bool { entrySession?.recoveryFailed == true }
     private var engine: NativeSyncEngine?
     private(set) var care: NativeSyncCare?
     private(set) var books: [NativeLocalBook] = []
@@ -58,7 +78,6 @@ final class MacLedger {
         imports = []
         proposalReadFailed = false
         entrySession = MacEntrySession(mount: mount, deviceID: store.deviceID)
-        recoveryFailed = false
         repository = mount.repository
         engine = mount.engine
         care = mount.engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
@@ -68,9 +87,19 @@ final class MacLedger {
         #if DEBUG
             await store.prepareSynthetic(mount.engine)
         #endif
-        read = mount.read
+        session = mount.session
+        bookReadFailed = false
+        updateAccess()
+        await entries.install(mount.session)
         await refreshProposals()
         await reloadStatus()
+    }
+
+    func exportRequest(for basis: CalculationReadBasis) -> NativeRecordExport? {
+        guard let store, let repository, read?.basis == basis, !bookReadFailed else { return nil }
+        return NativeRecordExport(basis: basis, access: NativeSpaceAccessDisk(root: store.root), now: Date.init) {
+            try await repository.read(spaceID: basis.spaceID)
+        }
     }
 
     var agentRoot: URL? { store?.root }
@@ -80,7 +109,7 @@ final class MacLedger {
         guard let repository, let space = read?.ledger.spaceID else { return }
         busy = true
         do {
-            read = try await repository.read(spaceID: space)
+            try await accept(repository.read(spaceID: space))
         } catch {
             bookReadFailed = true
             record(error)
@@ -121,39 +150,10 @@ final class MacLedger {
 }
 
 extension MacLedger {
-    func saveEntry(_ save: (MacEntrySession, FinancialEngineRead) async throws -> FinancialEngineRead)
-        async throws -> MacEntryInput.Submission
-    {
-        guard !changingBook, pendingEntry == nil, let session = entrySession, let read else {
-            throw DomainValidationError.conflict
-        }
+    func changeRecords(_ work: () async throws -> Bool) async rethrows {
         busy = true
-        defer { busy = false }
-        do {
-            self.read = try await save(session, read)
-            scheduleEntrySync()
-            return .saved
-        } catch {
-            guard session.pendingEntry != nil else { throw error }
-            return .recovery
-        }
-    }
-
-    func resolveEntry(_ entry: NativeReviewedLedgerCommand, discard: Bool) async -> NativeReviewedCommandDisposition? {
-        guard !changingBook, let entrySession, discard || entry.basis.accessRevision == read?.basis.accessRevision
-        else { return nil }
-        busy = true
-        recoveryFailed = false
-        defer { busy = false }
-        do {
-            let result = try await entrySession.resolve(entry, discard: discard)
-            read = result.read
-            if result.disposition == .saved { scheduleEntrySync() }
-            return result.disposition
-        } catch {
-            recoveryFailed = true
-            return nil
-        }
+        defer { busy = false; updateAccess() }
+        if try await work() { scheduleEntrySync() }
     }
 
     private func scheduleEntrySync() {
@@ -221,7 +221,7 @@ extension MacLedger {
             do {
                 let basis = read?.basis
                 let current = try await repository.read(spaceID: engine.spaceID)
-                if read?.basis == basis { read = current }
+                if read?.basis == basis { try await accept(current) }
             } catch {
                 bookReadFailed = true
                 record(error)
@@ -290,7 +290,7 @@ extension MacLedger {
         defer { busy = false }
         let accepted = try await NativeAgentProposalReview.approve(
             proposal, store: MacAgentFiles.proposals(root: root), repository: repository, at: Date())
-        read = accepted.read
+        try await accept(accepted.read)
         await refreshProposals()
         if status.enabled {
             syncAfterSave = true
@@ -357,7 +357,7 @@ extension MacLedger {
     private func importChanged() async {
         guard let repository, let space = read?.ledger.spaceID else { return }
         do {
-            read = try await repository.read(spaceID: space)
+            try await accept(repository.read(spaceID: space))
         } catch {
             bookReadFailed = true
             record(error)

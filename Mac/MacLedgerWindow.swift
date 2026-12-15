@@ -3,23 +3,35 @@ import Combine
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
-private enum MacPage: Hashable {
-    case overview, journal, review
+enum MacPage: String, Hashable {
+    case overview, transactions, review
 }
 
 struct MacLedgerWindow: View {
     let ledger: MacLedger
     @Binding var hidden: Bool
+    @Binding var mask: Bool
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @State private var active = false
-    @State private var page: MacPage? = .overview
-    @State private var enteringExpense = false
-
+    @SceneStorage("bookPage") private var page = MacPage.overview
+    @State private var entering = false
+    @Environment(\.undoManager) private var undoManager
+    @State private var history = MacRecordHistory()
+    @State private var inspector = false
+    @State private var query = NativeTransactionQuery()
+    @State private var selection: Set<EntityID<LedgerEvent>> = []
     @State private var drafts = MacWindowDrafts()
-    private var hasDraft: Bool {
-        guard let store = ledger.read?.basis.storeID else { return false }
-        return drafts[store].hasExpenseDraft
+    @Environment(\.locale) private var locale
+    @Environment(\.amountsHidden) private var amountsHidden
+    @FocusState private var searching: Bool
+
+    private var editor: NativeEntrySession? { ledger.entries[windowID] }
+    private var hasDraft: Bool { editor != nil || !ledger.entries.retained.isEmpty }
+    private var selected: LedgerEvent? {
+        guard page == .transactions, selection.count == 1, let id = selection.first else { return nil }
+        return ledger.read?.ledger.event(id: id)
     }
     @State private var windowID = UUID()
     private var showingSync: Bool { ledger.syncPanel == windowID }
@@ -28,6 +40,72 @@ struct MacLedgerWindow: View {
     @State private var selectedUnit: EntityID<AccountUnit>?
 
     var body: some View {
+        commandWindow
+            .onAppear {
+                active = NSApp.isActive
+                ledger.monitoring.openWindow(windowID, ledger: ledger)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                active = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+                active = false
+            }
+            .onChange(of: ledger.read?.basis.storeID) { _, _ in
+                entering = false
+                inspector = false
+                selectedUnit = nil
+                selection = []
+                query = .init()
+            }
+            .onDisappear {
+                ledger.monitoring.closeWindow(windowID, ledger: ledger)
+                Task { await ledger.entries.close(windowID) }
+            }
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(
+                    on: DispatchQueue.main)
+            ) { _ in
+                lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+            .onChange(of: syncSchedule, initial: true) { _, next in
+                ledger.monitoring.scheduleSync(next, lowPower: lowPower, ledger: ledger)
+            }
+    }
+
+    private var commandWindow: some View {
+        surface
+            .toolbar { ToolbarItemGroup { tools } }
+            .modifier(
+                MacSelectionActions(
+                    ledger: ledger, history: history, available: !showingPanel && page == .transactions && !entering,
+                    covered: covered, selection: $selection)
+            )
+            .focusedSceneValue(
+                \.macExpenseEntry,
+                canEnter ? Binding(get: { hasDraft }, set: { if $0 { begin() } }) : nil
+            )
+            .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
+            .focusedSceneValue(\.macInspector, covered || showingPanel ? nil : $inspector)
+            .focusedSceneValue(
+                \.macEdit,
+                canEdit ? Binding(get: { false }, set: { _ in if let selected { begin(.edit(selected)) } }) : nil
+            )
+            .focusedSceneValue(
+                \.macSearch,
+                covered || showingPanel
+                    ? nil
+                    : Binding(
+                        get: { false },
+                        set: { _ in
+                            page = .transactions
+                            Task {
+                                await Task.yield(); searching = true
+                            }
+                        }))
+    }
+
+    private var surface: some View {
         ZStack {
             if !showingPanel {
                 content
@@ -54,71 +132,91 @@ struct MacLedgerWindow: View {
                 .background(.background)
             }
         }
-        .toolbar {
-            if !covered {
-                if !entryUnits.isEmpty || hasDraft {
-                    Button(
-                        hasDraft ? LocalizedStringKey("Resume expense") : "New expense",
-                        systemImage: hasDraft ? "pencil" : "plus"
-                    ) { beginExpense() }
-                    .disabled(!canEnterExpense)
+    }
+
+}
+
+extension MacLedgerWindow {
+    @ViewBuilder private var tools: some View {
+        if !covered {
+            if !entryUnits.isEmpty || hasDraft {
+                Button(
+                    hasDraft ? LocalizedStringKey("Resume record") : "Add", systemImage: hasDraft ? "pencil" : "plus"
+                ) {
+                    begin()
                 }
-                if ledger.read != nil && !showingPanel && !enteringExpense {
-                    Button("iCloud sync", systemImage: "icloud") { ledger.syncPanel = windowID }
-                        .accessibilityIdentifier("mac.sync.open")
-                    Button("Agent access", systemImage: "terminal") { showingAgents = true }
-                    if page == .review {
-                        Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
-                            .accessibilityIdentifier("historyEntry")
-                    }
+                .disabled(!canEnter)
+                if !ledger.entries.retained.isEmpty && editor == nil {
+                    draftMenu
                 }
-                Button("Hide book", systemImage: "eye.slash") { hidden = true }
+            }
+            if page == .transactions && !showingPanel {
+                Button("Inspector", systemImage: "sidebar.right") { inspector.toggle() }
+            }
+            if ledger.read != nil && !showingPanel && !entering {
+                Button("iCloud sync", systemImage: "icloud") { ledger.syncPanel = windowID }
+                    .accessibilityIdentifier("mac.sync.open")
+                Button("Agent access", systemImage: "terminal") { showingAgents = true }
+                if page == .review {
+                    Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
+                        .accessibilityIdentifier("historyEntry")
+                }
+            }
+            Button(
+                amountsHidden ? LocalizedStringKey("Show amounts") : "Hide amounts",
+                systemImage: amountsHidden ? "eye" : "eye.slash"
+            ) { mask.toggle() }
+            Button("Hide book", systemImage: "lock") { hidden = true }
+        }
+    }
+    private var draftMenu: some View {
+        Menu("Drafts", systemImage: "doc.on.doc") {
+            Button("Add record") { begin(.new(.expense, entryUnits.first)) }
+            ForEach(ledger.entries.retained, id: \.id) { draft in
+                Button {
+                    begin(.resume(draft))
+                } label: {
+                    MacFinancialDateText(day: draft.date)
+                    if !amountsHidden { Text(verbatim: draft.note) }
+                }
             }
         }
-        .focusedSceneValue(
-            \.macExpenseEntry,
-            canEnterExpense ? Binding(get: { hasDraft }, set: { if $0 { beginExpense() } }) : nil
-        )
-        .onAppear {
-            active = NSApp.isActive
-            ledger.monitoring.openWindow(windowID, ledger: ledger)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            active = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-            active = false
-        }
-        .onChange(of: ledger.read?.basis.storeID) { _, next in
-            let input = next.map { drafts[$0] }
-            enteringExpense = input?.failed == true && input?.source != nil
-            selectedUnit = input?.source?.id
-        }
-        .onDisappear { ledger.monitoring.closeWindow(windowID, ledger: ledger) }
-        .onReceive(
-            NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
-        ) { _ in
-            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        }
-        .onChange(of: syncSchedule, initial: true) { _, next in
-            ledger.monitoring.scheduleSync(next, lowPower: lowPower, ledger: ledger)
-        }
+        .disabled(!canEnter)
     }
 
     private var syncSchedule: NativeSyncSchedule.Foreground {
         .init(active: active, enabled: ledger.status.enabled, lowPower: lowPower)
     }
 
-    private func beginExpense() {
-        guard canEnterExpense, let store = ledger.read?.basis.storeID else { return }
-        let units = entryUnits
-        drafts[store].beginExpense(from: units.first { $0.id == selectedUnit } ?? units.first)
-        enteringExpense = true
+    private var canEnter: Bool {
+        !covered && !amountsHidden && !showingPanel && !entering && ledger.canSave && (!entryUnits.isEmpty || hasDraft)
     }
 
-    private var canEnterExpense: Bool {
-        !covered && !showingPanel && !enteringExpense && !ledger.busy && ledger.pendingEntry == nil
-            && (!entryUnits.isEmpty || hasDraft)
+    private var canEdit: Bool { canEnter && editor == nil && selected?.isEditableInEntryForm == true }
+
+    private func begin(_ intent: MacWindowEntries.Intent? = nil) {
+        guard canEnter else { return }
+        let source = entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first
+        let action =
+            intent ?? ledger.entries.retained.first.map(MacWindowEntries.Intent.resume) ?? .new(.expense, source)
+        Task {
+            if editor == nil { await ledger.entries.begin(action, in: windowID, locale: locale) }
+            if editor != nil { entering = true; inspector = true }
+        }
+    }
+
+}
+
+extension MacLedgerWindow {
+    private func finish(_ saved: Bool, next: NativeEntryKind?) {
+        Task {
+            if saved, let draft = editor?.draft { history.register(draft, ledger: ledger, manager: undoManager) }
+            await ledger.entries.close(windowID)
+            entering = false
+            inspector = false
+            if saved { page = .transactions }
+            if let next { begin(.new(next, entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first)) }
+        }
     }
 
     private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
@@ -143,24 +241,74 @@ struct MacLedgerWindow: View {
         if let read = ledger.read {
             let book = read.ledger
             NavigationSplitView {
-                List(selection: $page) {
-                    Label("Overview", systemImage: "chart.bar").tag(MacPage.overview)
-                    Label("Journal", systemImage: "list.bullet").tag(MacPage.journal)
-                    Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
+                List(selection: Binding<MacPage?>(get: { page }, set: { if let value = $0 { page = value } })) {
+                    if ledger.books.count > 1 {
+                        Picker(
+                            "Book",
+                            selection: Binding(
+                                get: { book.spaceID },
+                                set: { id in
+                                    Task { await ledger.select(id) }
+                                })
+                        ) {
+                            ForEach(ledger.books, id: \.spaceID) { item in
+                                Text(verbatim: item.name).tag(item.spaceID)
+                            }
+                        }.disabled(ledger.changingBook || ledger.retentionUnknown)
+                    }
+                    if ledger.books.count == 1, let book = ledger.books.first {
+                        Text(verbatim: book.name).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Label("Overview", systemImage: "square.grid.2x2").tag(MacPage.overview)
+                    Label("Transactions", systemImage: "list.bullet").tag(MacPage.transactions)
+                    Section {
+                        Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
+                    }
                 }
-                .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
+                .navigationSplitViewColumnWidth(min: 160, ideal: 195, max: 260)
             } detail: {
-                if let pending = ledger.pendingEntry {
-                    MacEntryRecovery(ledger: ledger, entry: pending)
-                } else if page == .review && !enteringExpense {
-                    MacAgentReviewView(ledger: ledger).id(book.spaceID)
-                } else if page == .journal && !enteringExpense {
-                    journal(book)
-                } else {
-                    accountPage(book, store: read.basis.storeID)
+                VStack(spacing: 0) {
+                    if ledger.bookReadFailed || ledger.entries.unavailable {
+                        HStack {
+                            Text(
+                                ledger.bookReadFailed
+                                    ? LocalizedStringKey("The book may be out of date.") : "Drafts unavailable")
+                            Button("Retry") {
+                                Task {
+                                    await ledger.reload(); await ledger.entries.refresh()
+                                }
+                            }
+                            .disabled(ledger.changingBook)
+                        }.padding()
+                    }
+                    if let pending = ledger.pendingEntry {
+                        MacEntryRecovery(ledger: ledger, entry: pending)
+                    } else if page == .review {
+                        MacAgentReviewView(ledger: ledger).id(book.spaceID)
+                    } else if page == .transactions {
+                        MacTransactions(
+                            read: read, query: $query, selection: $selection,
+                            edit: { begin(.edit($0)) }, editable: canEnter && editor == nil
+                        )
+                        .id(read.basis.storeID)
+                        .searchable(text: $query.text, placement: .toolbar)
+                        .searchFocused($searching)
+                    } else {
+                        accountPage(book, store: read.basis.storeID)
+                    }
+                }
+                .background { MacLight().ignoresSafeArea() }
+                .inspector(isPresented: $inspector) {
+                    details(book)
+                        .inspectorColumnWidth(min: 308, ideal: 350, max: 440)
+                        .background { MacLight().ignoresSafeArea() }
                 }
             }
-            .onChange(of: page) { _, _ in enteringExpense = false }
+            .onChange(of: page) { _, _ in
+                entering = false; inspector = false
+            }
+            .onChange(of: inspector) { _, shown in if !shown { entering = false } }
+            .onChange(of: selection) { _, ids in if ids.count == 1 { inspector = true } }
         } else if ledger.openFailed {
             ContentUnavailableView {
                 Label("Could not open the book", systemImage: "exclamationmark.triangle")
@@ -177,33 +325,7 @@ extension MacLedgerWindow {
     @ViewBuilder private func accountPage(_ book: LedgerBook, store: UUID) -> some View {
         let units = entryUnits
         let input = Binding(get: { drafts[store] }, set: { drafts[store] = $0 })
-        if enteringExpense, let source = drafts[store].source {
-            let available = drafts[store].availableSource(in: units)
-            VStack(spacing: 0) {
-                if units.isEmpty {
-                    Text("No accounts available").foregroundStyle(.secondary)
-                } else if units.count > 1 || available == nil {
-                    Picker(
-                        "Account",
-                        selection: Binding(
-                            get: { available?.id },
-                            set: { id in
-                                if let unit = units.first(where: { $0.id == id }) {
-                                    selectedUnit = unit.id
-                                    drafts[store].source = unit
-                                }
-                            })
-                    ) {
-                        if available == nil { Text("Choose an account").tag(Optional<EntityID<AccountUnit>>.none) }
-                        ForEach(units, id: \.id) { item in accountLabel(item, in: book).tag(Optional(item.id)) }
-                    }
-                    .padding(.horizontal)
-                }
-                MacEntryForm(
-                    ledger: ledger, unit: source, input: input, sourceAvailable: available != nil,
-                    finish: { finishExpense($0, in: store) })
-            }
-        } else if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
+        if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
             let account = book.accounts.first(where: { $0.id == unit.account.id })
         {
             VStack(spacing: 0) {
@@ -213,22 +335,37 @@ extension MacLedgerWindow {
                     }
                     .padding(.horizontal)
                 }
-                overview(book, unit: unit, account: account)
+                MacOverview(book: book, unit: unit, account: account, showingHistory: $showingHistory)
             }
         } else if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
-            MacEntryForm(ledger: ledger, unit: nil, input: input) { _ in drafts.finish(in: store) }
+            MacEntryForm(ledger: ledger, input: input) { drafts.finish(in: store) }
         } else if book.accounts.isEmpty {
             Button("Sync now") { Task { await ledger.sync() } }
         } else {
-            Button("Journal") { page = .journal }
+            Button("Transactions") { page = .transactions }
         }
     }
 
-    private func finishExpense(_ saved: Bool, in store: UUID) {
-        drafts.finish(in: store)
-        guard ledger.read?.basis.storeID == store else { return }
-        enteringExpense = false
-        if saved { page = .journal }
+    @ViewBuilder private func details(_ book: LedgerBook) -> some View {
+        if entering, let editor {
+            MacRecordForm(ledger: ledger, entry: editor, book: book, units: entryUnits, finish: finish)
+        } else if let selected {
+            let row = MacTransaction(selected, book: book, names: MacJournalNames(book))
+            Form {
+                Section {
+                    MacTransactionAmounts(row: row)
+                    LabeledContent("Record type", value: row.kind)
+                    LabeledContent("Account", value: row.account)
+                    if !amountsHidden && !row.category.isEmpty { LabeledContent("Category", value: row.category) }
+                    LabeledContent("Date") { MacFinancialDateText(day: row.date) }
+                    if let note = selected.content.note { LabeledContent("Note", value: note) }
+                }
+                Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
+                Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
+            }.formStyle(.grouped).scrollContentBackground(.hidden)
+        } else {
+            Color.clear.accessibilityHidden(true)
+        }
     }
 
     private func accountLabel(_ unit: AccountUnit, in book: LedgerBook) -> Text {
@@ -236,87 +373,4 @@ extension MacLedgerWindow {
         return Text(verbatim: name + " · " + unit.currency.code)
     }
 
-    private func overview(_ book: LedgerBook, unit: AccountUnit, account: Account) -> some View {
-        TimelineView(.everyMinute) { context in
-            VStack(alignment: .leading, spacing: 10) {
-                Text(account.name).font(.title2)
-                Text(context.date, format: .dateTime.day().month(.wide).year())
-                    .foregroundStyle(.secondary)
-                if let amount = anchoredBalance(book, unit: unit, at: context.date) {
-                    MacMoneyText(money: amount)
-                        .font(.system(.largeTitle, design: .rounded, weight: .semibold))
-                        .accessibilityIdentifier("accountBalance")
-                } else {
-                    Text("Balance unavailable")
-                }
-                if !book.events.contains(where: { $0.metadata.state.hasFinancialEffect }) {
-                    Button("Import history…") { showingHistory = true }
-                        .padding(.top, 16)
-                        .accessibilityIdentifier("historyOffer")
-                }
-            }
-            .padding(32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .navigationTitle("Overview")
-    }
-
-    private func anchoredBalance(_ book: LedgerBook, unit: AccountUnit, at date: Date) -> Money? {
-        do {
-            guard let day = try DomainTimeZone.day(of: date, in: TimeZone.current) else { return nil }
-            let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day)
-            guard case .anchored(let amount) = balance.basis else { return nil }
-            return amount
-        } catch {
-            NativeFailureLog.record("mac overview balance", error)
-            return nil
-        }
-    }
-
-    @ViewBuilder private func journal(_ book: LedgerBook) -> some View {
-        let events = JournalAmounts.expenseEvents(in: book.events)
-        let names = MacJournalNames(book)
-        Group {
-            if events.isEmpty {
-                ContentUnavailableView("No expenses", systemImage: "list.bullet")
-            } else {
-                List(events, id: \.id) { event in
-                    HStack(spacing: 20) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            if let note = event.content.annotations.note {
-                                Text(verbatim: note)
-                            } else {
-                                Text("Expense")
-                            }
-                            let detail = names.detail(event)
-                            if !detail.isEmpty { Text(verbatim: detail).font(.subheadline) }
-                            MacFinancialDateText(day: event.dates.financialDate)
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        let amounts = JournalAmounts.expenses(in: event.components)
-                        VStack(alignment: .trailing) {
-                            ForEach(Array(amounts.enumerated()), id: \.offset) { _, amount in
-                                MacMoneyText(money: amount)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-        }
-        .navigationTitle("Journal")
-    }
-}
-
-struct MacMoneyText: View {
-    let money: Money
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        let style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
-            .presentation(.isoCode).precision(.fractionLength(money.currency.minorUnits))
-        Text(verbatim: money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "−"))
-            .monospacedDigit()
-    }
 }

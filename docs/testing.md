@@ -146,9 +146,9 @@ installed iPad app interaction, and are separate from the installed-app `ipad` l
 
 Build the `VeyrandiMac` scheme on a Mac desktop. Run both test groups with the
 Mac runner. Give each run a new results folder. The
-[window tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. One checks
-expense entry, invalid amounts, two windows, the privacy cover and relaunch. The other
-opens the sync panel in a local build and then creates an account.
+[window tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. They check
+expense entry, invalid amounts, two windows, the privacy cover, a draft after window
+closure and relaunch, and account setup after the sync panel closes.
 
 ```sh
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
@@ -179,7 +179,7 @@ grant from a temporary owner-only FIFO. For the edit grant it adds an expense.
 One grant proposes three additions and two removals of one expense. The test
 checks the privacy cover, saves an expense in the window, rejects
 one proposal, approves an addition and one removal, sees the other removal as
-outdated, revokes the grant with proposals waiting, and reads the Journal. A
+outdated, revokes the grant with proposals waiting, and reads Transactions. A
 separate test starts with an empty book. Its grant proposes the first account, a
 EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
 to that test book. The test checks that Review hides the pending change and
@@ -204,7 +204,7 @@ book identifier and the FIFO path. To read the token in a shell client, use
 private group. For the grants of two tests the runner stages a synthetic history import
 of two sources and four rows, submits it, and checks that one more stage call returns a
 conflict. One test checks the import review and the privacy cover, excludes the message
-source, changes an inferred category, approves, and reads the Journal. The other test
+source, changes an inferred category, approves, and reads Transactions. The other test
 reads the review in Russian and rejects the import. For the third test the runner stages
 600 rows in two calls. The app adds one part of 500 rows because
 `VEYRANDI_MAC_TEST_PART_LIMIT=1`, the test relaunches the app without the limit,

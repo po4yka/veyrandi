@@ -15,7 +15,7 @@ public struct NativeTransactionResults: Hashable, Sendable {
     public let totals: NativeTransactionTotals
     public var count: Int { days.reduce(0) { $0 + $1.records.count } }
 
-    var hasSingleDayTotal: Bool {
+    package var hasSingleDayTotal: Bool {
         guard days.count == 1, let day = days.first, day.totals.life == nil, totals.lines.count == 1,
             day.totals.lines == totals.lines, let line = totals.lines.first
         else { return false }

@@ -7,6 +7,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct MacBookStore: Sendable {
     let root: URL
@@ -62,6 +63,7 @@ struct MacBookStore: Sendable {
         let repository: SwiftDataLedgerRepository
         let read: FinancialEngineRead
         let engine: NativeSyncEngine?
+        let session: NativeLedgerSession
         let commands: NativeBookCommands
         let pending: NativeReviewedLedgerCommand?
     }
@@ -72,11 +74,21 @@ struct MacBookStore: Sendable {
         let engine = try self.engine(for: book.spaceID, repository: repository)
         let reviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: book.storeURL(.reviews, in: root), spaceID: book.spaceID)
-        let commands = NativeBookCommands(
-            repository: repository, reviews: reviews,
-            executor: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews))
+        let executor = SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews)
+        let commands = NativeBookCommands(repository: repository, reviews: reviews, executor: executor)
+        let drafts = try SwiftDataEntryDraftStore(
+            storeURL: book.storeURL(.entryDrafts, in: root), spaceID: book.spaceID)
+        let planning = try SwiftDataPlanningDraftStore(
+            storeURL: book.storeURL(.planningDrafts, in: root), spaceID: book.spaceID)
+        let defaults = try SwiftDataEntryDefaultsStore(storeURL: root.appending(path: "entry-defaults.sqlite"))
+        let session = await NativeLedgerSession(
+            repository: repository, draftStore: drafts, entryDefaultsStore: defaults, reviewStore: reviews,
+            planningDraftStore: planning, executor: executor, spaceID: book.spaceID, deviceID: deviceID, now: Date.init)
+        try await session.acceptExternalRead(current)
         let pending = try await commands.pendingEntry(in: current)
-        return Mount(repository: repository, read: current, engine: engine, commands: commands, pending: pending)
+        return Mount(
+            repository: repository, read: current, engine: engine, session: session, commands: commands,
+            pending: pending)
     }
 
     @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {

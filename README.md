@@ -39,7 +39,9 @@ The iPhone and Mac apps write expenses to a local command journal. Personal book
 
 Open `Veyrandi.xcodeproj`, select the **VeyrandiMac** scheme and **My Mac**, then run.
 The development app requires macOS 26 or later. Create a personal account with an opening
-balance and currency. Use **⇧⌘N** to enter an expense and **⌘N** to open another window.
+balance and currency. Use **⌘N** to enter or resume a record and **⌥⌘N** to open another window.
+Use **⌘2** for Transactions and **⌘F** to search. The inspector shows the selected record.
+**⇧⌘A** hides amounts in all windows. **⇧⌘L** covers the book.
 The book stays local until you enable **iCloud sync**. On the device that holds the book,
 turn on sync and save its recovery kit. On the other device, open **iCloud sync** on Mac
 or **Sync and backup** on iPhone and join with that kit. The apps must use the same Apple

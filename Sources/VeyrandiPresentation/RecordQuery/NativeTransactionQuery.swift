@@ -1,6 +1,6 @@
 public import Foundation
 import Synchronization
-import VeyrandiApplication
+public import VeyrandiApplication
 public import VeyrandiCore
 
 public struct NativeTransactionQuery: Hashable, Sendable {
@@ -107,7 +107,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         }.sorted(by: Self.newestFirst)
     }
 
-    static func newestFirst(_ lhs: LedgerEvent, _ rhs: LedgerEvent) -> Bool {
+    package static func newestFirst(_ lhs: LedgerEvent, _ rhs: LedgerEvent) -> Bool {
         if lhs.dates.financialDate != rhs.dates.financialDate {
             return lhs.dates.financialDate > rhs.dates.financialDate
         }
@@ -156,7 +156,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         }
     }
 
-    func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
+    package func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
         let value = Self.strippingMarkers(
             [money.currency.code, Self.currencySymbol(money.currency, locale: locale)], from: term)
         guard let parsed = LocalizedMoneyInput.money(value, currency: money.currency, locale: locale) else {
@@ -168,19 +168,18 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 
     private static let symbols = Mutex<[String: String]>([:])
 
-    static func currencySymbol(_ currency: Currency, locale: Locale) -> String {
+    package static func currencySymbol(_ currency: Currency, locale: Locale) -> String {
         let key = locale.identifier + "|" + currency.code
         if let known = symbols.withLock({ $0[key] }) { return known }
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currency.code
-        let symbol = formatter.currencySymbol ?? ""
+        let amount = Decimal.zero.formatted(
+            Decimal.FormatStyle.Currency(code: currency.code, locale: locale).attributed)
+        let symbol =
+            amount.runs.first { $0.numberSymbol == .currency }.map { String(amount[$0.range].characters) } ?? ""
         symbols.withLock { $0[key] = symbol }
         return symbol
     }
 
-    static func strippingMarkers(_ markers: [String], from text: String) -> String {
+    package static func strippingMarkers(_ markers: [String], from text: String) -> String {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         for marker in markers where !marker.isEmpty {
             if let range = value.range(of: marker, options: [.anchored, .caseInsensitive]) {
@@ -194,14 +193,14 @@ public struct NativeTransactionQuery: Hashable, Sendable {
         return value
     }
 
-    static func isAmountText(_ text: String, symbols: [String] = []) -> Bool {
+    package static func isAmountText(_ text: String, symbols: [String] = []) -> Bool {
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard term.contains(where: { $0.isNumber }) else { return false }
         let value = strippingMarkers(Currency.supportedCodes + symbols, from: term)
         return !value.unicodeScalars.contains { CharacterSet.letters.contains($0) }
     }
 
-    func isAmountText(_ text: String, in book: LedgerBook, locale: Locale) -> Bool {
+    package func isAmountText(_ text: String, in book: LedgerBook, locale: Locale) -> Bool {
         Self.isAmountText(
             text, symbols: Set(book.units.map(\.currency)).map { Self.currencySymbol($0, locale: locale) })
     }
@@ -220,7 +219,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 
 extension NativeTransactionQuery {
     @concurrent
-    func search(
+    public func search(
         book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate,
         lifeTime: NativeTransactionTimeBasis?
     ) async -> NativeTransactionResults? {
@@ -231,7 +230,7 @@ extension NativeTransactionQuery {
         }
     }
 
-    func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {
+    package func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {
         switch state {
         case .planned, .draft: nil
         case .recorded, .future, nil: results?.days.first?.records.first?.id
