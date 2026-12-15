@@ -122,13 +122,17 @@ struct NativeBankFileReaderTests {
             """
         let table = try NativeBankFileReader.read(Data(text.utf8), fileName: "History.qif")
         let sheet = try #require(table.sheets.first)
-        #expect(sheet.headers == ["Date", "Amount", "Payee", "Memo", "Category", "Account", "Account type"])
+        #expect(
+            sheet.headers == ["Date", "Amount", "Payee", "Memo", "Category", "Transfer", "Account", "Account type"])
         #expect(
             sheet.rows == [
-                ["2026-10-05", "-1234.50", "Market", "", "Food:Groceries", "Everyday", "bank"],
-                ["2026-10-06", "-40.00", "", "Transfer to Savings", "", "Everyday", "bank"],
-                ["2026-10-25", "-20.00", "Hotel", "Split 1 of 2", "Lodging", "Travel card", "credit"],
-                ["2026-10-25", "-10.00", "Hotel", "To airport; Split 2 of 2", "Travel:Taxi", "Travel card", "credit"],
+                ["2026-10-05", "-1234.50", "Market", "", "Food:Groceries", "", "Everyday", "bank"],
+                ["2026-10-06", "-40.00", "", "", "", "Savings", "Everyday", "bank"],
+                ["2026-10-25", "-20.00", "Hotel", "Split 1 of 2", "Lodging", "", "Travel card", "credit"],
+                [
+                    "2026-10-25", "-10.00", "Hotel", "To airport; Split 2 of 2", "Travel:Taxi", "", "Travel card",
+                    "credit",
+                ],
             ])
     }
 

@@ -28,7 +28,26 @@ struct NativeImportReviewFixTests {
             """
         let table = try NativeBankFileReader.read(Data(text.utf8), fileName: "History.qif")
         let sheet = try #require(table.sheets.first)
-        #expect(sheet.rows == [["2026-10-05", "-4.50", "Cafe", "", ""]])
+        #expect(sheet.rows == [["2026-10-05", "-4.50", "Cafe", "", "", ""]])
+    }
+
+    @Test(arguments: ["L[Destination]", "S[Destination]\n$-40.00"])
+    func qifTransfer(_ category: String) throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let text = "!Type:Bank\nD10/07'26\nT-40.00\n\(category)\n^\n"
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "Transfer.qif")
+        var settings = NativeImportSettings.suggested(for: file)
+        settings.target = fixture.sourceUnit.id
+        let preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        let command = try NativeImportCommand.prepare(
+            preview, file: file, read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant)
+        let result = try book.applying(command, at: fixture.instant).book
+        let event = try #require(result.events.first)
+        #expect(event.components.map(\.purpose) == [.transferPrincipal])
+        #expect(event.movements.map { $0.accountUnit.id } == [fixture.sourceUnit.id, fixture.destinationUnit.id])
+        let expected = try [Money("-40", currency: .eur), Money("40", currency: .eur)]
+        #expect(event.movements.map(\.amount) == expected)
     }
 
     @Test("Accounting parentheses with a sign inside are refused, not turned positive")

@@ -1103,6 +1103,11 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 - **THEN** each transaction is one row with its FITID identity, an ISO date, and its amount
 - **AND** the rows get the synthetic accounts `Savings 1` and `Card 2` with the types savings and credit
 
+#### Scenario: QIF transfer to another account
+
+- **WHEN** a QIF category or split names `[Destination]` for an outgoing 40.00 EUR and Destination is an account in the book
+- **THEN** the import debits the source and credits Destination by 40.00 EUR as one transfer
+
 #### Scenario: Workbook with a title row
 - **WHEN** an XLSX or XLS sheet has a title row above the header and date-formatted serial cells
 - **THEN** the header is the fullest early row and the date cells read as `yyyy-MM-dd`
