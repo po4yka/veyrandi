@@ -19,11 +19,13 @@ import VeyrandiCore
             var levels: [String: URLFileProtection] = [:]
             for part in ["api-grants.json", "Usage", "Proposals", "Imports", "AgentOperations"] {
                 let url = folder.appending(path: part)
+                guard FileManager.default.fileExists(atPath: url.path) else { continue }
                 let below = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil)
                 for case let file as URL in [url] + (below?.allObjects ?? []) {
                     let values = try file.resourceValues(forKeys: [.isRegularFileKey, .fileProtectionKey])
                     guard values.isRegularFile == true, !file.lastPathComponent.hasSuffix(".lock") else { continue }
-                    levels[part + "/" + file.lastPathComponent] = try #require(values.fileProtection)
+                    let path = file.pathComponents.drop { $0 != part }.joined(separator: "/")
+                    levels[path] = try #require(values.fileProtection)
                 }
             }
             return levels
