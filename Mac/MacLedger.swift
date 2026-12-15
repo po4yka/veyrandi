@@ -11,6 +11,8 @@ final class MacLedger {
     var read: FinancialEngineRead? { session?.financialRead }
     private(set) var bookReadFailed = false
     private(set) var canWrite = false
+    private(set) var attachments: SwiftDataAttachmentStore?
+    var attachmentRevision = UUID()
     var dashboard: NativeOverviewState?
     var dashboardFailed = false
     var currencies: NativeCurrencyPreferences?
@@ -20,6 +22,7 @@ final class MacLedger {
     func accept(_ current: FinancialEngineRead) async throws {
         guard let session else { throw DomainValidationError.conflict }
         try await session.acceptExternalRead(current)
+        attachmentRevision = UUID()
         bookReadFailed = false
         updateAccess()
     }
@@ -85,6 +88,7 @@ final class MacLedger {
         entrySession = MacEntrySession(mount: mount, deviceID: store.deviceID)
         dashboard = nil
         dashboardFailed = false
+        attachments = mount.attachments
         repository = mount.repository
         engine = mount.engine
         care = mount.engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }

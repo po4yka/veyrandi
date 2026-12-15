@@ -7944,6 +7944,116 @@
           }
         }
       }
+    },
+    "Add document": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить документ"
+          }
+        }
+      }
+    },
+    "Attachments": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вложения"
+          }
+        }
+      }
+    },
+    "Attachments could not be opened on this device. The record is not affected.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть вложения на этом устройстве. Запись не изменилась."
+          }
+        }
+      }
+    },
+    "Attachments could not be saved. Try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить вложения. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
+          }
+        }
+      }
+    },
+    "Photo or PDF up to 10 MB": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото или PDF до 10 МБ"
+          }
+        }
+      }
+    },
+    "Remove attachment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить вложение"
+          }
+        }
+      }
+    },
+    "Remove attachment?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить вложение?"
+          }
+        }
+      }
+    },
+    "The file is larger than 10 MB.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл больше 10 МБ."
+          }
+        }
+      }
+    },
+    "This attachment could not be read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать это вложение."
+          }
+        }
+      }
+    },
+    "Use a photo or an unlocked PDF document.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите фотографию или PDF без пароля."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

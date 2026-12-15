@@ -267,6 +267,20 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person selects a protected contribution for release or reversal
 - **THEN** review requires confirmation, reversal requires a reason, and any recorded transfer stays in the book
 
+### Requirement: Attachments in the record inspector
+
+The inspector SHALL use the attachment store of the selected book for active records. A person can select a photo or PDF in the file panel. The stored item SHALL meet the 10 MB limit. The preview SHALL stay inside the app and hide its content when the app is inactive or amounts are hidden.
+
+#### Scenario: Remove an attachment from a saved record
+
+- **WHEN** a person adds a photo, views it in the inspector and confirms removal
+- **THEN** the photo disappears and the record and its amount stay unchanged
+
+#### Scenario: Hide attachments
+
+- **WHEN** amounts are hidden
+- **THEN** the record inspector does not list attachments or offer to add a file
+
 ### Requirement: Export the current records
 
 File export SHALL use the visible records when the table has no selection. It SHALL check the book and export permission before and after rendering the file.

@@ -147,6 +147,12 @@ final class MacLedgerWindowTests: XCTestCase {
         let record = window.staticTexts["739"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 6))
         record.click()
+        let addFile = window.buttons["addAttachment"]
+        XCTAssertTrue(addFile.waitForExistence(timeout: 5))
+        window.buttons["Hide amounts"].click()
+        XCTAssertTrue(addFile.waitForNonExistence(timeout: 5))
+        window.buttons["Show amounts"].click()
+        XCTAssertTrue(addFile.waitForExistence(timeout: 5))
         XCTAssertTrue(window.buttons["Edit"].waitForExistence(timeout: 5))
         window.buttons["Edit"].click()
         XCTAssertTrue(amount.waitForExistence(timeout: 5))

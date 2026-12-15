@@ -68,6 +68,7 @@ struct MacBookStore: Sendable {
         let session: NativeLedgerSession
         let commands: NativeBookCommands
         let pending: NativeReviewedLedgerCommand?
+        let attachments: SwiftDataAttachmentStore?
     }
 
     @concurrent func mount(_ book: NativeLocalBook) async throws -> Mount {
@@ -90,7 +91,23 @@ struct MacBookStore: Sendable {
         let pending = try await commands.pendingEntry(in: current)
         return Mount(
             repository: repository, read: current, engine: engine, session: session, commands: commands,
-            pending: pending)
+            pending: pending, attachments: attachments(for: book, repository: repository))
+    }
+
+    private func attachments(for book: NativeLocalBook, repository: SwiftDataLedgerRepository)
+        -> SwiftDataAttachmentStore?
+    {
+        do {
+            let source =
+                cloudAvailable
+                ? try NativePersonalSyncComposition.attachmentSource(spaceID: book.spaceID, root: root) : nil
+            return try SwiftDataAttachmentStore(
+                storeURL: book.storeURL(.attachments, in: root), spaceID: book.spaceID,
+                downloader: source, ledger: repository)
+        } catch {
+            NativeFailureLog.record("mac attachment store", error)
+            return nil
+        }
     }
 
     @concurrent func repository(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
