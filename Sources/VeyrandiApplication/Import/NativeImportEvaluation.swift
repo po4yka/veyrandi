@@ -11,7 +11,7 @@ public struct NativeImportEvaluation {
     let dateFormatter: DateFormatter
     let events: [EntityID<LedgerEvent>: Bool]
     private let undoGroups: [Set<EntityID<LedgerEvent>>]
-    let importedRows: Set<UUID>
+    var importedRows: Set<UUID>
     let matches: NativeRecordMatchIndex
     let counterparties: [String: Counterparty]
 
@@ -25,7 +25,7 @@ public struct NativeImportEvaluation {
         _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook, check: () throws -> Void
     ) rethrows -> NativeImportPreview {
         let index = file.table.sheets.indices.contains(settings.sheet) ? settings.sheet : 0
-        let evaluation = Self(file: file, settings: settings, book: book, sheet: file.table.sheets[index])
+        var evaluation = Self(file: file, settings: settings, book: book, sheet: file.table.sheets[index])
         return try evaluation.preview(check: check)
     }
 
@@ -102,15 +102,19 @@ public struct NativeImportEvaluation {
         }
     }
 
-    func preview(check: () throws -> Void) rethrows -> NativeImportPreview {
+    mutating func preview(check: () throws -> Void) rethrows -> NativeImportPreview {
         var drafts: [NativeImportRowDraft] = []
         drafts.reserveCapacity(sheet.rows.count)
         for index in sheet.rows.indices {
             try check()
             drafts.append(draft(index))
         }
-        let generation = generation(of: drafts.map(\.id))
         let plans = accountPlans(drafts)
+        let generation = generation(
+            of: drafts.map { draft in
+                guard file.table.transactionIDs[draft.id] != nil else { return draft.id }
+                return NativeImportIdentity.rowKey(file, row: draft.id, account: account(draft, plans: plans).ref)
+            })
         let catalog = NativeImportCatalogPlanner(book: book, settings: settings, sheet: sheet)
         var lines = file.isHistory ? NativeImportLineMatches(book: book) : nil
         var finished = [NativeImportRow?](repeating: nil, count: drafts.count)

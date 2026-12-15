@@ -40,10 +40,16 @@ extension NativeImportEvaluation {
     func accountPlans(_ drafts: [NativeImportRowDraft]) -> [NativeImportAccountPlan] {
         var order: [String] = []
         var grouped: [String: [NativeImportRowDraft]] = [:]
-        for draft in drafts {
-            guard let key = draft.accountKey, openAccounts[key] == nil else { continue }
+        func include(_ key: String, _ draft: NativeImportRowDraft) {
+            guard openAccounts[key] == nil else { return }
             if grouped[key] == nil { order.append(key) }
             grouped[key, default: []].append(draft)
+        }
+        for draft in drafts {
+            if let key = draft.accountKey { include(key, draft) }
+            guard file.isHistory, !settings.accountEdits.isEmpty else { continue }
+            let destination = NativeImportValues.key(cell(.transfer, draft.index))
+            if settings.accountEdits[destination] != nil { include(destination, draft) }
         }
         let plans = order.map { plan($0, rows: grouped[$0] ?? []) }
         let openNames = Set(openAccounts.keys)
@@ -63,7 +69,7 @@ extension NativeImportEvaluation {
     }
 
     private func plan(_ key: String, rows: [NativeImportRowDraft]) -> NativeImportAccountPlan {
-        let source = rows.first?.accountName ?? key
+        let source = rows.first(where: { $0.accountKey == key })?.accountName ?? settings.accountEdits[key]?.name ?? key
         let edit = settings.accountEdits[key]
         let word = accountTypes[key] ?? ""
         let recognized = word.isEmpty ? nil : NativeImportAccountTypes.type(word)
@@ -84,11 +90,11 @@ extension NativeImportEvaluation {
             key: key, sourceName: source,
             name: edit?.name ?? String(NativeImportValues.plain(source).prefix(40)),
             type: edit?.type ?? recognized ?? .bank, typeRecognized: word.isEmpty || recognized != nil,
-            choice: choice, currency: currency, openingDate: openingDate, rowCount: rows.count,
+            choice: choice, currency: edit?.currency ?? currency, openingDate: openingDate, rowCount: rows.count,
             nameIsValid: true)
     }
 
-    func finish(
+    mutating func finish(
         _ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan], catalog: NativeImportCatalogPlanner,
         generation: Int, lines: inout NativeImportLineMatches?
     ) -> NativeImportRow {
@@ -121,7 +127,7 @@ extension NativeImportEvaluation {
             if let source { lineKeys.compactMap { lines?.match($0, source: source) }.first } else {
                 nameMatch(draft.date, amount, income: income, names: [payee, note])
             }
-        let state = state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match)
+        let state = state(draft, issues: issues, resolved: resolved, generation: generation, match: match)
         for key in lineKeys where state == .ready {
             if let source { lines?.stage(key, source: source, row: draft.id) }
         }
@@ -149,18 +155,20 @@ extension NativeImportEvaluation {
         return .init(account: account, date: date, amount: amount, purpose: purpose)
     }
 
-    private func state(
-        _ draft: NativeImportRowDraft, issues: [NativeImportIssue], skipped: Bool, generation: Int,
+    private mutating func state(
+        _ draft: NativeImportRowDraft, issues: [NativeImportIssue], resolved: NativeImportResolvedAccount,
+        generation: Int,
         match: NativeRecordMatch?
     ) -> NativeImportRowState {
         if settings.excluded.contains(draft.id) { return .excluded }
-        if skipped { return .skipped }
+        if resolved.skipped { return .skipped }
         if !issues.isEmpty { return .failed(Array(Set(issues)).sorted { $0.rawValue < $1.rawValue }) }
-        let event = NativeImportIdentity.event(space: book.spaceID, file: file, row: draft.id, generation: generation)
-        if events[event] != nil || importedRows.contains(NativeImportIdentity.bankRow(file, row: draft.id)) {
-            return .duplicate
-        }
+        let key = NativeImportIdentity.rowKey(file, row: draft.id, account: resolved.ref)
+        let event = NativeImportIdentity.event(space: book.spaceID, file: file, row: key, generation: generation)
+        let bankRow = NativeImportIdentity.bankRow(file, row: draft.id, key: key)
+        if events[event] != nil || importedRows.contains(bankRow) { return .duplicate }
         if let match, !settings.keptDuplicates.contains(draft.id) { return .possibleDuplicate(match) }
+        importedRows.insert(bankRow)
         return .ready
     }
 }

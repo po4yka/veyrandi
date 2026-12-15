@@ -72,6 +72,7 @@ public struct NativeBankFileTable: Hashable, Sendable {
     public let format: NativeBankFileFormat
     public let sheets: [NativeBankFileSheet]
     public let hints: NativeBankFileHints
+    var transactionIDs: [String: String] = [:]
     public let formulaCount: Int
     public let encoding: NativeTextEncoding?
 

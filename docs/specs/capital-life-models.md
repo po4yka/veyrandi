@@ -568,7 +568,7 @@ Cash retention SHALL process the effective movements of one financial day in a f
 - **THEN** the spend on unit B consumes the income lot with age 0 days, whatever the recorded times are
 
 ### Requirement: Window-bound cash retention replay
-Cash retention SHALL replay events up to the end of the requested window. The cutoff only bounds the window and the read freshness. Remaining lots, retained amounts, deficits and gaps SHALL describe the balance at the end of the window, and the result MUST retain the window. An opening dated after the window end is not applied and gives the gap "opening after window end".
+Cash retention SHALL replay events that affect balances up to the end of the requested window. It SHALL exclude imported agent history. The cutoff only bounds the window and the read freshness. Remaining lots, retained amounts, deficits and gaps SHALL describe the balance at the end of the window, and the result MUST retain the window. An opening dated after the window end is not applied and gives the gap "opening after window end".
 
 #### Scenario: Window before the cutoff
 - **WHEN** the window is January, the cutoff is in December, and a 30-unit expense is dated in November

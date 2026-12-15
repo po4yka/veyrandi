@@ -110,6 +110,7 @@ public struct NativeImportCommand {
     ) throws -> LedgerEvent {
         guard let amount = row.amount, let date = row.date else { throw DomainValidationError.invalidValue("row") }
         let unit = try unit(of: row.account, units: units)
+        let key = NativeImportIdentity.rowKey(file, row: row.id, account: .existing(unit))
         let signed = row.isIncome ? amount : amount.negated()
         var purpose = row.purpose
         var other: AccountUnit?
@@ -118,29 +119,29 @@ public struct NativeImportCommand {
             other = try self.unit(of: ref, units: units)
         }
         let component = try EventComponent(
-            id: id("component", row.id), metadata: metadata, purpose: purpose, amount: amount,
+            id: id("component", key), metadata: metadata, purpose: purpose, amount: amount,
             counterparty: row.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         var movements = [
             try AccountMovement(
-                id: id("movement", row.id), metadata: metadata, component: reference, unit: unit, amount: signed)
+                id: id("movement", key), metadata: metadata, component: reference, unit: unit, amount: signed)
         ]
         if let other {
             movements.append(
                 try AccountMovement(
-                    id: id("transfer", row.id), metadata: metadata, component: reference, unit: other,
+                    id: id("transfer", key), metadata: metadata, component: reference, unit: other,
                     amount: signed.negated()))
         }
         var splits: [ClassificationSplit] = []
         if other == nil, let category = category(of: row, categories: categories) {
             splits.append(
                 try ClassificationSplit(
-                    id: id("split", row.id), metadata: metadata, component: reference, amount: amount,
+                    id: id("split", key), metadata: metadata, component: reference, amount: amount,
                     category: category))
         }
         return try LedgerEvent(
             id: NativeImportIdentity.event(
-                space: book.spaceID, file: file, row: row.id, generation: preview.generation),
+                space: book.spaceID, file: file, row: key, generation: preview.generation),
             metadata: metadata,
             dates: .init(financialDate: date, bank: .init(booking: date), recordedAt: instant),
             content: .init(
@@ -148,7 +149,8 @@ public struct NativeImportCommand {
                 annotations: .init(
                     note: row.note.isEmpty ? nil : String(row.note.prefix(500)),
                     excludedFromReports: row.transfer == .outside)),
-            bankImportRow: NativeImportIdentity.bankRow(file, row: row.id), origin: file.lines[row.id]?.origin)
+            bankImportRow: NativeImportIdentity.bankRow(file, row: row.id, key: key), origin: file.lines[row.id]?.origin
+        )
     }
 
     func unit(of ref: NativeImportAccountRef?, units: [String: AccountUnit]) throws -> AccountUnit {

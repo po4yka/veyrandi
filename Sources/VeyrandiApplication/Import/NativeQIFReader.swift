@@ -2,7 +2,7 @@ public import Foundation
 import VeyrandiCore
 
 public enum NativeQIFReader {
-    static let headers = ["Date", "Amount", "Payee", "Memo", "Category", "Account", "Account type"]
+    static let headers = ["Date", "Amount", "Payee", "Memo", "Category", "Transfer", "Account", "Account type"]
 
     struct Record {
         var fields: [Character: String] = [:]
@@ -29,10 +29,11 @@ public enum NativeQIFReader {
                 rows += self.rows(record, dayFirst: dayFirst).map { $0 + (many ? [block.account, block.type] : []) }
             }
         }
-        let columns = many ? headers : Array(headers.prefix(5))
+        let columns = many ? headers : Array(headers.prefix(6))
         let sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
         var fields: [NativeImportTarget: String] = [
             .date: "Date", .amount: "Amount", .payee: "Payee", .note: "Memo", .category: "Category",
+            .transfer: "Transfer",
         ]
         if many { fields[.account] = "Account"; fields[.accountType] = "Account type" }
         return try NativeBankFileTable(
@@ -46,15 +47,15 @@ public enum NativeQIFReader {
         let payee = record.fields["P"] ?? ""
         let memo = record.fields["M"] ?? ""
         guard !record.splits.isEmpty else {
-            let (category, note) = category(record.fields["L"] ?? "")
-            return [[date, amount(record.fields["T"] ?? record.fields["U"] ?? ""), payee, join(memo, note), category]]
+            let (category, transfer) = category(record.fields["L"] ?? "")
+            return [[date, amount(record.fields["T"] ?? record.fields["U"] ?? ""), payee, memo, category, transfer]]
         }
         return record.splits.enumerated().map { index, split in
-            let (category, note) = category(split.category)
+            let (category, transfer) = category(split.category)
             let splitNote = "Split \(index + 1) of \(record.splits.count)"
             return [
-                date, amount(split.amount), payee, join(join(split.memo.isEmpty ? memo : split.memo, note), splitNote),
-                category,
+                date, amount(split.amount), payee, join(split.memo.isEmpty ? memo : split.memo, splitNote),
+                category, transfer,
             ]
         }
     }
@@ -142,12 +143,12 @@ public enum NativeQIFReader {
         }
     }
 
-    static func category(_ value: String) -> (category: String, note: String) {
+    static func category(_ value: String) -> (category: String, transfer: String) {
         let trimmed = value.trimmingCharacters(in: .whitespaces)
         guard trimmed.hasPrefix("["), let end = trimmed.firstIndex(of: "]") else {
             return (trimmed.split(separator: "/").first.map(String.init) ?? trimmed, "")
         }
-        return ("", "Transfer to \(trimmed[trimmed.index(after: trimmed.startIndex)..<end])")
+        return ("", String(trimmed[trimmed.index(after: trimmed.startIndex)..<end]))
     }
 
     static func join(_ first: String, _ second: String) -> String {

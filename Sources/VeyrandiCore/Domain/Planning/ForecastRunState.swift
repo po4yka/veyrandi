@@ -44,7 +44,7 @@ struct ForecastRunState {
                     throw DomainValidationError.missingReference("forecast movement unit")
                 }
                 let date = event.dates.financialDate
-                guard date > read.cutoff, date <= read.horizon.end else { continue }
+                guard event.affectsBalance, date > read.cutoff, date <= read.horizon.end else { continue }
                 if read.records.hasBalance(movement.accountUnit, on: date) {
                     flows.append(
                         ForecastFlow(

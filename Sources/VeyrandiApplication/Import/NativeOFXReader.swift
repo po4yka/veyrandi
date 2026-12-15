@@ -20,6 +20,7 @@ public enum NativeOFXReader {
         let many = statements.count > 1
         var rows: [[String]] = []
         var ids: [String] = []
+        var transactions: [Int: String] = [:]
         for (index, statement) in statements.enumerated() {
             let account = "\(statement.kind) \(index + 1)"
             for (position, item) in statement.transactions.enumerated() {
@@ -30,7 +31,8 @@ public enum NativeOFXReader {
                     item["NAME"] ?? item["PAYEE"] ?? "", item["MEMO"] ?? "", item["TRNTYPE"] ?? "",
                     many ? account : "", many ? statement.accountType : "",
                 ])
-                let fitID = item["FITID"].flatMap { $0.isEmpty ? nil : $0 } ?? "row \(position + 1)"
+                if let id = item["FITID"], !id.isEmpty { transactions[ids.count] = id }
+                let fitID = transactions[ids.count] ?? "row \(position + 1)"
                 ids.append(many ? "\(account)#\(fitID)" : fitID)
             }
         }
@@ -42,10 +44,12 @@ public enum NativeOFXReader {
             .date: "Date", .amount: "Amount", .currency: "Currency", .payee: "Payee", .note: "Memo",
         ]
         if many { fields[.account] = "Account"; fields[.accountType] = "Account type" }
-        return try NativeBankFileTable(
+        var table = try NativeBankFileTable(
             format: .ofx, sheets: [sheet],
             hints: .init(fieldColumns: fields, dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative),
             encoding: encoding)
+        for (index, transaction) in transactions { table.transactionIDs[ids[index]] = transaction }
+        return table
     }
 
     static func decode(

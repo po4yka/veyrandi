@@ -39,7 +39,7 @@ The Core SHALL expand daily, interval, selected-weekday, monthly and annual sche
 - **AND** an already processed nominal slot creates no new obligation after a terms revision
 
 ### Requirement: Dated forecast execution
-The Core SHALL merge accepted future movements, remaining obligations and scenario assumptions in deterministic end-of-day order. Explicit links SHALL replace assumptions by obligations and covered parts by actuals. It SHALL retain source identities, exact values, currency basis and missing coverage. The run MUST NOT change accounting or treat future income as current backing. Missing dates, opening balances or rates SHALL remain gaps. Per-currency output and reporting conversion SHALL require explicit rates.
+The Core SHALL merge accepted future movements, remaining obligations and scenario assumptions in deterministic end-of-day order. Future movements from imported agent history SHALL NOT change forecast balances. Explicit links SHALL replace assumptions by obligations and covered parts by actuals. It SHALL retain source identities, exact values, currency basis and missing coverage. The run MUST NOT change accounting or treat future income as current backing. Missing dates, opening balances or rates SHALL remain gaps. Per-currency output and reporting conversion SHALL require explicit rates.
 
 #### Scenario: Paid stage replacement
 - **WHEN** an obligation 900 is covered by an accepted future payment 300 and replaces a planned assumption 900
