@@ -46,6 +46,9 @@ struct NativeSyncRemovalCoordinator: Sendable {
         guard !pending.confirmed, !devices.isEmpty || !pending.joined.isEmpty else {
             throw DomainValidationError.invalidState("removal without a device")
         }
+        guard let owner = try await services.state.copyTarget(spaceID: spaceID)?.account,
+            try await enrollment.ownerAccount() == owner
+        else { throw NativeSyncError.accountUnavailable }
         let key = try services.crypto.newKey()
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let account = try services.crypto.seal(key, epoch: 1, with: kit)
@@ -55,7 +58,7 @@ struct NativeSyncRemovalCoordinator: Sendable {
         let remaining = pending.listed.filter { !devices.contains($0.id) }
         pending.made = .init(
             key: key.bytes, kit: kit.code, sourceKeys: try await exchange.keyRing().mapValues(\.bytes),
-            account: account, zone: zone,
+            ownerAccount: owner, account: account, zone: zone,
             removed: pending.listed.filter { devices.contains($0.id) }.map(\.syncID),
             granted: grants ? remaining : [], remaining: remaining)
         try await services.keys.savePendingRemoval(pending, spaceID: spaceID)

@@ -789,6 +789,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 - **WHEN** the removal stops after the new zone was written and before its key record was written
 - **THEN** no other device can enter the new copy, and the next sync of the removing device completes the removal with the same kit and the same devices
 
+#### Scenario: Interrupted update of the deletion target
+- **WHEN** the removing device saves the new sync state but cannot save the new copy generation for deletion
+- **THEN** the removal stays pending until the original account saves the new target, even if the sync state already names the new zone
+- **AND** deleting the copy after the removal deletes the new zone before the device confirms deletion
+
 #### Scenario: Lost reply
 - **WHEN** the write of the key record into the new zone succeeds and the removing device does not get the reply
 - **THEN** its next sync finds that key record in the new zone and completes the removal without a second copy

@@ -1,12 +1,13 @@
 public import Foundation
 
 public struct NativeSyncPendingRemoval: Hashable, Sendable, Codable {
-    public static let format = "veyrandi-sync-pending-removal-3"
+    public static let format = "veyrandi-sync-pending-removal-4"
 
     public struct Made: Hashable, Sendable, Codable {
         let key: Data
         let kit: Data
         let sourceKeys: [Int: Data]
+        let ownerAccount: String
         public let account: NativeSyncKeyRecord
         public let zone: NativeSyncZoneKeyRecord
         public let removed: [NativeSyncID]
