@@ -8054,6 +8054,506 @@
           }
         }
       }
+    },
+    "%@ h": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ч"
+          }
+        }
+      }
+    },
+    "Access changed. The answer is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Права доступа изменились. Ответ недоступен."
+          }
+        }
+      }
+    },
+    "Add the missing exchange rates or select accounts in one currency.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте недостающие курсы или выберите счета в одной валюте."
+          }
+        }
+      }
+    },
+    "Also include": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Также учитывать"
+          }
+        }
+      }
+    },
+    "Analysis history could not be opened.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть историю вопросов."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not available on this Mac.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence недоступен на этом Mac."
+          }
+        }
+      }
+    },
+    "Apple Intelligence on this Mac": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence на этом Mac"
+          }
+        }
+      }
+    },
+    "Ask AI": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросить ИИ"
+          }
+        }
+      }
+    },
+    "Ask a question": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задайте вопрос"
+          }
+        }
+      }
+    },
+    "Ask about balances or spending in the selected accounts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросите об остатках или расходах по выбранным счетам."
+          }
+        }
+      }
+    },
+    "Back to history": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К истории"
+          }
+        }
+      }
+    },
+    "Check again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить ещё раз"
+          }
+        }
+      }
+    },
+    "Checking the answer…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяем ответ…"
+          }
+        }
+      }
+    },
+    "Conversation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Беседа"
+          }
+        }
+      }
+    },
+    "Data used": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использованные данные"
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Английский"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык"
+          }
+        }
+      }
+    },
+    "Last 30 days": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 30 дней"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 7 дней"
+          }
+        }
+      }
+    },
+    "Last 90 days": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 90 дней"
+          }
+        }
+      }
+    },
+    "New conversation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая беседа"
+          }
+        }
+      }
+    },
+    "No changes have been applied to the book.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга осталась без изменений."
+          }
+        }
+      }
+    },
+    "No questions yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вопросов пока нет"
+          }
+        }
+      }
+    },
+    "On this Mac only. Excludes notes, attachments, locations and other books.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только на этом Mac. Без заметок, вложений, мест и других книг."
+          }
+        }
+      }
+    },
+    "Planned payments": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плановые платежи"
+          }
+        }
+      }
+    },
+    "Recently deleted": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно удалённые"
+          }
+        }
+      }
+    },
+    "Records checked: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверено записей: %lld"
+          }
+        }
+      }
+    },
+    "Records have changed since this answer.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После ответа записи изменились."
+          }
+        }
+      }
+    },
+    "Retry saving": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить сохранение"
+          }
+        }
+      }
+    },
+    "Russian": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Русский"
+          }
+        }
+      }
+    },
+    "Select an account.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт."
+          }
+        }
+      }
+    },
+    "Select fewer accounts or a shorter period.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите меньше счетов или сократите период."
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить"
+          }
+        }
+      }
+    },
+    "Sources": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источники"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановлено"
+          }
+        }
+      }
+    },
+    "The answer could not be verified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить ответ."
+          }
+        }
+      }
+    },
+    "The book changed. Open Ask AI again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга изменилась. Снова откройте «Спросить ИИ»."
+          }
+        }
+      }
+    },
+    "The context changed. A new conversation started.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Условия изменились. Началась новая беседа."
+          }
+        }
+      }
+    },
+    "The model declined this question.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель отказалась отвечать на этот вопрос."
+          }
+        }
+      }
+    },
+    "The model does not support this language.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель не поддерживает этот язык."
+          }
+        }
+      }
+    },
+    "The model is still downloading. Check again later.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель ещё загружается. Проверьте позже."
+          }
+        }
+      }
+    },
+    "The model is unavailable. Check again later.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель недоступна. Проверьте позже."
+          }
+        }
+      }
+    },
+    "The question could not be answered. Try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось получить ответ. Повторите попытку."
+          }
+        }
+      }
+    },
+    "The request was interrupted. It will not run again automatically.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрос прерван. Автоматического повтора не будет."
+          }
+        }
+      }
+    },
+    "This answer has not been saved to history.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ пока не сохранён в истории."
+          }
+        }
+      }
+    },
+    "This month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот месяц"
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in System Settings.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите Apple Intelligence в Системных настройках."
+          }
+        }
+      }
+    },
+    "View": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вид"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

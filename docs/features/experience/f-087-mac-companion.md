@@ -23,6 +23,7 @@ describes the part that is built.
 - Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.
 - Select Other positions to add an asset or a liability. You can add or correct a valuation or archive the position.
 - Use **⌘5** for Analytics. Choose a week, month or year. Filter by account or category and choose whether to include imported records. Inspect cash flow, compare weeks and check spending by category, account or place. Select a result to see its records.
+- Use **Ask AI** in Analytics to ask about selected accounts on this Mac. Choose a period and a language. Use **⌘Return** to send. History keeps the original answers and their sources. Restore a deleted question from Recently deleted.
 - Use **⌘6** for Review and history import. Open Settings with **⌘,** to create or rename a space, select a default account, set a reporting currency or a manual rate, or manage agent access.
 - Turn on the menu bar summary in Settings to check income, spending, and the difference for the current month.
 - Use **⇧⌘A** to hide amounts. **⇧⌘L** covers the book in all windows.

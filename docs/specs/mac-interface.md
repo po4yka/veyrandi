@@ -414,6 +414,25 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **THEN** the editor blocks a new save on the old basis and asks the person to reopen it
 - **AND** a retry after an uncertain save uses the original command
 
+### Requirement: On-device questions in Analytics
+
+The Mac sheet SHALL show model readiness and the scope of the question. Send or Command-Return SHALL authorize one on-device request with the selected accounts, period, language and optional data. Each question SHALL use the shared analysis service and the history store of the selected book. No answer can change a record.
+
+#### Scenario: Readiness without a question
+
+- **WHEN** a person opens Ask AI, checks the language and opens History without sending a question
+- **THEN** Send stays disabled while the question is empty and there is no new history entry
+
+#### Scenario: Protect the answer
+
+- **WHEN** the sheet becomes inactive, amounts are hidden or the source book changes
+- **THEN** the sheet stops the current request and hides the question and answer
+
+#### Scenario: Read a saved answer
+
+- **WHEN** a person opens an answer in History
+- **THEN** the service checks access and the sheet shows the original data and marks a change in the records
+
 ### Requirement: Analytics in a book window
 
 Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A result for an earlier period, filter, or book SHALL NOT replace a newer result.

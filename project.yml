@@ -54,7 +54,10 @@ targets:
         excludes: [Resources/connect-agent.sh]
       - path: Mac/Resources/connect-agent.sh
         buildPhase: resources
+      - Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift
+      - Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift
       - Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift
+      - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift
       - Widgets/Shared/NativeFailureLogSink.swift

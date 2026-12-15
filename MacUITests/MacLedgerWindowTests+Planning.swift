@@ -129,6 +129,26 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("95.00"))
     }
 
+    func testAskAIRequiresAQuestionAndKeepsHistoryEmptyWithoutSend() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Analytics"].firstMatch.click()
+        let ask = window.buttons["askAI"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 8))
+        ask.click()
+        let send = app.buttons["sendAnalysis"]
+        XCTAssertTrue(send.waitForExistence(timeout: 8))
+        XCTAssertFalse(send.isEnabled)
+        let history = app.radioButtons["History"].firstMatch
+        XCTAssertTrue(history.waitForExistence(timeout: 6))
+        history.click()
+        XCTAssertTrue(app.staticTexts["No questions yet"].waitForExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(send.waitForNonExistence(timeout: 5))
+    }
+
     func testPlanningAndAnalyticsReadTheSameBook() {
         let app = launchBook()
         let window = app.windows.firstMatch

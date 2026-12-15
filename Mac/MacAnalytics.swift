@@ -35,6 +35,7 @@ struct MacAnalytics: View {
     @State private var loaded: Report?
     @State private var failed: Query?
     @State private var attempt = 0
+    @State private var asking = false
 
     private struct Query: Equatable, Sendable {
         let request: MacReport.Request
@@ -96,6 +97,9 @@ struct MacAnalytics: View {
             }
         }
         .padding().navigationTitle("Analytics")
+        .sheet(isPresented: $asking) {
+            MacAskAI(ledger: ledger, request: request)
+        }
         .task(id: query) {
             do {
                 let value = try await Report.load(query, in: read)
@@ -116,6 +120,9 @@ struct MacAnalytics: View {
                 Text("Year").tag(NativeAnalyticsRange.year)
             }.pickerStyle(.segmented).labelsHidden().fixedSize().accessibilityIdentifier("analyticsRange")
             Spacer()
+            Button("Ask AI") { asking = true }
+                .disabled(hidden || ledger.bookReadFailed)
+                .accessibilityIdentifier("askAI")
             Picker(
                 "Reporting currency",
                 selection: Binding(
