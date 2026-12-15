@@ -35,3 +35,25 @@ struct MacWidgetLink: Equatable {
         }
     }
 }
+
+struct MacSpotlightLink: Sendable {
+    static let domain = "dev.po4yka.veyrandi.mac.sections"
+    static let sections: [Self] = [
+        .init(.overview, "Overview"), .init(.transactions, "Transactions"),
+        .init(.planning, "Planning"), .init(.capital, "Capital"), .init(.analytics, "Analytics"),
+    ]
+
+    let page: MacPage
+    let title: String.LocalizationValue
+    var identifier: String { Self.domain + "." + page.rawValue }
+
+    private init(_ page: MacPage, _ title: String.LocalizationValue) {
+        self.page = page
+        self.title = title
+    }
+
+    init?(identifier: String) {
+        guard let section = Self.sections.first(where: { $0.identifier == identifier }) else { return nil }
+        self = section
+    }
+}

@@ -27,6 +27,8 @@ describes the part that is built.
 - Drop a receipt image, PDF or text file on the window. In the File menu or in Add, choose **Add from receipt, document or text** to select a file or paste text. Review the source, correct fields and resolve duplicates. A bill can become a payment plan. Only **Save selected** changes the book. The photo stays with the record only on request.
 - Use **⌘6** for Review and history import. Open Settings with **⌘,** to create or rename a space, select a default account, set a reporting currency or a manual rate, or manage agent access.
 - In builds with the app group, enable desktop widgets in Settings. Cash flow, Budget, Accounts, Upcoming, Net worth and Trip use the current book. A link to a different book does not switch spaces. Locking the book or turning the switch off removes the local snapshot.
+- In Settings, allow Shortcuts to use the open book. Check a budget, subscription count, category spending or a payment due. Search for items or prepare an expense, income or transfer. Review the draft in the active window before you save. Hide amounts or close the last book window to stop access.
+- Turn on Spotlight separately to find Overview, Transactions, Planning, Capital and Analytics. The index contains no book data.
 - Turn on the menu bar summary in Settings to check income, spending, and the difference for the current month.
 - Use **⇧⌘A** to hide amounts. **⇧⌘L** covers the book in all windows.
 - Enable **iCloud sync** to exchange encrypted records with the iPhone app. Offline expenses stay in the local journal until sync succeeds.

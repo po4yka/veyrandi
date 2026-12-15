@@ -85,6 +85,8 @@ private struct MacPreferences: View {
     @State private var renaming = false
     @AppStorage(VeyrandiMacApp.setting("macMenuSummary")) private var menuSummary = false
 
+    @AppStorage(VeyrandiMacApp.setting("macSpotlight")) private var spotlight = false
+    @AppStorage(VeyrandiMacApp.setting("macShortcuts")) private var shortcuts = false
     @AppStorage(VeyrandiMacApp.setting("macWidgets")) private var widgets = false
 
     var body: some View {
@@ -110,6 +112,12 @@ private struct MacPreferences: View {
                 Button("Currencies and rates", action: rates)
             }
             Section("Connections") {
+                if MacShortcutPublisher.isAvailable {
+                    Toggle("Show app sections in Spotlight", isOn: $spotlight)
+                    Toggle("Allow Shortcuts to use the open book", isOn: $shortcuts)
+                    Text("Shortcuts can read names and amounts and prepare drafts. You save them in Veyrandi.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Button("Agent access", action: agents)
             }
             if failed {

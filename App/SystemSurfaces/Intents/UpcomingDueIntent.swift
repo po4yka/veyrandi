@@ -16,7 +16,7 @@ struct UpcomingPaymentEntity: AppEntity {
 
 struct UpcomingPaymentQuery: EntityStringQuery {
     private func titles() -> [UpcomingPaymentEntity] {
-        guard case .ready(let content) = SystemSurfaceSnapshotReader.read()?.state else { return [] }
+        guard case .ready(let content) = SystemSurfaceIntentAnswer.snapshot?.state else { return [] }
         return content.upcoming.titles.map(UpcomingPaymentEntity.init)
     }
 
@@ -47,7 +47,7 @@ struct UpcomingDueIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let snapshot = SystemSurfaceSnapshotReader.read()
+        let snapshot = SystemSurfaceIntentAnswer.snapshot
         let answer: SystemSurfaceUpcoming.DueAnswer
         if let snapshot, case .ready(let content) = snapshot.state,
             let today = SystemSurfaceSnippetAnswer.today(snapshot)

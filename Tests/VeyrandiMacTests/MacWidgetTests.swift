@@ -4,6 +4,17 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct MacWidgetTests {
+    @Test func spotlightOpensOnlyPublicSections() {
+        let links = MacSpotlightLink.sections
+        #expect(links.map(\.page) == [.overview, .transactions, .planning, .capital, .analytics])
+        for link in links {
+            #expect(MacSpotlightLink(identifier: link.identifier)?.page == link.page)
+            #expect(MacSpotlightLink(identifier: link.identifier + "." + UUID().uuidString) == nil)
+        }
+        #expect(MacSpotlightLink(identifier: MacSpotlightLink.domain + ".review") == nil)
+        #expect(MacSpotlightLink(identifier: "transactions") == nil)
+    }
+
     @Test func linksOpenOnlyTheMatchingBookAndNeverStartAnEntry() throws {
         let space = UUID()
         let account = UUID()

@@ -81,7 +81,13 @@ final class MacWidgetPublisher {
         reload()
     }
 
-    @concurrent static func encode(_ source: Source, read: FinancialEngineRead) async throws -> Data {
+    @concurrent private static func encode(_ source: Source, read: FinancialEngineRead) async throws -> Data {
+        try await SystemSurfaceSnapshotFile.encode(snapshot(source, read: read))
+    }
+
+    @concurrent static func snapshot(
+        _ source: Source, read: FinancialEngineRead
+    ) async throws -> SystemSurfaceSnapshot {
         guard read.basis == source.basis else { throw DomainValidationError.conflict }
         let preferences = source.currency
         let currency = try NativeCurrencyPreferences(
@@ -94,6 +100,6 @@ final class MacWidgetPublisher {
             amountsHidden: source.masked, appLocked: false)
         let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
         try Task.checkCancellation()
-        return try SystemSurfaceSnapshotFile.encode(snapshot)
+        return snapshot
     }
 }

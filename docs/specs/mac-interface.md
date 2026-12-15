@@ -522,3 +522,24 @@ Overview and Analytics SHALL offer Flow, Over time and a table. Each view SHALL 
 
 - **WHEN** the person hides amounts
 - **THEN** the chart hides values, colors, source labels, and selection controls and shows neutral tracks
+
+### Requirement: Separate access for Shortcuts and Spotlight
+
+The Mac SHALL keep both settings off by default. Shortcuts SHALL read the current book only during an open, writable session with amounts visible. Spotlight SHALL index only the names of the five main sections.
+
+#### Scenario: The book becomes unavailable
+
+- **WHEN** the person locks the book, hides amounts, closes the last book window or turns off Shortcuts
+- **THEN** the app clears the catalog and figures from memory and rejects pending publication for the previous state
+- **AND** a widget setting alone cannot enable Shortcuts
+
+#### Scenario: A request opens a draft
+
+- **WHEN** an entry request matches the open book and the key window can show an editor
+- **THEN** the app imports the request once and shows a draft for review without posting a record
+
+#### Scenario: A section opens from Spotlight
+
+- **WHEN** a person selects an indexed section with no editor open
+- **THEN** the app opens that section without changing books
+- **AND** an identifier with a book or record suffix has no effect

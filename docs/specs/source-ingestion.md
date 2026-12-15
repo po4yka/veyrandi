@@ -111,6 +111,11 @@ Entry actions SHALL import each request once into its book. The bank message act
 - **WHEN** the app processes an entry request again after its draft was stored
 - **THEN** the request produces no second draft
 
+#### Scenario: Mac draft waits for its book
+
+- **WHEN** a Mac entry request waits while another book or editor is open
+- **THEN** the request stays in the inbox until the same book can show the draft in the key window
+
 #### Scenario: Bank message without an amount
 - **WHEN** the action receives plain text without a payment amount
 - **THEN** the person sees that no payment was saved

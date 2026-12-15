@@ -13,7 +13,7 @@ struct SubscriptionCountIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let snapshot = SystemSurfaceSnapshotReader.read()
+        let snapshot = SystemSurfaceIntentAnswer.snapshot
         return .result(
             dialog: dialog(snapshot), view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .subscriptionCount))
     }
@@ -80,10 +80,12 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
             phrases: ["Record a transfer in \(.applicationName)", "\(.applicationName) new transfer"],
             shortTitle: LocalizedStringResource("Record transfer", table: "AppIntents"),
             systemImageName: "arrow.left.arrow.right.circle")
-        AppShortcut(
-            intent: CheckPurchaseIntent(),
-            phrases: ["Check a purchase in \(.applicationName)", "\(.applicationName) check a purchase"],
-            shortTitle: LocalizedStringResource("Check a purchase", table: "AppIntents"), systemImageName: "cart")
+        #if os(iOS)
+            AppShortcut(
+                intent: CheckPurchaseIntent(),
+                phrases: ["Check a purchase in \(.applicationName)", "\(.applicationName) check a purchase"],
+                shortTitle: LocalizedStringResource("Check a purchase", table: "AppIntents"), systemImageName: "cart")
+        #endif
         AppShortcut(
             intent: FindFinanceItemsIntent(),
             phrases: ["Find finance items in \(.applicationName)", "\(.applicationName) find items"],

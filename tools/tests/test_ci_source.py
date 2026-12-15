@@ -43,7 +43,8 @@ class SourceRangeTests(unittest.TestCase):
         self.assertTrue(changed((moved, unit)))
         probe = self.commit_file("tools/test-mac.py")
         self.assertTrue(changed((unit, probe)))
-        for name in ("Widgets/BudgetWidget.swift", "Sources/VeyrandiPresentation/Ledger/NativeLedgerSession.swift",
+        for name in ("App/SystemSurfaces/Intents/RecordEntryIntents.swift", "App/SystemSurfaces/AppIntents.xcstrings",
+                     "App/SystemSurfaces/AppShortcuts.xcstrings", "Widgets/BudgetWidget.swift", "Sources/VeyrandiPresentation/Ledger/NativeLedgerSession.swift",
                      "Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift",
                      "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
                      "Tests/VeyrandiApplicationTests/NativeEntryFixture.swift"):

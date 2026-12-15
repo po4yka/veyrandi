@@ -41,7 +41,7 @@ struct VeyrandiMacApp: App {
     var body: some Scene {
         WindowGroup("Veyrandi", id: "book") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
-                .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
+                .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden, bookWindow: true))
                 .environment(\.amountsHidden, amountsHidden)
                 .tint(Color("ShellTint", bundle: .presentation))
                 .frame(minWidth: 720, minHeight: 510)

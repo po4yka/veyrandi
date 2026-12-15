@@ -3,7 +3,9 @@ import VeyrandiApplication
 import VeyrandiCore
 #if !VEYRANDI_WIDGET
     import VeyrandiPresentation
-    import VeyrandiUI
+    #if os(iOS)
+        import VeyrandiUI
+    #endif
 #endif
 
 struct SystemSurfaceFigure: View {

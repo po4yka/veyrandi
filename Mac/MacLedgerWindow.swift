@@ -34,10 +34,6 @@ struct MacLedgerWindow: View {
 
     var editor: NativeEntrySession? { ledger.entries[windowID] }
     private var hasDraft: Bool { editor != nil || !ledger.entries.retained.isEmpty }
-    var selected: LedgerEvent? {
-        guard page == .transactions, selection.count == 1, let id = selection.first else { return nil }
-        return ledger.read?.ledger.event(id: id)
-    }
     @State var windowID = UUID()
     @Environment(\.openSettings) private var openSettings
     @State private var showingAgents = false
@@ -64,8 +60,15 @@ struct MacLedgerWindow: View {
                     MacCapture(ledger: ledger, source: source, start: request, account: selectedUnit)
                 }
             }
+            .modifier(
+                MacShortcutReview(
+                    ledger: ledger,
+                    available: active && !amountsHidden && acceptsNavigation,
+                    begin: { begin(.resume($0)) })
+            )
+            .modifier(MacSpotlight(page: $page, available: acceptsNavigation))
             .onOpenURL { url in
-                if !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil {
+                if acceptsNavigation {
                     widgetLink = SystemSurfaceLink(url: url)
                 }
             }
@@ -248,19 +251,6 @@ extension MacLedgerWindow {
             && (!entryUnits.isEmpty || hasDraft)
     }
 
-    var canEdit: Bool { canEnter && editor == nil && selected?.isEditableInEntryForm == true }
-
-    func begin(_ intent: MacWindowEntries.Intent? = nil) {
-        guard canEnter else { return }
-        let source = entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first
-        let action =
-            intent ?? ledger.entries.retained.first.map(MacWindowEntries.Intent.resume) ?? .new(.expense, source)
-        Task {
-            if editor == nil { await ledger.entries.begin(action, in: windowID, locale: locale) }
-            if editor != nil { entering = true; inspector = true }
-        }
-    }
-
 }
 
 extension MacLedgerWindow {
@@ -283,6 +273,9 @@ extension MacLedgerWindow {
     private var showingPanel: Bool {
         showingAgents || showingHistory || importing || catalog || capitalSelection.edit != nil
     }
+    private var acceptsNavigation: Bool {
+        !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil && capture == nil && editor == nil
+    }
     private var canImport: Bool { active && acceptsFile }
     private var acceptsFile: Bool {
         capture == nil && !hidden && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil
@@ -295,12 +288,6 @@ extension MacLedgerWindow {
             .opacity(covered ? 0 : 1)
             .accessibilityHidden(covered)
             .disabled(covered)
-    }
-
-    var entryUnits: [AccountUnit] {
-        guard let book = ledger.read?.ledger else { return [] }
-        let accounts = Set(book.accounts.filter { $0.metadata.state.isActive }.map(\.id))
-        return book.units.filter { $0.metadata.state.isActive && accounts.contains($0.account.id) }
     }
 
     private var covered: Bool { hidden || !active }

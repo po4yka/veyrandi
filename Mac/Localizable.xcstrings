@@ -9004,6 +9004,46 @@
           }
         }
       }
+    },
+    "Allow Shortcuts to use the open book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить «Командам» доступ к открытой книге"
+          }
+        }
+      }
+    },
+    "Could not open a draft from Shortcuts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть черновик из «Команд»."
+          }
+        }
+      }
+    },
+    "Shortcuts can read names and amounts and prepare drafts. You save them in Veyrandi.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Команды» могут читать названия и суммы и создавать черновики. Вы сами сохраняете записи в Veyrandi."
+          }
+        }
+      }
+    },
+    "Show app sections in Spotlight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать разделы приложения в Spotlight"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

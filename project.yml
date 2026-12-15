@@ -64,6 +64,21 @@ targets:
       - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift
+      - App/SystemSurfaces/Intents/BudgetRemainingIntent.swift
+      - App/SystemSurfaces/Intents/CategorySpendingIntent.swift
+      - App/SystemSurfaces/Intents/FinanceEntities.swift
+      - App/SystemSurfaces/Intents/FindFinanceItemsIntent.swift
+      - App/SystemSurfaces/Intents/RecordEntryIntents.swift
+      - App/SystemSurfaces/Intents/SubscriptionCountIntent.swift
+      - App/SystemSurfaces/Intents/SystemSurfaceIntentAnswer.swift
+      - App/SystemSurfaces/Intents/UpcomingDueIntent.swift
+      - App/SystemSurfaces/AppIntents.xcstrings
+      - App/SystemSurfaces/AppShortcuts.xcstrings
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Widgets/Shared/SystemSurfaceFigure.swift
+      - Widgets/Shared/SystemSurfaceSnippetView.swift
+      - Widgets/Shared/SystemSurfaceText.swift
+      - Widgets/Shared/SystemSurfaces.xcstrings
       - Widgets/Shared/NativeFailureLogSink.swift
       - Widgets/Shared/SystemSurfaceSnapshotReader.swift
       - path: App/VeyrandiCoin.icon
