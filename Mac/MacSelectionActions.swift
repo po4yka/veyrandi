@@ -260,3 +260,12 @@ struct MacChangeReview: View {
         }
     }
 }
+
+extension Set {
+    subscript(includes value: Element) -> Bool {
+        get { contains(value) }
+        set {
+            if newValue { insert(value) } else { remove(value) }
+        }
+    }
+}

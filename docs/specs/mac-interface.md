@@ -308,3 +308,17 @@ Save PDF SHALL use the same export checks as CSV. Transactions SHALL use the sel
 
 - **WHEN** export permission is lost during rendering
 - **THEN** the app writes no document
+
+### Requirement: Catalog and reuse on Mac
+
+File and Settings SHALL open a catalog with templates, categories, tags, payees and rules. The editor SHALL use the same preparation and version checks as the iPhone. A review SHALL be read-only until the person chooses Edit or Save. Hide amounts SHALL keep the input and hide its values. The File command SHALL also open a template or a recent record as a new draft.
+
+#### Scenario: Use a template
+
+- **WHEN** the person chooses a saved active template from File
+- **THEN** a new draft opens in the inspector and no event is added until the person saves it
+
+#### Scenario: Review a rule
+
+- **WHEN** the person sets a condition and an action and chooses Review changes
+- **THEN** the rule stays out of the book until Save and a change to the book invalidates the review

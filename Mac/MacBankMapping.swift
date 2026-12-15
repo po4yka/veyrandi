@@ -31,7 +31,7 @@ struct MacBankMapping: View {
                 if !preview.repeats.isEmpty {
                     Section("Repeat") {
                         ForEach(preview.repeats) { plan in
-                            Toggle(isOn: $session.settings.repeating[contains: plan.id]) {
+                            Toggle(isOn: $session.settings.repeating[includes: plan.id]) {
                                 Text(verbatim: plan.name)
                             }
                         }
@@ -142,15 +142,6 @@ struct MacBankMapping: View {
             } header: {
                 Text(verbatim: plan.sourceName)
             }
-        }
-    }
-}
-
-extension Set where Element == String {
-    subscript(contains value: String) -> Bool {
-        get { contains(value) }
-        set {
-            if newValue { insert(value) } else { remove(value) }
         }
     }
 }

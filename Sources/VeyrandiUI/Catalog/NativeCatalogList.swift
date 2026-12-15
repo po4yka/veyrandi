@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
         @State private var order: NativeCatalogOrderRoute?
 
@@ -34,7 +35,7 @@
             Section {
                 ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { value in
                     Button {
-                        editor = .init(category: value)
+                        editor = .init(category: value, locale: locale)
                     } label: {
                         row(value.name, archived: value.metadata.state == .archived, generic: "Category")
                     }
@@ -48,7 +49,7 @@
                 }
                 .moveDisabled(hidden)
                 Button {
-                    editor = .init(category: nil)
+                    editor = .init(category: nil, locale: locale)
                 } label: {
                     Text.shell("Add a category")
                 }
@@ -64,7 +65,7 @@
             Section {
                 ForEach(ledger.book?.catalog.tags ?? [], id: \.id) { value in
                     Button {
-                        editor = .init(tag: value)
+                        editor = .init(tag: value, locale: locale)
                     } label: {
                         row(value.name, archived: value.metadata.state == .archived, generic: "Tag")
                     }
@@ -72,7 +73,7 @@
                     .accessibilityIdentifier("native.catalog.tag.\(value.id.rawValue.uuidString)")
                 }
                 Button {
-                    editor = .init(tag: nil)
+                    editor = .init(tag: nil, locale: locale)
                 } label: {
                     Text.shell("Add a tag")
                 }

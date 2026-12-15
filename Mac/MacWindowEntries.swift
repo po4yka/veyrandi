@@ -16,6 +16,7 @@ final class MacWindowEntries {
         case edit(LedgerEvent)
         case duplicate(LedgerEvent)
         case template(EntryTemplate)
+        case recent(NativeEntryRecentOperation)
     }
     private(set) var retained: [NativeEntryDraft] = []
     private(set) var unavailable = false
@@ -89,6 +90,8 @@ final class MacWindowEntries {
             await entry.beginEdit(edit, locale: locale)
         case .duplicate(let duplicate):
             await entry.duplicate(duplicate, date: day, locale: locale)
+        case .recent(let operation):
+            await entry.repeatRecent(operation, date: day, locale: locale)
         case .template(let template):
             await entry.startTemplate(template, date: day, locale: locale)
         case .new(let kind, _):

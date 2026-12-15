@@ -42,11 +42,12 @@ struct MacLedgerWindow: View {
         guard page == .transactions, selection.count == 1, let id = selection.first else { return nil }
         return ledger.read?.ledger.event(id: id)
     }
-    @State private var windowID = UUID()
+    @State var windowID = UUID()
     @Environment(\.openSettings) private var openSettings
     @State private var showingAgents = false
     @State var showingHistory = false
     @State private var importing = false
+    @State var catalog = false
     @State private var droppedFile: URL?
     @State var selectedUnit: EntityID<AccountUnit>?
 
@@ -65,6 +66,7 @@ struct MacLedgerWindow: View {
             .onChange(of: ledger.read?.basis.storeID) { _, _ in
                 entering = false
                 importing = false
+                catalog = false
                 droppedFile = nil
                 inspector = false
                 visibleRecords = []
@@ -107,6 +109,7 @@ struct MacLedgerWindow: View {
                     covered: covered, visible: visibleRecords, selection: $selection, hidden: $mask, locked: $hidden)
             )
             .focusedSceneValue(\.macExpenseEntry, entryCommand)
+            .focusedSceneValue(\.macCatalog, canImport && editor == nil ? $catalog : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
             .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
             .focusedSceneValue(\.macInspector, covered || showingPanel ? nil : $inspector)
@@ -145,6 +148,7 @@ struct MacLedgerWindow: View {
                     .accessibilityHidden(covered)
                     .disabled(covered)
             }
+            if catalog { panel(MacCatalog(ledger: ledger, use: useCatalog) { catalog = false }) }
             if importing, let source = ledger.session {
                 panel(
                     MacBankImport(ledger: ledger, source: source, droppedFile: droppedFile) {
@@ -210,26 +214,11 @@ extension MacLedgerWindow {
             Button("Hide book", systemImage: "lock") { hidden = true }
         }
     }
-    private var draftMenu: some View {
-        Menu("Drafts", systemImage: "doc.on.doc") {
-            Button("Add record") { begin(.new(.expense, entryUnits.first)) }
-            ForEach(ledger.entries.retained, id: \.id) { draft in
-                Button {
-                    begin(.resume(draft))
-                } label: {
-                    MacFinancialDateText(day: draft.date)
-                    if !amountsHidden { Text(verbatim: draft.note) }
-                }
-            }
-        }
-        .disabled(!canEnter)
-    }
-
     private var syncSchedule: NativeSyncSchedule.Foreground {
         .init(active: active, enabled: ledger.status.enabled, lowPower: lowPower)
     }
 
-    private var canEnter: Bool {
+    var canEnter: Bool {
         !covered && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil && ledger.canSave
             && (!entryUnits.isEmpty || hasDraft)
     }
@@ -266,7 +255,7 @@ extension MacLedgerWindow {
         }
     }
 
-    private var showingPanel: Bool { showingAgents || showingHistory || importing }
+    private var showingPanel: Bool { showingAgents || showingHistory || importing || catalog }
     private var canImport: Bool { active && acceptsFile }
     private var acceptsFile: Bool {
         !hidden && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil

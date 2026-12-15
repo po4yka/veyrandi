@@ -16,6 +16,7 @@ describes the part that is built.
 - Use **⌘2** for Transactions. Search with **⌘F**. Select a record to see its detail. Use **⌘E** to edit it. Select several records to review a change, move them to Trash, or save a CSV or PDF file. With no selection, export uses the visible results. In Capital, select a currency of an account and use Save PDF for its statement through today.
 - Use **⇧⌘I** or drop a bank file on the window. Check the mapping, duplicates, and balance changes. Confirm the ready records or close the review. The result offers Undo import.
 - Use **⌘N** to start or resume a record. The inspector supports an expense, an income, a transfer, or a refund. Open another window with **⌥⌘N**. A record draft stays with its book.
+- Open Templates and categories in File or Settings to manage templates, categories, tags, payees and rules. From File, use a template or repeat a recent operation to start a new draft.
 - Use **⌘3** for Planning. Add a budget, a goal, or a payment. Create or edit a subscription and check its price history and forecast. A planned payment has no effect on a balance until the person records it.
 - Use **⌘4** for Capital. Check net worth, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
 - Use **⌘5** for Analytics. Inspect daily cash flow as a chart or table, compare weeks, and check the category breakdown and monthly net worth.

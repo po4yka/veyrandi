@@ -68,6 +68,7 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macInspector) private var inspector
     @FocusedValue(\.macEdit) private var edit
     @FocusedValue(\.macSelection) private var selection
+    @FocusedValue(\.macCatalog) private var catalog
     @FocusedValue(\.macBankImport) private var bankImport
     @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
@@ -79,6 +80,7 @@ struct MacBookCommands: Commands {
                 entry?.wrappedValue = true
             }
             .keyboardShortcut("n").disabled(entry == nil)
+            Button("Templates and categories…") { catalog?.wrappedValue = true }.disabled(catalog == nil)
             Button("New Veyrandi Window") { openWindow(id: "book") }
                 .keyboardShortcut("n", modifiers: [.option, .command])
         }
@@ -118,6 +120,7 @@ struct MacBookCommands: Commands {
 }
 
 extension FocusedValues {
+    @Entry var macCatalog: Binding<Bool>?
     @Entry var macBankImport: Binding<Bool>?
     @Entry var macPDF: Binding<Bool>?
     @Entry var macExport: Binding<Bool>?

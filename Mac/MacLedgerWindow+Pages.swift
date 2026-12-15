@@ -238,3 +238,30 @@ extension MacLedgerWindow {
         .navigationSplitViewColumnWidth(min: 160, ideal: 195, max: 260)
     }
 }
+
+extension MacLedgerWindow {
+    func useCatalog(_ intent: MacWindowEntries.Intent) async -> Bool {
+        guard catalog, editor == nil, ledger.canSave, !amountsHidden else { return false }
+        await ledger.entries.begin(intent, in: windowID, locale: locale)
+        guard catalog, editor != nil else { return false }
+        catalog = false
+        entering = true
+        inspector = true
+        return true
+    }
+
+    var draftMenu: some View {
+        Menu("Drafts", systemImage: "doc.on.doc") {
+            Button("Add record") { begin(.new(.expense, entryUnits.first)) }
+            ForEach(ledger.entries.retained, id: \.id) { draft in
+                Button {
+                    begin(.resume(draft))
+                } label: {
+                    MacFinancialDateText(day: draft.date)
+                    if !amountsHidden { Text(verbatim: draft.note) }
+                }
+            }
+        }
+        .disabled(!canEnter)
+    }
+}

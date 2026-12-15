@@ -66,7 +66,7 @@ struct MacBankRows: View {
                 "Include",
                 isOn: Binding(
                     get: { !session.settings.excluded.contains(row.id) },
-                    set: { session.settings.excluded[contains: row.id] = !$0 }))
+                    set: { session.settings.excluded[includes: row.id] = !$0 }))
         case .duplicate: Text("Duplicate")
         case .possibleDuplicate:
             Button("Keep possible duplicate") { session.settings.keptDuplicates.insert(row.id) }

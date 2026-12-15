@@ -12,7 +12,7 @@ struct MacSettings: View {
     @State private var active = false
     @State private var page = Page.home
 
-    private enum Page { case home, sync, agents, rates }
+    private enum Page { case home, sync, agents, rates, catalog }
     private var covered: Bool { !active || hidden }
 
     var body: some View {
@@ -23,7 +23,9 @@ struct MacSettings: View {
                 case .home:
                     MacPreferences(
                         ledger: ledger, mask: $mask, sync: { page = .sync },
-                        agents: { page = .agents }, rates: { page = .rates })
+                        agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog })
+                case .catalog:
+                    MacCatalog(ledger: ledger, use: nil) { page = .home }
                 case .sync:
                     MacBookSyncView(ledger: ledger, covered: covered) { page = .home }
                         .accessibilityIdentifier("syncSettings")
@@ -48,7 +50,10 @@ struct MacSettings: View {
                 }
             }
         }
-        .frame(minWidth: 500, idealWidth: 560, minHeight: 460, idealHeight: 580)
+        .frame(
+            minWidth: page == .catalog ? 650 : 500, idealWidth: page == .catalog ? 790 : 560, minHeight: 460,
+            idealHeight: 580
+        )
         .onAppear { active = NSApp.isActive }
         .onChange(of: ledger.syncPanel, initial: true) { _, requested in
             if requested != nil {
@@ -73,6 +78,7 @@ private struct MacPreferences: View {
     let sync: () -> Void
     let agents: () -> Void
     let rates: () -> Void
+    let catalog: () -> Void
     @State private var defaults: NativeEntryDefaults?
     @State private var failed = false
     @State private var name = ""
@@ -84,7 +90,10 @@ private struct MacPreferences: View {
             if let book = ledger.read?.ledger {
                 spaces(book)
                 Toggle("Hide amounts", isOn: $mask)
-                Section("You in this space") { defaultAccount(book) }
+                Section("You in this space") {
+                    defaultAccount(book)
+                    Button("Templates and categories…", action: catalog).disabled(!ledger.canSave || mask)
+                }
             }
             Section("You across all spaces") {
                 Toggle("Show summary in menu bar", isOn: $menuSummary)
