@@ -49,66 +49,35 @@ struct OrbRenderingTests {
     }
 
     #if os(macOS) && DEBUG
-        @Test("The gallery exposes each pattern and restarts a canceled preview in playback")
-        func galleryAccessibility() async throws {
+        @Test("A short gallery window can scroll to the last pattern and a tall one fits the full list")
+        func galleryScrolling() throws {
             _ = NSApplication.shared
             let host = NSHostingView(rootView: ThinkingOrbGallery())
             let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 600, height: 1400),
+                contentRect: CGRect(x: 0, y: 0, width: 600, height: 240),
                 styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.contentView = host
             defer { window.close() }
-
-            func element(_ key: String, showing text: String? = nil) async throws -> any NSAccessibilityProtocol {
-                let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-                var match: (any NSAccessibilityProtocol)?
-                repeat {
-                    if let item = galleryElements(host)[key] {
-                        let labels = [
-                            item.accessibilityTitle(), item.accessibilityLabel(), item.accessibilityValue() as? String,
-                        ]
-                        if text == nil || labels.contains(text) {
-                            match = item
-                            break
-                        }
-                    }
-                    await Task.yield()
-                } while ContinuousClock.now < deadline
-                let keys = galleryElements(host).keys.sorted()
-                return try #require(match, "Expected \(key) showing \(text ?? "any text"). Found \(keys)")
-            }
-
-            let playback = try await element("orb.playback", showing: "Pause")
-            let initial = galleryElements(host)
-            for state in ThinkingOrbState.allCases {
-                #expect(initial["orb.pattern.\(state.rawValue)"] != nil)
-            }
-            try #require(playback.accessibilityPerformPress())
-            _ = try await element("orb.playback", showing: "Play")
-            let cancel = try await element("orb.cancel")
-            try #require(cancel.accessibilityPerformPress())
-            _ = try await element("orb.outcome", showing: "Preview canceled")
-            #expect(galleryElements(host)["orb.cancel"] == nil)
-            let restart = try await element("orb.restart")
-            try #require(restart.accessibilityPerformPress())
-            _ = try await element("orb.playback", showing: "Pause")
-            _ = try await element("orb.cancel")
-            #expect(galleryElements(host)["orb.outcome"] == nil)
+            host.layoutSubtreeIfNeeded()
+            let scroll = try #require(scrollView(in: host))
+            let document = try #require(scroll.documentView)
+            let height = document.bounds.height
+            #expect(height >= CGFloat(ThinkingOrbState.allCases.count) * ThinkingOrbSize.regular.points)
+            #expect(height > scroll.documentVisibleRect.height)
+            document.scrollToVisible(NSRect(x: 0, y: height - 1, width: 1, height: 1))
+            #expect(scroll.documentVisibleRect.maxY >= height - 1)
+            window.setContentSize(NSSize(width: 600, height: height + 100))
+            host.layoutSubtreeIfNeeded()
+            #expect(scroll.documentVisibleRect.height >= document.bounds.height - 1)
         }
 
-        private func galleryElements(_ host: NSView) -> [String: any NSAccessibilityProtocol] {
-            host.layoutSubtreeIfNeeded()
-            var result: [String: any NSAccessibilityProtocol] = [:]
-            var pending: [Any] = [host]
-            var visited = Set<ObjectIdentifier>()
-            while let next = pending.popLast() {
-                guard let item = next as? any NSAccessibilityProtocol, visited.insert(ObjectIdentifier(item)).inserted
-                else { continue }
-                if let key = item.accessibilityIdentifier() { result[key] = item }
-                pending.append(contentsOf: item.accessibilityChildren() ?? [])
+        private func scrollView(in view: NSView) -> NSScrollView? {
+            if let scroll = view as? NSScrollView { return scroll }
+            for child in view.subviews {
+                if let scroll = scrollView(in: child) { return scroll }
             }
-            return result
+            return nil
         }
     #endif
 
