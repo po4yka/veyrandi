@@ -140,7 +140,8 @@ public enum NativeAgentGuidance {
 
             Use report for each total: the app calculates it. A null value means that the app cannot calculate \
             that total, for example when an amount in a different currency has no rate. Give the person the \
-            reason and the gaps of the reply, and leave the total out.
+            reason and the gaps of the reply, and leave the total out. The person can turn on a bank for rates \
+            in the Veyrandi settings, under Currency and rates.
 
             Use plans for budgets, goals, and planned payments. list returns their definitions only, with no \
             spending or progress. Do not calculate a remainder yourself.

@@ -18,7 +18,7 @@ enum NativeAgentPlanTools {
         ) { (arguments, _) async throws(NativeAgentToolError) in
             let today = try book.day()
             let window = try window(arguments, today: today)
-            return plans(try await book.read(), window: window, today: today)
+            return plans(try await book.read(), rates: await book.rates(), window: window, today: today)
         }
     }
 
@@ -40,9 +40,9 @@ enum NativeAgentPlanTools {
             items: ["from", "through"])
     }
 
-    private static func plans(_ read: FinancialEngineRead, window: FinancialDateRange, today: FinancialDate)
-        -> NativeAgentJSON
-    {
+    private static func plans(
+        _ read: FinancialEngineRead, rates: [ExchangeRateBasis], window: FinancialDateRange, today: FinancialDate
+    ) -> NativeAgentJSON {
         let payments: [NativePlannedItem]?
         do {
             payments = try NativePlannedCalendar.items(in: read.ledger, window: window, asOf: today)
@@ -56,19 +56,19 @@ enum NativeAgentPlanTools {
             "today": NativeAgentValue.date(today), "from": NativeAgentValue.date(window.start),
             "through": NativeAgentValue.date(window.end),
             "budgets": .array(
-                planning.budgets.filter { $0.budget.metadata.state.isActive }.map { budget($0, read, today) }),
+                planning.budgets.filter { $0.budget.metadata.state.isActive }.map { budget($0, read, rates, today) }),
             "goals": .array(
-                planning.goals.filter { $0.metadata.state.isActive }.map { goal($0, read, today) }),
+                planning.goals.filter { $0.metadata.state.isActive }.map { goal($0, read, rates, today) }),
             "payments": payments.map { .array($0.map(payment)) } ?? .null,
             "paymentsReason": payments == nil ? "The app could not calculate the planned payments." : .null,
         ]
     }
 
-    private static func budget(_ plan: BudgetPlan, _ read: FinancialEngineRead, _ today: FinancialDate)
-        -> NativeAgentJSON
-    {
+    private static func budget(
+        _ plan: BudgetPlan, _ read: FinancialEngineRead, _ rates: [ExchangeRateBasis], _ today: FinancialDate
+    ) -> NativeAgentJSON {
         let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
-        let calculation = NativeBudgetAnalysis.evaluateIfAvailable(plan, read: read, cutoff: today, rates: [])?
+        let calculation = NativeBudgetAnalysis.evaluateIfAvailable(plan, read: read, cutoff: today, rates: rates)?
             .calculation.value?.first { $0.period == period?.id }
         let causes = calculation?.gapCauses
         let spendingKnown = causes.map { $0.missingRates.isEmpty && !$0.hasOther } ?? false
@@ -101,11 +101,12 @@ enum NativeAgentPlanTools {
         return causes.capacityUnknown ? "The budget has no known limit." : "The budget data is incomplete."
     }
 
-    private static func goal(_ goal: SavingsGoal, _ read: FinancialEngineRead, _ today: FinancialDate)
-        -> NativeAgentJSON
-    {
+    private static func goal(
+        _ goal: SavingsGoal, _ read: FinancialEngineRead, _ rates: [ExchangeRateBasis], _ today: FinancialDate
+    ) -> NativeAgentJSON {
         let target = read.ledger.planning.targets.first { $0.id == goal.target.id }
-        let evaluation = NativeGoalAnalysis.evaluateIfAvailable(goalID: goal.id, read: read, cutoff: today, rates: [])
+        let evaluation = NativeGoalAnalysis.evaluateIfAvailable(
+            goalID: goal.id, read: read, cutoff: today, rates: rates)
         let value = evaluation.flatMap { $0.progress.gaps.isEmpty ? $0.progress.value : nil }
         let reason: NativeAgentJSON
         if let target, target.definition.target == nil {

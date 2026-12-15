@@ -17,7 +17,7 @@ enum NativeAgentReportTools {
             output: NativeAgentReportSchemas.reportOutput
         ) { (arguments, _) async throws(NativeAgentToolError) in
             let request = try NativeAgentReportRequest(arguments)
-            return try report(await book.read(), request, today: book.day())
+            return try report(await book.read(), request, rates: await book.rates(), today: book.day())
         }
     }
 
@@ -67,7 +67,8 @@ enum NativeAgentReportTools {
     }
 
     static func report(
-        _ read: FinancialEngineRead, _ request: NativeAgentReportRequest, today: FinancialDate
+        _ read: FinancialEngineRead, _ request: NativeAgentReportRequest, rates: [ExchangeRateBasis],
+        today: FinancialDate
     ) throws(NativeAgentToolError) -> NativeAgentJSON {
         do {
             var filter = NativeAnalyticsFilter()
@@ -77,7 +78,7 @@ enum NativeAgentReportTools {
             let report = try NativeAnalyticsProjection.calculate(
                 .init(
                     read: read, scope: .init(range: .month, containing: today, firstWeekday: 2), today: today,
-                    reportingCurrency: request.currency, filter: filter))
+                    reportingCurrency: request.currency, rates: rates, filter: filter))
             return try json(report, request)
         } catch {
             throw NativeAgentToolError(.unavailable, "The app could not calculate the report.")

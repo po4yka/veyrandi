@@ -125,8 +125,8 @@ extension ShellState {
     }
 
     private static func canShow(_ month: FinancialDate, book: LedgerBook?, at instant: Date) -> Bool {
-        let now = Calendar.current.dateComponents([.year, .month], from: instant)
-        let today = (now.year ?? 0) * 12 + (now.month ?? 0)
+        guard let now = NativeStoryMonth.financialDay(of: instant, in: .current) else { return false }
+        let today = now.year * 12 + now.month
         let dates = (book?.events.map(\.dates.financialDate) ?? []) + (book?.openings.map(\.date) ?? [])
         let months = dates.map { $0.year * 12 + $0.month } + [today]
         return ((months.min() ?? today)...(months.max() ?? today)).contains(month.year * 12 + month.month)

@@ -112,10 +112,4 @@ wide-directory Tests/VeyrandiPersistenceTests/
 wide-directory Tests/VeyrandiPersistenceTests/Agent/
 wide-directory Tests/VeyrandiPersistenceTests/Data/
 wide-directory Tests/VeyrandiShellTests/
-time-in-test VeyrandiApplicationTests/Data/NativeAutomaticBackupRetentionTests::concurrentDueRuns
-time-in-test VeyrandiApplicationTests/Exchange/FXCoalescingTests::waitForWaiters
-time-in-test VeyrandiApplicationTests/Exchange/fxPollPause
-time-in-test VeyrandiApplicationTests/Preferences/NativeNotificationServiceTests::retirementRemovesTheLastInFlightReplacementAndRejectsFurtherChanges
-time-in-test VeyrandiIntegrationsTests/Notifications/NativeNotificationBudgetTests::twoReplacementsStartedTogetherDoNotOverlap
-time-in-test VeyrandiShellTests/NativeEntryCaptureLogicTests::lateRecognitionAfterCancelChangesNothing
 time-in-test VeyrandiShellTests/NativeLockTimingTests::Clock::instant

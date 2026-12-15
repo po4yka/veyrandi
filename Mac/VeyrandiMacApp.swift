@@ -23,6 +23,7 @@ enum VeyrandiMacMain {
 struct VeyrandiMacApp: App {
     @FocusedValue(\.macExpenseEntry) private var expenseEntry
     @State private var ledger = MacLedger()
+    @State private var rates = MacCurrencyRates()
     @AppStorage(Self.privacyKey) private var hidden = false
 
     private static var privacyKey: String {
@@ -39,6 +40,10 @@ struct VeyrandiMacApp: App {
         WindowGroup("Veyrandi") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden)
                 .frame(minWidth: 640, minHeight: 420)
+                .task(id: ledger.agentRoot) { await rates.refresh(root: ledger.agentRoot) }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    Task { await rates.refresh(root: ledger.agentRoot) }
+                }
         }
         .defaultSize(width: 860, height: 540)
         .commands {
@@ -50,6 +55,7 @@ struct VeyrandiMacApp: App {
                 .disabled(expenseEntry == nil)
             }
         }
+        Settings { MacCurrencySettings(rates: rates) }
     }
 }
 
