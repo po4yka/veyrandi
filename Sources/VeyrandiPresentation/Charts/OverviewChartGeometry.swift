@@ -1,17 +1,27 @@
-import VeyrandiCore
+public import VeyrandiCore
 
-enum OverviewChartGeometry {
-    struct Flow {
-        let incomeShare: Double
-        let shortfallShare: Double
-        let targetShares: [Double]
+public enum OverviewChartGeometry {
+    public struct Flow {
+        public let incomeShare: Double
+        public let shortfallShare: Double
+        public let targetShares: [Double]
     }
 
-    static func value(_ quantity: ExactQuantity?) -> Double? {
+    public static func value(_ quantity: ExactQuantity?) -> Double? {
         quantity.flatMap { number($0.value) }
     }
 
-    static func flow(income: ExactQuantity?, expenses: [ExactQuantity], difference: ExactQuantity?) -> Flow? {
+    public static func spendingScale(_ values: [Double], average: Double?) -> Double {
+        let positive = values.filter { $0 > 0 }.sorted(by: >)
+        guard let first = positive.first else { return 1 }
+        if positive.count > 1, first > positive[1] * 2 {
+            let mean = average ?? 0
+            return max(max(positive[1], mean), 1)
+        }
+        return max(first, 1)
+    }
+
+    public static func flow(income: ExactQuantity?, expenses: [ExactQuantity], difference: ExactQuantity?) -> Flow? {
         guard let income, let difference, case .money = income.unit,
             difference.unit == income.unit, !income.value.isNegative,
             expenses.allSatisfy({ $0.unit == income.unit && !$0.value.isNegative })
@@ -38,7 +48,7 @@ enum OverviewChartGeometry {
         } catch { return nil }
     }
 
-    static func number(_ value: ExactRational) -> Double? {
+    public static func number(_ value: ExactRational) -> Double? {
         if value.isZero { return 0 }
         let numerator = value.canonicalNumerator
         let magnitude = numerator.hasPrefix("-") ? String(numerator.dropFirst()) : numerator

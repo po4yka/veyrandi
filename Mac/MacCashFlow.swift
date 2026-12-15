@@ -6,121 +6,80 @@ import VeyrandiPresentation
 struct MacCashFlow: View {
     let report: MacReport
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
-    @Environment(\.amountsHidden) private var hidden
-    @Environment(\.locale) private var locale
-    @State private var selected: FinancialDate?
-    @State private var hover: FinancialDate?
-    @State private var rows = false
-    private var days: [NativeOverviewDay] { report.snapshot.days }
-    private var focus: NativeOverviewDay? {
-        days.first { $0.date == (hover ?? selected) }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Cash flow").font(.body.weight(.medium))
-                Spacer()
-                Picker("Display", selection: $rows) {
-                    Label("Chart", systemImage: "chart.bar").tag(false)
-                    Label("Table", systemImage: "tablecells").tag(true)
-                }.pickerStyle(.segmented).labelsHidden().fixedSize()
-            }
+            Text("Cash flow").font(.body.weight(.medium))
             if report.snapshot.report.value?.flowTotalsComplete != true {
                 Text("Some exchange rates are missing.").foregroundStyle(.secondary)
             }
             MacCashSummary(report: report)
-            if !hidden {
-                if rows { dayTable } else { bars }
-            }
-        }
-        .macVeil()
-        .onChange(of: hidden) {
-            selected = nil; hover = nil
-        }
-        .onChange(of: report.request) {
-            selected = nil; hover = nil
-        }
+            MacCashChart(series: MacCashSeries(report), showRecords: showRecords)
+        }.macVeil()
     }
+}
 
-    private var bars: some View {
-        let maxValue = days.map { magnitude($0) }.max() ?? 0
-        return VStack(spacing: 8) {
-            HStack(alignment: .bottom, spacing: 4) {
-                ForEach(days, id: \.date) { day in
-                    mark(day, maxValue)
+struct MacCashChart: View {
+    let series: MacCashSeries
+    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    @Environment(\.amountsHidden) private var hidden
+    @AppStorage("macFlowDiagram") private var flow = false
+    @State private var selected: FinancialDate?
+    @State private var hover: FinancialDate?
+    @State private var rows = false
+    private var days: [NativeOverviewDay] { series.days }
+    private var focus: NativeOverviewDay? { days.first { $0.date == (hover ?? selected) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Picker("Display", selection: $flow) {
+                    Text("Flow").tag(true)
+                    Text("Over time").tag(false)
+                }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                Spacer()
+                if !hidden {
+                    let title: LocalizedStringKey = rows ? "Chart" : "Table"
+                    Button(title, systemImage: rows ? "chart.bar" : "tablecells") {
+                        rows.toggle()
+                    }.labelStyle(.iconOnly)
                 }
             }
-            if let day = focus {
-                dayRow(day)
+            if rows && !hidden {
+                dayTable
+            } else if flow {
+                MacFlowDiagram(series: series, showRecords: showRecords)
             } else {
-                HStack(spacing: 16) {
-                    Label("Income", systemImage: "circle.fill").foregroundStyle(Lumen.income)
-                    Label("Spending", systemImage: "circle.fill").foregroundStyle(Color.accentColor)
-                    Spacer()
-                }.font(.subheadline).frame(minHeight: 28)
-            }
-        }
-    }
-
-    private func magnitude(_ day: NativeOverviewDay) -> Double {
-        guard day.complete else { return 0 }
-        return max(abs(value(day.income)), abs(value(day.netSpending)))
-    }
-
-    private func value(_ quantity: ExactQuantity) -> Double {
-        quantity.quantizedMoney?.money.amount.doubleApproximation ?? 0
-    }
-
-    private func mark(_ day: NativeOverviewDay, _ maximum: Double) -> some View {
-        let active = day.date == focus?.date
-        return Button {
-            selected = selected == day.date ? nil : day.date
-        } label: {
-            VStack(spacing: 4) {
-                HStack(alignment: .bottom, spacing: 0) {
-                    if day.complete {
-                        bar(value(day.income), maximum, Lumen.income)
-                        bar(value(day.netSpending), maximum, Color.accentColor)
+                if !hidden {
+                    if let focus {
+                        dayRow(focus)
                     } else {
-                        Image(systemName: "questionmark").font(.footnote)
+                        LabeledContent("Daily average") {
+                            LumenMoneyText(
+                                money: series.average?.quantizedMoney?.money, size: .row,
+                                estimated: series.estimates.expense
+                                    || series.average?.quantizedMoney?.quantization.wasRounded == true)
+                        }.frame(minHeight: 28)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 108, alignment: .bottom)
-                .background(.secondary.opacity(active ? 0.15 : 0.04), in: .capsule)
-                Text(verbatim: day.date.day.formatted())
-                    .font(.footnote).fixedSize()
-                    .opacity(day.date.day == 1 || day.date.day.isMultiple(of: 5) || active ? 1 : 0)
-                    .frame(width: 1)
+                MacDailyColumns(series: series, selected: $selected, hover: $hover)
+                if selected != nil && !hidden {
+                    Button("Clear selection") {
+                        selected = nil; hover = nil
+                    }
+                }
             }
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .disabled(!day.canSelect)
-        .accessibilityLabel(MacFinancialDateText.label(day.date, locale: locale, calendar: .current) ?? "")
-        .accessibilityValue(spoken(day))
-        .accessibilityAddTraits(selected == day.date ? .isSelected : [])
-        .onHover { inside in
-            if inside && day.canSelect { hover = day.date } else if hover == day.date { hover = nil }
+        .onChange(of: days) { clear() }
+        .onChange(of: hidden) {
+            clear(); rows = false
         }
+        .onChange(of: flow) {
+            clear(); rows = false
+        }
+        .onChange(of: rows) { clear() }
     }
 
-    private func spoken(_ day: NativeOverviewDay) -> String {
-        guard day.complete, let income = day.income.quantizedMoney?.money,
-            let spending = day.netSpending.quantizedMoney?.money
-        else { return String(localized: "Unavailable") }
-        return [
-            String(localized: "Income"), LumenFigureParts.spoken(income, locale: locale),
-            String(localized: "Spending"), LumenFigureParts.spoken(spending, locale: locale),
-        ].joined(separator: " ")
-    }
-
-    private func bar(_ number: Double, _ maximum: Double, _ color: Color) -> some View {
-        Capsule()
-            .fill(number < 0 ? Lumen.income : color)
-            .frame(maxWidth: 12)
-            .frame(height: maximum > 0 ? 108 * abs(number) / maximum : 0)
-    }
+    private func clear() { selected = nil; hover = nil }
 
     private var dayTable: some View {
         VStack(spacing: 4) {

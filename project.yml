@@ -240,6 +240,8 @@ targets:
         product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPresentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.motiontests

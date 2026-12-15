@@ -252,6 +252,10 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
         window.staticTexts["Analytics"].firstMatch.click()
         XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
+        let period = window.segmentedControls["analyticsRange"]
+        XCTAssertTrue(period.waitForExistence(timeout: 5))
+        period.radioButtons["Year"].click()
+        XCTAssertTrue(window.staticTexts["No records in this period"].firstMatch.waitForExistence(timeout: 8))
         window.staticTexts["Overview"].firstMatch.click()
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))

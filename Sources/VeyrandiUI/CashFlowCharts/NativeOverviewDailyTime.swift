@@ -2,6 +2,7 @@
     import Foundation
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewDailyTime: Equatable {
         struct Input: Hashable {

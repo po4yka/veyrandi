@@ -49,6 +49,7 @@ struct MacLedgerWindow: View {
     @State private var importing = false
     @State var catalog = false
     @State private var droppedFile: URL?
+    @State var analyticsSelection = MacAnalyticsSelection()
     @State var capitalSelection = MacCapitalSelection()
     @State var selectedUnit: EntityID<AccountUnit>?
 
@@ -79,6 +80,7 @@ struct MacLedgerWindow: View {
                 visibleRecords = []
                 selectedUnit = nil
                 capitalSelection = MacCapitalSelection()
+                analyticsSelection = MacAnalyticsSelection()
                 planID = nil
                 planEdit = nil
                 addingAccount = false

@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     enum NativeChartStyle {
         static func trackOpacity(_ scheme: ColorScheme) -> Double {
@@ -13,7 +14,7 @@
         static let markDiameter: CGFloat = 5
         static let selectedDotDiameter: CGFloat = 13
         static let ruleWidth: CGFloat = 1
-        static let dash: [CGFloat] = [4, 4]
+        static let dash = LumenThreadPaint.dash
         static let plannedBaseOpacity = 0.08
         static let plannedStripeOpacity = 0.32
         static let outlineOpacity = 0.8

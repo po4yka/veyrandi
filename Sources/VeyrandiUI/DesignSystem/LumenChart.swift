@@ -9,17 +9,6 @@
             return LinearGradient(
                 colors: [color.opacity(top), color.opacity(foot)], startPoint: .top, endPoint: .bottom)
         }
-
-        static func flowBand(
-            from source: Color, to target: Color, strength: Double, start: CGFloat, end: CGFloat
-        ) -> LinearGradient {
-            LinearGradient(
-                stops: [
-                    .init(color: source.opacity(strength), location: 0),
-                    .init(color: target.opacity(strength * 0.62), location: 0.55),
-                    .init(color: target.opacity(strength), location: 1),
-                ], startPoint: .init(x: start, y: 0.5), endPoint: .init(x: end, y: 0.5))
-        }
     }
 
     struct LumenChartCallout<Label: View>: View {

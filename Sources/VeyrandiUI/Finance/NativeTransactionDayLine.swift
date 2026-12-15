@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct NativeTransactionDayLine: Hashable, Sendable {
     struct Key: Hashable, Sendable {

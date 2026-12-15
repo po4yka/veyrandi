@@ -1,8 +1,15 @@
 import Testing
 import VeyrandiCore
-@testable import VeyrandiUI
+import VeyrandiPresentation
 
 struct OverviewChartGeometryTests {
+    @Test func oneOutlierCannotFlattenTheOtherDaysOrHideTheAverage() {
+        #expect(OverviewChartGeometry.spendingScale([0, 3, 4, 40], average: 11.75) == 11.75)
+        #expect(OverviewChartGeometry.spendingScale([0, 3, 4, 8], average: 3.75) == 8)
+        #expect(OverviewChartGeometry.spendingScale([-2, 0, 40], average: 12) == 40)
+        #expect(OverviewChartGeometry.spendingScale([], average: nil) == 1)
+    }
+
     @Test func fractionalConvertedFlowPreservesBothExpensesAndFitsTheTrack() throws {
         let income = try money("0.02")
         let category = try money("0.005")

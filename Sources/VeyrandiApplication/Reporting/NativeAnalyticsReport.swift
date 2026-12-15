@@ -129,6 +129,9 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public let categories: [NativeOverviewCategory]
     public let accounts: [NativeAnalyticsAccountRow]
     public let rows: [NativeAnalyticsPeriodRow]
+    public let days: [NativeOverviewDay]
+    public let averageDailySpending: ExactQuantity?
+    public let incomeEvents: [EntityID<LedgerEvent>]
     public let rowsAreDays: Bool
     public let comparison: NativeAnalyticsWeekComparison?
     public let estimate: NativeAnalyticsEstimate
@@ -148,6 +151,7 @@ public enum NativeAnalyticsProjection {
             throw DomainValidationError.invalidState("analytics report")
         }
         let complete = report.flowTotalsComplete
+        let daily = try NativeOverviewReportProjection.days(report: report, period: covered, today: input.today)
         let rowsAreDays = input.scope.range == .week && input.filter.period == nil
         return try .init(
             covered: covered,
@@ -156,7 +160,9 @@ public enum NativeAnalyticsProjection {
             difference: complete ? report.totals.savings : nil,
             categories: NativeOverviewReportProjection.categories(report: report, book: book),
             accounts: accounts(report: report, book: book),
-            rows: rows(report: report, input: input, covered: covered, days: rowsAreDays),
+            rows: rows(report: report, input: input, covered: covered, days: rowsAreDays, daily: daily),
+            days: daily, averageDailySpending: complete ? report.totals.averageDailySpending : nil,
+            incomeEvents: NativeOverviewReportProjection.sources(report.rows.filter(\.income)),
             rowsAreDays: rowsAreDays,
             comparison: comparison(input),
             estimate: .init(
@@ -200,9 +206,9 @@ public enum NativeAnalyticsProjection {
     }
 
     private static func rows(
-        report: FinancialReport, input: NativeAnalyticsInput, covered: FinancialDateRange, days: Bool
+        report: FinancialReport, input: NativeAnalyticsInput, covered: FinancialDateRange, days: Bool,
+        daily: [NativeOverviewDay]
     ) throws -> [NativeAnalyticsPeriodRow] {
-        let daily = try NativeOverviewReportProjection.days(report: report, period: covered, today: input.today)
         var buckets: [(start: FinancialDate, days: [NativeOverviewDay])] = []
         for day in daily {
             let start =

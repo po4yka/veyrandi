@@ -26,29 +26,7 @@
         var fade: CGFloat = 1
     }
 
-    struct LumenThreadPaint: Equatable, Sendable {
-        static let line: CGFloat = 1.4
-        static let glowBlur: CGFloat = 8
-
-        var ink = Color.primary
-        let tint: Color
-        let dark: Bool
-        let plain: Bool
-        let line: CGFloat
-
-        var dim: Double { plain ? 0.7 : 0.4 }
-        var glowWeight: CGFloat { line * 2.6 }
-        var runWeight: CGFloat { line + 0.7 }
-        var headSide: CGFloat { weight() * 2.6 }
-
-        func weight(lit: Bool = false) -> CGFloat {
-            (line + (lit ? 0.2 : 0)) + (plain ? 0.5 : 0)
-        }
-
-        func style(lit: Bool = false) -> StrokeStyle {
-            StrokeStyle(lineWidth: weight(lit: lit), lineCap: .round, lineJoin: .round)
-        }
-
+    extension LumenThreadPaint {
         func arc(_ mood: LumenMood) -> [Color] {
             mood.arc(tint: tint)
         }

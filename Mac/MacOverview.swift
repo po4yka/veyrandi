@@ -13,7 +13,6 @@ struct MacOverview: View {
     @Environment(\.amountsHidden) private var hidden
     private var snapshot: NativeOverviewSnapshot { report.snapshot }
     private var capital: NativeOverviewCapital { snapshot.capital }
-    private var analytics: Bool { page == .analytics }
 
     var body: some View {
         ScrollView {
@@ -22,31 +21,24 @@ struct MacOverview: View {
                 alignment: .center, spacing: Lumen.cardGap
             ) {
                 MacCashFlow(report: report, showRecords: showRecords)
-                if analytics {
-                    categories(snapshot.categories, title: "Categories")
+                if !empty {
                     week
                     categories(snapshot.week.categories, title: "Top spending")
                     MacCapitalTrend(capital: capital)
-                } else {
-                    if !empty {
-                        week
-                        categories(snapshot.week.categories, title: "Top spending")
-                        MacCapitalTrend(capital: capital)
-                        positions(
-                            capital.liabilities, title: "Liabilities", amount: capital.liabilityTotal,
-                            estimated: capital.estimates.liabilities)
-                        positions(
-                            capital.assets, title: "Assets", amount: capital.assetTotal,
-                            estimated: capital.estimates.assets)
-                        if let goal = snapshot.firstGoal { goalCard(goal) }
-                    }
-                    accounts
-                    if !snapshot.upcoming.isEmpty { upcoming }
-                    if !empty { categories(report.categories, title: "Categories") }
+                    positions(
+                        capital.liabilities, title: "Liabilities", amount: capital.liabilityTotal,
+                        estimated: capital.estimates.liabilities)
+                    positions(
+                        capital.assets, title: "Assets", amount: capital.assetTotal,
+                        estimated: capital.estimates.assets)
+                    if let goal = snapshot.firstGoal { goalCard(goal) }
                 }
+                accounts
+                if !snapshot.upcoming.isEmpty { upcoming }
+                if !empty { categories(report.categories, title: "Categories") }
             }.padding()
         }
-        .navigationTitle(analytics ? LocalizedStringKey("Analytics") : "Overview")
+        .navigationTitle("Overview")
     }
 
     private func navigate(_ page: MacPage) -> () -> Void {

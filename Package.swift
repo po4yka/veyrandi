@@ -65,7 +65,8 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "VeyrandiMotionTests", dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiUI"],
+            name: "VeyrandiMotionTests",
+            dependencies: ["VeyrandiApplication", "VeyrandiCore", "VeyrandiPresentation", "VeyrandiUI"],
             swiftSettings: swiftSettings),
         .testTarget(
             name: "VeyrandiTypographyTests", dependencies: ["VeyrandiPresentation"], swiftSettings: swiftSettings),

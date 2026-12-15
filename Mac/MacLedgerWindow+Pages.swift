@@ -80,7 +80,7 @@ extension MacLedgerWindow {
 extension MacLedgerWindow {
     var mood: LumenMood {
         guard !amountsHidden, let report, report.request.basis == ledger.read?.basis,
-            page == .overview || page == .capital || page == .analytics
+            page == .overview || page == .capital
         else { return .neutral }
         let value = page == .capital ? report.snapshot.capital.netWorth : report.difference
         guard let value else { return .neutral }
@@ -132,8 +132,14 @@ extension MacLedgerWindow {
                         basis: read.basis, month: month, today: today,
                         weekday: (locale.calendar.firstWeekday + 5) % 7 + 1, currency: code,
                         preferences: currencies, zone: .current)
-                    reportBody(request, read)
-                        .task(id: request) { await loadReport(request, read: read, now: context.date) }
+                    if page == .analytics {
+                        MacAnalytics(
+                            ledger: ledger, request: request, read: read, selection: $analyticsSelection,
+                            showRecords: showRecords)
+                    } else {
+                        reportBody(request, read)
+                            .task(id: request) { await loadReport(request, read: read, now: context.date) }
+                    }
                 }
             }
         } else {

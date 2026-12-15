@@ -1,6 +1,6 @@
-import CoreGraphics
+public import Foundation
 
-enum LumenSpectrumState: Hashable, Sendable {
+public enum LumenSpectrumState: Hashable, Sendable {
     case shares
     case hidden
     case incomplete
@@ -10,16 +10,38 @@ enum LumenSpectrumState: Hashable, Sendable {
     var hasFan: Bool { self == .shares || self == .hidden }
 }
 
-enum LumenSpectrumShares {
-    static func threads(_ weights: [Double]) -> [Int] {
-        LumenHeroThreads.split(weights, into: LumenHeroThreads.count, least: 1)
+public enum LumenSpectrumShares {
+    package static let count = 24
+
+    package static func split(_ fractions: [Double], into threads: Int, least: Int = 0) -> [Int] {
+        let parts = fractions.map { max(0, $0) }
+        let total = parts.reduce(0, +)
+        guard total > 0, total.isFinite, threads > 0 else { return parts.map { _ in 0 } }
+        let shares = parts.map { $0 / total * Double(threads) }
+        var counts = shares.map { Int($0) }
+        let left = shares.indices.map { shares[$0] - Double(counts[$0]) }
+        let order = shares.indices.sorted { left[$0] != left[$1] ? left[$0] > left[$1] : $0 < $1 }
+        for index in order.prefix(max(threads - counts.reduce(0, +), 0)) { counts[index] += 1 }
+        for index in counts.indices where parts[index] > 0 {
+            while counts[index] < least {
+                guard let donor = counts.indices.max(by: { counts[$0] < counts[$1] }), counts[donor] > least
+                else { return counts }
+                counts[donor] -= 1
+                counts[index] += 1
+            }
+        }
+        return counts
     }
 
-    static func hidden(groups: Int) -> [Int] {
-        LumenHeroThreads.split(Array(repeating: 1, count: max(groups, 1)), into: LumenHeroThreads.count)
+    public static func threads(_ weights: [Double]) -> [Int] {
+        LumenSpectrumShares.split(weights, into: LumenSpectrumShares.count, least: 1)
     }
 
-    static func state(hidden: Bool, amounts: [Double?], percents: Bool) -> LumenSpectrumState {
+    public static func hidden(groups: Int) -> [Int] {
+        LumenSpectrumShares.split(Array(repeating: 1, count: max(groups, 1)), into: LumenSpectrumShares.count)
+    }
+
+    public static func state(hidden: Bool, amounts: [Double?], percents: Bool) -> LumenSpectrumState {
         if amounts.isEmpty { return .empty }
         if hidden { return .hidden }
         if amounts.contains(where: { $0 == nil }) { return .incomplete }
@@ -46,7 +68,7 @@ struct LumenSpectrumTrack: Equatable, Sendable {
     var total: Double { lengths.last ?? 0 }
 
     func place(_ length: Double) -> CGPoint {
-        guard let first = points.first, let last = points.last else { return .zero }
+        guard let first = points.first, let last = points.last else { return CGPoint(x: 0, y: 0) }
         if length <= 0 { return CGPoint(x: first.x + length, y: first.y) }
         if length >= total { return CGPoint(x: last.x + length - total, y: last.y) }
         let index = lengths.firstIndex { $0 >= length } ?? lengths.count - 1
@@ -58,8 +80,8 @@ struct LumenSpectrumTrack: Equatable, Sendable {
     }
 }
 
-struct LumenSpectrumLayout: Equatable, Sendable {
-    static let pitch = 2.3
+public struct LumenSpectrumLayout: Equatable, Sendable {
+    package static let pitch = 2.3
     static let steps = 32
     static let head = 3.6
     static let depth = 12.0
@@ -68,27 +90,33 @@ struct LumenSpectrumLayout: Equatable, Sendable {
     static let peel = 8.0
     static let shoulder = 0.3
     static let gap = 14.0
-    static let limit = 520.0
+    public static let limit = 520.0
     static let touch = 22.0
     static let cycle = 6.4
     static let travel = 0.8
 
     let counts: [Int]
-    let width: Double
+    public let width: Double
     let row: Double
 
-    var bundle: Double { Double(LumenHeroThreads.count) * Self.pitch }
-    var text: Double { min(max(0.36 * width, 118), 160) }
-    var finish: Double { width - text - 8 }
+    public init(counts: [Int], width: Double, row: Double) {
+        self.counts = counts
+        self.width = width
+        self.row = row
+    }
+
+    var bundle: Double { Double(LumenSpectrumShares.count) * Self.pitch }
+    public var text: Double { min(max(0.36 * width, 118), 160) }
+    public var finish: Double { width - text - 8 }
     var entry: Double { min(max(0.1 * width, 28), 48) }
-    var heights: [Double] { counts.map { $0 > 0 ? max(row, Double($0 - 1) * Self.pitch + Self.gap) : 0 } }
-    var height: Double { max(heights.reduce(0, +), bundle + 2 * Self.margin + 2) }
+    public var heights: [Double] { counts.map { $0 > 0 ? max(row, Double($0 - 1) * Self.pitch + Self.gap) : 0 } }
+    public var height: Double { max(heights.reduce(0, +), bundle + 2 * Self.margin + 2) }
     var middle: Double { height / 2 }
     var top: Double { middle - bundle / 2 - Self.margin }
     var bottom: Double { middle + bundle / 2 + Self.margin }
-    var shown: [Int] { counts.indices.filter { counts[$0] > 0 } }
+    package var shown: [Int] { counts.indices.filter { counts[$0] > 0 } }
     var reach: Double { Self.lean * (bottom - top) + Self.depth }
-    var steepest: Double { shown.map { abs(lean($0, at: 0.5)) }.max() ?? 0 }
+    public var steepest: Double { shown.map { abs(lean($0, at: 0.5)) }.max() ?? 0 }
 
     static func ramp(_ value: Double) -> Double {
         let part = min(max(value, 0), 1)
@@ -115,15 +143,15 @@ struct LumenSpectrumLayout: Equatable, Sendable {
     }
 
     func level(_ thread: Int) -> Double {
-        middle + (Double(thread) - Double(LumenHeroThreads.count - 1) / 2) * Self.pitch
+        middle + (Double(thread) - Double(LumenSpectrumShares.count - 1) / 2) * Self.pitch
     }
 
     func center(_ group: Int) -> Double {
-        middle + (Double(first(group)) + Double(counts[group] - 1) / 2 - Double(LumenHeroThreads.count - 1) / 2)
+        middle + (Double(first(group)) + Double(counts[group] - 1) / 2 - Double(LumenSpectrumShares.count - 1) / 2)
             * Self.pitch
     }
 
-    func band(_ group: Int) -> ClosedRange<Double> {
+    package func band(_ group: Int) -> ClosedRange<Double> {
         let heights = heights
         let start = (height - heights.reduce(0, +)) / 2 + heights.prefix(group).reduce(0, +)
         return start...(start + heights[group])
@@ -172,7 +200,7 @@ struct LumenSpectrumLayout: Equatable, Sendable {
             + (0...Self.steps).map { point(thread, at: Double($0) / Double(Self.steps)) }
     }
 
-    func group(at point: CGPoint) -> Int? {
+    public func group(at point: CGPoint) -> Int? {
         let shown = shown
         if point.x >= finish - Self.head {
             return shown.first { band($0).contains(point.y) }

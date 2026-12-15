@@ -357,3 +357,54 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **WHEN** a second window changes the book after a person opens an editor
 - **THEN** the editor blocks a new save on the old basis and asks the person to reopen it
 - **AND** a retry after an uncertain save uses the original command
+
+### Requirement: Analytics in a book window
+
+Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A result for an earlier period, filter, or book SHALL NOT replace a newer result.
+
+#### Scenario: Inspect a period
+
+- **WHEN** the person selects a week, month or year and filters by account or category
+- **THEN** the totals and the period, category, account, comparison and place rows use that selection
+- **AND** the person can exclude imported records
+- **AND** selecting a row with records opens the corresponding event identifiers in Transactions
+
+#### Scenario: Inspect the category spectrum
+
+- **WHEN** at least two categories have complete, nonnegative shares
+- **THEN** the lead uses the common thread allocation, category colors and whole percentages
+- **AND** a person can open a group with its label or the pointer
+- **AND** Other opens the full category list
+
+#### Scenario: Hide the figures
+
+- **WHEN** a person hides amounts
+- **THEN** the spectrum uses neutral groups independent of the amounts
+- **AND** the window hides category labels, shares, account names, places and report detail rows
+
+#### Scenario: Missing exchange rate
+
+- **WHEN** the report cannot value a cash flow because an exchange rate is missing
+- **THEN** the window shows the gap and offers the affected records
+- **AND** the missing amount does not appear as zero
+
+### Requirement: Cash flow on the desktop
+
+Overview and Analytics SHALL offer Flow, Over time and a table. Each view SHALL use the records of the selected scope. Flow SHALL pool income, keep a shortfall separate, and show a list when values cannot form proportional bands. Over time SHALL place daily spending on a common scale and income below the baseline. A missing amount SHALL NOT count as zero.
+
+#### Scenario: Inspect an unusually large day
+
+- **WHEN** a person selects a day above the scale of the other days
+- **THEN** the chart marks the break and shows the exact amount for that day
+- **AND** the selected day opens only its source records
+
+#### Scenario: Switch chart modes
+
+- **WHEN** a person switches between Flow and Over time
+- **THEN** the summary and scope stay the same and the selected day clears
+- **AND** both pages remember the last chart mode
+
+#### Scenario: Hide amounts on a flow chart
+
+- **WHEN** the person hides amounts
+- **THEN** the chart hides values, colors, source labels, and selection controls and shows neutral tracks
