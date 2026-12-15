@@ -85,6 +85,8 @@ private struct MacPreferences: View {
     @State private var renaming = false
     @AppStorage(VeyrandiMacApp.setting("macMenuSummary")) private var menuSummary = false
 
+    @AppStorage(VeyrandiMacApp.setting("macWidgets")) private var widgets = false
+
     var body: some View {
         Form {
             if let book = ledger.read?.ledger {
@@ -97,6 +99,13 @@ private struct MacPreferences: View {
             }
             Section("You across all spaces") {
                 Toggle("Show summary in menu bar", isOn: $menuSummary)
+                if MacWidgetPublisher.liveContainer != nil {
+                    Toggle("Show the current book in widgets", isOn: $widgets)
+                    if widgets {
+                        Text("Widgets can show names and amounts on the desktop. Hide amounts to mask them.")
+                            .foregroundStyle(.secondary).font(.footnote)
+                    }
+                }
                 Button("Sync and backup", action: sync)
                 Button("Currencies and rates", action: rates)
             }

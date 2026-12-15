@@ -41,6 +41,7 @@ struct VeyrandiMacApp: App {
     var body: some Scene {
         WindowGroup("Veyrandi", id: "book") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
+                .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
                 .tint(Color("ShellTint", bundle: .presentation))
                 .frame(minWidth: 720, minHeight: 510)
@@ -49,10 +50,12 @@ struct VeyrandiMacApp: App {
         .commands { MacBookCommands(hidden: $hidden, amountsHidden: $amountsHidden) }
         MenuBarExtra("Veyrandi", systemImage: "chart.bar", isInserted: $menuSummary) {
             MacMenuSummary(ledger: ledger, locked: hidden)
+                .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
         }.menuBarExtraStyle(.window)
         Settings {
             MacSettings(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
+                .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
                 .tint(Color("ShellTint", bundle: .presentation))
         }

@@ -57,6 +57,7 @@ To try the local ledger without a profile, run these commands from the repositor
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
   -configuration Debug -destination 'platform=macOS' -jobs 4 \
   -derivedDataPath .local-output/mac-local \
+  VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
   VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
 open .local-output/mac-local/Build/Products/Debug/Veyrandi.app
 ```

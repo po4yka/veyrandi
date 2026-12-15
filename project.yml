@@ -51,7 +51,7 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: Mac
-        excludes: [Resources/connect-agent.sh]
+        excludes: [Resources/connect-agent.sh, Info.plist]
       - path: Mac/Resources/connect-agent.sh
         buildPhase: resources
       - Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift
@@ -65,8 +65,10 @@ targets:
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift
       - Widgets/Shared/NativeFailureLogSink.swift
+      - Widgets/Shared/SystemSurfaceSnapshotReader.swift
       - path: App/VeyrandiCoin.icon
     dependencies:
+      - target: VeyrandiMacWidgets
       - package: Veyrandi
         product: VeyrandiCore
       - package: Veyrandi
@@ -82,12 +84,52 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac
         PRODUCT_NAME: Veyrandi
         GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Mac/Info.plist
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin
         VEYRANDI_MAC_ENTITLEMENTS: Mac/VeyrandiMac.entitlements
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
         ENABLE_USER_SELECTED_FILES: readwrite
+  VeyrandiMacWidgets:
+    type: app-extension
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Widgets
+        excludes:
+          - Info.plist
+          - VeyrandiWidgets.entitlements
+          - AddEntryControl.swift
+          - BudgetAccessories.swift
+          - LifeTimeWidget.swift
+          - Shared/SystemSurfaceSnippetView.swift
+          - Shared/TripActivityAttributes.swift
+          - SurfacePreviews.swift
+          - TripLiveActivity.swift
+      - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Sources/VeyrandiPresentation/Resources/Colors.xcassets
+      - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/Fonts
+      - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) VEYRANDI_WIDGET"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac.widgets
+        PRODUCT_NAME: VeyrandiMacWidgets
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Widgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        ENABLE_APP_SANDBOX: "YES"
+        VEYRANDI_MAC_WIDGET_ENTITLEMENTS: Widgets/VeyrandiWidgets.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_WIDGET_ENTITLEMENTS)
+        SKIP_INSTALL: "YES"
   VeyrandiMacTests:
     type: bundle.unit-test
     platform: macOS
@@ -98,7 +140,13 @@ targets:
       - Mac/MacFinancialDateText.swift
       - Mac/MacJournalNames.swift
       - Mac/MacPDFPages.swift
+      - Mac/MacWidgetLink.swift
+      - Mac/MacWidgetPublisher.swift
+      - Tests/VeyrandiApplicationTests/NativeEntryFixture.swift
+      - Widgets/Shared/SystemSurfaceSnapshotReader.swift
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiCore
     settings:

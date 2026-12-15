@@ -447,6 +447,22 @@ The Mac sheet SHALL show model readiness and the scope of the question. Send or 
 - **WHEN** a person opens an answer in History
 - **THEN** the service checks access and the sheet shows the original data and marks a change in the records
 
+### Requirement: Desktop widgets for the current book
+
+The Mac app SHALL publish a local snapshot only with the widget switch on, an authorized group container and an available book. The switch starts off. The app SHALL remove the previous snapshot when the book, access or privacy state changes. The extension SHALL use the masked display data when amounts are hidden. A widget link SHALL open a destination in the selected book only. It SHALL NOT change the selected book or add a record.
+
+#### Scenario: Hide amounts or lock the book
+
+- **WHEN** amounts are hidden after a snapshot was published
+- **THEN** the next display data hides names and values
+- **WHEN** the book is locked or the switch is turned off while an update is pending
+- **THEN** the stored snapshot is removed and the pending update cannot replace it
+
+#### Scenario: A widget belongs to a different book
+
+- **WHEN** a person opens a link to an account of another book
+- **THEN** the active book and selection stay unchanged
+
 ### Requirement: Analytics in a book window
 
 Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A result for an earlier period, filter, or book SHALL NOT replace a newer result.

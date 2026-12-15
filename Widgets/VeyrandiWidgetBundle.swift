@@ -15,8 +15,10 @@ struct VeyrandiWidgetBundle: WidgetBundle {
         UpcomingWidget()
         NetWorthWidget()
         TripWidget()
-        LifeTimeWidget()
-        AddEntryControl()
-        TripLiveActivity()
+        #if os(iOS)
+            LifeTimeWidget()
+            AddEntryControl()
+            TripLiveActivity()
+        #endif
     }
 }

@@ -60,7 +60,7 @@ struct SurfacePage {
 
     var dropsDetail: Bool { family == .systemSmall && typeSize >= .xxLarge }
 
-    var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
+    var isAccessory: Bool { family.isSurfaceAccessory }
     var isCompact: Bool { family == .systemSmall || isAccessory }
     var precision: SystemSurfaceText.Precision { isCompact ? .whole : .exact }
     var heroSize: CGFloat { family == .systemSmall ? 34 : 36 }
@@ -99,7 +99,7 @@ struct SurfaceWidgetView<Ready: View>: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
+    private var isAccessory: Bool { family.isSurfaceAccessory }
 
     var body: some View {
         let snapshot = currentSnapshot
@@ -210,31 +210,33 @@ struct SurfaceNotice: View {
 
     @ViewBuilder private var layout: some View {
         switch family {
-        case .accessoryInline:
-            Label {
-                Text(verbatim: kind == .locked ? text("\(name) · \(title)") : name)
-            } icon: {
-                Image(systemName: symbol)
-            }
-        case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
-                Image(systemName: symbol).font(.title3)
-            }
-        case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 1) {
+        #if os(iOS)
+            case .accessoryInline:
                 Label {
-                    Text(verbatim: name)
-                } icon: {
-                    Image(systemName: block.symbol)
-                }.font(.headline)
-                Label {
-                    Text(verbatim: title)
+                    Text(verbatim: kind == .locked ? text("\(name) · \(title)") : name)
                 } icon: {
                     Image(systemName: symbol)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            case .accessoryCircular:
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: symbol).font(.title3)
+                }
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 1) {
+                    Label {
+                        Text(verbatim: name)
+                    } icon: {
+                        Image(systemName: block.symbol)
+                    }.font(.headline)
+                    Label {
+                        Text(verbatim: title)
+                    } icon: {
+                        Image(systemName: symbol)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        #endif
         default:
             system
         }
@@ -264,5 +266,15 @@ extension View {
         containerBackground(for: .widget) {
             if !isAccessory { Rectangle().fill(.background) }
         }
+    }
+}
+
+private extension WidgetFamily {
+    var isSurfaceAccessory: Bool {
+        #if os(iOS)
+            [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(self)
+        #else
+            false
+        #endif
     }
 }

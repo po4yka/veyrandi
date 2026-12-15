@@ -48,6 +48,7 @@ struct MacLedgerWindow: View {
     @State private var droppedFile: URL?
     @State var analyticsSelection = MacAnalyticsSelection()
     @State var capitalSelection = MacCapitalSelection()
+    @State var widgetLink: SystemSurfaceLink?
     @State var selectedUnit: EntityID<AccountUnit>?
 
     var body: some View {
@@ -63,6 +64,12 @@ struct MacLedgerWindow: View {
                     MacCapture(ledger: ledger, source: source, start: request, account: selectedUnit)
                 }
             }
+            .onOpenURL { url in
+                if !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil {
+                    widgetLink = SystemSurfaceLink(url: url)
+                }
+            }
+            .onChange(of: widgetTarget, initial: true) { _, _ in followWidgetLink() }
             .onAppear {
                 active = NSApp.isActive
                 ledger.monitoring.openWindow(windowID, ledger: ledger)

@@ -8984,6 +8984,26 @@
           }
         }
       }
+    },
+    "Show the current book in widgets": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать текущую книгу в виджетах"
+          }
+        }
+      }
+    },
+    "Widgets can show names and amounts on the desktop. Hide amounts to mask them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На рабочем столе могут быть видны названия и суммы. Чтобы скрыть их, включите «Скрыть суммы»."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

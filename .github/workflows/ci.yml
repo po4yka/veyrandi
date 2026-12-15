@@ -188,6 +188,7 @@ jobs:
             -configuration Debug -destination 'platform=macOS' \
             -derivedDataPath .local-output/mac-pr \
             -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
             VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
             build-for-testing
           python3 tools/test-mac.py .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
@@ -200,6 +201,7 @@ jobs:
             -configuration Release -destination 'platform=macOS' \
             -derivedDataPath .local-output/mac-pr \
             -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
             VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
             SWIFT_OPTIMIZATION_LEVEL=-Onone SWIFT_COMPILATION_MODE=incremental build
           python3 tools/test-mac.py --verify-stores .local-output/mac-pr/Build/Products
@@ -339,6 +341,7 @@ jobs:
             -configuration Release -destination 'platform=macOS' \
             -derivedDataPath .local-output/mac-release \
             -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
             VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build
       - name: Retain Release build log
         if: always()

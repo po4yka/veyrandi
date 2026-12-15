@@ -153,6 +153,7 @@ closure and relaunch, and account setup after the sync panel closes.
 ```sh
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \
   -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local \
+  VEYRANDI_MAC_WIDGET_ENTITLEMENTS=config/MacWidgetLocal.entitlements \
   VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
   build-for-testing
 build-gate -- python3 tools/test-mac.py \

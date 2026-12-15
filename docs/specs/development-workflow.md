@@ -1094,7 +1094,7 @@ CI SHALL select the Mac build for each shared Mac source.
 
 #### Scenario: Shared target source coverage
 
-- **WHEN** only a shared Swift source in the app directory changes
+- **WHEN** only a shared Swift source in the app, widget, shared presentation, capture or analysis code changes
 - **THEN** both platform builds are selected
 
 ### Requirement: Repository Xcode commands bound compiler workers
