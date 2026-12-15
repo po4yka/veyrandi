@@ -57,6 +57,7 @@ struct MacEntryRecovery: View {
             LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted())
         case .repeatingPayment(let plan):
             Text(verbatim: plan.rule.name)
+            if plan.payment.direction == .receivable { Text("Income") }
             if let terms = plan.currentTerms {
                 MacFinancialDateText(day: terms.recurrence.terms.effective.start)
                 MacMoneyText(money: terms.amount)

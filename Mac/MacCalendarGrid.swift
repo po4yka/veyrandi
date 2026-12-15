@@ -120,7 +120,8 @@ struct MacCalendarGrid: View {
                     HStack {
                         Text(verbatim: entry.name)
                         Spacer()
-                        LumenMoneyText(money: entry.amount, size: .row, estimated: entry.isEstimate)
+                        LumenMoneyText(
+                            money: entry.amount, size: .row, signed: entry.isIncome, estimated: entry.isEstimate)
                     }.contentShape(.rect)
                 }.buttonStyle(.plain)
             }
@@ -137,12 +138,18 @@ struct MacCalendarGrid: View {
         if !day.items.isEmpty {
             Text(title).fontWeight(.medium)
             if day.hasGap { Text("Incomplete total") }
-            ForEach(day.totals.indices, id: \.self) { index in
-                let value = day.totals[index]
-                LumenMoneyText(
-                    money: value, size: .row,
-                    estimated: day.items.contains { $0.amount?.currency == value.currency && $0.isEstimate })
-            }
+            amounts(day.totals, in: day, income: false)
+            amounts(day.income, in: day, income: true)
+        }
+    }
+
+    private func amounts(_ values: [Money], in day: NativePlannedDay, income: Bool) -> some View {
+        ForEach(values, id: \.currency) { value in
+            LumenMoneyText(
+                money: value, size: .row, signed: income,
+                estimated: day.items.contains {
+                    $0.isIncome == income && $0.amount?.currency == value.currency && $0.isEstimate
+                })
         }
     }
 

@@ -65,7 +65,8 @@ struct MacPlanForm: View {
                 if review != nil {
                     ForEach(preview) { item in
                         LabeledContent {
-                            LumenMoneyText(money: item.amount, size: .row, estimated: item.estimated)
+                            LumenMoneyText(
+                                money: item.amount, size: .row, signed: payment.isIncome, estimated: item.estimated)
                         } label: {
                             MacFinancialDateText(day: item.day)
                         }
@@ -103,6 +104,20 @@ struct MacPlanForm: View {
 
     private var paymentFields: some View {
         Group {
+            Picker(
+                "Type",
+                selection: Binding(
+                    get: { payment.direction },
+                    set: {
+                        guard original == nil, payment.direction != $0 else { return }
+                        payment.direction = $0
+                        payment.category = nil
+                    })
+            ) {
+                Text("Expense").tag(ObligationDirection.payable)
+                Text("Income").tag(ObligationDirection.receivable)
+            }
+            .pickerStyle(.segmented).disabled(original != nil).accessibilityIdentifier("planDirection")
             Picker("Account", selection: $unit) {
                 ForEach(units, id: \.id) { item in
                     let label = read.ledger.accounts.first { $0.id == item.account.id }?.name ?? ""
@@ -220,6 +235,7 @@ extension MacPlanForm {
             schedule: payment.schedule(first), missingDay: payment.missing, start: first,
             timeZoneIdentifier: payment.zone)
         if case .series(let row) = original?.item { input.id = row.id }
+        input.direction = payment.direction
         input.repeats = payment.frequency != .once
         return input
     }

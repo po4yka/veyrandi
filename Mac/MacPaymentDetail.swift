@@ -22,6 +22,18 @@ struct MacPaymentDetail: View {
         case link = "Link a record", unlink = "Unlink record", skip = "Skip payment", postpone = "Postpone"
     }
 
+    private func title(_ choice: Action) -> LocalizedStringKey {
+        if occurrence.isIncome {
+            switch choice {
+            case .approve: return "Record income"
+            case .change: return "Change this income"
+            case .skip: return "Skip this income"
+            default: break
+            }
+        }
+        return LocalizedStringKey(choice.rawValue)
+    }
+
     private var candidates: [NativeOccurrenceLinkCandidate] {
         NativeOccurrenceAgenda.linkCandidatesIfAvailable(for: occurrence, in: read.ledger)
     }
@@ -30,8 +42,11 @@ struct MacPaymentDetail: View {
         LabeledContent("Status") { Text(occurrence.macLabel) }
         if occurrence.isOpen {
             LabeledContent("Remaining") {
-                LumenMoneyText(money: occurrence.remaining, size: .row, estimated: occurrence.isEstimate)
-                    .accessibilityIdentifier("paymentRemaining")
+                LumenMoneyText(
+                    money: occurrence.remaining, size: .row, signed: occurrence.isIncome,
+                    estimated: occurrence.isEstimate
+                )
+                .accessibilityIdentifier("paymentRemaining")
             }
         }
         if !hidden {
@@ -41,9 +56,10 @@ struct MacPaymentDetail: View {
                 if occurrence.isOpen { choices.disabled(!ledger.canSave) }
                 ForEach(occurrence.payments, id: \.event) { payment in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Paid").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                        Text(occurrence.isIncome ? LocalizedStringKey("Received") : "Paid")
+                            .font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                         MacFinancialDateText(day: payment.date)
-                        LumenMoneyText(money: payment.amount, size: .row)
+                        LumenMoneyText(money: payment.amount, size: .row, signed: occurrence.isIncome)
                         if payment.coverage != nil {
                             Button("Unlink record") {
                                 begin(.unlink)
@@ -59,14 +75,14 @@ struct MacPaymentDetail: View {
 
     private var choices: some View {
         Section {
-            Button("Record payment") { begin(.approve) }
+            Button(title(.approve)) { begin(.approve) }
                 .disabled(!occurrence.isDue || occurrence.isEstimate || !occurrence.payments.isEmpty)
             Button("Record amount") { begin(.record) }
             if !candidates.isEmpty { Button("Link a record") { begin(.link) } }
             if occurrence.payments.isEmpty {
-                Button("Change this payment") { begin(.change) }
+                Button(title(.change)) { begin(.change) }
                 Button("Postpone") { begin(.postpone) }
-                Button("Skip payment") { begin(.skip) }
+                Button(title(.skip)) { begin(.skip) }
             }
         }
     }
@@ -83,7 +99,7 @@ struct MacPaymentDetail: View {
 
     @ViewBuilder private func editor(_ choice: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizedStringKey(choice.rawValue)).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text(title(choice)).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             Group {
                 if choice == .link { records }
                 if choice == .unlink || choice == .link { Text("The original record stays in the book.") }
@@ -95,7 +111,7 @@ struct MacPaymentDetail: View {
                 }
                 if choice == .unlink, let payment = occurrence.payments.first(where: { $0.event == record }) {
                     MacFinancialDateText(day: payment.date)
-                    LumenMoneyText(money: payment.amount, size: .row)
+                    LumenMoneyText(money: payment.amount, size: .row, signed: occurrence.isIncome)
                 }
             }.disabled(review != nil)
             if let review {
@@ -171,8 +187,8 @@ extension NativeOccurrence {
     var macLabel: LocalizedStringKey {
         switch status {
         case .planned: "Planned"
-        case .remaining: "Partly paid"
-        case .paid, .approved: "Paid"
+        case .remaining: isIncome ? "Partly received" : "Partly paid"
+        case .paid, .approved: isIncome ? "Received" : "Paid"
         case .skipped: "Skipped"
         case .postponed: "Postponed"
         case .overdue: "Overdue"

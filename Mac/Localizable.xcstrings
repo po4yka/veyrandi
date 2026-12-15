@@ -14738,6 +14738,56 @@
           }
         }
       }
+    },
+    "Payments and income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платежи и доходы"
+          }
+        }
+      }
+    },
+    "Record income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать доход"
+          }
+        }
+      }
+    },
+    "Change this income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить этот доход"
+          }
+        }
+      }
+    },
+    "Skip this income": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить этот доход"
+          }
+        }
+      }
+    },
+    "Partly received": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получено частично"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

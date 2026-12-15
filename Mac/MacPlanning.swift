@@ -9,7 +9,7 @@ enum MacPlanKind: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .payment: "Payments"
+        case .payment: "Payments and income"
         case .series: "Schedules"
         case .budget: "Budgets"
         case .goal: "Goals"
@@ -34,6 +34,14 @@ struct MacPlanRow: Identifiable, Sendable {
     let amount: Money?
     let estimated: Bool
     let item: Item
+    var isIncome: Bool {
+        switch item {
+        case .payment(let occurrence): occurrence.isIncome
+        case .series(let rule): rule.isIncome
+        default: false
+        }
+    }
+
     var dateKey: Int {
         guard let date else { return .max }
         return date.year * 10000 + date.month * 100 + date.day
@@ -157,7 +165,7 @@ struct MacPlanning: View {
                     if let date = row.date { MacFinancialDateText(day: date) }
                 }
                 TableColumn(label) { row in
-                    LumenMoneyText(money: row.amount, size: .row, estimated: row.estimated)
+                    LumenMoneyText(money: row.amount, size: .row, signed: row.isIncome, estimated: row.estimated)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
@@ -193,7 +201,8 @@ struct MacPlanDetail: View {
             Text(verbatim: row.name).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             if row.kind != .budget {
                 if let day = row.date { MacFinancialDateText(day: day).foregroundStyle(.secondary) }
-                LumenMoneyText(money: row.amount, estimated: row.estimated)
+                if row.isIncome { Text("Income") }
+                LumenMoneyText(money: row.amount, signed: row.isIncome, estimated: row.estimated)
             }
             Divider()
             details

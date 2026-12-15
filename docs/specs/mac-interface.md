@@ -361,6 +361,13 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **THEN** the inspector exposes the fields and actions of that selection to accessibility
 - **AND** a new book revision clears any review that used the previous revision
 
+#### Scenario: Schedule and receive income
+
+- **WHEN** the person creates a one-time or repeating income
+- **THEN** the form offers income categories and keeps the saved direction fixed
+- **AND** the table and calendar show income with a plus sign, separate from payments
+- **AND** the balance increases only when the person records the income
+
 #### Scenario: Schedule a payment
 
 - **WHEN** a person creates a payment for today

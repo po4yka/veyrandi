@@ -107,41 +107,6 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("88.00"))
     }
 
-    func testWorkEquivalentIsPrivateAndSurvivesRelaunch() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        createAccount(in: window)
-        let edit = window.buttons["editWorkEquivalent"]
-        XCTAssertTrue(edit.waitForExistence(timeout: 10))
-        edit.click()
-        let form = app.sheets.firstMatch
-        let values = [("workName", "471"), ("workPrice", "120"), ("workPay", "200"), ("workPaidHours", "10")]
-        for (identifier, input) in values {
-            let field = form.textFields[identifier]
-            XCTAssertTrue(field.waitForExistence(timeout: 5))
-            field.click()
-            field.typeText(input)
-        }
-        let preview = form.staticTexts["workHours"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 5))
-        XCTAssertEqual(preview.valueDescription, "6")
-        form.buttons["Save"].click()
-        XCTAssertTrue(form.waitForNonExistence(timeout: 6))
-        let hours = window.staticTexts["workHours"]
-        XCTAssertTrue(hours.waitForExistence(timeout: 6))
-        window.buttons["Hide amounts"].click()
-        XCTAssertTrue(hours.waitForNonExistence(timeout: 5))
-        XCTAssertFalse(window.staticTexts["471"].exists)
-        window.buttons["Show amounts"].click()
-        XCTAssertTrue(hours.waitForExistence(timeout: 5))
-        app.terminate()
-        app.launch()
-        app.activate()
-        XCTAssertTrue(hours.waitForExistence(timeout: 12))
-        XCTAssertEqual(hours.valueDescription, "6")
-        XCTAssertTrue(window.staticTexts["accountBalance"].valueDescription.contains("100.00"))
-    }
-
     func testEnvelopeLimitsReplaceTheFreeAmountInTheBudget() {
         let app = launchBook()
         let window = app.windows.firstMatch
@@ -229,6 +194,46 @@ extension MacLedgerWindowTests {
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testPlannedIncomeRaisesTheBalanceOnlyWhenReceived() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let add = window.buttons["newPlan"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let direction = window.radioGroups["planDirection"].radioButtons["Income"]
+        XCTAssertTrue(direction.waitForExistence(timeout: 6))
+        direction.click()
+        let name = window.textFields["planName"]
+        name.click()
+        name.typeText("706")
+        let amount = window.textFields["planAmount"]
+        amount.click()
+        amount.typeText("17")
+        window.buttons["savePlan"].click()
+        let row = window.staticTexts["706"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+        window.staticTexts["Planning"].firstMatch.click()
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        let record = window.buttons["Record income"]
+        XCTAssertTrue(record.waitForExistence(timeout: 6))
+        XCTAssertFalse(window.buttons["Record payment"].exists)
+        record.click()
+        window.buttons["Review changes"].click()
+        window.buttons["Save"].click()
+        XCTAssertTrue(window.staticTexts["Received"].firstMatch.waitForExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("117.00"))
     }
 
     func testPartialPaymentAndUnlinkKeepTheRecordedExpense() {

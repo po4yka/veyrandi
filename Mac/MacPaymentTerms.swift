@@ -7,6 +7,8 @@ struct MacPaymentTerms {
     enum Frequency { case once, daily, weekly, monthly, yearly, interval }
 
     var category: EntityID<VeyrandiCore.Category>?
+    var direction = ObligationDirection.payable
+    var isIncome: Bool { direction == .receivable }
     var estimate = false
     var note = ""
     var frequency = Frequency.once
@@ -18,6 +20,7 @@ struct MacPaymentTerms {
     var zone = TimeZone.current.identifier
 
     mutating func load(_ input: NativeRepeatingPaymentInput) {
+        direction = input.direction
         category = input.category?.id
         estimate = input.isEstimate
         note = input.note ?? ""
@@ -57,9 +60,7 @@ struct MacPaymentFields: View {
         Toggle("Estimated amount", isOn: $terms.estimate)
         Picker("Category", selection: $terms.category) {
             Text("None").tag(EntityID<VeyrandiCore.Category>?.none)
-            ForEach(
-                book.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income }, id: \.id
-            ) {
+            ForEach(categories, id: \.id) {
                 Text(verbatim: $0.name).tag(Optional($0.id))
             }
         }
@@ -85,6 +86,13 @@ struct MacPaymentFields: View {
                     Text(verbatim: terms.zone).tag(terms.zone)
                 }
             }
+        }
+    }
+
+    private var categories: [VeyrandiCore.Category] {
+        let side: CategoryApplicability = terms.isIncome ? .income : .expense
+        return book.catalog.categories.filter {
+            $0.metadata.state.isActive && ($0.applicability == .both || $0.applicability == side)
         }
     }
 
