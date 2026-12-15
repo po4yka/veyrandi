@@ -166,9 +166,12 @@
                         .accessibilityIdentifier("native.calendar.planned.empty")
                 } else {
                     Section {
-                        Text.shell("Planned payments are not paid yet")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            .listRowBackground(Color.clear)
+                        Text.shell(
+                            NativePlannedText.pendingCaption(
+                                onlyIncome: planned.groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
+                        )
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
                         groups: planned.groups, today: planned.today, focus: $focusedDay
@@ -194,10 +197,12 @@
 
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
-                if let total = text.total(data.wholeMonth, sum: .hours(data.hours.month)) {
+                if let total = text.total(data.wholeMonth, sum: .hours(data.hours.month, income: data.hours.income)) {
                     Text(verbatim: total).font(.title.bold()).monospacedDigit()
                         .accessibilityLabel(
-                            Text(verbatim: text.spokenTotal(data.wholeMonth, sum: .hours(data.hours.month)) ?? total)
+                            Text(
+                                verbatim: text.spokenTotal(
+                                    data.wholeMonth, sum: .hours(data.hours.month, income: data.hours.income)) ?? total)
                         )
                         .accessibilityIdentifier("native.calendar.planned.total")
                 }
@@ -207,7 +212,9 @@
                     : AnyLayout(HStackLayout(alignment: .top, spacing: 28))
                 figures {
                     plannedFigure("Handled", data.handledDay, sum: .hours(data.hours.handled), text: text)
-                    plannedFigure("Still to come", data.stillToComeDay, sum: .hours(data.hours.stillToCome), text: text)
+                    plannedFigure(
+                        "Still to come", data.stillToComeDay,
+                        sum: .hours(data.hours.stillToCome, income: data.hours.income), text: text)
                 }
             }
             .accessibilityElement(children: .combine)

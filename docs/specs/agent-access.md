@@ -229,6 +229,11 @@ The plans tool SHALL return the current period of each active budget with its li
 - **WHEN** the requested range starts before today and holds a payment that the person did not make
 - **THEN** the reply holds that payment with the status overdue
 
+#### Scenario: Planned income
+
+- **WHEN** the requested range holds an occurrence of a repeating income
+- **THEN** the reply holds that occurrence with the kind income, and not the kind payment
+
 #### Scenario: Budget with an absent rate
 
 - **WHEN** the current budget period holds spending in a currency with no rate to the budget currency

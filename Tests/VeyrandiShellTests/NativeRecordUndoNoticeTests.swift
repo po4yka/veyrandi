@@ -128,6 +128,7 @@ struct NativeApprovalUndoNoticeStringsTests {
     @Test(
         arguments: [
             (NativeRecordUndoNotice.Message.paymentApproved, "Платёж подтверждён"),
+            (.incomeApproved, "Доход подтверждён"),
             (.paymentChanged, "Платёж изменился. Ничего не отменено."),
         ]
     )

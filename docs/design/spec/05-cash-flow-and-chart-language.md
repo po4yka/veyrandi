@@ -338,7 +338,8 @@ records and indicate missing or stale valuation/rate inputs.
   future-dated actual keeps the filled icon and the label "Dated after today".
 - **Owner decision (2026-10-15):** a list of planned payments shows one caption:
   "Planned payments are not paid yet" (RU "Запланированные платежи ещё не
-  оплачены"). The caption sits above the list. Each planned row shows the category
+  оплачены"). A list that holds only planned income shows "Planned income is not
+  received yet" instead. The caption sits above the list. Each planned row shows the category
   only, without "Planned, not
   paid". The accessible label of the row still says that it is planned and not
   paid. This applies to Planning, the Upcoming list, and the upcoming calendar. It

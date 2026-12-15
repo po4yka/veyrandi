@@ -15,10 +15,12 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
     public let status: NativeOccurrenceStatus?
     public let category: String?
     public let identity: NativeEntityIdentity
+    public let isIncome: Bool
 
     public init(
         source: Source, name: String, date: FinancialDate, amount: Money?, isEstimate: Bool,
-        status: NativeOccurrenceStatus?, category: String? = nil, identity: NativeEntityIdentity? = nil
+        status: NativeOccurrenceStatus?, category: String? = nil, identity: NativeEntityIdentity? = nil,
+        isIncome: Bool = false
     ) {
         self.source = source
         self.name = name
@@ -27,6 +29,7 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
         self.isEstimate = isEstimate
         self.status = status
         self.category = category
+        self.isIncome = isIncome
         if let identity {
             self.identity = identity
         } else if case .subscription = source {
@@ -50,6 +53,7 @@ public struct NativePlannedDay: Hashable, Sendable, Identifiable {
     public let date: FinancialDate
     public let items: [NativePlannedItem]
     public let totals: [Money]
+    public let income: [Money]
     public let hasGap: Bool
 
     public var id: FinancialDate { date }
@@ -57,6 +61,12 @@ public struct NativePlannedDay: Hashable, Sendable, Identifiable {
     public init(date: FinancialDate, items: [NativePlannedItem]) throws {
         self.date = date
         self.items = items
+        totals = try Self.sums(items.filter { !$0.isIncome })
+        income = try Self.sums(items.filter(\.isIncome))
+        hasGap = items.contains { $0.amount == nil }
+    }
+
+    private static func sums(_ items: [NativePlannedItem]) throws -> [Money] {
         var totals: [Money] = []
         for amount in items.compactMap(\.amount) {
             if let index = totals.firstIndex(where: { $0.currency == amount.currency }) {
@@ -65,8 +75,7 @@ public struct NativePlannedDay: Hashable, Sendable, Identifiable {
                 totals.append(amount)
             }
         }
-        self.totals = totals
-        hasGap = items.contains { $0.amount == nil }
+        return totals
     }
 }
 
@@ -111,7 +120,7 @@ public enum NativePlannedCalendar {
                     source: .payment(plan: occurrence.plan, slot: occurrence.slot), name: occurrence.name,
                     date: occurrence.dueDate, amount: occurrence.remaining, isEstimate: occurrence.isEstimate,
                     status: occurrence.status, category: category?.name,
-                    identity: category.map(NativeEntityIdentity.of))
+                    identity: category.map(NativeEntityIdentity.of), isIncome: occurrence.isIncome)
             }
         let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window, book: book)
         return (payments + charges).sorted {

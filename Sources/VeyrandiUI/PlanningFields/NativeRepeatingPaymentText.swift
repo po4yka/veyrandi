@@ -19,27 +19,32 @@
             return date.formatted(.dateTime.locale(locale).year().month().day())
         }
 
-        func money(_ value: Money, on day: FinancialDate? = nil, estimated: Bool) -> String {
+        func money(
+            _ value: Money, on day: FinancialDate? = nil, estimated: Bool, income: Bool = false
+        ) -> String {
             if hidden { return String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters) }
-            return figures?.text(value, on: day, as: .cost, estimated: estimated)?.shown
-                ?? (estimated ? "≈\u{00A0}" : "") + localizer.money(value)
+            return figures?.text(value, on: day, as: income ? .income : .cost, estimated: estimated)?.shown
+                ?? (estimated ? "≈\u{00A0}" : "") + localizer.money(value, signed: income)
         }
 
         func amount(_ occurrence: NativeOccurrence) -> String {
-            money(occurrence.amount, on: today, estimated: occurrence.isEstimate)
+            money(occurrence.amount, on: today, estimated: occurrence.isEstimate, income: occurrence.isIncome)
         }
         func spoken(_ occurrence: NativeOccurrence) -> String {
             if hidden { return amount(occurrence) }
-            return figures?.text(occurrence.amount, on: today, as: .cost, estimated: occurrence.isEstimate)?.spoken
-                ?? OverviewPresentation.spoken(occurrence.amount, estimated: occurrence.isEstimate, locale: locale)
+            let income = occurrence.isIncome
+            return figures?.text(
+                occurrence.amount, on: today, as: income ? .income : .cost, estimated: occurrence.isEstimate)?.spoken
+                ?? OverviewPresentation.spoken(
+                    occurrence.amount, estimated: occurrence.isEstimate, locale: locale, signed: income)
         }
 
-        func status(_ status: NativeOccurrenceStatus) -> String {
+        func status(_ status: NativeOccurrenceStatus, income: Bool = false) -> String {
             switch status {
-            case .planned: localizer("Planned, not paid")
+            case .planned: localizer(income ? "Planned, not received" : "Planned, not paid")
             case .remaining(let value): localizer("Remaining \(money(value, on: today, estimated: false))")
             case .approved: localizer("Approved")
-            case .paid: localizer("Paid")
+            case .paid: localizer(income ? "Received" : "Paid")
             case .skipped: localizer("Skipped")
             case .postponed(let from): localizer("Postponed from \(date(from))")
             case .overdue: localizer("Overdue")

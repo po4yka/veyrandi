@@ -11,7 +11,8 @@ enum NativeAgentPlanTools {
             name: "plans", title: "Budgets, goals, and planned payments",
             summary: "The current period of each budget with its limit, spending, and remainder, the progress of "
                 + "each goal, and the open planned payments and subscription charges from today through the next "
-                + "\(defaultDays) days. An earlier from date adds overdue payments. The app calculates each "
+                + "\(defaultDays) days. An earlier from date adds overdue payments. A payment with the kind "
+                + "income is money that the person expects to receive. The app calculates each "
                 + "value. A value is null when the app cannot calculate it, and reason tells why.",
             level: .read, effect: .read, input: NativeAgentPlanSchemas.input, output: NativeAgentPlanSchemas.output
         ) { (arguments, _) async throws(NativeAgentToolError) in
@@ -131,7 +132,7 @@ enum NativeAgentPlanTools {
         let kind: String
         let id: UUID
         switch item.source {
-        case .payment(let plan, _): (kind, id) = ("payment", plan.rawValue)
+        case .payment(let plan, _): (kind, id) = (item.isIncome ? "income" : "payment", plan.rawValue)
         case .subscription(let subscription): (kind, id) = ("subscription", subscription.rawValue)
         }
         let status =

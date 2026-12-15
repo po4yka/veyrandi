@@ -8,7 +8,7 @@ extension LedgerCommandWorkingRead {
                 guard case .actual(let record) = entry.outcome else { return true }
                 return events.contains { $0.id == record.id && $0.metadata.state.hasFinancialEffect }
             }
-            guard value.rule.id == old.rule.id,
+            guard value.rule.id == old.rule.id, value.payment.direction == old.payment.direction,
                 Set(old.terms.map(\.recurrence.terms.id)).isSubset(of: Set(value.terms.map(\.recurrence.terms.id))),
                 Set(kept.map(\.id)).isSubset(of: Set(value.occurrences.map(\.id))),
                 Set(old.obligations.map(\.id)).isSubset(of: Set(value.obligations.map(\.id))),
@@ -20,7 +20,7 @@ extension LedgerCommandWorkingRead {
                 id: value.payment.id,
                 metadata: revisionRules.rebasedMetadata(
                     value.payment.metadata, previous: old?.payment.metadata, at: instant),
-                rule: value.payment.rule, lastDay: value.payment.lastDay),
+                direction: value.payment.direction, rule: value.payment.rule, lastDay: value.payment.lastDay),
             rule: .init(
                 id: value.rule.id,
                 metadata: revisionRules.rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),
@@ -87,6 +87,9 @@ extension LedgerCommandWorkingRead {
             guard case .actual(let reference) = occurrence.outcome,
                 let event = events.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect })
             else { continue }
+            guard event.components.contains(where: { $0.purpose == plan.payment.direction.purpose }) else {
+                throw DomainValidationError.missingReference("repeating payment record")
+            }
             for component in event.components {
                 let used = try RepeatingPaymentPlan.usedAmount(of: component, event: event, in: repeatingPayments)
                 guard used.amount <= component.amount.amount else {
@@ -106,7 +109,7 @@ extension LedgerCommandWorkingRead {
                         && event.components.contains { $0.id == link.actualComponent.id }
                 }),
                 let component = event.components.first(where: { $0.id == link.actualComponent.id }),
-                component.purpose == .expense
+                component.purpose == plan.payment.direction.purpose
             else { throw DomainValidationError.missingReference("repeating payment record") }
             try link.amounts.actualMoney.require(currency: component.amount.currency)
             let used = try RepeatingPaymentPlan.usedAmount(of: component, event: event, in: repeatingPayments)

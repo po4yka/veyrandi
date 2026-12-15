@@ -20,7 +20,8 @@ struct RepeatingPaymentCurrentTermsTests {
             metadata: finance.metadata, name: "Rent",
             terms: [.init(spaceID: space, id: first.id), .init(spaceID: space, id: second.id)])
         let payment = try RepeatingPayment(
-            metadata: finance.metadata, rule: .init(spaceID: space, id: rule.id), lastDay: lastDay)
+            metadata: finance.metadata, direction: .payable, rule: .init(spaceID: space, id: rule.id),
+            lastDay: lastDay)
         func paymentTerms(_ value: RecurrenceTerms, _ amount: String) throws -> RepeatingPaymentTerms {
             try RepeatingPaymentTerms(
                 recurrence: .init(terms: value, anchor: value.effective.start),

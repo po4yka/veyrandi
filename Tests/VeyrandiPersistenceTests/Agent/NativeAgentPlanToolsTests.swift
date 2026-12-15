@@ -68,6 +68,29 @@ struct NativeAgentPlanToolsTests {
         #expect(payments.map { $0["name"] } == ["Phone"])
         #expect(payments.first?["status"] == "overdue")
         #expect(payments.first?["estimated"] == true)
+        #expect(payments.first?["kind"] == "payment")
+    }
+
+    @Test func aPlannedIncomeHasItsOwnKind() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        var salary = try NativeRepeatingPaymentInput(
+            spaceID: fixture.space, name: "Salary", amount: Money("2000", currency: .eur), isEstimate: false,
+            account: .init(spaceID: fixture.space, id: unit.id), category: nil, note: nil,
+            schedule: .monthly(every: 1, day: 1), missingDay: .lastValidDay,
+            start: FinancialDate(year: 2026, month: 12, day: 1), timeZoneIdentifier: "UTC")
+        salary.direction = .receivable
+        let saved = try NativeOccurrenceCommands.save(
+            salary, read: try await fixture.repository.read(spaceID: fixture.space),
+            stamp: .init(operationID: UUID(), deviceID: NativeAgentFixture.device, instant: NativeAgentFixture.instant))
+        _ = try await fixture.repository.commit(
+            saved.command, expectedBasis: saved.expectedBasis, at: NativeAgentFixture.instant)
+        let plans = try await NativeAgentFixture.call(fixture.server(), "plans").value
+        let payments = try #require(plans?["payments"]?.items)
+        #expect(payments.map { $0["name"] } == ["Salary"])
+        #expect(payments.first?["kind"] == "income")
+        #expect(payments.first?["amount"] == "2000")
     }
 
     @Test func aBudgetWithAnAbsentRateHoldsNoNumbersAndStatesTheReason() async throws {

@@ -224,7 +224,7 @@ private extension NativeBudgetPace {
         let book = read.ledger
         let accounts = Dictionary(uniqueKeysWithValues: book.units.map { ($0.id, $0.account) })
         let payments = try NativeOccurrenceAgenda.occurrences(in: book, window: dates, asOf: today)
-            .filter { $0.status != .skipped }
+            .filter { $0.status != .skipped && !$0.isIncome }
             .map { occurrence in
                 BudgetPlannedPayment(
                     day: occurrence.dueDate, amount: occurrence.amount, category: occurrence.category,

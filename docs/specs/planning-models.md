@@ -2092,6 +2092,27 @@ A repeating payment or a planned payment whose account is archived SHALL stay ed
 - **WHEN** the person opens the form of a new repeating payment
 - **THEN** the account row offers no archived account
 
+### Requirement: Repeating and planned income
+A repeating payment SHALL have one direction: a payment or an income. The person SHALL choose the direction in the form of a new rule, and the direction of a saved rule MUST NOT change. A record that confirms an income SHALL be an income record that adds to the account of the rule, and only an income record can link to a planned income. The category of an income rule SHALL accept income. Expected income stays a plan until the person confirms it.
+
+Each total of planned payments SHALL leave out planned income: the day, month, and Overview totals, the budget pace, the category cap forecast, the runway bars, the widgets, the due reminders, and the planned payments that the assistant reads. The calendar SHALL show the planned income of a day or a month beside its payments with a plus sign, and SHALL NOT subtract one from the other. An import SHALL propose a repeating income for an income row with a known repeat word.
+
+#### Scenario: Confirm a salary
+- **WHEN** the person confirms a planned income of 2000.00 EUR on its due date
+- **THEN** the book has one income record of 2000.00 EUR on that date and the account balance is 2000.00 EUR higher
+
+#### Scenario: Rent and salary on one day
+- **WHEN** a payment of 900.50 EUR and an income of 2000.00 EUR are planned for the same day
+- **THEN** the day shows 900.50 EUR of payments and +2000.00 EUR of income
+
+#### Scenario: Income and the category cap
+- **WHEN** a category with a cap has a planned income in the period
+- **THEN** the cap forecast shows no planned spending for it
+
+#### Scenario: Change of direction
+- **WHEN** a command changes a saved income rule to a payment
+- **THEN** the command fails and the stored rule is unchanged
+
 ### Requirement: Planning reads future-linked coverage
 A linked actual with a financial date after the cutoff SHALL leave the bill unpaid as of that cutoff. A forecast SHALL count the future payment once on the applicable date.
 
