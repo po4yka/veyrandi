@@ -42,6 +42,7 @@ struct NativeLongevitySessionTests {
         try #require(result == nil)
         try #require(session.model.profile == profile)
         await session.setBase(base)
+        try #require(!session.model.saveFailed)
         try #require(session.model.storage == .loaded)
         try #require(session.model.base == base)
         return session
