@@ -57,6 +57,22 @@ struct NativeMessageCaptureTests {
         #expect(store.pending() == [payment])
     }
 
+    @Test func aClaimedShareKeepsItsNumberFormatAfterARegionChange() throws {
+        let entry = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: entry.space).applying(entry.setup(), at: entry.instant).book
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = NativeMessageCaptureStore(directory: url, now: Date.init)
+        let request = NativeMessageCaptureRequest(
+            spaceID: nil, text: "Paid 1,234 EUR", receivedAt: entry.instant, localeIdentifier: "en_US")
+        #expect(try store.add(request))
+        let claimed = try #require(store.claim(request.id, for: entry.space.rawValue))
+        #expect(store.pending() == [claimed])
+        let drafts = try claimed.drafts(
+            in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "ru_RU"))
+        #expect(drafts.map(\.amountText) == ["1234"])
+    }
+
     @Test func anUnscopedShareStaysWithItsFirstBook() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }

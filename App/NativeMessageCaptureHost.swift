@@ -63,9 +63,9 @@ struct NativeMessageCaptureHost: ViewModifier {
             guard !Task.isCancelled, canReview else { break }
             do {
                 guard let request = try store.claim(pending.id, for: book.spaceID.rawValue) else { continue }
-                if let accepted = parsed(request, book: book, unit: unit, today: today, calendar: calendar) {
-                    last = try await drafts.importDrafts(accepted, requestID: request.id) ?? last
-                }
+                let accepted = try request.drafts(
+                    in: book, unit: unit, today: today, locale: locale, calendar: calendar)
+                last = try await drafts.importDrafts(accepted, requestID: request.id) ?? last
                 finished.append(request)
             } catch {
                 NativeFailureLog.record("message capture import", error)
@@ -87,18 +87,6 @@ struct NativeMessageCaptureHost: ViewModifier {
         if !Task.isCancelled, canReview, let review, review.spaceID == spaceID {
             self.review = nil
             shell.openEntryReview(draftID: review.draftID)
-        }
-    }
-
-    private func parsed(
-        _ request: NativeMessageCaptureRequest, book: LedgerBook, unit: AccountUnit?, today: FinancialDate,
-        calendar: Calendar
-    ) -> [NativeEntryDraft]? {
-        do {
-            return try request.drafts(in: book, unit: unit, today: today, locale: locale, calendar: calendar)
-        } catch {
-            NativeFailureLog.record("message capture drafts", error)
-            return nil
         }
     }
 
