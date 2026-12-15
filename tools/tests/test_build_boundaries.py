@@ -1,6 +1,7 @@
 """Check actual target membership, direct imports and CI selection on the Apple host."""
 import graphlib
 import json
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -34,10 +35,14 @@ def swift_files(sources):
             yield root, Path(root.name)
 
 
-def imported_modules(text):
+def imported_modules(text, *, platform=None, widget=False):
     if "import" not in text or "Veyrandi" not in text:
         return set()
-    return set(IMPORT.findall(code(text)))
+    source = code(text)
+    for condition, active in (("os(iOS)", platform != "macOS"), ("!VEYRANDI_WIDGET", not widget)):
+        block = r"(?m)^[ \t]*#if " + re.escape(condition) + r"[ \t]*\n((?:[ \t]*import \w+[ \t]*\n)+)[ \t]*#endif[ \t]*(?:\n|$)"
+        source = re.sub(block, r"\1" if active else "", source)
+    return set(IMPORT.findall(source))
 
 
 class BuildBoundaries(unittest.TestCase):
@@ -53,16 +58,14 @@ class BuildBoundaries(unittest.TestCase):
                      for name, target in cls.package.items()}
 
     def check_imports(self, name, sources, direct):
-        widget = name in {"VeyrandiWidgets", "VeyrandiWidgetTests"}
+        platform = self.targets[name]["platform"] if name in self.targets else None
+        widget = name in {"VeyrandiWidgets", "VeyrandiMacWidgets", "VeyrandiWidgetTests"}
         if widget:
             conditions = self.targets[name]["settings"]["base"]["SWIFT_ACTIVE_COMPILATION_CONDITIONS"]
             self.assertIn("VEYRANDI_WIDGET", conditions.split())
         for file, _ in swift_files(sources):
-            text = file.read_text()
-            if widget:
-                app_import = "#if !VEYRANDI_WIDGET\n    import VeyrandiPresentation\n    import VeyrandiUI\n#endif"
-                text = text.replace(app_import, "")
-            missing = (imported_modules(text) & self.package.keys()) - direct - {name}
+            imports = imported_modules(file.read_text(), platform=platform, widget=widget)
+            missing = (imports & self.package.keys()) - direct - {name}
             self.assertFalse(missing, f"{name} imports {missing} in {file.relative_to(ROOT)} without a direct edge")
 
     def test_import_detection_includes_scoped_and_spaced_imports(self):
@@ -70,6 +73,18 @@ class BuildBoundaries(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(imported_modules(text), {"VeyrandiCore"})
         self.assertEqual(imported_modules('let example = "import VeyrandiCore"'), set())
+
+    def test_shared_file_checks_each_active_import(self):
+        source = ("import Core\n#if !VEYRANDI_WIDGET\n    import VeyrandiPresentation\n"
+                  "    #if os(iOS)\n        import VeyrandiUI\n    #endif\n#endif\nimport Extra")
+        for platform in ("iOS", "macOS"):
+            app = {"Core", "Extra", "VeyrandiPresentation"}
+            if platform == "iOS":
+                app.add("VeyrandiUI")
+            self.assertEqual(imported_modules(source, platform=platform), app)
+            self.assertEqual(imported_modules(source, platform=platform, widget=True), {"Core", "Extra"})
+        guarded = "#if os(iOS)\nimport VeyrandiUI\n#endif\nimport VeyrandiUI"
+        self.assertEqual(imported_modules(guarded, platform="macOS"), {"VeyrandiUI"})
 
     def test_share_privacy_check_covers_the_entire_extension(self):
         target = self.targets["VeyrandiShare"]
