@@ -39,8 +39,11 @@ struct NativeLongevitySessionTests {
             sleep: sleep, now: { [now] in now })
         let profile = LongevityProfile(country: "DE", birthYear: birthYear, choice: .combined)
         let result = await session.save(profile, now: now, zone: zone)
-        #expect(result == nil)
+        try #require(result == nil)
+        try #require(session.model.profile == profile)
         await session.setBase(base)
+        try #require(session.model.storage == .loaded)
+        try #require(session.model.base == base)
         return session
     }
 
