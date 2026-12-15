@@ -54,8 +54,10 @@ struct MacNoncashForm: View {
                     Button("Review changes") { prepare(input.wrappedValue) }
                         .disabled(review.stale || !review.ledger.canSave)
                 }
+            } else if !review.invalid {
+                ProgressView().onAppear { load() }
             }
-        }.onAppear { if draft == nil { load() } }
+        }
     }
 
     private var choices: [(id: String, name: String)] {

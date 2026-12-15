@@ -47,8 +47,10 @@ struct MacDebtForm: View {
                 } else {
                     Text("Saving the debt does not move money between accounts.")
                 }
+            } else if !review.invalid {
+                ProgressView().onAppear { load() }
             }
-        }.onAppear { if draft == nil { load() } }
+        }
     }
 
     @ViewBuilder private func terms(_ input: Binding<NativeDebtInput>) -> some View {

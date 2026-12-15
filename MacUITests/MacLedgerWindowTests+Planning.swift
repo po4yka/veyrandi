@@ -42,7 +42,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let budgets = window.segmentedControls["planKind"].radioButtons["Budgets"]
+        let budgets = window.radioGroups["planKind"].radioButtons["Budgets"]
         XCTAssertTrue(budgets.waitForExistence(timeout: 6))
         budgets.click()
         window.buttons["newPlan"].click()
@@ -87,7 +87,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let goals = window.segmentedControls["planKind"].radioButtons["Goals"]
+        let goals = window.radioGroups["planKind"].radioButtons["Goals"]
         XCTAssertTrue(goals.waitForExistence(timeout: 6))
         goals.click()
         window.buttons["newPlan"].click()
@@ -207,7 +207,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
         window.staticTexts["Analytics"].firstMatch.click()
         XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
-        let period = window.segmentedControls["analyticsRange"]
+        let period = window.radioGroups["analyticsRange"]
         XCTAssertTrue(period.waitForExistence(timeout: 5))
         period.radioButtons["Year"].click()
         XCTAssertTrue(window.staticTexts["No records in this period"].firstMatch.waitForExistence(timeout: 8))
@@ -223,7 +223,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let subscriptions = window.segmentedControls["planKind"].radioButtons["Subscriptions"]
+        let subscriptions = window.radioGroups["planKind"].radioButtons["Subscriptions"]
         XCTAssertTrue(subscriptions.waitForExistence(timeout: 6))
         subscriptions.click()
         window.buttons["newPlan"].click()
