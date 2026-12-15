@@ -1,4 +1,4 @@
-public import Foundation
+public import CoreGraphics
 
 public enum LumenSpectrumState: Hashable, Sendable {
     case shares
