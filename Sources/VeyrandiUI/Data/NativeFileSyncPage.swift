@@ -16,6 +16,7 @@
 
     struct NativeFileSyncPage: View {
         let session: NativeFileSyncSession
+        @Environment(\.nativeAutomaticBackupSession) private var automatic
         @State private var choosing = false
         @State private var shownCode: String?
 
@@ -37,7 +38,9 @@
                 }
             }
             .navigationTitle(Text.shell("File sync")).toolbarTitleDisplayMode(.inline)
-            .task { await session.load() }
+            .task {
+                await automatic?.load(); await session.load()
+            }
             .onDisappear { shownCode = nil }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
                 if case .success(let url) = result { Task { await session.choose(url) } }
@@ -97,6 +100,13 @@
                         Text.shell("Restore local backup makes a new space from it.")
                         Text.shell("Replace overwrites it with the records of this device.")
                     }
+                } else if session.holdsEarlierRecords {
+                    Text.shell("This file has the records from before the restore. Upload now replaces it.")
+                } else if let automatic {
+                    Text.shell(
+                        automatic.settings.enabled
+                            ? "Automatic backup updates this file every night."
+                            : "Turn on Automatic backup to update this file every night.")
                 }
             }
         }

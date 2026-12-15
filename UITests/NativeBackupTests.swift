@@ -525,6 +525,61 @@ extension NativeBackupTests {
     }
 }
 
+extension NativeBackupTests {
+    func testABackupRestoresFromTheScreenOfABookThatCannotOpen() async {
+        let identity = UUID().uuidString
+        let app = launchPreparedShell(.backupSource(), store: identity, ShellLaunch.english)
+        await openBackupSettings("native.settings.backup", in: app)
+        await backUpNow(in: app, copies: 1)
+        app.terminate()
+
+        let arguments = ShellLaunch.english + ["-native-test-store", identity, "-native-test-damaged-ledger"]
+        let damaged = launchShell(arguments)
+        let recover = damaged.buttons["native.data.restore.recover"]
+        XCTAssertTrue(recover.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(damaged.buttons["Retry"].exists)
+        let failure = XCTAttachment(screenshot: damaged.screenshot())
+        failure.name = "Book that cannot open"; failure.lifetime = .keepAlways; add(failure)
+        recover.tap()
+        let copy = damaged.buttons["native.data.restore.automatic"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: shellTimeout))
+        let name = damaged.textFields["native.data.restore.name"]
+        name.tap(); name.typeText("Recovered\n")
+        copy.tap()
+        for identifier in ["review", "confirm", "openAccepted"] {
+            let action = damaged.buttons["native.data.restore." + identifier]
+            repeatAction(8, while: !action.exists || !action.isHittable) { damaged.swipeUp() }
+            let ready = await waitForNativeAction(action, in: damaged)
+            XCTAssertTrue(ready, identifier)
+            guard ready else { return }
+            action.tap()
+            if identifier != "openAccepted" {
+                let next = damaged.shellElement("native.data.restore." + (identifier == "review" ? "scope" : "saved"))
+                XCTAssertTrue(next.waitForExistence(timeout: shellTimeout))
+            }
+        }
+        XCTAssertTrue(damaged.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        damaged.terminate()
+        let relaunched = launchShell(arguments)
+        XCTAssertTrue(relaunched.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        await openBackupSettings("native.settings.backup", in: relaunched)
+        await backUpNow(in: relaunched, copies: 2)
+    }
+
+    private func backUpNow(in app: XCUIApplication, copies: Int) async {
+        let create = app.buttons["native.backup.now"]
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        create.tap()
+        let entry = app.buttons["native.backup.delete.open"]
+        let created = await waitForNativeAction(create, in: app)
+        XCTAssertTrue(created)
+        XCTAssertFalse(app.shellElement("native.backup.failed").exists)
+        entry.tap()
+        XCTAssertTrue(app.buttons["native.backup.delete.managed"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: "native.backup.delete.managed").count, copies)
+    }
+}
+
 @MainActor
 func repeatAction(_ times: Int, while needed: @autoclosure () -> Bool, _ action: () -> Void) {
     for _ in 0..<times {

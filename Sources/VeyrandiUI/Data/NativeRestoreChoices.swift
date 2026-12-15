@@ -76,9 +76,6 @@ struct NativeRestoreSelection {
                     .accessibilityIdentifier("native.data.restore.automatic")
                 }
             }
-            .task {
-                await fileSync?.load(); await automatic?.load()
-            }
         }
 
         @ViewBuilder private var replace: some View {
