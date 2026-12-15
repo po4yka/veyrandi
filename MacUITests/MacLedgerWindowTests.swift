@@ -339,7 +339,7 @@ final class MacLedgerWindowTests: XCTestCase {
         window.buttons["saveEntry"].click()
     }
 
-    private func selectFieldContents(in app: XCUIApplication) {
+    func selectFieldContents(in app: XCUIApplication) {
         app.menuBars.menuBarItems["Edit"].click()
         app.menuItems["Select All"].click()
     }

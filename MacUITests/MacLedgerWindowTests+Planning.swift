@@ -251,8 +251,9 @@ extension MacLedgerWindowTests {
         record.click()
         let part = window.textFields["paymentAmount"]
         part.click()
-        app.typeKey("a", modifierFlags: .command)
-        part.typeText("5")
+        selectFieldContents(in: app)
+        app.typeText("5")
+        XCTAssertEqual(part.value as? String, "5")
         window.buttons["Review changes"].click()
         window.buttons["Save"].click()
         XCTAssertTrue(window.staticTexts["Partly paid"].firstMatch.waitForExistence(timeout: 8))
@@ -344,9 +345,9 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(review.isEnabled)
         let website = window.textFields["subscriptionWebsite"]
         website.click()
-        website.typeText("localhost")
+        website.typeText("123")
         XCTAssertFalse(review.isEnabled)
-        app.typeKey("a", modifierFlags: .command)
+        selectFieldContents(in: app)
         app.typeKey(.delete, modifierFlags: [])
         XCTAssertTrue(review.isEnabled)
         review.click()

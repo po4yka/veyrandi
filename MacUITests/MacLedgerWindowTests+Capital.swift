@@ -18,8 +18,9 @@ extension MacLedgerWindowTests {
         let opening = sheet.textFields["correctOpening"]
         XCTAssertTrue(opening.waitForExistence(timeout: 6))
         opening.click()
-        app.typeKey("a", modifierFlags: .command)
-        opening.typeText("120")
+        selectFieldContents(in: app)
+        app.typeText("120")
+        XCTAssertEqual(opening.value as? String, "120")
         sheet.buttons["Review changes"].click()
         XCTAssertTrue(sheet.buttons["Save"].waitForExistence(timeout: 6))
         sheet.buttons["Save"].click()
