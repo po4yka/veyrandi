@@ -72,8 +72,24 @@ extension NativeBackupTests {
         XCTAssertTrue(app.buttons["native.localBook." + firstID].isSelected)
         XCTAssertEqual(app.buttons["native.localBook." + secondID].label, "Local space 2")
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        checkHiddenReplacement(in: app)
         guard await openBookData(in: app) else { return }
         await reviewOnlySecondBook(in: app, firstID: firstID, secondID: secondID)
+    }
+
+    private func checkHiddenReplacement(in app: XCUIApplication) {
+        let deletion = app.buttons["native.data.delete.open"]
+        showCoreControl(deletion, in: app)
+        deletion.tap()
+        let replacement = app.shellElement("native.data.delete.replacement")
+        XCTAssertTrue(replacement.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Local space 1"].exists)
+        replacement.tap()
+        let last = app.buttons["Local space 3"].firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Local space 2"].firstMatch.exists)
+        last.tap()
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
     }
 
     private func restoreNamedCopy(in app: XCUIApplication, name: String) async -> Bool {

@@ -38,6 +38,10 @@ Local-book and export source selection SHALL show distinct localized neutral ord
 - **WHEN** a person opens restore for a restored book while names are hidden
 - **THEN** the disabled replacement control and recovery text use the registry ordinal and the file choice omits the folder name
 
+#### Scenario: Select a replacement before deletion
+- **WHEN** the first of three registered spaces is selected for deletion in hidden mode
+- **THEN** the deletion review identifies space 1 and the remaining choices keep numbers 2 and 3
+
 #### Scenario: Invalid descriptor lookup
 - **WHEN** a duplicate ID/store/location, foreign descriptor or missing SpaceID is supplied
 - **THEN** label projection fails closed and does not disclose a raw name or UUID
