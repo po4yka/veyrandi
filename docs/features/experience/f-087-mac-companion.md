@@ -9,6 +9,22 @@ destinations of the iPhone app and the conventions of macOS.
 `docs/specs/mac-interface.md` holds its requirements. The text below
 describes the part that is built.
 
+## Screen comparison
+
+The table maps each iPhone destination to its desktop controls. The [Mac interface spec](../../specs/mac-interface.md) gives the expected results for each workflow.
+
+| iPhone screen | Mac window | How to check the same book |
+| --- | --- | --- |
+| Overview | The window arranges the visible blocks in up to three columns. Use Customize Overview to change them. | Compare the summary, daily columns, flow and category shares. Select a day or a category to open its records. |
+| Transactions | Select one or more rows in the table. Add and Edit use the inspector. The File menu offers capture, import and export. | Compare the day line, group totals and filtered records. Undo a change in the window that made it. |
+| Planning | Select a budget, goal, payment, schedule or subscription in its table. The Tools menu opens spending plans, purchase decisions and life tools. | Compare the month calendar, reserves, payments and remaining amounts. A forecast or estimate must leave cash unchanged. |
+| Capital | The net worth chart sits above the accounts, debts, investments and other positions. Select a row to inspect it. Review changes in the same window. | Compare assets, liabilities, net worth and the effect of a repayment on cash. Check the reporting currency and missing rates. |
+| Analytics | Select a period and filters. Switch between cash flow, categories, accounts, weekly comparisons and places. Use a table or list to inspect figures. | Compare the same dates, rates, filters and import setting. Check the source records of a point or category. |
+| Settings | Use ⌘, for the Settings window. The menu bar summary, widgets, Spotlight and Shortcuts have separate controls. | Check the selected space, default account, language, week start, theme and privacy in a second window. |
+| Review and import | Use ⌘6 to open the proposal queue and history import. | Check the account, currency, amount and decision before and after approval. |
+
+The Mac uses file drop, the file panel and text input for capture. It has no iPhone camera scanner, haptics, device tilt settings or alternate iPhone app icons. Ask AI on the Mac uses the local model. A live cloud provider, signed app group and iCloud delivery each need a separate check.
+
 ## Back up and restore spaces
 
 Open **Sync and backup** in Settings, then choose **Backup, export and restore**. Select the spaces and create an encrypted backup. Keep the recovery code separate from the file. JSON and CSV are readable exports. Use an encrypted backup to keep attachment files. A restore shows the captured facts for each space and creates private copies. Open a copy after confirmation.

@@ -156,7 +156,7 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
   6. Planning, Capital, and Analytics, one destination at a time.
   7. Capture from files and devices, then the system surfaces (a menu bar summary, widgets, Spotlight).
 
-The backlog (`docs/backlog.md`) holds the requirements and the tasks of each step: steps 1 to 4 in one section, and steps 5, 6, and 7 in a section each. The feature list below can change the later sections.
+The [screen comparison](../../features/experience/f-087-mac-companion.md#screen-comparison) maps each destination to its desktop controls. The [Mac interface spec](../../specs/mac-interface.md) holds the implemented requirements. The [backlog](../../backlog.md) tracks open requirements and checks for each step.
 
 ### Open points
 

@@ -36,6 +36,25 @@ The Mac app SHALL read and commit records through the same book session as the i
 - **WHEN** a person types a record and the app stops before the save
 - **THEN** the draft is available after the app starts again
 
+### Requirement: Shared identity elements have one implementation
+
+The Mac app and the iPhone and iPad app SHALL take the color tokens, the Geist fonts, the amount text, the category marks, the light, and the veil from one shared module. Neither app SHALL hold its own copy of one of them.
+
+#### Scenario: Same amount text
+
+- **WHEN** both apps show the same amount of money in the same locale
+- **THEN** both show the same characters: the sign, the group separators, each minor unit of the currency, and the currency symbol or code
+
+#### Scenario: Hidden amount
+
+- **WHEN** Hide amounts is on
+- **THEN** the amount text of both apps shows the same mask and says that amounts are hidden
+
+#### Scenario: One token source
+
+- **WHEN** a color token changes in the token source
+- **THEN** both apps show the new color with no second edit
+
 ### Requirement: Book window structure
 
 A book window SHALL have a sidebar, a content area, and an inspector. The sidebar SHALL list each destination that has a Mac page, in the iPhone order and with the iPhone names and symbols, and Review in a separate group. A destination with no Mac page SHALL NOT show. The app SHALL open on Overview.
@@ -184,6 +203,68 @@ Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person
 - **WHEN** the person made no record change in the window
 - **THEN** Undo is dimmed
 
+### Requirement: Menu bar holds each command
+
+Each command of the Mac app SHALL be in the menu bar. A command that cannot run SHALL be dimmed and stay in its place. A context menu SHALL hold only commands that the menu bar also holds. Add, Search, Settings, and Go to SHALL have the names and the shortcuts of the iPad commands.
+
+#### Scenario: Add from the keyboard
+
+- **WHEN** a person presses Command-N in a book window
+- **THEN** the entry form opens in that window with the cursor in the amount field
+
+#### Scenario: Command that cannot run
+
+- **WHEN** no record is selected
+- **THEN** Move to Trash is dimmed in the menu bar
+
+#### Scenario: Go to a destination
+
+- **WHEN** a person presses Command-2
+- **THEN** the window shows Transactions
+
+#### Scenario: Space that the person cannot change
+
+- **WHEN** the person has read access only to the open space
+- **THEN** Add, Edit, and Move to Trash are dimmed, and no entry form opens
+
+### Requirement: Hide amounts and the cover of the book
+
+Hide amounts SHALL mask each amount and total in each window of the app and SHALL start as shown at each launch. In hidden mode the table SHALL NOT offer a sort by amount. The cover of the book SHALL stay a separate control with its owner check and SHALL cover each window that shows data of the book, the Settings window included.
+
+#### Scenario: Two windows in hidden mode
+
+- **WHEN** a person turns on Hide amounts in one window
+- **THEN** each window masks its amounts
+
+#### Scenario: Sort by amount
+
+- **WHEN** Hide amounts is on
+- **THEN** the amount column offers no sort
+
+#### Scenario: Relaunch
+
+- **WHEN** a person turns on Hide amounts and starts the app again
+- **THEN** amounts show, and a book that the person hid with Hide book stays hidden
+
+#### Scenario: Hidden book with Settings open
+
+- **WHEN** a person hides the book while the Settings window shows the devices of the book
+- **THEN** the Settings window shows no data of the book until the owner check passes
+
+### Requirement: Review and history import keep their entries
+
+The Review item SHALL show the proposal queue and the entry to history import. A book with accounts and no record SHALL show the history import offer on Overview. Agent access in the Settings window SHALL be the page where the person makes and revokes a grant.
+
+#### Scenario: Book with accounts and no record
+
+- **WHEN** the person saved the first account and the book holds no record
+- **THEN** Overview offers history import
+
+#### Scenario: Book with records
+
+- **WHEN** the book holds records
+- **THEN** Overview shows no offer, and Review holds the entry to history import
+
 ### Requirement: Settings window
 
 The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
@@ -234,6 +315,15 @@ The report pages SHALL use the accepted book, the local day, the reporting curre
 
 - **WHEN** a person creates EUR accounts with 100 and 20, then transfers 40 from the first to the second without a fee
 - **THEN** each account shows 60 and net worth stays at 120
+
+### Requirement: Lists are tables with the detail in the inspector
+
+The lists of a destination, such as budgets, subscriptions, recurring payments, goals, accounts, investments, and debts, SHALL be tables with sorting. The selected item SHALL show its detail in the inspector, and Edit SHALL open the form for the selected item in the inspector or a sheet of the same window.
+
+#### Scenario: Select a subscription
+
+- **WHEN** the person selects a subscription in the Planning table
+- **THEN** the inspector shows its detail with the same values as the iPhone detail page
 
 ### Requirement: Payment planning on Mac
 
@@ -630,6 +720,20 @@ The Mac SHALL use the Overview store for the selected book and owner. The editor
 
 - **WHEN** a person hides Cash flow, saves and reopens the book
 - **THEN** the block stays hidden until enabled again, and the balance stays the same
+
+### Requirement: Chart value on hover
+
+A pointer over a chart mark SHALL show the value of that mark in the place where a touch selection shows it on iPhone. A click SHALL keep the selection. The keyboard SHALL reach the same selection.
+
+#### Scenario: Hover a cash flow bar
+
+- **WHEN** the pointer is over a bar of the cash flow chart
+- **THEN** the chart shows the period and the amount of that bar, and hides them when the pointer leaves, unless a click kept the selection
+
+#### Scenario: Hidden amounts
+
+- **WHEN** Hide amounts is on and the pointer is over a chart mark
+- **THEN** the chart shows its hidden state and exposes no value
 
 ### Requirement: Cash flow on the desktop
 
