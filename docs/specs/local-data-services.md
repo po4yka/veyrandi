@@ -164,6 +164,11 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 - **WHEN** a member leaves a shared book and the next sync starts on an owner device that joined with the recovery kit and has no access record
 - **THEN** that device removes the grant and rotates the key before it uploads any waiting command
 
+#### Scenario: Missing key after a member removal
+- **WHEN** the directory names a newer epoch and the editor cannot open its key or the grant lacks it
+- **THEN** the command stays on the device and no command goes to the shared book under an older key
+- **AND** after the key becomes available the command uploads once under the current key
+
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
 - **THEN** the record is sealed under the key of the new copy, and the device holds no epoch key of the old copy

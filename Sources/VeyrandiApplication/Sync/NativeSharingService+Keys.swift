@@ -51,27 +51,34 @@ extension NativeSharingService {
         }
     }
 
-    func refreshOwnerKeys(spaceID: SpaceID) async throws {
+    @discardableResult
+    func refreshOwnerKeys(spaceID: SpaceID) async throws -> Bool {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
-        else { return }
-        let known = try await services.keys.epochKeys(spaceID: spaceID)
-        for (epoch, record) in directory.epochs where known[epoch] == nil {
-            guard let key = openedKey(record, epoch: epoch, with: kit) else { continue }
-            try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: spaceID)
-        }
+        else { return false }
+        return try await refreshEpochs(directory.epochs, in: directory, with: kit)
     }
 
-    func refreshMemberKeys(_ record: NativeSpaceAccessRecord, sharedZone: NativeSharedZone) async throws {
+    @discardableResult
+    func refreshMemberKeys(_ record: NativeSpaceAccessRecord, sharedZone: NativeSharedZone) async throws -> Bool {
         guard let invitation = record.invitationID, let secret = try await services.keys.kit(spaceID: record.spaceID),
             let directory = try await services.authority.directory(spaceID: record.spaceID, sharedZone: sharedZone),
-            let grant = directory.grants[invitation]
-        else { return }
-        let known = try await services.keys.epochKeys(spaceID: record.spaceID)
-        for (epoch, sealed) in grant.keys where epoch > 1 && known[epoch] == nil {
-            guard let key = openedKey(sealed, epoch: epoch, with: secret) else { continue }
-            try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: record.spaceID)
+            let grant = directory.grants[invitation], grant.keys[1] != nil
+        else { return false }
+        return try await refreshEpochs(grant.keys, in: directory, with: secret)
+    }
+
+    private func refreshEpochs(
+        _ records: [Int: NativeSyncKeyRecord], in directory: NativeShareDirectory, with kit: NativeSyncRecoveryKit
+    ) async throws -> Bool {
+        let current = directory.epochs.keys.max() ?? 1
+        var known = try await services.keys.epochKeys(spaceID: kit.spaceID)
+        for (epoch, sealed) in records where epoch > 1 && directory.epochs[epoch] != nil && known[epoch] == nil {
+            guard let key = openedKey(sealed, epoch: epoch, with: kit) else { continue }
+            try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: kit.spaceID)
+            known[epoch] = key
         }
+        return (known.keys.max() ?? 1) == current && (records.keys.max() ?? 1) == current
     }
 
     // swiftlint:disable:next function_parameter_count
