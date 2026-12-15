@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacAnalyticsBreakdown: View {
+    let ledger: MacLedger
     let result: NativeAnalyticsResult
     @Binding var selection: MacAnalyticsSelection.Page
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
@@ -17,7 +18,7 @@ struct MacAnalyticsBreakdown: View {
             }
             switch selection {
             case .periods:
-                MacCashChart(series: MacCashSeries(report), showRecords: showRecords)
+                MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
                 periods
             case .categories: categories
             case .accounts: accounts

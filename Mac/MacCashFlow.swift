@@ -5,6 +5,7 @@ import VeyrandiPresentation
 
 struct MacCashFlow: View {
     let report: MacReport
+    let ledger: MacLedger
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -13,7 +14,7 @@ struct MacCashFlow: View {
                 Text("Some exchange rates are missing.").foregroundStyle(.secondary)
             }
             MacCashSummary(report: report)
-            MacCashChart(series: MacCashSeries(report), showRecords: showRecords)
+            MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
         }.macVeil()
     }
 }
@@ -22,7 +23,8 @@ struct MacCashChart: View {
     let series: MacCashSeries
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
     @Environment(\.amountsHidden) private var hidden
-    @AppStorage("macFlowDiagram") private var flow = false
+    let ledger: MacLedger
+    private var flow: Bool { ledger.chartMode.wrappedValue }
     @State private var selected: FinancialDate?
     @State private var hover: FinancialDate?
     @State private var rows = false
@@ -31,18 +33,9 @@ struct MacCashChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Picker("Display", selection: $flow) {
-                    Text("Flow").tag(true)
-                    Text("Over time").tag(false)
-                }.pickerStyle(.segmented).labelsHidden().fixedSize()
-                Spacer()
-                if !hidden {
-                    let title: LocalizedStringKey = rows ? "Chart" : "Table"
-                    Button(title, systemImage: rows ? "chart.bar" : "tablecells") {
-                        rows.toggle()
-                    }.labelStyle(.iconOnly)
-                }
+            controls
+            if ledger.dashboardFailed {
+                Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
             }
             if rows && !hidden {
                 dayTable
@@ -80,6 +73,23 @@ struct MacCashChart: View {
     }
 
     private func clear() { selected = nil; hover = nil }
+
+    private var controls: some View {
+        HStack {
+            Picker("Display", selection: ledger.chartMode) {
+                Text("Flow").tag(true)
+                Text("Over time").tag(false)
+            }.pickerStyle(.segmented).labelsHidden().fixedSize().disabled(
+                ledger.dashboard == nil || !ledger.canSave)
+            Spacer()
+            if !hidden {
+                let title: LocalizedStringKey = rows ? "Chart" : "Table"
+                Button(title, systemImage: rows ? "chart.bar" : "tablecells") {
+                    rows.toggle()
+                }.labelStyle(.iconOnly)
+            }
+        }
+    }
 
     private var dayTable: some View {
         VStack(spacing: 4) {

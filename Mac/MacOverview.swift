@@ -4,6 +4,10 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacOverview: View {
+    let ledger: MacLedger
+    @Binding var planKind: MacPlanKind
+    let capitalSelection: MacCapitalSelection
+    @State private var editing = false
     let report: MacReport
     let empty: Bool
     @Binding var showingHistory: Bool
@@ -14,39 +18,146 @@ struct MacOverview: View {
     private var snapshot: NativeOverviewSnapshot { report.snapshot }
     private var capital: NativeOverviewCapital { snapshot.capital }
 
+    private var visible: [DashboardBlock] {
+        let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
+        return entries.filter { !$0.hidden && $0.kind.macTitle != nil }
+    }
+
     var body: some View {
         ScrollView {
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 380, maximum: 720), spacing: Lumen.cardGap, alignment: .top)],
                 alignment: .center, spacing: Lumen.cardGap
             ) {
-                MacCashFlow(report: report, showRecords: showRecords)
-                if !empty {
-                    week
-                    categories(snapshot.week.categories, title: "Top spending")
-                    MacCapitalTrend(capital: capital)
-                    positions(
-                        capital.liabilities, title: "Liabilities", amount: capital.liabilityTotal,
-                        estimated: capital.estimates.liabilities)
-                    positions(
-                        capital.assets, title: "Assets", amount: capital.assetTotal,
-                        estimated: capital.estimates.assets)
-                    if let goal = snapshot.firstGoal { goalCard(goal) }
+                ForEach(visible, id: \.kind) { block in
+                    card(block.kind)
                 }
-                accounts
-                if !snapshot.upcoming.isEmpty { upcoming }
-                if !empty { categories(report.categories, title: "Categories") }
             }.padding()
-        }
-        .navigationTitle("Overview")
+            if visible.isEmpty {
+                ContentUnavailableView("No visible blocks", systemImage: "rectangle.grid.2x2")
+            }
+            if ledger.dashboardFailed {
+                Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
+            }
+        }.navigationTitle("Overview")
+            .toolbar {
+                Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
+                    .disabled(!ledger.canSave || ledger.dashboard == nil)
+                    .accessibilityIdentifier("customizeOverview")
+            }
+            .sheet(isPresented: $editing) {
+                if let value = ledger.dashboard { MacDashboardEditor(ledger: ledger, initial: value) }
+            }
     }
 
+    @ViewBuilder private func card(_ kind: DashboardBlockKind) -> some View {
+        switch kind {
+        case .cashFlow: MacCashFlow(report: report, ledger: ledger, showRecords: showRecords)
+        case .accounts: accounts
+        case .week: if !empty { week }
+        case .topSpending: if !empty { categories(snapshot.week.categories, title: "Top spending") }
+        case .categories: if !empty { categories(report.categories, title: "Categories") }
+        default: capitalCard(kind)
+        }
+    }
+
+    @ViewBuilder private func capitalCard(_ kind: DashboardBlockKind) -> some View {
+        switch kind {
+        case .netWorth, .capital: if !empty || kind == .capital { MacCapitalTrend(capital: capital) }
+        case .liabilities:
+            if !empty {
+                positions(
+                    capital.liabilities, title: "Liabilities", amount: capital.liabilityTotal,
+                    estimated: capital.estimates.liabilities)
+            }
+        case .assets:
+            if !empty {
+                positions(
+                    capital.assets, title: "Assets", amount: capital.assetTotal, estimated: capital.estimates.assets)
+            }
+        case .debt: debts
+        case .context: trips
+        default: planningCard(kind)
+        }
+    }
+
+    @ViewBuilder private func planningCard(_ kind: DashboardBlockKind) -> some View {
+        switch kind {
+        case .goals: if let goal = snapshot.firstGoal { goalCard(goal) }
+        case .upcomingPayments: if !snapshot.upcoming.isEmpty { upcoming }
+        case .plans: plans(.payment)
+        case .budget: plans(.budget)
+        case .subscriptions: plans(.subscription)
+        default: EmptyView()
+        }
+    }
+
+    private func planning(_ kind: MacPlanKind) -> () -> Void {
+        {
+            planKind = kind; page = .planning
+        }
+    }
+
+    private func plans(_ kind: MacPlanKind) -> some View {
+        MacBlock(kind.title, action: planning(kind)) {
+            let items = report.plans.filter { $0.kind == kind }
+            if items.isEmpty { Text("No plans").foregroundStyle(.secondary) }
+            ForEach(items.prefix(4)) { item in
+                LabeledContent {
+                    LumenMoneyText(money: item.amount, size: .row, estimated: item.estimated)
+                } label: {
+                    Text(verbatim: item.name)
+                }
+            }
+        }
+    }
+
+    private func position(_ kind: MacCapitalSelection.Kind) -> () -> Void {
+        {
+            capitalSelection.kind = kind; page = .capital
+        }
+    }
+
+    private var debts: some View {
+        MacBlock("Debts", action: position(.debts)) {
+            let values = (capital.assets + capital.liabilities).filter { $0.kind == .debt }
+            if values.isEmpty { Text("No debts").foregroundStyle(.secondary) }
+            ForEach(values.prefix(4), id: \.id) { item in
+                LabeledContent {
+                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated)
+                } label: {
+                    Text(verbatim: item.name)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var trips: some View {
+        if let active = ledger.dashboard?.trips.filter({ !$0.isClosed }), !active.isEmpty {
+            MacBlock("Trips", action: nil) {
+                ForEach(active, id: \.id) { trip in
+                    Button {
+                        showRecords(trip.linkedEventIDs.map { EntityID<LedgerEvent>($0) })
+                    } label: {
+                        LabeledContent {
+                            LumenMoneyText(money: trip.definition.budget, size: .row)
+                        } label: {
+                            Text(verbatim: trip.definition.name)
+                        }
+                    }.buttonStyle(.plain).disabled(trip.linkedEventIDs.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+extension MacOverview {
     private func navigate(_ page: MacPage) -> () -> Void {
         { self.page = page }
     }
 
     private var accounts: some View {
-        MacBlock("Accounts", action: navigate(.capital)) {
+        MacBlock("Accounts", action: position(.accounts)) {
             ForEach(report.balances) { balance in
                 HStack {
                     Button {
@@ -152,7 +263,7 @@ struct MacOverview: View {
     }
 
     private func goalCard(_ goal: NativeOverviewGoal) -> some View {
-        MacBlock("Goal", action: navigate(.planning)) {
+        MacBlock("Goal", action: planning(.goal)) {
             Text(verbatim: goal.name)
             LumenMoneyText(money: goal.progress.value?.funded.quantizedMoney?.money, estimated: goal.isEstimated)
             if !hidden, let percent = goal.compactPercent {
@@ -167,7 +278,7 @@ struct MacOverview: View {
     }
 
     private var upcoming: some View {
-        MacBlock("Upcoming payments", action: navigate(.planning)) {
+        MacBlock("Upcoming payments", action: planning(.payment)) {
             ForEach(snapshot.upcoming, id: \.id) { item in
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {

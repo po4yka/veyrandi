@@ -7854,6 +7854,96 @@
           }
         }
       }
+    },
+    "Add blocks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить блоки"
+          }
+        }
+      }
+    },
+    "Customize Overview": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить обзор"
+          }
+        }
+      }
+    },
+    "Move down": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить ниже"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить выше"
+          }
+        }
+      }
+    },
+    "No debts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Долгов нет"
+          }
+        }
+      }
+    },
+    "No visible blocks": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все блоки скрыты"
+          }
+        }
+      }
+    },
+    "Reload Overview settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить настройки обзора"
+          }
+        }
+      }
+    },
+    "The overview changed or could not be saved. Reopen the editor to load the latest version.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обзор изменился или его не удалось сохранить. Откройте настройки заново, чтобы увидеть последнюю версию."
+          }
+        }
+      }
+    },
+    "Trips": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поездки"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

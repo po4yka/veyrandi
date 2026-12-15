@@ -80,6 +80,7 @@ struct MacAnalytics: View {
                             showCategories: { selection.page = .categories }, showRecords: showRecords)
                         if !hidden {
                             MacAnalyticsBreakdown(
+                                ledger: ledger,
                                 result: loaded.result, selection: $selection.page, showRecords: showRecords)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)

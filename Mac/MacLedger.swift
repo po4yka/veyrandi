@@ -11,6 +11,8 @@ final class MacLedger {
     var read: FinancialEngineRead? { session?.financialRead }
     private(set) var bookReadFailed = false
     private(set) var canWrite = false
+    var dashboard: NativeOverviewState?
+    var dashboardFailed = false
     var currencies: NativeCurrencyPreferences?
     var currencyFailed = false
     let entries = MacWindowEntries()
@@ -81,6 +83,8 @@ final class MacLedger {
         imports = []
         proposalReadFailed = false
         entrySession = MacEntrySession(mount: mount, deviceID: store.deviceID)
+        dashboard = nil
+        dashboardFailed = false
         repository = mount.repository
         engine = mount.engine
         care = mount.engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
@@ -93,6 +97,7 @@ final class MacLedger {
         session = mount.session
         bookReadFailed = false
         updateAccess()
+        await loadDashboard()
         await entries.install(mount.session)
         await refreshProposals()
         await reloadStatus()
@@ -115,6 +120,7 @@ final class MacLedger {
             let current = try await repository.read(spaceID: space)
             try await accept(current)
             try await entrySession?.reloadPending(in: current)
+            await loadDashboard()
         } catch {
             bookReadFailed = true
             record(error)
@@ -226,7 +232,7 @@ extension MacLedger {
             do {
                 let basis = read?.basis
                 let current = try await repository.read(spaceID: engine.spaceID)
-                if read?.basis == basis { try await accept(current) }
+                if read?.basis == basis { try await accept(current); await loadDashboard() }
             } catch {
                 bookReadFailed = true
                 record(error)

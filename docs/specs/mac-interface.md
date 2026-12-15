@@ -430,6 +430,15 @@ Analytics SHALL use the same period limits, reporting currency, exchange rates, 
 - **THEN** the window shows the gap and offers the affected records
 - **AND** the missing amount does not appear as zero
 
+### Requirement: Overview settings for each book
+
+The Mac SHALL use the Overview store for the selected book and owner. The editor SHALL preserve blocks it cannot display and check the revision before it saves. Overview and Analytics SHALL read the same cash flow mode.
+
+#### Scenario: Hide a block and restart
+
+- **WHEN** a person hides Cash flow, saves and reopens the book
+- **THEN** the block stays hidden until enabled again, and the balance stays the same
+
 ### Requirement: Cash flow on the desktop
 
 Overview and Analytics SHALL offer Flow, Over time and a table. Each view SHALL use the records of the selected scope. Flow SHALL pool income, keep a shortfall separate, and show a list when values cannot form proportional bands. Over time SHALL place daily spending on a common scale and income below the baseline. A missing amount SHALL NOT count as zero.

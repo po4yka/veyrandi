@@ -14,6 +14,35 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertFalse(refresh.take(whileBusy: false))
     }
 
+    func testOverviewVisibilitySurvivesRelaunchAndIsReversible() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        toggleCashFlow(in: app)
+        XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForNonExistence(timeout: 8))
+        app.terminate()
+        app.launch()
+        app.activate()
+        XCTAssertTrue(balance.waitForExistence(timeout: 12))
+        XCTAssertFalse(window.staticTexts["Cash flow"].firstMatch.exists)
+        toggleCashFlow(in: app)
+        XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    private func toggleCashFlow(in app: XCUIApplication) {
+        let customize = app.buttons["customizeOverview"]
+        XCTAssertTrue(customize.waitForExistence(timeout: 6))
+        customize.click()
+        let toggle = app.checkBoxes["Cash flow"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 6))
+        toggle.click()
+        app.sheets.buttons["Save"].click()
+        XCTAssertTrue(toggle.waitForNonExistence(timeout: 6))
+    }
+
     func testExpenseAcrossWindowsAndRelaunch() {
         let app = launchBook()
         let overview = app.windows[app.windows.firstMatch.identifier]

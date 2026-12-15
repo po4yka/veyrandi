@@ -202,6 +202,7 @@ extension MacLedgerWindow {
                     }
                 default:
                     MacOverview(
+                        ledger: ledger, planKind: $planKind, capitalSelection: capitalSelection,
                         report: report, empty: !read.ledger.events.contains { $0.metadata.state.hasFinancialEffect },
                         showingHistory: $showingHistory, page: $page,
                         account: { showAccount($0.unit) }, showRecords: showRecords)
