@@ -51,7 +51,9 @@ enum NativeAgentRecordWrites {
         guard failures.isEmpty else {
             throw NativeAgentToolError(.invalid, "Some rows are not valid. No row was added.", items: failures)
         }
-        return NativeAgentChange(operations: operations, expected: [], detailed: true, events: events)
+        return NativeAgentChange(
+            operations: operations, expected: [], detailed: true, events: events,
+            allowedDuplicates: Set(drafts.filter(\.allowed).map { $0.draft.eventID.rawValue }))
     }
 
     private static func requireNoDuplicates(
