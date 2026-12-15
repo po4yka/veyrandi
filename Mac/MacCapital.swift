@@ -32,6 +32,8 @@ struct MacCapital: View {
                             money: capital.liabilityTotal, size: .row, estimated: capital.estimates.liabilities)
                     }
                     if !capital.gaps.isEmpty { Text("Some values are unavailable.").foregroundStyle(.secondary) }
+                    Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { growth = true }
+                        .disabled(hidden).accessibilityIdentifier("capitalGrowth")
                 }.macVeil()
             }
             Picker("Capital", selection: $selection.kind) {
@@ -52,10 +54,6 @@ struct MacCapital: View {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
         }.padding().navigationTitle("Capital")
-            .toolbar {
-                Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { growth = true }
-                    .disabled(hidden).accessibilityIdentifier("capitalGrowth")
-            }
             .sheet(isPresented: $growth) {
                 MacCapitalGrowth(read: read, request: report.request, initial: capital.netWorth)
                     .id(report.request).modifier(MacSheetPrivacy())

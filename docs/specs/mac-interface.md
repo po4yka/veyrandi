@@ -633,7 +633,7 @@ The Mac app SHALL publish a local snapshot only with the widget switch on, an au
 
 ### Requirement: Capital scenarios in a book window
 
-The growth sheet SHALL use the currency, book and day of the current report. A debt scenario SHALL use the shared payoff preparation, review and save commands.
+Capital SHALL offer Growth scenario next to the asset and liability totals. The growth sheet SHALL use the currency, book and day of the current report. A debt scenario SHALL use the shared payoff preparation, review and save commands.
 
 #### Scenario: Model growth without a ledger entry
 

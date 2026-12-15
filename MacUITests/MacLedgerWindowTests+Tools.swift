@@ -179,7 +179,9 @@ extension MacLedgerWindowTests {
         let growth = window.buttons["capitalGrowth"]
         XCTAssertTrue(growth.waitForExistence(timeout: 8))
         growth.click()
-        let monthly = app.sheets.textFields["growthContribution"]
+        let sheet = window.sheets.firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 6))
+        let monthly = sheet.textFields["growthContribution"]
         XCTAssertTrue(monthly.waitForExistence(timeout: 6))
         monthly.click()
         monthly.typeText("1")
