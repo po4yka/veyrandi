@@ -66,7 +66,7 @@ struct NativeMessageCaptureTests {
         let request = NativeMessageCaptureRequest(
             spaceID: nil, text: "Paid 1,234 EUR", receivedAt: entry.instant, localeIdentifier: "en_US")
         #expect(try store.add(request))
-        let claimed = try #require(store.claim(request.id, for: entry.space.rawValue))
+        let claimed = try #require(try store.claim(request.id, for: entry.space.rawValue))
         #expect(store.pending() == [claimed])
         let drafts = try claimed.drafts(
             in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "ru_RU"))
