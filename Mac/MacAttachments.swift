@@ -26,14 +26,13 @@ struct MacAttachments: View {
 
     var body: some View {
         if visible {
-            Section {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Attachments").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                 if let store = ledger.attachments {
                     content(store)
                 } else {
                     Text("Attachments could not be opened on this device. The record is not affected.")
                 }
-            } header: {
-                Text("Attachments")
             }
         }
     }

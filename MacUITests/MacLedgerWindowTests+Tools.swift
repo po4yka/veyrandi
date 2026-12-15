@@ -146,6 +146,7 @@ extension MacLedgerWindowTests {
         split.click()
         let first = app.sheets.textFields["partAmount0"]
         XCTAssertTrue(first.waitForExistence(timeout: 6))
+        XCTAssertTrue(first.wait(for: \.isHittable, toEqual: true, timeout: 6))
         first.click()
         first.typeText("5")
         let confirm = app.sheets.buttons["confirmSplit"]
@@ -173,6 +174,7 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Capital"].firstMatch.click()
         let growth = window.buttons["capitalGrowth"]
         XCTAssertTrue(growth.waitForExistence(timeout: 8))

@@ -132,7 +132,8 @@ private struct MacBudgetEnvelopes: View {
                 move(to: destination, among: figures)
             } else {
                 ForEach(figures, id: \.ruleID) { item in
-                    Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(verbatim: item.name).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                         LabeledContent("Limit") { LumenMoneyText(money: item.capacity, size: .row) }
                         LabeledContent("Spending") {
                             LumenMoneyText(money: item.spent, size: .row, estimated: item.isEstimated)
@@ -152,8 +153,6 @@ private struct MacBudgetEnvelopes: View {
                                 failed = false
                             }.disabled(!ledger.canSave)
                         }
-                    } header: {
-                        Text(verbatim: item.name)
                     }
                 }
             }
@@ -163,7 +162,8 @@ private struct MacBudgetEnvelopes: View {
     }
 
     private func move(to item: NativeBudgetEnvelopeFigures, among figures: [NativeBudgetEnvelopeFigures]) -> some View {
-        Section {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Move limit").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             Text(verbatim: item.name).font(.body.weight(.medium))
             if let review {
                 LabeledContent {
@@ -194,8 +194,6 @@ private struct MacBudgetEnvelopes: View {
                     Button("Review changes") { prepare(item) }.disabled(!ledger.canSave)
                 }
             }
-        } header: {
-            Text("Move limit")
         }
     }
 

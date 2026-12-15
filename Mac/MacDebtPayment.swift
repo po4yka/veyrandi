@@ -164,7 +164,8 @@ struct MacDebtDetail: View {
             Text("Payment schedule unavailable.")
         }
         ForEach(plan.settlements.sorted { $0.date < $1.date }, id: \.settlement.id) { item in
-            Section {
+            VStack(alignment: .leading, spacing: 12) {
+                MacFinancialDateText(day: item.date).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                 if !item.settlement.metadata.state.hasFinancialEffect { Text("Reversed") }
                 switch item.settlement.kind {
                 case .payment: Text("Repayment")
@@ -180,8 +181,6 @@ struct MacDebtDetail: View {
                 } else if let reason = item.reversalReason {
                     Text(verbatim: reason)
                 }
-            } header: {
-                MacFinancialDateText(day: item.date)
             }
         }
     }

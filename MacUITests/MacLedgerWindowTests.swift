@@ -38,6 +38,7 @@ final class MacLedgerWindowTests: XCTestCase {
         customize.click()
         let toggle = app.checkBoxes["Cash flow"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 6))
+        XCTAssertTrue(toggle.wait(for: \.isHittable, toEqual: true, timeout: 6))
         toggle.click()
         app.sheets.buttons["Save"].click()
         XCTAssertTrue(toggle.waitForNonExistence(timeout: 6))

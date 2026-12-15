@@ -33,7 +33,8 @@ struct MacGoalContributions: View {
                     ) { self.intent = nil }
                 }
             } else {
-                Section("Contributions") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Contributions").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                     if let suggestion = NativeGoalContributions.suggestion(for: goal, in: read.ledger, today: day) {
                         LabeledContent("Monthly contribution") { LumenMoneyText(money: suggestion.amount, size: .row) }
                         Button("Use monthly contribution") { intent = .assign(suggestion) }.disabled(!ledger.canSave)
@@ -48,7 +49,9 @@ struct MacGoalContributions: View {
     }
 
     private func history(_ item: NativeGoalContributions.Entry) -> some View {
-        Section {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year()).font(.body.weight(.medium))
+                .accessibilityAddTraits(.isHeader)
             LabeledContent("Contribution") {
                 LumenMoneyText(money: item.allocation.assignment.money, size: .row).accessibilityIdentifier(
                     "goalContribution")
@@ -64,8 +67,6 @@ struct MacGoalContributions: View {
                 Button("Release money") { intent = .release(item, false) }.disabled(!ledger.canSave)
                 Button("Reverse contribution") { intent = .release(item, true) }.disabled(!ledger.canSave)
             }
-        } header: {
-            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year())
         }
     }
 }
@@ -92,7 +93,8 @@ private struct MacGoalFunding: View {
     @State private var failed = false
 
     var body: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             Group {
                 LabeledContent("Currency", value: currency.code)
                 TextField("Amount", text: $amount).disabled(reversing).accessibilityIdentifier("contributionAmount")
@@ -118,8 +120,6 @@ private struct MacGoalFunding: View {
                         .disabled(!ledger.canSave || (release?.allocation.assignment.protected == true && !confirmed))
                 }
             }
-        } header: {
-            Text(title)
         }
         .onAppear {
             guard !loaded else { return }

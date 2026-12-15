@@ -149,7 +149,7 @@ struct MacPositionInspector: View {
         if hidden {
             ContentUnavailableView("Amounts hidden", systemImage: "eye.slash")
         } else if let id = selection.position, let today = MacFinancialDateText.localDay(Date()) {
-            Form {
+            MacInspectorContent {
                 switch selection.kind {
                 case .accounts: EmptyView()
                 case .debts:
@@ -169,7 +169,7 @@ struct MacPositionInspector: View {
                         noncash(item)
                     }
                 }
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
+            }
         }
     }
 
@@ -186,7 +186,8 @@ struct MacPositionInspector: View {
                 Text("Archived")
             }
         }
-        Section("Valuations") {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Valuations").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             ForEach(item.valuations.sorted { $0.date > $1.date }) { value in
                 LabeledContent {
                     LumenMoneyText(money: value.value, size: .row)

@@ -75,7 +75,8 @@ struct MacAccountHistory: View {
 
     var body: some View {
         if !records.isEmpty {
-            Section("History") {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("History").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                 ForEach(records.reversed(), id: \.id) { record in
                     DisclosureGroup {
                         LabeledContent("Statement balance") {

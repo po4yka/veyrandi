@@ -110,7 +110,7 @@ struct MacAccountDetail: View {
     @State private var currency = Currency.eur.code
 
     var body: some View {
-        Form {
+        MacInspectorContent {
             Section {
                 Text(verbatim: account.name).font(.body.weight(.medium))
                 Text(MacEntryForm.label(account.type))
@@ -136,7 +136,7 @@ struct MacAccountDetail: View {
             }
             controls
             if failed { Text("Could not save. Check the book and try again.") }
-        }.formStyle(.grouped).scrollContentBackground(.hidden)
+        }
     }
 
     private var controls: some View {
@@ -207,7 +207,8 @@ private struct MacAccountReconciliation: View {
     }
 
     var body: some View {
-        Section("Reconcile account") {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reconcile account").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             DatePicker("Date", selection: $date, displayedComponents: .date)
                 .disabled(review != nil)
             if let review {

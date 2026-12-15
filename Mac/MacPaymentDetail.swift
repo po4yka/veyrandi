@@ -40,7 +40,8 @@ struct MacPaymentDetail: View {
             } else {
                 if occurrence.isOpen { choices.disabled(!ledger.canSave) }
                 ForEach(occurrence.payments, id: \.event) { payment in
-                    Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Paid").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
                         MacFinancialDateText(day: payment.date)
                         LumenMoneyText(money: payment.amount, size: .row)
                         if payment.coverage != nil {
@@ -50,8 +51,6 @@ struct MacPaymentDetail: View {
                                 amount = LocalizedMoneyInput.text(payment.amount, locale: locale)
                             }.disabled(!ledger.canSave)
                         }
-                    } header: {
-                        Text("Paid")
                     }
                 }
             }
@@ -83,7 +82,8 @@ struct MacPaymentDetail: View {
     }
 
     @ViewBuilder private func editor(_ choice: Action) -> some View {
-        Section {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(LocalizedStringKey(choice.rawValue)).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
             Group {
                 if choice == .link { records }
                 if choice == .unlink || choice == .link { Text("The original record stays in the book.") }
@@ -109,8 +109,6 @@ struct MacPaymentDetail: View {
                         .disabled(!ledger.canSave || (choice == .link && record == nil))
                 }
             }
-        } header: {
-            Text(LocalizedStringKey(choice.rawValue))
         }
     }
 
