@@ -424,6 +424,12 @@ The Mac app SHALL show each waiting proposal with the grant name, the reason of 
 - **WHEN** the Mac window hides the book
 - **THEN** the review queue shows no proposal content
 
+#### Scenario: Replace unreadable grants with waiting proposals
+
+- **WHEN** the grant file is unreadable
+- **THEN** the proposal queue refuses access and keeps the proposals unchanged
+- **AND** after the person replaces the file, the queue rejects waiting proposals with absent grants and allows review again
+
 #### Scenario: Grant revoked with waiting proposals
 
 - **WHEN** the person revokes a grant that has waiting proposals
