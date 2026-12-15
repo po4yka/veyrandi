@@ -72,7 +72,13 @@
                 if plan.costs.isEmpty {
                     Section {
                         NativeLifeAmountField(title: "Target", text: $target, identifier: "native.plan.estimate.target")
-                        if plan.currency == nil { NativePlanCurrencyPicker(selection: $chosen, extra: nil) }
+                        if plan.currency == nil {
+                            NativePlanCurrencyPicker(selection: $chosen, extra: nil) {
+                                target = ""
+                                low = ""
+                                high = ""
+                            }
+                        }
                     }
                 }
                 Section {

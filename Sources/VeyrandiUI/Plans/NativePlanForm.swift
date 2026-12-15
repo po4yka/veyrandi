@@ -194,7 +194,14 @@
         }
 
         var currencyPicker: some View {
-            Picker(selection: $currency) {
+            let selection = Binding(
+                get: { currency },
+                set: { next in
+                    amount = LocalizedMoneyInput.retained(amount, from: currency, to: next)
+                    fees = LocalizedMoneyInput.retained(fees, from: currency, to: next)
+                    currency = next
+                })
+            return Picker(selection: selection) {
                 ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")
