@@ -1,7 +1,7 @@
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 extension NativeEntrySessionTests {
     @Test func openingWithAnActiveSuggestedAccountIsStillACleanDraft() async throws {

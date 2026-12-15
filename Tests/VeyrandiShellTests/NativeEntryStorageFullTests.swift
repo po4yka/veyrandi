@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
 
 extension NativeEntrySessionTests {
     @Test func fullDeviceStorageIsItsOwnFailureAndKeepsTheEntry() async throws {

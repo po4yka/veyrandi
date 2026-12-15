@@ -4,7 +4,7 @@ import Synchronization
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 @MainActor
 @Suite("Native durable acceptance presentation")
