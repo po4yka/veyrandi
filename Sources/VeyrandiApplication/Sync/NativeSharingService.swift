@@ -180,20 +180,20 @@ extension NativeSharingService {
     public func access(spaceID: SpaceID) throws -> NativeSpaceAccessRecord? { try readAccess(spaceID) }
 
     public func prepareSync(spaceID: SpaceID, at instant: Date) async throws -> Bool {
-        guard var record = try services.access.read(spaceID: spaceID) else {
-            try await refreshOwnerKeys(spaceID: spaceID)
-            return true
-        }
-        guard record.standing != .left else { throw NativeSyncError.accessEnded }
-        guard let sharedZone = record.sharedZone else {
-            try await reconcileGrants(spaceID: spaceID, at: instant)
-            if try services.access.read(spaceID: spaceID)?.rotationPending == true {
-                try await rotate(spaceID: spaceID, removing: [])
+        if var record = try services.access.read(spaceID: spaceID) {
+            guard record.standing != .left else { throw NativeSyncError.accessEnded }
+            if let sharedZone = record.sharedZone {
+                return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
             }
-            try await refreshOwnerKeys(spaceID: spaceID)
+        }
+        let hasDirectory = try await reconcileGrants(spaceID: spaceID, at: instant)
+        if try services.access.read(spaceID: spaceID)?.rotationPending == true {
+            try await rotate(spaceID: spaceID, removing: [])
+        } else if !hasDirectory {
             return true
         }
-        return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
+        try await refreshOwnerKeys(spaceID: spaceID)
+        return true
     }
 
     private func prepareMember(
