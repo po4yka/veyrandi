@@ -7,6 +7,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
+@testable import VeyrandiPresentation
 @testable import VeyrandiUI
 
 private actor RecognitionGate {
