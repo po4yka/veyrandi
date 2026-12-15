@@ -1388,6 +1388,13 @@ A stage that is not paid in full and not waived SHALL block the completion of it
 - **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable
 - **THEN** the completion check names that stage and the plan cannot be completed
 
+### Requirement: Missing rate for a plan payment
+A missing rate for any counted payment SHALL make the paid total, remaining amount and shortage unavailable. The plans summary SHALL indicate a partial result.
+
+#### Scenario: Only one payment can be converted
+- **WHEN** a plan of 100 USD has payments of 25 EUR and 10 USD and no EUR rate
+- **THEN** the plan shows no payment total, amount still to pay or shortage and makes no payment suggestion
+
 ### Requirement: Native inactive plan payments and funding uses
 A plan payment or a funding use whose record was removed, or was corrected below the linked total, SHALL stay stored and SHALL count for nothing (owner decision 2026-11-18). The plan page, the plan funding sheet and the cash budget page SHALL show each one as a row with its amount, the date of its record and the reason, and SHALL show no identifier. While a plan has such a payment, its amount still to pay and its shortage SHALL be unavailable and its stage SHALL NOT show as paid by it.
 
