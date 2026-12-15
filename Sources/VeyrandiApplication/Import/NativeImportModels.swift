@@ -138,7 +138,7 @@ public enum NativeImportCategoryRef: Hashable, Sendable {
 
 public struct NativeImportRow: Hashable, Sendable, Identifiable {
     public let id: String
-    public let state: NativeImportRowState
+    public internal(set) var state: NativeImportRowState
     public let date: FinancialDate?
     public let amount: Money?
     public let isIncome: Bool

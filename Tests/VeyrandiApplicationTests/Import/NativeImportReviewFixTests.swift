@@ -44,6 +44,27 @@ struct NativeImportReviewFixTests {
         #expect(preview.readyRows.compactMap { $0.amount?.amount.canonicalString } == ["2"])
     }
 
+    @Test(arguments: [1, 2, 3])
+    func mirroredQIFTransfersPairOncePerMovement(_ count: Int) throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let debit = "D10/07'26\nT-40.00\nL[Destination]\n^\n"
+        let credit = "D10/07'26\nT40.00\nL[Source]\n^\n"
+        let text =
+            "!Account\nNDestination\nTCash\n^\n!Type:Cash\n" + String(repeating: credit, count: min(2, count))
+            + "!Account\nNSource\nTBank\n^\n!Type:Bank\n" + String(repeating: debit, count: count)
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "Mirror.qif")
+        let settings = NativeImportSettings.suggested(for: file)
+        let preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        #expect(preview.possibleDuplicateCount == min(2, count))
+        let command = try NativeImportCommand.prepare(
+            preview, file: file, read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant)
+        let result = try book.applying(command, at: fixture.instant).book
+        let moves = result.events.flatMap(\.movements).filter { $0.accountUnit.id == fixture.sourceUnit.id }
+        #expect(moves.map { $0.amount.amount.canonicalString } == Array(repeating: "-40", count: count))
+        #expect(NativeImportEvaluation.evaluate(file, settings: settings, book: result).readyRows.isEmpty)
+    }
+
     @Test(arguments: ["L[Destination]", "S[Destination]\n$-40.00"])
     func qifTransfer(_ category: String) throws {
         let fixture = try NativeEntryFixture()

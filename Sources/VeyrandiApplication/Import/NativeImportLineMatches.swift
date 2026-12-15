@@ -52,3 +52,49 @@ struct NativeImportLineMatches {
         staged[key, default: []].append((source, row))
     }
 }
+
+extension NativeImportEvaluation {
+    private struct QIFTransfer: Hashable {
+        let source: NativeImportAccountRef
+        let destination: NativeImportAccountRef
+        let date: FinancialDate
+        let amount: Money
+    }
+
+    func pairTransfers(_ rows: inout [NativeImportRow], generation: Int) {
+        var outgoing = [QIFTransfer: [Int]]()
+        var incoming = [QIFTransfer: [Int]]()
+        for (index, row) in rows.enumerated() {
+            guard case .account(let other) = row.transfer, let account = row.account,
+                let date = row.date, let amount = row.amount
+            else { continue }
+            let key = QIFTransfer(
+                source: row.isIncome ? other : account, destination: row.isIncome ? account : other,
+                date: date, amount: amount)
+            if row.isIncome {
+                incoming[key, default: []].append(index)
+            } else {
+                outgoing[key, default: []].append(index)
+            }
+        }
+        for (key, debits) in outgoing {
+            for (debit, credit) in zip(debits, incoming[key] ?? []) {
+                let posted = [debit, credit].contains { index in
+                    let id = NativeImportIdentity.event(
+                        space: book.spaceID, file: file, row: rows[index].id, generation: generation)
+                    return events[id] != nil
+                }
+                if posted {
+                    for index in [debit, credit] where rows[index].state == .ready {
+                        rows[index].state = .duplicate
+                    }
+                } else if rows[debit].state == .ready, rows[credit].state == .ready,
+                    !settings.keptDuplicates.contains(rows[credit].id)
+                {
+                    rows[credit].state = .possibleDuplicate(
+                        .init(name: rows[debit].id, date: key.date, amount: key.amount))
+                }
+            }
+        }
+    }
+}

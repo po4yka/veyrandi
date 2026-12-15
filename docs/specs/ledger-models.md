@@ -1113,6 +1113,12 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 - **WHEN** a QIF category or split names `[Destination]` for an outgoing 40.00 EUR and Destination is an account in the book
 - **THEN** the import debits the source and credits Destination by 40.00 EUR as one transfer
 
+#### Scenario: Both accounts report the same QIF transfer
+
+- **WHEN** matching debits and credits name each other on the same day for the same amount and currency
+- **THEN** each debit pairs with one credit and the preview flags that credit as a possible duplicate
+- **AND** an unpaired movement remains available and a posted pair is not offered again
+
 #### Scenario: Workbook with a title row
 - **WHEN** an XLSX or XLS sheet has a title row above the header and date-formatted serial cells
 - **THEN** the header is the fullest early row and the date cells read as `yyyy-MM-dd`

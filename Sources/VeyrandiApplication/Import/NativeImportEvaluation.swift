@@ -123,7 +123,8 @@ public struct NativeImportEvaluation {
             finished[index] = finish(
                 drafts[index], plans: plans, catalog: catalog, generation: generation, lines: &lines)
         }
-        let rows = finished.compactMap(\.self)
+        var rows = finished.compactMap(\.self)
+        if file.table.format == .qif { pairTransfers(&rows, generation: generation) }
         let categories = catalog.plans(rows)
         var seen: Set<String> = []
         let ambiguous = drafts.compactMap { draft -> NativeImportAmbiguousAccount? in
