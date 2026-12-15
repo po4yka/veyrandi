@@ -90,7 +90,8 @@ device: the code is in the device-only Keychain (`AfterFirstUnlockThisDeviceOnly
 not synchronizable). File sync writes the same format under one code to a folder
 that the person picks; the provider gets ciphertext only. The person shows the
 code once and enters it on the other device. A file that changed since this
-device wrote it is never overwritten without an explicit Replace.
+device wrote it is never overwritten without an explicit Replace. When Automatic
+backup is on, the nightly run also updates the file in the chosen folder.
 
 In backup settings, **Delete a backup** lets the person select one local backup
 or choose an exported backup in Files. The backup settings are also available
@@ -508,7 +509,10 @@ The grant file also holds a generation number under the tag, and the Keychain
 holds the number of the last written file, so an earlier signed grant file is
 refused. A proposal file has no such number. The tag does not stop
 a process that can read that Keychain item. The Shortcuts grant file on iOS and
-the development command-line tool have no tag. Each store file of a book gets
+the development command-line tool have no tag. The agent files hold the complete
+protection class, so an agent stops while the screen is locked. A setting of the
+agent page, off by default, gives them the complete-until-first-authentication
+class. Each store file of a book gets
 the complete-until-first-authentication class on a Mac volume that supports
 file protection; another volume keeps FileVault as its only protection at rest.
 

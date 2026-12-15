@@ -16,15 +16,19 @@ final class NativeDeviceServices {
     private(set) var fileSync: NativeFileSyncSession?
     private(set) var readsMessages = false
 
-    func mount(_ configuration: NativeStoreConfiguration, isExample: Bool) {
+    func provideBackups(_ configuration: NativeStoreConfiguration, isExample: Bool) {
+        readsMessages = false
         guard !isExample else {
-            automaticBackup = nil; fileSync = nil; readsMessages = false
+            automaticBackup = nil; fileSync = nil
             return
         }
         automaticBackup = NativeAutomaticBackupSession(
             service: NativeAutomaticBackupComposition.service(configuration), now: Date.init)
         fileSync = NativeAutomaticBackupComposition.fileSync(configuration)
-        readsMessages = configuration.isolatedNamespace == nil
+    }
+
+    func start(_ configuration: NativeStoreConfiguration, isExample: Bool) {
+        readsMessages = !isExample && configuration.isolatedNamespace == nil
         if readsMessages { Task { await automaticBackup?.runIfDue() } }
     }
 }

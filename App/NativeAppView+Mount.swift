@@ -18,6 +18,7 @@ extension NativeAppView {
         await configure(preferences, namespace: configuration.isolatedNamespace)
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
+        deviceServices.provideBackups(configuration, isExample: demoAction != nil)
         let deliveries = try await NativeStoreLog.step("deferred deliveries") { try configuration.deliveryStore() }
         configureDeletion(
             registry: registry, configuration: configuration, deliveries: deliveries,
@@ -57,7 +58,7 @@ extension NativeAppView {
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ownLife = await NativeLifeComposition.own(book, in: value.books, active: life, root: configuration.rootURL)
         ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
-        deviceServices.mount(configuration, isExample: demoAction != nil)
+        deviceServices.start(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden; shell = .init(space: acceptedSpace, now: .now); shell.setAmountsHidden(hidden)
         NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
@@ -126,6 +127,7 @@ extension NativeAppView {
             try await mount(value, registry: registry, configuration: configuration)
         } catch {
             NativeStoreLog.failure("book switch", error)
+            dataRestore?.selectedBookFailed = true
             failed = true
         }
     }

@@ -164,6 +164,13 @@ Transactions SHALL show records in a table with at least a date, a payee or note
 
 A selection of more than one record SHALL offer the batch commands of iPhone Transactions: change the selected records, move them to Trash, and export them. A command that changes records SHALL show the review of the same command on iPhone, with the number of records, before it applies.
 
+#### Scenario: Restore an import with capital history
+
+- **WHEN** a person selects a group in Trash with imported capital snapshots
+- **THEN** the review shows the dates and net worth with any transactions in that group
+- **AND** Restore uses the group ID even if the group has no transactions
+- **AND** the record undo stack does not offer a partial reversal of the restored group
+
 #### Scenario: Move three records to Trash
 
 - **WHEN** a person selects three records and confirms Move to Trash

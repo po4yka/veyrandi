@@ -447,8 +447,8 @@ struct NativeSharingTests {
 }
 
 extension NativeSharingTests {
-    @Test("The owner's other device uploads under the rotated key, even with nothing to download")
-    func otherDeviceSealsUnderNewKey() async throws {
+    @Test("The owner's other device rotates the key after a member leaves or is removed", arguments: [true, false])
+    func otherDeviceSealsUnderNewKey(memberLeaves: Bool) async throws {
         let kit = try await owner.engine.enable()
         try await owner.commit(records.setup, at: now)
         _ = try await owner.engine.sync(at: now)
@@ -456,15 +456,20 @@ extension NativeSharingTests {
         try await other.engine.join(kit)
         _ = try await other.engine.sync(at: now)
         let member = try await joined(.viewer)
-        let person = try #require(await cloud.people.first?.key)
-        try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        defer { owner.remove(); other.remove(); member.remove() }
+        #expect(try other.access.read(spaceID: records.space) == nil)
+        if memberLeaves {
+            try await member.service.leave(spaceID: records.space, at: now)
+        } else {
+            let person = try #require(await cloud.people.first?.key)
+            try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        }
         try await other.commit([.event(try records.expense("10"))], at: later)
         _ = try await other.engine.sync(at: now)
         let latest = try await zone.fetch(spaceID: records.space, after: nil).envelopes
             .filter { $0.header.format == NativeSyncHeader.format }
-        #expect(latest.contains { $0.header.epoch == 2 })
-        #expect(!latest.contains { $0.header.epoch == 1 && $0.header.objectID != latest.first?.header.objectID })
-        owner.remove(); other.remove(); member.remove()
+        #expect(latest.map(\.header.epoch).sorted() == [1, 2])
+        #expect(await cloud.storedDirectory()?.grants.isEmpty == true)
     }
 
 }

@@ -121,8 +121,8 @@ public struct NativeAgentProposalStore: Sendable {
             }
         }
         if proposal.state == .waiting {
-            let grant = try grants.grant(id: proposal.grant)
-            let end = min(grant.revokedAt ?? grant.expiresAt, grant.expiresAt)
+            let grant = try grants.readGrants().first { $0.id == proposal.grant }
+            let end = grant.map { min($0.revokedAt ?? $0.expiresAt, $0.expiresAt) } ?? instant
             if end <= instant {
                 proposal.state = .rejected
                 proposal.resolvedAt = end
@@ -201,8 +201,8 @@ public struct NativeAgentProposalStore: Sendable {
     private func save(_ proposal: NativeAgentProposal) throws {
         let url = file(proposal.id)
         let payload = try JSONEncoder().encode(proposal)
-        try (grants.seal?.seal(payload, as: proposal.id.uuidString) ?? payload).write(
-            to: url, options: [.atomic, .completeFileProtection])
+        try NativeAgentLockedAccess(folder: folder.deletingLastPathComponent()).write(
+            grants.seal?.seal(payload, as: proposal.id.uuidString) ?? payload, to: url)
         try exclude(url)
     }
 

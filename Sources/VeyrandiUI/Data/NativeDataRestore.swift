@@ -33,10 +33,43 @@
             }
         }
     }
+    public struct NativeDataRestoreButton: View {
+        let session: NativeDataRestoreSession
+        let onClose: () -> Void
+        @State private var presented = false
+        public init(session: NativeDataRestoreSession, onClose: @escaping () -> Void) {
+            self.session = session; self.onClose = onClose
+        }
+        public var body: some View {
+            Button {
+                presented = true
+            } label: {
+                Text.shell("Restore local backup")
+            }
+            .accessibilityIdentifier("native.data.restore.recover")
+            .sheet(isPresented: $presented, onDismiss: finish, content: { page })
+        }
+        private var page: some View {
+            NavigationStack {
+                NativeDataRestore(session: session)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { presented = false }
+                                .accessibilityIdentifier("native.data.restore.close")
+                        }
+                    }
+            }
+        }
+        private func finish() {
+            if session.accepted != nil { onClose() }
+        }
+    }
     struct NativeDataRestore: View {
         let session: NativeDataRestoreSession
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeAutomaticBackupSession) private var automatic
+        @Environment(\.nativeFileSyncSession) private var fileSync
         @State private var selection = NativeRestoreSelection()
         @State private var name = ""
         @State private var importing = false
@@ -75,6 +108,9 @@
             .task {
                 if name.isEmpty { session.replacing = nil }
                 await session.load()
+            }
+            .task {
+                await fileSync?.load(); await automatic?.load()
             }
             .fileImporter(
                 isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false,

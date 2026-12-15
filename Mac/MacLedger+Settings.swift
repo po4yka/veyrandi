@@ -11,28 +11,22 @@ extension MacLedger {
     }
 
     func loadCurrencies() async {
-        guard let store else { return }
-        do {
-            currencies = try await store.currency.read()
-            currencyFailed = false
-        } catch { currencyFailed = true }
+        await currencySession?.load()
+    }
+
+    func refreshRates() async {
+        guard let currencySession else { return }
+        if !currencySession.hasLoaded { await currencySession.load() }
+        guard let today = SystemSurfaceDisplay.financialDay(currencySession.now(), timeZone: .current) else { return }
+        await currencySession.refreshIfOld(today: today)
     }
 
     func chooseCurrency(_ currency: Currency) async {
-        guard let store, let currencies else { return }
-        do {
-            self.currencies = try await store.currency.chooseReportingCurrency(
-                currency, expectedRevision: currencies.revision)
-            currencyFailed = false
-        } catch { currencyFailed = true }
+        await currencySession?.chooseReportingCurrency(currency)
     }
+
     func saveRate(_ fact: NativeManualRateFact) async -> Bool {
-        guard let store, let currencies else { return false }
-        do {
-            self.currencies = try await store.currency.retainManualRate(fact, expectedRevision: currencies.revision)
-            currencyFailed = false
-            return true
-        } catch { currencyFailed = true; return false }
+        await currencySession?.retainManualRate(fact) == true
     }
 
     func changeSpace(name: String, rename: Bool, space: SpaceID) async -> Bool {

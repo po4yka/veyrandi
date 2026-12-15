@@ -84,8 +84,20 @@ enum NativeImportIdentity {
             ))
     }
 
-    static func bankRow(_ file: NativeImportFile, row: String) -> UUID {
-        file.lines[row]?.bankImportRow ?? uuid([file.digest, "bank-row", row])
+    static func rowKey(_ file: NativeImportFile, row: String, account: NativeImportAccountRef?) -> String {
+        guard let transaction = file.table.transactionIDs[row], let account else { return row }
+        switch account {
+        case .existing(let unit):
+            return uuid(["ofx", unit.metadata.spaceID.rawValue.uuidString, unit.id.rawValue.uuidString, transaction])
+                .uuidString
+        case .planned(let key):
+            return uuid(["ofx-plan", key, transaction]).uuidString
+        }
+    }
+
+    static func bankRow(_ file: NativeImportFile, row: String, key: String) -> UUID {
+        if file.table.transactionIDs[row] != nil { return uuid(["bank-row", key]) }
+        return file.lines[key]?.bankImportRow ?? uuid([file.digest, "bank-row", key])
     }
 
     static func event(space: SpaceID, file: NativeImportFile, row: String, generation: Int) -> EntityID<LedgerEvent> {

@@ -10,14 +10,16 @@ public final class NativeFileSyncSession {
         let files: any NativeFileSyncAccess
         var sync: NativeFileSync { .init(files: files) }
         let stage: @Sendable (URL) async throws -> NativeRestoreFile
+        let keptBefore: @Sendable () async throws -> Date?
         public init(
             files: any NativeFileSyncAccess, stage: @escaping @Sendable (URL) async throws -> NativeRestoreFile,
             seal: @escaping @Sendable (NativeBackupRecoveryCode) async throws -> Data,
-            code: @escaping @Sendable () async throws -> NativeBackupRecoveryCode
+            code: @escaping @Sendable () async throws -> NativeBackupRecoveryCode,
+            keptBefore: @escaping @Sendable () async throws -> Date? = { nil }
         ) {
             self.files = files
             self.stage = stage
-            self.seal = seal; self.code = code
+            self.seal = seal; self.code = code; self.keptBefore = keptBefore
         }
     }
 
@@ -36,6 +38,7 @@ public final class NativeFileSyncSession {
     private let preferences: any NativeDevicePreferenceStore
     private let now: @Sendable () -> Date
     private static let folderKey = "native.fileSync.folder", stateKey = "native.fileSync.state"
+    private static let failedKey = "native.fileSync.failed"
 
     public init(
         services: Services, preferences: any NativeDevicePreferenceStore, now: @escaping @Sendable () -> Date
@@ -43,11 +46,20 @@ public final class NativeFileSyncSession {
         self.services = services; self.preferences = preferences; self.now = now
     }
 
+    public private(set) var holdsEarlierRecords = false
+    public var needsAttention: Bool {
+        failed || folderFailed || holdsEarlierRecords || status == .changedElsewhere
+    }
+
     public var fileURL: URL? { folder?.appending(path: NativeFileSync.fileName) }
 
     public func load() async {
         guard !selecting else { return }
-        guard !loaded else { await refresh(); return }
+        if !loaded { await findFolder() }
+        await refresh()
+    }
+
+    private func findFolder() async {
         let version = folderVersion
         let data = preferences.value(Data.self, forKey: Self.folderKey)
         var resolved: URL?
@@ -58,11 +70,11 @@ public final class NativeFileSyncSession {
             unresolved = true
         }
         guard !loaded, !Task.isCancelled, folderVersion == version else { return }
-        loaded = true
+        loaded = !unresolved
         folder = resolved
-        if unresolved { folderFailed = true }
+        folderFailed = unresolved
         state = preferences.value(NativeFileSyncState.self, forKey: Self.stateKey)
-        await refresh()
+        failed = preferences.value(Bool.self, forKey: Self.failedKey) ?? false
     }
 
     public func choose(_ url: URL) async {
@@ -81,7 +93,7 @@ public final class NativeFileSyncSession {
             state = nil
             status = .neverUploaded
             selecting = false
-            failed = false
+            record(failed: false)
             folderFailed = false
             await refresh()
         } catch {
@@ -99,17 +111,44 @@ public final class NativeFileSyncSession {
         folder = nil
         state = nil
         status = .neverUploaded
-        failed = false
+        record(failed: false)
         folderFailed = false
     }
 
-    public func refresh() async {
-        guard !selecting else { return }
-        guard let folder else { status = .neverUploaded; return }
+    @discardableResult public func refresh() async -> Bool {
+        guard !selecting else { return false }
+        guard let folder else { status = .neverUploaded; holdsEarlierRecords = false; return true }
         let version = folderVersion
         let previous = state
         let result = await services.sync.status(in: folder, after: previous)
-        if !Task.isCancelled, version == folderVersion, previous == state { status = result }
+        let holds = result == .upToDate ? await precedesRestore(previous) : false
+        guard !Task.isCancelled, version == folderVersion, previous == state else { return false }
+        status = result; holdsEarlierRecords = holds
+        return true
+    }
+
+    public func uploadIfDue(calendar: Calendar) async {
+        let saved = preferences.value(NativeFileSyncState.self, forKey: Self.stateKey)
+        guard !busy, NativeAutomaticBackupSchedule.isDue(at: now(), last: saved?.uploadedAt, calendar: calendar)
+        else { return }
+        guard !selecting else { return }
+        loaded = false
+        await findFolder()
+        guard await refresh(), loaded, folder != nil, status != .changedElsewhere, !holdsEarlierRecords else { return }
+        await upload()
+    }
+
+    private func precedesRestore(_ state: NativeFileSyncState?) async -> Bool {
+        guard let state else { return false }
+        do {
+            guard let boundary = try await services.keptBefore() else { return false }
+            return state.uploadedAt < boundary
+        } catch { return true }
+    }
+
+    private func record(failed: Bool) {
+        self.failed = failed
+        preferences.set(failed ? true : Bool?.none, forKey: Self.failedKey)
     }
 
     public func upload(replacing: Bool = false) async {
@@ -130,10 +169,10 @@ public final class NativeFileSyncSession {
                 sealed, to: folder, after: state, at: now(), replacing: replacing)
             state = next
             preferences.set(next, forKey: Self.stateKey)
-            failed = false
+            record(failed: false)
         } catch {
             guard version == folderVersion, !Task.isCancelled else { return }
-            failed = error as? NativeFileSyncError != .changedElsewhere
+            record(failed: error as? NativeFileSyncError != .changedElsewhere)
         }
         await refresh()
     }

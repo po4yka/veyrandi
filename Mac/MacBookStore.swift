@@ -17,6 +17,8 @@ struct MacBookStore: Sendable {
     let cloudAvailable: Bool
     let currency: SwiftDataCurrencyStore
 
+    static func currencyURL(root: URL) -> URL { root.appending(path: "currency.sqlite") }
+
     static func location() throws -> (root: URL, test: Bool) {
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -48,7 +50,7 @@ struct MacBookStore: Sendable {
         #endif
         return Self(
             root: root, deviceID: identity.deviceID, owner: owner, registry: registry, cloudAvailable: available,
-            currency: try SwiftDataCurrencyStore(storeURL: root.appending(path: "currency.sqlite")))
+            currency: try SwiftDataCurrencyStore(storeURL: currencyURL(root: root)))
     }
 
     private static var hasCloudEntitlement: Bool {

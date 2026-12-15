@@ -27,6 +27,7 @@
             let basis: CalculationReadBasis
             let instant: Date
             let records: [LedgerEvent]
+            let snapshots: [CapitalSnapshot]
         }
 
         private var restoring: Bool {
@@ -93,6 +94,7 @@
                         NativeTransactionRow(event: record)
                             .accessibilityIdentifier("native.records.review.\(record.id.rawValue.uuidString)")
                     }
+                    NativeTrashSnapshots(values: pending.snapshots)
                 } header: {
                     Text.shell("Selected records")
                 }
@@ -146,16 +148,21 @@
                             at: instant)
                     }
                 let records: [LedgerEvent]
+                let snapshots: [CapitalSnapshot]
                 switch action {
                 case .trash:
                     let ids = command.operations.reduce(into: Set<EntityID<LedgerEvent>>()) { result, operation in
-                        if case .trashEvents(let values) = operation { result.formUnion(values) }
+                        if case .trashEvents(let values, _) = operation { result.formUnion(values) }
                     }
+                    snapshots = []
                     records = book.events.filter { ids.contains($0.id) }
                 case .restore(let group):
-                    records = book.trash.first { $0.group.id == group.id }?.priorEvents ?? []
+                    let entry = book.trash.first { $0.group.id == group.id }
+                    records = entry?.priorEvents ?? []
+                    snapshots = entry?.snapshots ?? []
                 }
-                pending = .init(command: command, basis: read.basis, instant: instant, records: records)
+                pending = .init(
+                    command: command, basis: read.basis, instant: instant, records: records, snapshots: snapshots)
             } catch {
                 linkRefused = [
                     DomainValidationError.invalidState("linked record source"),

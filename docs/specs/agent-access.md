@@ -18,7 +18,7 @@ Let a local agent that the person starts on the Mac read the personal book and p
 
 ### Requirement: Local agent endpoint without a network listener
 
-The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes.
+The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes. Only a line feed SHALL end an input message.
 
 #### Scenario: Agent starts the server
 
@@ -31,6 +31,11 @@ The Mac app SHALL serve the Model Context Protocol on the standard input and out
 - **WHEN** the server writes a diagnostic message while it handles a request
 - **THEN** the message goes to standard error
 - **AND** each line of standard output is one protocol message
+
+#### Scenario: Unicode line separator in a message
+
+- **WHEN** a request holds U+2028, U+2029, or U+0085 in a text value
+- **THEN** the server reads the request as one message and replies to its identifier
 
 #### Scenario: Input closes
 
@@ -77,7 +82,7 @@ On revision 2026-07-28 each result SHALL hold a result type. The discover result
 
 ### Requirement: Grant token on each request
 
-The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason and SHALL contain no book data.
+The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason, SHALL state the cause and the next step of the person in its message, and SHALL contain no book data.
 
 #### Scenario: Valid token
 
@@ -99,6 +104,7 @@ The server SHALL authorize each request with a token from the process environmen
 
 - **WHEN** a grant expires after the first request of an agent
 - **THEN** the next request fails and names the expiry
+- **AND** the message tells the person to make a new token and connect the client again
 
 ### Requirement: A grant reaches one book
 
@@ -185,8 +191,58 @@ The report tool SHALL return period totals by category and by account that the a
 
 #### Scenario: Total not available
 
-- **WHEN** a period holds amounts in two currencies and the book holds no rate between them
+- **WHEN** a period holds amounts in two currencies and the app holds no rate between them
 - **THEN** the reply holds no combined total and states that a rate is absent
+
+### Requirement: Reports and plans use the rates of the app
+
+The report tool and the plans tool SHALL convert amounts with the rates that the Mac app holds at the time of the request, and SHALL mark a converted value as estimated. A conversion SHALL use the newest rate that is dated on or before the calculation day, also for an earlier record. When the stored rates cannot be read, the tools SHALL use no rate and SHALL still return the values that need none.
+
+#### Scenario: Two currencies with a rate
+
+- **WHEN** a period holds an amount in USD and the app holds a EUR and USD rate of an earlier date
+- **THEN** a report in EUR holds the combined total and marks it as estimated
+
+#### Scenario: Rate changed while the agent runs
+
+- **WHEN** the person turns on a rate feed while an agent is connected
+- **THEN** the next report of that agent uses the new rates
+
+#### Scenario: No rate feed
+
+- **WHEN** the person never turned on a rate feed
+- **THEN** the tools use no rate and make no rate file
+
+### Requirement: Plans come from the app calculation
+
+The plans tool SHALL return the current period of each active budget with its limit, spending, and remainder, the progress of each active goal, and the open planned payments and subscription charges of a date range. The range SHALL start today and end 30 days later when the request names no dates, and SHALL hold at most 366 days between its dates. The app SHALL calculate each value. When the app cannot calculate a value, the reply SHALL hold no number for it, SHALL state the reason, and SHALL keep the other plans.
+
+#### Scenario: Budget, goal, and payments
+
+- **WHEN** an agent requests the plans of a book with a budget, a goal, and a monthly payment
+- **THEN** the reply holds the limit, the spending, and the remainder of the current budget period
+- **AND** the reply holds the saved amount, the needed amount, and the percent of the goal
+- **AND** the reply holds each open payment of the next 30 days with its date and amount
+
+#### Scenario: Overdue payment
+
+- **WHEN** the requested range starts before today and holds a payment that the person did not make
+- **THEN** the reply holds that payment with the status overdue
+
+#### Scenario: Planned income
+
+- **WHEN** the requested range holds an occurrence of a repeating income
+- **THEN** the reply holds that occurrence with the kind income, and not the kind payment
+
+#### Scenario: Budget with an absent rate
+
+- **WHEN** the current budget period holds spending in a currency with no rate to the budget currency
+- **THEN** the reply holds no spending and no remainder for that budget and names the currency
+
+#### Scenario: Wrong date range
+
+- **WHEN** the requested range ends before it starts or is longer than 366 days
+- **THEN** the tool returns an invalid error that names both date fields
 
 ### Requirement: Record text is data
 
@@ -424,6 +480,12 @@ The Mac app SHALL show each waiting proposal with the grant name, the reason of 
 - **WHEN** the Mac window hides the book
 - **THEN** the review queue shows no proposal content
 
+#### Scenario: Replace unreadable grants with waiting proposals
+
+- **WHEN** the grant file is unreadable
+- **THEN** the proposal queue refuses access and keeps the proposals unchanged
+- **AND** after the person replaces the file, the queue rejects waiting proposals with absent grants and allows review again
+
 #### Scenario: Grant revoked with waiting proposals
 
 - **WHEN** the person revokes a grant that has waiting proposals
@@ -525,7 +587,7 @@ The server SHALL NOT return or change a credential, an encryption key, a grant, 
 
 ### Requirement: Bookkeeping guidance for the agent
 
-The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest.
+The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest. On each revision the server SHALL offer each skill file as a resource, and the instructions SHALL name the address of each file.
 
 #### Scenario: Client with the Skills extension
 
@@ -538,6 +600,12 @@ The discover and initialize replies SHALL hold instructions that state the amoun
 - **WHEN** a client that does not declare the Skills extension sends a discover request
 - **THEN** the reply holds the instructions
 - **AND** a skill list request from that client fails
+
+#### Scenario: Client on a handshake revision
+
+- **WHEN** a client that started with an initialize request lists the resources
+- **THEN** the reply holds the bookkeeping and history import files
+- **AND** a read of each file returns its full text
 
 ### Requirement: Grant page on the Mac
 
@@ -636,6 +704,25 @@ The Mac app SHALL write the grant file and each proposal file with an authentica
 - **WHEN** another process copies a signed proposal file under another identifier
 - **THEN** the copy is refused
 
+### Requirement: Agent access while the Mac is locked
+
+The agent page on the Mac SHALL have a setting that lets agents work while the screen is locked. The setting SHALL be off by default, SHALL apply to each grant of the Mac, and SHALL need the owner check of the Mac before it turns on. On a volume that supports file protection, the grant, usage, proposal, import, and operation files SHALL hold the complete protection class while the setting is off, and the complete-until-first-authentication class while it is on. A change of the setting SHALL change the class of the stored files. When a stored file cannot go back to the complete class, the setting SHALL stay on.
+
+#### Scenario: Default protection
+
+- **WHEN** the person did not change the setting and an agent makes a proposal
+- **THEN** the agent files hold the complete protection class
+
+#### Scenario: Setting turns on
+
+- **WHEN** the person turns the setting on and passes the owner check
+- **THEN** the stored agent files and each later file hold the complete-until-first-authentication class
+
+#### Scenario: Setting turns off
+
+- **WHEN** the person turns the setting off
+- **THEN** the stored agent files and each later file hold the complete protection class
+
 ### Requirement: Listed entity identity
 
 The agent SHALL use the canonical identifier for each entity kind.
@@ -647,7 +734,7 @@ The agent SHALL use the canonical identifier for each entity kind.
 
 ### Requirement: Register a Mac agent without disclosing its token in arguments
 
-The Mac connection command SHALL send the token through standard input to Veyrandi. Veyrandi SHALL store it in the device-only Keychain and give the client only a grant identifier. The Mac host SHALL use that token under the same authorization rules as a token from the environment.
+The Mac connection command SHALL send the token through standard input to Veyrandi. Veyrandi SHALL store it in the device-only Keychain and give the client only a grant identifier. The Mac host SHALL use that token under the same authorization rules as a token from the environment. For Claude Code, the command SHALL register the server for all projects of the person and SHALL replace its own user registration.
 
 #### Scenario: Connect a supported agent client
 
@@ -655,3 +742,10 @@ The Mac connection command SHALL send the token through standard input to Veyran
 - **THEN** the command registers the Mac host with the grant identifier
 - **AND** the token is absent from the client arguments and configuration
 - **AND** the host refuses later requests after the grant ends
+
+#### Scenario: Reconnect Claude Code
+
+- **WHEN** the person connects Claude Code again with a new grant
+- **THEN** the command replaces the user registration for the same app with the new grant identifier
+- **AND** if adding the new registration fails, the command tries to restore the previous registration and reports failure
+- **AND** the command leaves an unrecognized user registration unchanged

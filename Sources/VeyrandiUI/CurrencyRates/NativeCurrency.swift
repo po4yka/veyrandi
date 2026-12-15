@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    public import VeyrandiApplication
 
     private struct NativeCurrencySessionKey: EnvironmentKey {
         static let defaultValue: NativeCurrencySession? = nil

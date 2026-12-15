@@ -1467,7 +1467,7 @@ open a fresh example. Personal stores and the personal choice MUST NOT change.
 
 #### Scenario: Personal error keeps Retry
 - **WHEN** the personal records cannot open
-- **THEN** the error offers Retry and no reset
+- **THEN** the error offers Retry and no reset, and it offers Restore local backup when the registry is readable
 
 ### Requirement: Category chip order in the entry form
 

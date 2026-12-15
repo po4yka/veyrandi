@@ -1,3 +1,6 @@
+#if os(macOS) && DEBUG
+    import AppKit
+#endif
 import SwiftUI
 import Testing
 @testable import VeyrandiUI
@@ -44,6 +47,39 @@ struct OrbRenderingTests {
         #expect(narrowImage.height > wideImage.height)
         #expect(largeImage.height > wideImage.height)
     }
+
+    #if os(macOS) && DEBUG
+        @Test("A short gallery window can scroll to the last pattern and a tall one fits the full list")
+        func galleryScrolling() throws {
+            _ = NSApplication.shared
+            let host = NSHostingView(rootView: ThinkingOrbGallery())
+            let window = NSWindow(
+                contentRect: CGRect(x: 0, y: 0, width: 600, height: 240),
+                styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            defer { window.close() }
+            host.layoutSubtreeIfNeeded()
+            let scroll = try #require(scrollView(in: host))
+            let document = try #require(scroll.documentView)
+            let height = document.bounds.height
+            #expect(height >= CGFloat(ThinkingOrbState.allCases.count) * ThinkingOrbSize.regular.points)
+            #expect(height > scroll.documentVisibleRect.height)
+            document.scrollToVisible(NSRect(x: 0, y: height - 1, width: 1, height: 1))
+            #expect(scroll.documentVisibleRect.maxY >= height - 1)
+            window.setContentSize(NSSize(width: 600, height: height + 100))
+            host.layoutSubtreeIfNeeded()
+            #expect(scroll.documentVisibleRect.height >= document.bounds.height - 1)
+        }
+
+        private func scrollView(in view: NSView) -> NSScrollView? {
+            if let scroll = view as? NSScrollView { return scroll }
+            for child in view.subviews {
+                if let scroll = scrollView(in: child) { return scroll }
+            }
+            return nil
+        }
+    #endif
 
     @Test("The production catalog contains no test or development preview strings")
     func productionCatalog() {

@@ -105,6 +105,7 @@ struct NativeFirstLaunchView: View {
                 if test, !existing, !requestExample, let book = try NativeTestBook.requested() {
                     try await NativeStoreLog.step("test book seed") { try await book.seed(base) }
                 }
+                if test, existing { try Self.damageRequestedLedger(at: base.url) }
             #endif
             guard !choice, !existing, !test || requestExample else { selected = base; return }
             example = true; reachedExample = true
@@ -235,6 +236,16 @@ extension NativeFirstLaunchView {
         opening = false
         await open()
     }
+
+    #if DEBUG
+        private static func damageRequestedLedger(at url: URL) throws {
+            guard ProcessInfo.processInfo.arguments.contains("-native-test-damaged-ledger") else { return }
+            for path in [url.path + "-shm", url.path + "-wal"] where FileManager.default.fileExists(atPath: path) {
+                try FileManager.default.removeItem(atPath: path)
+            }
+            try Data(repeating: 0x5A, count: 4096).write(to: url)
+        }
+    #endif
 
     private func seededKey(_ spaceID: UUID) -> String {
         "native.overview.example-seeded.\(spaceID.uuidString)"

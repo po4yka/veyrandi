@@ -153,6 +153,22 @@ struct NativeRateFeedSessionTests {
         #expect(!session.feedFailed)
     }
 
+    @Test func aFailedSaveDoesNotRepeatTheDailyRequest() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let store = CurrencyTestStore()
+        let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
+        let today = try FinancialDate(year: 1970, month: 1, day: 1)
+        _ = try await store.saveFeed(NativeRateFeedState(feed: .nbg), expectedRevision: .initial)
+        let session = NativeCurrencySession(store: store, feeds: reader) { Date(timeIntervalSince1970: 0) }
+        await session.load()
+        await store.setFailure(true)
+        await session.refreshIfOld(today: today, calendar: calendar)
+        await session.refreshIfOld(today: today, calendar: calendar)
+        #expect(session.failed)
+        #expect(await reader.calls == 1)
+    }
+
     @Test func refreshIfOldReadsOnlyWhenTheLastCheckIsNotToday() async throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt

@@ -69,6 +69,16 @@ class SourceRangeTests(unittest.TestCase):
                 self.assertTrue(changed((probe, current)))
                 probe = current
 
+    def test_presentation_source_and_resources_select_both_apps(self):
+        previous = self.commit_file("docs/guide.md")
+        for name in ("Sources/VeyrandiPresentation/VeyrandiTypography.swift",
+                     "Sources/VeyrandiPresentation/Resources/Fonts/Geist-Regular.ttf"):
+            with self.subTest(path=name):
+                current = self.commit_file(name)
+                for inputs in (ci.MAC_BUILD_INPUTS, ci.IOS_BUILD_INPUTS):
+                    self.assertTrue(ci.inputs_changed((previous, current), inputs))
+                previous = current
+
     def test_ios_build_tracks_app_targets_modules_and_the_project_graph(self):
         changed = lambda revisions: ci.inputs_changed(revisions, ci.IOS_BUILD_INPUTS)
         self.assertTrue(changed(None))

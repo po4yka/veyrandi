@@ -41,7 +41,10 @@
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
                     }
                 } header: {
-                    Text.shell("Repeating payments").foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(
+                        found.contains(where: \.isIncome) ? "Repeating payments and income" : "Repeating payments"
+                    )
+                    .foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

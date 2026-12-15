@@ -1,6 +1,86 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ (%@)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Agents use these rates to convert amounts in reports and plans.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По этим курсам агенты пересчитывают суммы в отчётах и планах."
+          }
+        }
+      }
+    },
+    "Bank of Russia": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк России"
+          }
+        }
+      }
+    },
+    "Currency and rates": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Валюта и курсы"
+          }
+        }
+      }
+    },
+    "European Central Bank": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Европейский центральный банк"
+          }
+        }
+      }
+    },
+    "National Bank of Georgia": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Национальный банк Грузии"
+          }
+        }
+      }
+    },
+    "Once a day, Veyrandi asks %@ for its official rates. The bank sees your IP address, the app and system version and the time. No accounts, records or amounts are sent.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раз в день Veyrandi запрашивает официальные курсы у %@. Банк видит ваш IP-адрес, версию приложения и системы и время. Счета, записи и суммы не отправляются."
+          }
+        }
+      }
+    },
+    "Rate feed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источник курсов"
+          }
+        }
+      }
+    },
     "Resume expense": {
       "localizations": {
         "ru": {
@@ -1443,6 +1523,46 @@
         }
       }
     },
+    "Source: European Central Bank": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источник: Европейский центральный банк"
+          }
+        }
+      }
+    },
+    "The bank could not be reached. The last rates stay in use.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк недоступен. Используются последние курсы."
+          }
+        }
+      }
+    },
+    "The rates could not be opened.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть курсы."
+          }
+        }
+      }
+    },
+    "The rates could not be saved.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить курсы."
+          }
+        }
+      }
+    },
     "The token file cannot be read. Continue to make a new token and revoke the earlier tokens.": {
       "localizations": {
         "ru": {
@@ -1569,6 +1689,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Агент отправляет провайдеру своей модели файлы, которые вы ему даёте, и данные книги, которые он читает."
+          }
+        }
+      }
+    },
+    "Turn on": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить"
+          }
+        }
+      }
+    },
+    "Turn on %@ rates?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить курсы: %@?"
+          }
+        }
+      }
+    },
+    "Update now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить сейчас"
+          }
+        }
+      }
+    },
+    "Updated": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновлено"
+          }
+        }
+      }
+    },
+    "Work while the Mac is locked": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работать, пока Mac заблокирован"
+          }
+        }
+      }
+    },
+    "The access and review files stay readable while the screen is locked.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы доступа и проверки можно прочитать, пока экран заблокирован."
+          }
+        }
+      }
+    },
+    "let agents work while the Mac is locked": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить агентам работать, пока Mac заблокирован"
           }
         }
       }

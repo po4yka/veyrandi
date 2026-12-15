@@ -32,7 +32,7 @@ struct VeyrandiCLI {
             if arguments == ["mcp"] {
                 return try await serve(
                     book: book, token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable],
-                    lines: FileHandle.standardInput.bytes.lines,
+                    lines: NativeAgentLines(FileHandle.standardInput.bytes),
                     write: { try FileHandle.standardOutput.write(contentsOf: $0) })
             }
             let output = try await run(arguments, book: book) {

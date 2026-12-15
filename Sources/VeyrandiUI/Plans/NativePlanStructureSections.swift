@@ -170,7 +170,15 @@
 
         private func money(_ figures: NativePlanFigures) -> some View {
             Section {
-                NativePlanFigureRow(title: "Paid", value: figures.paid, id: "paid", today: today)
+                if let paid = figures.paid {
+                    NativePlanFigureRow(title: "Paid", value: paid, id: "paid", today: today)
+                } else {
+                    LabeledContent {
+                        Text.shell("Unavailable")
+                    } label: {
+                        Text.shell("Paid")
+                    }
+                }
                 if let still = figures.stillToPay {
                     NativePlanFigureRow(title: "Still to pay", value: still, id: "still", today: today)
                 }

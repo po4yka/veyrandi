@@ -51,10 +51,35 @@ public final class NativeLifeSession {
             try change(&next)
             try next.validate()
         } catch { return false }
+        return await persist { try await store.save(next, expectedRevision: current.revision) }
+    }
+
+    func savePlan(
+        _ plan: NativePlan, replacing previous: NativePlan, funding: NativePlanFundingPrepared?,
+        ledger: NativeLedgerSession, at instant: Date
+    ) async -> Bool {
+        guard let current = book, !isSaving else { return false }
+        return await persist {
+            guard plan.id == previous.id, let index = current.plans.firstIndex(of: previous) else {
+                throw DomainValidationError.conflict
+            }
+            if let funding {
+                guard let store = store as? any NativeFundedPlanStore else { throw DomainValidationError.conflict }
+                return try await ledger.saveFundedPlan(
+                    plan, revision: current.revision, funding: funding, at: instant, store: store)
+            }
+            var next = current
+            next.plans[index] = plan
+            try next.validate()
+            return try await store.save(next, expectedRevision: current.revision)
+        }
+    }
+
+    private func persist(_ write: () async throws -> NativeLifeBook) async -> Bool {
         isSaving = true
         defer { isSaving = false }
         do {
-            book = try await store.save(next, expectedRevision: current.revision)
+            book = try await write()
             failure = nil
             return true
         } catch {

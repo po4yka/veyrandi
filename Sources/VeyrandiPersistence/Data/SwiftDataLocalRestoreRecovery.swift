@@ -1,7 +1,7 @@
 public import Foundation
 import SwiftData
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
     var restoreIntentsURL: URL { root.appending(path: "restore-intents.sqlite") }
@@ -110,6 +110,15 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
             return current.receipts.map(NativeLocalRestoreLookup.accepted)
                 + current.retiredRestores.map(NativeLocalRestoreLookup.deleted)
         }
+    }
+
+    public func unopenedSpaces() async throws -> [SpaceID: Date] {
+        var spaces: [SpaceID: Date] = [:]
+        for case .accepted(let receipt) in try await restoreResults() {
+            guard let space = receipt.unopenedSpaceID else { continue }
+            spaces[space] = max(spaces[space] ?? receipt.acceptedAt, receipt.acceptedAt)
+        }
+        return spaces
     }
 
     func restorePaths(_ source: URL?) -> [URL] {

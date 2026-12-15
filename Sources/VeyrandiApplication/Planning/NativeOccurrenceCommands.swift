@@ -35,6 +35,7 @@ public struct NativeRepeatingPaymentInput: Hashable, Sendable {
     public var start: FinancialDate
     public var timeZoneIdentifier: String
     public var repeats = true
+    public var direction = ObligationDirection.payable
 
     public init(
         spaceID: SpaceID, name: String, amount: Money, isEstimate: Bool, account: ScopedReference<AccountUnit>,
@@ -57,6 +58,7 @@ public enum NativeOccurrenceCommands {
             throw DomainValidationError.conflict
         }
         try requireAccountCurrency(input, in: read.ledger)
+        try requireCategoryFits(input, in: read.ledger)
         let metadata = try RecordMetadata(spaceID: input.spaceID, createdAt: stamp.instant)
         let plan = try newPlan(input, metadata: metadata)
         return try command(plan, original: nil, action: "save", read: read, stamp: stamp)
@@ -72,7 +74,8 @@ public enum NativeOccurrenceCommands {
             terms: [.init(spaceID: input.spaceID, id: terms.recurrence.terms.id)])
         return try RepeatingPaymentPlan(
             payment: .init(
-                id: input.id, metadata: metadata, rule: .init(spaceID: input.spaceID, id: rule.id)),
+                id: input.id, metadata: metadata, direction: input.direction,
+                rule: .init(spaceID: input.spaceID, id: rule.id)),
             rule: rule, terms: [terms])
     }
 
@@ -88,6 +91,7 @@ public enum NativeOccurrenceCommands {
             schedule: recurrence.settings.schedule, missingDay: recurrence.settings.missingDay,
             start: recurrence.effective.start, timeZoneIdentifier: recurrence.settings.clock.timeZoneIdentifier)
         input.id = id
+        input.direction = plan.payment.direction
         input.repeats = recurrence.effective.start != recurrence.effective.end
         return input
     }
@@ -97,6 +101,7 @@ public enum NativeOccurrenceCommands {
     ) throws -> NativeOccurrencePrepared {
         let plan = try plan(input.id, in: read.ledger)
         try requireAccountCurrency(input, in: read.ledger)
+        try requireCategoryFits(input, in: read.ledger)
         let next = try editedPlan(input, replacing: plan, at: stamp.instant)
         return try command(next, original: plan, action: "edit", read: read, stamp: stamp)
     }
@@ -107,6 +112,9 @@ public enum NativeOccurrenceCommands {
         let current = try latest(plan)
         let old = current.recurrence.terms
         try requireNoPartPaidPayment(of: plan, from: input)
+        guard input.direction == plan.payment.direction else {
+            throw DomainValidationError.invalidValue("repeating payment direction")
+        }
         guard input.repeats || input.start == old.effective.start,
             plan.payment.lastDay.map({ input.start <= $0 }) ?? true
         else {
@@ -215,7 +223,8 @@ public enum NativeOccurrenceCommands {
             return value.recurrence.terms.id == final.recurrence.terms.id ? try ended(value, on: last) : value
         }
         let payment = try RepeatingPayment(
-            id: plan.payment.id, metadata: plan.payment.metadata, rule: plan.payment.rule, lastDay: last)
+            id: plan.payment.id, metadata: plan.payment.metadata, direction: plan.payment.direction,
+            rule: plan.payment.rule, lastDay: last)
         let next = try replacing(
             plan, payment: payment, terms: terms, overrides: plan.overrides.filter { $0.key.slot <= last })
         return try command(next, original: plan, action: "end", read: read, stamp: stamp)

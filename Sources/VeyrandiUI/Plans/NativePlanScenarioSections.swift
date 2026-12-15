@@ -9,13 +9,14 @@
         let result: NativePlanScenarioResult
         let locale: Locale
         let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             Section {
                 figure("Now", result.start, id: "start")
                 figure("Lowest balance", result.minimum, id: "minimum")
                 figure("At the end", result.end, id: "end")
-                if !result.shortfall.amount.isZero {
+                if !hidden, !result.shortfall.amount.isZero {
                     figure("Below the floor by", result.shortfall, id: "shortfall")
                 }
                 ForEach(result.points) { point in

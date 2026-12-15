@@ -26,10 +26,12 @@ extension NativeSharingService {
         } catch { throw NativeSharingError.mismatch }
     }
 
-    func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {
+    @discardableResult
+    func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws -> Bool {
         guard let kit = try await services.keys.kit(spaceID: spaceID),
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
-        else { return }
+        else { return false }
+        guard !directory.grants.isEmpty else { return true }
         let people = try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
         var departed: Set<UUID> = []
         var expired: [(id: UUID, participantID: String)] = []
@@ -42,11 +44,12 @@ extension NativeSharingService {
             if instant >= opened.expiresAt, !person.accepted { expired.append((id, opened.participantID)) }
         }
         if !departed.isEmpty { try await rotate(spaceID: spaceID, removing: departed) }
-        guard !expired.isEmpty else { return }
+        guard !expired.isEmpty else { return true }
         for item in expired { try await services.authority.removeParticipant(item.participantID, spaceID: spaceID) }
         try await updateDirectory(spaceID) { directory in
             for item in expired { directory.grants[item.id] = nil }
         }
+        return true
     }
 
     func validateTerms(

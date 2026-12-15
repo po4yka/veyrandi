@@ -16,6 +16,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dismiss) private var dismiss
         @State private var submission: NativeOccurrenceSubmission?
+        @State private var direction = ObligationDirection.payable
         @State private var name = ""
         @State private var nameDisplay = NativeRetainedNameInput()
         @State private var loadedSchedule: RecurrenceSchedule?
@@ -45,14 +46,17 @@
             ledger.book?.units.filter { $0.metadata.state.isActive || $0.id == loadedUnit } ?? []
         }
         private var categories: [VeyrandiCore.Category] {
-            ledger.book?.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income } ?? []
+            let side: CategoryApplicability = direction == .payable ? .expense : .income
+            return ledger.book?.catalog.categories.filter {
+                $0.metadata.state.isActive && [side, .both].contains($0.applicability)
+            } ?? []
         }
         private var currency: Currency? { units.first { $0.id == unitID }?.currency }
 
         private var values: [AnyHashable] {
             [
                 name, amountText, isEstimate, unitID as AnyHashable, categoryID as AnyHashable, note, frequency,
-                missingDay, startDay as AnyHashable,
+                missingDay, startDay as AnyHashable, direction,
             ]
         }
         private var dirty: Bool { loaded && initial != values }
@@ -104,17 +108,17 @@
             .task { load() }
         }
 
-        private var title: LocalizedStringKey {
-            if original != nil { return frequency == .never ? "Edit planned payment" : "Edit repeating payment" }
-            return seed == nil ? "New repeating payment" : "Planned payment"
-        }
-
         private var frequencies: [NativeRepeatFrequency] {
             seed == nil ? NativeRepeatFrequency.allCases.filter { $0 != .never } : NativeRepeatFrequency.allCases
         }
 
         @ViewBuilder private var formContent: some View {
             Section {
+                if original == nil {
+                    NativePaymentDirectionPicker(direction: $direction).onChange(of: direction) {
+                        if !categories.contains(where: { $0.id == categoryID }) { categoryID = nil }
+                    }
+                }
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focus, equals: "native.repeating.name")
                     .accessibilityIdentifier("native.repeating.name")
@@ -127,10 +131,12 @@
                 .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: currency)
                 Toggle(isOn: $isEstimate) { Text.shell("Estimated amount") }
                     .accessibilityIdentifier("native.repeating.estimate")
-                accountPicker
+                NativePaymentAccountPicker(units: units, selection: accountBinding)
                 if !hidden { categoryPicker }
             } header: {
-                Text.shell(title).font(.body.weight(.medium)).foregroundStyle(Color.primary)
+                Text.shell(
+                    direction.formTitle(editing: original != nil, seeded: seed != nil, once: frequency == .never)
+                ).font(.body.weight(.medium)).foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
                 if invalid {
                     Text.shell(failureKey).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
@@ -149,7 +155,7 @@
 
         private var dateTitle: LocalizedStringKey {
             if frequency == .never { return "Date" }
-            return original == nil ? "First payment" : "Change from"
+            return original == nil ? (direction == .receivable ? "First income" : "First payment") : "Change from"
         }
 
         private var scheduleSection: some View {
@@ -220,21 +226,6 @@
             }
         }
 
-        private var accountPicker: some View {
-            Picker(selection: accountBinding) {
-                ForEach(units, id: \.id) { unit in
-                    if unit.metadata.state.isActive {
-                        Text(verbatim: accountName(unit)).tag(Optional(unit.id))
-                    } else {
-                        Text.shell("Archived · \(accountName(unit))").tag(Optional(unit.id))
-                    }
-                }
-            } label: {
-                Text.shell("Account")
-            }
-            .accessibilityIdentifier("native.repeating.account")
-        }
-
         private var categoryPicker: some View {
             Picker(selection: $categoryID) {
                 Text.shell("No category").tag(EntityID<VeyrandiCore.Category>?.none)
@@ -265,14 +256,6 @@
                 })
         }
 
-        private func accountName(_ unit: AccountUnit) -> String {
-            guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (NativeAccountUnitLabel.textIfInBook(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
-        }
-
     }
 
     extension NativeRepeatingPaymentForm {
@@ -288,6 +271,7 @@
                 let input = NativeOccurrenceCommands.editInputIfAvailable(original, in: book),
                 let first = NativeFinancialDay.display(input.start)
             else { return }
+            direction = input.direction
             name = input.name
             amountText = LocalizedMoneyInput.text(input.amount, locale: locale)
             isEstimate = input.isEstimate
@@ -304,6 +288,7 @@
         }
 
         private func apply(_ seed: NativePlannedPaymentSeed) {
+            direction = seed.direction
             frequency = .never
             earliest = start
             if let date = NativeFinancialDay.display(seed.date) { chosenStart = max(start, date) }
@@ -358,6 +343,7 @@
                 note: note.isEmpty ? nil : note, schedule: schedule, missingDay: missingDay, start: startDay,
                 timeZoneIdentifier: loadedZone ?? TimeZone.current.identifier)
             input.repeats = frequency != .never
+            input.direction = direction
             if let original { input.id = original }
             return input
         }

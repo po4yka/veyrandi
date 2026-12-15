@@ -150,6 +150,26 @@ struct NativeAgentServerTests {
         }
     }
 
+    @Test func aRefusalMessageNamesTheCauseAndTheNextStep() async throws {
+        let cases = [
+            ("token-absent", "has no Veyrandi token", "Make a new token in Agent access"),
+            ("token-expired", "expired", "Make a new token in Agent access"),
+            ("token-revoked", "was revoked", "Make a new token in Agent access"),
+            ("token-unknown", "did not find this token", "Unlock the Mac and restart this connection"),
+            ("book-absent", "is not on this Mac", "Open the book in Veyrandi"),
+            ("book-store", "could not open its books", "restart this connection"),
+            ("usage-not-recorded", "could not record the use", "Unlock the Mac and send the request again"),
+        ]
+        for (reason, cause, step) in cases {
+            let reply = try await Self.send(
+                Self.server(refusal: reason),
+                #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{\#(Self.modern)}}"#)
+            let message = try #require(reply["error"]?["message"]?.text)
+            #expect(message.contains(cause) && message.contains(step), "\(reason)")
+            #expect(reply["error"]?["data"]?["reason"] == .string(reason))
+        }
+    }
+
     @Test func theToolListIsStableAndFollowsTheLevel() async throws {
         let line = #"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{\#(Self.modern)}}"#
         let edit = Self.server(level: .edit)

@@ -5,8 +5,13 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
-enum MacSelectionCommand {
-    case trash, change, restore
+enum MacSelectionCommand: Equatable {
+    case trash, change, restore(LedgerTrashEntry)
+
+    var snapshots: [CapitalSnapshot] {
+        if case .restore(let entry) = self { return entry.snapshots }
+        return []
+    }
 }
 
 struct MacSelectionActions: ViewModifier {
@@ -73,11 +78,15 @@ struct MacSelectionActions: ViewModifier {
                 ForEach(read.ledger.trash, id: \.group.id) { item in
                     Button {
                         review = MacSelectionReview(
-                            command: .restore, read: read, device: device,
+                            command: .restore(item), read: read, device: device,
                             ids: Set(item.priorEvents.map(\.id)))
                     } label: {
                         Text(item.group.removedAt, format: .dateTime.day().month().year().hour().minute())
-                        Text(verbatim: item.priorEvents.first?.content.note ?? "")
+                        if let note = item.priorEvents.first?.content.note {
+                            Text(verbatim: note)
+                        } else if let snapshot = item.snapshots.first {
+                            MacFinancialDateText(day: snapshot.date)
+                        }
                     }
                 }
             }.disabled(hidden || !ledger.canSave || read.ledger.trash.isEmpty)
@@ -150,7 +159,9 @@ struct MacSelectionReview: Identifiable {
         case .trash:
             let value = try NativeRecordActions.trash(
                 references, book: book, deviceID: device, operationID: operation, at: instant)
-            guard case .trashEvents(let removed) = value.operations.first else { throw DomainValidationError.conflict }
+            guard case .trashEvents(let removed, let snapshots) = value.operations.first, snapshots.isEmpty else {
+                throw DomainValidationError.conflict
+            }
             return .init(command: value, basis: read.basis, instant: instant, ids: removed)
         case .change:
             guard let change else { return nil }
@@ -158,12 +169,11 @@ struct MacSelectionReview: Identifiable {
                 change, records: references, book: book, deviceID: device, operationID: operation, at: instant)
             guard let value = plan.command else { return nil }
             return .init(command: value, basis: read.basis, instant: instant, ids: Set(plan.changed.map(\.id)))
-        case .restore:
-            guard let group = NativeRecordUndo.trashGroup(of: ids, in: book) else {
-                throw DomainValidationError.conflict
-            }
+        case .restore(let entry):
+            guard book.trash.contains(entry) else { throw DomainValidationError.conflict }
             let restore = try NativeRecordActions.restore(
-                group, book: book, deviceID: device, operationID: operation, at: instant)
+                .init(spaceID: book.spaceID, id: entry.group.id), book: book, deviceID: device,
+                operationID: operation, at: instant)
             return .init(command: restore, basis: read.basis, instant: instant, ids: ids)
         }
     }
@@ -183,21 +193,7 @@ struct MacChangeReview: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.body.weight(.medium))
             if review.command == .change { choices }
-            if let action {
-                LabeledContent("Records to change", value: action.ids.count.formatted())
-                let omitted = review.ids.subtracting(action.ids).count
-                if omitted > 0 { LabeledContent("Unchanged", value: omitted.formatted()) }
-                let book = review.read.ledger
-                let names = MacJournalNames(book)
-                List(book.events.filter { action.ids.contains($0.id) }, id: \.id) { event in
-                    let row = MacTransaction(event, book: book, names: names)
-                    HStack {
-                        Text(verbatim: row.title)
-                        Spacer()
-                        MacTransactionAmounts(row: row)
-                    }
-                }.frame(minHeight: 100, maxHeight: 240)
-            }
+            if let action { changes(action) }
             if unavailable || ledger.read?.basis != review.read.basis {
                 Text("The records could not be changed. Check the current book.")
             }
@@ -221,6 +217,35 @@ struct MacChangeReview: View {
                 action = try review.prepare(next)
                 unavailable = action == nil && next != nil
             } catch { action = nil; unavailable = true }
+        }
+    }
+
+    private func changes(_ action: MacRecordHistory.Action) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            let snapshots = review.command.snapshots
+            LabeledContent("Records to change", value: (action.ids.count + snapshots.count).formatted())
+            let omitted = review.ids.subtracting(action.ids).count
+            if omitted > 0 { LabeledContent("Unchanged", value: omitted.formatted()) }
+            let book = review.read.ledger
+            let names = MacJournalNames(book)
+            List {
+                ForEach(book.events.filter { action.ids.contains($0.id) }, id: \.id) { event in
+                    let row = MacTransaction(event, book: book, names: names)
+                    HStack {
+                        Text(verbatim: row.title)
+                        Spacer()
+                        MacTransactionAmounts(row: row)
+                    }
+                }
+                ForEach(snapshots, id: \.id) { snapshot in
+                    HStack {
+                        Text("Net worth")
+                        MacFinancialDateText(day: snapshot.date)
+                        Spacer()
+                        LumenMoneyText(money: snapshot.netWorth, size: .row, estimated: snapshot.estimates.netWorth)
+                    }
+                }
+            }.frame(minHeight: 100, maxHeight: 240)
         }
     }
 

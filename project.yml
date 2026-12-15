@@ -80,6 +80,7 @@ targets:
       - App/NativeNotificationComposition.swift
       - App/SystemSurfaces/SystemSurfacePreferenceStore.swift
       - App/NativePersonalSyncComposition.swift
+      - App/NativeRateFeedComposition.swift
       - App/NativeSyncSyntheticScene.swift
       - App/SystemSurfaces/Intents/BudgetRemainingIntent.swift
       - App/SystemSurfaces/Intents/CategorySpendingIntent.swift

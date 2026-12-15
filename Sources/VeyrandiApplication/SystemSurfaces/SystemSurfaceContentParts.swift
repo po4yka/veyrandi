@@ -120,6 +120,7 @@ struct SystemSurfaceContentParts {
     func upcoming() throws -> SystemSurfaceUpcoming {
         let book = read.ledger
         let items = overview.upcoming.compactMap { item -> SystemSurfaceUpcoming.Item? in
+            guard !item.isScheduledIncome else { return nil }
             var amount = item.amount
             var units: Set<EntityID<AccountUnit>> = []
             if let id = item.eventID {

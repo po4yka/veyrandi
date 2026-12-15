@@ -12,6 +12,8 @@ paths:
   - App/NativeSyncComposition.swift
   - App/NativePersonalSyncComposition.swift
   - App/NativeAutomaticBackupComposition.swift
+  - App/NativeDeviceServices.swift
+  - App/NativeOpenFailure.swift
   - App/NativeBackgroundSync.swift
   - Mac/MacBookSyncView.swift
   - Mac/MacSyncCareView.swift
@@ -159,6 +161,15 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 #### Scenario: Key that arrives later
 - **WHEN** the key of epoch 7 arrives after the token moved on
 - **THEN** the next sync reads the record and counts no unreadable record
+
+#### Scenario: A member leaves before another owner device syncs
+- **WHEN** a member leaves a shared book and the next sync starts on an owner device that joined with the recovery kit and has no access record
+- **THEN** that device removes the grant and rotates the key before it uploads any waiting command
+
+#### Scenario: Missing key after a member removal
+- **WHEN** the directory names a newer epoch and the editor cannot open its key or the grant lacks it
+- **THEN** the command stays on the device and no command goes to the shared book under an older key
+- **AND** after the key becomes available the command uploads once under the current key
 
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
@@ -431,6 +442,51 @@ The local registry SHALL accept book selection only from a review that fixes the
 - **THEN** the validation app uses local ad hoc signing with its own application identifier, without a signing team or paid account
 - **AND** the same device-only, nonsynchronizing Keychain implementation protects the original preparation across relaunch
 - **AND** an unsigned compiler build remains a separate compilation check and cannot prove Keychain operation
+
+### Requirement: Restore when the selected space cannot open
+
+When the registry and the device settings are readable and the selected space cannot open, the failure screen SHALL offer Restore local backup together with Retry. The restore SHALL use the same recovery code, review, and confirmation as a restore from Settings. It SHALL bind its authority to the exact registry basis, because it cannot read the selected ledger. Only the failure screen SHALL permit this authority, and acceptance SHALL check that the space still cannot open. The restore SHALL create a new private space, select it, and keep the files that cannot open without a change. The receipt SHALL name the space that could not open.
+
+#### Scenario: The selected ledger is damaged
+
+- **WHEN** the selected ledger cannot open and the person restores a backup from the failure screen
+- **THEN** the restored space opens, the damaged file keeps its exact bytes, and the registry keeps both spaces
+
+#### Scenario: The registry changes before acceptance
+
+- **WHEN** the registry basis changes after the review of such a restore
+- **THEN** the restore is rejected and no space is added
+
+#### Scenario: Later backups and transfers
+
+- **WHEN** a space that such a receipt names still cannot open
+- **THEN** a new backup and the list of transfer spaces omit it, and the other spaces continue to work
+- **AND** the local backups from before that restore stay in addition to the last seven
+- **AND** the automatic run keeps the folder file from before that restore until the person uploads a new one
+
+#### Scenario: Another space cannot open
+
+- **WHEN** a space that no such receipt names cannot open
+- **THEN** a new backup fails, reports the failure, and keeps the earlier backups
+
+### Requirement: Nightly copy in the file sync folder
+
+When Automatic backup is on and the person chose a file sync folder, the automatic run SHALL also update the encrypted file in that folder, at most one time after each 03:00. A failed local backup SHALL stop the copy. A file that changed elsewhere SHALL stay as it is. A file that is missing from the folder SHALL be written again. The Backup group SHALL report a file that the run could not update, also after a restart, until a copy succeeds. When Automatic backup is off, only the person starts a copy.
+
+#### Scenario: The copy is due
+
+- **WHEN** the automatic run starts after 03:00 and the folder has the file that this device wrote before 03:00
+- **THEN** the file holds the current encrypted records and shows the new upload date
+
+#### Scenario: The folder copy fails after the local backup
+
+- **WHEN** the local backup is saved and the folder cannot be written
+- **THEN** the local backup stays, the failure is reported, and the next automatic run tries the copy again
+
+#### Scenario: Another device changed the file
+
+- **WHEN** the file in the folder is not the file that this device wrote
+- **THEN** the automatic run does not write it, and the person selects Restore or Replace
 
 ### Requirement: Responsive file sync
 
@@ -789,6 +845,12 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 - **WHEN** the removal stops after the new zone was written and before its key record was written
 - **THEN** no other device can enter the new copy, and the next sync of the removing device completes the removal with the same kit and the same devices
 
+#### Scenario: Interrupted update of the deletion target
+- **WHEN** the removing device saves the new sync state but cannot save the new copy generation for deletion
+- **THEN** the removal stays pending until the original account saves the new target, even if the sync state already names the new zone
+- **AND** while the key write or its recovery is pending, a request to delete the cloud copy waits without deleting the local book
+- **AND** deleting the copy after the removal deletes the new zone before the device confirms deletion
+
 #### Scenario: Lost reply
 - **WHEN** the write of the key record into the new zone succeeds and the removing device does not get the reply
 - **THEN** its next sync finds that key record in the new zone and completes the removal without a second copy
@@ -800,6 +862,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 #### Scenario: No deletion after step 6 started
 - **WHEN** the removing device started the write of the key record into the new zone, and the person then turns sync off or installs the app again while that key record is not in the zone
 - **THEN** the device does not delete the new zone, offers no Cancel, writes the key record again, and completes the removal
+
+#### Scenario: Sync off while the key record cannot be saved
+- **WHEN** the person turns sync off after step 6 starts and all attempts to write the key record fail
+- **THEN** the device keeps the pending removal and the request to turn sync off without entering the unfinished copy
+- **AND** the next successful sync completes the removal and turns sync off, and the remaining devices can join with the same kit
 
 #### Scenario: New zone deleted after step 6 started
 - **WHEN** removed device B deletes the new zone after the removing device started the write of its key record

@@ -71,8 +71,11 @@
                 let groups = Self.groups(agenda.groups, adding: chosen)
                 if !groups.isEmpty {
                     Section {
-                        Text.shell("Planned payments are not paid yet")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
+                        Text.shell(
+                            NativePlannedText.pendingCaption(
+                                onlyIncome: groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
+                        )
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
                         groups: groups, showsSingleTotal: false, today: today, focus: $focusedDay

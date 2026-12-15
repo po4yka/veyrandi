@@ -38,7 +38,7 @@ extension NativeImportEvaluation {
 
     func repeatPlans(_ rows: [NativeImportRow]) -> [NativeImportRepeatPlan] {
         zip(sheet.rows.indices, rows).compactMap { index, row in
-            guard row.state == .ready, !row.isIncome, row.transfer == nil,
+            guard row.state == .ready, row.transfer == nil,
                 let cadence = NativeImportRepeat(word: cell(.repeat, index))
             else { return nil }
             let name = [cell(.payee, index), cell(.note, index), cell(.category, index)]
@@ -109,6 +109,7 @@ extension NativeImportCommand {
                 note: nil, schedule: try proposal.cadence.schedule(row: date), missingDay: .lastValidDay, start: start,
                 timeZoneIdentifier: timeZone.identifier)
             input.id = id("repeat", row.id)
+            input.direction = row.isIncome ? .receivable : .payable
             let plan = try NativeOccurrenceCommands.newPlan(
                 input, metadata: metadata, rule: id("rule", row.id), terms: id("terms", row.id))
             return .repeatingPayment(plan)

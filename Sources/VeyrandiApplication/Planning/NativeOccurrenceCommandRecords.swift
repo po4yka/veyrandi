@@ -15,10 +15,12 @@ extension NativeOccurrenceCommands {
         try amount.requirePositive()
         try amount.requireEntryPrecision()
         let metadata = try RecordMetadata(spaceID: book.spaceID, createdAt: stamp.instant)
-        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: amount)
+        let direction = plan.payment.direction
+        let component = try EventComponent(metadata: metadata, purpose: direction.purpose, amount: amount)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         let movement = try AccountMovement(
-            metadata: metadata, component: reference, unit: unit, amount: amount.negated())
+            metadata: metadata, component: reference, unit: unit,
+            amount: direction == .payable ? amount.negated() : amount)
         let splits = try terms.category.map {
             [try ClassificationSplit(metadata: metadata, component: reference, amount: amount, category: $0)]
         }
@@ -78,6 +80,15 @@ extension NativeOccurrenceCommands {
             throw DomainValidationError.missingReference("repeating payment account")
         }
         try input.amount.require(currency: unit.currency)
+    }
+
+    static func requireCategoryFits(_ input: NativeRepeatingPaymentInput, in book: LedgerBook) throws {
+        guard let id = input.category?.id, let category = book.catalog.categories.first(where: { $0.id == id })
+        else { return }
+        let side: TransferDirection = input.direction == .payable ? .outgoing : .incoming
+        guard category.applicability.permits(input.direction.purpose, direction: side) else {
+            throw DomainValidationError.invalidValue("repeating payment category")
+        }
     }
 
     static func plan(_ id: EntityID<RepeatingPayment>, in book: LedgerBook) throws -> RepeatingPaymentPlan {

@@ -33,7 +33,7 @@ extension SwiftDataLocalDataRegistry {
                 review, binding: staging.binding, owned: &owned)
             let receipt = try NativeLocalRestoreReceipt(
                 operationID: review.operationID, canonicalDigest: digest, acceptedAt: instant,
-                destinations: review.destinations)
+                destinations: review.destinations, unopenedSpaceID: source.unopenedSpaceID)
             let next = try restoredRegistry(retained.value.read, destinations: review.destinations)
             let value = NativeLocalRegistryContents(
                 read: next, receipts: retained.value.receipts + [receipt], selections: retained.value.selections,

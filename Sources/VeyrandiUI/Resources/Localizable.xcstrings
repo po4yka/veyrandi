@@ -1,6 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A restore makes a new space from a backup. The files that cannot be opened stay on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A restore makes a new space from a backup. The files that cannot be opened stay on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление создаёт новое пространство из резервной копии. Файлы, которые не удалось открыть, остаются на этом устройстве."
+          }
+        }
+      }
+    },
+    "Approve this income?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve this income?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить этот доход?"
+          }
+        }
+      }
+    },
+    "Automatic backup updates this file every night." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic backup updates this file every night."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
+    "Change this income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change this income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить этот доход"
+          }
+        }
+      }
+    },
     "Current book" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +80,325 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текущая книга"
+          }
+        }
+      }
+    },
+    "Edit planned income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit planned income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить запланированный доход"
+          }
+        }
+      }
+    },
+    "Edit repeating income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit repeating income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить повторяющийся доход"
+          }
+        }
+      }
+    },
+    "First income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Income approved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income approved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход подтверждён"
+          }
+        }
+      }
+    },
+    "New repeating income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New repeating income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый повторяющийся доход"
+          }
+        }
+      }
+    },
+    "New repeating payment or income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New repeating payment or income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый платёж или доход"
+          }
+        }
+      }
+    },
+    "Next income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий доход"
+          }
+        }
+      }
+    },
+    "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию выключено, копии зашифрованы. Последние 7 хранятся на этом устройстве. Папка из раздела «Синхронизация через файл» получает копию."
+          }
+        }
+      }
+    },
+    "Planned income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированный доход"
+          }
+        }
+      }
+    },
+    "Planned income is not received yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned income is not received yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированные доходы ещё не получены"
+          }
+        }
+      }
+    },
+    "Planned, not received" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned, not received"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланировано, не получено"
+          }
+        }
+      }
+    },
+    "Repeating income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeating income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторяющийся доход"
+          }
+        }
+      }
+    },
+    "Repeating payments and income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeating payments and income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторяющиеся платежи и доходы"
+          }
+        }
+      }
+    },
+    "Restore this income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore this income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть этот доход"
+          }
+        }
+      }
+    },
+    "Scheduled payments and income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled payments and income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированные платежи и доходы"
+          }
+        }
+      }
+    },
+    "Skip this income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip this income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить этот доход"
+          }
+        }
+      }
+    },
+    "The file in the folder was not updated. Open File sync." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file in the folder was not updated. Open File sync."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл в папке не обновлён. Откройте раздел «Синхронизация через файл»."
+          }
+        }
+      }
+    },
+    "This file has the records from before the restore. Upload now replaces it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has the records from before the restore. Upload now replaces it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле записи, сделанные до восстановления. «Загрузить сейчас» заменит его."
+          }
+        }
+      }
+    },
+    "Turn on Automatic backup to update this file every night." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Automatic backup to update this file every night."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите автоматическую копию, чтобы этот файл обновлялся каждую ночь."
           }
         }
       }
@@ -6129,25 +6514,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежа"
+                  "value" : "%lld в плане"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежей"
+                  "value" : "%lld в плане"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платёж"
+                  "value" : "%lld в плане"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежа"
+                  "value" : "%lld в плане"
                 }
               }
             }
@@ -30458,23 +30843,6 @@
         }
       }
     },
-    "Last payment day" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last payment day"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последний день платежей"
-          }
-        }
-      }
-    },
     "Last price" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -37869,22 +38237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По умолчанию выключено. В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
-          }
-        }
-      }
-    },
-    "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По умолчанию выключено. Автоматическая копия зашифрована и остаётся на этом устройстве. Хранятся последние 7."
           }
         }
       }

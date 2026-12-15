@@ -13,13 +13,18 @@ struct NativeLocalRestoreSource {
         self.root = root
         self.owner = owner
         switch review.authority {
-        case .emptyRegistry: url = nil
+        case .emptyRegistry, .unopenedBook: url = nil
         case .selectedBook(let source):
             guard let book = review.registry.books.first(where: { $0.spaceID == source.spaceID }) else {
                 throw DomainValidationError.scopeMismatch
             }
             url = book.ledgerURL(in: root)
         }
+    }
+
+    var unopenedSpaceID: SpaceID? {
+        guard case .unopenedBook = review.authority else { return nil }
+        return review.registry.selectedSpaceID
     }
 
     func requireRegistry(_ current: NativeLocalRegistryContents) throws {
@@ -37,6 +42,10 @@ struct NativeLocalRestoreSource {
             guard url == nil, current.basis.storeID == expected.storeID, current.basis.principal == expected.principal
             else { throw DomainValidationError.conflict }
             return current.basis == expected && current.books.isEmpty && current.selectedSpaceID == nil
+        case .unopenedBook(let expected):
+            guard current.basis.storeID == expected.storeID, current.basis.principal == expected.principal
+            else { throw DomainValidationError.conflict }
+            return current.basis == expected
         }
     }
 
@@ -50,7 +59,7 @@ struct NativeLocalRestoreSource {
             guard try read(current, expected: basis).storeGeneration >= basis.storeGeneration else {
                 throw DomainValidationError.conflict
             }
-        case .emptyRegistry:
+        case .emptyRegistry, .unopenedBook:
             _ = try matches(current)
         }
     }

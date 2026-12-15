@@ -35,6 +35,10 @@ enum MacAgentFiles {
         return NativeAutomationKeychain.device.seal
     }
 
+    static func lockedAccess(root: URL) -> NativeAgentLockedAccess {
+        NativeAgentLockedAccess(folder: root.appending(path: "Automation"))
+    }
+
     static func imports(root: URL) -> NativeHistoryImportStore {
         NativeHistoryImportStore(
             folder: root.appending(path: "Automation").appending(path: "Imports"),
@@ -84,8 +88,8 @@ enum MacAgentMode {
             server = refusing("book-store")
         }
         do {
-            for try await line in FileHandle.standardInput.bytes.lines where !line.isEmpty {
-                if let reply = await server.handle(Data(line.utf8)) {
+            for try await line in NativeAgentLines(FileHandle.standardInput.bytes) where !line.isEmpty {
+                if let reply = await server.handle(line) {
                     do { try FileHandle.standardOutput.write(contentsOf: reply + Data("\n".utf8)) } catch { return }
                 }
             }
@@ -141,7 +145,8 @@ enum MacAgentMode {
                     throw DomainValidationError.invalidValue("financial date")
                 }
                 return day
-            }, now: Date.init, changed: { MacAgentSignal.post() })
+            }, now: Date.init, rates: { await NativeAgentRates.stored(at: MacBookStore.currencyURL(root: root)) },
+            changed: { MacAgentSignal.post() })
         return NativeAgentServer(
             version: version, instructions: NativeAgentGuidance.instructions,
             skills: [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport],

@@ -16,7 +16,7 @@
 
         private var lifeTime: (shown: String, spoken: String)? {
             guard let totals, let today else { return nil }
-            let parts = items.filter { $0.kind != .recorded }.compactMap { item in
+            let parts = items.filter(\.isScheduledPayment).compactMap { item in
                 item.amount.map { (amount: $0, date: min(item.date, today)) }
             }
             let money = FigureEntry.sign(of: totals.map { ExactRational($0.amount) })
@@ -28,7 +28,7 @@
         }
 
         var body: some View {
-            if items.contains(where: { $0.kind != .recorded }) {
+            if items.contains(where: \.isScheduledPayment) {
                 VStack(alignment: .leading, spacing: 4) {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline) {

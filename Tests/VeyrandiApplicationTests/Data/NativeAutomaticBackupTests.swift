@@ -72,6 +72,36 @@ struct NativeAutomaticBackupTests {
         #expect(try await service.settings().lastBackup == date(11, 10))
     }
 
+    @Test("An automatic run copies outside the device, also after a kept backup, and never while the switch is off")
+    func copiesOutside() async throws {
+        let copies = AutomaticBackupTestCopies()
+        let service = NativeAutomaticBackupService(
+            store: AutomaticBackupTestStore(), seal: AutomaticBackupTestSeal.seal, copyOutside: { await copies.add() })
+        _ = try await service.runIfDue(at: date(11, 4), calendar: calendar)
+        #expect(await copies.total == 0)
+        try await service.setEnabled(true)
+        #expect(try await service.runIfDue(at: date(11, 4), calendar: calendar))
+        #expect(try await service.runIfDue(at: date(11, 5), calendar: calendar) == false)
+        #expect(await copies.total == 2)
+        let failing = NativeAutomaticBackupService(
+            store: AutomaticBackupTestStore(), seal: { _ in throw AutomaticBackupTestSeal.Failure() },
+            copyOutside: { await copies.add() })
+        try await failing.setEnabled(true)
+        await #expect(throws: AutomaticBackupTestSeal.Failure.self) {
+            _ = try await failing.runIfDue(at: date(11, 4), calendar: calendar)
+        }
+        #expect(await copies.total == 2)
+    }
+
+    @Test("Backups from before a restore of a space that could not open stay beyond the newest seven")
+    func keepsBackupsBeforeARestore() async throws {
+        let store = AutomaticBackupTestStore(), boundary = date(3, 0)
+        let service = NativeAutomaticBackupService(
+            store: store, seal: AutomaticBackupTestSeal.seal, keptBefore: { boundary })
+        for day in 1...12 { _ = try await service.backUpNow(at: date(day, 4)) }
+        #expect(await store.backups().map(\.createdAt) == ((6...12).reversed() + [2, 1]).map { date($0, 4) })
+    }
+
     @Test("A switch turned off during a backup stays off")
     func switchChangedDuringBackupStays() async throws {
         let store = AutomaticBackupTestStore()
@@ -86,6 +116,11 @@ struct NativeAutomaticBackupTests {
         #expect(settings.enabled == false)
         #expect(settings.lastBackup == date(11, 4))
     }
+}
+
+actor AutomaticBackupTestCopies {
+    private(set) var total = 0
+    func add() { total += 1 }
 }
 
 enum AutomaticBackupTestSeal {

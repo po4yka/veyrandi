@@ -130,7 +130,10 @@ extension NativeHistoryImportStore {
         let space = book.spaceID.rawValue.uuidString
         let base = [space, content.header.id.uuidString, "capital"]
         let saved = Set(book.capital.snapshots.map(\.id.rawValue))
-        let pending = content.capital.filter { !saved.contains(uuid(base + [$0.date])) }
+        let pending = content.capital.filter {
+            !saved.contains(
+                NativeImportCommand.capitalID(space: book.spaceID, importID: content.header.id, key: $0.date))
+        }
         guard !pending.isEmpty else { return nil }
         let operations: [LedgerCommandOperation] = try pending.map { value in
             guard let date = NativeAgentValue.day(value.date) else {
@@ -140,7 +143,10 @@ extension NativeHistoryImportStore {
             let money = { (text: String?) throws -> Money? in try text.map { try Money($0, currency: currency) } }
             return .capitalSnapshot(
                 try CapitalSnapshot(
-                    id: EntityID(uuid(base + [value.date])),
+                    id: EntityID(
+                        NativeImportCommand.capitalID(
+                            space: book.spaceID, importID: content.header.id,
+                            key: NativePersonalAPIRecords.dateText(date))),
                     metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: date,
                     origin: .imported, currency: currency, assets: try money(value.assets),
                     liabilities: try money(value.liabilities), netWorth: try money(value.netWorth), estimates: .exact))
@@ -150,18 +156,14 @@ extension NativeHistoryImportStore {
         }
         let digest = hex(base + figures)
         return try LedgerCommand(
-            identity: .init(operationID: uuid(base + ["operation"]), payloadDigest: digest), operations: operations,
+            identity: .init(
+                operationID: NativeImportCommand.capitalID(
+                    space: book.spaceID, importID: content.header.id, key: "operation"), payloadDigest: digest),
+            operations: operations,
             authorDeviceID: device, detailedHistory: true)
     }
 
     private static func hex(_ parts: [String]) -> String {
         SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8)).map { String(format: "%02x", $0) }.joined()
-    }
-
-    private static func uuid(_ parts: [String]) -> UUID {
-        var bytes = Array(SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8)).prefix(16))
-        bytes[6] = (bytes[6] & 0x0F) | 0x50
-        bytes[8] = (bytes[8] & 0x3F) | 0x80
-        return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress) as UUID }
     }
 }

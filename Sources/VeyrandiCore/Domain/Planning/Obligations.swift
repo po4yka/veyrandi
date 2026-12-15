@@ -1,5 +1,7 @@
 public enum ObligationDirection: String, Hashable, Sendable {
     case payable, receivable
+
+    public var purpose: ComponentPurpose { self == .payable ? .expense : .income }
 }
 
 public enum ObligationOwner: Hashable, Sendable {

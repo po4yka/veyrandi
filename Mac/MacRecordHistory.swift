@@ -34,13 +34,18 @@ final class MacRecordHistory {
             let command: LedgerCommand
             let instant = Date()
             if let group = NativeRecordUndo.trashGroup(of: ids, in: book) {
+                guard book.trash.contains(where: { $0.group.id == group.id && $0.snapshots.isEmpty }) else {
+                    throw DomainValidationError.conflict
+                }
                 command = try NativeRecordActions.restore(
                     group, book: book, deviceID: device, operationID: UUID(), at: instant)
             } else if prior.isEmpty || prior.allSatisfy({ !$0.metadata.state.isActive }) {
                 command = try NativeRecordActions.trash(
                     ids.map { .init(spaceID: book.spaceID, id: $0) }, book: book,
                     deviceID: device, operationID: UUID(), at: instant)
-                guard case .trashEvents(let removed) = command.operations.first, removed == ids else {
+                guard case .trashEvents(let removed, let snapshots) = command.operations.first,
+                    removed == ids, snapshots.isEmpty
+                else {
                     throw DomainValidationError.conflict
                 }
             } else {
@@ -114,6 +119,11 @@ final class MacRecordHistory {
         applying = true
         defer { applying = false }
         guard await commit(action, ledger: ledger), let accepted = ledger.read?.ledger else { return false }
+        if case .restore(let group) = action.command.operations.first,
+            book.trash.contains(where: { $0.group.id == group && !$0.snapshots.isEmpty })
+        {
+            return true
+        }
         let step = Step(
             store: action.basis.storeID, prior: action.ids.compactMap { book.event(id: $0) },
             expected: action.ids.compactMap { accepted.event(id: $0) })

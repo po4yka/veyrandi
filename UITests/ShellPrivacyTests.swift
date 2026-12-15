@@ -68,7 +68,7 @@ final class ShellPrivacyTests: XCTestCase {
             expected.append(("native.budget.new", "Set a budget"))
             expected.append(("native.budget.cash.new", "New cash budget"))
             expected.append(("native.subscription.new", "Add subscription"))
-            expected.append(("native.repeating.new", "New repeating payment"))
+            expected.append(("native.repeating.new", "New repeating payment or income"))
             expected.append(("native.goal.new", "New goal"))
             expected.append(("native.planning.more.purchase", "New purchase"))
             expected.append(("native.planning.more.expense", "New expense or event"))

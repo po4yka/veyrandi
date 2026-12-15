@@ -3,10 +3,6 @@ import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
 
-let fxEventDeadline: Duration = .seconds(30)
-
-func fxPollPause() async { try? await Task.sleep(for: .milliseconds(1)) }
-
 actor GatedProvider: FXRateProvider {
     nonisolated let source: FXSource
     private let table: FXTable
@@ -77,12 +73,10 @@ actor GatedProvider: FXRateProvider {
 
 @Suite(.timeLimit(.minutes(1)))
 struct FXCoalescingTests {
-    func waitForWaiters(
-        _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = fxEventDeadline
-    ) async -> Int {
-        let end = ContinuousClock.now.advanced(by: deadline)
-        while await service.waiterCount(for: query) < count, ContinuousClock.now < end { await fxPollPause() }
-        return await service.waiterCount(for: query)
+    func startRead(
+        _ service: isolated FXRateService, _ query: FXQuery, asOf day: FinancialDate
+    ) -> Task<FXRead, any Error> {
+        Task.immediate { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
     }
 
     func service(_ provider: GatedProvider) throws -> FXRateService {
@@ -96,10 +90,10 @@ struct FXCoalescingTests {
         let day = try FXCacheTests.day()
         async let first = service.read(query, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(1) == 1)
-        async let second = service.read(query, asOf: day, policy: FXReadPolicy())
-        #expect(await waitForWaiters(service, query, count: 2) == 2)
+        let second = await startRead(service, query, asOf: day)
+        #expect(await service.waiterCount(for: query) == 2)
         await provider.open()
-        let (one, two) = try await (first, second)
+        let (one, two) = try await (first, second.value)
         #expect(one.origin == .network && two.origin == .network)
         #expect(one.table == two.table)
         #expect(await provider.callCount == 1)
@@ -113,10 +107,10 @@ struct FXCoalescingTests {
         let wide = try FXCacheTests.query(["USD", "GEL", "EUR"])
         async let first = service.read(narrow, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(1) == 1)
-        async let second = service.read(wide, asOf: day, policy: FXReadPolicy())
-        #expect(await waitForWaiters(service, narrow, count: 2) == 2)
+        let second = await startRead(service, wide, asOf: day)
+        #expect(await service.waiterCount(for: narrow) == 2)
         await provider.open()
-        let (one, two) = try await (first, second)
+        let (one, two) = try await (first, second.value)
         #expect(one.missingCurrencies.isEmpty)
         #expect(two.missingCurrencies == ["EUR"])
         #expect(await provider.callCount == 1)
@@ -148,8 +142,8 @@ struct FXCoalescingTests {
         let day = try FXCacheTests.day()
         let first = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
         #expect(await provider.waitForCalls(1) == 1)
-        let second = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
-        #expect(await waitForWaiters(service, query, count: 2) == 2)
+        let second = await startRead(service, query, asOf: day)
+        #expect(await service.waiterCount(for: query) == 2)
         let (finished, done) = AsyncStream<Void>.makeStream()
         let watcher = Task {
             _ = await first.result
@@ -157,7 +151,7 @@ struct FXCoalescingTests {
         }
         first.cancel()
         for await _ in finished {}
-        #expect(await waitForWaiters(service, query, count: 1) == 1)
+        #expect(await service.waiterCount(for: query) == 1)
         #expect(await provider.sawCancellation == false)
         await provider.open()
         await watcher.value
@@ -175,8 +169,8 @@ struct FXCoalescingTests {
         let day = try FXCacheTests.day()
         let first = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
         #expect(await provider.waitForCalls(1) == 1)
-        let second = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
-        #expect(await waitForWaiters(service, query, count: 2) == 2)
+        let second = await startRead(service, query, asOf: day)
+        #expect(await service.waiterCount(for: query) == 2)
         first.cancel()
         second.cancel()
         #expect(await provider.waitForCancellation())

@@ -47,6 +47,9 @@ struct VeyrandiMacApp: App {
                 .environment(\.amountsHidden, amountsHidden)
                 .modifier(MacDisplayStyle(display: ledger.display))
                 .frame(minWidth: 720, minHeight: 510)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    Task { await ledger.refreshRates() }
+                }
         }
         .defaultSize(width: 1180, height: 760)
         .commands { MacBookCommands(hidden: $hidden, amountsHidden: $amountsHidden) }

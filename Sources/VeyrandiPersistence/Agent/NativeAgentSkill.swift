@@ -27,7 +27,9 @@ public struct NativeAgentSkill: Sendable {
         ]
     }
 
-    var resource: NativeAgentJSON { ["uri": .string(uri), "name": .string(name), "mimeType": "text/markdown"] }
+    var resource: NativeAgentJSON {
+        ["uri": .string(uri), "name": .string(name), "description": .string(summary), "mimeType": "text/markdown"]
+    }
 
     var contents: NativeAgentJSON { ["uri": .string(uri), "mimeType": "text/markdown", "text": .string(text)] }
 }

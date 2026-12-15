@@ -17,8 +17,9 @@ final class MacLedger {
     var lifeFailed = false
     var dashboard: NativeOverviewState?
     var dashboardFailed = false
-    var currencies: NativeCurrencyPreferences?
-    var currencyFailed = false
+    private(set) var currencySession: NativeCurrencySession?
+    var currencies: NativeCurrencyPreferences? { currencySession?.value }
+    var currencyFailed: Bool { currencySession?.failed == true }
     let entries = MacWindowEntries()
     let display = MacDisplay()
     let reminders = MacReminders()
@@ -73,7 +74,7 @@ final class MacLedger {
             let store = try await MacBookStore.open()
             self.store = store
             await display.load(store.root)
-            await loadCurrencies()
+            currencySession = await NativeRateFeedComposition.session(store.currency)
             try await load(try await store.registry.read(), from: store)
         } catch { openFailed = true }
     }

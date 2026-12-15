@@ -27,7 +27,7 @@
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .upcoming)) {
                         OverviewSectionTitle(key: "Upcoming")
                     }
-                    if snapshot.upcoming.contains(where: { $0.kind != .recorded }) {
+                    if snapshot.upcoming.contains(where: \.isScheduledPayment) {
                         NativeOverviewUpcomingSummary(
                             items: snapshot.upcoming, today: ledger.financialDay(referenceDate), size: .card,
                             scope: "Next 14 days")
@@ -76,7 +76,10 @@
                         NativeOverviewUpcomingRow(item: $0)
                     }
                 } header: {
-                    Text.shell("Scheduled payments").foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(
+                        snapshot.upcoming.contains(where: \.isScheduledIncome)
+                            ? "Scheduled payments and income" : "Scheduled payments"
+                    ).foregroundStyle(Lumen.secondaryInk)
                 }
                 Section {
                     Text.shell("Recorded future operations are already included in the ledger.")
@@ -146,8 +149,11 @@
                 rowLayout {
                     descriptiveText
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated, time: lifeTime)
-                        .layoutPriority(1)
+                    LumenMoneyText(
+                        money: item.amount, size: .row, signed: item.isScheduledIncome, estimated: item.isEstimated,
+                        time: lifeTime
+                    )
+                    .layoutPriority(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -171,9 +177,11 @@
 
         private var descriptiveText: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
-                    .font(.body.weight(.medium)).foregroundStyle(.primary)
-                    .lineLimit(textSize.isAccessibilitySize ? nil : 2)
+                Text(
+                    verbatim: hidden ? Localizer(locale: locale)(item.isScheduledIncome ? "Income" : "Payment") : title
+                )
+                .font(.body.weight(.medium)).foregroundStyle(.primary)
+                .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
                         when

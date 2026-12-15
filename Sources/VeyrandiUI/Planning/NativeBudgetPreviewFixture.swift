@@ -161,7 +161,8 @@
             let rule = try RecurrenceRule(
                 metadata: metadata, name: "Rent", terms: [.init(spaceID: space, id: terms.id)])
             return try RepeatingPaymentPlan(
-                payment: .init(metadata: metadata, rule: .init(spaceID: space, id: rule.id)), rule: rule,
+                payment: .init(metadata: metadata, direction: .payable, rule: .init(spaceID: space, id: rule.id)),
+                rule: rule,
                 terms: [
                     .init(
                         recurrence: .init(terms: terms, anchor: start), amount: amount, isEstimate: false,

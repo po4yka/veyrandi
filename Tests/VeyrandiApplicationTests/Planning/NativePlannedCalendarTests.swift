@@ -83,6 +83,16 @@ struct NativePlannedCalendarTests {
         #expect(!groups[0].hasGap)
     }
 
+    @Test func incomeHasItsOwnTotalAndNeverReducesThePayments() throws {
+        let day = try fixture.day(2026, 10, 1)
+        let salary = NativePlannedItem(
+            source: .payment(plan: .init(), slot: day), name: "Salary", date: day, amount: try fixture.money("900"),
+            isEstimate: false, status: .planned, isIncome: true)
+        let group = try NativePlannedDay(date: day, items: [try item("A", day, "4"), salary])
+        #expect(group.totals == [try fixture.money("4")])
+        #expect(group.income == [try fixture.money("900")])
+    }
+
     @Test func aChargeWithNoPriceIsAGapAndNotAZero() throws {
         let day = try fixture.day(2026, 10, 1)
         let groups = try NativePlannedCalendar.groups([try item("A", day, "4"), try item("Unpriced", day, nil)])

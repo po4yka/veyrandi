@@ -17,6 +17,7 @@ extension NativeAppView {
             try await mount(accepted, registry: registry, configuration: configuration)
         } catch {
             NativeStoreLog.failure("book open", error)
+            dataRestore?.selectedBookFailed = true
             failed = true
         }
     }

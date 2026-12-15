@@ -63,7 +63,7 @@ MAC_BUILD_INPUTS = (
     "Sources/VeyrandiUI/Preferences/NativeInterfaceSession.swift",
     "Sources/VeyrandiUI/Preferences/NativeNotificationEditor.swift",
     "Sources/VeyrandiUI/Preferences/NativeNotificationSession.swift",
-    "App/NativeNotificationComposition.swift",
+    "App/NativeNotificationComposition.swift", "App/NativeRateFeedComposition.swift",
     "App/SystemSurfaces/SystemSurfacePreferenceStore.swift",
     "Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift",
     "Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift",

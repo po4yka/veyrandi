@@ -53,8 +53,8 @@ struct MacEntryRecovery: View {
             ForEach(event.components, id: \.id) { component in
                 MacMoneyText(money: component.amount)
             }
-        case .trashEvents(let records):
-            LabeledContent("Move to Trash", value: records.count.formatted())
+        case .trashEvents(let records, let snapshots):
+            LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted())
         case .repeatingPayment(let plan):
             Text(verbatim: plan.rule.name)
             if let terms = plan.currentTerms {

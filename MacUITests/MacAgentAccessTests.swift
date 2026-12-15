@@ -47,6 +47,7 @@ final class MacAgentAccessTests: XCTestCase {
         let window = openBook(app, book: book)
         let token = makeEditGrant(in: window, app: app)
         window.buttons["Done"].click()
+        XCTAssertTrue(window.buttons["Done"].waitForNonExistence(timeout: 5))
         app.menuBars.menuBarItems["File"].click()
         app.menuItems["Close"].click()
         XCTAssertTrue(window.waitForNonExistence(timeout: 5))
@@ -210,6 +211,9 @@ extension MacAgentAccessTests {
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.click()
         picker.menuItems[name].click()
+        let selected = window.popUpButtons.matching(
+            NSPredicate(format: "identifier == %@ AND value == %@ AND enabled == YES", "bookPicker", name))
+        XCTAssertTrue(selected.firstMatch.waitForExistence(timeout: 10))
     }
 
     private func queueFault(_ action: String, book: String) throws {

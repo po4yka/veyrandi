@@ -20,6 +20,7 @@ public struct NativeOccurrencePayment: Hashable, Sendable {
 
 public struct NativeOccurrence: Hashable, Sendable, Identifiable {
     public let plan: EntityID<RepeatingPayment>
+    public let direction: ObligationDirection
     public let key: OccurrenceKey
     public let name: String
     public let dueDate: FinancialDate
@@ -35,6 +36,7 @@ public struct NativeOccurrence: Hashable, Sendable, Identifiable {
     public var id: String { "\(plan.rawValue.uuidString)-\(slot.year)-\(slot.month)-\(slot.day)" }
 
     public let unlinked: Money
+    public var isIncome: Bool { direction == .receivable }
 
     public var remaining: Money {
         switch status {
@@ -68,6 +70,7 @@ public struct NativeRepeatingPaymentRow: Hashable, Sendable, Identifiable {
     public let current: RepeatingPaymentTerms
     public var id: EntityID<RepeatingPayment> { plan.payment.id }
     public var name: String { plan.rule.name }
+    public var isIncome: Bool { plan.payment.direction == .receivable }
     public var isOnce: Bool { current.recurrence.terms.effective.start == current.recurrence.terms.effective.end }
 }
 
@@ -143,7 +146,9 @@ public enum NativeOccurrenceAgenda {
         for event in book.events where event.metadata.state.hasFinancialEffect && !used.contains(event.id) {
             guard abs(event.dates.financialDate.days(to: occurrence.dueDate)) <= 45 else { continue }
             for component in event.components
-            where component.purpose == .expense && component.amount.currency == occurrence.amount.currency {
+            where component.purpose == occurrence.direction.purpose
+                && component.amount.currency == occurrence.amount.currency
+            {
                 let free = try component.amount.subtracting(
                     RepeatingPaymentPlan.usedAmount(of: component, event: event, in: plans))
                 guard free.amount > .zero else { continue }
@@ -275,8 +280,8 @@ public enum NativeOccurrenceAgenda {
         let uncovered = try payments.reduce(amount) { try $0.subtracting($1.amount) }
         let unlinked = uncovered.isPositive ? uncovered : Money(.zero, currency: amount.currency)
         return .init(
-            plan: plan.payment.id, key: slot.key, name: plan.rule.name, dueDate: due, amount: amount,
-            isEstimate: terms.isEstimate, account: terms.account, category: terms.category,
+            plan: plan.payment.id, direction: plan.payment.direction, key: slot.key, name: plan.rule.name, dueDate: due,
+            amount: amount, isEstimate: terms.isEstimate, account: terms.account, category: terms.category,
             status: status, payments: payments,
             clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf,
             unlinked: unlinked)
@@ -307,7 +312,7 @@ extension NativeOccurrenceAgenda {
         switch occurrence?.outcome {
         case .actual(let reference):
             guard let event = index.liveEvents[reference.id],
-                let component = event.components.first(where: { $0.purpose == .expense })
+                let component = event.components.first(where: { $0.purpose == plan.payment.direction.purpose })
             else { return [] }
             return [
                 .init(
