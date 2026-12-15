@@ -20,7 +20,7 @@ struct MacOverview: View {
 
     private var visible: [DashboardBlock] {
         let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
-        return entries.filter { !$0.hidden && $0.kind.macTitle != nil }
+        return NativeLongevityOverview.shown(entries, available: ledger.hasDayCount).filter { !$0.hidden }
     }
 
     var body: some View {
@@ -40,6 +40,11 @@ struct MacOverview: View {
                 Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
             }
         }.navigationTitle("Overview")
+            .task(id: report.request.today) {
+                guard ledger.isPersonalBook else { return }
+                await ledger.longevity.load(root: ledger.store?.root)
+                await ledger.longevity.session?.refresh(now: Date())
+            }
             .toolbar {
                 Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
                     .disabled(!ledger.canSave || ledger.dashboard == nil)
@@ -53,11 +58,23 @@ struct MacOverview: View {
     @ViewBuilder private func card(_ kind: DashboardBlockKind) -> some View {
         switch kind {
         case .cashFlow: MacCashFlow(report: report, ledger: ledger, showRecords: showRecords)
+        case .dayCount: dayCount
+        case .insights: MacWorkInsight(ledger: ledger, report: report)
         case .accounts: accounts
-        case .week: if !empty { week }
+        case .week: weekly
         case .topSpending: if !empty { categories(snapshot.week.categories, title: "Top spending") }
         case .categories: if !empty { categories(report.categories, title: "Categories") }
         default: capitalCard(kind)
+        }
+    }
+
+    @ViewBuilder private var weekly: some View { if !empty { week } }
+
+    @ViewBuilder private var dayCount: some View {
+        if let session = ledger.longevity.session {
+            MacBlock("Life-time estimate") {
+                if hidden { Text("Amounts hidden") } else { MacLifeRange(session: session) }
+            }
         }
     }
 

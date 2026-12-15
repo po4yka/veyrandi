@@ -13,6 +13,9 @@ final class MacLedger {
     private(set) var canWrite = false
     private(set) var attachments: SwiftDataAttachmentStore?
     var attachmentRevision = UUID()
+    let longevity = MacLongevity()
+    var life: MacLife?
+    var lifeFailed = false
     var dashboard: NativeOverviewState?
     var dashboardFailed = false
     var currencies: NativeCurrencyPreferences?
@@ -86,6 +89,8 @@ final class MacLedger {
         imports = []
         proposalReadFailed = false
         entrySession = MacEntrySession(mount: mount, deviceID: store.deviceID)
+        life = nil
+        lifeFailed = false
         dashboard = nil
         dashboardFailed = false
         attachments = mount.attachments

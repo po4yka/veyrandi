@@ -61,6 +61,7 @@ targets:
       - Sources/VeyrandiUI/Capture/NativeCaptureSession.swift
       - Sources/VeyrandiUI/Capture/NativeCaptureSession+Reading.swift
       - Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift
+      - Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift
       - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift

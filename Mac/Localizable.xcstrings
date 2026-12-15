@@ -9044,6 +9044,606 @@
           }
         }
       }
+    },
+    "All hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все часы"
+          }
+        }
+      }
+    },
+    "Birth year": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Год рождения"
+          }
+        }
+      }
+    },
+    "Calculated": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата расчёта"
+          }
+        }
+      }
+    },
+    "Check the cost, pay, hours and exchange rates.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте стоимость, оплату, часы и курсы валют."
+          }
+        }
+      }
+    },
+    "Cohort": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По поколению"
+          }
+        }
+      }
+    },
+    "Combined": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общая"
+          }
+        }
+      }
+    },
+    "Cost": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расход"
+          }
+        }
+      }
+    },
+    "Country of residence": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страна проживания"
+          }
+        }
+      }
+    },
+    "Delete profile": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить профиль"
+          }
+        }
+      }
+    },
+    "Delete the life-time profile?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить профиль времени жизни?"
+          }
+        }
+      }
+    },
+    "Edit work equivalent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить расчёт в рабочих часах"
+          }
+        }
+      }
+    },
+    "Enter a birth year that gives an age from 0 to 110.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите год рождения, при котором возраст от 0 до 110 лет."
+          }
+        }
+      }
+    },
+    "Enter a price": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ввести цену"
+          }
+        }
+      }
+    },
+    "Female": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Женская"
+          }
+        }
+      }
+    },
+    "Free hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свободные часы"
+          }
+        }
+      }
+    },
+    "Gross pay": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплата до удержаний"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокий"
+          }
+        }
+      }
+    },
+    "Hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часы"
+          }
+        }
+      }
+    },
+    "Hours of work": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочие часы"
+          }
+        }
+      }
+    },
+    "Insight": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наблюдение"
+          }
+        }
+      }
+    },
+    "Life table": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таблица смертности"
+          }
+        }
+      }
+    },
+    "Life-time estimate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка времени жизни"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Низкий"
+          }
+        }
+      }
+    },
+    "Male": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мужская"
+          }
+        }
+      }
+    },
+    "Median": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиана"
+          }
+        }
+      }
+    },
+    "Median years remaining": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиана оставшихся лет"
+          }
+        }
+      }
+    },
+    "Model estimate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модельная оценка"
+          }
+        }
+      }
+    },
+    "Mortality": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смертность"
+          }
+        }
+      }
+    },
+    "Net pay": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чистая оплата"
+          }
+        }
+      }
+    },
+    "Paid hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплаченные часы"
+          }
+        }
+      }
+    },
+    "Pay": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплата"
+          }
+        }
+      }
+    },
+    "Purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупка"
+          }
+        }
+      }
+    },
+    "Purchase price": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стоимость покупки"
+          }
+        }
+      }
+    },
+    "Purchase record": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись о покупке"
+          }
+        }
+      }
+    },
+    "Reference hours from pay terms": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Норма часов из условий оплаты"
+          }
+        }
+      }
+    },
+    "Remove the work equivalent?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить расчёт в рабочих часах?"
+          }
+        }
+      }
+    },
+    "Select a country.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите страну."
+          }
+        }
+      }
+    },
+    "Select a life table of this country.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите таблицу этой страны."
+          }
+        }
+      }
+    },
+    "Set up work equivalent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рассчитать рабочие часы"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
+          }
+        }
+      }
+    },
+    "Share of pay": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля заработка"
+          }
+        }
+      }
+    },
+    "Shifts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смены"
+          }
+        }
+      }
+    },
+    "Show amounts to view the estimate.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покажите суммы, чтобы увидеть оценку."
+          }
+        }
+      }
+    },
+    "Show day count": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать число дней"
+          }
+        }
+      }
+    },
+    "The book changed. Close this window and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга изменилась. Закройте это окно и повторите попытку."
+          }
+        }
+      }
+    },
+    "The profile stays on this Mac. You can remove it at any time.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль хранится на этом Mac. Его можно удалить в любой момент."
+          }
+        }
+      }
+    },
+    "The profile was not saved.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль не сохранён."
+          }
+        }
+      }
+    },
+    "The range describes a population. Individual lifetimes vary.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диапазон рассчитан для группы людей. У каждого человека продолжительность жизни своя."
+          }
+        }
+      }
+    },
+    "Time base": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основа расчёта времени"
+          }
+        }
+      }
+    },
+    "United Nations": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ООН"
+          }
+        }
+      }
+    },
+    "Use jobs": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать данные о работе"
+          }
+        }
+      }
+    },
+    "Waking hours": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часы бодрствования"
+          }
+        }
+      }
+    },
+    "Work equivalent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В рабочих часах"
+          }
+        }
+      }
+    },
+    "Reference year": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Год данных"
+          }
+        }
+      }
+    },
+    "Share of remaining free time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля оставшегося свободного времени"
+          }
+        }
+      }
+    },
+    "Share of remaining healthy years": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля оставшихся здоровых лет"
+          }
+        }
+      }
+    },
+    "Share of remaining life time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля оставшегося времени жизни"
+          }
+        }
+      }
+    },
+    "Share of remaining waking time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доля оставшегося времени бодрствования"
+          }
+        }
+      }
+    },
+    "The life table gives the 10th, 50th and 90th percentiles for people of the same age.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таблица смертности показывает 10-й, 50-й и 90-й процентили для людей одного возраста."
+          }
+        }
+      }
+    },
+    "This group estimate gives no medical advice or personal forecast.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Групповая оценка не заменяет медицинскую консультацию и не предсказывает срок жизни конкретного человека."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

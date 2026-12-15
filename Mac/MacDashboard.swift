@@ -5,6 +5,7 @@ import VeyrandiPersistence
 
 extension MacLedger {
     func loadDashboard() async {
+        if life != nil || lifeFailed { await loadLife() }
         guard let read, let repository, let store, let book = books.first(where: { $0.spaceID == read.basis.spaceID })
         else { return }
         let scope = NativeOverviewScope(ownerID: read.basis.principal, spaceID: read.basis.spaceID)
@@ -73,7 +74,7 @@ struct MacDashboardEditor: View {
     @State private var saving = false
 
     private var available: [DashboardBlockKind] {
-        DashboardBlockKind.allCases.filter { kind in
+        NativeLongevityOverview.addable(DashboardBlockKind.allCases, available: ledger.hasDayCount).filter { kind in
             kind.macTitle != nil && !draft.contains { $0.kind == kind }
         }
     }
@@ -83,7 +84,10 @@ struct MacDashboardEditor: View {
             Text("Customize Overview").font(.body.weight(.medium))
             List {
                 ForEach(draft, id: \.kind) { item in
-                    if let label = item.kind.macTitle { row(item, label: label) }
+                    if let label = item.kind.macTitle {
+                        row(item, label: label)
+                            .disabled(item.kind == .dayCount && !ledger.hasDayCount)
+                    }
                 }.onMove { indices, destination in draft.move(fromOffsets: indices, toOffset: destination) }
             }.disabled(saving)
             if failed || ledger.dashboard?.revision != initial.revision {
@@ -175,7 +179,8 @@ extension DashboardBlockKind {
         case .capital: "Capital"
         case .debt: "Debts"
         case .context: "Trips"
-        case .insights, .dayCount: nil
+        case .insights: "Insight"
+        case .dayCount: "Life-time estimate"
         }
     }
 }

@@ -53,6 +53,7 @@ MAC_BUILD_INPUTS = (
     "App/SystemSurfaces/Intents", "App/SystemSurfaces/AppIntents.xcstrings", "App/SystemSurfaces/AppShortcuts.xcstrings",
     "Widgets", "Sources/VeyrandiPresentation", "Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift",
     "Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift", "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
+    "Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift",
     "Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift",
     "Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift",
     "Sources/VeyrandiUI/Capture/NativeCaptureServices.swift", "Sources/VeyrandiUI/Capture/NativeCaptureSession.swift",

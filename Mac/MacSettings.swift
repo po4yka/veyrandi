@@ -12,7 +12,7 @@ struct MacSettings: View {
     @State private var active = false
     @State private var page = Page.home
 
-    private enum Page { case home, sync, agents, rates, catalog }
+    private enum Page { case home, sync, agents, rates, catalog, longevity }
     private var covered: Bool { !active || hidden }
 
     var body: some View {
@@ -23,7 +23,10 @@ struct MacSettings: View {
                 case .home:
                     MacPreferences(
                         ledger: ledger, mask: $mask, sync: { page = .sync },
-                        agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog })
+                        agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog },
+                        longevity: { page = .longevity })
+                case .longevity:
+                    MacLongevitySettings(ledger: ledger) { page = .home }
                 case .catalog:
                     MacCatalog(ledger: ledger, use: nil) { page = .home }
                 case .sync:
@@ -79,6 +82,7 @@ private struct MacPreferences: View {
     let agents: () -> Void
     let rates: () -> Void
     let catalog: () -> Void
+    let longevity: () -> Void
     @State private var defaults: NativeEntryDefaults?
     @State private var failed = false
     @State private var name = ""
@@ -110,6 +114,7 @@ private struct MacPreferences: View {
                 }
                 Button("Sync and backup", action: sync)
                 Button("Currencies and rates", action: rates)
+                if ledger.isPersonalBook { Button("Life-time estimate", action: longevity) }
             }
             Section("Connections") {
                 if MacShortcutPublisher.isAvailable {

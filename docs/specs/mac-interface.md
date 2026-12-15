@@ -543,3 +543,24 @@ The Mac SHALL keep both settings off by default. Shortcuts SHALL read the curren
 - **WHEN** a person selects an indexed section with no editor open
 - **THEN** the app opens that section without changing books
 - **AND** an identifier with a book or record suffix has no effect
+
+### Requirement: Time in the Overview
+
+The Mac SHALL use the book's work comparison and the personal jobs to show the earning time of a purchase. Only the personal space can show a life-time estimate. Its profile SHALL stay in local protected storage outside each book.
+
+#### Scenario: A price in work hours
+
+- **WHEN** the person enters a cost of 120 and net pay of 200 for ten hours in the same currency
+- **THEN** the preview and the saved block show six hours of work
+- **AND** hiding amounts hides the name and result, and the account balance stays unchanged after relaunch
+
+#### Scenario: The personal estimate is available
+
+- **WHEN** a person saves a valid life-table profile in Settings
+- **THEN** Overview can show the group range, median and optional day count
+- **AND** the work comparison can show its share of remaining time for the chosen time base
+
+#### Scenario: The profile is absent
+
+- **WHEN** a person deletes the profile or opens another space
+- **THEN** the Mac shows no life-time estimate or life-time share in Overview
