@@ -962,6 +962,14 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 - **WHEN** a plan completion input has exactly 10,000 costs
 - **THEN** evaluation completes
 
+### Requirement: Start a plan from a template
+Both template selectors SHALL create a fresh plan with the template kind, renewed cost identities and all template fields.
+
+#### Scenario: Replace a priced template
+- **WHEN** the person switches from a priced template to one without an estimate
+- **THEN** the earlier estimate and all unrelated fields clear
+- **AND** a purchase with only a delivery fee uses the fee currency
+
 ### Requirement: Plan currency selection
 A currency change SHALL clear the affected price, fees, estimate range or stage amount before further input.
 

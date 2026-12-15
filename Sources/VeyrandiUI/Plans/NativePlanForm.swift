@@ -25,32 +25,32 @@
         @State var confidence: NativePlanConfidence?
         @State var priority: NativePlanPriority
         @State var template: UUID?
+        @State var templatePlan: NativePlan?
         @State var error: LocalizedStringKey?
         @AccessibilityFocusState var errorFocused: Bool
 
         init(route: NativePlanFormRoute, locale: Locale) {
             self.route = route
             let plan = route.copy ?? route.original
-            let fields = plan.flatMap { NativePlanPurchase(reading: $0) }
+            let entry = NativePlanEntry(plan)
+            let fields = entry.purchase
             func text(_ value: Money?) -> String { value.map { NativePlanText.input($0, locale: locale) } ?? "" }
             _name = State(initialValue: plan?.name ?? "")
             _kind = State(initialValue: plan?.kind ?? (route.purchase ? .purchase : .event))
             _target = State(initialValue: plan?.targetDate)
-            _amount = State(initialValue: text(fields.map { $0.price } ?? plan?.estimate))
-            _currency = State(
-                initialValue: fields?.price?.currency ?? fields?.fees?.currency ?? plan?.estimate?.currency)
+            _amount = State(initialValue: text(entry.amount))
+            _currency = State(initialValue: entry.currency)
             _category = State(initialValue: plan?.category)
             _note = State(initialValue: plan?.note ?? "")
             _quantity = State(initialValue: fields?.quantity ?? 1)
-            _priceUnknown = State(
-                initialValue: plan != nil && (fields.map { $0.price == nil } ?? (plan?.estimate == nil)))
+            _priceUnknown = State(initialValue: plan != nil && entry.amount == nil)
             _fees = State(initialValue: text(fields?.fees))
             _feesIncluded = State(initialValue: fields?.feesIncluded ?? false)
             _confidence = State(initialValue: plan?.quote.confidence)
             _priority = State(initialValue: plan?.priority ?? .normal)
         }
 
-        var editable: NativePlan? { route.copy ?? route.original }
+        var editable: NativePlan? { route.copy ?? route.original ?? templatePlan }
 
         var purchaseForm: Bool {
             kind == .purchase && (editable.map { $0.costs.isEmpty || NativePlanPurchase(reading: $0) != nil } ?? true)

@@ -45,26 +45,27 @@
         }
 
         func apply(_ template: NativePlanTemplate?) {
-            guard let template else { return }
-            name = template.name
-            category = template.category
-            priority = template.priority
-            note = template.note ?? ""
-            let plan = NativePlan(
-                name: template.name, kind: template.kind, estimate: template.estimate, costs: template.costs,
-                createdAt: .distantPast, updatedAt: .distantPast)
-            if let fields = NativePlanPurchase(reading: plan) {
-                quantity = fields.quantity
-                priceUnknown = fields.price == nil
-                amount = fields.price.map { NativePlanText.input($0, locale: locale) } ?? ""
-                fees = fields.fees.map { NativePlanText.input($0, locale: locale) } ?? ""
-                feesIncluded = fields.feesIncluded
-                currency = fields.price?.currency ?? currency
-            } else if let estimate = template.estimate {
-                amount = NativePlanText.input(estimate, locale: locale)
-                currency = estimate.currency
-                priceUnknown = false
+            let plan = template.flatMap { NativePlanTemplates.created(from: $0, at: ledger.now()) }
+            guard template == nil || plan != nil else {
+                error = Self.couldNotSave
+                return
             }
+            let entry = NativePlanEntry(plan)
+            templatePlan = plan
+            name = plan?.name ?? ""
+            kind = plan?.kind ?? (route.purchase ? .purchase : .event)
+            target = plan?.targetDate
+            category = plan?.category
+            priority = plan?.priority ?? .normal
+            confidence = plan?.quote.confidence
+            note = plan?.note ?? ""
+            quantity = entry.purchase?.quantity ?? 1
+            priceUnknown = plan != nil && entry.amount == nil
+            amount = entry.amount.map { NativePlanText.input($0, locale: locale) } ?? ""
+            fees = entry.purchase?.fees.map { NativePlanText.input($0, locale: locale) } ?? ""
+            feesIncluded = entry.purchase?.feesIncluded ?? false
+            currency = entry.currency ?? ledger.book?.units.first { $0.metadata.state.isActive }?.currency
+            error = nil
         }
 
         func money(_ text: String) throws -> Money? {

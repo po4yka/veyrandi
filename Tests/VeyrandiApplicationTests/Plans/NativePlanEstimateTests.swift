@@ -116,6 +116,29 @@ struct NativePlanEstimateTests {
         #expect(started.costs[0].id != template.costs[0].id)
     }
 
+    @Test func replacingATemplateRebuildsTheEntryIncludingUnknownPricesAndFees() throws {
+        let priced = NativePlanTemplate(name: "Trip", kind: .event, estimate: try eur("100"))
+        let repair = NativePlanTemplate(
+            name: "Repair", kind: .repair,
+            costs: [.init(name: "Parts", price: nil), .init(name: "Labour", price: try eur("40"))])
+        let delivery = try Money("5", currency: .usd)
+        let purchase = NativePlanTemplate(
+            name: "Desk", kind: .purchase,
+            costs: try NativePlanPurchase(quantity: 2, fees: delivery).costs(name: "Desk"))
+        var entry = NativePlanEntry(try NativePlanTemplates.plan(from: priced, at: start))
+        #expect(try entry.amount == eur("100"))
+        entry = NativePlanEntry(try NativePlanTemplates.plan(from: repair, at: start))
+        #expect(entry.amount == nil)
+        #expect(entry.plan?.kind == .repair)
+        #expect(entry.plan?.costs.map(\.name) == ["Parts", "Labour"])
+        #expect(entry.plan?.costs.first?.id != repair.costs.first?.id)
+        entry = NativePlanEntry(try NativePlanTemplates.plan(from: purchase, at: start))
+        #expect(entry.amount == nil)
+        #expect(entry.purchase?.quantity == 2)
+        #expect(entry.currency == .usd)
+        #expect(entry.purchase?.fees == delivery)
+    }
+
     @Test func aDuplicateKeepsTheSelectedOptionAndTheFormKeepsFeesAndTheItem() throws {
         var plan = try laptop()
         plan.estimate = nil
