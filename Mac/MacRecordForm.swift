@@ -9,6 +9,7 @@ struct MacRecordForm: View {
     let book: LedgerBook
     let units: [AccountUnit]
     let finish: (Bool, NativeEntryKind?) -> Void
+    @State private var capture: MacCaptureStart?
     @State private var discard = false
     @FocusState private var editingAmount: Bool
     @Environment(\.amountsHidden) private var hidden
@@ -21,6 +22,11 @@ struct MacRecordForm: View {
                         Text("Show amounts to edit this record.")
                     } else {
                         Group {
+                            if draft.original == nil && draft.planPayment == nil {
+                                Button("Add from receipt, document or text…", systemImage: "doc.text.viewfinder") {
+                                    capture = MacCaptureStart(file: nil)
+                                }.accessibilityIdentifier("captureEntry")
+                            }
                             fields(draft)
                             details(draft)
                         }
@@ -44,6 +50,17 @@ struct MacRecordForm: View {
             }
             .disabled(entry.busy)
             .onAppear { editingAmount = true }
+            .sheet(item: $capture) { request in
+                MacCapture(ledger: ledger, source: entry.ledger, start: request, account: draft.source?.id)
+            }
+            .dropDestination(
+                for: URL.self,
+                isEnabled: !hidden && draft.original == nil && draft.planPayment == nil && draft.prepared == nil
+                    && ledger.canSave && !entry.busy
+            ) { urls, _ in
+                guard urls.count == 1, let url = urls.first, url.isFileURL else { return }
+                capture = MacCaptureStart(file: url)
+            }
             .confirmationDialog("Discard this record?", isPresented: $discard) {
                 Button("Discard", role: .destructive) { cancel() }
                 Button("Keep editing", role: .cancel) {}

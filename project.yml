@@ -57,6 +57,10 @@ targets:
       - Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift
       - Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift
       - Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureServices.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession+Reading.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift
       - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift

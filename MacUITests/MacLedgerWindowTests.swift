@@ -43,6 +43,27 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(toggle.waitForNonExistence(timeout: 6))
     }
 
+    func testClosingTextCaptureBeforeAnalysisKeepsTheBookUnchanged() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Add from receipt, document or text…"].click()
+        let analyze = app.buttons["analyzeCapture"]
+        XCTAssertTrue(analyze.waitForExistence(timeout: 8))
+        XCTAssertFalse(analyze.isEnabled)
+        let text = app.textViews["captureText"]
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        text.click()
+        text.typeText("12")
+        XCTAssertTrue(analyze.isEnabled)
+        app.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(analyze.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testExpenseAcrossWindowsAndRelaunch() {
         let app = launchBook()
         let overview = app.windows[app.windows.firstMatch.identifier]

@@ -267,6 +267,20 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person selects a protected contribution for release or reversal
 - **THEN** review requires confirmation, reversal requires a reason, and any recorded transfer stays in the book
 
+### Requirement: Capture from a file or text
+
+The Mac app SHALL accept receipt images, PDF and text documents in the book window or the entry form. The File menu SHALL open the same review for an editable book with accounts. A person can also enter text. Recognition and extraction SHALL run on the Mac. The review SHALL show the source, account, candidate fields, uncertain values and possible duplicates. It SHALL provide an explicit choice to retain the cropped receipt image. Only Save selected can add a record or a plan.
+
+#### Scenario: Review a receipt
+
+- **WHEN** a person drops an image on the entry form, selects the receipt area and starts recognition
+- **THEN** the review shows the image, recognized text and editable candidates without changing the book or replacing the open draft
+
+#### Scenario: Pay or plan a bill
+
+- **WHEN** a document contains an unpaid invoice
+- **THEN** the person must plan a payment or confirm payment before the item can be saved
+
 ### Requirement: Attachments in the record inspector
 
 The inspector SHALL use the attachment store of the selected book for active records. A person can select a photo or PDF in the file panel. The stored item SHALL meet the 10 MB limit. The preview SHALL stay inside the app and hide its content when the app is inactive or amounts are hidden.

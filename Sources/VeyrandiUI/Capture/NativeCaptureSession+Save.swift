@@ -1,6 +1,7 @@
 public import Foundation
 import VeyrandiApplication
 public import VeyrandiCore
+import VeyrandiPresentation
 
 extension NativeCaptureSession {
     public func save(today: FinancialDate, locale: Locale) async {
@@ -22,7 +23,7 @@ extension NativeCaptureSession {
         guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
             let prepared = draft.prepared
         else { return false }
-        if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: ledger.instant(nil)) {
+        if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: ledger.now()) {
             switch await release(prepared.command, basis: prepared.basis) {
             case .saved: break
             case .kept: failure = .save; return false
@@ -58,14 +59,14 @@ extension NativeCaptureSession {
                     card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier)
                 let made = try NativeOccurrenceCommands.save(
                     input, read: read,
-                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.instant(nil)))
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now()))
                 plans[card.id] = made
                 prepared = made
             } catch {
                 failure = .unsaved; return false
             }
         }
-        if await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: ledger.instant(nil)) {
+        if await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: ledger.now()) {
             switch await release(prepared.command, basis: prepared.expectedBasis) {
             case .saved: break
             case .kept: failure = .planSave; return false
@@ -86,7 +87,7 @@ extension NativeCaptureSession {
             var (draft, amounts) = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale)
             draft.overviewTripID = tripID
             draft.prepared = try NativeEntryPreparation.prepare(
-                draft, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: ledger.instant(nil))
+                draft, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: ledger.now())
             try await ledger.saveDraft(draft)
             reviewed[card.id] = draft
             return draft
@@ -118,7 +119,7 @@ extension NativeCaptureSession {
             var fresh = try draft.startingFreshReview()
             let amounts = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale).1
             fresh.prepared = try NativeEntryPreparation.prepare(
-                fresh, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: ledger.instant(nil))
+                fresh, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: ledger.now())
             try await ledger.saveDraft(fresh)
             reviewed[card.id] = fresh
         } catch {
@@ -135,7 +136,7 @@ extension NativeCaptureSession {
         }
         do {
             _ = try await attachments.add(
-                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: ledger.instant(nil))
+                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: ledger.now())
         } catch {
             imageNotKept = true
         }

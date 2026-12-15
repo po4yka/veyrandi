@@ -99,6 +99,11 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **WHEN** A camera fails, a document exceeds the read limit, or the person uses assistive input
 - **THEN** The app identifies the failure or omitted material and supplies controls for the supported crop
 
+#### Scenario: A correction creates a duplicate
+
+- **WHEN** a person edits the name, amount, type or date of a candidate
+- **THEN** the review keeps the source quote, checks duplicates again and excludes the new duplicate until the person chooses to keep both
+
 ### Requirement: Durable capture from Shortcuts
 Entry actions SHALL import each request once into its book. The bank message action SHALL report success only for input that contains a payment amount.
 

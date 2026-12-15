@@ -5,10 +5,6 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
-enum MacPage: String, Hashable {
-    case overview, transactions, planning, capital, analytics, review
-}
-
 struct MacLedgerWindow: View {
     let ledger: MacLedger
     @Binding var hidden: Bool
@@ -48,6 +44,7 @@ struct MacLedgerWindow: View {
     @State var showingHistory = false
     @State private var importing = false
     @State var catalog = false
+    @State private var capture: MacCaptureStart?
     @State private var droppedFile: URL?
     @State var analyticsSelection = MacAnalyticsSelection()
     @State var capitalSelection = MacCapitalSelection()
@@ -60,6 +57,11 @@ struct MacLedgerWindow: View {
                     ledger: ledger, edit: item, selection: capitalSelection, active: active, locked: $hidden,
                     mask: $mask
                 ).id(item.id)
+            }
+            .sheet(item: $capture) { request in
+                if let source = ledger.session {
+                    MacCapture(ledger: ledger, source: source, start: request, account: selectedUnit)
+                }
             }
             .onAppear {
                 active = NSApp.isActive
@@ -75,6 +77,7 @@ struct MacLedgerWindow: View {
                 entering = false
                 importing = false
                 catalog = false
+                capture = nil
                 droppedFile = nil
                 inspector = false
                 visibleRecords = []
@@ -108,8 +111,12 @@ struct MacLedgerWindow: View {
             .toolbar { ToolbarItemGroup { tools } }
             .dropDestination(for: URL.self, isEnabled: acceptsFile) { urls, _ in
                 guard acceptsFile, urls.count == 1, let url = urls.first, url.isFileURL else { return }
-                droppedFile = url
-                importing = true
+                if MacCaptureStart.supports(url) {
+                    capture = MacCaptureStart(file: url)
+                } else {
+                    droppedFile = url
+                    importing = true
+                }
             }
             .modifier(
                 MacSelectionActions(
@@ -120,6 +127,7 @@ struct MacLedgerWindow: View {
             )
             .focusedSceneValue(\.macExpenseEntry, entryCommand)
             .focusedSceneValue(\.macCatalog, canImport && editor == nil ? $catalog : nil)
+            .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
             .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
             .focusedSceneValue(\.macInspector, covered || showingPanel ? nil : $inspector)
@@ -270,7 +278,7 @@ extension MacLedgerWindow {
     }
     private var canImport: Bool { active && acceptsFile }
     private var acceptsFile: Bool {
-        !hidden && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil
+        capture == nil && !hidden && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil
             && ledger.canSave && ledger.session != nil
     }
 

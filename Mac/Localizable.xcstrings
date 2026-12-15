@@ -8554,6 +8554,436 @@
           }
         }
       }
+    },
+    "Add from receipt, document or text…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить из чека, документа или текста…"
+          }
+        }
+      }
+    },
+    "Analyze": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анализировать"
+          }
+        }
+      }
+    },
+    "Back to input": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуться к вводу"
+          }
+        }
+      }
+    },
+    "Bottom": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снизу"
+          }
+        }
+      }
+    },
+    "Check the amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте сумму."
+          }
+        }
+      }
+    },
+    "Check the date. Today is selected.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте дату. Выбран сегодняшний день."
+          }
+        }
+      }
+    },
+    "Check the schedule.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте расписание."
+          }
+        }
+      }
+    },
+    "Choose a PDF with up to 10 pages.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите PDF не длиннее 10 страниц."
+          }
+        }
+      }
+    },
+    "Choose a photo, PDF or text file.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите фото, PDF или текстовый файл."
+          }
+        }
+      }
+    },
+    "Choose an account in the original currency or edit the amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт в исходной валюте или измените сумму."
+          }
+        }
+      }
+    },
+    "Choose an unlocked PDF.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите PDF без пароля."
+          }
+        }
+      }
+    },
+    "Choose receipt or document…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать чек или документ…"
+          }
+        }
+      }
+    },
+    "Content hidden": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Содержимое скрыто"
+          }
+        }
+      }
+    },
+    "Could not confirm the save. Retry to check the original request.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить сохранение. Повторите попытку для проверки исходного запроса."
+          }
+        }
+      }
+    },
+    "Could not read the image.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать изображение."
+          }
+        }
+      }
+    },
+    "Exclude": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исключить"
+          }
+        }
+      }
+    },
+    "Full image": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё изображение"
+          }
+        }
+      }
+    },
+    "Ignore": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить"
+          }
+        }
+      }
+    },
+    "Keep both": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить оба"
+          }
+        }
+      }
+    },
+    "Keep the cropped image with the record": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить выбранную часть фото вместе с записью"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слева"
+          }
+        }
+      }
+    },
+    "No more records to review.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все записи проверены."
+          }
+        }
+      }
+    },
+    "No readable data. Choose another file or enter the record manually.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать данные. Выберите другой файл или введите запись вручную."
+          }
+        }
+      }
+    },
+    "Not recognized": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не распознано"
+          }
+        }
+      }
+    },
+    "PDF or text, up to 10 MB and 10 pages": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF или текст, до 10 МБ и 10 страниц"
+          }
+        }
+      }
+    },
+    "Paid today": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплачено сегодня"
+          }
+        }
+      }
+    },
+    "Plan payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запланировать платёж"
+          }
+        }
+      }
+    },
+    "Plan this payment or confirm it was paid.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запланируйте платёж или подтвердите оплату."
+          }
+        }
+      }
+    },
+    "Planned payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запланированный платёж"
+          }
+        }
+      }
+    },
+    "Reading on this Mac…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распознавание на этом Mac…"
+          }
+        }
+      }
+    },
+    "Receipt area": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Область чека"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справа"
+          }
+        }
+      }
+    },
+    "Save selected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить выбранное"
+          }
+        }
+      }
+    },
+    "Select an account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт"
+          }
+        }
+      }
+    },
+    "Several totals found. Check the amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено несколько итогов. Проверьте сумму."
+          }
+        }
+      }
+    },
+    "The date is in the future.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Указана будущая дата."
+          }
+        }
+      }
+    },
+    "The document is too long. Choose a shorter one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документ слишком длинный. Выберите более короткий."
+          }
+        }
+      }
+    },
+    "The payment could not be scheduled. Retry to check the original request.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось запланировать платёж. Повторите попытку для проверки исходного запроса."
+          }
+        }
+      }
+    },
+    "The record was saved without the photo.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись сохранена без фото."
+          }
+        }
+      }
+    },
+    "This Mac reads the selected data. You review the results before saving.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные обрабатываются на этом Mac. Перед сохранением проверьте результат."
+          }
+        }
+      }
+    },
+    "Top": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверху"
+          }
+        }
+      }
+    },
+    "Type or paste transactions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите или вставьте операции"
+          }
+        }
+      }
+    },
+    "Use up to 600 characters.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите не более 600 символов."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -3,6 +3,10 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
+enum MacPage: String, Hashable {
+    case overview, transactions, planning, capital, analytics, review
+}
+
 extension MacLedgerWindow {
     @ViewBuilder func details(_ book: LedgerBook) -> some View {
         if entering, let editor {

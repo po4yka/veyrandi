@@ -69,6 +69,7 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macEdit) private var edit
     @FocusedValue(\.macSelection) private var selection
     @FocusedValue(\.macCatalog) private var catalog
+    @FocusedValue(\.macCapture) private var capture
     @FocusedValue(\.macBankImport) private var bankImport
     @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
@@ -85,6 +86,8 @@ struct MacBookCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.option, .command])
         }
         CommandGroup(after: .importExport) {
+            Button("Add from receipt, document or text…") { capture?.wrappedValue = MacCaptureStart(file: nil) }
+                .disabled(capture == nil)
             Button("Import a bank file…") { bankImport?.wrappedValue = true }
                 .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(bankImport == nil)
             Button("Save PDF…") { pdf?.wrappedValue = true }.disabled(pdf == nil)
@@ -121,6 +124,7 @@ struct MacBookCommands: Commands {
 
 extension FocusedValues {
     @Entry var macCatalog: Binding<Bool>?
+    @Entry var macCapture: Binding<MacCaptureStart?>?
     @Entry var macBankImport: Binding<Bool>?
     @Entry var macPDF: Binding<Bool>?
     @Entry var macExport: Binding<Bool>?
