@@ -121,8 +121,8 @@ public struct NativeAgentProposalStore: Sendable {
             }
         }
         if proposal.state == .waiting {
-            let grant = try grants.grant(id: proposal.grant)
-            let end = min(grant.revokedAt ?? grant.expiresAt, grant.expiresAt)
+            let grant = try grants.readGrants().first { $0.id == proposal.grant }
+            let end = grant.map { min($0.revokedAt ?? $0.expiresAt, $0.expiresAt) } ?? instant
             if end <= instant {
                 proposal.state = .rejected
                 proposal.resolvedAt = end

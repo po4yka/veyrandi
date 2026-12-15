@@ -30,6 +30,7 @@ extension NativePlanRecords {
     static func component(
         in event: LedgerEvent, plan: NativePlan, stage: EntityID<PaymentStage>?, role: NativePlanPaymentRole
     ) -> EventComponent? {
+        if role == .payment, let stage, plan.waivedStages.contains(stage) { return nil }
         let refundable = plan.stages.first { $0.id == stage }?.refundable == true
         if role != .payment, !refundable { return nil }
         return event.components.first { part in

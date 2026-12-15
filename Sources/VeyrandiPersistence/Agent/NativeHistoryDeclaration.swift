@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeHistoryStageInput: Decodable {
@@ -40,6 +41,11 @@ struct NativeHistoryDeclaration {
     func apply(_ input: NativeHistoryStageInput, to header: inout NativeHistoryImport) throws(NativeAgentToolError) {
         for (index, account) in (input.accounts ?? []).enumerated() {
             let plan = try planned(account, field: "accounts[\(index)]")
+            let name = NativeImportValues.key(plan.name)
+            guard !header.accounts.contains(where: { $0.key != plan.key && NativeImportValues.key($0.name) == name })
+            else {
+                throw Self.invalid("accounts[\(index)].name", "The import already plans an account with this name.")
+            }
             try merge(plan, into: &header.accounts, key: \.key, field: "accounts[\(index)]")
         }
         for (index, category) in (input.categories ?? []).enumerated() {
@@ -68,7 +74,9 @@ struct NativeHistoryDeclaration {
         guard let name = Self.label(input.name, 40, bytes: 160) else {
             throw Self.invalid("\(field).name", "The name holds 1 to 40 characters and at most 160 bytes.")
         }
-        let taken = book.accounts.contains { $0.metadata.state.hasFinancialEffect && Self.same($0.name, name) }
+        let taken = book.accounts.contains {
+            $0.metadata.state.hasFinancialEffect && NativeImportValues.key($0.name) == NativeImportValues.key(name)
+        }
         guard !taken else { throw Self.invalid("\(field).name", "An account of the book has this name.") }
         guard let code = input.currency?.uppercased(), Currency(isoCode: code) != nil else {
             throw Self.invalid("\(field).currency", "The currency is an ISO 4217 code.")

@@ -22,7 +22,7 @@ public struct NativePlanCostFigures: Hashable, Sendable {
 
 public struct NativePlanFigures: Hashable, Sendable {
     public let cost: NativePlanCostFigures
-    public let paid: Money
+    public let paid: Money?
     public let stillToPay: Money?
     public let assigned: Money
     public let extra: Money
@@ -63,7 +63,9 @@ public enum NativePlanAnalysis {
             count: counted.count, estimated: try sum(\.cost.cash), paid: try sum(\.paid),
             stillToPay: try sum(\.stillToPay), assigned: try sum(\.assigned), shortage: try sum(\.shortage),
             exposure: counted.contains { $0.exposure == nil } ? nil : try sum(\.exposure),
-            partial: counted.contains { !$0.cost.complete || !$0.inactivePayments.isEmpty || $0.exposure == nil },
+            partial: counted.contains {
+                !$0.cost.complete || !$0.inactivePayments.isEmpty || $0.exposure == nil || $0.paid == nil
+            },
             plans: figures)
     }
 
@@ -86,7 +88,8 @@ public enum NativePlanAnalysis {
                 records: NativePlanProjection.actualRecords(
                     plan, payments: selectedPayments, spaceID: read.ledger.spaceID)),
             context: context, current: read.basis)
-        let paid = try money(actual.value?.grossPaid, currency: reporting) ?? Money(.zero, currency: reporting)
+        let missingRate = actual.gaps.contains { $0.hasPrefix("plan actual FX ") }
+        let paid = missingRate ? nil : try money(actual.value?.grossPaid, currency: reporting)
         let inactive = selectedPayments.inactive
         let exposure: Money?
         if !plan.stages.contains(where: { stage in
@@ -99,7 +102,7 @@ public enum NativePlanAnalysis {
             exposure = try money(actual.value?.refundableExposure, currency: reporting)
         }
         let still: Money?
-        if let cash = cost.cash, inactive.isEmpty, exposure != nil {
+        if let cash = cost.cash, let paid, inactive.isEmpty, exposure != nil {
             let left = try cash.subtracting(paid)
             still = left.amount.isNegative ? Money(.zero, currency: reporting) : left
         } else {
@@ -112,7 +115,8 @@ public enum NativePlanAnalysis {
         return .init(
             cost: cost, paid: paid, stillToPay: still, assigned: assigned, extra: extra, shortage: shortage,
             exposure: exposure, paidByStage: paidByStage,
-            nextAction: try nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
+            nextAction: paid == nil
+                ? nil : try nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
             inactivePayments: inactive)
     }
 
@@ -199,7 +203,7 @@ public enum NativePlanAnalysis {
         if !cost.complete || cost.cash == nil { return .setPrice }
         let dueBy = try today.adding(days: 14)
         let upcoming = plan.stages.filter { stage in
-            guard let due = stage.dueDate, due <= dueBy else { return false }
+            guard !plan.waivedStages.contains(stage.id), let due = stage.dueDate, due <= dueBy else { return false }
             return (paidByStage[stage.id]?.amount ?? .zero) < stage.amount.amount
         }
         .compactMap { stage in stage.dueDate.map { (day: $0, stage: stage.id) } }

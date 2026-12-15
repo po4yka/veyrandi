@@ -19,7 +19,7 @@ The domain SHALL model accounts with independent currency units, editable day-st
 - **AND** an event with a zero movement on an expense, a duplicate unit or a mismatched movement denomination is rejected
 
 ### Requirement: Explicit balance and refund basis
-Balance queries SHALL add effective non-trashed movements on or after the opening and at or before the financial cutoff. Missing pre-anchor basis SHALL remain unknown. Refund allocations SHALL preserve received cash, cap allocation at received amount and expose excess against the original purchase.
+Balance queries SHALL add effective non-trashed movements on or after the opening and at or before the financial cutoff. Imported agent history SHALL stay outside balances, statements, and daily closing amounts even if the opening moves. Missing pre-anchor basis SHALL remain unknown. Refund allocations SHALL preserve received cash, cap allocation at received amount and expose excess against the original purchase.
 
 #### Scenario: Opening and future cutoff
 - **WHEN** an opening 100 is dated October 1, expense 20 is September 30 and expense 25 is October 5
@@ -1103,6 +1103,11 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 - **THEN** each transaction is one row with its FITID identity, an ISO date, and its amount
 - **AND** the rows get the synthetic accounts `Savings 1` and `Card 2` with the types savings and credit
 
+#### Scenario: QIF transfer to another account
+
+- **WHEN** a QIF category or split names `[Destination]` for an outgoing 40.00 EUR and Destination is an account in the book
+- **THEN** the import debits the source and credits Destination by 40.00 EUR as one transfer
+
 #### Scenario: Workbook with a title row
 - **WHEN** an XLSX or XLS sheet has a title row above the header and date-formatted serial cells
 - **THEN** the header is the fullest early row and the date cells read as `yyyy-MM-dd`
@@ -1315,6 +1320,13 @@ A bank import SHALL reject an amount with invalid digit grouping.
 
 ### Requirement: Bank row recovery identity
 A bank import row SHALL have at most one record with financial effect across import generations.
+
+#### Scenario: Overlapping OFX statements
+
+- **WHEN** two statements for the same account unit contain the same bank FITID without a payee or memo
+- **THEN** the second occurrence is a duplicate, even if the files differ
+- **AND** a different account unit can use that FITID
+- **AND** a generated row number identifies a transaction only within its file
 
 #### Scenario: Recover an undone import after reimport
 - **WHEN** the same source row was reimported after Undo import

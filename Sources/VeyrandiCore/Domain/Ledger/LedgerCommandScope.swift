@@ -41,7 +41,8 @@ struct LedgerCommandScope {
             switch operation {
             case .reconciliation(let record):
                 if let event = record.adjustment { targets.insert(.event(event)) }
-            case .trashEvents(let ids):
+            case .trashEvents(let ids, let snapshots):
+                for id in snapshots { targets.insert(.capitalSnapshot(.init(spaceID: spaceID, id: id))) }
                 for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             default: break
             }

@@ -46,6 +46,7 @@
         private func groupRow(_ entry: LedgerTrashEntry) -> some View {
             VStack(alignment: .leading) {
                 ForEach(entry.priorEvents, id: \.id) { event in NativeTransactionRow(event: event) }
+                NativeTrashSnapshots(values: entry.snapshots)
             }.contentShape(Rectangle())
         }
 
@@ -69,6 +70,7 @@
                     ForEach(entry.priorEvents, id: \.id) { event in
                         NativeTransactionRow(event: event)
                     }
+                    NativeTrashSnapshots(values: entry.snapshots)
                     Button {
                         reviewing = true
                     } label: {

@@ -106,6 +106,7 @@ struct NativeAgentProposalTests {
         try FileManager.default.removeItem(at: copy)
         #expect(try await Self.proposals(server).count == 1)
 
+        let waiting = try #require(try await fixture.proposals.find(operation, at: NativeAgentFixture.instant))
         let grants = fixture.folder.appending(path: "api-grants.json")
         let signed = try Data(contentsOf: grants)
         #expect(fixture.grants.grants().count == 1)
@@ -123,10 +124,24 @@ struct NativeAgentProposalTests {
                 at: NativeAgentFixture.instant)
         }
         #expect(try Data(contentsOf: grants) == unreadable)
+        await #expect(throws: NativeAgentToolError.self) {
+            try await fixture.proposals.all(at: NativeAgentFixture.instant)
+        }
+        #expect(try Data(contentsOf: file) == sealed)
         let next = try fixture.grants.replaceUnreadable(
             name: "Next agent", scope: .read, lifetime: .days(1), book: fixture.space.rawValue,
             at: NativeAgentFixture.instant)
         #expect(fixture.grants.grants().map(\.id) == [next.grant.id])
+        let reviewed = try await fixture.proposals.all(at: NativeAgentFixture.instant)
+        #expect(reviewed.map(\.state) == [.rejected])
+        #expect(reviewed.first?.resolvedAt == NativeAgentFixture.instant)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await NativeAgentProposalReview.approve(
+                waiting, store: fixture.proposals, repository: fixture.repository, at: NativeAgentFixture.instant)
+        }
+        #expect(try await fixture.repository.read(spaceID: fixture.space).ledger.events.isEmpty)
+        let expiry = NativeAgentFixture.instant.addingTimeInterval(NativeAgentProposalStore.retention)
+        #expect(try await fixture.proposals.all(at: expiry).isEmpty)
     }
 
     @Test func anApprovedProposalIsInTheBookWithItsGrantAndTheAgentReadsItsState() async throws {

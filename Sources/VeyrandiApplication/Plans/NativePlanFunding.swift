@@ -1,6 +1,12 @@
 public import Foundation
 public import VeyrandiCore
 
+public protocol NativeFundedPlanStore: NativeLifeBookStore {
+    func saveFundedPlan(
+        _ plan: NativePlan, expectedRevision: Int, funding: NativePlanFundingPrepared, at instant: Date
+    ) async throws -> (book: NativeLifeBook, read: FinancialEngineRead)
+}
+
 public struct NativePlanFundingPrepared: Hashable, Sendable {
     public let command: LedgerCommand
     public let expectedBasis: CalculationReadBasis

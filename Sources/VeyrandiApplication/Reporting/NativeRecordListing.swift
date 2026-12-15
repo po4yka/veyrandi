@@ -36,7 +36,7 @@ public enum NativeRecordListing {
         else { throw DomainValidationError.missingReference("statement unit") }
         guard through >= opening.date else { throw DomainValidationError.outOfRange("statement date") }
         let events = book.events.filter {
-            $0.metadata.state.hasFinancialEffect && $0.dates.financialDate >= opening.date
+            $0.affectsBalance && $0.dates.financialDate >= opening.date
                 && $0.dates.financialDate <= through && $0.movements.contains { $0.accountUnit.id == unit.id }
         }
         .sorted { ($0.dates.financialDate, $0.dates.recordedAt) < ($1.dates.financialDate, $1.dates.recordedAt) }

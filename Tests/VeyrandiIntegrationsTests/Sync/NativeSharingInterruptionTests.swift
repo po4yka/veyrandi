@@ -137,6 +137,34 @@ struct NativeSharingInterruptionTests {
         #expect(Set(held.keys) == Set(directory.epochs.keys))
     }
 
+    @Test("An editor waits for a usable key of the current epoch", arguments: [false, true])
+    func incompleteRotationKeepsTheCommandLocal(damaged: Bool) async throws {
+        _ = try await ownerBook()
+        let editor = try await joined(.editor, contact: "editor@example.com")
+        let departed = try await joined(.editor)
+        defer { owner.remove(); editor.remove(); departed.remove() }
+        let person = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
+        try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        let complete = try #require(await cloud.storedDirectory())
+        let invitation = try #require(complete.grants.keys.first)
+        var incomplete = complete
+        incomplete.grants[invitation]?.keys[2] = damaged ? complete.epochs[2] : nil
+        await cloud.replaceDirectory(incomplete)
+        await cloud.signIn(contact: "editor@example.com")
+        try await editor.commit([.event(try records.expense("22"))], at: now.addingTimeInterval(60))
+        #expect(try await editor.engine.sync(at: now).waitingCommands == 1)
+        #expect(await zone.count == 1)
+
+        await cloud.replaceDirectory(complete)
+        #expect(try await editor.engine.sync(at: now).waitingCommands == 0)
+        _ = try await editor.engine.sync(at: now)
+        let commands = try await zone.fetch(spaceID: records.space, after: nil).envelopes
+            .filter { $0.header.format == NativeSyncHeader.format }
+        #expect(commands.map(\.header.epoch) == [1, 2])
+        _ = try await owner.engine.sync(at: now)
+        #expect(try await owner.book().journal.count == 2)
+    }
+
     @Test("An invitation that races a key rotation grants the new key")
     func inviteRacesRotation() async throws {
         let kit = try await ownerBook()

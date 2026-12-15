@@ -271,6 +271,33 @@ extension NativeLedgerSession {
 }
 
 extension NativeLedgerSession {
+    func saveFundedPlan(
+        _ plan: NativePlan, revision: Int, funding: NativePlanFundingPrepared, at instant: Date,
+        store: any NativeFundedPlanStore
+    ) async throws -> NativeLifeBook {
+        await waitForLoad()
+        guard !isSaving, financialRead?.basis == funding.expectedBasis else { throw DomainValidationError.conflict }
+        isSaving = true
+        defer { isSaving = false }
+        let saved: NativeLifeBook
+        do {
+            let result = try await store.saveFundedPlan(
+                plan, expectedRevision: revision, funding: funding, at: instant)
+            await install(result.read)
+            saved = result.book
+        } catch {
+            let read = try await repository.read(spaceID: spaceID)
+            await install(read)
+            guard read.hasAcceptedReceipt(for: funding.command, from: funding.expectedBasis) else { throw error }
+            saved = try await store.read()
+        }
+        lastChange = .save
+        lastChangeAt = now()
+        failure = nil
+        storageFull = false
+        return saved
+    }
+
     public func entryDefaults() async throws -> NativeEntryDefaults { try await entryDefaultsStore.read() }
 
     public func entryDrafts() async throws -> [NativeEntryDraft] { try await draftStore.read(spaceID: spaceID) }

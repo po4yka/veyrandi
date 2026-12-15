@@ -258,3 +258,92 @@ struct SwiftDataLifeBookStoreTests {
         #expect(restoredEvent != event.id)
     }
 }
+
+private enum PlanFundingInterruption: Error { case stopped }
+
+struct NativePlanFundingRecoveryTests {
+    @Test(arguments: [false, true], [LedgerCommitStage.beforeSave, .afterSaveBeforeAcknowledgement])
+    func restartAndRetryKeepThePlanAndReserveTogether(cancel: Bool, stage: LedgerCommitStage) async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("ledger.store")
+        let lifeURL = folder.appendingPathComponent("life.store")
+        func open(_ fault: (@Sendable (LedgerCommitStage) throws -> Void)? = nil) throws -> SwiftDataLedgerRepository {
+            try SwiftDataLedgerRepository(
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: fault,
+                clock: Date.init)
+        }
+        let writer = try open()
+        let plan = NativePlan(
+            name: "Trip", kind: .event, status: .active, estimate: try Money("100", currency: .eur),
+            createdAt: fixture.instant, updatedAt: fixture.instant)
+        let (next, funding) = try await prepare(plan, cancel: cancel, fixture: fixture, writer: writer)
+        let failing = try open { if $0 == stage { throw PlanFundingInterruption.stopped } }
+        let life = try SwiftDataLifeBookStore(storeURL: lifeURL, spaceID: fixture.space, ledger: failing)
+        let saved = try await life.save(.init(plans: [plan]), expectedRevision: 0)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await life.saveFundedPlan(next, expectedRevision: 0, funding: funding, at: fixture.instant)
+        }
+        #expect(try await writer.read(spaceID: fixture.space).ledger.planning.uses.isEmpty)
+        await #expect(throws: PlanFundingInterruption.stopped) {
+            try await life.saveFundedPlan(next, expectedRevision: saved.revision, funding: funding, at: fixture.instant)
+        }
+        let ledger = try open()
+        let reopened = try SwiftDataLifeBookStore(storeURL: lifeURL, spaceID: fixture.space, ledger: ledger)
+        let accepted = stage == .afterSaveBeforeAcknowledgement
+        #expect(try await reopened.read().plans == [accepted ? next : plan])
+        #expect(try await ledger.read(spaceID: fixture.space).ledger.planning.uses.count == (accepted ? 1 : 0))
+        let retry = try await reopened.saveFundedPlan(
+            next, expectedRevision: saved.revision, funding: funding, at: fixture.instant)
+        #expect(retry.book.plans == [next])
+        #expect(retry.read.ledger.planning.uses.count == 1)
+        var changed = retry.book
+        changed.plans[0].note = "Another edit"
+        let latest = try await reopened.save(changed, expectedRevision: retry.book.revision)
+        let again = try await reopened.saveFundedPlan(
+            next, expectedRevision: saved.revision, funding: funding, at: fixture.instant)
+        #expect(again.book == latest)
+        #expect(again.read.ledger.planning.uses.count == 1)
+        #expect(try await reopened.read() == latest)
+    }
+
+    private func prepare(
+        _ plan: NativePlan, cancel: Bool, fixture: NativeLedgerFixture, writer: SwiftDataLedgerRepository
+    ) async throws -> (NativePlan, NativePlanFundingPrepared) {
+        let context = NativePlanFundingContext(
+            cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
+        func apply(_ command: LedgerCommand) async throws -> FinancialEngineRead {
+            let basis = try await writer.read(spaceID: fixture.space).basis
+            return try await writer.commit(command, expectedBasis: basis, at: fixture.instant).read
+        }
+        let setup = try await apply(fixture.setup())
+        let owner = try #require(
+            try NativePlanFundingPreparation.owner(plan, read: setup, deviceID: fixture.device, at: fixture.instant))
+        let ready = try await apply(owner)
+        let amount = try Money("50", currency: .eur)
+        let assignment = try NativePlanFundingPreparation.assign(
+            plan, amount: amount, source: .pool, read: ready, context: context)
+        let funded = try await apply(assignment.command)
+        if cancel {
+            return try (
+                NativePlanLifecycle.transition(plan, to: .cancelled, reason: nil, at: fixture.instant),
+                NativePlanFundingPreparation.release(plan, amount: amount, read: funded, context: context)
+            )
+        }
+        let metadata = fixture.source.metadata
+        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: amount)
+        let move = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: part.id), unit: fixture.sourceUnit,
+            amount: amount.negated())
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [part], movements: [move]))
+        let read = try await apply(fixture.command("expense", [.event(event)]))
+        let link = try NativePlanRecords.link(
+            .init(event, amount: amount, stage: nil, role: .payment), plan: plan, plans: [plan],
+            read: read, context: context)
+        return (link.plan, .init(command: try #require(link.command), expectedBasis: read.basis))
+    }
+}
