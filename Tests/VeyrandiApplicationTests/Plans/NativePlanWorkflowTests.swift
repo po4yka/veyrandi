@@ -431,6 +431,9 @@ struct NativePlanWorkflowTests {
         #expect(try result.rows.map(\.total) == [eur("100"), nil])
     }
 
+}
+
+extension NativePlanWorkflowTests {
     private func day(_ offset: Int) throws -> FinancialDate { try fixture.day.adding(days: offset) }
 
     @Test func movingAPaymentAfterAReceiptClearsTheDeficitInTheScenarioOnly() throws {
@@ -456,9 +459,6 @@ struct NativePlanWorkflowTests {
         #expect(target.stages[0].dueDate == (try day(10)), "A scenario changes no saved date.")
     }
 
-}
-
-extension NativePlanWorkflowTests {
     @Test func undatedReceiptOrStageLeavesTheScenarioIncomplete() throws {
         let stage = NativePlanStage(name: "Open", amount: try eur("10"))
         let target = plan(stages: [stage])
