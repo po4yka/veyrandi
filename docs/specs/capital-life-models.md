@@ -1395,6 +1395,7 @@ A stage that is not paid in full and not waived SHALL block the completion of it
 #### Scenario: Waived stage due tomorrow
 - **WHEN** a priced plan has a waived stage due tomorrow and another unpaid stage due the next day
 - **THEN** the next action and the payment form SHALL select the second stage and skip the waived stage
+- **AND** the person cannot link a new payment to the waived stage
 
 #### Scenario: Only optional costs
 - **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable

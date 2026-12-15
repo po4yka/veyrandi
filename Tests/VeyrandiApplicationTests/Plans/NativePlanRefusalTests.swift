@@ -59,6 +59,22 @@ struct NativePlanRefusalTests {
         #expect(outcomes.isEmpty, "An ordinary expense cannot settle a deposit.")
     }
 
+    @Test func aWaivedStageCannotReceiveANewPayment() throws {
+        let (ledger, event) = try expense("10", on: book)
+        let stage = NativePlanStage(name: "Balance", amount: try eur("10"))
+        var target = plan(stages: [stage])
+        target.waivedStages.insert(stage.id)
+        let choices = NativePlanRecords.candidates(
+            plan: target, book: .init(plans: [target]), read: ledger, stage: stage.id, role: .payment,
+            today: fixture.day)
+        #expect(choices.isEmpty)
+        #expect(throws: DomainValidationError.invalidValue("plan payment component")) {
+            try NativePlanRecords.link(
+                .init(event, amount: eur("10"), stage: stage.id, role: .payment), plan: target, plans: [target],
+                read: fixture.read(ledger), context: context)
+        }
+    }
+
     @Test func aDepositOutcomeNeedsARefundableStage() throws {
         let (ledger, event) = try expense("100", on: book)
         let stage = NativePlanStage(name: "Final payment", amount: try eur("100"))
