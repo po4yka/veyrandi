@@ -587,6 +587,11 @@ history to reduce CI runs.
 
 Apple CI SHALL validate same-repository pull requests to main in both draft and ready states, main pushes and explicit manual requests. The ready_for_review event SHALL trigger normal validation. Nightly full-scope semantic coverage SHALL stay separate from changed-scope validation, and the daily Security advisory scan SHALL remain. No top-level path filter SHALL leave a required check pending. Cancellation SHALL follow the requirement on superseded runs.
 
+#### Scenario: Removal of analysis settings
+
+- **WHEN** a change deletes an analysis input or renames it outside the set of inputs
+- **THEN** semantic analysis selects all current Swift files
+
 #### Scenario: Iterate on a draft PR
 
 - **WHEN** a draft PR to main opens or changes
