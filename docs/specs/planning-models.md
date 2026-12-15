@@ -956,6 +956,13 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 - **WHEN** a plan completion input has exactly 10,000 costs
 - **THEN** evaluation completes
 
+### Requirement: Undo a saved plan
+The editor SHALL only undo the exact saved plan on the same ledger read basis.
+
+#### Scenario: A later payment or reserve
+- **WHEN** a person links a payment after an edit or assigns money after creation
+- **THEN** the earlier Undo action is unavailable and a stale request changes nothing
+
 ### Requirement: Plan completion selection and lifecycle
 Plan completion SHALL take the selected variant identifiers. It MUST ignore required costs of unselected variants. It MUST ignore milestones without financial effect, so a trashed required milestone does not block completion. A selected variant without financial effect SHALL be rejected with an invalid-state error after the trashed-plan check.
 

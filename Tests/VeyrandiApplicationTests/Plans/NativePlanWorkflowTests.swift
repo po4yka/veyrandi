@@ -74,6 +74,31 @@ struct NativePlanWorkflowTests {
         return (try apply([fixture.command("expense \(amount)", [.event(event)])], to: book), event)
     }
 
+    @Test func undoRequiresTheSavedPlanAndLedgerGeneration() throws {
+        let original = plan(estimate: try eur("500"))
+        var saved = original
+        saved.name = "New name"
+        let basis = try fixture.read(book).basis
+        let edit = NativePlanUndo(before: original, saved: saved, basis: basis)
+        var plans = [saved]
+        try edit.restore(in: &plans, current: basis, at: fixture.instant)
+        #expect(plans == [original])
+        #expect(!edit.available(in: plans, current: basis))
+        #expect(throws: DomainValidationError.conflict) {
+            try edit.restore(in: &plans, current: basis, at: fixture.instant)
+        }
+        let creation = NativePlanUndo(before: nil, saved: saved, basis: basis)
+        plans = [saved]
+        let funded = try fixture.read(assign(saved, "300", on: book)).basis
+        #expect(!creation.available(in: plans, current: funded))
+        #expect(throws: DomainValidationError.conflict) {
+            try creation.restore(in: &plans, current: funded, at: fixture.instant)
+        }
+        #expect(plans == [saved])
+        try creation.restore(in: &plans, current: basis, at: fixture.instant)
+        #expect(plans.isEmpty)
+    }
+
     @Test func assignmentHoldsPoolMoneyOnceAndShowsTheShortage() throws {
         let plan = plan(estimate: try eur("500"))
         let funded = try assign(plan, "300", on: book)
