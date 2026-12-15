@@ -168,6 +168,9 @@
             }
         }
 
+    }
+
+    extension NativePlanStructureSections {
         private func money(_ figures: NativePlanFigures) -> some View {
             Section {
                 if let paid = figures.paid {
@@ -183,30 +186,7 @@
                     NativePlanFigureRow(title: "Still to pay", value: still, id: "still", today: today)
                 }
                 ForEach(figures.inactivePayments) { NativeInactiveLinkRow(title: "Payment not counted", link: $0) }
-                if let assigned = figures.assigned {
-                    NativePlanFigureRow(title: "Assigned", value: assigned, id: "assigned", today: today)
-                } else {
-                    LabeledContent {
-                        Text.shell("Unavailable")
-                    } label: {
-                        Text.shell("Assigned")
-                    }
-                }
-                if let shortage = figures.shortage, !shortage.amount.isZero {
-                    NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage", today: today)
-                }
-                if let exposure = figures.exposure, !exposure.amount.isZero {
-                    NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure", today: today)
-                } else if figures.exposure == nil {
-                    LabeledContent {
-                        Text.shell("Unavailable")
-                    } label: {
-                        Text.shell("Refundable exposure")
-                    }
-                }
-                if let extra = figures.extra, !extra.amount.isZero {
-                    NativePlanFigureRow(title: "Held above the need", value: extra, id: "extra", today: today)
-                }
+                fundingFigures(figures)
                 if writable, plan.status != .cancelled, plan.status != .completed {
                     Button {
                         sheet = .funding
@@ -218,6 +198,33 @@
                 }
             } footer: {
                 Text.shell("Assigning money moves nothing. Expected income and credit are not counted.")
+            }
+        }
+
+        @ViewBuilder private func fundingFigures(_ figures: NativePlanFigures) -> some View {
+            if let assigned = figures.assigned {
+                NativePlanFigureRow(title: "Assigned", value: assigned, id: "assigned", today: today)
+            } else {
+                LabeledContent {
+                    Text.shell("Unavailable")
+                } label: {
+                    Text.shell("Assigned")
+                }
+            }
+            if let shortage = figures.shortage, !shortage.amount.isZero {
+                NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage", today: today)
+            }
+            if let exposure = figures.exposure, !exposure.amount.isZero {
+                NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure", today: today)
+            } else if figures.exposure == nil {
+                LabeledContent {
+                    Text.shell("Unavailable")
+                } label: {
+                    Text.shell("Refundable exposure")
+                }
+            }
+            if let extra = figures.extra, !extra.amount.isZero {
+                NativePlanFigureRow(title: "Held above the need", value: extra, id: "extra", today: today)
             }
         }
 

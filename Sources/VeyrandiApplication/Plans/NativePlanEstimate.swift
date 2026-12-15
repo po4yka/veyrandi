@@ -69,6 +69,21 @@ public struct NativePlanPurchase: Hashable, Sendable {
     }
 }
 
+public struct NativePlanEntry: Sendable {
+    public let plan: NativePlan?
+    public let purchase: NativePlanPurchase?
+    public let amount: Money?
+    public let currency: Currency?
+
+    public init(_ plan: NativePlan?) {
+        self.plan = plan
+        let fields = plan.flatMap { $0.kind == .purchase ? NativePlanPurchase(reading: $0) : nil }
+        purchase = fields
+        amount = fields.map { $0.price } ?? plan?.estimate
+        currency = amount?.currency ?? fields?.fees?.currency ?? plan?.currency
+    }
+}
+
 public enum NativePlanTemplates {
     public enum Failure: Error, Hashable, Sendable { case nameTaken }
 

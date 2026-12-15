@@ -114,34 +114,38 @@
                         row("Held for this plan", held, id: "held")
                     }
                 }
-                Section {
-                    Picker(selection: $releasing) {
-                        Text.shell("Assign").tag(false)
-                        Text.shell("Release").tag(true)
-                    } label: {
-                        Text.shell("Action")
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("native.plan.funding.mode")
-                    if releasing, balances.count > 1 {
-                        Picker(selection: $releaseCurrency) {
-                            ForEach(balances, id: \.currency.code) { held in
-                                Text(verbatim: held.currency.code).tag(Optional(held.currency))
-                            }
-                        } label: {
-                            Text.shell("Currency")
+                fundingAction
+            }
+        }
+
+        private var fundingAction: some View {
+            Section {
+                Picker(selection: $releasing) {
+                    Text.shell("Assign").tag(false)
+                    Text.shell("Release").tag(true)
+                } label: {
+                    Text.shell("Action")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("native.plan.funding.mode")
+                if releasing, balances.count > 1 {
+                    Picker(selection: $releaseCurrency) {
+                        ForEach(balances, id: \.currency.code) { held in
+                            Text(verbatim: held.currency.code).tag(Optional(held.currency))
                         }
-                        .onAppear { releaseCurrency = releaseCurrency ?? balances.first?.currency }
+                    } label: {
+                        Text.shell("Currency")
                     }
-                    NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.funding.amount")
-                        .onChange(of: currency) { _, _ in amount = "" }
-                } footer: {
-                    if !releasing, let entered, let left = figures?.stillToPay, entered.amount > left.amount {
-                        Text.shell("This is more than the plan needs. The extra stays reserved until you release it.")
-                            .accessibilityIdentifier("native.plan.funding.extra")
-                    } else {
-                        Text.shell("Expected income and credit are not counted.")
-                    }
+                    .onAppear { releaseCurrency = releaseCurrency ?? balances.first?.currency }
+                }
+                NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.funding.amount")
+                    .onChange(of: currency) { _, _ in amount = "" }
+            } footer: {
+                if !releasing, let entered, let left = figures?.stillToPay, entered.amount > left.amount {
+                    Text.shell("This is more than the plan needs. The extra stays reserved until you release it.")
+                        .accessibilityIdentifier("native.plan.funding.extra")
+                } else {
+                    Text.shell("Expected income and credit are not counted.")
                 }
             }
         }

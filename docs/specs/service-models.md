@@ -1621,6 +1621,8 @@ The native forms SHALL prevent silent currency reassignment and blind reconcilia
 #### Scenario: Review a draft
 - **WHEN** the person cancels a changed payment, subscription, shopping list or plan editor
 - **THEN** they can continue or discard changes and a clean editor closes without a discard question
+- **AND** the initial plan currency is part of the clean draft
+- **AND** after an edit, a swipe cannot discard the plan and Keep editing retains all fields
 
 #### Scenario: Correct input
 - **WHEN** required or numeric input is invalid
