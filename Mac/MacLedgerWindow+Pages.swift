@@ -174,12 +174,20 @@ extension MacLedgerWindow {
         }
     }
 
-    private func reportHeader(_ request: MacReport.Request) -> some View {
+    private func reportHeader(_ request: MacReport.Request, read: FinancialEngineRead) -> some View {
         HStack {
-            if page != .capital && (page != .planning || planKind == .payment) {
+            if page != .capital && (page != .planning || planKind == .payment || planKind == .subscription) {
                 MacMonthPicker(month: request.month, key: $reportMonth, day: .constant(nil))
             } else {
                 MacFinancialDateText(day: request.today)
+            }
+            if page == .overview || page == .planning {
+                MacCalendarButton(
+                    request: request, read: read, planning: page == .planning, key: $reportMonth,
+                    ready: report?.request == request && !reportFailed,
+                    openRecords: showRecords, openPlan: openCalendarPlan
+                )
+                .disabled(amountsHidden || planEdit != nil || entering)
             }
             Spacer()
             Picker(
@@ -195,9 +203,16 @@ extension MacLedgerWindow {
         }.padding(.horizontal).padding(.top, 12)
     }
 
+    private func openCalendarPlan(_ source: NativePlannedItem.Source) {
+        guard let row = report?.plans.first(where: { $0.matches(source) }) else { return }
+        planKind = row.kind
+        planID = row.id
+        inspector = true
+    }
+
     private func reportBody(_ request: MacReport.Request, _ read: FinancialEngineRead) -> some View {
         VStack(spacing: 0) {
-            reportHeader(request)
+            reportHeader(request, read: read)
             if let report, report.request == request && !reportFailed {
                 switch page {
                 case .capital:
@@ -317,7 +332,7 @@ extension MacLedgerWindow {
                 if !shown { entering = false; addingAccount = false; planEdit = nil }
             }
             .onChange(of: planKind) { _, _ in
-                planID = nil; planEdit = nil; inspector = false
+                if selectedPlan == nil { planID = nil; planEdit = nil; inspector = false }
             }
             .onChange(of: planID) { _, id in
                 if id != nil && !entering { planEdit = nil; inspector = true }

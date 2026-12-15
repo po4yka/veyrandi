@@ -12428,6 +12428,136 @@
           }
         }
       }
+    },
+    "Calendar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календарь"
+          }
+        }
+      }
+    },
+    "Day total": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Итог дня"
+          }
+        }
+      }
+    },
+    "Incomplete total": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неполный итог"
+          }
+        }
+      }
+    },
+    "Month spending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы за месяц"
+          }
+        }
+      }
+    },
+    "Month story": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История месяца"
+          }
+        }
+      }
+    },
+    "Most spending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше всего расходов"
+          }
+        }
+      }
+    },
+    "No planned payments": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет запланированных платежей"
+          }
+        }
+      }
+    },
+    "Other currencies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие валюты"
+          }
+        }
+      }
+    },
+    "Planned this month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запланировано на месяц"
+          }
+        }
+      }
+    },
+    "Price unavailable": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цена недоступна"
+          }
+        }
+      }
+    },
+    "Spending by week": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы по неделям"
+          }
+        }
+      }
+    },
+    "Subscription forecast": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогноз по подпискам"
+          }
+        }
+      }
+    },
+    "There are no records in this month.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом месяце нет записей."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

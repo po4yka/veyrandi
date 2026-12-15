@@ -463,6 +463,25 @@ The Mac app SHALL publish a local snapshot only with the widget switch on, an au
 - **WHEN** a person opens a link to an account of another book
 - **THEN** the active book and selection stay unchanged
 
+### Requirement: The month in Overview and Planning
+
+The calendar SHALL use the book, month, rates and currency of its window. The first column SHALL follow the first weekday of the locale. The calendar SHALL hide behind the sheet cover and use only results for the current request.
+
+#### Scenario: Inspect recorded days and the story
+
+- **WHEN** the person opens Calendar in Overview
+- **THEN** a day shows recorded spending and opens the records of that day
+- **AND** the story uses only covered days, shows income, spending, weeks and categories, and opens the records of a week or category
+- **AND** an empty month and a missing exchange rate have distinct states
+
+#### Scenario: Inspect a planned month
+
+- **WHEN** the person opens Calendar in Planning
+- **THEN** the grid includes open occurrences and subscription charges and keeps totals by currency
+- **AND** selecting an item opens the matching occurrence or subscription in the inspector
+- **AND** the forecast shows its own date range, the monthly charge totals, missing prices and other currencies
+- **AND** hover previews a month and a click keeps the selection
+
 ### Requirement: Analytics in a book window
 
 Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A result for an earlier period, filter, or book SHALL NOT replace a newer result.

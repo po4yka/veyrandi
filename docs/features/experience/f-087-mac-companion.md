@@ -17,6 +17,7 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 
 - Create an account with its currency and opening balance, or join an existing personal book with its recovery kit.
 - Use **⌘1** for Overview. Choose a month. Use Customize Overview to show, hide, and move blocks for the current book. Inspect cash flow, accounts, upcoming payments, categories, and capital. Point at a day for its figures or select it to keep the figures in view. Open the source records from a day or category.
+- In Overview, open Calendar to check a day or read the month story. Select a week or a category to open its records. In Planning, Calendar shows payments by day and the subscription forecast. Select a charge to open the inspector.
 - In Trips, set a budget and dates, plan costs by category, link records and select the payer. Check balances by currency. Mark a settlement only after the participants have paid. This action makes no account movement.
 - In Insight, compare a price or planned purchase with net pay and paid hours. You can also use jobs with pay terms or shifts. Saving a comparison makes no ledger entry.
 - In the personal space, open Life-time estimate in Settings to select a country, birth year and table. The profile stays on this Mac. Overview shows the population range and the median. Choose whether to show the count of days. The estimate also gives a time base for the work comparison. Delete the profile in Settings.

@@ -1,6 +1,33 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testCalendarSwitchesBetweenRecordedAndPlannedFigures() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let calendar = window.buttons["openMonthCalendar"]
+        XCTAssertTrue(calendar.waitForExistence(timeout: 8))
+        calendar.click()
+        let day = app.sheets.buttons["monthDay1"]
+        XCTAssertTrue(day.waitForExistence(timeout: 8))
+        day.click()
+        XCTAssertTrue(app.sheets.staticTexts["No transactions"].firstMatch.waitForExistence(timeout: 5))
+        app.sheets.radioButtons["Month story"].firstMatch.click()
+        XCTAssertTrue(
+            app.sheets.staticTexts["There are no records in this month."].firstMatch.waitForExistence(timeout: 6))
+        app.sheets.buttons["Done"].firstMatch.click()
+        window.staticTexts["Planning"].firstMatch.click()
+        XCTAssertTrue(window.buttons["newPlan"].waitForExistence(timeout: 6))
+        calendar.click()
+        XCTAssertTrue(day.waitForExistence(timeout: 8))
+        day.click()
+        XCTAssertTrue(app.sheets.staticTexts["No planned payments"].firstMatch.waitForExistence(timeout: 5))
+        app.sheets.radioButtons["Subscription forecast"].firstMatch.click()
+        XCTAssertTrue(day.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.sheets.staticTexts["No planned payments"].firstMatch.waitForExistence(timeout: 5))
+        app.sheets.buttons["Done"].firstMatch.click()
+    }
+
     func testTypedPlacePersistsWithoutAMapSearch() {
         let app = launchBook()
         let window = app.windows.firstMatch
