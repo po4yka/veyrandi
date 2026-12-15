@@ -2,7 +2,6 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 
 extension MacPlanRow {
     func matches(_ source: NativePlannedItem.Source) -> Bool {
