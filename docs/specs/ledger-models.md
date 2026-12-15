@@ -1321,6 +1321,13 @@ A bank import SHALL reject an amount with invalid digit grouping.
 ### Requirement: Bank row recovery identity
 A bank import row SHALL have at most one record with financial effect across import generations.
 
+#### Scenario: Overlapping OFX statements
+
+- **WHEN** two statements for the same account unit contain the same bank FITID without a payee or memo
+- **THEN** the second occurrence is a duplicate, even if the files differ
+- **AND** a different account unit can use that FITID
+- **AND** a generated row number identifies a transaction only within its file
+
 #### Scenario: Recover an undone import after reimport
 - **WHEN** the same source row was reimported after Undo import
 - **THEN** the old record cannot be restored while the new one is effective
