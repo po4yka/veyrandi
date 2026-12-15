@@ -60,7 +60,6 @@
                 if failed && message == nil {
                     Section {
                         Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .presentation))
-                        Text.shell("Your entry is kept. Nothing was changed.")
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.plan.editor.failed")

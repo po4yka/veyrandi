@@ -17,7 +17,6 @@
         @State var amount = ""
         @State var selectedStage: EntityID<PaymentStage>?
         @State var message: LocalizedStringKey?
-        @State var pendingLink: NativePlan?
 
         init(plan: NativePlan, stage: EntityID<PaymentStage>?, role: NativePlanPaymentRole, locale: Locale) {
             self.plan = plan
@@ -51,7 +50,7 @@
             NativePlanEditor(
                 draft: draftValues,
                 title: title, message: message,
-                canSave: (chosen != nil || pendingLink != nil) && !amount.isEmpty && life?.isSaving == false, save: save
+                canSave: chosen != nil && !amount.isEmpty && life?.isSaving == false, save: save
             ) {
                 Section {
                     if candidates.isEmpty {
@@ -96,7 +95,6 @@
         func save() async -> Bool {
             guard let life, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
             else { return false }
-            if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
                 let candidate = candidates.first(where: { $0.event == chosen }),
                 let money = LocalizedMoneyInput.money(amount, currency: candidate.amount.currency, locale: locale)
@@ -112,11 +110,9 @@
                     .init(event, amount: money, stage: selectedStage, role: role), plan: plan,
                     plans: life.book?.plans ?? [plan], read: read, context: context)
                 message = nil
-                if let command = link.command {
-                    guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
-                }
-                pendingLink = link.plan
-                return await write(link.plan)
+                let funding = link.command.map { NativePlanFundingPrepared(command: $0, expectedBasis: read.basis) }
+                return await life.savePlan(
+                    link.plan, replacing: plan, funding: funding, ledger: ledger, at: instant)
             } catch DomainValidationError.outOfRange {
                 message = "That is more than the record has left."
                 return false
@@ -124,11 +120,6 @@
                 message = "Enter a valid amount."
                 return false
             }
-        }
-
-        func write(_ value: NativePlan) async -> Bool {
-            guard let life else { return false }
-            return await life.updatePlan(plan.id, at: ledger.now()) { $0.payments = value.payments }
         }
     }
 
@@ -142,7 +133,6 @@
         @State var reason = ""
         @State var release = true
         @State var message: LocalizedStringKey?
-        @State var released = false
 
         var title: LocalizedStringKey {
             switch status {
@@ -200,25 +190,24 @@
                 return false
             }
             message = nil
-            if status == .cancelled, release, !released, let held, let read = ledger.financialRead,
-                let today = ledger.financialDay(referenceDate)
-            {
-                let instant = ledger.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
+            let next: NativePlan
+            do {
+                next = try NativePlanLifecycle.transition(
+                    plan, to: status, reason: note.isEmpty ? nil : note, at: instant)
+            } catch { return false }
+            var funding: NativePlanFundingPrepared?
+            if status == .cancelled, release, let held {
+                guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
+                else { return false }
                 let context = NativePlanFundingContext(
                     cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
                     at: instant)
-                guard
-                    let prepared = NativePlanFundingPreparation.releasePrepared(
-                        plan, amount: held, read: read, context: context),
-                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
-                else { return false }
-                released = true
+                funding = NativePlanFundingPreparation.releasePrepared(
+                    plan, amount: held, read: read, context: context)
+                guard funding != nil else { return false }
             }
-            let status = status
-            return await life.updatePlan(plan.id, at: ledger.now()) { value in
-                value = try NativePlanLifecycle.transition(
-                    value, to: status, reason: note.isEmpty ? nil : note, at: ledger.instant(referenceDate))
-            }
+            return await life.savePlan(next, replacing: plan, funding: funding, ledger: ledger, at: instant)
         }
     }
 #endif

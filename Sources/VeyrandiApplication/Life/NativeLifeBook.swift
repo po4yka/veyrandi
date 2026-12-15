@@ -102,6 +102,12 @@ public protocol NativeLifeBookStore: Sendable {
     func save(_ book: NativeLifeBook, expectedRevision: Int) async throws -> NativeLifeBook
 }
 
+public protocol NativeFundedPlanStore: NativeLifeBookStore {
+    func saveFundedPlan(
+        _ plan: NativePlan, expectedRevision: Int, funding: NativePlanFundingPrepared, at instant: Date
+    ) async throws -> (book: NativeLifeBook, read: FinancialEngineRead)
+}
+
 enum NativeLifeRules {
     static func validate(_ list: NativeShoppingList) throws {
         try NativeRecordChecks.name(list.name)

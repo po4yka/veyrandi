@@ -1407,6 +1407,14 @@ A missing rate for any counted payment SHALL make the paid total, remaining amou
 - **WHEN** a plan of 100 USD has payments of 25 EUR and 10 USD and no EUR rate
 - **THEN** the plan shows no payment total, amount still to pay or shortage and makes no payment suggestion
 
+### Requirement: Save plan payments and releases with their reserve use
+The local stores SHALL commit a plan payment and its reserve use together. The same rule SHALL apply to cancellation with a release. A stale plan revision SHALL block the reserve change.
+
+#### Scenario: Interrupted before or after reserve use
+- **WHEN** the process stops between preparing the plan and completing the save
+- **THEN** on restart the plan change is visible only if the ledger has the exact command receipt
+- **AND** retrying the command changes the reserve once and preserves later edits to the plan
+
 ### Requirement: Native inactive plan payments and funding uses
 A plan payment or a funding use whose record was removed, or was corrected below the linked total, SHALL stay stored and SHALL count for nothing (owner decision 2026-11-18). The plan page, the plan funding sheet and the cash budget page SHALL show each one as a row with its amount, the date of its record and the reason, and SHALL show no identifier. While a plan has such a payment, its amount still to pay and its shortage SHALL be unavailable and its stage SHALL NOT show as paid by it.
 

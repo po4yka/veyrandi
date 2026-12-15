@@ -7,6 +7,7 @@ public import VeyrandiCore
 final class StoredLifeBook {
     @Attribute(.unique) var id: String
     var contents: Data
+    var pendingFunding: Data?
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
@@ -16,6 +17,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     private let gate: LedgerStoreGate
     private let key: String
     private let spaceID: SpaceID
+    private let storageAllowsSave: Bool
 
     public init(
         storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true, ledger: SwiftDataLedgerRepository? = nil
@@ -24,6 +26,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
         gate = LedgerStoreGate.forStore(storeURL)
         key = spaceID.rawValue.uuidString
         self.spaceID = spaceID
+        self.storageAllowsSave = storageAllowsSave
         let schema = Schema([StoredLifeBook.self])
         let configuration = ModelConfiguration(
             "LifeTools", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
@@ -39,7 +42,13 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     public func read() async throws -> NativeLifeBook {
         try linked.withBook(spaceID) { ledger in
             try gate.requireActive(spaceID: spaceID)
-            let stored = try load(makeContext()).value
+            let context = makeContext()
+            let (stored, row) = try load(context, ledger: ledger)
+            if storageAllowsSave, let row, row.pendingFunding != nil {
+                row.contents = try Self.encode(stored)
+                row.pendingFunding = nil
+                try context.save()
+            }
             guard let ledger else { return stored }
             return try stored.resolvingLinks(in: ledger).with(revision: stored.revision)
         }
@@ -50,7 +59,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
             try gate.requireActive(spaceID: spaceID)
             try Task.checkCancellation()
             let context = makeContext()
-            let current = try load(context)
+            let current = try load(context, ledger: ledger)
             guard book.revision == expectedRevision, current.value.revision == expectedRevision else {
                 throw DomainValidationError.conflict
             }
@@ -62,6 +71,7 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
             let bytes = try Self.encode(accepted)
             if let row = current.row {
                 row.contents = bytes
+                row.pendingFunding = nil
             } else {
                 context.insert(StoredLifeBook(id: key, contents: bytes))
             }
@@ -96,11 +106,104 @@ public actor SwiftDataLifeBookStore: NativeLifeBookStore {
         return context
     }
 
-    private func load(_ context: ModelContext) throws -> (value: NativeLifeBook, row: StoredLifeBook?) {
+    private func load(_ context: ModelContext, ledger: LedgerBook?) throws
+        -> (value: NativeLifeBook, row: StoredLifeBook?)
+    {
         let rows = try context.fetch(FetchDescriptor<StoredLifeBook>())
         guard rows.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
         guard let row = rows.first else { return (.empty, nil) }
         guard row.id == key else { throw LedgerPersistenceError.invalidArchive }
-        return (try JSONDecoder().decode(LifeWireBook.self, from: row.contents).value(), row)
+        let decoder = JSONDecoder()
+        var book = try decoder.decode(LifeWireBook.self, from: row.contents).value()
+        if let bytes = row.pendingFunding {
+            guard let ledger else { throw DomainValidationError.missingReference("plan funding ledger") }
+            let pending = try decoder.decode(PendingPlanFunding.self, from: bytes)
+            let command = try pending.command.value(units: [:])
+            if let receipt = ledger.receipt(for: command.identity.operationID) {
+                guard receipt.command == command, let index = book.plans.firstIndex(where: { $0.id == pending.plan.id })
+                else { throw DomainValidationError.conflict }
+                book.plans[index] = try pending.plan.value()
+                book.revision += 1
+                try book.validate()
+            }
+        }
+        return (book, row)
+    }
+}
+
+private struct PendingPlanFunding: Codable {
+    let command: LedgerWireCommand
+    let plan: LifeWirePlan
+}
+
+extension SwiftDataLifeBookStore: NativeFundedPlanStore {
+    public func saveFundedPlan(
+        _ plan: NativePlan, expectedRevision: Int, funding: NativePlanFundingPrepared, at instant: Date
+    ) async throws -> (book: NativeLifeBook, read: FinancialEngineRead) {
+        guard let ledger = linked.ledger else { throw DomainValidationError.missingReference("plan funding ledger") }
+        let cancellations = NativeCancelledCommandDisk(
+            url: ledger.bookDirectory.appending(path: NativeLocalBookStore.discardedIntents.rawValue))
+        return try LedgerStoreGate.withOrderedStores(ledger.writeStores + [linked.store, cancellations.url]) {
+            try gate.requireActive(spaceID: spaceID)
+            try Task.checkCancellation()
+            let read = try ledger.readLocked(spaceID: spaceID)
+            let context = makeContext()
+            let current = try load(context, ledger: read.ledger)
+            var book = try current.value.resolvingLinks(in: read.ledger).with(revision: current.value.revision)
+            let command = funding.command
+            if read.hasAcceptedReceipt(for: command, from: funding.expectedBasis) {
+                guard book.revision > expectedRevision else { throw DomainValidationError.conflict }
+                return (book, read)
+            }
+            guard read.basis == funding.expectedBasis, book.revision == expectedRevision, let row = current.row,
+                let index = book.plans.firstIndex(where: { $0.id == plan.id }),
+                try cancellations.lookup(command.identity.operationID, spaceID: spaceID) == nil
+            else { throw DomainValidationError.conflict }
+            try Self.requireFunding(command, for: plan, replacing: book.plans[index], in: read.ledger)
+            row.contents = try Self.encode(current.value)
+            book.plans[index] = plan
+            book.revision += 1
+            try book.validate()
+            guard try book.resolvingLinks(in: read.ledger).with(revision: book.revision) == book else {
+                throw DomainValidationError.conflict
+            }
+            let bytes = try Self.encode(book)
+            let pending = PendingPlanFunding(command: .init(command), plan: .init(plan))
+            guard try pending.command.value(units: [:]) == command, try pending.plan.value() == plan
+            else { throw LedgerPersistenceError.invalidArchive }
+            row.pendingFunding = try JSONEncoder().encode(pending)
+            try context.save()
+            let accepted = try ledger.applyLocked(command, expectedBasis: read.basis, at: instant)
+            row.contents = bytes
+            row.pendingFunding = nil
+            try context.save()
+            return (book, accepted.read)
+        }
+    }
+
+    private static func requireFunding(
+        _ command: LedgerCommand, for plan: NativePlan, replacing previous: NativePlan, in ledger: LedgerBook
+    ) throws {
+        guard plan.fundingTarget == previous.fundingTarget, plan.payments.starts(with: previous.payments) else {
+            throw DomainValidationError.conflict
+        }
+        for operation in command.operations {
+            guard case .reviewedPlanFundingUse(let review) = operation,
+                ledger.planning.allocations.contains(where: {
+                    $0.id == review.use.allocation.id && $0.target.id == plan.fundingTarget
+                })
+            else { throw DomainValidationError.conflict }
+            switch review.use.kind {
+            case .released:
+                guard plan.status == .cancelled, previous.status != .cancelled else {
+                    throw DomainValidationError.conflict
+                }
+            case .consumed(let reference):
+                guard plan.payments.contains(where: { $0.component == reference.id && $0.role == .payment }) else {
+                    throw DomainValidationError.conflict
+                }
+            case .reassigned: throw DomainValidationError.conflict
+            }
+        }
     }
 }
