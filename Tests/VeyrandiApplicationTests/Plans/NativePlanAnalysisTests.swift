@@ -203,7 +203,8 @@ struct NativePlanDatedDepositTests {
         var plan = NativePlan(
             name: "Move", kind: .relocation, status: .active, estimate: try Money("100", currency: .usd),
             createdAt: source.base.instant, updatedAt: source.base.instant)
-        for (event, share) in [(foreign, try source.eur("25")), (local, amount)] {
+        for (draft, share) in [(foreign, try source.eur("25")), (local, amount)] {
+            let event = try source.current(draft, in: read.ledger)
             plan = try NativePlanRecords.link(
                 .init(event, amount: share, stage: nil, role: .payment), plan: plan, plans: [plan],
                 read: read, context: context
