@@ -40,6 +40,11 @@ An agent with a propose or edit grant SHALL add history only through an import: 
 - **WHEN** an agent with an edit grant stages rows
 - **THEN** the rows wait for review in the same way as under a propose grant
 
+#### Scenario: Another book or grant owns the import identifier
+
+- **WHEN** an agent starts or extends an import with an identifier that another book or grant owns
+- **THEN** the app refuses the call and preserves the original import and its rows
+
 #### Scenario: Read grant
 
 - **WHEN** an agent with a read grant stages rows

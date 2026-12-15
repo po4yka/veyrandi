@@ -92,7 +92,7 @@ public struct NativeHistoryImportStore: Sendable {
             header: header, rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
     }
 
-    private func header(_ id: UUID) throws -> NativeHistoryImport? {
+    func header(_ id: UUID) throws -> NativeHistoryImport? {
         try read(NativeHistoryImport.self, at: directory(id).appending(path: "import.json"))
     }
 

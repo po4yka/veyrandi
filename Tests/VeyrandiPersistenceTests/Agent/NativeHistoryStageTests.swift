@@ -5,6 +5,46 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 @Suite struct NativeHistoryStageTests {
+    @Test func importIdentifierCannotReplaceAnotherBooksRows() async throws {
+        let first = try NativeAgentFixture()
+        defer { first.remove() }
+        let second = try NativeAgentFixture()
+        defer { second.remove() }
+        let cash = try await first.setUp().unit.account.id.rawValue.uuidString
+        let other = try await second.setUp().unit.account.id.rawValue.uuidString
+        let grant = try first.grants.issue(
+            name: "Second", scope: .readAndEdit, lifetime: .days(30), book: second.space.rawValue,
+            at: NativeAgentFixture.instant
+        ).grant.id
+        let book = NativeAgentBook(
+            repository: second.repository, space: second.space, grant: grant, agent: "Second",
+            device: NativeAgentFixture.device, proposals: first.proposals, today: { second.today },
+            now: { NativeAgentFixture.instant })
+        let server = second.server(level: .propose, tools: NativeHistoryTools.tools(book))
+        let id = UUID()
+        _ = try #require(
+            try await NativeAgentFixture.stage(
+                first.historian(),
+                [
+                    "sources": [NativeAgentFixture.source(account: cash)],
+                    "rows": [NativeAgentFixture.line("a", account: cash)],
+                ], operation: id
+            ).value)
+        let failure = try #require(
+            try await NativeAgentFixture.stage(
+                server,
+                [
+                    "sources": [NativeAgentFixture.source(account: other)],
+                    "rows": [NativeAgentFixture.line("b", account: other)],
+                ], operation: id
+            ).failure)
+        #expect(failure["code"] == "forbidden")
+        let original = try #require(try await first.book.imports.find(id))
+        #expect(original.header.book == first.space.rawValue)
+        #expect(original.rows.map(\.reference) == ["a"])
+        #expect(try await book.imports.all(book: second.space.rawValue).isEmpty)
+    }
+
     @Test func agentStagesRowsWithoutChangingTheBook() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
