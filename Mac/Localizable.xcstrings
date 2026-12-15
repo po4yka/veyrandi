@@ -7314,6 +7314,346 @@
           }
         }
       }
+    },
+    "Add envelope": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить конверт"
+          }
+        }
+      }
+    },
+    "Allow partial funding": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить частичное пополнение"
+          }
+        }
+      }
+    },
+    "Archive budget": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архивировать бюджет"
+          }
+        }
+      }
+    },
+    "Budget type": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип бюджета"
+          }
+        }
+      }
+    },
+    "Cash shortage": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не хватает денег"
+          }
+        }
+      }
+    },
+    "Choose a period": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите период"
+          }
+        }
+      }
+    },
+    "Choose a record": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите операцию"
+          }
+        }
+      }
+    },
+    "Destination after move": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В получателе после переноса"
+          }
+        }
+      }
+    },
+    "Distribute available cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распределить доступные деньги"
+          }
+        }
+      }
+    },
+    "Envelopes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конверты"
+          }
+        }
+      }
+    },
+    "Fixed contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фиксированный взнос"
+          }
+        }
+      }
+    },
+    "Move limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенос лимита"
+          }
+        }
+      }
+    },
+    "Move limit here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести лимит сюда"
+          }
+        }
+      }
+    },
+    "Move reserved cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести резерв"
+          }
+        }
+      }
+    },
+    "New category": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая категория"
+          }
+        }
+      }
+    },
+    "No matching records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подходящих операций нет"
+          }
+        }
+      }
+    },
+    "Periods between contributions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Периодов между взносами"
+          }
+        }
+      }
+    },
+    "Recurring contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регулярный взнос"
+          }
+        }
+      }
+    },
+    "Release or move the reserved cash first.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала высвободите или перенесите зарезервированные деньги."
+          }
+        }
+      }
+    },
+    "Release reserved cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освободить зарезервированные средства"
+          }
+        }
+      }
+    },
+    "Requested": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрошено"
+          }
+        }
+      }
+    },
+    "Reserve cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарезервировать деньги"
+          }
+        }
+      }
+    },
+    "Reserved cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарезервировано"
+          }
+        }
+      }
+    },
+    "Rollover": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенос остатка"
+          }
+        }
+      }
+    },
+    "Rollover limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предел переноса"
+          }
+        }
+      }
+    },
+    "Source after move": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В источнике после переноса"
+          }
+        }
+      }
+    },
+    "Spending limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит расходов"
+          }
+        }
+      }
+    },
+    "Suggested": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предложено"
+          }
+        }
+      }
+    },
+    "Surplus and overspending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаток и перерасход"
+          }
+        }
+      }
+    },
+    "This budget is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот бюджет недоступен."
+          }
+        }
+      }
+    },
+    "This move takes the balance below the minimum reserve.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После переноса останется меньше минимального резерва."
+          }
+        }
+      }
+    },
+    "Top up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пополнить до цели"
+          }
+        }
+      }
+    },
+    "Unspent money": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неизрасходованный остаток"
+          }
+        }
+      }
+    },
+    "Use reserved cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать зарезервированные деньги"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

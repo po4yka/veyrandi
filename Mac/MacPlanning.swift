@@ -20,7 +20,7 @@ enum MacPlanKind: String, CaseIterable, Identifiable {
 struct MacPlanRow: Identifiable, Sendable {
     enum Item: Sendable {
         case payment(NativeOccurrence)
-        case budget(BudgetPlan, BudgetPeriodCalculation?)
+        case budget(BudgetPlan, NativeBudgetEvaluation)
         case goal(NativeGoalEvaluation)
         case subscription(SubscriptionPlan)
     }
@@ -56,7 +56,7 @@ struct MacPlanRow: Identifiable, Sendable {
                     id: budget.id.rawValue.uuidString, kind: .budget, name: budget.name,
                     date: period?.definition.dates.end ?? plan.schedule.horizon.end,
                     amount: result?.remaining?.quantizedMoney?.money, estimated: result?.balanceUsesConversion == true,
-                    item: .budget(plan, result)))
+                    item: .budget(plan, budget.evaluation)))
         }
         for goal in book.planning.goals where goal.metadata.state.isActive {
             try Task.checkCancellation()
@@ -159,19 +159,19 @@ struct MacPlanDetail: View {
     var body: some View {
         Form {
             Text(verbatim: row.name).font(.body.weight(.medium))
-            if let day = row.date { MacFinancialDateText(day: day) }
-            LumenMoneyText(money: row.amount, estimated: row.estimated)
+            if row.kind != .budget {
+                if let day = row.date { MacFinancialDateText(day: day) }
+                LumenMoneyText(money: row.amount, estimated: row.estimated)
+            }
             switch row.item {
-            case .budget(let plan, let result):
-                LabeledContent("Limit") {
-                    LumenMoneyText(money: plan.schedule.limit, size: .row)
+            case .budget(let plan, let evaluation):
+                if let today = MacFinancialDateText.localDay(Date()) {
+                    MacBudgetDetail(
+                        ledger: ledger, read: read, plan: plan, evaluation: evaluation, today: today, edit: edit,
+                        close: close
+                    )
+                    .id(read.basis)
                 }
-                LabeledContent("Spending") {
-                    LumenMoneyText(
-                        money: result?.spending.quantizedMoney?.money, size: .row,
-                        estimated: result?.convertedSpendingDays.isEmpty == false)
-                }
-                if plan.budget.definition.mode == .expenseLimit { editButton }
             case .goal(let goal):
                 LabeledContent("Target") {
                     LumenMoneyText(money: goal.source.target.definition.target, size: .row)

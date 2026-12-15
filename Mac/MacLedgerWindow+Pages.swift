@@ -43,7 +43,9 @@ extension MacLedgerWindow {
     }
 
     @ViewBuilder private func planForm(_ read: FinancialEngineRead) -> some View {
-        if planKind == .subscription {
+        if planKind == .budget {
+            MacBudgetForm(ledger: ledger, read: read, original: selectedPlan, finish: finishPlan)
+        } else if planKind == .subscription {
             MacSubscriptionForm(ledger: ledger, read: read, original: selectedPlan, finish: finishPlan)
         } else {
             MacPlanForm(ledger: ledger, read: read, kind: planKind, original: selectedPlan, finish: finishPlan)

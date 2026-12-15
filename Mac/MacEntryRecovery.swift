@@ -62,11 +62,39 @@ struct MacEntryRecovery: View {
 
     @ViewBuilder private func planning(_ item: LedgerCommandOperation) -> some View {
         switch item {
+        case .budget(let plan):
+            Text(verbatim: plan.budget.definition.name)
+            if !plan.budget.metadata.state.isActive { Text("Archived") }
+            if let amount = plan.schedule.limit { MacMoneyText(money: amount) }
+        case .reviewedFundingUse(let review):
+            if case .released = review.use.kind { Text("Release reserved cash") } else { Text("Use reserved cash") }
+            MacMoneyText(money: review.use.money)
+        case .reviewedFundingProposal(let review):
+            Text("Distribute available cash")
+            ForEach(review.allocations, id: \.id) { allocation in
+                if let target = ledger.read?.ledger.planning.targets.first(where: { $0.id == allocation.target.id }) {
+                    Text(verbatim: target.name)
+                }
+                MacMoneyText(money: allocation.assignment.money)
+            }
+        case .reviewedFundingMove(let review):
+            Text("Move reserved cash")
+            MacMoneyText(money: review.use.money)
+        default: funding(item)
+        }
+    }
+
+    @ViewBuilder private func funding(_ item: LedgerCommandOperation) -> some View {
+        switch item {
         case .fundingTarget(let target):
             Text(verbatim: target.name)
             if let amount = target.definition.target { MacMoneyText(money: amount) }
         case .receivedCashAssignment(let review):
-            Text("Add contribution")
+            let id = review.allocation.target.id
+            if let target = ledger.read?.ledger.planning.targets.first(where: { $0.id == id }) {
+                Text(verbatim: target.name)
+            }
+            Text("Reserve cash")
             MacFinancialDateText(day: review.cutoff)
             MacMoneyText(money: review.allocation.assignment.money)
         case .reviewedGoalRelease(let review):

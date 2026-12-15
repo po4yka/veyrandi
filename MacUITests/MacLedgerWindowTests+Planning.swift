@@ -1,6 +1,51 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testEnvelopeLimitsReplaceTheFreeAmountInTheBudget() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let budgets = window.segmentedControls["planKind"].radioButtons["Budgets"]
+        XCTAssertTrue(budgets.waitForExistence(timeout: 6))
+        budgets.click()
+        window.buttons["newPlan"].click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("812")
+        let amount = window.textFields["planAmount"]
+        amount.click()
+        amount.typeText("999")
+        addEnvelope("818", amount: "23", index: 0, in: window)
+        addEnvelope("819", amount: "16", index: 1, in: window)
+        XCTAssertFalse(amount.exists)
+        window.buttons["Review changes"].click()
+        let save = window.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.click()
+        let row = window.staticTexts["812"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        let limit = window.staticTexts["budgetLimit"]
+        XCTAssertTrue(limit.waitForExistence(timeout: 6))
+        XCTAssertTrue(limit.valueDescription.contains("39.00"))
+        XCTAssertTrue(window.staticTexts["818"].firstMatch.exists)
+        XCTAssertTrue(window.staticTexts["819"].firstMatch.exists)
+    }
+
+    private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
+        let category = window.textFields["envelopeCategory"]
+        category.click()
+        category.typeText(label)
+        window.buttons["addEnvelope"].click()
+        let limit = window.textFields.matching(identifier: "envelopeLimit").element(boundBy: index)
+        XCTAssertTrue(limit.waitForExistence(timeout: 5))
+        limit.click()
+        limit.typeText(amount)
+    }
+
     func testGoalContributionReservesCashWithoutATransfer() {
         let app = launchBook()
         let window = app.windows.firstMatch

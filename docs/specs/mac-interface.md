@@ -235,6 +235,17 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person creates a payment for today
 - **THEN** the payment appears in Planning and the account balance stays the same
 
+#### Scenario: Divide a budget into envelopes
+
+- **WHEN** a person adds two category limits of 23 and 16 and saves the review
+- **THEN** the total limit is 39, the two envelopes are visible in the selected period, and a limit move keeps the same total
+
+#### Scenario: Reserve cash for budget periods
+
+- **WHEN** a person assigns available cash, links it to a matching expense, moves it to another period, or releases it
+- **THEN** the inspector uses the same funding commands as iPhone, requires confirmation to release protected cash, and shows any shortfall before a move
+- **AND** a budget with reserved cash cannot be archived
+
 #### Scenario: Reserve cash for a goal
 
 - **WHEN** a person saves a contribution of 15 from a pool of 100 without a transfer

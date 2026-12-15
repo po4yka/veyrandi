@@ -53,13 +53,8 @@ struct MacPlanForm: View {
                             .onChange(of: currency) {
                                 if original == nil { goalTerms.linked = nil }
                             }
-                        if kind == .budget {
-                            DatePicker("Start date", selection: $start, displayedComponents: .date)
-                            DatePicker("End date", selection: $end, displayedComponents: .date)
-                        } else {
-                            MacGoalFields(
-                                book: read.ledger, currency: Currency(isoCode: currency), terms: $goalTerms, end: $end)
-                        }
+                        MacGoalFields(
+                            book: read.ledger, currency: Currency(isoCode: currency), terms: $goalTerms, end: $end)
                     }
                 } header: {
                     Text(kind.title).font(.body.weight(.medium))
@@ -109,17 +104,12 @@ struct MacPlanForm: View {
         if let day = MacFinancialDateText.localDay(Date()),
             let range = NativeStoryMonth(containing: day).periodIfAvailable
         {
-            if kind == .budget { start = display(range.start) }
             end = display(range.end)
         }
         guard let original else { return }
         name = original.name
         let initial: Money?
         switch original.item {
-        case .budget(let plan, _):
-            initial = plan.schedule.limit
-            start = display(plan.schedule.anchor)
-            end = display(plan.schedule.horizon.end)
         case .goal(let value):
             initial = value.source.target.definition.target
             goalTerms.load(value.source, locale: locale)
@@ -164,25 +154,6 @@ struct MacPlanForm: View {
             return try NativeGoalPreparation.prepare(
                 input, amount: money, read: read, deviceID: device, at: now
             ).command
-        case .budget:
-            var input = NativeBudgetInput(spaceID: space, anchor: first, horizonEnd: last)
-            var amounts = NativeBudgetAmounts(limit: money)
-            if case .budget(let plan, _) = original?.item {
-                input = try NativeBudgetInput(editing: plan)
-                input.anchor = first
-                input.horizonEnd = last
-                amounts = NativeBudgetAmounts(
-                    limit: money, cap: plan.schedule.rollover.cap,
-                    envelopes: Dictionary(
-                        uniqueKeysWithValues: plan.rules.compactMap { rule in
-                            rule.limit.map { (rule.id, $0) }
-                        }))
-            }
-            input.name = name
-            input.currency = money.currency
-            return try NativeBudgetPreparation.prepare(
-                input, amounts: amounts, read: read, deviceID: device, at: now
-            ).command
         case .payment:
             guard let unit else { throw DomainValidationError.conflict }
             var input = NativeRepeatingPaymentInput(
@@ -193,7 +164,7 @@ struct MacPlanForm: View {
             return try NativeOccurrenceCommands.save(
                 input, read: read, stamp: .init(operationID: UUID(), deviceID: device, instant: now)
             ).command
-        case .subscription: throw DomainValidationError.conflict
+        case .budget, .subscription: throw DomainValidationError.conflict
         }
     }
 
