@@ -224,6 +224,42 @@ import VeyrandiPersistence
         #expect(try NativeBalanceHistory.make(book: book, unit: ref, today: fixture.today).latest?.balance == expected)
     }
 
+    @Test func transferCreatesOnlyItsDeclaredDestination() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let unit = try await fixture.setUp().unit
+        let cash = unit.account.id.rawValue.uuidString
+        let server = fixture.historian()
+        let stage = try await NativeAgentFixture.stage(
+            server,
+            [
+                "accounts": [["key": "old-card", "name": "Old card", "currency": "EUR", "type": "credit"]],
+                "sources": [NativeAgentFixture.source(account: cash)],
+                "rows": [
+                    NativeAgentFixture.line(
+                        "internal", account: cash, extra: ["kind": "transfer", "toAccount": "old-card"]),
+                    NativeAgentFixture.line(
+                        "external", amount: "10.00", account: cash,
+                        extra: ["kind": "transfer", "toAccount": "Other bank"]),
+                ],
+            ])
+        let id = try #require(stage.value?["importId"]?.text)
+        _ = try await NativeAgentFixture.submit(server, id)
+        try await fixture.approve(id)
+        let book = try await fixture.ledger()
+        #expect(book.accounts.count == 2)
+        let card = try #require(book.accounts.first { $0.name == "Old card" })
+        #expect(card.metadata.state == .archived)
+        #expect(card.type == .credit)
+        let destination = try #require(book.units.first { $0.account.id == card.id })
+        #expect(destination.currency == .eur)
+        let transfer = try #require(book.events.first { $0.components.first?.purpose == .transferPrincipal })
+        #expect(transfer.movements.map { $0.accountUnit.id } == [unit.id, destination.id])
+        let outside = try #require(book.events.first { $0.components.first?.purpose == .expense })
+        #expect(outside.movements.count == 1)
+        #expect(outside.content.annotations.excludedFromReports)
+    }
+
     @Test func callsKeepTheLimits() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

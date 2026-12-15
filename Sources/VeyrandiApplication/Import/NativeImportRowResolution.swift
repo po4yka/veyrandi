@@ -40,10 +40,16 @@ extension NativeImportEvaluation {
     func accountPlans(_ drafts: [NativeImportRowDraft]) -> [NativeImportAccountPlan] {
         var order: [String] = []
         var grouped: [String: [NativeImportRowDraft]] = [:]
-        for draft in drafts {
-            guard let key = draft.accountKey, openAccounts[key] == nil else { continue }
+        func include(_ key: String, _ draft: NativeImportRowDraft) {
+            guard openAccounts[key] == nil else { return }
             if grouped[key] == nil { order.append(key) }
             grouped[key, default: []].append(draft)
+        }
+        for draft in drafts {
+            if let key = draft.accountKey { include(key, draft) }
+            guard file.isHistory, !settings.accountEdits.isEmpty else { continue }
+            let destination = NativeImportValues.key(cell(.transfer, draft.index))
+            if settings.accountEdits[destination] != nil { include(destination, draft) }
         }
         let plans = order.map { plan($0, rows: grouped[$0] ?? []) }
         let openNames = Set(openAccounts.keys)
@@ -63,7 +69,7 @@ extension NativeImportEvaluation {
     }
 
     private func plan(_ key: String, rows: [NativeImportRowDraft]) -> NativeImportAccountPlan {
-        let source = rows.first?.accountName ?? key
+        let source = rows.first(where: { $0.accountKey == key })?.accountName ?? settings.accountEdits[key]?.name ?? key
         let edit = settings.accountEdits[key]
         let word = accountTypes[key] ?? ""
         let recognized = word.isEmpty ? nil : NativeImportAccountTypes.type(word)

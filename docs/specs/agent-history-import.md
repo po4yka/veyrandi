@@ -172,6 +172,12 @@ An import MAY plan an account for a source that has no account in the book, and 
 - **WHEN** an import plans the account Old card in EUR and the person approves the import
 - **THEN** the book holds the archived account Old card with the history rows and a balance of 0.00 EUR
 
+#### Scenario: A planned account receives a transfer
+
+- **WHEN** an approved transfer names a planned credit account only as its destination
+- **THEN** the book holds that archived credit account and a transfer with both movements
+- **AND** a transfer to an account outside the book and the plan keeps only the local movement, excluded from reports
+
 #### Scenario: Rejected import
 
 - **WHEN** the person rejects an import that plans two categories
