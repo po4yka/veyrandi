@@ -2,7 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
-import VeyrandiUI
 
 @MainActor
 enum NativeRateFeedComposition {
