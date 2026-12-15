@@ -137,8 +137,8 @@ struct NativeAgentSkillTests {
             try await Self.send(fixture.writer(), "tools/list", skills: false)["result"]?["tools"]?.items)
         let tools = Set(listed.compactMap { $0["name"]?.text })
         let named = [
-            "overview", "list", "get", "search_records", "report", "proposals", "add_records", "update_records",
-            "trash_records", "restore", "apply",
+            "overview", "list", "get", "search_records", "report", "plans", "proposals", "add_records",
+            "update_records", "trash_records", "restore", "apply",
         ]
         for name in named {
             #expect(tools.contains(name), "\(name) is not a tool")
