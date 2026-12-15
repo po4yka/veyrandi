@@ -100,12 +100,10 @@ public final class NativeCurrencySession {
         }
     }
 
-    public func refreshIfOld(today: FinancialDate, calendar: Calendar = .current) async {
+    public func refreshIfOld(today: FinancialDate, timeZone: TimeZone = .current) async {
         guard let state = value?.feedState else { return }
-        if let updated = lastRequest ?? state.checkedAt {
-            let parts = calendar.dateComponents([.year, .month, .day], from: updated)
-            if parts.year == today.year, parts.month == today.month, parts.day == today.day { return }
-        }
+        let last = lastRequest ?? state.checkedAt
+        guard last.flatMap({ SystemSurfaceDisplay.financialDay($0, timeZone: timeZone) }) != today else { return }
         await refreshFeed(today: today)
     }
 }
