@@ -88,15 +88,16 @@ struct SystemSurfaceLinkRoutingTests {
     @Test("An Overview link with a month returns to the root of Overview in that month")
     func overviewMonth() throws {
         let state = makeShellState()
-        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let gregorian = Calendar(identifier: .gregorian)
+        let now = gregorian.dateComponents([.year, .month], from: state.now)
         let month = try FinancialDate(year: try #require(now.year), month: try #require(now.month), day: 1)
-        state.overviewMonth = try #require(Calendar.current.date(byAdding: .year, value: -1, to: Date()))
+        state.overviewMonth = try #require(gregorian.date(byAdding: .year, value: -1, to: state.now))
         state.selection = .capital
-        state.open(.upcoming(spaceID: space), mountedSpaceID: space, at: Date())
-        state.open(.overview(spaceID: space, month: month), mountedSpaceID: space, at: Date())
+        state.open(.upcoming(spaceID: space), mountedSpaceID: space, at: state.now)
+        state.open(.overview(spaceID: space, month: month), mountedSpaceID: space, at: state.now)
         #expect(state.selection == .overview)
         #expect(state.path(for: .overview).isEmpty)
-        #expect(Calendar.current.isDate(state.overviewMonth, equalTo: Date(), toGranularity: .month))
+        #expect(gregorian.isDate(state.overviewMonth, equalTo: state.now, toGranularity: .month))
     }
 
     @Test("A month outside the book keeps the shown month")
