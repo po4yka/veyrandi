@@ -138,6 +138,9 @@ struct MacAnalyticsBreakdown: View {
     @ViewBuilder private var places: some View {
         if let data = result.places {
             if data.places.isEmpty && data.notOnMapCount == 0 { empty }
+            if !data.places.isEmpty {
+                MacPlacesMap(places: data.places, currency: result.input.reportingCurrency, showRecords: showRecords)
+            }
             ForEach(data.places) { place in
                 Button {
                     showRecords(place.events)

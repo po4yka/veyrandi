@@ -35,6 +35,7 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 - Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save.
 - Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.
 - Select Other positions to add an asset or a liability. You can add or correct a valuation or archive the position.
+- Type a place or pick a saved place in the entry form. Search Apple Maps sends the name to Maps. Select a result to save its coordinates. In Analytics, open Places and choose Show map to see the pins. Each pin and each list row can open the related transactions.
 - Use **⌘5** for Analytics. Choose a week, month or year. Filter by account or category and choose whether to include imported records. Inspect cash flow, compare weeks and check spending by category, account or place. Select a result to see its records.
 - Use **Ask AI** in Analytics to ask about selected accounts on this Mac. Choose a period and a language. Use **⌘Return** to send. History keeps the original answers and their sources. Restore a deleted question from Recently deleted.
 - Drop a receipt image, PDF or text file on the window. In the File menu or in Add, choose **Add from receipt, document or text** to select a file or paste text. Review the source, correct fields and resolve duplicates. A bill can become a payment plan. Only **Save selected** changes the book. The photo stays with the record only on request.

@@ -191,6 +191,9 @@ extension MacRecordForm {
                             )
                     }
                 }
+                MacEntryPlace(
+                    book: book, original: (draft.original ?? draft.repeatedEvent)?.content.annotations.place,
+                    choice: field(\.place, draft))
                 Picker("Payee", selection: field(\.counterparty, draft)) {
                     Text("None").tag(Optional<ScopedReference<Counterparty>>.none)
                     ForEach(book.catalog.counterparties.filter { $0.metadata.state.isActive }, id: \.id) { payee in

@@ -67,7 +67,15 @@ extension MacLedgerWindow {
                 LabeledContent("Account", value: row.account)
                 if !amountsHidden && !row.category.isEmpty { LabeledContent("Category", value: row.category) }
                 LabeledContent("Date") { MacFinancialDateText(day: row.date) }
-                if let note = selected.content.note { LabeledContent("Note", value: note) }
+                if !amountsHidden {
+                    if let note = selected.content.note { LabeledContent("Note", value: note) }
+                    if let reference = selected.content.annotations.place,
+                        let place = book.catalog.places.first(where: { $0.id == reference.id })
+                    {
+                        LabeledContent("Place", value: place.name).accessibilityIdentifier("recordPlace")
+                        if let address = place.address { LabeledContent("Address", value: address) }
+                    }
+                }
             }
             Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
             Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)

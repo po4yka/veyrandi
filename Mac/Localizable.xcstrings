@@ -12278,6 +12278,156 @@
           }
         }
       }
+    },
+    "Address": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес"
+          }
+        }
+      }
+    },
+    "Apple Maps receives the map area.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В «Карты» Apple передаётся область просмотра."
+          }
+        }
+      }
+    },
+    "Cancel search": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить поиск"
+          }
+        }
+      }
+    },
+    "Fit all places": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать все места"
+          }
+        }
+      }
+    },
+    "Hide map": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть карту"
+          }
+        }
+      }
+    },
+    "Keep original place": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть исходное место"
+          }
+        }
+      }
+    },
+    "No places found": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Места не найдены"
+          }
+        }
+      }
+    },
+    "Remove place": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать место"
+          }
+        }
+      }
+    },
+    "Saved places": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые места"
+          }
+        }
+      }
+    },
+    "Search Apple Maps": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найти в «Картах» Apple"
+          }
+        }
+      }
+    },
+    "Search is unavailable. You can save the name without a map position.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск недоступен. Можно сохранить название без координат."
+          }
+        }
+      }
+    },
+    "Search sends the place name to Apple Maps.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При поиске название места передаётся в «Карты» Apple."
+          }
+        }
+      }
+    },
+    "Show map": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать карту"
+          }
+        }
+      }
+    },
+    "Show transactions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать операции"
+          }
+        }
+      }
+    },
+    "Spending by place": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расходы по местам"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

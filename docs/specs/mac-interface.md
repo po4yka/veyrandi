@@ -474,6 +474,16 @@ Analytics SHALL use the same period limits, reporting currency, exchange rates, 
 - **AND** the person can exclude imported records
 - **AND** selecting a row with records opens the corresponding event identifiers in Transactions
 
+#### Scenario: Record a place and open its transactions
+
+- **WHEN** the person types a place or picks a saved place in an entry other than a transfer
+- **THEN** saving the record uses the shared place choice without a location request
+- **AND** only Search Apple Maps sends the query to Maps, and a result from an older query cannot replace a later choice
+- **AND** a failed search still permits a name without coordinates
+- **AND** the inspector hides the place, address and note when amounts are hidden
+- **AND** Places lists all groups, including records without coordinates or a place
+- **AND** Show map opens a map of the visible places with coordinates and a selected pin can open its transactions
+
 #### Scenario: Inspect the category spectrum
 
 - **WHEN** at least two categories have complete, nonnegative shares

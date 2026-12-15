@@ -1,6 +1,36 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testTypedPlacePersistsWithoutAMapSearch() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Add"].click()
+        let amount = window.textFields["amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 6))
+        amount.click()
+        amount.typeText("12")
+        let place = window.textFields["entryPlace"]
+        place.click()
+        place.typeText("3026")
+        XCTAssertTrue(window.buttons["Search Apple Maps"].waitForExistence(timeout: 4))
+        let note = window.textFields["expenseNote"]
+        note.click()
+        note.typeText("7291")
+        window.buttons["saveEntry"].click()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 8))
+        app.terminate()
+        app.launch()
+        app.activate()
+        window.staticTexts["Transactions"].firstMatch.click()
+        let row = window.staticTexts["7291"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.doubleClick()
+        XCTAssertTrue(place.waitForExistence(timeout: 6))
+        XCTAssertEqual(place.value as? String, "3026")
+    }
+
     func testTemporaryConversionDoesNotChangeTheBook() {
         let app = launchBook()
         let window = app.windows.firstMatch
