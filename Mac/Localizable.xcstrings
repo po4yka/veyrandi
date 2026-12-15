@@ -13878,6 +13878,66 @@
           }
         }
       }
+    },
+    "Keep only the record": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить запись без привязки"
+          }
+        }
+      }
+    },
+    "Link payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязать платёж"
+          }
+        }
+      }
+    },
+    "Pay next stage…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплатить следующий этап…"
+          }
+        }
+      }
+    },
+    "Plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "План"
+          }
+        }
+      }
+    },
+    "Refundable deposit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возвращаемый залог"
+          }
+        }
+      }
+    },
+    "The payment is saved. Link it to the plan or keep the record on its own.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платёж сохранён. Привяжите его к плану или оставьте запись без привязки."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

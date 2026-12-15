@@ -14,6 +14,7 @@ struct MacSpendingPlans: View {
     @State private var search = ""
     @State private var selection: UUID?
     @State private var editing: Edit?
+    @State private var paying: MacStagePayment?
     @State private var failed = false
 
     struct Edit: Identifiable {
@@ -42,6 +43,9 @@ struct MacSpendingPlans: View {
         }
         .frame(minWidth: 680, idealWidth: 900, minHeight: 440, idealHeight: 540)
         .padding().task { await ledger.loadLife() }
+        .sheet(item: $paying) { item in
+            MacStageEditor(ledger: ledger, request: item).modifier(MacSheetPrivacy())
+        }
         .sheet(item: $editing) { edit in
             MacSpendingEditor(ledger: ledger, edit: edit, currency: request.currency) { selection = $0 }
                 .modifier(MacSheetPrivacy())
@@ -76,8 +80,10 @@ struct MacSpendingPlans: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(verbatim: plan.name).font(.body.weight(.medium))
                         if let note = plan.note { Text(verbatim: note) }
-                        MacSpendingFigures(plan: plan, read: read, request: request)
-                            .id(plan)
+                        MacSpendingFigures(
+                            plan: plan, read: read, request: request, canSave: ledger.canSave, paying: $paying
+                        )
+                        .id(plan)
                         if plan.kind == .purchase {
                             MacWishlist(ledger: ledger, life: life, read: read, plan: plan, day: request.today)
                         }
@@ -179,6 +185,8 @@ private struct MacSpendingFigures: View {
     let plan: NativePlan
     let read: FinancialEngineRead
     let request: MacReport.Request
+    let canSave: Bool
+    @Binding var paying: MacStagePayment?
     @State private var figures: NativePlanFigures?
     @State private var failed = false
 
@@ -191,6 +199,17 @@ private struct MacSpendingFigures: View {
                 }
                 row("Paid", figures.paid)
                 row("Still to pay", figures.stillToPay)
+                if !plan.archived, plan.status == .active || plan.status == .draft,
+                    let unpaid = NativePlanRecords.firstUnpaidStage(plan, paidByStage: figures.paidByStage)
+                {
+                    Button("Pay next stage…") { paying = .init(plan: plan, unpaid: unpaid) }
+                        .disabled(
+                            !canSave
+                                || !MacWindowEntries.activeUnits(in: read.ledger).contains {
+                                    $0.currency == unpaid.left.currency
+                                }
+                        ).accessibilityIdentifier("payNextStage")
+                }
                 row("Assigned", figures.assigned)
                 row("Shortage", figures.shortage)
                 ForEach(figures.inactivePayments) { MacInactivePayment(link: $0) }

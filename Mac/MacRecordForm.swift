@@ -11,11 +11,20 @@ struct MacRecordForm: View {
     let finish: (Bool, NativeEntryKind?) -> Void
     @State private var capture: MacCaptureStart?
     @State private var discard = false
+    @State private var linking = false
     @FocusState private var editingAmount: Bool
     @Environment(\.amountsHidden) private var hidden
 
     var body: some View {
-        if let draft = entry.draft {
+        if entry.saved && entry.draft?.planPayment != nil {
+            if hidden {
+                Text("Show amounts to edit this record.")
+            } else if linking {
+                ProgressView()
+            } else {
+                MacPaymentRecovery(ledger: ledger, entry: entry) { finish(true, nil) }
+            }
+        } else if let draft = entry.draft {
             VStack(spacing: 0) {
                 Form {
                     if hidden {
@@ -27,6 +36,12 @@ struct MacRecordForm: View {
                                     capture = MacCaptureStart(file: nil)
                                 }.accessibilityIdentifier("captureEntry")
                             }
+                            if let payment = draft.planPayment,
+                                let plan = ledger.life?.book.plans.first(where: { $0.id == payment.plan })
+                            {
+                                LabeledContent("Plan", value: plan.name)
+                                if payment.refundable { Text("Refundable deposit") }
+                            }
                             fields(draft)
                             details(draft)
                         }
@@ -36,7 +51,7 @@ struct MacRecordForm: View {
                         Button("Check the previous save") {
                             Task {
                                 await entry.reviewAgain()
-                                if entry.saved { finish(true, nil) }
+                                if entry.saved && entry.draft?.planPayment == nil { finish(true, nil) }
                             }
                         }
                         .disabled(!ledger.canSave)
@@ -100,7 +115,7 @@ struct MacRecordForm: View {
                 Text("Income").tag(NativeEntryKind.income)
                 Text("Transfer").tag(NativeEntryKind.transfer)
                 Text("Refund").tag(NativeEntryKind.refund)
-            }.accessibilityIdentifier("recordKind")
+            }.disabled(draft.planPayment != nil).accessibilityIdentifier("recordKind")
             TextField("Amount", text: field(\.amountText, draft))
                 .focused($editingAmount).accessibilityIdentifier("amount")
             if !draft.amountText.isEmpty && entry.parsedInputAmount == nil {
@@ -176,19 +191,22 @@ extension MacRecordForm {
     private func details(_ draft: NativeEntryDraft) -> some View {
         Section {
             if draft.kind != .transfer {
-                Picker("Category", selection: field(\.category, draft)) {
-                    Text("None").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
-                    ForEach(
-                        book.catalog.categories.filter {
-                            $0.metadata.state.isActive
-                                && $0.applicability.permits(
-                                    draft.purpose, direction: draft.kind.isIncoming ? .incoming : .outgoing)
-                        }, id: \.id
-                    ) { category in
-                        Text(verbatim: category.name)
-                            .tag(
-                                Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id))
-                            )
+                if draft.purpose != .depositExposure {
+                    Picker("Category", selection: field(\.category, draft)) {
+                        Text("None").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
+                        ForEach(
+                            book.catalog.categories.filter {
+                                $0.metadata.state.isActive
+                                    && $0.applicability.permits(
+                                        draft.purpose, direction: draft.kind.isIncoming ? .incoming : .outgoing)
+                            }, id: \.id
+                        ) { category in
+                            Text(verbatim: category.name)
+                                .tag(
+                                    Optional(
+                                        ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id))
+                                )
+                        }
                     }
                 }
                 MacEntryPlace(
@@ -244,7 +262,7 @@ extension MacRecordForm {
             .keyboardShortcut(.cancelAction)
             Spacer()
             Group {
-                if draft.original == nil {
+                if draft.original == nil && draft.planPayment == nil {
                     Button("Save and add another", systemImage: "plus.square.on.square") {
                         save(amounts, next: draft.kind)
                     }
@@ -266,8 +284,15 @@ extension MacRecordForm {
 
     private func save(_ amounts: NativeEntryAmounts?, next: NativeEntryKind?) {
         Task {
+            guard !linking else { return }
+            linking = entry.draft?.planPayment != nil
+            defer { linking = false }
             await ledger.submit(entry, amounts: amounts)
-            if entry.saved { finish(true, next) }
+            guard entry.saved else { return }
+            if linking {
+                guard await ledger.completePayment(entry, keepOnlyRecord: false) else { return }
+            }
+            finish(true, next)
         }
     }
 

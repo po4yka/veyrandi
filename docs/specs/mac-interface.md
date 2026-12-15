@@ -700,6 +700,14 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 - **THEN** the detail shows estimated cost, paid, assigned and outstanding amounts for the plan
 - **AND** an inactive payment shows its reason and amount and contributes nothing to the paid total
 
+#### Scenario: Pay a stage and recover a saved payment
+
+- **WHEN** a person pays the next unpaid stage
+- **THEN** entry starts with the unpaid amount, the currency and the plan name
+- **AND** a refundable deposit stays separate from spending
+- **WHEN** the app closes after saving the record but before linking the payment
+- **THEN** the retained draft lets the person finish the link or keep the record alone without a second payment
+
 #### Scenario: Change a plan in two windows
 
 - **WHEN** a second window saves a change while a plan editor has an older revision

@@ -130,7 +130,7 @@ extension MacLedger {
             try await changeRecords {
                 let result = try await entrySession.resolve(entry, discard: discard)
                 try await accept(result.read)
-                await entries.removeResolved(entry.operationID)
+                await entries.removeResolved(entry.operationID, saved: result.disposition == .saved)
                 disposition = result.disposition
                 return disposition == .saved
             }

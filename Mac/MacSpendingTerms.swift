@@ -53,7 +53,7 @@ struct MacSpendingTerms: View {
             Menu("Add") {
                 Button("Cost item") { edit = .cost(nil) }
                 Button("Payment stage") { edit = .stage(nil) }
-            }
+            }.accessibilityIdentifier("addPlanTerm")
         }
         .disabled(plan.archived || !ledger.canSave || hidden)
         .sheet(item: $edit) { term in
@@ -95,8 +95,8 @@ private struct MacTermEditor: View {
         VStack {
             Form {
                 if current {
-                    TextField("Name", text: $name)
-                    TextField("Amount", text: $amount)
+                    TextField("Name", text: $name).accessibilityIdentifier("termName")
+                    TextField("Amount", text: $amount).accessibilityIdentifier("termAmount")
                     LabeledContent("Currency", value: currency.code)
                     switch term {
                     case .cost: cost

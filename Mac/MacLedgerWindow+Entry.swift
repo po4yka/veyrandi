@@ -11,8 +11,7 @@ extension MacLedgerWindow {
 
     var entryUnits: [AccountUnit] {
         guard let book = ledger.read?.ledger else { return [] }
-        let accounts = Set(book.accounts.filter { $0.metadata.state.isActive }.map(\.id))
-        return book.units.filter { $0.metadata.state.isActive && accounts.contains($0.account.id) }
+        return MacWindowEntries.activeUnits(in: book)
     }
 
     var canEdit: Bool { canEnter && editor == nil && selected?.isEditableInEntryForm == true }

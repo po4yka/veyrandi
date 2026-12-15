@@ -39,7 +39,7 @@ final class MacWindowEntries {
             let reserved = Set(editors.values.compactMap { $0.draft?.id })
             retained = drafts.filter { draft in
                 guard !reserved.contains(draft.id), !claims.values.contains(draft.id) else { return false }
-                guard let prepared = draft.prepared else { return true }
+                guard draft.planPayment == nil, let prepared = draft.prepared else { return true }
                 return session.financialRead?.hasAcceptedReceipt(for: prepared.command, from: prepared.basis) != true
             }
             unavailable = false
@@ -68,7 +68,7 @@ final class MacWindowEntries {
             return
         }
         await start(intent, entry: entry, window: window, locale: locale)
-        if editors[window] === entry, entry.draft == nil || entry.saved {
+        if editors[window] === entry, entry.draft == nil || (entry.saved && entry.draft?.planPayment == nil) {
             claims[window] = nil
             editors[window] = nil
             unavailable = !entry.saved
@@ -100,6 +100,41 @@ final class MacWindowEntries {
         }
     }
 
+    private var starting = Set<NativeEntryPlanPayment>()
+
+    func beginPayment(_ request: MacStagePayment, locale: Locale) async {
+        let payment = request.payment
+        guard let session, let book = session.book, starting.insert(payment).inserted else { return }
+        defer { starting.remove(payment) }
+        await refresh()
+        guard self.session === session, !unavailable,
+            !editors.values.contains(where: { $0.draft?.planPayment == payment })
+        else { return }
+        if let draft = retained.first(where: { $0.planPayment == payment }) {
+            await begin(.resume(draft), in: request.id, locale: locale)
+            return
+        }
+        let money = request.unpaid.left
+        guard let unit = Self.activeUnits(in: book).first(where: { $0.currency == money.currency }) else { return }
+        await begin(.new(.expense, unit), in: request.id, locale: locale)
+        guard self.session === session, let entry = editors[request.id] else { return }
+        entry.updateInput { draft in
+            if !book.units.contains(where: { $0.id == draft.source?.id && $0.currency == money.currency }) {
+                draft.source = .init(spaceID: book.spaceID, id: unit.id)
+            }
+            draft.amountCurrency = money.currency
+            draft.amountText = LocalizedMoneyInput.text(money, locale: locale)
+            draft.note = request.plan.name
+            draft.category = nil
+            if !payment.refundable, let id = request.plan.category,
+                book.catalog.categories.contains(where: { $0.id == id && $0.metadata.state.isActive })
+            {
+                draft.category = .init(spaceID: book.spaceID, id: id)
+            }
+            draft.planPayment = payment
+        }
+    }
+
     func close(_ window: UUID) async {
         guard let entry = editors[window] else { return }
         await entry.flushInput()
@@ -109,10 +144,10 @@ final class MacWindowEntries {
         await refresh()
     }
 
-    func removeResolved(_ operation: UUID) async {
+    func removeResolved(_ operation: UUID, saved: Bool) async {
         guard let session, let draft = retained.first(where: { $0.operationID == operation }) else { return }
         do {
-            try await session.removeDraft(draft)
+            if !saved || draft.planPayment == nil { try await session.removeDraft(draft) }
             await refresh()
         } catch { unavailable = true }
     }

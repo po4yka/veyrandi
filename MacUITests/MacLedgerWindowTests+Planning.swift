@@ -80,6 +80,31 @@ extension MacLedgerWindowTests {
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
+        window.staticTexts["Planning"].firstMatch.click()
+        open.click()
+        XCTAssertTrue(estimate.waitForExistence(timeout: 8))
+        app.menuButtons["addPlanTerm"].click()
+        app.menuItems["Payment stage"].firstMatch.click()
+        let term = app.textFields["termName"]
+        XCTAssertTrue(term.waitForExistence(timeout: 6))
+        term.click()
+        term.typeText("611")
+        let amount = app.textFields["termAmount"]
+        amount.click()
+        amount.typeText("12")
+        app.sheets.buttons["Save"].firstMatch.click()
+        let pay = app.buttons["payNextStage"]
+        XCTAssertTrue(pay.waitForExistence(timeout: 8))
+        pay.click()
+        let save = app.buttons["saveEntry"]
+        XCTAssertTrue(save.waitForExistence(timeout: 6))
+        save.click()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(pay.waitForNonExistence(timeout: 8))
+        app.sheets.buttons["Done"].firstMatch.click()
+        window.staticTexts["Overview"].firstMatch.click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("88.00"))
     }
 
     func testWorkEquivalentIsPrivateAndSurvivesRelaunch() {
