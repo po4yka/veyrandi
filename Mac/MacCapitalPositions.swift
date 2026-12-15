@@ -32,6 +32,7 @@ final class MacCapitalSelection {
 
 struct MacCapitalEdit: Identifiable {
     enum Action {
+        case account(Account, AccountOpening)
         case debt(DebtPlan?)
         case repayment(DebtPlan)
         case change(DebtPlan, MacDebtChange.Action)

@@ -28,7 +28,8 @@ extension MacLedgerWindow {
                 let account = book.accounts.first(where: { $0.id == unit.account.id })
             {
                 MacAccountDetail(
-                    account: account, unit: unit, ledger: ledger, records: { showAccount(unit) },
+                    account: account, unit: unit, ledger: ledger, selection: capitalSelection,
+                    records: { showAccount(unit) },
                     transfer: { begin(.new(.transfer, unit)) },
                     close: {
                         selectedUnit = nil; inspector = false

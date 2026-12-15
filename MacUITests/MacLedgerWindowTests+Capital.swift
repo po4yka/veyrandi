@@ -1,6 +1,42 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testAccountCorrectionChangesTheOpeningAndKeepsStatementHistory() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        window.staticTexts["Capital"].firstMatch.click()
+        let account = window.staticTexts["101"].firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: 6))
+        account.click()
+        window.buttons["Edit account"].click()
+        let sheet = window.sheets.firstMatch
+        let opening = sheet.textFields["correctOpening"]
+        XCTAssertTrue(opening.waitForExistence(timeout: 6))
+        opening.click()
+        app.typeKey("a", modifierFlags: .command)
+        opening.typeText("120")
+        sheet.buttons["Review changes"].click()
+        XCTAssertTrue(sheet.buttons["Save"].waitForExistence(timeout: 6))
+        sheet.buttons["Save"].click()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 6))
+        window.staticTexts["Overview"].firstMatch.click()
+        XCTAssertTrue(balance.waitForExistence(timeout: 6))
+        XCTAssertTrue(balance.valueDescription.contains("120.00"))
+        window.staticTexts["Capital"].firstMatch.click()
+        account.click()
+        let statement = window.textFields["statementBalance"]
+        XCTAssertTrue(statement.waitForExistence(timeout: 6))
+        statement.click()
+        statement.typeText("120")
+        window.buttons["Review changes"].click()
+        XCTAssertTrue(window.staticTexts["The book matches the statement."].waitForExistence(timeout: 6))
+        window.buttons["Save reconciliation"].click()
+        XCTAssertTrue(window.staticTexts["History"].firstMatch.waitForExistence(timeout: 6))
+    }
+
     func testDebtReviewAndPaymentAffectCashOnlyOnce() {
         let app = launchBook()
         let window = app.windows.firstMatch

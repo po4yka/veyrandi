@@ -13818,6 +13818,66 @@
           }
         }
       }
+    },
+    "Balance date": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата остатка"
+          }
+        }
+      }
+    },
+    "Before changes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До изменений"
+          }
+        }
+      }
+    },
+    "Edit account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить счёт"
+          }
+        }
+      }
+    },
+    "Expires": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть срок действия"
+          }
+        }
+      }
+    },
+    "Expiry date": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действует до"
+          }
+        }
+      }
+    },
+    "Use for plan funding": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать для финансирования планов"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

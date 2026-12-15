@@ -404,6 +404,18 @@ File and Settings SHALL open a catalog with templates, categories, tags, payees 
 
 Capital SHALL keep the net worth chart above the account, debt, investment, or other position table. Each window SHALL keep its own table and row selection. A position inspector SHALL use the selected identifier in the current book. The editor SHALL check the read basis and retain a reviewed command before a save. The privacy cover SHALL also cover the sheet and its accessibility elements.
 
+#### Scenario: Correct the opening balance of an account
+
+- **WHEN** the person edits the name, opening balance, date, expiry or funding option of an account
+- **THEN** review shows the original balance and the changes for the selected currency
+- **AND** save changes the account and its opening together without posting income or spending
+
+#### Scenario: Check reconciliation history
+
+- **WHEN** a person opens an account with past reconciliations
+- **THEN** the inspector shows each statement, book balance and difference for the selected account unit only
+- **AND** Hide amounts hides the history
+
 #### Scenario: Record a debt and a payment
 
 - **WHEN** the person records an amount owed, reviews the terms, edits them and saves

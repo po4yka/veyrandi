@@ -169,6 +169,8 @@ private struct MacCapitalEditor: View {
 
     @ViewBuilder private var fields: some View {
         switch review.edit.action {
+        case .account(let account, let opening):
+            MacAccountCorrection(review: review, account: account, opening: opening)
         case .debt(let original):
             MacDebtForm(review: review, original: original)
         case .change(let plan, let action):

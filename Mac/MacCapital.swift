@@ -152,6 +152,7 @@ struct MacAccountDetail: View {
     let account: Account
     let unit: AccountUnit
     let ledger: MacLedger
+    let selection: MacCapitalSelection
     let records: () -> Void
     let transfer: () -> Void
     let close: () -> Void
@@ -166,11 +167,25 @@ struct MacAccountDetail: View {
                 Text(verbatim: account.name).font(.body.weight(.medium))
                 Text(MacEntryForm.label(account.type))
                 LabeledContent("Currency", value: unit.currency.code)
+                if let read = ledger.read,
+                    let opening = read.ledger.openings.first(where: {
+                        $0.accountUnit.id == unit.id && $0.metadata.state.isActive
+                    })
+                {
+                    Button("Edit account") { selection.open(.account(account, opening), in: read) }
+                        .disabled(hidden || !ledger.canSave)
+                }
                 Button("Transactions", action: records)
                 Button("Transfer", action: transfer)
                     .disabled(hidden || !ledger.canSave || ledger.read?.ledger.units.count == 1)
             }
-            if !hidden { MacAccountReconciliation(ledger: ledger, unit: unit) }
+            if !hidden, let book = ledger.read?.ledger {
+                MacAccountReconciliation(ledger: ledger, unit: unit)
+                MacAccountHistory(
+                    records: book.reconciliations.filter {
+                        $0.accountUnit == .init(spaceID: book.spaceID, id: unit.id)
+                    })
+            }
             controls
             if failed { Text("Could not save. Check the book and try again.") }
         }.formStyle(.grouped).scrollContentBackground(.hidden)
