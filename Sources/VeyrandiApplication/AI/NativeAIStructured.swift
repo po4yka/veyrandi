@@ -145,6 +145,7 @@ public struct NativeAIAccountFacts: Hashable, Sendable {
     public let limitUSD: String?
     public let remainingUSD: String?
     public let usageUSD: String?
+    public var verifiedCatalog: NativeAIModelCatalog?
     public init(suffix: String, limitUSD: String? = nil, remainingUSD: String? = nil, usageUSD: String? = nil) {
         self.suffix = suffix; self.limitUSD = limitUSD; self.remainingUSD = remainingUSD; self.usageUSD = usageUSD
     }

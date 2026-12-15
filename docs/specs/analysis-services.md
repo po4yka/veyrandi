@@ -306,3 +306,10 @@ An analysis SHALL keep the reviewed scope and distinguish missing conversion dat
 #### Scenario: Repeat from a conversation
 - **WHEN** a person repeats an earlier question after changing the scope
 - **THEN** the app restores the relevant context or directs the person to review it again before sending
+
+### Requirement: OpenRouter credential validation
+The app SHALL validate the OpenRouter account response and model list before it replaces an active key. It SHALL use the checked catalog for the new key.
+
+#### Scenario: Malformed response during key replacement
+- **WHEN** a pasted key or a sign-in receives an empty or malformed account or model response with a successful HTTP status
+- **THEN** the app rejects the change and keeps the active key, selected model and last accepted catalog

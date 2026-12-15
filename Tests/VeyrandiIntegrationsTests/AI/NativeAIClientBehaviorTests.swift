@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
+import VeyrandiUI
 
 @testable import VeyrandiIntegrations
 
@@ -216,11 +218,11 @@ struct NativeAIClientKeyTests {
         #expect(await transport.recorded().count == 3)
     }
 
-    @Test(arguments: [NativeAIProvider.openAI, .anthropic])
+    @Test(arguments: [NativeAIProvider.openAI, .anthropic, .openRouter])
     func malformedModelListsCannotReplaceAKeyOrBecomeACatalog(provider: NativeAIProvider) async {
         let envelope: [String: Any] = provider == .openAI ? ["object": "list"] : ["has_more": false]
         let invalidPages = [
-            SecureHTTPResponse(status: 200, data: Data("<html>".utf8)),
+            SecureHTTPResponse(status: 200, data: Data()), SecureHTTPResponse(status: 200, data: Data("<html>".utf8)),
             json(envelope), json(envelope.merging(["data": ["invalid"]]) { $1 }),
             json(envelope.merging(["data": [["id": "valid"], ["display_name": "Missing ID"]]]) { $1 }),
         ]
@@ -233,6 +235,29 @@ struct NativeAIClientKeyTests {
             await #expect(throws: NativeAIFailure.invalidOutput) {
                 try await client.catalog(provider, handle: testAIKeyHandle, at: Date())
             }
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func invalidOpenRouterDetailsKeepTheActiveKey(signIn: Bool) async {
+        let account = json(["data": ["usage": 1]])
+        let invalid = [
+            [json(["data": [:]])], [json(["data": ["usage": true]])], [json(["data": ["limit": "bad"]])],
+            [account, SecureHTTPResponse(status: 200, data: Data())], [account, json(["data": [["id": " "]]])],
+            [account, json(["data": [["id": "m", "supported_parameters": "invalid"]]])],
+        ]
+        for pages in invalid {
+            let responses = signIn ? [json(["key": "demo4321"])] + pages : pages
+            let (client, _, keys) = scripted(responses, keys: [.openRouter: "sk-or-original"])
+            await #expect(throws: NativeAIFailure.invalidOutput) {
+                if signIn {
+                    _ = try await client.exchangeOpenRouterCode("code", verifier: "verifier", handle: UUID())
+                } else {
+                    _ = try await client.connect(key: "sk-or-new-001", provider: .openRouter, handle: UUID())
+                }
+            }
+            #expect(await keys.key(for: .openRouter)?.handle == testAIKeyHandle)
+            #expect(await keys.key(for: .openRouter)?.secret == "sk-or-original")
         }
     }
 
@@ -252,6 +277,33 @@ struct NativeAIClientKeyTests {
         #expect(await keys.key(for: .anthropic) == nil)
         await #expect(throws: NativeAIFailure.missingKey) { try await client.account(.anthropic) }
         #expect(await transport.recorded().isEmpty)
+    }
+}
+
+struct NativeOpenRouterCredentialTests {
+    @MainActor @Test func aFailedReplacementKeepsTheSelectedModelAndCatalog() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-ai-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite"))
+        let model = "anthropic/claude-haiku-5-5"
+        let listed: [String: Any] = ["id": model, "supported_parameters": ["structured_outputs"]]
+        let account = json(["data": ["usage": 0]])
+        let (client, transport, keys) = scripted(
+            [account, json(["data": [listed]]), account, SecureHTTPResponse(status: 200, data: Data())], keys: [:])
+        let session = NativeAISettingsSession(store: store, service: client, now: Date.init)
+        #expect(await session.connect(key: "sk-or-first-1234", provider: .openRouter))
+        #expect(await session.chooseModel(model, for: .openRouter))
+        let saved = try await store.read()
+        let catalog = try #require(session.catalogs[.openRouter])
+        #expect(await transport.recorded().count == 2)
+        #expect(await session.connect(key: "demo5678", provider: .openRouter) == false)
+        #expect(session.failure == .invalidOutput)
+        #expect(session.preferences == saved)
+        #expect(session.catalogs[.openRouter] == catalog)
+        #expect(try await store.read() == saved)
+        #expect(try await store.catalog(for: .openRouter, matching: catalog.credentialHandle) == catalog)
+        #expect(await keys.key(for: .openRouter)?.handle == catalog.credentialHandle)
     }
 }
 

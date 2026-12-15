@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiApplication
 
 struct OpenRouterChatAdapter: NativeAIAdapter {
@@ -67,8 +68,15 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
 
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?) {
         let body = try requireSuccess(response)
-        let models = (body["data"] as? [[String: Any]] ?? []).compactMap { item -> NativeAIModelDescriptor? in
-            guard let id = item["id"] as? String, !id.hasPrefix("openrouter/"), !id.hasPrefix("~"),
+        guard body["error"] == nil, let items = body["data"] as? [[String: Any]] else {
+            throw NativeAIFailure.invalidOutput
+        }
+        var seen = Set<String>()
+        let models = try items.compactMap { item -> NativeAIModelDescriptor? in
+            guard let id = item["id"] as? String, !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                item["supported_parameters"] == nil || item["supported_parameters"] is [String]
+            else { throw NativeAIFailure.invalidOutput }
+            guard !id.hasPrefix("openrouter/"), !id.hasPrefix("~"), seen.insert(id).inserted,
                 (item["supported_parameters"] as? [String])?.contains("structured_outputs") == true
             else { return nil }
             let pricing = item["pricing"] as? [String: Any]
@@ -84,10 +92,20 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
     }
 
     func parseAccount(_ response: SecureHTTPResponse, key: String) throws -> NativeAIAccountFacts {
-        let data = try requireSuccess(response)["data"] as? [String: Any]
+        let body = try requireSuccess(response)
+        guard body["error"] == nil, let data = body["data"] as? [String: Any],
+            data["limit"] != nil || data["usage"] != nil
+        else { throw NativeAIFailure.invalidOutput }
+        for field in ["limit", "limit_remaining", "usage"] {
+            guard let value = data[field] else { continue }
+            if field != "usage", value is NSNull { continue }
+            guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else {
+                throw NativeAIFailure.invalidOutput
+            }
+        }
         return .init(
-            suffix: Self.suffix(key), limitUSD: Self.text(data?["limit"]),
-            remainingUSD: Self.text(data?["limit_remaining"]), usageUSD: Self.text(data?["usage"]))
+            suffix: Self.suffix(key), limitUSD: Self.text(data["limit"]),
+            remainingUSD: Self.text(data["limit_remaining"]), usageUSD: Self.text(data["usage"]))
     }
 
     func exchangeRequest(code: String, verifier: String) throws -> SecureHTTPRequest {
