@@ -114,8 +114,12 @@ final class MacAgentAccessTests: XCTestCase {
         approve.click()
         XCTAssertTrue(window.staticTexts["Approved"].waitForExistence(timeout: 10))
         window.staticTexts["Overview"].click()
-        XCTAssertTrue(window.buttons["First cash"].waitForExistence(timeout: 5))
+        let account = window.descendants(matching: .any).matching(identifier: "overviewAccount").element
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        XCTAssertTrue(account.isEnabled)
+        XCTAssertEqual(account.title.isEmpty ? account.label : account.title, "First cash")
         let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 5))
         XCTAssertTrue(text(balance).contains("15.00"))
         revokeGrant(in: window)
     }

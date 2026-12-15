@@ -198,6 +198,7 @@ extension MacOverview {
                         Text(verbatim: balance.name)
                     }
                     .buttonStyle(.link)
+                    .accessibilityIdentifier("overviewAccount")
                     Spacer()
                     if let amount = balance.amount {
                         LumenMoneyText(money: amount, size: .row)
