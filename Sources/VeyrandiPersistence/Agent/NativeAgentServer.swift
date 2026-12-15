@@ -51,7 +51,7 @@ public actor NativeAgentServer {
         do {
             level = try await authorize()
         } catch {
-            return Self.failure(id, -32600, "Not authorized", data: ["reason": .string(error.reason)])
+            return Self.failure(id, -32600, error.message, data: ["reason": .string(error.reason)])
         }
         if method == "initialize" {
             handshake = true

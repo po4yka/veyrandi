@@ -82,7 +82,7 @@ On revision 2026-07-28 each result SHALL hold a result type. The discover result
 
 ### Requirement: Grant token on each request
 
-The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason and SHALL contain no book data.
+The server SHALL authorize each request with a token from the process environment or a token in the device-only Keychain under a registered grant identifier. The server SHALL reject a request when the token is absent, unknown, expired, or revoked. A rejection SHALL name its reason, SHALL state the cause and the next step of the person in its message, and SHALL contain no book data.
 
 #### Scenario: Valid token
 
@@ -104,6 +104,7 @@ The server SHALL authorize each request with a token from the process environmen
 
 - **WHEN** a grant expires after the first request of an agent
 - **THEN** the next request fails and names the expiry
+- **AND** the message tells the person to make a new token and connect the client again
 
 ### Requirement: A grant reaches one book
 
