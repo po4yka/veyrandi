@@ -1,5 +1,4 @@
 public import Foundation
-import VeyrandiApplication
 public import VeyrandiCore
 
 public struct DifferencePeriod: Hashable, Sendable {

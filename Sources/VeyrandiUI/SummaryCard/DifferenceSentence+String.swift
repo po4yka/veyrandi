@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiApplication
 
 extension DifferenceSentence {
     static func largest(_ largest: [DifferenceTotals.Share]) -> DifferenceSentence? {
