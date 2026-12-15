@@ -56,7 +56,28 @@ struct MacEntryRecovery: View {
         case .trashEvents(let records):
             LabeledContent("Move to Trash", value: records.count.formatted())
         case .restore: Text("Restore")
-        default: capital(entry.command.operations[index])
+        default: planning(entry.command.operations[index])
+        }
+    }
+
+    @ViewBuilder private func planning(_ item: LedgerCommandOperation) -> some View {
+        switch item {
+        case .fundingTarget(let target):
+            Text(verbatim: target.name)
+            if let amount = target.definition.target { MacMoneyText(money: amount) }
+        case .receivedCashAssignment(let review):
+            Text("Add contribution")
+            MacFinancialDateText(day: review.cutoff)
+            MacMoneyText(money: review.allocation.assignment.money)
+        case .reviewedGoalRelease(let review):
+            Text("Release money")
+            MacFinancialDateText(day: review.cutoff)
+            MacMoneyText(money: review.use.money)
+            if let reason = review.use.reason { Text(verbatim: reason) }
+        case .reviewedSubscription(let review):
+            Text(verbatim: review.plan.subscription.name)
+            MacFinancialDateText(day: review.cutoff)
+        default: capital(item)
         }
     }
 

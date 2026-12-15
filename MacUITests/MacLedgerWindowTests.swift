@@ -229,6 +229,45 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(balance.valueDescription.contains("90.00"))
     }
 
+    func testGoalContributionReservesCashWithoutATransfer() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let goals = window.segmentedControls["planKind"].radioButtons["Goals"]
+        XCTAssertTrue(goals.waitForExistence(timeout: 6))
+        goals.click()
+        window.buttons["newPlan"].click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("703")
+        let target = window.textFields["planAmount"]
+        target.click()
+        target.typeText("80")
+        window.buttons["savePlan"].click()
+        let row = window.staticTexts["703"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        let add = window.buttons["Add contribution"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.click()
+        let money = window.textFields["contributionAmount"]
+        money.click()
+        money.typeText("15")
+        window.buttons["Review changes"].click()
+        XCTAssertFalse(window.staticTexts["goalContribution"].exists)
+        window.buttons["Save"].click()
+        let entry = window.staticTexts["goalContribution"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 8))
+        XCTAssertTrue(entry.valueDescription.contains("15.00"))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testPlanningAndAnalyticsReadTheSameBook() {
         let app = launchBook()
         let window = app.windows.firstMatch

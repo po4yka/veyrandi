@@ -6384,6 +6384,216 @@
           }
         }
       }
+    },
+    "Add contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внести деньги"
+          }
+        }
+      }
+    },
+    "Available cash": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступные деньги"
+          }
+        }
+      }
+    },
+    "Confirm release of protected money": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить использование защищённых денег"
+          }
+        }
+      }
+    },
+    "Contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взнос"
+          }
+        }
+      }
+    },
+    "Contribution plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "План взносов"
+          }
+        }
+      }
+    },
+    "Contributions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пополнения"
+          }
+        }
+      }
+    },
+    "Linked account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связанный счёт"
+          }
+        }
+      }
+    },
+    "Manual": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вручную"
+          }
+        }
+      }
+    },
+    "Minimum reserve": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальный резерв"
+          }
+        }
+      }
+    },
+    "Monthly contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ежемесячный взнос"
+          }
+        }
+      }
+    },
+    "No transfer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без перевода"
+          }
+        }
+      }
+    },
+    "Protect contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защитить взнос"
+          }
+        }
+      }
+    },
+    "Protected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защищено"
+          }
+        }
+      }
+    },
+    "Release money": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высвободить деньги"
+          }
+        }
+      }
+    },
+    "Released": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высвобождено"
+          }
+        }
+      }
+    },
+    "Releasing this money does not reverse a bank transfer.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деньги станут доступны, а перевод между счетами останется в силе."
+          }
+        }
+      }
+    },
+    "Reverse contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена пополнения"
+          }
+        }
+      }
+    },
+    "Saving will also record the transfer to the linked account.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При сохранении появится и запись о переводе на связанный счёт."
+          }
+        }
+      }
+    },
+    "The account balances will stay the same.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остатки на счетах не изменятся."
+          }
+        }
+      }
+    },
+    "Transfer from": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевести со счёта"
+          }
+        }
+      }
+    },
+    "Use monthly contribution": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внести ежемесячный взнос"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

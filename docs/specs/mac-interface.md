@@ -235,6 +235,16 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person creates a payment for today
 - **THEN** the payment appears in Planning and the account balance stays the same
 
+#### Scenario: Reserve cash for a goal
+
+- **WHEN** a person saves a contribution of 15 from a pool of 100 without a transfer
+- **THEN** the goal history shows 15 and the account balance stays at 100
+
+#### Scenario: Release a protected contribution
+
+- **WHEN** a person selects a protected contribution for release or reversal
+- **THEN** review requires confirmation, reversal requires a reason, and any recorded transfer stays in the book
+
 ### Requirement: Export the current records
 
 File export SHALL use the visible records when the table has no selection. It SHALL check the book and export permission before and after rendering the file.

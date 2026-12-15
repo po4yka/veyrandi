@@ -17,7 +17,7 @@ struct MacPlanForm: View {
     @State private var unit: EntityID<AccountUnit>?
     @State private var start = Date()
     @State private var end = Date()
-    @State private var deadline = false
+    @State private var goalTerms = MacGoalTerms()
     @State private var frequency = Frequency.once
     @State private var failed = false
     @State private var loaded = false
@@ -50,12 +50,15 @@ struct MacPlanForm: View {
                         Picker("Currency", selection: $currency) {
                             ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
                         }.disabled(original != nil)
+                            .onChange(of: currency) {
+                                if original == nil { goalTerms.linked = nil }
+                            }
                         if kind == .budget {
                             DatePicker("Start date", selection: $start, displayedComponents: .date)
                             DatePicker("End date", selection: $end, displayedComponents: .date)
                         } else {
-                            Toggle("Deadline", isOn: $deadline)
-                            if deadline { DatePicker("Date", selection: $end, displayedComponents: .date) }
+                            MacGoalFields(
+                                book: read.ledger, currency: Currency(isoCode: currency), terms: $goalTerms, end: $end)
                         }
                     }
                 } header: {
@@ -119,7 +122,8 @@ struct MacPlanForm: View {
             end = display(plan.schedule.horizon.end)
         case .goal(let value):
             initial = value.source.target.definition.target
-            if let day = original.date { end = display(day); deadline = true }
+            goalTerms.load(value.source, locale: locale)
+            if let day = original.date { end = display(day) }
         default: return
         }
         if let initial {
@@ -156,7 +160,7 @@ struct MacPlanForm: View {
             if case .goal(let value) = original?.item { input = try NativeGoalInput(editing: value.source) }
             input.name = name
             input.currency = money.currency
-            input.deadline = deadline ? last : nil
+            try goalTerms.apply(to: &input, currency: money.currency, end: last, locale: locale)
             return try NativeGoalPreparation.prepare(
                 input, amount: money, read: read, deviceID: device, at: now
             ).command

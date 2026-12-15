@@ -109,7 +109,7 @@ struct MacPlanning: View {
             HStack {
                 Picker("Planning", selection: $kind) {
                     ForEach(MacPlanKind.allCases) { section in Text(section.title).tag(section) }
-                }.pickerStyle(.segmented).labelsHidden()
+                }.pickerStyle(.segmented).labelsHidden().accessibilityIdentifier("planKind")
                 Button("New", systemImage: "plus", action: create).disabled(!ledger.canSave || hidden)
                     .accessibilityIdentifier("newPlan")
             }
@@ -170,6 +170,7 @@ struct MacPlanDetail: View {
                         size: .row, estimated: goal.isEstimated)
                 }
                 editButton
+                MacGoalContributions(goal: goal.source, ledger: ledger, read: read).id(read.basis)
             case .payment(let occurrence):
                 payment(occurrence)
             case .subscription(let plan):
