@@ -90,7 +90,8 @@ struct MacOverview: View {
 
     @ViewBuilder private func capitalCard(_ kind: DashboardBlockKind) -> some View {
         switch kind {
-        case .netWorth, .capital: if !empty || kind == .capital { MacCapitalTrend(capital: capital) }
+        case .netWorth, .capital:
+            if !empty || kind == .capital { MacCapitalTrend(capital: capital, display: ledger.display) }
         case .liabilities:
             if !empty {
                 positions(

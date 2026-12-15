@@ -1,17 +1,28 @@
 import Foundation
+public import VeyrandiApplication
+import VeyrandiCore
 
-struct LumenHemSnapshot: Equatable, Sendable {
-    let net: Double
+public struct LumenHemSnapshot: Equatable, Sendable {
+    package let net: Double
     let assets: Double?
     let liabilities: Double?
 
-    init(assets: Double, liabilities: Double) {
+    public init?(_ row: NativeNetWorthHistory.Row) {
+        guard let net = row.plotted else { return nil }
+        if let assets = row.assets, let liabilities = row.liabilities {
+            self.init(assets: assets.amount.doubleApproximation, liabilities: liabilities.amount.doubleApproximation)
+        } else {
+            self.init(net: net)
+        }
+    }
+
+    public init(assets: Double, liabilities: Double) {
         net = assets - liabilities
         self.assets = assets
         self.liabilities = liabilities
     }
 
-    init(net: Double) {
+    public init(net: Double) {
         self.net = net
         assets = nil
         liabilities = nil
@@ -39,7 +50,7 @@ struct LumenHemFrame: Equatable, Sendable {
     }
 }
 
-struct LumenHemLayout: Equatable, Sendable {
+package struct LumenHemLayout: Equatable, Sendable {
     static let pitch = 2.6
     static let tight = 2.0
     static let loose = 3.2
@@ -50,7 +61,7 @@ struct LumenHemLayout: Equatable, Sendable {
     static let sheetFrom = 3
     static let thinFrom = 40
 
-    var snapshots: [LumenHemSnapshot?]
+    package var snapshots: [LumenHemSnapshot?]
     let width: Double
     let height: Double
     var scale = 3.0
@@ -70,7 +81,7 @@ struct LumenHemLayout: Equatable, Sendable {
         return min(max(Int((-held.start / held.gap).rounded(.down)) - 1, 0), from)
     }
 
-    var complete: [(index: Int, snapshot: LumenHemSnapshot)] {
+    package var complete: [(index: Int, snapshot: LumenHemSnapshot)] {
         snapshots.enumerated().compactMap { item in
             item.offset >= lowest ? item.element.map { (item.offset, $0) } : nil
         }
@@ -117,11 +128,11 @@ struct LumenHemLayout: Equatable, Sendable {
     var count: Int { held == nil ? fit : max(Int((frame.gap / Self.pitch).rounded()), 1) }
     var step: Double { frame.gap / Double(count) }
 
-    func place(_ index: Int) -> Double { frame.start + frame.gap * Double(index) }
+    package func place(_ index: Int) -> Double { frame.start + frame.gap * Double(index) }
 
-    func level(_ value: Double) -> Double { zero - value * unit }
+    package func level(_ value: Double) -> Double { zero - value * unit }
 
-    func nearest(to place: Double) -> Int? {
+    package func nearest(to place: Double) -> Int? {
         complete.filter { $0.index >= from }
             .min { abs(self.place($0.index) - place) < abs(self.place($1.index) - place) }?.index
     }
@@ -180,17 +191,17 @@ struct LumenHemLayout: Equatable, Sendable {
     }
 }
 
-enum LumenHemLight {
+package enum LumenHemLight {
     static let cycle = 5.0
     static let travel = 0.8
-    static let window = 0.28
+    package static let window = 0.28
     static let fullRate = 0.05
 
-    static func turn(time: Double) -> Double {
+    package static func turn(time: Double) -> Double {
         (max(time, 0) / cycle).truncatingRemainder(dividingBy: 1)
     }
 
-    static func front(turn: Double) -> Double {
+    package static func front(turn: Double) -> Double {
         min(max(turn / travel, 0), 1) * (1 + window)
     }
 
@@ -206,7 +217,7 @@ enum LumenHemLight {
         return 0.5 + 1.5 * min(abs(rate) / fullRate, 1)
     }
 
-    static func mood(net: Double?) -> LumenHeroMood {
+    package static func mood(net: Double?) -> LumenMood {
         guard let net else { return .neutral }
         return net < 0 ? .deficit : .surplus
     }

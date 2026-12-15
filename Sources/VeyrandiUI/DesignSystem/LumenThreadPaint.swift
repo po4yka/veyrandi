@@ -27,14 +27,6 @@
     }
 
     extension LumenThreadPaint {
-        func arc(_ mood: LumenMood) -> [Color] {
-            mood.arc(tint: tint)
-        }
-
-        func bright(_ arc: [Color]) -> Color {
-            dark ? .white : arc[1]
-        }
-
         func head(at point: CGPoint, color: Color, in context: inout GraphicsContext) {
             let side = headSide
             let dot = Path(ellipseIn: CGRect(x: point.x - side / 2, y: point.y - side / 2, width: side, height: side))

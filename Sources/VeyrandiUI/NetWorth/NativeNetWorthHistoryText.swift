@@ -8,13 +8,6 @@
             NativeNetWorthHistorySpeech.amount(row.netWorth, estimated: row.estimates.netWorth, locale: locale)
         }
 
-        static func snapshot(_ row: NativeNetWorthHistory.Row) -> LumenHemSnapshot? {
-            guard let net = row.plotted else { return nil }
-            guard let assets = row.assets, let liabilities = row.liabilities else { return LumenHemSnapshot(net: net) }
-            return LumenHemSnapshot(
-                assets: assets.amount.doubleApproximation, liabilities: liabilities.amount.doubleApproximation)
-        }
-
         static func spokenSnapshot(_ row: NativeNetWorthHistory.Row, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
             let parts = [

@@ -22,7 +22,7 @@ struct MacCapital: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
-                MacCapitalTrend(capital: capital)
+                MacCapitalTrend(capital: capital, display: ledger.display)
                 VStack(alignment: .leading, spacing: 12) {
                     LabeledContent("Assets") {
                         LumenMoneyText(money: capital.assetTotal, size: .row, estimated: capital.estimates.assets)
@@ -92,58 +92,6 @@ struct MacCapital: View {
                     try NativeAccountManagement.restore(
                         account.id, book: read.ledger, deviceID: device, operationID: UUID(), at: instant)
                 })
-        }
-    }
-}
-
-struct MacCapitalTrend: View {
-    let capital: NativeOverviewCapital
-    @Environment(\.amountsHidden) private var hidden
-    @Environment(\.locale) private var locale
-    @State private var selected: FinancialDate?
-    @State private var hover: FinancialDate?
-
-    var body: some View {
-        let point = capital.monthly.first { $0.date == (hover ?? selected) }
-        MacBlock("Net worth") {
-            MacFinancialDateText(day: point?.date ?? capital.asOf).foregroundStyle(.secondary)
-            LumenMoneyText(
-                money: point == nil ? capital.netWorth : point?.netWorth,
-                estimated: point?.estimates.netWorth ?? capital.estimates.netWorth
-            )
-            .accessibilityIdentifier("netWorth")
-            if !hidden && capital.monthly.count > 1 {
-                let peak = capital.monthly.compactMap { $0.netWorth?.amount.doubleApproximation }.map(abs).max() ?? 0
-                HStack(alignment: .bottom, spacing: 4) {
-                    ForEach(capital.monthly, id: \.date) { item in
-                        Button {
-                            selected = selected == item.date ? nil : item.date
-                        } label: {
-                            let raw = item.netWorth?.amount.doubleApproximation ?? 0
-                            Capsule()
-                                .fill(raw < 0 ? Lumen.overspend : Lumen.income)
-                                .frame(maxWidth: 20).frame(height: peak > 0 ? 52 * abs(raw) / peak : 0)
-                                .frame(maxWidth: .infinity, minHeight: 52, alignment: .bottom)
-                                .opacity(item.date == point?.date ? 1 : 0.64).contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(
-                            MacFinancialDateText.label(item.date, locale: locale, calendar: .current) ?? ""
-                        )
-                        .accessibilityValue(item.netWorth.map { LumenFigureParts.spoken($0, locale: locale) } ?? "")
-                        .onHover { inside in hover = inside ? item.date : nil }
-                    }
-                }
-            }
-            if let change = point == nil ? capital.monthChange : point?.change {
-                LabeledContent("Change") {
-                    LumenMoneyText(
-                        money: change, size: .row, signed: true,
-                        estimated: point?.changeEstimated ?? capital.changeEstimated)
-                }
-            }
-        }.onChange(of: hidden) {
-            selected = nil; hover = nil
         }
     }
 }

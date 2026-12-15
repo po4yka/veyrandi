@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenStripPart<Key: Hashable>: Hashable {
         let key: Key

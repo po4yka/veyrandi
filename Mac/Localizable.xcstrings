@@ -14288,6 +14288,46 @@
           }
         }
       }
+    },
+    "A missing snapshot breaks the line. No change is inferred across it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущенный снимок разрывает линию. Изменение через разрыв не вычисляется."
+          }
+        }
+      }
+    },
+    "Net worth history": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История чистого капитала"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние"
+          }
+        }
+      }
+    },
+    "Show on chart": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать на графике"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

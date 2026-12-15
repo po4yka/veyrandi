@@ -515,6 +515,18 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **THEN** the inspector shows each statement, book balance and difference for the selected account unit only
 - **AND** Hide amounts hides the history
 
+#### Scenario: Inspect monthly net worth
+
+- **WHEN** Overview or Capital has at least three complete snapshots
+- **THEN** the shared chart shows assets above zero, liabilities below zero and a line for net worth
+- **AND** a missing value breaks the line
+- **AND** a pointer previews a complete snapshot and a click keeps it after the pointer leaves
+- **AND** the history table gives keyboard access to dates, assets, liabilities, net worth and changes
+- **WHEN** there are two complete snapshots
+- **THEN** the card compares them without a line
+- **WHEN** amounts are hidden
+- **THEN** the card clears selection and shows equal tracks without a history command
+
 #### Scenario: Return to a selected position
 
 - **WHEN** a person selects a debt, opens Overview and returns to Capital in the same window

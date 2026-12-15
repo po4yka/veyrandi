@@ -33,3 +33,25 @@ package struct LumenThreadPaint: Equatable, Sendable {
     }
 
 }
+
+extension LumenMood {
+    package func arc(tint: Color) -> [Color] {
+        switch self {
+        case .surplus:
+            [Color("LumenArcSurplusB", bundle: .presentation), Color("LumenArcSurplusA", bundle: .presentation)]
+        case .deficit:
+            [Color("LumenArcDeficitB", bundle: .presentation), Color("LumenArcDeficitA", bundle: .presentation)]
+        case .neutral, .life: [tint, tint]
+        }
+    }
+}
+
+extension LumenThreadPaint {
+    package func arc(_ mood: LumenMood) -> [Color] {
+        mood.arc(tint: tint)
+    }
+
+    package func bright(_ arc: [Color]) -> Color {
+        dark ? .white : arc[1]
+    }
+}

@@ -70,7 +70,7 @@
                 for: .capital,
                 mood: LumenHemLight.mood(
                     net: hidden ? nil : snapshot?.capital.netWorth?.amount.doubleApproximation
-                ).lumen
+                )
             )
             .environment(\.capitalMenu, menu)
             .sheet(isPresented: $growth) {

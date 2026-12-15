@@ -244,6 +244,17 @@ final class MacLedgerWindowTests: XCTestCase {
         let net = window.staticTexts["netWorth"]
         XCTAssertTrue(net.waitForExistence(timeout: 6))
         XCTAssertTrue(net.valueDescription.contains("120.00"))
+        let history = window.buttons["capitalHistory"]
+        XCTAssertTrue(history.waitForExistence(timeout: 6))
+        history.click()
+        let table = app.sheets.tables.firstMatch
+        XCTAssertTrue(table.waitForExistence(timeout: 6))
+        let current = table.staticTexts["snapshotNetWorth"].firstMatch
+        XCTAssertTrue(current.waitForExistence(timeout: 6))
+        XCTAssertTrue(current.valueDescription.contains("120.00"))
+        app.sheets.buttons["Close"].firstMatch.click()
+        XCTAssertTrue(table.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(net.valueDescription.contains("120.00"))
     }
 
     func testClosingBankImportLeavesTheBookUnchanged() {
