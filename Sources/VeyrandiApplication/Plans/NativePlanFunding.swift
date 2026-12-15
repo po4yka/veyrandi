@@ -111,6 +111,34 @@ public enum NativePlanFundingPreparation {
             currentReadBasis: read.basis)
     }
 
+    public static func heldBalances(
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
+    ) throws -> [Money] {
+        let owned = read.ledger.planning.allocations.filter { $0.target.id == plan.fundingTarget }
+        guard !owned.isEmpty else { return [] }
+        let balances = try run(read, cutoff: cutoff, currency: currency).outstanding
+        var totals: [Currency: Money] = [:]
+        for allocation in owned {
+            guard let left = balances[allocation.id], left.isPositive else { continue }
+            totals[left.currency] = try totals[left.currency]?.adding(left) ?? left
+        }
+        return totals.values.sorted { $0.currency.code < $1.currency.code }
+    }
+
+    public static func releaseBalances(
+        _ plan: NativePlan, amounts: [Money], read: FinancialEngineRead, context: NativePlanFundingContext
+    ) throws -> NativePlanFundingPrepared {
+        let commands = try amounts.map { try release(plan, amount: $0, read: read, context: context).command }
+        guard let first = commands.first else { throw DomainValidationError.invalidValue("plan release") }
+        if commands.count == 1 { return .init(command: first, expectedBasis: read.basis) }
+        let digest = try digest(["plan releases"] + commands.map { $0.identity.payloadDigest })
+        let command = try LedgerCommand(
+            identity: .init(payloadDigest: digest), operations: commands.flatMap(\.operations),
+            authorDeviceID: context.deviceID, detailedHistory: true)
+        _ = try read.ledger.applying(command, at: context.instant)
+        return .init(command: command, expectedBasis: read.basis)
+    }
+
     public static func held(
         _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Money {

@@ -103,6 +103,30 @@ struct NativePlansAvailabilityTests {
                 == nil)
     }
 
+    @Test func foreignReserveNeedsARateButCanBeReleasedInItsOwnCurrency() throws {
+        var target = plan(estimate: try eur("500"))
+        let ready = try funded(target, "300")
+        let read = try fixture.read(ready)
+        target.estimate = try Money("500", currency: .usd)
+        let summary = try NativePlanAnalysis.portfolio(
+            [target], read: read, cutoff: fixture.day, rates: [], reporting: .usd)
+        let figures = try #require(summary.plans[target.id])
+        #expect(summary.partial)
+        #expect(figures.assigned == nil)
+        #expect(figures.extra == nil)
+        #expect(figures.shortage == nil)
+        let reserves = try NativePlanFundingPreparation.heldBalances(
+            target, currency: .usd, read: read, cutoff: fixture.day)
+        #expect(try reserves == [eur("300")])
+        let release = try NativePlanFundingPreparation.releaseBalances(
+            target, amounts: reserves, read: read, context: context)
+        let released = try ready.applying(release.command, at: fixture.instant).book
+        let after = try NativePlanAnalysis.portfolio(
+            [target], read: fixture.read(released), cutoff: fixture.day, rates: [], reporting: .usd)
+        #expect(!after.partial)
+        #expect(after.plans[target.id]?.shortage == target.estimate)
+    }
+
     @Test func releasingNeedsHeldMoney() throws {
         let target = plan(estimate: try eur("500"))
         let ready = try funded(target, "300")

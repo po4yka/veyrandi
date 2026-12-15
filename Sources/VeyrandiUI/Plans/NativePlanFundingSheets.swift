@@ -53,6 +53,7 @@
         @Environment(\.locale) var locale
         @State var amount = ""
         @State var releasing = false
+        @State var releaseCurrency: Currency?
         @State var message: LocalizedStringKey?
         @State var submission: NativePlanFundingSubmission?
 
@@ -61,12 +62,19 @@
             self.figures = figures
         }
 
-        var currency: Currency? { plan.currency ?? figures?.cost.currency }
+        var balances: [Money] {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
+                let currency = plan.currency ?? figures?.cost.currency
+            else { return [] }
+            do {
+                return try NativePlanFundingPreparation.heldBalances(
+                    plan, currency: currency, read: read, cutoff: today)
+            } catch { return [] }
+        }
 
-        var held: Money? {
-            guard let read = ledger.financialRead, let currency, let today = ledger.financialDay(referenceDate)
-            else { return nil }
-            return NativePlanFundingPreparation.heldAmount(plan, currency: currency, read: read, cutoff: today)
+        var currency: Currency? {
+            if releasing, let held = releaseCurrency ?? balances.first?.currency { return held }
+            return plan.currency ?? figures?.cost.currency
         }
 
         var unassigned: Money? {
@@ -82,7 +90,7 @@
         }
 
         private func draftValues() -> [AnyHashable] {
-            [amount, releasing]
+            [amount, releasing, releaseCurrency as AnyHashable]
         }
 
         var body: some View {
@@ -102,7 +110,9 @@
                     row("Assigned", figures?.assigned, id: "assigned")
                     row("Shortage", figures?.shortage, id: "shortage")
                     row("Available", unassigned, id: "available")
-                    if let held, !held.amount.isZero { row("Held for this plan", held, id: "held") }
+                    ForEach(balances, id: \.currency.code) { held in
+                        row("Held for this plan", held, id: "held")
+                    }
                 }
                 Section {
                     Picker(selection: $releasing) {
@@ -113,7 +123,18 @@
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("native.plan.funding.mode")
+                    if releasing, balances.count > 1 {
+                        Picker(selection: $releaseCurrency) {
+                            ForEach(balances, id: \.currency.code) { held in
+                                Text(verbatim: held.currency.code).tag(Optional(held.currency))
+                            }
+                        } label: {
+                            Text.shell("Currency")
+                        }
+                        .onAppear { releaseCurrency = releaseCurrency ?? balances.first?.currency }
+                    }
                     NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.funding.amount")
+                        .onChange(of: currency) { _, _ in amount = "" }
                 } footer: {
                     if !releasing, let entered, let left = figures?.stillToPay, entered.amount > left.amount {
                         Text.shell("This is more than the plan needs. The extra stays reserved until you release it.")

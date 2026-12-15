@@ -143,11 +143,14 @@
             }
         }
 
-        var held: Money? {
+        var held: [Money]? {
             guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency,
                 let today = ledger.financialDay(referenceDate)
             else { return nil }
-            return NativePlanFundingPreparation.heldPositive(plan, currency: currency, read: read, cutoff: today)
+            do {
+                return try NativePlanFundingPreparation.heldBalances(
+                    plan, currency: currency, read: read, cutoff: today)
+            } catch { return nil }
         }
 
         private func draftValues() -> [AnyHashable] {
@@ -169,11 +172,11 @@
                         Text.shell("Reopening creates no payment and assigns no money.")
                     }
                 }
-                if status == .cancelled, let held {
+                if status == .cancelled, let held, !held.isEmpty {
                     Section {
                         Toggle(isOn: $release) {
                             LabeledContent {
-                                NativePlanAmount(value: held)
+                                ForEach(held, id: \.currency.code) { NativePlanAmount(value: $0) }
                             } label: {
                                 Text.shell("Release held money")
                             }
@@ -199,15 +202,16 @@
                     plan, to: status, reason: note.isEmpty ? nil : note, at: instant)
             } catch { return false }
             var funding: NativePlanFundingPrepared?
-            if status == .cancelled, release, let held {
+            if status == .cancelled, release, let held, !held.isEmpty {
                 guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
                 else { return false }
                 let context = NativePlanFundingContext(
                     cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
                     at: instant)
-                funding = NativePlanFundingPreparation.releasePrepared(
-                    plan, amount: held, read: read, context: context)
-                guard funding != nil else { return false }
+                do {
+                    funding = try NativePlanFundingPreparation.releaseBalances(
+                        plan, amounts: held, read: read, context: context)
+                } catch { return false }
             }
             return await life.savePlan(next, replacing: plan, funding: funding, ledger: ledger, at: instant)
         }

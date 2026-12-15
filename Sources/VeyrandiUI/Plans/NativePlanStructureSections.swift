@@ -183,7 +183,15 @@
                     NativePlanFigureRow(title: "Still to pay", value: still, id: "still", today: today)
                 }
                 ForEach(figures.inactivePayments) { NativeInactiveLinkRow(title: "Payment not counted", link: $0) }
-                NativePlanFigureRow(title: "Assigned", value: figures.assigned, id: "assigned", today: today)
+                if let assigned = figures.assigned {
+                    NativePlanFigureRow(title: "Assigned", value: assigned, id: "assigned", today: today)
+                } else {
+                    LabeledContent {
+                        Text.shell("Unavailable")
+                    } label: {
+                        Text.shell("Assigned")
+                    }
+                }
                 if let shortage = figures.shortage, !shortage.amount.isZero {
                     NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage", today: today)
                 }
@@ -196,8 +204,8 @@
                         Text.shell("Refundable exposure")
                     }
                 }
-                if !figures.extra.amount.isZero {
-                    NativePlanFigureRow(title: "Held above the need", value: figures.extra, id: "extra", today: today)
+                if let extra = figures.extra, !extra.amount.isZero {
+                    NativePlanFigureRow(title: "Held above the need", value: extra, id: "extra", today: today)
                 }
                 if writable, plan.status != .cancelled, plan.status != .completed {
                     Button {
