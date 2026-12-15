@@ -3,6 +3,11 @@ import VeyrandiApplication
 public import VeyrandiCore
 
 public enum LocalizedMoneyInput {
+    public static func retained(_ text: String, from previous: Currency?, to next: Currency?) -> String {
+        guard let previous, previous == next else { return "" }
+        return text
+    }
+
     public static func parse(_ text: String, currency: Currency, locale: Locale) throws -> Money {
         let value = try NativeLocalizedDecimalInput.parse(
             text, maximumFractionDigits: currency.minorUnits, localeIdentifier: locale.identifier)

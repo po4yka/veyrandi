@@ -160,7 +160,9 @@
         @ViewBuilder private var priceSection: some View {
             Section {
                 NativeLifeAmountField(title: "Price each", text: $price, identifier: "native.plan.cost.price")
-                NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency)
+                NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency) {
+                    price = ""
+                }
                 Picker(selection: $frequency) {
                     ForEach(NativePlanCostFrequency.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.frequency($0))).tag($0)
@@ -254,6 +256,7 @@
     struct NativePlanCurrencyPicker: View {
         @Binding var selection: Currency?
         let extra: Currency?
+        let clearAmounts: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
 
         private var currencies: [Currency] {
@@ -263,7 +266,13 @@
         }
 
         var body: some View {
-            Picker(selection: $selection) {
+            let choice = Binding(
+                get: { selection },
+                set: { next in
+                    if next != selection { clearAmounts() }
+                    selection = next
+                })
+            return Picker(selection: choice) {
                 ForEach(currencies, id: \.self) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")

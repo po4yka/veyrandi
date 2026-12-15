@@ -74,12 +74,22 @@
         private var unit: AccountUnit? { units.first { $0.unit.id == unitID }?.unit }
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
+        private var accountSelection: Binding<EntityID<AccountUnit>?> {
+            Binding(
+                get: { unitID },
+                set: { id in
+                    let next = units.first { $0.unit.id == id }?.unit.currency
+                    amount = LocalizedMoneyInput.retained(amount, from: unit?.currency, to: next)
+                    unitID = id
+                })
+        }
+
         @ViewBuilder private var fields: some View {
             Section {
                 TextField(text: $amount) { Text.shell("Actual checkout").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.checkout.amount")
-                Picker(selection: $unitID) {
+                Picker(selection: accountSelection) {
                     ForEach(units, id: \.unit.id) { Text(verbatim: $0.name).tag(Optional($0.unit.id)) }
                 } label: {
                     Text.shell("Cash account")

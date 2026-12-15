@@ -1330,6 +1330,11 @@ Shopping checkout SHALL record one reviewed expense with an explicit amount, acc
 - **WHEN** the checkout save outcome is unknown and the person retries
 - **THEN** the ledger holds one expense for that checkout
 
+#### Scenario: Change the checkout account
+- **WHEN** a person changes the checkout account from EUR to JPY or back
+- **THEN** the actual amount clears even when the list supplied it
+- **AND** changing accounts in the same currency keeps the amount exactly as entered
+
 ### Requirement: Native weekend windows
 
 A weekend window SHALL show the recorded expense between its dates in its category, and the remaining amount when it has a budget.

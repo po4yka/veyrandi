@@ -962,6 +962,13 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 - **WHEN** a plan completion input has exactly 10,000 costs
 - **THEN** evaluation completes
 
+### Requirement: Plan currency selection
+A currency change SHALL clear the affected price, fees, estimate range or stage amount before further input.
+
+#### Scenario: Currency change after price entry
+- **WHEN** a person changes a purchase from EUR to JPY after entering a price and fees
+- **THEN** both fields are empty and switching back to EUR keeps them empty
+
 ### Requirement: Undo a saved plan
 The editor SHALL only undo the exact saved plan on the same ledger read basis.
 
