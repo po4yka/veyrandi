@@ -80,7 +80,7 @@ extension NativeHistoryImportStore {
                 throw NativeAgentToolError(.conflict, "The import is not added.")
             }
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
-            guard [.partlyAdded, .added].contains(content.current(in: read.ledger).state) else {
+            guard [.approved, .partlyAdded, .added].contains(content.current(in: read.ledger).state) else {
                 throw NativeAgentToolError(.conflict, "The import is not added.")
             }
             if let command = try NativeImportCommand.remove(

@@ -202,23 +202,48 @@ import VeyrandiCore
         #expect(try await fixture.ledger().events.isEmpty)
     }
 
-    @Test func aMissingPartStopsTheAdditionAndKeepsTheImportApproved() async throws {
+    @Test(arguments: [0, 1])
+    func aMissingPartAllowsRemovalOfOnlyTheCommittedRows(completed: Int) async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
         let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
         let store = fixture.book.imports
-        let uuid = try await Self.submitted(fixture, rows: NativeAgentFixture.lines(3, account: cash))
+        let server = fixture.historian()
+        let staged = try #require(
+            try await NativeAgentFixture.stage(
+                server,
+                [
+                    "sources": [NativeAgentFixture.source(account: cash)],
+                    "rows": .array(NativeAgentFixture.lines(3, account: cash)),
+                    "capital": [["date": "2024-12-31", "currency": "EUR", "netWorth": "12400"]],
+                ]
+            ).value)
+        let id = try #require(staged["importId"]?.text)
+        let uuid = try #require(UUID(uuidString: id))
+        _ = try await NativeAgentFixture.submit(server, id)
+        let before = try await fixture.ledger()
         try await store.approve(
             uuid, decision: NativeHistoryDecision(state: .approved, resolvedAt: NativeAgentFixture.instant),
             repository: fixture.repository, device: NativeAgentFixture.device)
         try FileManager.default.removeItem(
-            at: fixture.folder.appending(path: "Imports/\(uuid.uuidString)/parts/0.json"))
+            at: fixture.folder.appending(path: "Imports/\(uuid.uuidString)/parts/\(completed).json"))
         let missing = await #expect(throws: NativeAgentToolError.self) {
             try await store.add(uuid, repository: fixture.repository)
         }
         #expect(missing?.code == .unavailable)
-        #expect(try await store.find(uuid)?.state == .approved)
-        #expect(try await fixture.ledger().events.isEmpty)
+        let expected: NativeHistoryImport.State = completed == 0 ? .approved : .partlyAdded
+        #expect(try await store.find(uuid)?.state == expected)
+        try await store.remove(
+            uuid, repository: fixture.repository, device: NativeAgentFixture.device, at: NativeAgentFixture.instant)
+        #expect(try await store.find(uuid)?.state == .removed)
+        let after = try await fixture.ledger()
+        if completed == 0 {
+            #expect(after == before)
+        } else {
+            #expect(after.trash.count == 1)
+            #expect(after.trash.first?.priorEvents.count == 3)
+            #expect(after.capital.snapshots.isEmpty)
+        }
     }
 
     @Test func theSummariesListEachImportOfTheBookWithItsState() async throws {

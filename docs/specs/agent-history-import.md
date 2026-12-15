@@ -304,6 +304,12 @@ Analytics SHALL count the records of an approved history import in their periods
 
 The person SHALL be able to remove an approved import. The removal SHALL move each record of the import to the trash as one group and SHALL be restorable for 30 days. The removal SHALL NOT remove an account or a category that the import planned.
 
+#### Scenario: An interrupted import cannot continue
+
+- **WHEN** an approved import stops because a part is missing
+- **THEN** the Mac review offers both Continue and Remove
+- **AND** Remove moves the committed part to one trash group or leaves the book unchanged if no part was added
+
 #### Scenario: Remove and restore
 
 - **WHEN** the person removes an import of 2,000 records and restores it within 30 days
