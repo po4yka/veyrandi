@@ -1573,6 +1573,36 @@
         }
       }
     },
+    "Work while the Mac is locked": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работать, пока Mac заблокирован"
+          }
+        }
+      }
+    },
+    "The access and review files stay readable while the screen is locked.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлы доступа и проверки можно прочитать, пока экран заблокирован."
+          }
+        }
+      }
+    },
+    "let agents work while the Mac is locked": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить агентам работать, пока Mac заблокирован"
+          }
+        }
+      }
+    },
     "The agent sends what it reads from this book to its model provider.": {
       "localizations": {
         "ru": {

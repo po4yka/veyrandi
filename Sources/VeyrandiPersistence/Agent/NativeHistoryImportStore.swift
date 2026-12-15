@@ -164,7 +164,7 @@ public struct NativeHistoryImportStore: Sendable {
     private func write(data: Data, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let authenticated = try grants.seal?.seal(data, as: purpose(url)) ?? data
-        try authenticated.write(to: url, options: [.atomic, .completeFileProtection])
+        try NativeAgentLockedAccess(folder: folder.deletingLastPathComponent()).write(authenticated, to: url)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var target = url
