@@ -47,11 +47,14 @@ final class MacAgentAccessTests: XCTestCase {
         let window = openBook(app, book: book)
         let token = makeEditGrant(in: window, app: app)
         window.buttons["Done"].click()
-        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(window.buttons["Done"].waitForNonExistence(timeout: 5))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Close"].click()
         XCTAssertTrue(window.waitForNonExistence(timeout: 5))
         let close = try handOff(token, book: book, marker: "CLOSED", acknowledged: true)
         defer { close() }
-        app.typeKey("n", modifierFlags: .command)
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["New Veyrandi Window"].click()
         let reopened = app.windows.firstMatch
         reopened.staticTexts["Journal"].click()
         XCTAssertTrue(reopened.staticTexts["Agent expense"].waitForExistence(timeout: 10))
