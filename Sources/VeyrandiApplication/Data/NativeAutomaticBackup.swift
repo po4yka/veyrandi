@@ -53,12 +53,17 @@ public actor NativeAutomaticBackupService {
     public static let kept = 7
     private let store: any NativeAutomaticBackupStore
     private let seal: @Sendable (Date) async throws -> NativeProtectedBackup
+    private let copyOutside: @Sendable () async -> Void
+    private let keptBefore: @Sendable () async throws -> Date?
     private var dueRun: Task<Bool, any Error>?
 
     public init(
-        store: any NativeAutomaticBackupStore, seal: @escaping @Sendable (Date) async throws -> NativeProtectedBackup
+        store: any NativeAutomaticBackupStore, seal: @escaping @Sendable (Date) async throws -> NativeProtectedBackup,
+        copyOutside: @escaping @Sendable () async -> Void = {},
+        keptBefore: @escaping @Sendable () async throws -> Date? = { nil }
     ) {
-        self.store = store; self.seal = seal
+        self.store = store; self.seal = seal; self.copyOutside = copyOutside
+        self.keptBefore = keptBefore
     }
 
     public func settings() async throws -> NativeAutomaticBackupSettings { try await store.settings() }
@@ -98,14 +103,17 @@ public actor NativeAutomaticBackupService {
         guard value.enabled else { return false }
         let kept = try await store.backups().first?.createdAt
         let last = [value.lastBackup, kept].compactMap { $0 }.max()
-        guard NativeAutomaticBackupSchedule.isDue(at: instant, last: last, calendar: calendar) else { return false }
-        _ = try await backUpNow(at: instant)
-        return true
+        let due = NativeAutomaticBackupSchedule.isDue(at: instant, last: last, calendar: calendar)
+        if due { _ = try await backUpNow(at: instant) }
+        if !Task.isCancelled { await copyOutside() }
+        return due
     }
 
     public func backUpNow(at instant: Date) async throws -> NativeAutomaticBackup {
         let made: NativeAutomaticBackup
+        let boundary: Date
         do {
+            boundary = try await keptBefore() ?? .distantPast
             made = try await store.keep(try await seal(instant), at: instant)
         } catch {
             do {
@@ -123,7 +131,7 @@ public actor NativeAutomaticBackupService {
         } catch {
             NativeFailureLog.record("Automatic backup success marking", error)
         }
-        let earlier = try await store.backups().filter { $0.id != made.id }
+        let earlier = try await store.backups().filter { $0.id != made.id && $0.createdAt >= boundary }
         for old in earlier.dropFirst(Self.kept - 1) { try await store.remove(old.id) }
         return made
     }
