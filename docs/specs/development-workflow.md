@@ -834,21 +834,22 @@ The repository check MUST run the Python tool tests in parallel workers and MUST
 
 ### Requirement: Semantic analysis uses the active platform context
 
-The semantic analysis gate SHALL use fresh host compiler evidence for source
-files exclusive to Mac targets or with explicit macOS conditional declarations and fresh iOS Simulator
-evidence for other selected files. It MUST verify the target and source
-membership of each selected context.
+The semantic analysis gate SHALL use fresh host compiler evidence for Mac-only
+target sources and files with explicit macOS conditional declarations. It SHALL
+use fresh iOS Simulator evidence for other selected files. It MUST verify the
+target and source membership of each selected context.
+
+#### Scenario: A Mac-only source is in the shared app directory
+
+- **WHEN** only the Mac target compiles `App/NativeMacLifeTimeComposition.swift`
+- **THEN** the Mac analyzer must cover the file and fail if its compiler invocation is missing
+- **AND** the iOS analyzer still requires compiler evidence for each iOS source in `App`
 
 #### Scenario: macOS test declarations use their real host context
 
 - **WHEN** a selected test source contains an explicit macOS conditional declaration
 - **THEN** the analyzer uses a fresh macOS compiler invocation that includes that source and its module sources
 - **AND** every other selected source remains covered
-
-#### Scenario: A Mac source in the App directory
-
-- **WHEN** the project includes the life time composition only in the Mac target
-- **THEN** the analyzer requires Mac compiler evidence for it and still checks shared App sources on iOS
 
 #### Scenario: Asset diagnostics arrive during a compiler command
 

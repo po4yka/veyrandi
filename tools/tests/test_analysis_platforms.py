@@ -175,15 +175,12 @@ class AnalysisPlatformTests(unittest.TestCase):
         tool = self.root / 'Tests/VeyrandiCLITests/ToolTests.swift'
         tool.parent.mkdir(parents=True)
         tool.write_text('struct ToolTests {}\n')
-        composition = self.root / 'App/NativeMacLifeTimeComposition.swift'
-        composition.write_text('struct MacTimeDisplay {}\n')
-        self.select([*self.files, tool, composition])
-        self.host.write_text(self.command([*self.files[1:], tool, composition], 'host'))
+        self.select([*self.files, tool])
+        self.host.write_text(self.command([*self.files[1:], tool], 'host'))
         result = self.run_plan()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(set(self.chosen('host')), {self.files[-1], tool, composition})
+        self.assertEqual(set(self.chosen('host')), {self.files[-1], tool})
         self.assertNotIn(tool, self.chosen('ios'))
-        self.assertNotIn(composition, self.chosen('ios'))
         self.host.write_text(self.command(self.files[1:], 'host'))
         for platform in ('host', 'ios'):
             shutil.rmtree(self.root / platform, ignore_errors=True)
@@ -191,7 +188,23 @@ class AnalysisPlatformTests(unittest.TestCase):
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn('Missing macOS compiler context', missing.stderr)
         self.assertIn('ToolTests.swift', missing.stderr)
-        self.assertIn(composition.name, missing.stderr)
+
+    def test_mac_only_composition_in_app_requires_mac_compiler_evidence(self):
+        composition = self.root / 'App/NativeMacLifeTimeComposition.swift'
+        composition.write_text('struct MacTimeDisplay {}\n')
+        self.select([*self.files, composition])
+        ios = subprocess.run(['python3', str(PLAN.with_name('verify-analysis.py')), str(self.ios),
+                              '--root', str(self.root)], capture_output=True, text=True)
+        self.assertEqual(ios.returncode, 0, ios.stderr)
+        missing = self.run_plan('--platform', 'host')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('Missing macOS compiler context', missing.stderr)
+        self.assertIn(str(composition), missing.stderr)
+        self.host.write_text(self.command([*self.files[1:], composition], 'host'))
+        result = self.run_plan()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertCountEqual(self.chosen('host'), [self.files[-1], composition])
+        self.assertCountEqual(self.chosen('ios'), self.files[:-1])
 
     def test_changed_scope_is_not_expanded_or_omitted(self):
         self.select(self.files[2:])
