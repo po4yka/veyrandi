@@ -35,7 +35,6 @@ private struct MacPlanLinkEditor: View {
     @State private var role = NativePlanPaymentRole.payment
     @State private var amount = ""
     @State private var review: NativePlanRecords.Link?
-    @State private var pending = false
     @State private var busy = false
     @State private var failed = false
 
@@ -47,8 +46,8 @@ private struct MacPlanLinkEditor: View {
     private var current: Bool {
         !ledger.lifeFailed && ledger.life?.scope == life.scope
             && ledger.life?.book.revision == life.book.revision
-            && (pending || ledger.read?.basis == snapshot.basis)
-            && (pending || MacFinancialDateText.localDay(Date()) == day)
+            && ledger.read?.basis == snapshot.basis
+            && MacFinancialDateText.localDay(Date()) == day
     }
 
     var body: some View {
@@ -72,12 +71,12 @@ private struct MacPlanLinkEditor: View {
             }
             if failed { Text("Check the plan, linked payments and funding.") }
             HStack {
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).disabled(pending && current)
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 if let review {
                     Button("Edit") {
                         self.review = nil; failed = false
-                    }.disabled(pending)
+                    }
                     Button("Save") { Task { await save(review) } }
                         .keyboardShortcut(.defaultAction).disabled(!current || hidden || !ledger.canSave)
                 } else {
@@ -86,7 +85,7 @@ private struct MacPlanLinkEditor: View {
                 }
             }
         }.padding().frame(minWidth: 470, idealWidth: 530, minHeight: 390, idealHeight: 470)
-            .disabled(busy).interactiveDismissDisabled(busy || (pending && current))
+            .disabled(busy).interactiveDismissDisabled(busy)
     }
 
     @ViewBuilder private var fields: some View {
@@ -145,12 +144,8 @@ private struct MacPlanLinkEditor: View {
         guard !busy, current, !hidden else { return }
         busy = true
         defer { busy = false }
-        if !pending, let command = link.command {
-            guard await ledger.apply(in: snapshot, prepare: { _, _ in command }) else { failed = true; return }
-            pending = true
-        }
-        guard current else { failed = true; return }
-        let saved = await ledger.savePaymentPlan(link.plan, in: life)
+        let funding = link.command.map { NativePlanFundingPrepared(command: $0, expectedBasis: snapshot.basis) }
+        let saved = await ledger.savePaymentPlan(link.plan, in: life, funding: funding)
         if saved { dismiss() } else { failed = true }
     }
 }

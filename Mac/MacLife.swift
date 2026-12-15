@@ -2,6 +2,7 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct MacLife {
     let scope: NativeOverviewScope
@@ -41,16 +42,43 @@ extension MacLedger {
     }
 
     func saveLife(_ value: NativeLifeBook, scope: NativeOverviewScope) async -> Bool {
+        await persistLife(scope: scope, revision: value.revision) { source in
+            try await source.save(value, expectedRevision: value.revision)
+        }
+    }
+
+    func savePaymentPlan(_ next: NativePlan, in source: MacLife, funding: NativePlanFundingPrepared?) async -> Bool {
+        guard let session, !lifeFailed, life?.scope == source.scope,
+            life?.book.revision == source.book.revision
+        else { return false }
+        if let funding {
+            return await persistLife(scope: source.scope, revision: source.book.revision) { store in
+                try await session.saveFundedPlan(
+                    next, revision: source.book.revision, funding: funding, at: Date(), store: store)
+            }
+        }
+        if source.book.plans.contains(next) { return true }
+        return await updateLife(source) { book in
+            guard let index = book.plans.firstIndex(where: { $0.id == next.id }) else {
+                throw DomainValidationError.conflict
+            }
+            book.plans[index] = next
+        }
+    }
+
+    private func persistLife(
+        scope: NativeOverviewScope, revision: Int, write: (SwiftDataLifeBookStore) async throws -> NativeLifeBook
+    ) async -> Bool {
         guard canSave, !lifeFailed, life?.scope == scope, let store, let repository,
             read?.basis.principal == scope.ownerID, read?.basis.spaceID == scope.spaceID,
-            life?.book.revision == value.revision, let book = books.first(where: { $0.spaceID == scope.spaceID })
+            life?.book.revision == revision, let book = books.first(where: { $0.spaceID == scope.spaceID })
         else { return false }
         var saved = false
         await changeRecords {
             do {
                 let source = try SwiftDataLifeBookStore(
                     storeURL: book.storeURL(.life, in: store.root), spaceID: scope.spaceID, ledger: repository)
-                let accepted = try await source.save(value, expectedRevision: value.revision)
+                let accepted = try await write(source)
                 guard self.repository === repository, let life, life.scope == scope else { return false }
                 self.life = MacLife(
                     scope: scope, book: accepted, personal: life.personal,

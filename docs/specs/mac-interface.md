@@ -888,6 +888,8 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 - **WHEN** a person selects a record and assigns part of its amount to a stage
 - **THEN** the review uses the available share across plans and shows any use of assigned funds
 - **AND** the link leaves the amount of the original record unchanged
+- **AND** the app saves a link that uses assigned money and its funding command together, for both existing and new records
+- **AND** a retry after an interrupted save does not use the same assigned money twice
 
 #### Scenario: Return or retain a deposit
 

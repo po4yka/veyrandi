@@ -84,22 +84,11 @@ extension MacLedger {
             next = link.plan
             command = link.command
         }
-        guard await savePaymentPlan(next, in: life) else { return false }
-        guard entry.ledger === session, self.life?.scope == life.scope else { return false }
-        if let command {
-            guard await apply(in: read, prepare: { _, _ in command }) else { return false }
-        }
+        let funding = command.map { NativePlanFundingPrepared(command: $0, expectedBasis: read.basis) }
+        guard await savePaymentPlan(next, in: life, funding: funding),
+            entry.ledger === session, self.life?.scope == life.scope
+        else { return false }
         return await entry.abandonOverviewLink()
-    }
-
-    func savePaymentPlan(_ next: NativePlan, in source: MacLife) async -> Bool {
-        if source.book.plans.contains(next) { return true }
-        return await updateLife(source) { book in
-            guard let index = book.plans.firstIndex(where: { $0.id == next.id }) else {
-                throw DomainValidationError.conflict
-            }
-            book.plans[index] = next
-        }
     }
 }
 

@@ -278,7 +278,7 @@ extension NativeLedgerSession {
 }
 
 extension NativeLedgerSession {
-    func saveFundedPlan(
+    public func saveFundedPlan(
         _ plan: NativePlan, revision: Int, funding: NativePlanFundingPrepared, at instant: Date,
         store: any NativeFundedPlanStore
     ) async throws -> NativeLifeBook {
