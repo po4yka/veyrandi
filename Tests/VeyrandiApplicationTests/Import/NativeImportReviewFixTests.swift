@@ -41,6 +41,8 @@ struct NativeImportReviewFixTests {
         settings.target = fixture.sourceUnit.id
         let preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
         #expect(preview.failedCount == 2)
+        #expect(preview.rows.prefix(2).allSatisfy { $0.state == .failed([.splitTotal]) })
+        #expect(preview.rows.prefix(2).compactMap { $0.amount?.amount.canonicalString } == ["25", "35"])
         #expect(preview.readyRows.compactMap { $0.amount?.amount.canonicalString } == ["2"])
     }
 

@@ -109,7 +109,7 @@ public struct NativeImportSettings: Hashable, Sendable {
 }
 
 public enum NativeImportIssue: String, Hashable, Sendable, CaseIterable {
-    case date, amount, precision, currency, account, category, transfer, opening
+    case date, amount, precision, currency, account, category, transfer, opening, splitTotal
 }
 
 public enum NativeImportRowState: Hashable, Sendable {

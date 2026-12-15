@@ -24,13 +24,18 @@ public enum NativeQIFReader {
         let many = blocks.count > 1
         let dayFirst = blocks.contains { $0.records.contains { isDayFirst($0.fields["D"] ?? "") } }
         var rows: [[String]] = []
+        var invalidSplits = Set<Int>()
         for block in blocks {
             for record in block.records {
+                if !record.splits.isEmpty, !splitsBalance(record) {
+                    invalidSplits.formUnion(rows.count..<(rows.count + record.splits.count))
+                }
                 rows += self.rows(record, dayFirst: dayFirst).map { $0 + (many ? [block.account, block.type] : []) }
             }
         }
         let columns = many ? headers : Array(headers.prefix(6))
-        let sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
+        var sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
+        sheet.invalidSplitRows = invalidSplits
         var fields: [NativeImportTarget: String] = [
             .date: "Date", .amount: "Amount", .payee: "Payee", .note: "Memo", .category: "Category",
             .transfer: "Transfer",
@@ -50,13 +55,11 @@ public enum NativeQIFReader {
             let (category, transfer) = category(record.fields["L"] ?? "")
             return [[date, amount(record.fields["T"] ?? record.fields["U"] ?? ""), payee, memo, category, transfer]]
         }
-        let balanced = splitsBalance(record)
         return record.splits.enumerated().map { index, split in
             let (category, transfer) = category(split.category)
             let splitNote = "Split \(index + 1) of \(record.splits.count)"
             return [
-                date, balanced ? amount(split.amount) : "", payee,
-                join(split.memo.isEmpty ? memo : split.memo, splitNote),
+                date, amount(split.amount), payee, join(split.memo.isEmpty ? memo : split.memo, splitNote),
                 category, transfer,
             ]
         }

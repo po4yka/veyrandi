@@ -4875,6 +4875,16 @@
         }
       }
     },
+    "The split amounts must add up to the transaction total.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сумма частей должна совпадать с итогом операции."
+          }
+        }
+      }
+    },
     "Check decimal places": {
       "localizations": {
         "ru": {
