@@ -66,7 +66,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         let invitationID = UUID()
         let expiresAt = instant.addingTimeInterval(Self.invitationLifetime)
         try validateTerms(role: role, spaceID: spaceID, invitationID: invitationID, at: instant, expiresAt: expiresAt)
-        try await mapped { try await refreshOwnerKeys(spaceID: spaceID) }
+        _ = try await mapped { try await refreshOwnerKeys(spaceID: spaceID) }
         let secret = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let (person, url) = try await mapped {
             try await services.authority.addParticipant(contact, role: role, spaceID: spaceID)
@@ -180,20 +180,19 @@ extension NativeSharingService {
     public func access(spaceID: SpaceID) throws -> NativeSpaceAccessRecord? { try readAccess(spaceID) }
 
     public func prepareSync(spaceID: SpaceID, at instant: Date) async throws -> Bool {
-        guard var record = try services.access.read(spaceID: spaceID) else {
-            try await refreshOwnerKeys(spaceID: spaceID)
-            return true
-        }
-        guard record.standing != .left else { throw NativeSyncError.accessEnded }
-        guard let sharedZone = record.sharedZone else {
-            try await reconcileGrants(spaceID: spaceID, at: instant)
-            if try services.access.read(spaceID: spaceID)?.rotationPending == true {
-                try await rotate(spaceID: spaceID, removing: [])
+        if var record = try services.access.read(spaceID: spaceID) {
+            guard record.standing != .left else { throw NativeSyncError.accessEnded }
+            if let sharedZone = record.sharedZone {
+                return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
             }
-            try await refreshOwnerKeys(spaceID: spaceID)
+        }
+        let hasDirectory = try await reconcileGrants(spaceID: spaceID, at: instant)
+        if try services.access.read(spaceID: spaceID)?.rotationPending == true {
+            try await rotate(spaceID: spaceID, removing: [])
+        } else if !hasDirectory {
             return true
         }
-        return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
+        return try await refreshOwnerKeys(spaceID: spaceID)
     }
 
     private func prepareMember(
@@ -220,11 +219,11 @@ extension NativeSharingService {
             record.generation += 1
             try services.access.save(record)
         }
-        try await refreshMemberKeys(record, sharedZone: sharedZone)
+        let hasCurrentKey = try await refreshMemberKeys(record, sharedZone: sharedZone)
         guard let after = try services.access.read(spaceID: record.spaceID), after.memberID == record.memberID,
             after.standing == .active
         else { throw NativeSyncError.accessEnded }
-        return after.canWrite
+        return after.canWrite && hasCurrentKey
     }
 
     public func isMember(spaceID: SpaceID) throws -> Bool { try readAccess(spaceID)?.isMember ?? false }

@@ -8,7 +8,7 @@ struct NativeSyncRemovalCoordinator: Sendable {
     var spaceID: SpaceID { exchange.spaceID }
     var services: NativeSyncServices { exchange.services }
 
-    private func stopped() async throws {
+    func stopped() async throws {
         try await services.related?.clearAnchors()
         try await services.keys.remove(spaceID: spaceID)
         try await services.state.remove(spaceID: spaceID, deletingBook: false)
@@ -46,6 +46,9 @@ struct NativeSyncRemovalCoordinator: Sendable {
         guard !pending.confirmed, !devices.isEmpty || !pending.joined.isEmpty else {
             throw DomainValidationError.invalidState("removal without a device")
         }
+        guard let owner = try await services.state.copyTarget(spaceID: spaceID)?.account,
+            try await enrollment.ownerAccount() == owner
+        else { throw NativeSyncError.accountUnavailable }
         let key = try services.crypto.newKey()
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let account = try services.crypto.seal(key, epoch: 1, with: kit)
@@ -55,7 +58,7 @@ struct NativeSyncRemovalCoordinator: Sendable {
         let remaining = pending.listed.filter { !devices.contains($0.id) }
         pending.made = .init(
             key: key.bytes, kit: kit.code, sourceKeys: try await exchange.keyRing().mapValues(\.bytes),
-            account: account, zone: zone,
+            ownerAccount: owner, account: account, zone: zone,
             removed: pending.listed.filter { devices.contains($0.id) }.map(\.syncID),
             granted: grants ? remaining : [], remaining: remaining)
         try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
@@ -84,7 +87,7 @@ struct NativeSyncRemovalCoordinator: Sendable {
 
     func stoppedDuringRemoval() async throws {
         for _ in 1...NativeSyncServices.keySaveLimit {
-            guard let pending = try await services.keys.pendingRemoval(spaceID: spaceID) else {
+            guard var pending = try await services.keys.pendingRemoval(spaceID: spaceID) else {
                 return try await stopped()
             }
             guard pending.stepSixStarted else {
@@ -92,21 +95,17 @@ struct NativeSyncRemovalCoordinator: Sendable {
                 try await stopped()
                 throw NativeSyncError.removalNotDone
             }
+            if !pending.stopAfterRemoval {
+                pending.stopAfterRemoval = true
+                try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
+            }
             do {
                 _ = try await continuedRemoval(pending)
-                return try await stopped()
+                return
             } catch {
                 NativeFailureLog.record("Removal", error)
             }
         }
-        if let pending = try await services.keys.pendingRemoval(spaceID: spaceID), let made = pending.made {
-            try await markJoined(pending)
-            try await enrollment.enter(
-                made.zone, key: try NativeSyncKey(bytes: made.key),
-                kit: try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit))
-        }
-        try await services.keys.removePendingRemoval(spaceID: spaceID)
-        try await stopped()
         throw NativeSyncError.removalNotComplete
     }
 

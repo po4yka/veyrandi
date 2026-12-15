@@ -160,6 +160,15 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 - **WHEN** the key of epoch 7 arrives after the token moved on
 - **THEN** the next sync reads the record and counts no unreadable record
 
+#### Scenario: A member leaves before another owner device syncs
+- **WHEN** a member leaves a shared book and the next sync starts on an owner device that joined with the recovery kit and has no access record
+- **THEN** that device removes the grant and rotates the key before it uploads any waiting command
+
+#### Scenario: Missing key after a member removal
+- **WHEN** the directory names a newer epoch and the editor cannot open its key or the grant lacks it
+- **THEN** the command stays on the device and no command goes to the shared book under an older key
+- **AND** after the key becomes available the command uploads once under the current key
+
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
 - **THEN** the record is sealed under the key of the new copy, and the device holds no epoch key of the old copy
@@ -789,6 +798,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 - **WHEN** the removal stops after the new zone was written and before its key record was written
 - **THEN** no other device can enter the new copy, and the next sync of the removing device completes the removal with the same kit and the same devices
 
+#### Scenario: Interrupted update of the deletion target
+- **WHEN** the removing device saves the new sync state but cannot save the new copy generation for deletion
+- **THEN** the removal stays pending until the original account saves the new target, even if the sync state already names the new zone
+- **AND** deleting the copy after the removal deletes the new zone before the device confirms deletion
+
 #### Scenario: Lost reply
 - **WHEN** the write of the key record into the new zone succeeds and the removing device does not get the reply
 - **THEN** its next sync finds that key record in the new zone and completes the removal without a second copy
@@ -800,6 +814,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 #### Scenario: No deletion after step 6 started
 - **WHEN** the removing device started the write of the key record into the new zone, and the person then turns sync off or installs the app again while that key record is not in the zone
 - **THEN** the device does not delete the new zone, offers no Cancel, writes the key record again, and completes the removal
+
+#### Scenario: Sync off while the key record cannot be saved
+- **WHEN** the person turns sync off after step 6 starts and all attempts to write the key record fail
+- **THEN** the device keeps the pending removal and the request to turn sync off without entering the unfinished copy
+- **AND** the next successful sync completes the removal and turns sync off, and the remaining devices can join with the same kit
 
 #### Scenario: New zone deleted after step 6 started
 - **WHEN** removed device B deletes the new zone after the removing device started the write of its key record
