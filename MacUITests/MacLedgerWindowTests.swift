@@ -93,16 +93,14 @@ final class MacLedgerWindowTests: XCTestCase {
                 NSPredicate(format: "value CONTAINS %@", "You recorded no income and spent")
             ).firstMatch.waitForExistence(timeout: 5))
 
+        capture(overview, named: "Mac Overview")
         journal.buttons["Hide book"].click()
         XCTAssertTrue(journal.buttons["Show book"].waitForExistence(timeout: 5))
         XCTAssertFalse(balance.exists)
         XCTAssertFalse(journal.staticTexts[Self.note].exists)
         journal.buttons["Show book"].click()
         XCTAssertTrue(balance.waitForExistence(timeout: 5))
-        let attachment = XCTAttachment(screenshot: journal.screenshot())
-        attachment.name = "Mac expense journal"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        capture(journal, named: "Mac expense journal")
 
         app.terminate()
         app.launch()
@@ -247,9 +245,12 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(net.valueDescription.contains("120.00"))
         let history = window.buttons["capitalHistory"]
         XCTAssertTrue(history.waitForExistence(timeout: 6))
+        capture(window, named: "Mac Capital")
         history.click()
-        let table = app.sheets.tables.firstMatch
-        XCTAssertTrue(table.waitForExistence(timeout: 6))
+        let table = window.sheets.tables.firstMatch
+        let ready = table.waitForExistence(timeout: 6)
+        capture(window, named: "Mac net worth history")
+        XCTAssertTrue(ready)
         let current = table.staticTexts["snapshotNetWorth"].firstMatch
         XCTAssertTrue(current.waitForExistence(timeout: 6))
         XCTAssertTrue(current.valueDescription.contains("120.00"))
@@ -285,6 +286,13 @@ final class MacLedgerWindowTests: XCTestCase {
         checkLocalSyncPanel(in: window, app: app)
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+    }
+
+    func capture(_ window: XCUIElement, named name: String) {
+        let attachment = XCTAttachment(screenshot: window.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     func launchBook() -> XCUIApplication {

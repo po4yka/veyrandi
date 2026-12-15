@@ -317,10 +317,12 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(planned.waitForExistence(timeout: 8))
         planned.click()
         XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
+        capture(window, named: "Mac Planning")
         window.staticTexts["Analytics"].firstMatch.click()
         XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
         let period = window.radioGroups["analyticsRange"]
         XCTAssertTrue(period.waitForExistence(timeout: 5))
+        capture(window, named: "Mac Analytics")
         period.radioButtons["Year"].click()
         XCTAssertTrue(window.staticTexts["No records in this period"].firstMatch.waitForExistence(timeout: 8))
         window.staticTexts["Overview"].firstMatch.click()
@@ -358,6 +360,7 @@ extension MacLedgerWindowTests {
         review.click()
         let save = window.buttons["Save subscription"]
         XCTAssertTrue(save.waitForExistence(timeout: 6))
+        capture(window, named: "Mac subscription review")
         save.click()
         let row = window.staticTexts["705"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))

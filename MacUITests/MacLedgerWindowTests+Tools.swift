@@ -180,9 +180,11 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(growth.waitForExistence(timeout: 8))
         growth.click()
         let sheet = window.sheets.firstMatch
-        XCTAssertTrue(sheet.waitForExistence(timeout: 6))
         let monthly = sheet.textFields["growthContribution"]
-        XCTAssertTrue(monthly.waitForExistence(timeout: 6))
+        let ready = monthly.waitForExistence(timeout: 6)
+        capture(window, named: "Mac growth scenario")
+        XCTAssertTrue(sheet.exists)
+        XCTAssertTrue(ready)
         monthly.click()
         monthly.typeText("1")
         let result = app.sheets.staticTexts["growthValue"].firstMatch
