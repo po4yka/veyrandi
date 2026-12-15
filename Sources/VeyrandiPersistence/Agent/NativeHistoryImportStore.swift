@@ -85,11 +85,25 @@ public struct NativeHistoryImportStore: Sendable {
     }
 
     func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
-        guard let header = try header(id) else { return nil }
+        guard var header = try header(id) else { return nil }
         let decision = try decision(id)
+        if decision?.state == .removed { try discardPayload(&header) }
         let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
             header: header, rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
+    }
+
+    func discardPayload(_ header: inout NativeHistoryImport) throws {
+        for name in ["parts", "rows"] {
+            let url = directory(header.id).appending(path: name)
+            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+        }
+        if !header.sources.isEmpty || !header.accounts.isEmpty || !header.categories.isEmpty {
+            header.sources = []
+            header.accounts = []
+            header.categories = []
+            try save(header)
+        }
     }
 
     func header(_ id: UUID) throws -> NativeHistoryImport? {

@@ -76,7 +76,7 @@ extension NativeHistoryImportStore {
 
     public func remove(_ id: UUID, repository: any LedgerRepository, device: UUID, at instant: Date) async throws {
         try await access {
-            guard let content = try content(id, resolvedRows: false), var decision = content.decision,
+            guard let content = try content(id, resolvedRows: false), let decision = content.decision,
                 [.partlyAdded, .added].contains(decision.state)
             else { throw NativeAgentToolError(.conflict, "The import is not added.") }
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
@@ -85,8 +85,9 @@ extension NativeHistoryImportStore {
             {
                 try await Self.commit(command, basis: read.basis, repository: repository, at: instant)
             }
-            decision.state = .removed
-            try save(decision, in: id)
+            try save(NativeHistoryDecision(state: .removed, resolvedAt: instant), in: id)
+            var header = content.header
+            try discardPayload(&header)
         }
     }
 

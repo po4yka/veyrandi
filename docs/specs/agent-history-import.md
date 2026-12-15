@@ -317,6 +317,12 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **AND** restore returns the entire group or refuses it if a snapshot date is now in use
 - **AND** after 30 days the purge removes the group and its retained values
 
+#### Scenario: Remove the local copies
+
+- **WHEN** the app removes an import
+- **THEN** it deletes the staged rows, capital values, source details, review choices and saved commands
+- **AND** the import list keeps the removal status while the trash group holds the data for restore
+
 #### Scenario: Removed import in analytics
 
 - **WHEN** the person removes an import
