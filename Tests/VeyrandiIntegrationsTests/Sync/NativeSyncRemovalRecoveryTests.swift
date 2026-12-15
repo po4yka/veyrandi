@@ -127,17 +127,23 @@ struct NativeSyncRemovalRecoveryTests {
         #expect(try await all[0].engine.pendingRemoval() == nil)
     }
 
-    @Test func syncOffWhenTheRemovalCannotComplete() async throws {
-        let (all, _, pending) = try await resume.interrupted()
+    @Test func syncTurnsOffAfterTheInterruptedRemovalCompletes() async throws {
+        let (all, kit, pending) = try await resume.interrupted()
         defer { all.forEach { $0.remove() } }
         let newSalt = try #require(pending.newSalt)
         await cloud.failZoneKeyWrites(3)
         await #expect(throws: NativeSyncError.removalNotComplete) { try await all[0].engine.disable() }
+        #expect(try await all[0].engine.pendingRemoval()?.made == pending.made)
+        #expect(await all[0].keys.vault(spaceID: space)?.lastCopy?.salt == pending.oldSalt)
+        #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: space) == .noRecord)
+        #expect(try await all[0].engine.sync(at: base.at(300)) == .off)
         #expect(try await all[0].engine.pendingRemoval() == nil)
         #expect(try await all[0].keys.key(spaceID: space) == nil)
         let vault = try #require(await all[0].keys.vault(spaceID: space))
         #expect(vault.lastCopy?.salt == newSalt)
-        #expect(await cloud.zoneSalts(spaceID: space).contains(newSalt))
+        #expect(await cloud.zoneSalts(spaceID: space) == [newSalt])
+        try await all[2].engine.join(kit.kit)
+        #expect(try await all[2].engine.sync(at: base.at(400)).enabled)
     }
 
     @Test func aDeviceThatEnteredStaysConfirmedWhenTheRemovalResumes() async throws {

@@ -17,6 +17,7 @@ extension NativeSyncRemovalCoordinator {
         try await carryState(pending, made: made)
         try await services.transport.deleteZones(salts: [pending.oldSalt], spaceID: spaceID)
         let signalWritten = await signal(made.account)
+        if pending.stopAfterRemoval { try await stopped() }
         try await services.keys.removePendingRemoval(spaceID: spaceID)
         return .init(
             kitCode: try services.crypto.kitCode(of: kit), signalWritten: signalWritten,

@@ -1,7 +1,7 @@
 public import Foundation
 
 public struct NativeSyncPendingRemoval: Hashable, Sendable, Codable {
-    public static let format = "veyrandi-sync-pending-removal-4"
+    public static let format = "veyrandi-sync-pending-removal-5"
 
     public struct Made: Hashable, Sendable, Codable {
         let key: Data
@@ -33,6 +33,7 @@ public struct NativeSyncPendingRemoval: Hashable, Sendable, Codable {
     public var made: Made?
     public var confirmed = false
     public var stepSixStarted = false
+    var stopAfterRemoval = false
     public var uploaded: Set<UUID> = []
 
     public init(

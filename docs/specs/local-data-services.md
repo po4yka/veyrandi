@@ -806,6 +806,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 - **WHEN** the removing device started the write of the key record into the new zone, and the person then turns sync off or installs the app again while that key record is not in the zone
 - **THEN** the device does not delete the new zone, offers no Cancel, writes the key record again, and completes the removal
 
+#### Scenario: Sync off while the key record cannot be saved
+- **WHEN** the person turns sync off after step 6 starts and all attempts to write the key record fail
+- **THEN** the device keeps the pending removal and the request to turn sync off without entering the unfinished copy
+- **AND** the next successful sync completes the removal and turns sync off, and the remaining devices can join with the same kit
+
 #### Scenario: New zone deleted after step 6 started
 - **WHEN** removed device B deletes the new zone after the removing device started the write of its key record
 - **THEN** the removing device makes the zone again, writes the records and the key record again, and completes the removal with the same kit
