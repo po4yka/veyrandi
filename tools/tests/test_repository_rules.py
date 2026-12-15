@@ -349,13 +349,19 @@ def widget_families(root: Path) -> Finding:
     for name, families in re.findall(r"^\| ([A-Z][a-z]+(?: [a-z]+)?) \| ([a-z ,;]+) \|", text(root, "docs/design/spec/16-widgets.md"),
                                      re.MULTILINE):
         path = f"Widgets/{name.title().replace(' ', '')}Widget.swift"
-        code = re.search(r"\.supportedFamilies\(\[(.*?)\]\)", text(root, path), re.DOTALL)
+        source = text(root, path)
+        declaration = r"\.supportedFamilies\(\[([^\]]*)\]\)"
+        declarations = re.findall(declaration, source)
+        split = re.search(r"#if os\(macOS\)\s*" + declaration + r"\s*#else\s*" + declaration + r"\s*#endif", source)
         unknown = [word for word in re.findall(r"[a-z]+", families) if word not in FAMILIES]
         if unknown:
             findings.append(f"docs/design/spec/16-widgets.md: {name} names an unknown family {unknown[0]}.")
             continue
         stated = {FAMILIES[word] for word in re.findall(r"[a-z]+", families)}
-        if set(re.findall(r"\.(\w+)", code.group(1) if code else "")) != stated:
+        expected = [stated]
+        if split:
+            expected.insert(0, {family for family in stated if family.startswith("system")})
+        if [set(re.findall(r"\.(\w+)", group)) for group in declarations] != expected:
             findings.append(f"{path}: the supported families differ from the table in "
                             "docs/design/spec/16-widgets.md. Make them equal.")
     return findings
@@ -738,6 +744,16 @@ class RuleSampleTests(unittest.TestCase):
         self.assertEqual(app_icon_set(tree(files, GOOD_LINKS)), [])
         files["Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"] = icon.replace('.b: "B"', '.b: "C"')
         self.assertTrue(app_icon_set(tree(files, GOOD_LINKS)))
+
+    def test_widget_families_check_both_platforms(self):
+        spec = "| Net worth | small, medium; inline |\n"
+        source = ("#if os(macOS)\n.supportedFamilies([.systemSmall, .systemMedium])\n#else\n"
+                  ".supportedFamilies([.systemSmall, .systemMedium, .accessoryInline])\n#endif")
+        for sample, valid in ((source, True), (source.replace(", .systemMedium", "", 1), False),
+                              (source.replace(", .accessoryInline", ""), False),
+                              (source.replace(".systemSmall", ".accessoryInline", 1), False)):
+            files = {**GOOD, "docs/design/spec/16-widgets.md": spec, "Widgets/NetWorthWidget.swift": sample}
+            self.assertEqual(not widget_families(tree(files)), valid, sample)
 
     def test_an_unknown_widget_family_is_a_finding(self):
         findings = widget_families(tree({**GOOD, "docs/design/spec/16-widgets.md": "| Net worth | small, huge |\n"}))
