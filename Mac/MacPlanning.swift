@@ -113,6 +113,7 @@ struct MacPlanning: View {
     @Binding var selection: String?
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
+    @State private var spending = false
     @State private var sort = [KeyPathComparator(\MacPlanRow.dateKey)]
 
     private var label: LocalizedStringKey {
@@ -162,6 +163,14 @@ struct MacPlanning: View {
                 }
             }
         }.padding().navigationTitle("Planning")
+            .toolbar {
+                Button("Spending plans", systemImage: "list.clipboard") { spending = true }
+                    .disabled(hidden).accessibilityIdentifier("spendingPlans")
+            }
+            .sheet(isPresented: $spending) {
+                MacSpendingPlans(ledger: ledger, request: report.request)
+                    .modifier(MacSheetPrivacy())
+            }
     }
 }
 

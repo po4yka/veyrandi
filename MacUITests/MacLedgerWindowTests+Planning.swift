@@ -1,6 +1,38 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testSpendingPlanKeepsEstimatedCostOutsideTheLedger() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let open = window.buttons["spendingPlans"]
+        XCTAssertTrue(open.waitForExistence(timeout: 6))
+        open.click()
+        let create = app.menuButtons["newSpendingPlan"]
+        XCTAssertTrue(create.waitForExistence(timeout: 8))
+        create.click()
+        app.menuItems["Purchase"].firstMatch.click()
+        let name = app.textFields["spendingName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("610")
+        let price = app.textFields["spendingAmount"]
+        price.click()
+        price.typeText("30")
+        app.sheets.buttons["Save"].firstMatch.click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 8))
+        let estimate = app.staticTexts["spendingEstimate"]
+        XCTAssertTrue(estimate.waitForExistence(timeout: 8))
+        XCTAssertTrue(estimate.valueDescription.contains("30.00"))
+        app.sheets.buttons["Done"].firstMatch.click()
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testWorkEquivalentIsPrivateAndSurvivesRelaunch() {
         let app = launchBook()
         let window = app.windows.firstMatch

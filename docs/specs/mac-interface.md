@@ -564,3 +564,23 @@ The Mac SHALL use the book's work comparison and the personal jobs to show the e
 
 - **WHEN** a person deletes the profile or opens another space
 - **THEN** the Mac shows no life-time estimate or life-time share in Overview
+
+### Requirement: Planned purchases and expenses on Mac
+
+Planning SHALL open a searchable table of spending plans and a detail pane. The Mac SHALL use the same saved plans, payment stages, wishlist rules and funding commands as iPhone. An estimate alone SHALL have no effect on a balance.
+
+#### Scenario: Save a purchase plan
+
+- **WHEN** the person creates a purchase at a unit price of 30 with one unit and no fees
+- **THEN** the plan shows an estimated cost of 30 and the account balance stays the same
+
+#### Scenario: Inspect a planned expense
+
+- **WHEN** the person selects a plan with costs and stages
+- **THEN** the detail shows estimated cost, paid, assigned and outstanding amounts for the plan
+- **AND** an inactive payment shows its reason and amount and contributes nothing to the paid total
+
+#### Scenario: Change a plan in two windows
+
+- **WHEN** a second window saves a change while a plan editor has an older revision
+- **THEN** the editor cannot overwrite the newer revision

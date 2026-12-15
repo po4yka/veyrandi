@@ -27,6 +27,7 @@ struct MacWorkInsight: View {
                     .accessibilityIdentifier("editWorkEquivalent")
                     .sheet(isPresented: $editing) {
                         MacWorkEditor(ledger: ledger, initial: value, life: life, read: read, request: report.request)
+                            .modifier(MacSheetPrivacy())
                     }
             } else {
                 ProgressView()

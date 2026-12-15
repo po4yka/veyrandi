@@ -37,3 +37,28 @@ extension View {
             .overlay { LumenVeilEdge() }
     }
 }
+
+struct MacSheetPrivacy: ViewModifier {
+    @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.amountsHidden) private var masked
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        let covered = locked || phase != .active || masked
+        content
+            .opacity(covered ? 0 : 1)
+            .disabled(covered)
+            .accessibilityHidden(covered)
+            .overlay {
+                if covered {
+                    VStack(spacing: 12) {
+                        Label("Content hidden", systemImage: "eye.slash")
+                        if phase == .active {
+                            Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+                        }
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity).background(.background)
+                }
+            }
+    }
+}
