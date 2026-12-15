@@ -7,6 +7,35 @@ public struct NativePlanCompletion: Hashable, Sendable {
     public let unsettledStages: Set<EntityID<PaymentStage>>
 }
 
+public struct NativePlanUndo: Sendable {
+    private let before: NativePlan?
+    private let saved: NativePlan
+    private let basis: CalculationReadBasis
+
+    public init(before: NativePlan?, saved: NativePlan, basis: CalculationReadBasis) {
+        self.before = before
+        self.saved = saved
+        self.basis = basis
+    }
+
+    public func available(in plans: [NativePlan], current: CalculationReadBasis?) -> Bool {
+        current == basis && plans.contains(saved)
+    }
+
+    public func restore(in plans: inout [NativePlan], current: CalculationReadBasis?, at now: Date) throws {
+        guard current == basis, let index = plans.firstIndex(of: saved) else {
+            throw DomainValidationError.conflict
+        }
+        if var before {
+            guard before.id == saved.id else { throw DomainValidationError.conflict }
+            before.updatedAt = max(now, saved.updatedAt)
+            plans[index] = before
+        } else {
+            plans.remove(at: index)
+        }
+    }
+}
+
 public enum NativePlanLifecycle {
     public static func transition(
         _ plan: NativePlan, to status: NativePlanStatus, reason: String?, at instant: Date

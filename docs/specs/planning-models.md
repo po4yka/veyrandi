@@ -307,6 +307,12 @@ A consumption whose record has no financial effect, or whose record amount is be
 - **WHEN** a record with an accepted consumption of 200 from an allocation of 300 is trashed
 - **THEN** the allocation holds 300, the run names the record as an inactive consumption, and a restore of the record makes the consumption count again
 
+#### Scenario: Release after removal of a plan payment
+- **WHEN** a person removes a payment of 300 from a plan with 400 assigned
+- **THEN** the plan and release form both show 400 available for release at the same cutoff
+- **AND** if a release needs the inactive use, the ledger retires that use and keeps its history
+- **AND** restoring the payment after a full release restores the expense without consuming the money again
+
 #### Scenario: Record corrected below its consumption
 - **WHEN** a record with accepted consumptions of 120 and 80 is corrected from 200 to 150
 - **THEN** neither consumption counts, the allocation holds its full amount, and the run names the record as an inactive consumption
@@ -955,6 +961,13 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 #### Scenario: Input at the limit
 - **WHEN** a plan completion input has exactly 10,000 costs
 - **THEN** evaluation completes
+
+### Requirement: Undo a saved plan
+The editor SHALL only undo the exact saved plan on the same ledger read basis.
+
+#### Scenario: A later payment or reserve
+- **WHEN** a person links a payment after an edit or assigns money after creation
+- **THEN** the earlier Undo action is unavailable and a stale request changes nothing
 
 ### Requirement: Plan completion selection and lifecycle
 Plan completion SHALL take the selected variant identifiers. It MUST ignore required costs of unselected variants. It MUST ignore milestones without financial effect, so a trashed required milestone does not block completion. A selected variant without financial effect SHALL be rejected with an invalid-state error after the trashed-plan check.

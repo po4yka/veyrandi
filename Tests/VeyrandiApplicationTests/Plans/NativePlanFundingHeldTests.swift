@@ -29,6 +29,8 @@ struct NativePlanFundingHeldTests {
             basis: .init(
                 spaceID: space, principal: .init(), storeID: UUID(), storeGeneration: book.generation,
                 accessRevision: .init(spaceID: space, generation: .initial)))
-        #expect(try NativePlanFundingPreparation.held(plan, currency: .eur, read: read) == Money("40", currency: .eur))
+        let day = try FinancialDate(year: 2026, month: 10, day: 1)
+        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: read, cutoff: day)
+        #expect(try held == Money("40", currency: .eur))
     }
 }

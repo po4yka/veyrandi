@@ -11,19 +11,15 @@
         var saved: ((NativePlanUndo) -> Void)?
     }
 
-    struct NativePlanUndo: Identifiable {
-        let id = UUID()
-        let planID: UUID
-        let before: NativePlan?
-    }
-
     struct NativePlanUndoRow: View {
         @Binding var undo: NativePlanUndo?
         @Environment(\.nativeLifeSession) var life
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            if let value = undo {
+            if let value = undo, let book = life?.book,
+                value.available(in: book.plans, current: ledger.financialRead?.basis)
+            {
                 Section {
                     HStack {
                         Text.shell("Plan saved")
@@ -33,7 +29,7 @@
                         } label: {
                             Text.shell("Undo")
                         }
-                        .disabled(life?.isSaving != false)
+                        .disabled(life?.isSaving != false || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.plan.undo")
                     }
                 }
@@ -41,15 +37,9 @@
         }
 
         func restore(_ value: NativePlanUndo) async {
-            guard let life else { return }
+            guard let life, !ledger.isSaving, !ledger.isLoading else { return }
             let restored = await life.update { book in
-                if let before = value.before, let index = book.plans.firstIndex(where: { $0.id == value.planID }) {
-                    var plan = before
-                    plan.updatedAt = max(ledger.now(), book.plans[index].updatedAt)
-                    book.plans[index] = plan
-                } else {
-                    book.plans.removeAll { $0.id == value.planID }
-                }
+                try value.restore(in: &book.plans, current: ledger.financialRead?.basis, at: ledger.now())
             }
             if restored { undo = nil }
         }

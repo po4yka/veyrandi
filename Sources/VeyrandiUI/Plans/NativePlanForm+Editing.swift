@@ -121,20 +121,19 @@
                 return
             }
             error = nil
-            var before: NativePlan?
+            let basis = ledger.financialRead?.basis
             let saved = await life.update { book in
                 if let original = route.original {
-                    guard let index = book.plans.firstIndex(where: { $0.id == original.id }) else {
-                        throw DomainValidationError.missingReference("plan")
+                    guard let index = book.plans.firstIndex(of: original) else {
+                        throw DomainValidationError.conflict
                     }
-                    before = book.plans[index]
-                    book.plans[index] = try edited(book.plans[index], name: trimmedName, at: now)
+                    book.plans[index] = plan
                 } else {
                     book.plans.append(plan)
                 }
             }
             if saved {
-                route.saved?(.init(planID: route.original?.id ?? plan.id, before: before))
+                if let basis { route.saved?(.init(before: route.original, saved: plan, basis: basis)) }
                 dismiss()
             } else {
                 error = Self.couldNotSave

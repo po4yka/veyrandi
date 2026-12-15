@@ -144,9 +144,10 @@
         }
 
         var held: Money? {
-            guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency
+            guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency,
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
-            return NativePlanFundingPreparation.heldPositive(plan, currency: currency, read: read)
+            return NativePlanFundingPreparation.heldPositive(plan, currency: currency, read: read, cutoff: today)
         }
 
         private func draftValues() -> [AnyHashable] {

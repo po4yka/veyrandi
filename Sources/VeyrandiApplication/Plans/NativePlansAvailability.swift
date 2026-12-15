@@ -39,16 +39,22 @@ extension NativePlanAnalysis {
 }
 
 extension NativePlanFundingPreparation {
-    public static func heldAmount(_ plan: NativePlan, currency: Currency, read: FinancialEngineRead) -> Money? {
+    public static func heldAmount(
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
+    ) -> Money? {
         do {
-            return try held(plan, currency: currency, read: read)
+            return try held(plan, currency: currency, read: read, cutoff: cutoff)
         } catch {
             return nil
         }
     }
 
-    public static func heldPositive(_ plan: NativePlan, currency: Currency, read: FinancialEngineRead) -> Money? {
-        guard let amount = heldAmount(plan, currency: currency, read: read), !amount.amount.isZero else { return nil }
+    public static func heldPositive(
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
+    ) -> Money? {
+        guard let amount = heldAmount(plan, currency: currency, read: read, cutoff: cutoff),
+            !amount.amount.isZero
+        else { return nil }
         return amount
     }
 
@@ -63,13 +69,8 @@ extension NativePlanFundingPreparation {
     }
 
     public static func unassigned(read: FinancialEngineRead, cutoff: FinancialDate, currency: Currency) -> Money? {
-        var records = FundingRecords()
-        records.targets = read.ledger.planning.targets
-        records.allocations = read.ledger.planning.allocations
-        records.uses = read.ledger.planning.uses
         do {
-            let captured = try read.fundingRead(cutoff: cutoff, reportingCurrency: currency, records: records)
-            return try FundingEngine.evaluate(read: captured, currentReadBasis: read.basis).unassigned
+            return try run(read, cutoff: cutoff, currency: currency).unassigned
         } catch {
             return nil
         }

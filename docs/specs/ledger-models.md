@@ -1272,6 +1272,11 @@ The native Record metadata editors SHALL expose one localized Done confirmation 
 ### Requirement: Durable local command acceptance
 The application SHALL commit reviewed native financial commands durably and atomically, preserving Core scope, expected revisions, exact values and operation identity. A failed commit SHALL publish no accepted effect. Restart or lost acknowledgement SHALL preserve accepted results and identical replay without duplication. Invalid current-format input SHALL be rejected before mutation.
 
+#### Scenario: Reuse money held after a payment removal
+- **WHEN** a reviewed plan release needs money held by an inactive payment
+- **THEN** the ledger retires the inactive use on that allocation and records the release in one command
+- **AND** restoring the payment cannot spend released money a second time
+
 #### Scenario: Transfer fee and lost acknowledgement
 - **WHEN** EUR 100 transfers from an opening of EUR 500 to EUR 100 with an EUR 2 fee and acknowledgement is interrupted after commit
 - **THEN** restart and identical retry yield source EUR 398, destination EUR 200 and expense EUR 2 exactly once
