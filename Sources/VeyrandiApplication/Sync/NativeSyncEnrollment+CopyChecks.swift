@@ -10,6 +10,7 @@ extension NativeSyncEnrollment {
         guard let vault = try await services.keys.vault(spaceID: spaceID), let copy = vault.lastCopy else {
             throw NativeSyncError.missingKey
         }
+        try await repairTarget(copy.target)
         var notices: Set<NativeSyncNotice> = []
         if let notice = try await checkedZone(copy, vault: vault) { notices.insert(notice) }
         if let notice = try await checkedAccount(vault) { notices.insert(notice) }
@@ -30,6 +31,11 @@ extension NativeSyncEnrollment {
         state.notices = notices
         state.zoneOffset = scan.next
         return state
+    }
+
+    private func repairTarget(_ target: NativeCloudCopyTarget) async throws {
+        guard try await services.state.copyTarget(spaceID: spaceID) != target else { return }
+        try await remember(generation: target.generation, account: target.account)
     }
 
     private func checkedAccount(_ vault: NativeSyncVault) async throws -> NativeSyncNotice? {

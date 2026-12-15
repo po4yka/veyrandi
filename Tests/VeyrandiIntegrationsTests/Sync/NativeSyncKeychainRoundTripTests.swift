@@ -20,7 +20,7 @@ import VeyrandiPersistence
             let salt = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
             next.enter(
                 .init(
-                    salt: salt, sealed: Data(repeating: 1, count: 60), entered: Date(),
+                    account: "account-a", salt: salt, sealed: Data(repeating: 1, count: 60), entered: Date(),
                     parentKey: try crypto.parentKey(of: kit, salt: salt)),
                 key: key, kit: kit, kitMark: crypto.kitMark(of: kit))
             return next

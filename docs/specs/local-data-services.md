@@ -171,6 +171,11 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 - **THEN** the command stays on the device and no command goes to the shared book under an older key
 - **AND** after the key becomes available the command uploads once under the current key
 
+#### Scenario: The key rotates during download
+- **WHEN** an editor starts sync with a valid key and the owner rotates it during the download
+- **THEN** the editor checks the role and current key again before sending any record
+- **AND** a missing or damaged grant keeps the command local until the editor can send it once with the new key
+
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
 - **THEN** the record is sealed under the key of the new copy, and the device holds no epoch key of the old copy
@@ -543,6 +548,16 @@ A locally accepted command above the inline field limit SHALL sync as a complete
 
 ### Requirement: Delete only the reviewed cloud copy
 Every destructive request and its confirmation SHALL refer to the original account and physical copy generation.
+
+#### Scenario: Book deletion during device removal
+- **WHEN** a device has started to publish a replacement key and removal is incomplete
+- **THEN** both local and cloud deletion wait until removal completes
+- **AND** cleanup for a deletion reviewed earlier keeps the pending removal and its keys
+
+#### Scenario: A join stops after the device saves the new key
+- **WHEN** a device joins a new copy but cannot update the separate deletion target
+- **THEN** a deletion uses the account and generation saved with the new key
+- **AND** the next sync repairs the separate target only in that account
 
 #### Scenario: Replacement and account change
 - **WHEN** a device retries or checks a deletion after another device creates a replacement or the person changes account

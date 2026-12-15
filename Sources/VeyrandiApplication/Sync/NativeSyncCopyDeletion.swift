@@ -88,6 +88,7 @@ public actor NativeSyncCopyDeletionService {
     public func begin(
         operationID: UUID, spaceID: SpaceID, spaceName: String, deleteCloudCopy: Bool
     ) async throws -> NativeSyncCopyDeletion {
+        _ = try await cancellableRemoval(spaceID)
         if let existing = try await services.store.all().first(where: { $0.operationID == operationID }) {
             return existing
         }
@@ -101,9 +102,16 @@ public actor NativeSyncCopyDeletionService {
         return deletion
     }
 
+    private func cancellableRemoval(_ spaceID: SpaceID) async throws -> NativeSyncPendingRemoval? {
+        let pending = try await services.keys.pendingRemoval(spaceID: spaceID)
+        guard pending?.stepSixStarted != true else { throw NativeSyncCopyFailure.waiting }
+        return pending
+    }
+
     private func reviewedTarget(_ spaceID: SpaceID) async throws -> NativeCloudCopyTarget {
-        guard try await services.keys.pendingRemoval(spaceID: spaceID)?.stepSixStarted != true else {
-            throw NativeSyncCopyFailure.waiting
+        if let vault = try await services.keys.vault(spaceID: spaceID), let copy = vault.lastCopy {
+            guard !vault.turningOn else { throw NativeSyncCopyFailure.waiting }
+            return copy.target
         }
         if let enrolled = try await services.state.copyTarget(spaceID: spaceID) { return enrolled }
         guard let account = try await services.transport.accountIdentity(),
@@ -130,7 +138,7 @@ public actor NativeSyncCopyDeletionService {
         guard inFlight.insert(receipt.operationID).inserted else { return try await record(for: receipt) }
         defer { inFlight.remove(receipt.operationID) }
         guard var deletion = try await record(for: receipt) else { return nil }
-        deletion = await retireLocal(deletion)
+        deletion = try await retireLocal(deletion)
         switch deletion.iCloud {
         case .kept, .confirmed, .unknown: return try await keep(deletion)
         case .waiting, .denied, .otherAccount, .failed: break
@@ -185,12 +193,19 @@ public actor NativeSyncCopyDeletionService {
         return deletion
     }
 
-    private func retireLocal(_ current: NativeSyncCopyDeletion) async -> NativeSyncCopyDeletion {
+    private func retireLocal(_ current: NativeSyncCopyDeletion) async throws -> NativeSyncCopyDeletion {
         guard !current.localSyncRemoved else { return current }
+        let device = try await services.state.read(spaceID: current.spaceID)?.deviceID
+        let queue = NativeSyncSpaceQueue.forSpace(current.spaceID, device: device)
+        return try await queue.run { try await self.retireWhileIdle(current) }
+    }
+
+    private func retireWhileIdle(_ current: NativeSyncCopyDeletion) async throws -> NativeSyncCopyDeletion {
+        let pending = try await cancellableRemoval(current.spaceID)
         var deletion = current
         do {
-            if let pending = try await services.keys.pendingRemoval(spaceID: current.spaceID) {
-                if !pending.stepSixStarted, let salt = pending.newSalt {
+            if let pending {
+                if let salt = pending.newSalt {
                     try await services.transport.deleteZones(salts: [salt], spaceID: current.spaceID)
                 }
                 try await services.keys.removePendingRemoval(spaceID: current.spaceID)
