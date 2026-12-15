@@ -201,8 +201,8 @@ public struct NativeAgentProposalStore: Sendable {
     private func save(_ proposal: NativeAgentProposal) throws {
         let url = file(proposal.id)
         let payload = try JSONEncoder().encode(proposal)
-        try (grants.seal?.seal(payload, as: proposal.id.uuidString) ?? payload).write(
-            to: url, options: [.atomic, .completeFileProtection])
+        try NativeAgentLockedAccess(folder: folder.deletingLastPathComponent()).write(
+            grants.seal?.seal(payload, as: proposal.id.uuidString) ?? payload, to: url)
         try exclude(url)
     }
 

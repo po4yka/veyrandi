@@ -35,6 +35,10 @@ enum MacAgentFiles {
         return NativeAutomationKeychain.device.seal
     }
 
+    static func lockedAccess(root: URL) -> NativeAgentLockedAccess {
+        NativeAgentLockedAccess(folder: root.appending(path: "Automation"))
+    }
+
     static func imports(root: URL) -> NativeHistoryImportStore {
         NativeHistoryImportStore(
             folder: root.appending(path: "Automation").appending(path: "Imports"),

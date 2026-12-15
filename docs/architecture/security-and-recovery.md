@@ -509,7 +509,10 @@ The grant file also holds a generation number under the tag, and the Keychain
 holds the number of the last written file, so an earlier signed grant file is
 refused. A proposal file has no such number. The tag does not stop
 a process that can read that Keychain item. The Shortcuts grant file on iOS and
-the development command-line tool have no tag. Each store file of a book gets
+the development command-line tool have no tag. The agent files hold the complete
+protection class, so an agent stops while the screen is locked. A setting of the
+agent page, off by default, gives them the complete-until-first-authentication
+class. Each store file of a book gets
 the complete-until-first-authentication class on a Mac volume that supports
 file protection; another volume keeps FileVault as its only protection at rest.
 
