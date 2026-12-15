@@ -896,6 +896,8 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 - **WHEN** a person cancels a plan with reserved money
 - **THEN** the sheet shows the reserved amount and lets the person keep or release it
 - **AND** the app saves an optional reason in the plan history and any release with the cancellation
+- **AND** the review shows and releases each reserve in its own currency even after an estimate changes currency
+- **AND** plan edits and rate changes refresh the figures without a new ledger entry
 - **AND** payments and deposits stay on record
 
 #### Scenario: Return or retain a deposit
