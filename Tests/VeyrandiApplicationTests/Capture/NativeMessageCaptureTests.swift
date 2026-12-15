@@ -68,9 +68,10 @@ struct NativeMessageCaptureTests {
         #expect(try store.add(request))
         let claimed = try #require(try store.claim(request.id, for: entry.space.rawValue))
         #expect(store.pending() == [claimed])
-        let drafts = try claimed.drafts(
-            in: book, unit: entry.sourceUnit, today: entry.day, locale: Locale(identifier: "ru_RU"))
-        #expect(drafts.map(\.amountText) == ["1234"])
+        let locale = Locale(identifier: "ru_RU")
+        let drafts = try claimed.drafts(in: book, unit: entry.sourceUnit, today: entry.day, locale: locale)
+        #expect(drafts.map(\.amountText) == [1234.formatted(.number.locale(locale))])
+        #expect(drafts.first?.amountCurrency == .eur)
     }
 
     @Test func anUnscopedShareStaysWithItsFirstBook() throws {
