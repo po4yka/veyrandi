@@ -26,6 +26,12 @@
                     anchors: anchors, weights: weights, source: .blue, incomeShare: income,
                     shortfall: .red, targets: [.green, .orange], shown: shown)
             }
+            .background {
+                Canvas { context, size in
+                    context.blendMode = .copy
+                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.clear))
+                }
+            }
             .environment(\.colorScheme, scheme)
             return try PresentationRender(view)
         }
