@@ -64,10 +64,13 @@ fi
 if [[ " ${platforms[*]} " == *" host "* ]]; then
     swift build --build-tests --verbose --jobs 4 --force-resolved-versions \
         --scratch-path "$analysis_directory/HostBuild" -Xswiftc -warnings-as-errors \
-        > "$analysis_directory/host-build.log" 2>&1 || {
-            tail -80 "$analysis_directory/host-build.log"
+        > "$analysis_directory/host-build.log" 2> "$analysis_directory/host-build.stderr" || {
+            tail -n 80 "$analysis_directory/host-build.log" "$analysis_directory/host-build.stderr"
             exit 1
         }
+    # Asset diagnostics can interrupt a Swift driver line when both streams share a descriptor.
+    printf '\n' >> "$analysis_directory/host-build.log"
+    cat "$analysis_directory/host-build.stderr" >> "$analysis_directory/host-build.log"
     xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
         -configuration Debug -destination 'generic/platform=macOS' \
         -derivedDataPath "$analysis_directory/DerivedData" \

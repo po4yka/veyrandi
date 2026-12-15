@@ -392,7 +392,10 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
                 'swiftlint': "echo 0.65.1\n",
                 'python3': 'exit 0\n',
                 'xcodebuild': 'echo ios >> "$COMMAND_LOG"\n',
-                'swift': 'echo "host $*" >> "$COMMAND_LOG"\n',
+                'swift': ('echo "host $*" >> "$COMMAND_LOG"\n'
+                          'printf "swiftc -module-name Vey"\n'
+                          'echo "asset diagnostic" >&2\n'
+                          'echo "randiCLI"\n'),
             }.items():
                 tool = root / 'bin' / name
                 tool.write_text('#!/bin/bash\n' + body); tool.chmod(0o755)
@@ -411,6 +414,9 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
                 self.assertIn(argument, host[0])
             self.assertIn('static-analysis.', host[0])
             self.assertIn(str(root / 'private cache'), host[0])
+            log = next((root / 'private cache').glob('static-analysis.*/host-build.log'))
+            self.assertIn('swiftc -module-name VeyrandiCLI', log.read_text().splitlines())
+            self.assertIn('asset diagnostic', log.read_text().splitlines())
             commands.write_text('')
             (root / 'tools/run-analysis-groups.sh').write_text(
                 '#!/bin/bash\necho groups >> "$COMMAND_LOG"\nexit 7\n')

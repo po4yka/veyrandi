@@ -850,6 +850,11 @@ membership of each selected context.
 - **WHEN** the project includes the life time composition only in the Mac target
 - **THEN** the analyzer requires Mac compiler evidence for it and still checks shared App sources on iOS
 
+#### Scenario: Asset diagnostics arrive during a compiler command
+
+- **WHEN** SwiftPM writes a compiler command to standard output and an asset diagnostic to standard error
+- **THEN** the host build log keeps the command intact and includes the diagnostic on a separate line
+
 #### Scenario: Swift driver forwards linker operands
 
 - **WHEN** an actual compiler log forwards an operand through `-Xlinker`, including `@loader_path` or a linker file list
