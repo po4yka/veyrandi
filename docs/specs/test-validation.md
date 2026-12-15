@@ -14,6 +14,7 @@ paths:
   - tools/ci-ios.py
   - tools/ci-source.py
   - tools/ci-analysis-plan.py
+  - tools/analysis_scope.py
   - tools/ci_processes.py
   - tools/finalize-hosted.py
   - config/coverage-floor.json
@@ -499,6 +500,11 @@ CI SHALL partition one signed build's actual UI discovery into eight determinist
 ### Requirement: Private owned native build reuse
 
 CI SHALL run source checks and semantic analysis once. The native group SHALL make one fresh signed build in its own job, without data of a semantic analysis job, and reuse it only through a private current-run cache bound to source, absolute build checkout, owner, host and SDK. Wrong or unsafe cache inputs SHALL fail. Cleanup SHALL affect only validated current-run resources.
+
+#### Scenario: Removal of analysis settings
+
+- **WHEN** a change deletes an analysis input or renames it outside the set of inputs
+- **THEN** semantic analysis selects all current Swift files
 
 #### Scenario: Changed source or host
 

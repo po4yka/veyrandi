@@ -45,9 +45,9 @@ def git(root, *arguments):
 
 
 def changed_paths(root, revision):
-    """Added, copied, modified, and renamed files after the merge base, including the work tree."""
+    """Include deleted paths and both sides of renames since the merge base."""
     base = git(root, "merge-base", "--end-of-options", revision, "HEAD")[0].strip()
-    tracked = git(root, "diff", "-z", "--name-only", "--diff-filter=ACMR", base, "--")
+    tracked = git(root, "diff", "-z", "--name-only", "--no-renames", base, "--")
     untracked = git(root, "ls-files", "-z", "--others", "--exclude-standard")
     return sorted(set(tracked + untracked))
 
