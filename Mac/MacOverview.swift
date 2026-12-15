@@ -21,19 +21,19 @@ struct MacOverview: View {
 
     private var visible: [DashboardBlock] {
         let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
-        return entries.filter { !$0.hidden && ($0.kind != .dayCount || (ledger.isPersonalBook && display.available)) }
+        return entries.filter { block in
+            guard !block.hidden else { return false }
+            switch block.kind {
+            case .dayCount: return ledger.isPersonalBook && display.available
+            case .goals: return snapshot.firstGoal != nil
+            default: return block.kind.macTitle != nil
+            }
+        }
     }
 
     var body: some View {
         ScrollView {
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 380, maximum: 720), spacing: Lumen.cardGap, alignment: .top)],
-                alignment: .center, spacing: Lumen.cardGap
-            ) {
-                ForEach(visible, id: \.kind) { block in
-                    card(block.kind)
-                }
-            }.padding()
+            MacOverviewBlocks(blocks: visible) { card($0) }.padding()
             if visible.isEmpty {
                 ContentUnavailableView("No visible blocks", systemImage: "rectangle.grid.2x2")
             }
@@ -281,7 +281,7 @@ extension MacOverview {
 
     private func goalCard(_ goal: NativeOverviewGoal) -> some View {
         MacBlock("Goal", action: planning(.goal)) {
-            Text(verbatim: goal.name)
+            if !hidden { Text(verbatim: goal.name) }
             LumenMoneyText(money: goal.progress.value?.funded.quantizedMoney?.money, estimated: goal.isEstimated)
             if !hidden, let percent = goal.compactPercent {
                 ProgressView(value: min(100, percent.doubleApproximation), total: 100)

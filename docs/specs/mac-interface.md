@@ -584,3 +584,13 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 
 - **WHEN** a second window saves a change while a plan editor has an older revision
 - **THEN** the editor cannot overwrite the newer revision
+
+### Requirement: A summary and groups of tiles on Mac
+
+The first block and each group of consecutive tiles SHALL span the content width. Each group SHALL use up to three columns. Cash flow SHALL show the difference and describe recorded income and spending. A missing rate SHALL suppress the sentence if the totals are incomplete.
+
+#### Scenario: An expense without income
+
+- **WHEN** the book has only an expense of 12.34 in the selected period
+- **THEN** the difference is negative 12.34 and the sentence states that the book has no income
+- **AND** Hide amounts removes the sentence, the leading category and the goal name

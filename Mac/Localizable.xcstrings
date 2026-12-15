@@ -10224,6 +10224,160 @@
           }
         }
       }
+    },
+    "%@ and %@ share the largest amount, %@ each.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ и %2$@ делят наибольшую сумму: по %3$@."
+          }
+        }
+      }
+    },
+    "%@ share the largest amount, %@ each.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наибольшая сумма у %1$@: по %2$@."
+          }
+        }
+      }
+    },
+    "%lld categories": {
+      "localizations": {
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld категорий"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld категорий"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld категории"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld категории"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Amounts are hidden.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суммы скрыты."
+          }
+        }
+      }
+    },
+    "You earned %@ and recorded no expense.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили %@; расходов не учтено."
+          }
+        }
+      }
+    },
+    "You earned %@ and spent %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили %1$@ и потратили %2$@."
+          }
+        }
+      }
+    },
+    "You earned %@ and spent an estimated %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили %1$@ и потратили примерно %2$@."
+          }
+        }
+      }
+    },
+    "You earned an estimated %@ and recorded no expense.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили примерно %@; расходов не учтено."
+          }
+        }
+      }
+    },
+    "You earned an estimated %@ and spent %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили примерно %1$@ и потратили %2$@."
+          }
+        }
+      }
+    },
+    "You earned an estimated %@ and spent an estimated %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получили примерно %1$@ и потратили примерно %2$@."
+          }
+        }
+      }
+    },
+    "You recorded no income and spent %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доходов не учтено; вы потратили %@."
+          }
+        }
+      }
+    },
+    "You recorded no income and spent an estimated %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доходов не учтено; вы потратили примерно %@."
+          }
+        }
+      }
+    },
+    "The largest share went to %@, %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше всего потрачено на категорию «%@», %@."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

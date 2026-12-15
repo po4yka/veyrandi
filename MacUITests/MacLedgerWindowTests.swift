@@ -84,6 +84,14 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(journal.staticTexts[Self.note].waitForExistence(timeout: 6))
         XCTAssertTrue(balance.valueDescription.contains("87.66"))
 
+        let difference = overview.staticTexts["flowDifference"]
+        XCTAssertTrue(difference.waitForExistence(timeout: 5))
+        XCTAssertTrue(difference.valueDescription.contains("12.34"))
+        XCTAssertTrue(
+            overview.staticTexts.containing(
+                NSPredicate(format: "value CONTAINS %@", "You recorded no income and spent")
+            ).firstMatch.waitForExistence(timeout: 5))
+
         journal.buttons["Hide book"].click()
         XCTAssertTrue(journal.buttons["Show book"].waitForExistence(timeout: 5))
         XCTAssertFalse(balance.exists)

@@ -13,7 +13,7 @@ struct MacCashFlow: View {
             if report.snapshot.report.value?.flowTotalsComplete != true {
                 Text("Some exchange rates are missing.").foregroundStyle(.secondary)
             }
-            MacCashSummary(report: report)
+            MacDifferenceSummary(report: report, showRecords: showRecords)
             MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
         }.macVeil()
     }

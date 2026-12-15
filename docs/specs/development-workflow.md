@@ -1094,7 +1094,7 @@ CI SHALL select the Mac build for each shared Mac source.
 
 #### Scenario: Shared target source coverage
 
-- **WHEN** only a shared app, widget, App Intent, presentation, life-time session, capture or analysis source or a shared Shortcuts string catalog changes
+- **WHEN** only a shared app, widget, App Intent, presentation, life-time session, Overview layout, capture or analysis source or a shared Shortcuts string catalog changes
 - **THEN** both platform builds are selected
 
 #### Scenario: Mac profile composition
