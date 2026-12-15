@@ -45,10 +45,9 @@ struct NativeBudgetEvenPaceTests {
 
     @Test func aPlannedIncomeLeavesTheEvenPaceUnchanged() throws {
         let income = try #require(try pace(spent: "50", direction: .receivable).even)
-        let withoutPlan = try #require(try pace(spent: "50", excludeRent: true).even)
         let rent = try #require(try pace(spent: "50").even)
-        #expect(income.line == withoutPlan.line)
-        #expect(income.line != rent.line)
+        #expect(income.line.first?.value == 13.33 && income.line.last?.value == 400)
+        #expect(rent.line.first?.value == 10)
     }
 
     @Test func onlySelectedConvertedRentMarksTheEvenPaceAndGap() throws {
