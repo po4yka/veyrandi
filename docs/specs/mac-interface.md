@@ -230,6 +230,12 @@ The report pages SHALL use the accepted book, the local day, the reporting curre
 
 Planning SHALL use the same payment, budget, and goal commands as the iPhone app. A payment plan SHALL stay separate from the recorded transactions until the person records a payment.
 
+#### Scenario: Inspect a plan with accessibility enabled
+
+- **WHEN** a person selects a payment, budget, goal, schedule or subscription
+- **THEN** the inspector exposes the fields and actions of that selection to accessibility
+- **AND** a new book revision clears any review that used the previous revision
+
 #### Scenario: Schedule a payment
 
 - **WHEN** a person creates a payment for today
@@ -312,6 +318,7 @@ Planning SHALL build the proposed subscription with the same fields and command 
 
 - **WHEN** a person sets a subscription name, price, currency, and renewal schedule and selects Review changes
 - **THEN** the inspector shows the proposed terms and the book stays unchanged until Save subscription
+- **AND** the website is optional, but an invalid nonempty address blocks review
 
 #### Scenario: Change a renewal schedule
 

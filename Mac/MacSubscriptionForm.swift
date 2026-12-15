@@ -39,7 +39,7 @@ struct MacSubscriptionForm: View {
                             .disabled(
                                 hidden || !ledger.canSave || read.basis != ledger.read?.basis || input == nil
                                     || input?.inputIssue(locale: locale) != nil
-                                    || !SubscriptionProfile.isValidWebsite(input?.website ?? ""))
+                                    || input?.invalidWebsite == true)
                     }
                 }.padding()
             }

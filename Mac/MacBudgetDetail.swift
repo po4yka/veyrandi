@@ -42,13 +42,16 @@ struct MacBudgetDetail: View {
             figures(period)
             if !hidden, removal == nil {
                 if plan.hasEnvelopes {
-                    MacBudgetEnvelopes(ledger: ledger, read: read, plan: plan, period: period, today: today).id(
-                        period.id)
+                    VStack(alignment: .leading, spacing: 12) {
+                        MacBudgetEnvelopes(ledger: ledger, read: read, plan: plan, period: period, today: today)
+                    }.id(period.id)
                 } else if let run = evaluation.funding,
                     let source = NativeCashBudgetFunding.sources(in: read.ledger)
                         .first(where: { $0.plan.budget.id == plan.budget.id })
                 {
-                    MacBudgetCash(ledger: ledger, read: read, budget: source, period: period, run: run).id(period.id)
+                    VStack(alignment: .leading, spacing: 12) {
+                        MacBudgetCash(ledger: ledger, read: read, budget: source, period: period, run: run)
+                    }.id(period.id)
                 }
             }
         }

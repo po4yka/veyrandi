@@ -210,7 +210,6 @@ struct MacPlanDetail: View {
                         ledger: ledger, read: read, plan: plan, evaluation: evaluation, today: today, edit: edit,
                         close: close
                     )
-                    .id(read.basis)
                 }
             case .goal(let goal):
                 LabeledContent("Target") {
@@ -222,19 +221,19 @@ struct MacPlanDetail: View {
                         size: .row, estimated: goal.isEstimated)
                 }
                 editButton
-                MacGoalContributions(goal: goal.source, ledger: ledger, read: read).id(read.basis)
+                MacGoalContributions(goal: goal.source, ledger: ledger, read: read)
             case .payment(let occurrence):
-                MacPaymentDetail(ledger: ledger, read: read, occurrence: occurrence, close: close).id(read.basis)
+                MacPaymentDetail(ledger: ledger, read: read, occurrence: occurrence, close: close)
             case .series(let rule):
-                MacSeriesDetail(ledger: ledger, read: read, rule: rule, edit: edit, close: close).id(read.basis)
+                MacSeriesDetail(ledger: ledger, read: read, rule: rule, edit: edit, close: close)
             case .subscription(let plan):
                 if let today = MacFinancialDateText.localDay(Date()) {
                     MacSubscriptionDetail(
                         ledger: ledger, read: read, plan: plan, today: today, edit: edit, close: close
-                    ).id(read.basis)
+                    )
                 }
             }
-        }.formStyle(.grouped).scrollContentBackground(.hidden)
+        }.formStyle(.grouped).scrollContentBackground(.hidden).id(read.basis)
     }
 
     private var editButton: some View {

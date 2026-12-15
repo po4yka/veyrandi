@@ -3,6 +3,12 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
+extension NativeSubscriptionFields {
+    var invalidWebsite: Bool {
+        !website.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !SubscriptionProfile.isValidWebsite(website)
+    }
+}
+
 struct MacSubscriptionFields: View {
     @Binding var fields: NativeSubscriptionFields
     let book: LedgerBook
@@ -135,8 +141,8 @@ struct MacSubscriptionFields: View {
                 Text("\(day) days before").tag(SubscriptionReminder.daysBefore(day))
             }
         }
-        TextField("Website", text: $fields.website)
-        if !SubscriptionProfile.isValidWebsite(fields.website) {
+        TextField("Website", text: $fields.website).accessibilityIdentifier("subscriptionWebsite")
+        if fields.invalidWebsite {
             Text("Use a secure website address, such as example.com.")
         }
     }

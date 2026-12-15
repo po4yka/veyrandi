@@ -315,7 +315,16 @@ extension MacLedgerWindowTests {
         let price = window.textFields["subscriptionPrice"]
         price.click()
         price.typeText("19")
-        window.buttons["Review changes"].click()
+        let review = window.buttons["Review changes"]
+        XCTAssertTrue(review.isEnabled)
+        let website = window.textFields["subscriptionWebsite"]
+        website.click()
+        website.typeText("localhost")
+        XCTAssertFalse(review.isEnabled)
+        app.typeKey("a", modifierFlags: .command)
+        app.typeKey(.delete, modifierFlags: [])
+        XCTAssertTrue(review.isEnabled)
+        review.click()
         let save = window.buttons["Save subscription"]
         XCTAssertTrue(save.waitForExistence(timeout: 6))
         save.click()
