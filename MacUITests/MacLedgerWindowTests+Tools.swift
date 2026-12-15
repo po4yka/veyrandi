@@ -96,6 +96,50 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
     }
 
+    func testSplitExpenseAndRefundOnlyTheRemainingAmount() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        window.buttons["Add"].click()
+        let amount = window.textFields["amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 6))
+        amount.click()
+        amount.typeText("15")
+        let note = window.textFields["expenseNote"]
+        note.click()
+        note.typeText("7219")
+        window.buttons["saveEntry"].click()
+        let record = window.staticTexts["7219"].firstMatch
+        XCTAssertTrue(record.waitForExistence(timeout: 8))
+        record.click()
+        let split = window.buttons["splitExpense"]
+        XCTAssertTrue(split.waitForExistence(timeout: 6))
+        split.click()
+        let first = app.sheets.textFields["partAmount0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 6))
+        first.click()
+        first.typeText("5")
+        let confirm = app.sheets.buttons["confirmSplit"]
+        XCTAssertFalse(confirm.isEnabled)
+        let second = app.sheets.textFields["partAmount1"]
+        second.click()
+        second.typeText("10")
+        XCTAssertTrue(confirm.isEnabled)
+        confirm.click()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 8))
+        let refund = window.buttons["linkedRefund"]
+        XCTAssertTrue(refund.waitForExistence(timeout: 6))
+        refund.click()
+        let save = app.sheets.buttons["saveRefund"]
+        XCTAssertTrue(save.waitForExistence(timeout: 6))
+        save.click()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testTemporaryConversionDoesNotChangeTheBook() {
         let app = launchBook()
         let window = app.windows.firstMatch

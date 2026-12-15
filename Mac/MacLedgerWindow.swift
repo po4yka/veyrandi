@@ -22,7 +22,7 @@ struct MacLedgerWindow: View {
     @SceneStorage("reportMonth") var reportMonth = 0
     @SceneStorage("transactionsMonth") var transactionsMonth = 0
     @Environment(\.undoManager) private var undoManager
-    @State private var history = MacRecordHistory()
+    @State var history = MacRecordHistory()
     @State var visibleRecords = MacRecordHistory.IDs()
     @State var inspector = false
     @State var query = NativeTransactionQuery()

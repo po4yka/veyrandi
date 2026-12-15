@@ -80,6 +80,9 @@ extension MacLedgerWindow {
             Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
             Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
             if selected.metadata.state.isActive {
+                if let read = ledger.read {
+                    MacRecordParts(event: selected, read: read, ledger: ledger, history: history).id(selected.id)
+                }
                 MacAttachments(ledger: ledger, event: selected).id(selected.id)
             }
         }.formStyle(.grouped).scrollContentBackground(.hidden)

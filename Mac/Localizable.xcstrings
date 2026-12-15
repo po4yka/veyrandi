@@ -13238,6 +13238,166 @@
           }
         }
       }
+    },
+    "Add part": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить часть"
+          }
+        }
+      }
+    },
+    "Add purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить покупку"
+          }
+        }
+      }
+    },
+    "Allow a refund above the remaining amount": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить возврат сверх остатка"
+          }
+        }
+      }
+    },
+    "Check the amounts assigned to the purchases and the refund date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте суммы по покупкам и дату возврата."
+          }
+        }
+      }
+    },
+    "Credited to the account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачислено на счёт"
+          }
+        }
+      }
+    },
+    "Exchange rate difference": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Курсовая разница"
+          }
+        }
+      }
+    },
+    "Parts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Части"
+          }
+        }
+      }
+    },
+    "Record a refund": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать возврат"
+          }
+        }
+      }
+    },
+    "Record a refund…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать возврат…"
+          }
+        }
+      }
+    },
+    "Restore the original expense and remove its parts and transfers.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить исходный расход и удалить его части и переводы."
+          }
+        }
+      }
+    },
+    "Save refund": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить возврат"
+          }
+        }
+      }
+    },
+    "Split expense": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разделить расход"
+          }
+        }
+      }
+    },
+    "Split expense…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разделить расход…"
+          }
+        }
+      }
+    },
+    "Undo split": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить разделение"
+          }
+        }
+      }
+    },
+    "Undo split…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить разделение…"
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

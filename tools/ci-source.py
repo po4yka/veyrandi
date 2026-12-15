@@ -57,6 +57,7 @@ MAC_BUILD_INPUTS = (
     "Sources/VeyrandiUI/Data/NativeDataExportSession.swift",
     "Sources/VeyrandiUI/Data/NativeDataExportRetention.swift",
     "Sources/VeyrandiUI/Data/NativeDataRestoreSession.swift",
+    "Sources/VeyrandiUI/Finance/NativeRefundPurchaseInput.swift",
     "Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift",
     "Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift",
     "Sources/VeyrandiUI/OverviewTiles/NativeOverviewBlockLayout.swift",

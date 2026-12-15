@@ -463,6 +463,24 @@ The Mac app SHALL publish a local snapshot only with the widget switch on, an au
 - **WHEN** a person opens a link to an account of another book
 - **THEN** the active book and selection stay unchanged
 
+### Requirement: Split an expense and refund a purchase
+
+The transaction inspector SHALL use the shared split and refund commands. A later book revision SHALL prevent a stale edit. Hidden amounts SHALL also hide the parts, refund links and input fields.
+
+#### Scenario: Split into categories and transfers
+
+- **WHEN** the person splits an eligible expense into two to six positive parts
+- **THEN** the editor shows the remainder and permits confirmation only for an exact sum with at least one expense part
+- **AND** a transfer destination has the same currency and differs from the source
+- **AND** the inspector lists the saved parts and offers Undo split
+
+#### Scenario: Assign a refund to purchases
+
+- **WHEN** the person selects Record a refund in the inspector
+- **THEN** the form shows the remaining amount and requests the bank credit in the account currency when it differs
+- **AND** the person can allocate a refund across purchases or adjust the category shares of a single split purchase
+- **AND** the command checks the date, coverage and excess choice and the refund keeps the links to its purchases
+
 ### Requirement: Purchase terms, commitments and challenges
 
 Purchase decisions SHALL use the shared decision store, checks, calendar dates and planning commands. A check SHALL NOT post a payment. A saved installment plan SHALL preserve principal, fees, interest and payment dates.
