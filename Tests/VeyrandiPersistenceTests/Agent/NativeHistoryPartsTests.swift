@@ -103,7 +103,14 @@ import VeyrandiCore
         let purged = try decoded.purgingExpiredTrash(at: entry.group.purgeAfter)
         #expect(purged.trash.isEmpty)
         #expect(purged.events.isEmpty)
-        #expect(!String(decoding: try LedgerArchive.encode(purged), as: UTF8.self).contains("12400"))
+        let target = LedgerEntityReference.capitalSnapshot(.init(spaceID: fixture.space, id: original.id))
+        #expect(purged.metadata(for: target) == nil)
+        #expect(purged.revisions.allSatisfy { $0.target != target })
+        #expect(
+            purged.journal.allSatisfy { record in
+                guard case .committed(let affected) = record.result.outcome else { return true }
+                return !affected.contains(target)
+            })
         _ = try await addImport(rows: false, value: "9900")
         let replaced = try await fixture.ledger()
         #expect(throws: DomainValidationError.conflict) { try restore(replaced, at: instant) }
