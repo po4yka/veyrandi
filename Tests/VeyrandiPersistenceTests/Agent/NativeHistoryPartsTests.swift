@@ -126,6 +126,42 @@ import VeyrandiCore
         #expect(replaced.events.allSatisfy { !$0.metadata.state.hasFinancialEffect })
     }
 
+    @Test(arguments: [false, true])
+    func restoredImportCanBeRemovedAgain(capitalOnly: Bool) async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let instant = NativeAgentFixture.instant
+        let server = fixture.historian()
+        var fields: [String: NativeAgentJSON] = ["sources": [NativeAgentFixture.source(account: cash)]]
+        if capitalOnly {
+            fields["capital"] = [["date": "2024-12-31", "currency": "EUR", "netWorth": "12400"]]
+        } else {
+            fields["rows"] = [NativeAgentFixture.line("one", account: cash)]
+        }
+        let staged = try #require(try await NativeAgentFixture.stage(server, fields).value)
+        let identifier = try #require(staged["importId"]?.text)
+        let id = try #require(UUID(uuidString: identifier))
+        _ = try await NativeAgentFixture.submit(server, identifier)
+        try await fixture.approve(identifier)
+        let store = fixture.book.imports
+        try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
+        let read = try await fixture.repository.read(spaceID: fixture.space)
+        let group = try #require(read.ledger.trash.first?.group)
+        let restore = try NativeRecordActions.restore(
+            .init(spaceID: fixture.space, id: group.id), book: read.ledger, deviceID: NativeAgentFixture.device,
+            operationID: UUID(), at: instant)
+        _ = try await fixture.repository.commit(restore, expectedBasis: read.basis, at: instant)
+        #expect(try await store.find(id)?.state == .added)
+        #expect(try await store.summaries(book: fixture.space.rawValue).first?.state == .added)
+        try await store.remove(id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
+        #expect(try await store.all(book: fixture.space.rawValue).first?.state == .removed)
+        let removed = try await fixture.ledger()
+        #expect(removed.trash.count == 1)
+        #expect(removed.capital.snapshots.isEmpty)
+        #expect(!removed.events.contains { $0.metadata.state.hasFinancialEffect })
+    }
+
     @Test func anApprovalNeedsAKnownSubmittedImport() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

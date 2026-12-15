@@ -11,9 +11,12 @@ public struct NativeHistoryImportStore: Sendable {
     let grants: NativePersonalAPIStore
     let now: @Sendable () -> Date
 
-    public init(folder: URL, grants: NativePersonalAPIStore, now: @escaping @Sendable () -> Date) {
-        self.folder = folder
-        self.grants = grants
+    private let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
+
+    public init(proposals: NativeAgentProposalStore, now: @escaping @Sendable () -> Date) {
+        folder = proposals.folder.deletingLastPathComponent().appending(path: "Imports")
+        grants = proposals.grants
+        readBook = proposals.readBook
         self.now = now
     }
 
@@ -33,15 +36,25 @@ public struct NativeHistoryImportStore: Sendable {
     }
 
     public func all(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
-        try await access { try entries(book: book) }
+        try await access { try await current(entries(book: book)) }
     }
 
     public func summaries(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
-        try await access { try entries(book: book, resolvedRows: false) }
+        try await access { try await current(entries(book: book, resolvedRows: false)) }
     }
 
     public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
-        try await access { try content(id) }
+        try await access { () throws -> NativeHistoryContent? in
+            guard let stored = try content(id) else { return nil }
+            return try await current([stored]).first
+        }
+    }
+
+    private func current(_ stored: [NativeHistoryContent]) async throws -> [NativeHistoryContent] {
+        guard let removed = stored.first(where: { $0.state == .removed }),
+            let ledger = try await readBook(SpaceID(removed.header.book))
+        else { return stored }
+        return stored.map { $0.current(in: ledger) }
     }
 
     func access<Value: Sendable>(_ body: @escaping @Sendable () async throws -> Value)
@@ -188,8 +201,6 @@ public struct NativeHistoryImportStore: Sendable {
 
 extension NativeAgentBook {
     public var imports: NativeHistoryImportStore {
-        NativeHistoryImportStore(
-            folder: proposals.folder.deletingLastPathComponent().appending(path: "Imports"),
-            grants: proposals.grants, now: now)
+        NativeHistoryImportStore(proposals: proposals, now: now)
     }
 }

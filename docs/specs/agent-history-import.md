@@ -309,6 +309,12 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **WHEN** the person removes an import of 2,000 records and restores it within 30 days
 - **THEN** the book holds the 2,000 records with their origin
 
+#### Scenario: Remove a restored import again
+
+- **WHEN** the person restores the records or capital snapshots of a removed import
+- **THEN** the Mac review and the agent list show the import as added
+- **AND** the person can remove the restored group again
+
 #### Scenario: Remove imported capital
 
 - **WHEN** the person removes an import with capital snapshots, with or without transactions

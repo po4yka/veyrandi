@@ -76,10 +76,13 @@ extension NativeHistoryImportStore {
 
     public func remove(_ id: UUID, repository: any LedgerRepository, device: UUID, at instant: Date) async throws {
         try await access {
-            guard let content = try content(id, resolvedRows: false), let decision = content.decision,
-                [.partlyAdded, .added].contains(decision.state)
-            else { throw NativeAgentToolError(.conflict, "The import is not added.") }
+            guard let content = try content(id, resolvedRows: false) else {
+                throw NativeAgentToolError(.conflict, "The import is not added.")
+            }
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
+            guard [.partlyAdded, .added].contains(content.current(in: read.ledger).state) else {
+                throw NativeAgentToolError(.conflict, "The import is not added.")
+            }
             if let command = try NativeImportCommand.remove(
                 importID: id, book: read.ledger, deviceID: device, operationID: UUID(), at: instant)
             {
@@ -166,5 +169,26 @@ extension NativeHistoryImportStore {
 
     private static func hex(_ parts: [String]) -> String {
         SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+extension NativeHistoryContent {
+    func current(in ledger: LedgerBook) -> Self {
+        guard var decision, decision.state == .removed, ledger.spaceID.rawValue == header.book else { return self }
+        let hasRecords = ledger.events.contains {
+            $0.origin?.imported?.id == header.id && $0.metadata.state.hasFinancialEffect
+        }
+        guard
+            hasRecords
+                || ledger.capital.snapshots.contains(where: { snapshot in
+                    snapshot.origin == .imported
+                        && snapshot.id.rawValue
+                            == NativeImportCommand.capitalID(
+                                space: ledger.spaceID, importID: header.id,
+                                key: NativePersonalAPIRecords.dateText(snapshot.date))
+                })
+        else { return self }
+        decision.state = .added
+        return Self(header: header, rows: rows, capital: capital, decision: decision)
     }
 }

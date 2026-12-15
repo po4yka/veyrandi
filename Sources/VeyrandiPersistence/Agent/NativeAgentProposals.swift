@@ -29,7 +29,7 @@ public struct NativeAgentProposalStore: Sendable {
     let folder: URL
     let grants: NativePersonalAPIStore
 
-    private let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
+    let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
 
     public init(
         folder: URL, grants: NativePersonalAPIStore,
