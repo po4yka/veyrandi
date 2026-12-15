@@ -199,7 +199,7 @@ public enum NativePlanAnalysis {
         if !cost.complete || cost.cash == nil { return .setPrice }
         let dueBy = try today.adding(days: 14)
         let upcoming = plan.stages.filter { stage in
-            guard let due = stage.dueDate, due <= dueBy else { return false }
+            guard !plan.waivedStages.contains(stage.id), let due = stage.dueDate, due <= dueBy else { return false }
             return (paidByStage[stage.id]?.amount ?? .zero) < stage.amount.amount
         }
         .compactMap { stage in stage.dueDate.map { (day: $0, stage: stage.id) } }

@@ -81,6 +81,20 @@ struct NativePlanAnalysisTests {
         #expect(result.shortage == result.stillToPay)
     }
 
+    @Test func nextActionAndRecordPaymentSkipWaivedStages() throws {
+        let tomorrow = try fixture.day.adding(days: 1)
+        let waived = NativePlanStage(name: "First", amount: try eur("90"), dueDate: tomorrow)
+        var value = plan(stages: [waived], estimate: waived.amount)
+        value.waivedStages.insert(waived.id)
+        #expect(try figures(value).nextAction != .pay(stage: waived.id, day: tomorrow))
+        #expect(try NativePlanRecords.firstUnpaid(value, paidByStage: [:]) == nil)
+        let later = try tomorrow.adding(days: 1)
+        let open = NativePlanStage(name: "Second", amount: try eur("45"), dueDate: later)
+        value.stages.append(open)
+        #expect(try figures(value).nextAction == .pay(stage: open.id, day: later))
+        #expect(try NativePlanRecords.firstUnpaid(value, paidByStage: [:])?.stage == open)
+    }
+
     @Test func requiredAndOptionalCostsAreSeparateFigures() throws {
         let result = try figures(
             plan(costs: [

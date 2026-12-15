@@ -1380,6 +1380,10 @@ A draft, active or on-hold plan MAY move to each other status, but to completed 
 ### Requirement: Native plan completion counts each stage
 A stage that is not paid in full and not waived SHALL block the completion of its plan. This SHALL also hold when each cost of the plan is optional.
 
+#### Scenario: Waived stage due tomorrow
+- **WHEN** a priced plan has a waived stage due tomorrow and another unpaid stage due the next day
+- **THEN** the next action and the payment form SHALL select the second stage and skip the waived stage
+
 #### Scenario: Only optional costs
 - **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable
 - **THEN** the completion check names that stage and the plan cannot be completed
