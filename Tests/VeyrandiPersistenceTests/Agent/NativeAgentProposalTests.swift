@@ -10,6 +10,41 @@ struct NativeAgentProposalTests {
         return try #require(listed["proposals"]?.items)
     }
 
+    @Test func approvalRechecksEachRowsDuplicatePermission() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let server = fixture.writer(level: .propose)
+        let instant = NativeAgentFixture.instant
+        func propose(_ rows: String) async throws -> NativeAgentProposal {
+            let id = UUID()
+            let call = NativeAgentFixture.add(rows, operation: id)
+            _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
+            return try #require(try await fixture.proposals.find(id, at: instant))
+        }
+        func approve(_ proposal: NativeAgentProposal) async throws {
+            _ = try await NativeAgentProposalReview.approve(
+                proposal, store: fixture.proposals, repository: fixture.repository, at: instant)
+        }
+        let one = NativeAgentFixture.row("1", account: unit)
+        let two = NativeAgentFixture.row("2", account: unit)
+        let allowed = NativeAgentFixture.row("1", account: unit, extra: #","allowDuplicate":true"#)
+        let first = try await propose(one + "," + two)
+        let second = try await propose(allowed + "," + two)
+        let intended = try await propose(allowed)
+        try await approve(first)
+        let book = try await fixture.ledger()
+        let preview = #expect(throws: NativeAgentToolError.self) {
+            try NativeAgentProposalReview.preview(second, in: book, at: instant)
+        }
+        #expect(preview?.code == .duplicate)
+        let failure = await #expect(throws: NativeAgentToolError.self) { try await approve(second) }
+        #expect(failure?.code == .duplicate)
+        #expect(try await fixture.records(server).count == 2)
+        try await approve(intended)
+        #expect(try await fixture.records(server).count == 3)
+    }
+
     @Test func aWriteUnderAProposeGrantWaitsForReviewAndChangesNoBook() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

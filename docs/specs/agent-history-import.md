@@ -40,6 +40,11 @@ An agent with a propose or edit grant SHALL add history only through an import: 
 - **WHEN** an agent with an edit grant stages rows
 - **THEN** the rows wait for review in the same way as under a propose grant
 
+#### Scenario: Another book or grant owns the import identifier
+
+- **WHEN** an agent starts or extends an import with an identifier that another book or grant owns
+- **THEN** the app refuses the call and preserves the original import and its rows
+
 #### Scenario: Read grant
 
 - **WHEN** an agent with a read grant stages rows
@@ -299,10 +304,22 @@ Analytics SHALL count the records of an approved history import in their periods
 
 The person SHALL be able to remove an approved import. The removal SHALL move each record of the import to the trash as one group and SHALL be restorable for 30 days. The removal SHALL NOT remove an account or a category that the import planned.
 
+#### Scenario: An interrupted import cannot continue
+
+- **WHEN** an approved import stops because a part is missing
+- **THEN** the Mac review offers both Continue and Remove
+- **AND** Remove moves the committed part to one trash group or leaves the book unchanged if no part was added
+
 #### Scenario: Remove and restore
 
 - **WHEN** the person removes an import of 2,000 records and restores it within 30 days
 - **THEN** the book holds the 2,000 records with their origin
+
+#### Scenario: Remove a restored import again
+
+- **WHEN** the person restores the records or capital snapshots of a removed import
+- **THEN** the Mac review and the agent list show the import as added
+- **AND** the person can remove the restored group again
 
 #### Scenario: Remove imported capital
 
@@ -311,6 +328,12 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **AND** the capital history excludes the removed snapshots and permits another import for the same dates
 - **AND** restore returns the entire group or refuses it if a snapshot date is now in use
 - **AND** after 30 days the purge removes the group and its retained values
+
+#### Scenario: Remove the local copies
+
+- **WHEN** the app removes an import
+- **THEN** it deletes the staged rows, capital values, source details, review choices and saved commands
+- **AND** the import list keeps the removal status while the trash group holds the data for restore
 
 #### Scenario: Removed import in analytics
 

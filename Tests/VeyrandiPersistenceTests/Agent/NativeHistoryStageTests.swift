@@ -353,6 +353,60 @@ import VeyrandiPersistence
         #expect(late["message"]?.text?.contains("submitted") == true)
     }
 
+    private func move(_ unit: AccountUnit, to date: FinancialDate, fixture: NativeAgentFixture) async throws {
+        let read = try await fixture.repository.read(spaceID: fixture.space)
+        let old = try #require(read.ledger.openings.first { $0.accountUnit.id == unit.id })
+        let moved = try AccountOpening(id: old.id, metadata: old.metadata, unit: unit, amount: old.amount, date: date)
+        let expected = ExpectedLedgerRevision(
+            target: .opening(.init(spaceID: fixture.space, id: old.id)), revision: old.metadata.revision)
+        let command = try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: "move", expectedRevisions: [expected]),
+            operations: [.opening(moved)], authorDeviceID: UUID())
+        _ = try await fixture.repository.commit(command, expectedBasis: read.basis, at: NativeAgentFixture.instant)
+    }
+}
+
+@Suite struct NativeHistoryOwnershipTests {
+    @Test func importIdentifierCannotReplaceAnotherBooksRows() async throws {
+        let first = try NativeAgentFixture()
+        defer { first.remove() }
+        let second = try NativeAgentFixture()
+        defer { second.remove() }
+        let cash = try await first.setUp().unit.account.id.rawValue.uuidString
+        let other = try await second.setUp().unit.account.id.rawValue.uuidString
+        let grant = try first.grants.issue(
+            name: "Second", scope: .readAndEdit, lifetime: .days(30), book: second.space.rawValue,
+            at: NativeAgentFixture.instant
+        ).grant.id
+        let book = NativeAgentBook(
+            repository: second.repository, space: second.space, grant: grant, agent: "Second",
+            device: NativeAgentFixture.device, proposals: first.proposals, today: { second.today },
+            now: { NativeAgentFixture.instant })
+        let server = second.server(level: .propose, tools: NativeHistoryTools.tools(book))
+        let id = UUID()
+        _ = try #require(
+            try await NativeAgentFixture.stage(
+                first.historian(),
+                [
+                    "sources": [NativeAgentFixture.source(account: cash)],
+                    "rows": [NativeAgentFixture.line("a", account: cash)],
+                ], operation: id
+            ).value)
+        let failure = try #require(
+            try await NativeAgentFixture.stage(
+                server,
+                [
+                    "sources": [NativeAgentFixture.source(account: other)],
+                    "rows": [NativeAgentFixture.line("b", account: other)],
+                ], operation: id
+            ).failure)
+        #expect(failure["code"] == "forbidden")
+        let original = try #require(try await first.book.imports.find(id))
+        #expect(original.header.book == first.space.rawValue)
+        #expect(original.rows.map(\.reference) == ["a"])
+        #expect(try await book.imports.all(book: second.space.rawValue).isEmpty)
+    }
+
     @Test func operationReplaysAndOtherGrantsAreKeptOut() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
@@ -391,17 +445,5 @@ import VeyrandiPersistence
         #expect(try await NativeAgentFixture.submit(stranger, id).failure?["code"] == "forbidden")
         let listed = try #require(try await NativeAgentFixture.call(stranger, "proposals").value)
         #expect(listed["imports"]?.items?.contains { $0["id"] == first["importId"] } == false)
-    }
-
-    private func move(_ unit: AccountUnit, to date: FinancialDate, fixture: NativeAgentFixture) async throws {
-        let read = try await fixture.repository.read(spaceID: fixture.space)
-        let old = try #require(read.ledger.openings.first { $0.accountUnit.id == unit.id })
-        let moved = try AccountOpening(id: old.id, metadata: old.metadata, unit: unit, amount: old.amount, date: date)
-        let expected = ExpectedLedgerRevision(
-            target: .opening(.init(spaceID: fixture.space, id: old.id)), revision: old.metadata.revision)
-        let command = try LedgerCommand(
-            identity: CommandIdentity(payloadDigest: "move", expectedRevisions: [expected]),
-            operations: [.opening(moved)], authorDeviceID: UUID())
-        _ = try await fixture.repository.commit(command, expectedBasis: read.basis, at: NativeAgentFixture.instant)
     }
 }

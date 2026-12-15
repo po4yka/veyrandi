@@ -35,15 +35,20 @@ struct MacHistoryReviewSection: View {
                 .font(.subheadline).foregroundStyle(.secondary)
             }
             switch content.state {
-            case .approved, .partlyAdded:
-                Label("Partly added", systemImage: "circle.lefthalf.filled")
+            case .approved, .partlyAdded, .added:
+                if content.state == .added {
+                    Label("Added", systemImage: "checkmark.circle")
+                } else if content.state == .partlyAdded {
+                    Label("Partly added", systemImage: "circle.lefthalf.filled")
+                } else {
+                    Label("Approved", systemImage: "checkmark")
+                }
                 if failed { Text("The change could not be saved.") }
-                Button("Continue") { act { try await ledger.add(content) } }
-                    .accessibilityIdentifier("historyContinue")
-                    .disabled(acting || ledger.changingBook)
-            case .added:
-                Label("Added", systemImage: "checkmark.circle")
-                if failed { Text("The change could not be saved.") }
+                if content.state != .added {
+                    Button("Continue") { act { try await ledger.add(content) } }
+                        .accessibilityIdentifier("historyContinue")
+                        .disabled(acting || ledger.changingBook)
+                }
                 Button("Remove", role: .destructive) { removing = true }
                     .accessibilityIdentifier("historyRemove")
                     .disabled(acting || ledger.changingBook)
@@ -63,7 +68,9 @@ struct MacHistoryReviewSection: View {
         .confirmationDialog("Remove this import?", isPresented: $removing) {
             Button("Remove", role: .destructive) { act { try await ledger.remove(content) } }
         } message: {
-            Text("Its records move to the trash. You can restore them for 30 days.")
+            if content.state != .approved {
+                Text("Its records move to the trash. You can restore them for 30 days.")
+            }
         }
         .task(id: input) {
             guard content.state == .submitted else { return }

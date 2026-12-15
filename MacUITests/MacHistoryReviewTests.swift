@@ -111,6 +111,7 @@ final class MacHistoryReviewTests: XCTestCase {
         let relaunched = relaunch(app, language: "en")
         relaunched.staticTexts["Review"].click()
         XCTAssertTrue(relaunched.staticTexts["Partly added"].waitForExistence(timeout: 10))
+        XCTAssertTrue(relaunched.buttons["historyRemove"].isEnabled)
         shoot(relaunched, name: "partly-added")
         relaunched.buttons["historyContinue"].click()
         XCTAssertTrue(relaunched.staticTexts["Added"].waitForExistence(timeout: 60))

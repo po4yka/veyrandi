@@ -9,18 +9,20 @@ struct NativeAgentChange {
     let detailed: Bool
     let events: [EntityID<LedgerEvent>]
     let entities: Int
+    let allowedDuplicates: Set<UUID>
 
     static let none = NativeAgentChange(operations: [], expected: [], detailed: false, events: [])
 
     init(
         operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision], detailed: Bool,
-        events: [EntityID<LedgerEvent>], entities: Int? = nil
+        events: [EntityID<LedgerEvent>], entities: Int? = nil, allowedDuplicates: Set<UUID> = []
     ) {
         self.operations = operations
         self.expected = expected
         self.detailed = detailed
         self.events = events
         self.entities = entities ?? events.count
+        self.allowedDuplicates = allowedDuplicates
     }
 
     init(_ command: LedgerCommand, events: [EntityID<LedgerEvent>]) {
@@ -254,7 +256,8 @@ extension NativeAgentWrite {
             NativeAgentProposal(
                 id: request.operation, book: book.space.rawValue, grant: book.grant, agent: book.agent,
                 tool: tool, reason: request.reason, digest: request.digest, createdAt: instant,
-                entities: change.entities, command: bytes, state: .waiting, resolvedAt: nil))
+                entities: change.entities, command: bytes, allowedDuplicates: change.allowedDuplicates, state: .waiting,
+                resolvedAt: nil))
         book.changed()
         return try proposalResponse(proposal, request)
     }

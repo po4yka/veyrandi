@@ -36,14 +36,12 @@ enum NativeAgentRecordWrites {
         }
         try requireNoDuplicates(drafts, book: book)
         var operations: [LedgerCommandOperation] = []
-        var events: [EntityID<LedgerEvent>] = []
         for (index, entry) in drafts.enumerated() {
             do {
                 let command = try NativeEntryPreparation.prepare(
                     entry.draft, amounts: entry.amounts, read: read, deviceID: device, instant: instant
                 ).command
                 operations += command.operations
-                events.append(entry.draft.eventID)
             } catch {
                 failures.append(NativeAgentRowFailure(field: "row", reason: "\(error)").json(row: index))
             }
@@ -51,7 +49,9 @@ enum NativeAgentRecordWrites {
         guard failures.isEmpty else {
             throw NativeAgentToolError(.invalid, "Some rows are not valid. No row was added.", items: failures)
         }
-        return NativeAgentChange(operations: operations, expected: [], detailed: true, events: events)
+        return NativeAgentChange(
+            operations: operations, expected: [], detailed: true, events: drafts.map { $0.draft.eventID },
+            allowedDuplicates: Set(drafts.filter { $0.allowed }.map { $0.draft.eventID.rawValue }))
     }
 
     private static func requireNoDuplicates(

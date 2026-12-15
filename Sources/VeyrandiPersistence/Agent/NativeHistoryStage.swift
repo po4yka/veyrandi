@@ -30,10 +30,10 @@ struct NativeHistoryStage {
     {
         try store.requireActiveGrant(book.grant, for: book.space.rawValue)
         let id = request.target ?? request.operation
-        let all = try store.entries(book: book.space.rawValue)
-        if let owner = all.first(where: { $0.header.id == id }), owner.header.grant != book.grant {
-            throw NativeAgentToolError(.forbidden, "The import belongs to another grant.")
+        if let owner = try store.header(id), owner.book != book.space.rawValue || owner.grant != book.grant {
+            throw NativeAgentToolError(.forbidden, "The import belongs to another book or grant.")
         }
+        let all = try store.entries(book: book.space.rawValue)
         for content in all where content.header.grant == book.grant {
             guard let prior = try store.stageFile(request.operation, in: content.header.id) else { continue }
             guard content.header.id == id, prior.digest == request.digest else {
