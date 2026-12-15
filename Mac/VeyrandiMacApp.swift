@@ -45,7 +45,7 @@ struct VeyrandiMacApp: App {
                 .environment(timeDisplay)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden, bookWindow: true))
                 .environment(\.amountsHidden, amountsHidden)
-                .tint(Color("ShellTint", bundle: .presentation))
+                .modifier(MacDisplayStyle(display: ledger.display))
                 .frame(minWidth: 720, minHeight: 510)
         }
         .defaultSize(width: 1180, height: 760)
@@ -54,13 +54,14 @@ struct VeyrandiMacApp: App {
             MacMenuSummary(ledger: ledger, locked: hidden)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
+                .modifier(MacDisplayStyle(display: ledger.display))
         }.menuBarExtraStyle(.window)
         Settings {
             MacSettings(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
                 .environment(timeDisplay)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
-                .tint(Color("ShellTint", bundle: .presentation))
+                .modifier(MacDisplayStyle(display: ledger.display))
         }
     }
 }

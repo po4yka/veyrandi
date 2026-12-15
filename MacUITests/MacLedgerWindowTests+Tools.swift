@@ -1,6 +1,35 @@
 import XCTest
 
 extension MacLedgerWindowTests {
+    func testDisplayPreferencesPersistAcrossLaunches() {
+        let app = launchBook()
+        createAccount(in: app.windows.firstMatch)
+        XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.buttons["displaySettings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 6))
+        settings.click()
+        let theme = app.popUpButtons["macTheme"]
+        let palette = app.popUpButtons["macPalette"]
+        let week = app.popUpButtons["macWeekStart"]
+        choose("Dark", in: theme)
+        XCTAssertTrue(theme.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        choose("Sage", in: palette)
+        choose("Monday", in: week)
+        XCTAssertTrue(week.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        app.terminate()
+        app.launch()
+        app.activate()
+        XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
+        app.typeKey(",", modifierFlags: .command)
+        XCTAssertTrue(settings.waitForExistence(timeout: 6))
+        settings.click()
+        XCTAssertTrue(week.waitForExistence(timeout: 6))
+        XCTAssertEqual(theme.value as? String, "Dark")
+        XCTAssertEqual(palette.value as? String, "Sage")
+        XCTAssertEqual(week.value as? String, "Monday")
+    }
+
     func testCalendarSwitchesBetweenRecordedAndPlannedFigures() {
         let app = launchBook()
         let window = app.windows.firstMatch

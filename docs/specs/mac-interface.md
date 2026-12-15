@@ -188,6 +188,15 @@ Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person
 
 The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
 
+#### Scenario: Display settings apply to all spaces
+
+- **WHEN** the person opens the group for all spaces
+- **THEN** Sync and backup is first, followed by Appearance and language
+- **WHEN** the person picks a theme, palette, interface language, region or start of the week
+- **THEN** the book, Settings and menu bar summary use the saved choices across launches
+- **AND** the system setting restores the Mac preference without a change to a record or its financial date
+- **AND** a failed write keeps the last accepted settings and offers a retry
+
 #### Scenario: Open Settings
 
 - **WHEN** a person presses Command-Comma

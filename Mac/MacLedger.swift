@@ -20,6 +20,7 @@ final class MacLedger {
     var currencies: NativeCurrencyPreferences?
     var currencyFailed = false
     let entries = MacWindowEntries()
+    let display = MacDisplay()
 
     func accept(_ current: FinancialEngineRead) async throws {
         guard let session else { throw DomainValidationError.conflict }
@@ -70,6 +71,7 @@ final class MacLedger {
         do {
             let store = try await MacBookStore.open()
             self.store = store
+            await display.load(store.root)
             await loadCurrencies()
             try await load(try await store.registry.read(), from: store)
         } catch { openFailed = true }

@@ -12,7 +12,7 @@ struct MacSettings: View {
     @State private var active = false
     @State private var page = Page.home
 
-    private enum Page { case home, sync, agents, rates, catalog, timeEstimate }
+    private enum Page { case home, sync, agents, rates, catalog, timeEstimate, display }
     private var covered: Bool { !active || hidden }
 
     var body: some View {
@@ -24,7 +24,9 @@ struct MacSettings: View {
                     MacPreferences(
                         ledger: ledger, mask: $mask, sync: { page = .sync },
                         agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog },
-                        timeEstimate: { page = .timeEstimate })
+                        timeEstimate: { page = .timeEstimate }, display: { page = .display })
+                case .display:
+                    MacDisplaySettings(ledger: ledger) { page = .home }
                 case .timeEstimate:
                     MacTimeSettings(root: ledger.store?.root, show: ledger.showDayCount) { page = .home }
                 case .catalog:
@@ -83,6 +85,7 @@ private struct MacPreferences: View {
     let rates: () -> Void
     let catalog: () -> Void
     let timeEstimate: () -> Void
+    let display: () -> Void
     @State private var defaults: NativeEntryDefaults?
     @State private var failed = false
     @State private var name = ""
@@ -104,6 +107,8 @@ private struct MacPreferences: View {
                 }
             }
             Section("You across all spaces") {
+                Button("Sync and backup", action: sync)
+                Button("Appearance and language", action: display).accessibilityIdentifier("displaySettings")
                 Toggle("Show summary in menu bar", isOn: $menuSummary)
                 if MacWidgetPublisher.liveContainer != nil {
                     Toggle("Show the current book in widgets", isOn: $widgets)
@@ -112,7 +117,6 @@ private struct MacPreferences: View {
                             .foregroundStyle(.secondary).font(.footnote)
                     }
                 }
-                Button("Sync and backup", action: sync)
                 Button("Currencies and rates", action: rates)
                 if ledger.isPersonalBook { Button("Life-time estimate", action: timeEstimate) }
             }
