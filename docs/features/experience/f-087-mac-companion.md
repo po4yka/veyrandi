@@ -32,6 +32,7 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 - Add quantities, prices, discounts and tax to a basket. Review the actual expense before you record it. If a save stops, use Retry to check the original operation. A reversal needs a reason and moves the linked expense to Trash.
 - Set pay terms and record shifts. Compare estimated pay with linked income. Review spending for a weekend, record a habit outcome or pause, and link a purchase and warranty to an item.
 - Choose Pay next stage in a spending plan. Check the account and amount. If a payment was saved before the link finished, open the draft to finish the link or keep the record alone.
+- Use Link a record to assign a share of a payment to a plan. Open a refundable deposit in Transactions to return or retain all or part of it. Link the result to the refundable stage.
 - Open Purchase decisions in Planning to check a price, compare repeated costs and use a job or a manual hourly rate. Add a purchase to the waiting list. Review earlier purchases and keep the return date.
 - In Purchase decisions, use Pay in parts to check the full cost and save the payment stages. Set waiting periods and a savings scenario in Purchase settings. Use Commitments for category limits and waiting rules. Review progress in Challenges and compare earlier decisions in Purchase patterns.
 - Choose Currency converter in Tools. Reverse the pair or enter a temporary rate. The converter does not save a rate or change a balance.

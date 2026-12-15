@@ -89,6 +89,7 @@ struct MacSpendingPlans: View {
                         }
                         MacSpendingTerms(
                             ledger: ledger, plan: plan, life: life, currency: plan.currency ?? request.currency)
+                        MacPlanRecordLink(ledger: ledger, plan: plan, life: life, read: read, day: request.today)
                         MacSpendingFunding(
                             ledger: ledger, plan: plan, read: read, today: request.today,
                             currency: plan.currency ?? request.currency

@@ -708,6 +708,20 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 - **WHEN** the app closes after saving the record but before linking the payment
 - **THEN** the retained draft lets the person finish the link or keep the record alone without a second payment
 
+#### Scenario: Link an existing record to a plan
+
+- **WHEN** a person selects a record and assigns part of its amount to a stage
+- **THEN** the review uses the available share across plans and shows any use of assigned funds
+- **AND** the link leaves the amount of the original record unchanged
+
+#### Scenario: Return or retain a deposit
+
+- **WHEN** the person opens a refundable deposit or one of its settlements
+- **THEN** the inspector shows the paid, returned, retained and outstanding amounts
+- **AND** a return reduces exposure without income, while retention records a cost without moving cash
+- **AND** correction checks the outstanding amount without the settlement it replaces
+- **AND** a refundable stage can link returned and retained amounts separately
+
 #### Scenario: Change a plan in two windows
 
 - **WHEN** a second window saves a change while a plan editor has an older revision

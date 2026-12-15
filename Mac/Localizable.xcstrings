@@ -13938,6 +13938,146 @@
           }
         }
       }
+    },
+    "Edit settlement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить расчёт по залогу"
+          }
+        }
+      }
+    },
+    "Exposure": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Под риском"
+          }
+        }
+      }
+    },
+    "No money moves. The retained deposit becomes a cost.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деньги не движутся. Удержанный залог становится расходом."
+          }
+        }
+      }
+    },
+    "No stage": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без этапа"
+          }
+        }
+      }
+    },
+    "Retain deposit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удержать залог"
+          }
+        }
+      }
+    },
+    "Retained": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удержано"
+          }
+        }
+      }
+    },
+    "Return deposit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть залог"
+          }
+        }
+      }
+    },
+    "Returned": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возвращено"
+          }
+        }
+      }
+    },
+    "The original deposit is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходный залог недоступен."
+          }
+        }
+      }
+    },
+    "The record keeps its own amount. This links part of it to the plan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись сохраняет свою сумму. Здесь её часть связывается с планом."
+          }
+        }
+      }
+    },
+    "There is no confirmed record to link yet.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет подтверждённой записи для связи."
+          }
+        }
+      }
+    },
+    "This payment uses money assigned to the plan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этого платежа используются деньги, выделенные на план."
+          }
+        }
+      }
+    },
+    "This return reduces exposure and is not income.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот возврат уменьшает сумму под риском и не является доходом."
+          }
+        }
+      }
+    },
+    "Use an amount up to the outstanding deposit and a date on or after it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите сумму не больше остатка залога и дату не раньше залога."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

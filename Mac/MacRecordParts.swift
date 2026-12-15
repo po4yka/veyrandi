@@ -28,6 +28,9 @@ struct MacRecordParts: View {
     }
 
     @ViewBuilder private var actions: some View {
+        if let deposit = NativeDeposit.source(of: event, in: read.ledger) {
+            MacDepositDetail(event: event, deposit: deposit, read: read, ledger: ledger)
+        }
         if NativeRecordSplit.isSplit(event) { breakdown }
         if NativeRecordSplit.canSplit(event) || NativeRecordSplit.isSplit(event) {
             Button {
