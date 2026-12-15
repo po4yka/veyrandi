@@ -102,6 +102,8 @@ struct MacLedgerWindow: View {
             .modifier(
                 MacSelectionActions(
                     ledger: ledger, history: history, available: !showingPanel && page == .transactions && !entering,
+                    statementUnit: page == .capital && !showingPanel && !entering && !addingAccount
+                        ? selectedUnit : nil,
                     covered: covered, visible: visibleRecords, selection: $selection, hidden: $mask, locked: $hidden)
             )
             .focusedSceneValue(\.macExpenseEntry, entryCommand)

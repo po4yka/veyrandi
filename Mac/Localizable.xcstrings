@@ -4824,6 +4824,36 @@
           }
         }
       }
+    },
+    "Save PDF…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить PDF…"
+          }
+        }
+      }
+    },
+    "Closing balance": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конечный остаток"
+          }
+        }
+      }
+    },
+    "Original amount": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходная сумма"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -309,7 +309,7 @@ Analytics SHALL offer Ask AI with the consent, the data paths, and the processin
 
 This is step 7 of the order of work in DESIGN.md section 17. It starts after the Transactions table exists, because each capture route ends in the review of records.
 
-- Add the other export formats of F-025 to the Mac save panel. Keep the selected records or use the filtered period when no record is selected.
+- Add spreadsheet, structured bank, and plain text formats of F-025 when the shared exporters are available. Keep the selected records or use the filtered period when no record is selected.
 
 ### Requirement: Capture from a file
 Target spec: mac-interface

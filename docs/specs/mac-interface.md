@@ -294,3 +294,17 @@ A person SHALL be able to enable or remove the menu bar summary in Settings. The
 
 - **WHEN** the app is inactive or the book is locked
 - **THEN** the menu bar summary shows no book name or amount
+
+### Requirement: Save a record PDF or an account statement
+
+Save PDF SHALL use the same export checks as CSV. Transactions SHALL use the selection or the visible records when the selection is empty. Capital SHALL use the selected account currency from its opening date through today. The file SHALL keep original amounts, separate transfer fees, and classification amounts. A long note SHALL continue on the next page.
+
+#### Scenario: Statement with a transfer fee
+
+- **WHEN** the person saves a statement for a EUR 100 account after a EUR 40 transfer out with a EUR 0.10 fee
+- **THEN** the document shows the principal, the fee, and the closing balance of EUR 59.90 separately
+
+#### Scenario: Permission changes while preparing a PDF
+
+- **WHEN** export permission is lost during rendering
+- **THEN** the app writes no document

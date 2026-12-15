@@ -69,6 +69,7 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macEdit) private var edit
     @FocusedValue(\.macSelection) private var selection
     @FocusedValue(\.macBankImport) private var bankImport
+    @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
     @FocusedValue(\.macSearch) private var search
 
@@ -84,6 +85,7 @@ struct MacBookCommands: Commands {
         CommandGroup(after: .importExport) {
             Button("Import a bank file…") { bankImport?.wrappedValue = true }
                 .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(bankImport == nil)
+            Button("Save PDF…") { pdf?.wrappedValue = true }.disabled(pdf == nil)
             Button("Export records…") { exportAction?.wrappedValue = true }
                 .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(exportAction == nil)
         }
@@ -117,6 +119,7 @@ struct MacBookCommands: Commands {
 
 extension FocusedValues {
     @Entry var macBankImport: Binding<Bool>?
+    @Entry var macPDF: Binding<Bool>?
     @Entry var macExport: Binding<Bool>?
     @Entry var macSelection: Binding<MacSelectionCommand?>?
     @Entry var macExpenseEntry: Binding<Bool>?

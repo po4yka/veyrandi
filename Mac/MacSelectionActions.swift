@@ -13,6 +13,7 @@ struct MacSelectionActions: ViewModifier {
     let ledger: MacLedger
     let history: MacRecordHistory
     let available: Bool
+    let statementUnit: EntityID<AccountUnit>?
     let covered: Bool
     let visible: MacRecordHistory.IDs
     @Binding var selection: MacRecordHistory.IDs
@@ -20,6 +21,8 @@ struct MacSelectionActions: ViewModifier {
     @Binding var locked: Bool
     @State private var review: MacSelectionReview?
     @State private var exportFailed = false
+    @State private var exporting = false
+    @Environment(\.locale) private var locale
     @Environment(\.undoManager) private var manager
 
     func body(content: Content) -> some View {
@@ -34,6 +37,7 @@ struct MacSelectionActions: ViewModifier {
                             }.disabled(commands == nil)
                             Button("Export records…") { exportAction?.wrappedValue = true }
                                 .disabled(exportAction == nil)
+                            Button("Save PDF…") { pdfAction?.wrappedValue = true }.disabled(pdfAction == nil)
                             trash
                         }
                     }
@@ -41,6 +45,7 @@ struct MacSelectionActions: ViewModifier {
             }
             .focusedSceneValue(\.macSelection, commands)
             .focusedSceneValue(\.macExport, exportAction)
+            .focusedSceneValue(\.macPDF, pdfAction)
             .sheet(item: $review) { value in
                 if covered || hidden {
                     Label("Veyrandi", systemImage: "eye.slash").padding(32)
@@ -91,30 +96,40 @@ struct MacSelectionActions: ViewModifier {
             })
     }
 
-    private var exportAction: Binding<Bool>? {
-        guard available, !covered, !hidden, !locked, review == nil, !ledger.bookReadFailed,
-            !visible.isEmpty, selection.isSubset(of: visible), let read = ledger.read
+    private var exportAction: Binding<Bool>? { fileAction(pdf: false) }
+    private var pdfAction: Binding<Bool>? { fileAction(pdf: true) }
+
+    private func fileAction(pdf: Bool) -> Binding<Bool>? {
+        guard !covered, !hidden, !locked, !exporting, review == nil, !ledger.bookReadFailed,
+            let read = ledger.read
         else { return nil }
-        let ids = selection.isEmpty ? visible : selection
-        return Binding(
-            get: { false },
-            set: { _ in Task { await export(ids, read: read) } })
+        let file: MacRecordFile
+        if pdf, let statementUnit, let today = MacFinancialDateText.localDay(Date()) {
+            file = .statement(statementUnit, today)
+        } else {
+            guard available, !visible.isEmpty, selection.isSubset(of: visible) else { return nil }
+            let ids = selection.isEmpty ? visible : selection
+            file = pdf ? .records(ids) : .csv(ids)
+        }
+        return Binding(get: { false }, set: { _ in Task { await export(file, read: read) } })
     }
 
-    private func export(_ ids: MacRecordHistory.IDs, read: FinancialEngineRead) async {
+    private func export(_ file: MacRecordFile, read: FinancialEngineRead) async {
+        guard !exporting, !locked, !hidden, NSApp.isActive else { return }
         guard let request = ledger.exportRequest(for: read.basis) else { exportFailed = true; return }
+        exporting = true
+        defer { exporting = false }
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = "Veyrandi.csv"
+        panel.allowedContentTypes = file.isPDF ? [.pdf] : [.commaSeparatedText]
+        panel.nameFieldStringValue = file.isPDF ? "Veyrandi.pdf" : "Veyrandi.csv"
         guard await panel.begin() == .OK, let url = panel.url else { return }
         do {
-            let csv = try await request.prepare { book in
-                try NativeRecordCSV.encode(ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }, book: book)
-            }
+            let locale = locale
+            let bytes = try await request.prepare { try file.render(book: $0, locale: locale) }
             guard NSApp.isActive, !locked, !hidden, !ledger.bookReadFailed, ledger.read?.basis == read.basis else {
                 throw DomainValidationError.conflict
             }
-            try csv.data.write(to: url, options: .atomic)
+            try bytes.write(to: url, options: .atomic)
         } catch { exportFailed = true }
     }
 }

@@ -13,7 +13,7 @@ describes the part that is built.
 
 - Create an account with its currency and opening balance, or join an existing personal book with its recovery kit.
 - Use **⌘1** for Overview. Choose a month. Inspect cash flow, accounts, upcoming payments, categories, and capital. Point at a day for its figures or select it to keep the figures in view. Open the source records from a day or category.
-- Use **⌘2** for Transactions. Search with **⌘F**. Select a record to see its detail. Use **⌘E** to edit it. Select several records to review a change, move them to Trash, or save a CSV file. With no selection, export uses the visible results.
+- Use **⌘2** for Transactions. Search with **⌘F**. Select a record to see its detail. Use **⌘E** to edit it. Select several records to review a change, move them to Trash, or save a CSV or PDF file. With no selection, export uses the visible results. In Capital, select a currency of an account and use Save PDF for its statement through today.
 - Use **⇧⌘I** or drop a bank file on the window. Check the mapping, duplicates, and balance changes. Confirm the ready records or close the review. The result offers Undo import.
 - Use **⌘N** to start or resume a record. The inspector supports an expense, an income, a transfer, or a refund. Open another window with **⌥⌘N**. A record draft stays with its book.
 - Use **⌘3** for Planning. Add a budget, a goal, or a payment. Create or edit a subscription and check its price history and forecast. A planned payment has no effect on a balance until the person records it.
