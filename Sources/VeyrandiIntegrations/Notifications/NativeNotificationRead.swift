@@ -5,28 +5,12 @@ enum NativeNotificationReadError: Error, Equatable {
     case timedOut
 }
 
-struct NativeNotificationReadDeadline: Sendable {
-    let schedule: @Sendable (@escaping @Sendable () -> Void) -> @Sendable () -> Void
-
-    static let standard = Self.after(.seconds(5))
-
-    static func after(_ interval: Duration) -> Self {
-        Self { timeout in
-            let task = Task { @concurrent in
-                do { try await Task.sleep(for: interval) } catch { return }
-                timeout()
-            }
-            return { task.cancel() }
-        }
-    }
-}
-
 enum NativeNotificationRead {
     private static let registrations = DispatchQueue(
         label: "dev.po4yka.veyrandi.notification-reads", qos: .userInitiated)
 
     static func value<Value: Sendable>(
-        deadline: NativeNotificationReadDeadline = .standard,
+        deadline: IntegrationDeadline = .after(.seconds(5)),
         start: @escaping @Sendable (@escaping @Sendable (Value) -> Void) -> Void
     ) async throws -> Value {
         try Task.checkCancellation()

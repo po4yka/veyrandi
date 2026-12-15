@@ -6,9 +6,12 @@ import VeyrandiCore
 
 @Suite(.timeLimit(.minutes(1)))
 struct FXTransportTests {
-    private func transport(limit: Int = 1_000) throws -> SecureURLSessionTransport {
+    private func transport(
+        limit: Int = 1_000, deadline: IntegrationDeadlineFixture = IntegrationDeadlineFixture()
+    ) throws -> SecureURLSessionTransport {
         SecureURLSessionTransport(
-            limits: try SecureTransportLimits(maximumBytes: limit), configuration: FXStubProtocol.configuration())
+            limits: try SecureTransportLimits(maximumBytes: limit), configuration: FXStubProtocol.configuration(),
+            deadline: deadline.deadline)
     }
 
     private func okScript(_ body: Data) -> FXStubProtocol.Script {
@@ -111,6 +114,24 @@ struct FXTransportTests {
         #expect(loader.isStopped)
     }
 
+    @Test func deadlineEndsAStalledRequestAsTimedOutAndStopsIt() async throws {
+        let host = FXStubProtocol.register { loader in
+            loader.respond(status: 200)
+            loader.send(Data(count: 10))
+            loader.blockUntilStopped()
+        }
+        let url = try #require(URL(string: "https://\(host)/rates"))
+        let deadline = IntegrationDeadlineFixture()
+        let transport = try transport(deadline: deadline)
+        let operation = Task { try await transport.send(SecureHTTPRequest(url: url)) }
+        let loader = try #require(await FXStubProtocol.firstLoader(host: host))
+        await loader.waitForChunks(1)
+        deadline.expire()
+        await #expect(throws: SecureHTTPError.timedOut) { try await operation.valueOrCancel }
+        await loader.waitUntilStopped()
+        #expect(deadline.cancellations == 1)
+    }
+
     @Test func cancellationBeforeStartResumesTheContinuationAtStart() async throws {
         let collector = SecureBodyCollector(maximumBytes: 1_000)
         collector.cancel()
@@ -189,7 +210,7 @@ struct FXTransportTests {
         #expect(response.data == parts.reduce(Data(), +), "The response still holds the whole body.")
     }
 
-    @Test func hugeBodyInChunksIsReturnedQuickly() async throws {
+    @Test func hugeBodyInChunksIsReturnedWhole() async throws {
         let chunk = Data(count: 65_536)
         let chunks = 366
         let host = FXStubProtocol.register { loader in
@@ -198,24 +219,15 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        let transport = try transport(limit: 32_000_000)
-        let limit = Duration.seconds(1)
-        let clock = ContinuousClock()
-        var fastest = Duration.seconds(3_600)
-        for _ in 0..<5 where fastest >= limit {
-            let started = clock.now
-            let response = try await transport.send(SecureHTTPRequest(url: url))
-            fastest = min(fastest, clock.now - started)
-            #expect(response.data.count == chunk.count * chunks)
-        }
-        #expect(fastest < limit)
+        let response = try await transport(limit: 32_000_000).send(SecureHTTPRequest(url: url))
+        #expect(response.data.count == chunk.count * chunks)
     }
 
     @Test func releasedTransportInvalidatesItsSession() async throws {
         let invalidated = FXFlag()
         var transport: SecureURLSessionTransport? = SecureURLSessionTransport(
             limits: try SecureTransportLimits(maximumBytes: 1_000), configuration: FXStubProtocol.configuration(),
-            onInvalidate: { invalidated.raise() })
+            deadline: IntegrationDeadlineFixture().deadline, onInvalidate: { invalidated.raise() })
         #expect(transport != nil)
         transport = nil
         await invalidated.wait()

@@ -62,18 +62,20 @@ public struct SecureTransportLimits: Sendable {
 public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
     private let session: URLSession
     private let limits: SecureTransportLimits
+    private let deadline: IntegrationDeadline
 
     public convenience init(limits: SecureTransportLimits) {
-        self.init(limits: limits, configuration: .ephemeral)
+        self.init(limits: limits, configuration: .ephemeral, deadline: .after(.seconds(limits.timeout)))
     }
 
     init(
-        limits: SecureTransportLimits, configuration config: URLSessionConfiguration,
+        limits: SecureTransportLimits, configuration config: URLSessionConfiguration, deadline: IntegrationDeadline,
         onInvalidate: (@Sendable () -> Void)? = nil
     ) {
         self.limits = limits
-        config.timeoutIntervalForRequest = limits.timeout
-        config.timeoutIntervalForResource = limits.timeout
+        self.deadline = deadline
+        config.timeoutIntervalForRequest = .infinity
+        config.timeoutIntervalForResource = .infinity
         config.httpShouldSetCookies = false
         config.httpCookieStorage = nil
         config.urlCache = nil
@@ -107,6 +109,11 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
         let task = session.dataTask(with: native)
         let collector = SecureBodyCollector(maximumBytes: limits.maximumBytes, received: chunks)
         task.delegate = collector
+        let cancelDeadline = deadline.schedule {
+            collector.timeOut()
+            task.cancel()
+        }
+        defer { cancelDeadline() }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 collector.start(continuation)
@@ -157,6 +164,8 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, Sendable {
     }
 
     func cancel() { finish(.failure(CancellationError())) }
+
+    func timeOut() { finish(.failure(SecureHTTPError.timedOut)) }
 
     private func finish(_ result: Result<SecureHTTPResponse, any Error>) {
         let waiting = progress.withLock { progress -> CheckedContinuation<SecureHTTPResponse, any Error>? in
