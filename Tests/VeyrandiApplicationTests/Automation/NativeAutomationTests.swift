@@ -162,7 +162,8 @@ struct NativeAutomationTests {
         #expect(value.items.allSatisfy { $0.amount == nil && $0.name.hasPrefix("#") })
         #expect(value.find(.init(kind: .account, text: "Source")).items.isEmpty)
         #expect(value.find(.init(kind: .category, text: "Groceries")).items.isEmpty)
-        let stored = String(decoding: try NativeAutomationCatalog.encode(value), as: UTF8.self)
+        let data = try NativeAutomationCatalog.encode(value)
+        let stored = try #require(String(data: data, encoding: .utf8))
         for name in ["Synthetic book", "Groceries", "Shortcut", "Source"] {
             #expect(!stored.contains(name))
         }
