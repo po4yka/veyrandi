@@ -24,11 +24,12 @@ def inventory(root):
 
 
 # The iOS build has no compiler invocation for these Mac targets.
-HOST_ONLY_DIRECTORIES = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests", "Tests/VeyrandiMacTests", "Mac", "MacUITests")
+HOST_ONLY_PATHS = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests", "Tests/VeyrandiMacTests",
+                   "Mac", "MacUITests", "App/NativeMacLifeTimeComposition.swift")
 
 
 def host_only(root, path):
-    return any(path.is_relative_to((root / name).resolve()) for name in HOST_ONLY_DIRECTORIES)
+    return any(path.is_relative_to((root / name).resolve()) for name in HOST_ONLY_PATHS)
 
 
 def normalized(path):
