@@ -24,6 +24,7 @@ enum VeyrandiMacMain {
 struct VeyrandiMacApp: App {
     @State private var amountsHidden = false
     @State private var ledger = MacLedger()
+    @State private var timeDisplay = MacTimeDisplay()
     @AppStorage(Self.setting("macBookHidden")) private var hidden = false
 
     @AppStorage(Self.setting("macMenuSummary")) private var menuSummary = false
@@ -41,6 +42,7 @@ struct VeyrandiMacApp: App {
     var body: some Scene {
         WindowGroup("Veyrandi", id: "book") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
+                .environment(timeDisplay)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden, bookWindow: true))
                 .environment(\.amountsHidden, amountsHidden)
                 .tint(Color("ShellTint", bundle: .presentation))
@@ -55,6 +57,7 @@ struct VeyrandiMacApp: App {
         }.menuBarExtraStyle(.window)
         Settings {
             MacSettings(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
+                .environment(timeDisplay)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
                 .environment(\.amountsHidden, amountsHidden)
                 .tint(Color("ShellTint", bundle: .presentation))

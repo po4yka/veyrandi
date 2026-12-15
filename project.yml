@@ -63,6 +63,7 @@ targets:
       - Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift
       - Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift
       - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
+      - App/NativeMacLifeTimeComposition.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift
       - App/SystemSurfaces/Intents/BudgetRemainingIntent.swift
@@ -188,7 +189,8 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes: [NativeMacLifeTimeComposition.swift]
       # The snapshot reader, the activity attributes, the snippet view, and their strings are shared with the
       # widget extension.
       - Widgets/Shared

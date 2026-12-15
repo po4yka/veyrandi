@@ -546,7 +546,7 @@ The Mac SHALL keep both settings off by default. Shortcuts SHALL read the curren
 
 ### Requirement: Time in the Overview
 
-The Mac SHALL use the book's work comparison and the personal jobs to show the earning time of a purchase. Only the personal space can show a life-time estimate. Its profile SHALL stay in local protected storage outside each book.
+The Mac SHALL use the book's work comparison and the personal jobs to show the earning time of a purchase. Only the personal space can show a life-time estimate. Its profile SHALL stay in local protected storage outside each book. Only the view that presents the estimate can read the profile.
 
 #### Scenario: A price in work hours
 

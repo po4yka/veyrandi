@@ -7,8 +7,8 @@ import VeyrandiPersistence
 import VeyrandiPresentation
 
 @MainActor @Observable
-final class MacLongevity {
-    private(set) var session: NativeLongevitySession?
+final class MacTimeDisplay {
+    fileprivate private(set) var session: NativeLongevitySession?
     private(set) var failed = false
     private var loading = false
 
@@ -38,30 +38,26 @@ final class MacLongevity {
             store: store, tables: tables, healthy: NativeHealthyYears.bundled(), timeUse: NativeTimeUse.bundled())
     }
 
-    func offer(in ledger: MacLedger) async {
-        guard let session, available, !session.model.record.overviewOffered,
-            let value = ledger.dashboard, ledger.canSave, ledger.isPersonalBook
-        else { return }
-        if let blocks = NativeLongevityOverview.withFirstEstimate(value.blocks, available: true, offered: false) {
-            do {
-                guard await ledger.saveDashboard(try value.replacing(blocks: blocks)) else { return }
-            } catch { return }
-        }
-        await session.markOverviewOffered()
+    func refresh(root: URL?) async {
+        await load(root: root)
+        if session?.model.storage == .loaded { await session?.refresh(now: Date()) }
+    }
+
+    fileprivate func offer(_ show: () async -> Bool) async {
+        guard let session, available, !session.model.record.overviewOffered else { return }
+        if await show() { await session.markOverviewOffered() }
+    }
+
+    @ViewBuilder var range: some View {
+        if let session, available { MacLifeRange(session: session) }
+    }
+
+    @ViewBuilder func share(hours: ExactRational, day: FinancialDate) -> some View {
+        if let session, available { MacLifeShare(session: session, hours: hours, day: day) }
     }
 }
 
-extension MacLedger {
-    var isPersonalBook: Bool {
-        guard let book = books.first(where: { $0.spaceID == read?.basis.spaceID }) else { return false }
-        if case .current = book.location { return true }
-        return false
-    }
-
-    var hasDayCount: Bool { isPersonalBook && longevity.available }
-}
-
-struct MacLifeRange: View {
+private struct MacLifeRange: View {
     @Environment(\.locale) private var locale
     let session: NativeLongevitySession
 
@@ -107,8 +103,10 @@ struct MacLifeRange: View {
     }
 }
 
-struct MacLongevitySettings: View {
-    let ledger: MacLedger
+struct MacTimeSettings: View {
+    @Environment(MacTimeDisplay.self) private var display
+    let root: URL?
+    let show: () async -> Bool
     let close: () -> Void
     @Environment(\.amountsHidden) private var hidden
 
@@ -117,25 +115,26 @@ struct MacLongevitySettings: View {
             Button("Settings", systemImage: "chevron.backward", action: close).padding()
             if hidden {
                 Text("Show amounts to view the estimate.").padding()
-            } else if let session = ledger.longevity.session {
+            } else if let session = display.session {
                 if session.model.storage == .unavailable {
                     Button("Retry") { Task { await session.reload() } }.padding()
                 } else {
-                    MacLifeTableForm(session: session, ledger: ledger)
+                    MacLifeTableForm(session: session, show: show)
                 }
-            } else if ledger.longevity.failed {
-                Button("Retry") { Task { await ledger.longevity.load(root: ledger.store?.root) } }.padding()
+            } else if display.failed {
+                Button("Retry") { Task { await display.load(root: root) } }.padding()
             } else {
                 ProgressView()
             }
             Spacer(minLength: 0)
-        }.task { await ledger.longevity.load(root: ledger.store?.root) }
+        }.task { await display.load(root: root) }
     }
 }
 
 private struct MacLifeTableForm: View {
     let session: NativeLongevitySession
-    let ledger: MacLedger
+    @Environment(MacTimeDisplay.self) private var display
+    let show: () async -> Bool
     @Environment(\.locale) private var locale
     @State private var country = ""
     @State private var year = ""
@@ -290,6 +289,34 @@ private struct MacLifeTableForm: View {
         invalid = await session.save(
             LongevityProfile(country: country, birthYear: birth, choice: choice, source: source, basis: basis),
             now: Date())
-        if invalid == nil, !model.saveFailed { await ledger.longevity.offer(in: ledger) }
+        if invalid == nil, !model.saveFailed { await display.offer(show) }
+    }
+}
+private struct MacLifeShare: View {
+    let session: NativeLongevitySession
+    let hours: ExactRational
+    let day: FinancialDate
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let span = session.share(ofHours: hours, on: day)?.percent {
+            LabeledContent {
+                Text(verbatim: percentage(span.lowerBound) + "–" + percentage(span.upperBound)).monospacedDigit()
+            } label: {
+                switch session.shareBase(on: day).base {
+                case .allHours: Text("Share of remaining life time")
+                case .freeHours: Text("Share of remaining free time")
+                case .wakingHours: Text("Share of remaining waking time")
+                }
+            }
+        }
+        if let share = session.healthyShare(ofHours: hours, on: day)?.percent {
+            LabeledContent("Share of remaining healthy years", value: "≈\u{00A0}" + percentage(share.lowerBound))
+        }
+    }
+
+    private func percentage(_ value: ExactDecimal) -> String {
+        let digits = value.canonicalString.split(separator: ".").dropFirst().first?.count ?? 0
+        return (value.decimalValue / 100).formatted(.percent.locale(locale).precision(.fractionLength(digits)))
     }
 }

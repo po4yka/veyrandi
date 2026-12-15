@@ -46,7 +46,7 @@ class SourceRangeTests(unittest.TestCase):
         for name in ("App/SystemSurfaces/Intents/RecordEntryIntents.swift", "App/SystemSurfaces/AppIntents.xcstrings",
                      "App/SystemSurfaces/AppShortcuts.xcstrings", "Widgets/BudgetWidget.swift", "Sources/VeyrandiPresentation/Ledger/NativeLedgerSession.swift",
                      "Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift",
-                     "Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift",
+                     "App/NativeMacLifeTimeComposition.swift", "Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift",
                      "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
                      "Tests/VeyrandiApplicationTests/NativeEntryFixture.swift"):
             with self.subTest(path=name):

@@ -67,6 +67,7 @@ extension MacLedger {
 
 struct MacDashboardEditor: View {
     let ledger: MacLedger
+    @Environment(MacTimeDisplay.self) private var display
     @State var initial: NativeOverviewState
     @Environment(\.dismiss) private var dismiss
     @State private var draft: [DashboardBlock] = []
@@ -74,8 +75,9 @@ struct MacDashboardEditor: View {
     @State private var saving = false
 
     private var available: [DashboardBlockKind] {
-        NativeLongevityOverview.addable(DashboardBlockKind.allCases, available: ledger.hasDayCount).filter { kind in
-            kind.macTitle != nil && !draft.contains { $0.kind == kind }
+        DashboardBlockKind.allCases.filter { kind in
+            (kind != .dayCount || (ledger.isPersonalBook && display.available)) && kind.macTitle != nil
+                && !draft.contains { $0.kind == kind }
         }
     }
 
@@ -86,7 +88,7 @@ struct MacDashboardEditor: View {
                 ForEach(draft, id: \.kind) { item in
                     if let label = item.kind.macTitle {
                         row(item, label: label)
-                            .disabled(item.kind == .dayCount && !ledger.hasDayCount)
+                            .disabled(item.kind == .dayCount && !(ledger.isPersonalBook && display.available))
                     }
                 }.onMove { indices, destination in draft.move(fromOffsets: indices, toOffset: destination) }
             }.disabled(saving)
@@ -181,6 +183,35 @@ extension DashboardBlockKind {
         case .context: "Trips"
         case .insights: "Insight"
         case .dayCount: "Life-time estimate"
+        }
+    }
+}
+
+extension MacLedger {
+    var isPersonalBook: Bool {
+        guard let book = books.first(where: { $0.spaceID == read?.basis.spaceID }) else { return false }
+        if case .current = book.location { return true }
+        return false
+    }
+
+    func showDayCount() async -> Bool {
+        guard let value = dashboard, canSave, isPersonalBook else { return false }
+        if value.blocks.contains(where: { $0.kind == .dayCount }) { return true }
+        var blocks = value.blocks
+        var index = min(1, blocks.count)
+        while index < blocks.count, blocks[index].kind.macTile { index += 1 }
+        blocks.insert(.init(kind: .dayCount), at: index)
+        do {
+            return await saveDashboard(try value.replacing(blocks: blocks))
+        } catch { return false }
+    }
+}
+
+extension DashboardBlockKind {
+    var macTile: Bool {
+        switch self {
+        case .week, .topSpending, .netWorth, .assets, .liabilities, .goals: true
+        default: false
         }
     }
 }

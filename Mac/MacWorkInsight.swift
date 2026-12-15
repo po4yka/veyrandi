@@ -41,6 +41,7 @@ struct MacWorkInsight: View {
 
 struct MacWorkResult: View {
     let ledger: MacLedger
+    @Environment(MacTimeDisplay.self) private var display
     let input: NativeOverviewWorkInsight
     let read: FinancialEngineRead
     let life: MacLife
@@ -65,8 +66,8 @@ struct MacWorkResult: View {
                     .monospacedDigit().accessibilityIdentifier("workHours")
             }
             .font(.body.weight(.medium))
-            if ledger.hasDayCount, let session = ledger.longevity.session {
-                MacLifeShare(session: session, hours: result.workHours, day: request.today)
+            if ledger.isPersonalBook {
+                display.share(hours: result.workHours, day: request.today)
             }
             if let fraction = result.incomePeriods?.percentIfRepresentable(scale: 2) {
                 let share = (fraction.value.decimalValue / 100).formatted(.percent.precision(.fractionLength(0...2)))
@@ -201,34 +202,5 @@ struct MacWorkEditor: View {
                 if await ledger.saveDashboard(next) { dismiss() } else { failed = true }
             } catch { failed = true }
         }
-    }
-}
-
-struct MacLifeShare: View {
-    let session: NativeLongevitySession
-    let hours: ExactRational
-    let day: FinancialDate
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        if let span = session.share(ofHours: hours, on: day)?.percent {
-            LabeledContent {
-                Text(verbatim: percentage(span.lowerBound) + "–" + percentage(span.upperBound)).monospacedDigit()
-            } label: {
-                switch session.shareBase(on: day).base {
-                case .allHours: Text("Share of remaining life time")
-                case .freeHours: Text("Share of remaining free time")
-                case .wakingHours: Text("Share of remaining waking time")
-                }
-            }
-        }
-        if let share = session.healthyShare(ofHours: hours, on: day)?.percent {
-            LabeledContent("Share of remaining healthy years", value: "≈\u{00A0}" + percentage(share.lowerBound))
-        }
-    }
-
-    private func percentage(_ value: ExactDecimal) -> String {
-        let digits = value.canonicalString.split(separator: ".").dropFirst().first?.count ?? 0
-        return (value.decimalValue / 100).formatted(.percent.locale(locale).precision(.fractionLength(digits)))
     }
 }

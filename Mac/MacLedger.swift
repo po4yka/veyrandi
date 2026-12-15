@@ -13,7 +13,6 @@ final class MacLedger {
     private(set) var canWrite = false
     private(set) var attachments: SwiftDataAttachmentStore?
     var attachmentRevision = UUID()
-    let longevity = MacLongevity()
     var life: MacLife?
     var lifeFailed = false
     var dashboard: NativeOverviewState?

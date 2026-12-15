@@ -17,6 +17,7 @@ paths:
   - tools/life_tables.py
   - Sources/VeyrandiUI/Longevity
   - App/NativeLongevityComposition.swift
+  - App/NativeMacLifeTimeComposition.swift
 ---
 # life-time-estimate Specification
 
@@ -544,3 +545,13 @@ The app SHALL preserve stored profile data when a read fails.
 
 - **WHEN** a profile cannot be read and the user dismisses the offer
 - **THEN** the stored profile remains unchanged and the app can retry the read
+
+### Requirement: The Mac profile stays in the presentation layer
+
+Only local views SHALL have access to the Mac profile and its estimates.
+
+#### Scenario: The person adds a count to the dashboard
+
+- **WHEN** the person accepts the offer in Settings
+- **THEN** the book receives only the request to show the block
+- **AND** the profile and its estimates stay outside sync, reports, analysis and system surfaces

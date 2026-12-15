@@ -7,6 +7,7 @@ struct MacOverview: View {
     let ledger: MacLedger
     @Binding var planKind: MacPlanKind
     let capitalSelection: MacCapitalSelection
+    @Environment(MacTimeDisplay.self) private var display
     @State private var editing = false
     let report: MacReport
     let empty: Bool
@@ -20,7 +21,7 @@ struct MacOverview: View {
 
     private var visible: [DashboardBlock] {
         let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
-        return NativeLongevityOverview.shown(entries, available: ledger.hasDayCount).filter { !$0.hidden }
+        return entries.filter { !$0.hidden && ($0.kind != .dayCount || (ledger.isPersonalBook && display.available)) }
     }
 
     var body: some View {
@@ -42,8 +43,7 @@ struct MacOverview: View {
         }.navigationTitle("Overview")
             .task(id: report.request.today) {
                 guard ledger.isPersonalBook else { return }
-                await ledger.longevity.load(root: ledger.store?.root)
-                await ledger.longevity.session?.refresh(now: Date())
+                await display.refresh(root: ledger.store?.root)
             }
             .toolbar {
                 Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
@@ -71,9 +71,9 @@ struct MacOverview: View {
     @ViewBuilder private var weekly: some View { if !empty { week } }
 
     @ViewBuilder private var dayCount: some View {
-        if let session = ledger.longevity.session {
+        if ledger.isPersonalBook && display.available {
             MacBlock("Life-time estimate") {
-                if hidden { Text("Amounts hidden") } else { MacLifeRange(session: session) }
+                if hidden { Text("Amounts hidden") } else { display.range }
             }
         }
     }
