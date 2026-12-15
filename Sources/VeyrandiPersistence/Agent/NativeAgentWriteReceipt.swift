@@ -51,10 +51,12 @@ struct NativeAgentUnchanged: Codable {
 
 struct NativeAgentOperationFiles {
     let folder: URL
+    private let locked: NativeAgentLockedAccess
 
     init(book: NativeAgentBook) {
-        folder = book.proposals.folder.deletingLastPathComponent()
-            .appending(path: "AgentOperations").appending(path: book.space.rawValue.uuidString)
+        let automation = book.proposals.folder.deletingLastPathComponent()
+        locked = NativeAgentLockedAccess(folder: automation)
+        folder = automation.appending(path: "AgentOperations").appending(path: book.space.rawValue.uuidString)
     }
 
     var lockURL: URL { folder.appending(path: "writes.lock") }
@@ -75,7 +77,7 @@ struct NativeAgentOperationFiles {
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try directory.setResourceValues(values)
-            try JSONEncoder().encode(receipt).write(to: file(operation), options: [.atomic, .completeFileProtection])
+            try locked.write(JSONEncoder().encode(receipt), to: file(operation))
         } catch {
             throw NativeAgentToolError(.unavailable, "The result of the unchanged request could not be saved.")
         }

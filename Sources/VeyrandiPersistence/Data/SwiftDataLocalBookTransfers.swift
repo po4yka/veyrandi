@@ -20,7 +20,7 @@ extension SwiftDataLocalDataRegistry: NativeBookTransfers {
                 do {
                     source = try NativeLocalDataDisk.read(url: url, spaceID: descriptor.spaceID, owner: owner)
                 } catch  where unopened[descriptor.spaceID] != nil { return nil }
-                return try NativeTransferBook(book: descriptor, read: source, authority: record)
+                return NativeTransferBook(book: descriptor, read: source, authority: record)
             }
             if let value { books.append(value) }
         }

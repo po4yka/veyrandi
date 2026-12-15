@@ -17,6 +17,8 @@ struct MacAgentAccessView: View {
     @State private var failed = false
     @State private var replacing = false
     @State private var request: MacAgentGrantRequest?
+    @State private var lockedAccess = false
+    @State private var changingLockedAccess = false
 
     private var book: UUID? { ledger.read?.ledger.spaceID.rawValue }
     private var store: NativePersonalAPIStore? { ledger.agentRoot.map(MacAgentFiles.grants(root:)) }
@@ -34,6 +36,7 @@ struct MacAgentAccessView: View {
                 Label("Agent access", systemImage: "terminal").font(.title2.bold())
             }
             if issued == nil {
+                Section { lockedAccessToggle }
                 Button("Done", action: close).keyboardShortcut(.cancelAction)
             }
         }
@@ -84,6 +87,17 @@ struct MacAgentAccessView: View {
         }
         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil || request != nil)
         .accessibilityIdentifier("agentMake")
+    }
+
+    @ViewBuilder private var lockedAccessToggle: some View {
+        Toggle(
+            isOn: Binding(get: { lockedAccess }, set: { allowed in Task { await allowLockedAccess(allowed) } })
+        ) {
+            Text("Work while the Mac is locked")
+            Text("The access and review files stay readable while the screen is locked.")
+        }
+        .disabled(changingLockedAccess || ledger.agentRoot == nil)
+        .accessibilityIdentifier("agentLockedAccess")
     }
 
     @ViewBuilder private func token(_ issued: NativePersonalAPIIssued) -> some View {
@@ -138,6 +152,7 @@ struct MacAgentAccessView: View {
 
 extension MacAgentAccessView {
     private func load() async {
+        if let root = ledger.agentRoot { lockedAccess = MacAgentFiles.lockedAccess(root: root).isAllowed }
         guard let store, let book else { return }
         do {
             let snapshot = try await Self.snapshot(store, book: book)
@@ -189,6 +204,29 @@ extension MacAgentAccessView {
         }
         await load()
         await ledger.refreshProposals()
+    }
+
+    private func allowLockedAccess(_ allowed: Bool) async {
+        guard let root = ledger.agentRoot, !changingLockedAccess else { return }
+        changingLockedAccess = true
+        defer { changingLockedAccess = false }
+        if allowed {
+            guard await MacOwnerCheck.passes(String(localized: "let agents work while the Mac is locked")) else {
+                return
+            }
+        }
+        let access = MacAgentFiles.lockedAccess(root: root)
+        do {
+            try await Self.allow(allowed, in: access)
+            failed = false
+        } catch {
+            failed = true
+        }
+        lockedAccess = access.isAllowed
+    }
+
+    @concurrent private static func allow(_ allowed: Bool, in access: NativeAgentLockedAccess) async throws {
+        try access.allow(allowed)
     }
 
     @concurrent private static func removeRegistration(_ grant: UUID) async throws {
