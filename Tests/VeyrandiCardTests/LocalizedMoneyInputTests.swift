@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 @Suite("Native exact amount entry")
 struct LocalizedMoneyInputTests {
