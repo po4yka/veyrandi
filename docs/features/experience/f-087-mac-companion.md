@@ -35,6 +35,7 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 - In Purchase decisions, use Pay in parts to check the full cost and save the payment stages. Set waiting periods and a savings scenario in Purchase settings. Use Commitments for category limits and waiting rules. Review progress in Challenges and compare earlier decisions in Purchase patterns.
 - Choose Currency converter in Tools. Reverse the pair or enter a temporary rate. The converter does not save a rate or change a balance.
 - Use **⌘4** for Capital. Check net worth and its monthly history, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
+- Use Growth scenario in Capital to compare nominal values and values in today's money after fees and tax. A scenario does not move money. For a debt you owe, compare repayment strategies and review the schedule before you save a plan.
 - Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save.
 - Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.
 - Select Other positions to add an asset or a liability. You can add or correct a valuation or archive the position.

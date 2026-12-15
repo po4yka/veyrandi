@@ -136,7 +136,13 @@ struct MacDebtDetail: View {
                 .disabled(!canWrite || position == nil || !plan.debt.metadata.state.isActive)
             Button("Edit debt") { selection.open(.debt(plan), in: read) }
                 .disabled(!canWrite || !plan.debt.metadata.state.isActive)
+            if plan.debt.definition.direction == .owed {
+                Button("Run a repayment scenario") { selection.open(.payoff(plan), in: read) }
+                    .disabled(!canWrite || !plan.debt.metadata.state.isActive)
+                    .accessibilityIdentifier("debtScenario")
+            }
         }.task(id: plan) { loadTimeline() }
+        if let payoff = plan.payoff { MacPayoffSchedule(payoff: payoff, book: read.ledger) }
         if let timeline {
             DisclosureGroup("Payment schedule") {
                 ForEach(timeline.steps, id: \.date) { step in

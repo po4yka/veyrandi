@@ -13,6 +13,7 @@ struct MacCapital: View {
     @Environment(\.amountsHidden) private var hidden
     @State private var sort = [KeyPathComparator(\MacReport.Balance.name)]
     @State private var restoreFailed = false
+    @State private var growth = false
     private var archived: [Account] {
         ledger.read?.ledger.accounts.filter { $0.metadata.state == .archived } ?? []
     }
@@ -51,6 +52,14 @@ struct MacCapital: View {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
         }.padding().navigationTitle("Capital")
+            .toolbar {
+                Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { growth = true }
+                    .disabled(hidden).accessibilityIdentifier("capitalGrowth")
+            }
+            .sheet(isPresented: $growth) {
+                MacCapitalGrowth(read: read, request: report.request, initial: capital.netWorth)
+                    .id(report.request).modifier(MacSheetPrivacy())
+            }
     }
 
     @ViewBuilder private var accountHeader: some View {

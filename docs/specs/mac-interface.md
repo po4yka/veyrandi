@@ -463,6 +463,23 @@ The Mac app SHALL publish a local snapshot only with the widget switch on, an au
 - **WHEN** a person opens a link to an account of another book
 - **THEN** the active book and selection stay unchanged
 
+### Requirement: Capital scenarios in a book window
+
+The growth sheet SHALL use the currency, book and day of the current report. A debt scenario SHALL use the shared payoff preparation, review and save commands.
+
+#### Scenario: Model growth without a ledger entry
+
+- **WHEN** the person changes the starting value, monthly flow, years, return, inflation, fees or tax
+- **THEN** the sheet shows the estimated nominal and real values, contributions, costs, depletion date when applicable and monthly values
+- **AND** neither a calculation nor dismissal changes the book
+
+#### Scenario: Review a debt payoff plan
+
+- **WHEN** the person selects an active debt owed to another party and enters a repayment budget, start date, horizon and strategy
+- **THEN** the review shows interest, remaining debt and the payment schedule for that currency
+- **AND** the review identifies other currencies outside the plan and a later book revision blocks a stale save
+- **AND** saving a scenario keeps account balances unchanged
+
 ### Requirement: Split an expense and refund a purchase
 
 The transaction inspector SHALL use the shared split and refund commands. A later book revision SHALL prevent a stale edit. Hidden amounts SHALL also hide the parts, refund links and input fields.

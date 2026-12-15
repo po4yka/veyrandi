@@ -13398,6 +13398,296 @@
           }
         }
       }
+    },
+    "Account balances": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остатки на счетах"
+          }
+        }
+      }
+    },
+    "An estimate from these assumptions. Records stay unchanged.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка по этим допущениям. Записи не меняются."
+          }
+        }
+      }
+    },
+    "Capital runs out": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Капитал закончится"
+          }
+        }
+      }
+    },
+    "Check the assumptions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте допущения"
+          }
+        }
+      }
+    },
+    "Choose a later date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите более позднюю дату."
+          }
+        }
+      }
+    },
+    "Debts in other currencies are not in this plan.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Долги в других валютах не входят в этот план."
+          }
+        }
+      }
+    },
+    "Estimated interest": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидаемые проценты"
+          }
+        }
+      }
+    },
+    "Explicit priority": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заданный приоритет"
+          }
+        }
+      }
+    },
+    "Fees per year, %": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комиссии в год, %"
+          }
+        }
+      }
+    },
+    "First payment date": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата первого платежа"
+          }
+        }
+      }
+    },
+    "Growth scenario": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сценарий роста"
+          }
+        }
+      }
+    },
+    "Highest interest first": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала самая высокая ставка"
+          }
+        }
+      }
+    },
+    "Horizon · months": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Горизонт · месяцы"
+          }
+        }
+      }
+    },
+    "In today's money": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сегодняшних деньгах"
+          }
+        }
+      }
+    },
+    "Inflation per year, %": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инфляция в год, %"
+          }
+        }
+      }
+    },
+    "Monthly flow": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ежемесячный поток"
+          }
+        }
+      }
+    },
+    "Monthly repayment budget": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет на погашение в месяц"
+          }
+        }
+      }
+    },
+    "Monthly withdrawal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ежемесячное снятие"
+          }
+        }
+      }
+    },
+    "Paid in": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внесено"
+          }
+        }
+      }
+    },
+    "Payment strategy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стратегия платежей"
+          }
+        }
+      }
+    },
+    "Remaining after horizon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остаток после горизонта"
+          }
+        }
+      }
+    },
+    "Repayment plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "План погашения"
+          }
+        }
+      }
+    },
+    "Return per year, %": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доходность в год, %"
+          }
+        }
+      }
+    },
+    "Smallest balance first": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала наименьший остаток"
+          }
+        }
+      }
+    },
+    "Starting capital": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начальный капитал"
+          }
+        }
+      }
+    },
+    "Tax on gains, %": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налог на доход, %"
+          }
+        }
+      }
+    },
+    "The budget is below the minimum payment.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет меньше минимального платежа."
+          }
+        }
+      }
+    },
+    "There is no open debt to simulate.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет открытых долгов для расчёта."
+          }
+        }
+      }
+    },
+    "These payments do not reduce the balance.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эти платежи не уменьшают остаток."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

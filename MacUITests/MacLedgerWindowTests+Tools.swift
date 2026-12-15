@@ -140,6 +140,29 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
     }
 
+    func testGrowthScenarioDoesNotPostContributions() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        window.staticTexts["Capital"].firstMatch.click()
+        let growth = window.buttons["capitalGrowth"]
+        XCTAssertTrue(growth.waitForExistence(timeout: 8))
+        growth.click()
+        let monthly = app.sheets.textFields["growthContribution"]
+        XCTAssertTrue(monthly.waitForExistence(timeout: 6))
+        monthly.click()
+        monthly.typeText("1")
+        let result = app.sheets.staticTexts["growthValue"].firstMatch
+        let expected = NSPredicate(format: "value CONTAINS '220.00' OR label CONTAINS '220.00'")
+        XCTAssertTrue(app.sheets.staticTexts.matching(expected).firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(result.valueDescription.contains("220.00"))
+        app.sheets.buttons["Done"].firstMatch.click()
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
     func testTemporaryConversionDoesNotChangeTheBook() {
         let app = launchBook()
         let window = app.windows.firstMatch
