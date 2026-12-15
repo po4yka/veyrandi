@@ -11,7 +11,7 @@
             Section {
                 ForEach(plans) { NativeTransactionPlanRow(plan: $0) }
             } header: {
-                Text.shell("Planned payments are not paid yet").textCase(nil)
+                Text.shell(NativePlannedText.pendingCaption(onlyIncome: plans.allSatisfy(\.isIncome))).textCase(nil)
             }
         }
     }

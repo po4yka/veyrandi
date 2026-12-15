@@ -181,7 +181,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новый повторяющийся платёж или доход"
+            "value" : "Новый платёж или доход"
           }
         }
       }
@@ -232,6 +232,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланированный доход"
+          }
+        }
+      }
+    },
+    "Planned income is not received yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned income is not received yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированные доходы ещё не получены"
           }
         }
       }
@@ -6497,25 +6514,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежа"
+                  "value" : "%lld в плане"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежей"
+                  "value" : "%lld в плане"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платёж"
+                  "value" : "%lld в плане"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld платежа"
+                  "value" : "%lld в плане"
                 }
               }
             }

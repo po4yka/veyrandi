@@ -166,9 +166,12 @@
                         .accessibilityIdentifier("native.calendar.planned.empty")
                 } else {
                     Section {
-                        Text.shell("Planned payments are not paid yet")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            .listRowBackground(Color.clear)
+                        Text.shell(
+                            NativePlannedText.pendingCaption(
+                                onlyIncome: planned.groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
+                        )
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
                         groups: planned.groups, today: planned.today, focus: $focusedDay

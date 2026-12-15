@@ -42,6 +42,10 @@
     }
 
     struct NativePlannedText {
+        static func pendingCaption(onlyIncome: Bool) -> LocalizedStringKey {
+            onlyIncome ? "Planned income is not received yet" : "Planned payments are not paid yet"
+        }
+
         let locale: Locale
         let hidden: Bool
         var figures: FigureRenderer?
