@@ -165,8 +165,8 @@
                         let units = session.units.filter { group.candidates.contains($0.unit.account.id) }
                         Picker(
                             selection: Binding(
-                                get: { session.settings.ambiguousAccounts[group.id] },
-                                set: { session.settings.ambiguousAccounts[group.id] = $0 }
+                                get: { session.accountUnit(for: group.id) },
+                                set: { session.selectAccountUnit($0, for: group.id) }
                             )
                         ) {
                             Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
@@ -201,13 +201,8 @@
 
         private func column(_ target: NativeImportTarget) -> Binding<String?> {
             Binding(
-                get: { session.settings.columns[target] },
-                set: { header in
-                    for (other, value) in session.settings.columns where value == header && other != target {
-                        session.settings.columns[other] = nil
-                    }
-                    session.settings.columns[target] = header
-                })
+                get: { session.column(for: target) },
+                set: { session.selectColumn($0, for: target) })
         }
     }
 #endif

@@ -65,7 +65,7 @@ public final class NativePlanningDraftSession {
                 }
                 saved = true; failure = nil; return
             }
-            let retainedReview = ledger.pendingReviews.first { $0.operationID == value.content.operationID }
+            let retainedReview = ledger.pendingReview(for: value.content.operationID)
             if let retainedReview {
                 try value.content.requireMatchingReview(retainedReview.command)
                 guard sameOrigin(retainedReview.basis, value.sourceBasis),

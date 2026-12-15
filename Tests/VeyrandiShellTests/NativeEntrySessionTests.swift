@@ -511,7 +511,9 @@ struct NativeEntrySessionTests {
         #expect(entry.ledger.waitingToSync.isEmpty)
         entry.ledger.setWaitingToSync([id])
         #expect(entry.ledger.waitingToSync == [id])
+        #expect(entry.ledger.isWaitingToSync(id))
         entry.ledger.setWaitingToSync([])
+        #expect(!entry.ledger.isWaitingToSync(id))
         #expect(entry.ledger.waitingToSync.isEmpty)
     }
 

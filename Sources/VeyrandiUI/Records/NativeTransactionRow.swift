@@ -60,7 +60,7 @@
         }
 
         @ViewBuilder private var rowContent: some View {
-            if ledger?.waitingToSync.contains(event.id) == true { NativeSyncMarker() }
+            if ledger?.isWaitingToSync(event.id) == true { NativeSyncMarker() }
             let names =
                 hidden
                 ? NativeTransactionRowNames() : NativeTransactionRowNames(event: event, book: ledger?.book)

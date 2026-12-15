@@ -26,8 +26,8 @@
         ) {
             var fields = NativeSubscriptionFields(original: original, spaceID: spaceID, day: day, locale: locale)
             switch start {
-            case .service(let service, let name): fields.apply(service); fields.name = name
-            case .custom(let name): fields.name = name
+            case .service(let service, let name): fields.start(name: name, service: service)
+            case .custom(let name): fields.start(name: name)
             case nil: break
             }
             if reactivate { fields.startReactivation() }
@@ -177,7 +177,7 @@
             }
             if fields.inputIssue(locale: inputLocale) != nil {
                 invalid = true
-                if fields.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if fields.needsName {
                     focus = "native.subscription.name"
                 } else if fields.currency != nil && !fields.chargeIsValid(locale: inputLocale) {
                     focus = fields.priceVaries && !fields.amount.isEmpty ? nil : "native.subscription.amount"

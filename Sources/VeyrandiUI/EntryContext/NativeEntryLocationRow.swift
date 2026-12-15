@@ -8,15 +8,9 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var open = false
 
-        private var earlier: ScopedReference<Place>? {
-            (entry.draft?.original ?? entry.draft?.repeatedEvent)?.content.annotations.place
-        }
-
-        private var saved: ScopedReference<Place>? { entry.draft?.place.map(\.saved) ?? earlier }
-
         private var name: String {
             if let choice = entry.draft?.place { return choice.name }
-            return earlier.flatMap { reference in
+            return entry.savedPlace.flatMap { reference in
                 entry.book?.catalog.places.first { $0.id == reference.id }?.name
             } ?? ""
         }
@@ -38,7 +32,8 @@
                 .sheet(isPresented: $open) {
                     NavigationStack {
                         NativeLocationLevel(
-                            name: name, saved: saved, result: entry.draft?.place?.result, removable: !name.isEmpty,
+                            name: name, saved: entry.savedPlace, result: entry.draft?.place?.result,
+                            removable: !name.isEmpty,
                             locked: false, inputChanged: {},
                             save: { choice in
                                 entry.updateInput { $0.place = choice }

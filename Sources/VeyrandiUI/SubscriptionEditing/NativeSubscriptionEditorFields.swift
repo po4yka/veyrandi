@@ -21,9 +21,7 @@
         var body: some View {
             Group { content }
                 .onChange(of: invalid) {
-                    guard invalid, fields.currency != nil,
-                        !fields.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    else { return }
+                    guard invalid, fields.currency != nil, !fields.needsName else { return }
                     if fields.chargeIsValid(locale: locale) {
                         advanced = true
                     } else if fields.priceVaries {
@@ -41,10 +39,9 @@
             guard fields.currency != next else { return }
             focus.wrappedValue = nil
             typed.removeAll()
-            (fields.amount, fields.lowest, fields.highest) = drafts.change(
-                from: fields.currency, to: next, current: (fields.amount, fields.lowest, fields.highest),
-                empty: ("", "", ""))
-            fields.currency = next
+            fields.changeCurrency(to: next) { previous, current in
+                drafts.change(from: previous, to: next, current: current, empty: ("", "", ""))
+            }
         }
 
         @ViewBuilder private var content: some View {
@@ -197,10 +194,8 @@
                     ForEach(1...7, id: \.self) { day in
                         Toggle(
                             isOn: Binding(
-                                get: { fields.weekdays.contains(day) },
-                                set: { selected in
-                                    if selected { fields.weekdays.insert(day) } else { fields.weekdays.remove(day) }
-                                })
+                                get: { fields.includesWeekday(day) },
+                                set: { fields.setWeekday(day, selected: $0) })
                         ) { Text(verbatim: weekday(day)) }
                     }
                 }

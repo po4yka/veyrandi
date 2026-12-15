@@ -89,14 +89,8 @@
 
         private func repeating(_ plan: NativeImportRepeatPlan) -> Binding<Bool> {
             Binding(
-                get: { session.settings.repeating.contains(plan.row) },
-                set: { value in
-                    if value {
-                        session.settings.repeating.insert(plan.row)
-                    } else {
-                        session.settings.repeating.remove(plan.row)
-                    }
-                })
+                get: { session.repeats(plan.row) },
+                set: { session.setRepeating(plan.row, enabled: $0) })
         }
 
         @ViewBuilder private func commitSection(_ preview: NativeImportPreview) -> some View {
@@ -140,19 +134,13 @@
         private func included(_ row: NativeImportRow) -> Binding<Bool>? {
             guard row.state == .ready || row.state == .excluded, session.submission == nil else { return nil }
             return Binding(
-                get: { !session.settings.excluded.contains(row.id) },
-                set: { value in
-                    if value {
-                        session.settings.excluded.remove(row.id)
-                    } else {
-                        session.settings.excluded.insert(row.id)
-                    }
-                })
+                get: { session.includes(row.id) },
+                set: { session.setIncluded(row.id, included: $0) })
         }
 
         private func keepBoth(_ row: NativeImportRow) -> (() -> Void)? {
             guard case .possibleDuplicate = row.state, session.submission == nil else { return nil }
-            return { session.settings.keptDuplicates.insert(row.id) }
+            return { session.keepDuplicate(row.id) }
         }
 
         private func accountName(_ row: NativeImportRow, preview: NativeImportPreview) -> String {
