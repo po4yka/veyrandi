@@ -27,7 +27,7 @@ class MacConnectionTests(unittest.TestCase):
             executable.chmod(0o700)
             for client in ("claude", "codex"):
                 stub = root / client
-                stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+                stub.write_text('#!/bin/sh\ntest "$2" != get || exit 1\nprintf "%s\\n" "$@"\n')
                 stub.chmod(0o700)
                 command = ["/bin/bash", resource.name, client]
                 env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"])
@@ -35,7 +35,7 @@ class MacConnectionTests(unittest.TestCase):
                     command, input="sample-input\n", text=True, env=env, cwd=resource.parent,
                     capture_output=True, check=True,
                 )
-                expected = ["mcp", "add"] + (["--transport", "stdio"] if client == "claude" else [])
+                expected = ["mcp", "add"] + (["--scope", "user", "--transport", "stdio"] if client == "claude" else [])
                 expected += ["veyrandi", "--", str(executable.resolve()), "mcp", "--grant", grant]
                 self.assertEqual(reply.stdout.splitlines(), expected)
                 self.assertNotIn("sample-input", reply.stdout + reply.stderr)
@@ -45,3 +45,62 @@ class MacConnectionTests(unittest.TestCase):
                     )
                     self.assertNotEqual(refused.returncode, 0)
                     self.assertEqual(refused.stdout, "")
+
+    def test_claude_replacement_preserves_the_previous_registration_on_failure(self):
+        with tempfile.TemporaryDirectory(prefix="reconnect test ' ") as folder:
+            root = Path(folder)
+            resource = root / "Contents/Resources/connect-agent.sh"
+            resource.parent.mkdir(parents=True)
+            resource.write_bytes(SCRIPT.read_bytes())
+            executable = root / "Contents/MacOS/Veyrandi"
+            executable.parent.mkdir()
+            previous = "11111111-2222-4333-8444-555555555555"
+            current = "11111111-2222-4333-8444-666666666666"
+            executable.write_text(
+                '#!/bin/sh\ntest "$(cat)" = sample-input || exit 1\n'
+                f'echo {current}\n'
+            )
+            executable.chmod(0o700)
+            client = root / "claude"
+            client.write_text(
+                '''#!/bin/bash
+set -eu
+echo "$*" >> calls
+case "$2" in
+    get)
+        echo "  Scope: User config (available in all your projects)"
+        echo "  Type: stdio"
+        echo "  Command: $HOST_PATH"
+        echo "  Args: mcp --grant $(cat registration)" ;;
+    remove)
+        test "$*" = "mcp remove --scope user veyrandi" || exit 2
+        test "$FAIL" != remove || exit 3
+        rm registration ;;
+    add)
+        test "$3 $4 $5 $6 $7" = "--scope user --transport stdio veyrandi" || exit 4
+        test "$9" = "$HOST_PATH" || exit 5
+        test "$FAIL" != both || exit 6
+        test "$FAIL" != add || test "${12}" != "$CURRENT" || exit 7
+        echo "${12}" > registration ;;
+    *) exit 8 ;;
+esac
+'''
+            )
+            client.chmod(0o700)
+            registration = root / "registration"
+            for failure in ("add", "remove", "unknown", "both", "none"):
+                with self.subTest(failure=failure):
+                    registration.write_text(previous)
+                    host = str(executable.resolve()) if failure != "unknown" else "other"
+                    env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"],
+                               HOST_PATH=host, FAIL=failure, CURRENT=current)
+                    reply = subprocess.run(
+                        ["/bin/bash", resource, "claude"], input="sample-input\n", text=True,
+                        cwd=root, env=env, capture_output=True,
+                    )
+                    self.assertEqual(reply.returncode == 0, failure == "none")
+                    self.assertNotIn("sample-input", reply.stdout + reply.stderr + (root / "calls").read_text())
+                    if failure == "both":
+                        self.assertIn("Could not restore", reply.stderr)
+                    else:
+                        self.assertEqual(registration.read_text().strip(), current if failure == "none" else previous)

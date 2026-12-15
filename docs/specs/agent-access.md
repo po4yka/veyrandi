@@ -653,7 +653,7 @@ The agent SHALL use the canonical identifier for each entity kind.
 
 ### Requirement: Register a Mac agent without disclosing its token in arguments
 
-The Mac connection command SHALL send the token through standard input to Veyrandi. Veyrandi SHALL store it in the device-only Keychain and give the client only a grant identifier. The Mac host SHALL use that token under the same authorization rules as a token from the environment.
+The Mac connection command SHALL send the token through standard input to Veyrandi. Veyrandi SHALL store it in the device-only Keychain and give the client only a grant identifier. The Mac host SHALL use that token under the same authorization rules as a token from the environment. For Claude Code, the command SHALL register the server for all projects of the person and SHALL replace its own user registration.
 
 #### Scenario: Connect a supported agent client
 
@@ -661,3 +661,10 @@ The Mac connection command SHALL send the token through standard input to Veyran
 - **THEN** the command registers the Mac host with the grant identifier
 - **AND** the token is absent from the client arguments and configuration
 - **AND** the host refuses later requests after the grant ends
+
+#### Scenario: Reconnect Claude Code
+
+- **WHEN** the person connects Claude Code again with a new grant
+- **THEN** the command replaces the user registration for the same app with the new grant identifier
+- **AND** if adding the new registration fails, the command tries to restore the previous registration and reports failure
+- **AND** the command leaves an unrecognized user registration unchanged
