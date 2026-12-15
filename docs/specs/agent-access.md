@@ -531,7 +531,7 @@ The server SHALL NOT return or change a credential, an encryption key, a grant, 
 
 ### Requirement: Bookkeeping guidance for the agent
 
-The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest.
+The discover and initialize replies SHALL hold instructions that state the amount, date, transfer, revision, duplicate, and review rules of the tools. On revision 2026-07-28 the server SHALL offer a bookkeeping skill through the Skills extension to a client that declares it. The skill manifest SHALL name each file with its size and digest. On each revision the server SHALL offer each skill file as a resource, and the instructions SHALL name the address of each file.
 
 #### Scenario: Client with the Skills extension
 
@@ -544,6 +544,12 @@ The discover and initialize replies SHALL hold instructions that state the amoun
 - **WHEN** a client that does not declare the Skills extension sends a discover request
 - **THEN** the reply holds the instructions
 - **AND** a skill list request from that client fails
+
+#### Scenario: Client on a handshake revision
+
+- **WHEN** a client that started with an initialize request lists the resources
+- **THEN** the reply holds the bookkeeping and history import files
+- **AND** a read of each file returns its full text
 
 ### Requirement: Grant page on the Mac
 
