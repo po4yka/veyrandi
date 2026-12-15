@@ -15,34 +15,43 @@ struct MacSubscriptionForm: View {
     @State private var failed = false
 
     var body: some View {
-        Form {
+        VStack(spacing: 0) {
             if hidden {
                 Text("Show amounts to edit this record.")
             } else if let review {
-                summary(review)
-            } else if let fields = Binding($input) {
-                editor(fields)
+                MacInspectorContent {
+                    summary(review)
+                    issues
+                }
+            } else {
+                Form {
+                    if let fields = Binding($input) { editor(fields) }
+                    issues
+                }.formStyle(.grouped).scrollContentBackground(.hidden)
             }
-            if failed { Text("Could not save. Check the book and try again.") }
-            if read.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
-        }.formStyle(.grouped).scrollContentBackground(.hidden)
-            .onAppear { if input == nil { load() } }
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
-                    Spacer()
-                    if let review {
-                        Button("Save subscription") { submit(review) }.keyboardShortcut(.defaultAction)
-                            .disabled(hidden || !ledger.canSave || read.basis != ledger.read?.basis)
-                    } else {
-                        Button("Review changes") { prepare() }.keyboardShortcut(.defaultAction)
-                            .disabled(
-                                hidden || !ledger.canSave || read.basis != ledger.read?.basis || input == nil
-                                    || input?.inputIssue(locale: locale) != nil
-                                    || input?.invalidWebsite == true)
-                    }
-                }.padding()
-            }
+        }
+        .onAppear { if input == nil { load() } }
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
+                Spacer()
+                if let review {
+                    Button("Save subscription") { submit(review) }.keyboardShortcut(.defaultAction)
+                        .disabled(hidden || !ledger.canSave || read.basis != ledger.read?.basis)
+                } else {
+                    Button("Review changes") { prepare() }.keyboardShortcut(.defaultAction)
+                        .disabled(
+                            hidden || !ledger.canSave || read.basis != ledger.read?.basis || input == nil
+                                || input?.inputIssue(locale: locale) != nil
+                                || input?.invalidWebsite == true)
+                }
+            }.padding()
+        }
+    }
+
+    @ViewBuilder private var issues: some View {
+        if failed { Text("Could not save. Check the book and try again.") }
+        if read.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
     }
 
     private func load() {

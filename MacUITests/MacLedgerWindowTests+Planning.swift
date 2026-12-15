@@ -172,8 +172,13 @@ extension MacLedgerWindowTests {
         let limit = window.staticTexts["budgetLimit"]
         XCTAssertTrue(limit.waitForExistence(timeout: 6))
         XCTAssertTrue(limit.valueDescription.contains("39.00"))
-        XCTAssertTrue(window.staticTexts["818"].firstMatch.exists)
-        XCTAssertTrue(window.staticTexts["819"].firstMatch.exists)
+        let names = window.descendants(matching: .any).matching(identifier: "budgetEnvelopeName")
+        XCTAssertTrue(names.element(boundBy: 1).waitForExistence(timeout: 6))
+        XCTAssertEqual(names.count, 2)
+        for name in ["818", "819"] {
+            let match = NSPredicate(format: "label == %@ OR title == %@ OR value == %@", name, name, name)
+            XCTAssertEqual(names.matching(match).count, 1)
+        }
     }
 
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {

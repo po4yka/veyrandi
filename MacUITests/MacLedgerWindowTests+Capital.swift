@@ -37,7 +37,8 @@ extension MacLedgerWindowTests {
         window.buttons["Review changes"].click()
         XCTAssertTrue(window.staticTexts["The book matches the statement."].waitForExistence(timeout: 6))
         window.buttons["Save reconciliation"].click()
-        XCTAssertTrue(window.staticTexts["History"].firstMatch.waitForExistence(timeout: 6))
+        let history = window.descendants(matching: .any).matching(identifier: "reconciliationHistory").element
+        XCTAssertTrue(history.waitForExistence(timeout: 6))
     }
 
     func testDebtReviewAndPaymentAffectCashOnlyOnce() {
