@@ -194,6 +194,32 @@ The report tool SHALL return period totals by category and by account that the a
 - **WHEN** a period holds amounts in two currencies and the book holds no rate between them
 - **THEN** the reply holds no combined total and states that a rate is absent
 
+### Requirement: Plans come from the app calculation
+
+The plans tool SHALL return the current period of each active budget with its limit, spending, and remainder, the progress of each active goal, and the open planned payments and subscription charges of a date range. The range SHALL start today and end 30 days later when the request names no dates, and SHALL hold at most 366 days between its dates. The app SHALL calculate each value. When the app cannot calculate a value, the reply SHALL hold no number for it, SHALL state the reason, and SHALL keep the other plans.
+
+#### Scenario: Budget, goal, and payments
+
+- **WHEN** an agent requests the plans of a book with a budget, a goal, and a monthly payment
+- **THEN** the reply holds the limit, the spending, and the remainder of the current budget period
+- **AND** the reply holds the saved amount, the needed amount, and the percent of the goal
+- **AND** the reply holds each open payment of the next 30 days with its date and amount
+
+#### Scenario: Overdue payment
+
+- **WHEN** the requested range starts before today and holds a payment that the person did not make
+- **THEN** the reply holds that payment with the status overdue
+
+#### Scenario: Budget with an absent rate
+
+- **WHEN** the current budget period holds spending in a currency with no rate to the budget currency
+- **THEN** the reply holds no spending and no remainder for that budget and names the currency
+
+#### Scenario: Wrong date range
+
+- **WHEN** the requested range ends before it starts or is longer than 366 days
+- **THEN** the tool returns an invalid error that names both date fields
+
 ### Requirement: Record text is data
 
 Text that comes from records, such as a note, a counterparty name, or a category name, SHALL appear only as the value of a named data field. The server SHALL put no record text into a tool description, an instruction, or an error message.
