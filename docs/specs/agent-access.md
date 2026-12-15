@@ -648,6 +648,25 @@ The Mac app SHALL write the grant file and each proposal file with an authentica
 - **WHEN** another process copies a signed proposal file under another identifier
 - **THEN** the copy is refused
 
+### Requirement: Agent access while the Mac is locked
+
+The agent page on the Mac SHALL have a setting that lets agents work while the screen is locked. The setting SHALL be off by default, SHALL apply to each grant of the Mac, and SHALL need the owner check of the Mac before it turns on. On a volume that supports file protection, the grant, usage, proposal, import, and operation files SHALL hold the complete protection class while the setting is off, and the complete-until-first-authentication class while it is on. A change of the setting SHALL change the class of the stored files. When a stored file cannot go back to the complete class, the setting SHALL stay on.
+
+#### Scenario: Default protection
+
+- **WHEN** the person did not change the setting and an agent makes a proposal
+- **THEN** the agent files hold the complete protection class
+
+#### Scenario: Setting turns on
+
+- **WHEN** the person turns the setting on and passes the owner check
+- **THEN** the stored agent files and each later file hold the complete-until-first-authentication class
+
+#### Scenario: Setting turns off
+
+- **WHEN** the person turns the setting off
+- **THEN** the stored agent files and each later file hold the complete protection class
+
 ### Requirement: Listed entity identity
 
 The agent SHALL use the canonical identifier for each entity kind.

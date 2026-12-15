@@ -5,6 +5,8 @@ struct NativePersonalGrantFiles: NativePersonalGrants {
     let url: URL
     let seal: NativeAutomationSeal?
 
+    private var locked: NativeAgentLockedAccess { .init(folder: url.deletingLastPathComponent()) }
+
     func read() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path) else { return [] }
         return try coordinated { try stored(at: $0) }
@@ -20,7 +22,7 @@ struct NativePersonalGrantFiles: NativePersonalGrants {
     func recordUse(_ id: UUID, at instant: Date) throws {
         let file = usage(id)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(instant.ISO8601Format().utf8).write(to: file, options: [.atomic, .completeFileProtection])
+        try locked.write(Data(instant.ISO8601Format().utf8), to: file)
         try exclude(file)
     }
 
@@ -63,7 +65,7 @@ struct NativePersonalGrantFiles: NativePersonalGrants {
                 grants = []
             }
             let payload = try JSONEncoder().encode(edit(grants))
-            let save = { (bytes: Data) in try bytes.write(to: file, options: [.atomic, .completeFileProtection]) }
+            let save = { (bytes: Data) in try locked.write(bytes, to: file) }
             if let seal { try seal.replace(payload, as: Self.purpose, write: save) } else { try save(payload) }
             try exclude(file)
         }
