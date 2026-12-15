@@ -9,19 +9,15 @@ import VeyrandiPersistence
 
 @testable import VeyrandiUI
 
-private actor RecognitionGate {
+@MainActor
+private final class RecognitionGate {
+    private let entered = AsyncStream<Void>.makeStream()
     private var held: CheckedContinuation<Void, Never>?
-    private var waiter: CheckedContinuation<Void, Never>?
     func hold() async {
-        await withCheckedContinuation { continuation in
-            held = continuation
-            waiter?.resume(); waiter = nil
-        }
+        entered.continuation.finish()
+        await withCheckedContinuation { held = $0 }
     }
-    func waitUntilHeld() async {
-        if held != nil { return }
-        await withCheckedContinuation { waiter = $0 }
-    }
+    func waitUntilHeld() async { for await _ in entered.stream {} }
     func release() { held?.resume(); held = nil }
 }
 
@@ -164,8 +160,8 @@ struct NativeEntryCaptureLogicTests {
         session.readImage(Data([1]), crop: .full, today: today, locale: locale)
         await gate.waitUntilHeld()
         session.cancel()
-        await gate.release()
-        try await Task.sleep(for: .milliseconds(100))
+        gate.release()
+        await Task.yield()
         #expect(session.phase == .input)
         #expect(session.text.isEmpty)
         #expect(session.image == nil)

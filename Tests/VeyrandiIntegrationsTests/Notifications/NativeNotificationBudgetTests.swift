@@ -260,28 +260,59 @@ private final class OverlapCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var active = 0
     private(set) var peak = 0
+    private(set) var entries = 0
     func enter() {
         lock.withLock {
-            active += 1; peak = max(peak, active)
+            active += 1; entries += 1; peak = max(peak, active)
         }
     }
     func leave() { lock.withLock { active -= 1 } }
 }
 
+private final class HeldRun: Sendable {
+    private let entered = AsyncStream<Void>.makeStream()
+    private let released = AsyncStream<Void>.makeStream()
+    func hold() async {
+        entered.continuation.finish()
+        for await _ in released.stream {}
+    }
+    func untilHeld() async { for await _ in entered.stream {} }
+    func release() { released.continuation.finish() }
+}
+
 extension NativeNotificationBudgetTests {
-    @Test func twoReplacementsStartedTogetherDoNotOverlap() async {
-        let counter = OverlapCounter()
-        await withTaskGroup(of: Void.self) { group in
-            for _ in 0..<3 {
-                group.addTask {
-                    await NativeNotificationGate.shared.run {
-                        counter.enter()
-                        try? await Task.sleep(for: .milliseconds(30))
-                        counter.leave()
-                    }
+    private func startRuns(
+        on gate: isolated NativeNotificationGate, count: Int, counter: OverlapCounter
+    ) -> [Task<Void, Never>] {
+        (0..<count).map { _ in
+            Task.immediate {
+                await gate.run {
+                    counter.enter()
+                    counter.leave()
                 }
             }
         }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func twoReplacementsStartedTogetherDoNotOverlap() async {
+        let gate = NativeNotificationGate()
+        let counter = OverlapCounter()
+        let held = HeldRun()
+        let first = Task {
+            await gate.run {
+                counter.enter()
+                await held.hold()
+                counter.leave()
+            }
+        }
+        await held.untilHeld()
+        let others = await startRuns(on: gate, count: 2, counter: counter)
+        #expect(counter.entries == 1)
+        held.release()
+        await first.value
+        for run in others { await run.value }
+        #expect(counter.entries == 3)
         #expect(counter.peak == 1)
     }
 }

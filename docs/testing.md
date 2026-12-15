@@ -45,6 +45,36 @@ new tests, temporary assertions, or an artificial red/green cycle.
   solely to test trivial wiring. Before removing a test or assertion, identify
   retained coverage for its useful behavior, including failure and boundary cases.
 
+## Time, calendar, time zone, and locale
+
+A package test does not wait for real time. To make two calls overlap, the test
+holds one call in a gate of its test double. It starts the other call with
+`Task.immediate` from a helper whose parameter is `isolated` to the actor under
+test. The call runs on the actor up to its first suspension before the helper
+returns. A gate waits on an `AsyncStream`, which ends when the task is
+cancelled. The test has a `.timeLimit`, so a gate signal that does not come
+fails the test. A wait on a task value or on a continuation in product code does
+not end on cancellation. The `time-in-test` lint of `deslop-please` finds a
+sleep or a read of the real clock in a test.
+
+A test fixes each calendar, time zone, and locale that its expected value
+depends on: `Calendar(identifier: .gregorian)` with a set `timeZone`, a
+`TimeZone` from an identifier, and a `Locale` from an identifier. A
+`FinancialDate` is Gregorian, so a test builds it with a Gregorian calendar,
+never with `Calendar.current`. A test reads a current setting only when it
+checks that the product reads the same setting. To find a test that depends on
+the machine, run the package tests in other settings and compare the failures
+with a normal run:
+
+```bash
+TZ=Pacific/Kiritimati swift test
+TZ=America/Los_Angeles swift test
+```
+
+For the region, run a test bundle through
+`swiftpm-testing-helper` with `-AppleLocale th_TH` or `-AppleLocale ar_SA`; these
+regions use the Buddhist and the Islamic calendar.
+
 ## Simulator signing
 
 Installed-app test lanes use local ad hoc signing (`CODE_SIGN_IDENTITY=-`) and
