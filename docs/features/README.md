@@ -158,7 +158,7 @@ need concrete evidence before activation.
 | F-084 | [Home Screen and Lock Screen widgets](experience/f-084-home-lock-widgets.md) | Keep a selected financial question visible outside the main app. |
 | F-085 | [System entry, queries, and search](experience/f-085-system-entry-search.md) | Expose small approved actions through native system surfaces. |
 | F-086 | [Future Watch companion](experience/f-086-watch-companion.md) | Plan a small wrist-based financial task after the iOS data and interaction contracts are stable. |
-| F-087 | [Native Mac ledger](experience/f-087-mac-companion.md) | Review balances, enter expenses and sync a personal book with iPhone. |
+| F-087 | [Native Mac ledger](experience/f-087-mac-companion.md) | Review, capture and edit records, plan payments, analyze the book and sync with iPhone. |
 | F-088 | [Purchases, entitlements, and Family Sharing](experience/f-088-purchases-entitlements.md) | Make optional paid access understandable without mixing it with financial-data sharing. |
 | F-089 | [Permissions and service status](experience/f-089-permissions-service-status.md) | Show what each optional service needs and let the user control its access. |
 

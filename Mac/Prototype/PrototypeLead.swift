@@ -30,7 +30,7 @@
                 summary.fixedSize(horizontal: true, vertical: false)
                 PrototypeDailyExpenseChart(records: records, hidden: hidden, selectedDay: $selectedDay)
             }
-            .prototypeVeil()
+            .macVeil()
         }
 
         @ViewBuilder private var summary: some View {

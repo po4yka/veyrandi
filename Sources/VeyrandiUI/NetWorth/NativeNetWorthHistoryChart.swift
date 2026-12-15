@@ -119,7 +119,7 @@
 
         var body: some View {
             LumenHem(
-                snapshots: rows.map(NativeNetWorthHistoryText.snapshot), first: first, selection: index, hidden: hidden
+                snapshots: rows.map(LumenHemSnapshot.init), first: first, selection: index, hidden: hidden
             )
             .accessibilityElement()
             .accessibilityLabel(Text.shell("Net worth history"))

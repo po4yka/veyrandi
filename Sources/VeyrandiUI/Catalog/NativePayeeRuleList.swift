@@ -8,6 +8,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var payee: NativeCatalogEditorRoute?
         @State private var rule: RuleRoute?
         var body: some View {
@@ -25,7 +26,7 @@
             Section {
                 ForEach(ledger.book?.catalog.counterparties ?? [], id: \.id) { value in
                     Button {
-                        payee = .init(counterparty: value)
+                        payee = .init(counterparty: value, locale: locale)
                     } label: {
                         HStack {
                             VStack(alignment: .leading) {
@@ -39,7 +40,7 @@
                         "native.payees.item.\(value.id.rawValue.uuidString)")
                 }
                 Button {
-                    payee = .init(counterparty: nil)
+                    payee = .init(counterparty: nil, locale: locale)
                 } label: {
                     Text.shell("Add a payee")
                 }

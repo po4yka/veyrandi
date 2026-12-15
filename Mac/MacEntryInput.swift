@@ -14,22 +14,12 @@ struct MacEntryInput {
         return true
     }
 
-    var source: AccountUnit?
     var account = ""
     var code = Currency.eur.code
     var amount = ""
-    var note = ""
+    var type = AccountType.bank
+    var date = Date()
     var failed = false
-
-    var hasExpenseDraft: Bool { source != nil && (!amount.isEmpty || !note.isEmpty) }
-
-    mutating func beginExpense(from unit: AccountUnit?) {
-        if !hasExpenseDraft { self = MacEntryInput(source: unit) }
-    }
-
-    func availableSource(in units: [AccountUnit]) -> AccountUnit? {
-        units.first { $0.id == source?.id }
-    }
 }
 
 struct MacWindowDrafts {

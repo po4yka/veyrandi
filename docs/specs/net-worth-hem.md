@@ -1,8 +1,9 @@
 ---
 paths:
   - Sources/VeyrandiUI/DesignSystem/LumenHem.swift
-  - Sources/VeyrandiUI/DesignSystem/LumenHemMath.swift
-  - Sources/VeyrandiUI/DesignSystem/LumenHemScene.swift
+  - Sources/VeyrandiPresentation/Charts/LumenHemMath.swift
+  - Sources/VeyrandiPresentation/Charts/LumenHemScene.swift
+  - Sources/VeyrandiPresentation/Charts/LumenHemMark.swift
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Destinations/CapitalRoot.swift
 ---
@@ -10,6 +11,8 @@ paths:
 
 ## Purpose
 The hem is the mark of the net worth history on the Capital root and on the net worth page of Overview. This specification states what the hem shows for each snapshot, its line, its range, its selection, its motion, its hidden form, its accessibility, and what the Capital lead and the light of the Capital root do with it.
+
+The two apps use the same snapshot conversion, scale, rays, gaps and line. The Mac uses the pointer, a table and the keyboard for selection. The touch, light motion and root behavior below apply to iPhone and iPad. See [Mac interface](mac-interface.md) for desktop interaction.
 
 ## Requirements
 

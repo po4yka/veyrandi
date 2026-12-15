@@ -56,7 +56,7 @@ final class MacHistoryReviewTests: XCTestCase {
         XCTAssertTrue(window.staticTexts["Added"].waitForExistence(timeout: 10))
         XCTAssertFalse(approve.exists)
         try confirmHistory("APPROVED", book: book)
-        window.staticTexts["Journal"].click()
+        window.staticTexts["Transactions"].click()
         XCTAssertTrue(window.staticTexts["Grocer"].waitForExistence(timeout: 5))
         XCTAssertTrue(window.staticTexts["Rail"].exists)
         XCTAssertFalse(window.staticTexts["Cafe"].exists)

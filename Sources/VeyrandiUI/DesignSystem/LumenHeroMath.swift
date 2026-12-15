@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiPresentation
 
 enum LumenHeroMood: Hashable, Sendable {
     case surplus
@@ -43,7 +44,7 @@ enum LumenHeroBand {
 }
 
 enum LumenHeroThreads {
-    static let count = 24
+    static let count = LumenSpectrumShares.count
 
     static func speed(pace: Double) -> Double {
         0.55 + 0.9 * min(1.5, max(0, pace))
@@ -58,23 +59,7 @@ enum LumenHeroThreads {
     }
 
     static func split(_ fractions: [Double], into threads: Int, least: Int = 0) -> [Int] {
-        let parts = fractions.map { max(0, $0) }
-        let total = parts.reduce(0, +)
-        guard total > 0, total.isFinite, threads > 0 else { return parts.map { _ in 0 } }
-        let shares = parts.map { $0 / total * Double(threads) }
-        var counts = shares.map { Int($0) }
-        let left = shares.indices.map { shares[$0] - Double(counts[$0]) }
-        let order = shares.indices.sorted { left[$0] != left[$1] ? left[$0] > left[$1] : $0 < $1 }
-        for index in order.prefix(max(threads - counts.reduce(0, +), 0)) { counts[index] += 1 }
-        for index in counts.indices where parts[index] > 0 {
-            while counts[index] < least {
-                guard let donor = counts.indices.max(by: { counts[$0] < counts[$1] }), counts[donor] > least
-                else { return counts }
-                counts[donor] -= 1
-                counts[index] += 1
-            }
-        }
-        return counts
+        LumenSpectrumShares.split(fractions, into: threads, least: least)
     }
 
     static func ease(_ value: CGFloat) -> CGFloat {

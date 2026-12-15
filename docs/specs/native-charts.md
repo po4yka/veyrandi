@@ -13,6 +13,7 @@ paths:
   - Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
+  - Sources/VeyrandiPresentation/Charts/NativeChartStyle.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartValue.swift
 ---
 # native-charts Specification

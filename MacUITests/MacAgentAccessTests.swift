@@ -32,7 +32,7 @@ final class MacAgentAccessTests: XCTestCase {
         let window = openBook(app, book: book)
         let token = makeEditGrant(in: window, app: app)
         window.buttons["Done"].click()
-        window.staticTexts["Journal"].click()
+        window.staticTexts["Transactions"].click()
         let close = try handOff(token, book: book, marker: "HANDOFF")
         defer { close() }
         XCTAssertTrue(window.staticTexts["Agent expense"].waitForExistence(timeout: 120))
@@ -56,7 +56,7 @@ final class MacAgentAccessTests: XCTestCase {
         app.menuBars.menuBarItems["File"].click()
         app.menuItems["New Veyrandi Window"].click()
         let reopened = app.windows.firstMatch
-        reopened.staticTexts["Journal"].click()
+        reopened.staticTexts["Transactions"].click()
         XCTAssertTrue(reopened.staticTexts["Agent expense"].waitForExistence(timeout: 10))
         revokeGrant(in: reopened)
     }
@@ -71,7 +71,7 @@ final class MacAgentAccessTests: XCTestCase {
         window.buttons["Done"].click()
         saveExpense(in: window, note: "77")
         selectBook("Personal", in: window)
-        XCTAssertTrue(window.staticTexts["No expenses"].waitForExistence(timeout: 12))
+        XCTAssertTrue(window.staticTexts["No transactions"].waitForExistence(timeout: 12))
         XCTAssertFalse(window.staticTexts["77"].exists)
         window.buttons["Hide book"].click()
         XCTAssertTrue(window.buttons["Show book"].waitForExistence(timeout: 5))
@@ -80,7 +80,7 @@ final class MacAgentAccessTests: XCTestCase {
         XCTAssertTrue(window.buttons["Show book"].exists)
         attach(window, name: "Hidden Mac window after an agent read of the other book")
         window.buttons["Show book"].click()
-        XCTAssertTrue(window.staticTexts["No expenses"].waitForExistence(timeout: 5))
+        XCTAssertTrue(window.staticTexts["No transactions"].waitForExistence(timeout: 5))
         XCTAssertFalse(window.staticTexts["Agent expense"].exists)
         selectBook("Second book", in: window)
         XCTAssertTrue(window.staticTexts["Agent expense"].waitForExistence(timeout: 12))
@@ -115,8 +115,12 @@ final class MacAgentAccessTests: XCTestCase {
         approve.click()
         XCTAssertTrue(window.staticTexts["Approved"].waitForExistence(timeout: 10))
         window.staticTexts["Overview"].click()
-        XCTAssertTrue(window.staticTexts["First cash"].waitForExistence(timeout: 5))
+        let account = window.descendants(matching: .any).matching(identifier: "overviewAccount").element
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        XCTAssertTrue(account.isEnabled)
+        XCTAssertEqual(account.title.isEmpty ? account.label : account.title, "First cash")
         let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 5))
         XCTAssertTrue(text(balance).contains("15.00"))
         revokeGrant(in: window)
     }
@@ -165,7 +169,7 @@ final class MacAgentAccessTests: XCTestCase {
         XCTAssertFalse(approvals.firstMatch.exists)
         XCTAssertFalse(window.buttons.matching(identifier: "reviewReject").firstMatch.exists)
         attach(window, name: "Mac review after each resolution and a revocation")
-        window.staticTexts["Journal"].click()
+        window.staticTexts["Transactions"].click()
         for record in ["Lunch 1", "Lunch 2", "Lunch 3", "78"] {
             XCTAssertTrue(window.staticTexts[record].waitForExistence(timeout: 5))
         }
@@ -177,7 +181,7 @@ final class MacAgentAccessTests: XCTestCase {
 
 extension MacAgentAccessTests {
     private func saveExpense(in window: XCUIElement, note: String) {
-        window.buttons["New expense"].click()
+        window.buttons["Add"].click()
         let amount = window.textFields["amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         amount.click()
@@ -203,7 +207,6 @@ extension MacAgentAccessTests {
     }
 
     private func selectBook(_ name: String, in window: XCUIElement) {
-        window.buttons["iCloud sync"].click()
         let picker = window.popUpButtons["bookPicker"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.click()
@@ -211,7 +214,6 @@ extension MacAgentAccessTests {
         let selected = window.popUpButtons.matching(
             NSPredicate(format: "identifier == %@ AND value == %@ AND enabled == YES", "bookPicker", name))
         XCTAssertTrue(selected.firstMatch.waitForExistence(timeout: 10))
-        window.buttons["Done"].click()
     }
 
     private func queueFault(_ action: String, book: String) throws {

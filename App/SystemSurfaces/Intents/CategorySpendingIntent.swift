@@ -46,7 +46,7 @@ struct CategorySpendingQuery: EntityQuery {
     }
 
     private static func categories() -> [CategorySpendingEntity] {
-        guard case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read())
+        guard case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceIntentAnswer.snapshot)
         else { return [] }
         if snapshot.amountsHidden { return FinanceEntityCatalog.items(.category).map(CategorySpendingEntity.init) }
         return (content.cashFlow?.categories ?? []).map(CategorySpendingEntity.init)
@@ -68,7 +68,7 @@ struct CategorySpendingIntent: AppIntent {
         let categoryID = category.id == CategorySpendingEntity.uncategorized ? nil : UUID(uuidString: category.id)
         let name = category.name ?? String(localized: LocalizedStringResource("Uncategorized", table: "AppIntents"))
         let kind = SystemSurfaceSnippetView.Kind.categorySpending(categoryID: categoryID, name: name)
-        let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceSnapshotReader.read(), for: kind)
+        let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceIntentAnswer.snapshot, for: kind)
         return .result(
             dialog: dialog(snapshot),
             view: SystemSurfaceSnippetView(snapshot: snapshot, kind: kind))

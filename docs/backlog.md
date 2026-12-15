@@ -60,68 +60,6 @@ The owner decided on 2026-12-14 that the Mac app gets its own interface with the
 
 Decision to keep: Mac views stay in the Mac target and never import VeyrandiUI; the shared module VeyrandiPresentation holds the identity elements and the book session, Undo uses the undo manager of the window, and the Mac keeps DomainTimeZone for the day of a record.
 
-The requirements "Native Mac local ledger", "Mac ledger audit guarantees", and "Mac financial date display" of app-shell stay as they are, except that they name the Transactions table and the record detail in place of the journal. That wording change is part of this work; the rest of the requirements are unchanged. The texts below are the changed requirements with the new wording.
-
-### Requirement: Shared identity elements have one implementation
-Target spec: mac-interface
-
-The Mac app and the iPhone and iPad app SHALL take the color tokens, the Geist fonts, the amount text, the category marks, the light, and the veil from one shared module. Neither app SHALL hold its own copy of one of them.
-
-#### Scenario: Same amount text
-
-- **WHEN** both apps show the same amount of money in the same locale
-- **THEN** both show the same characters: the sign, the group separators, each minor unit of the currency, and the currency symbol or code
-
-#### Scenario: Hidden amount
-
-- **WHEN** Hide amounts is on
-- **THEN** the amount text of both apps shows the same mask and says that amounts are hidden
-
-#### Scenario: One token source
-
-- **WHEN** a color token changes in the token source
-- **THEN** both apps show the new color with no second edit
-
-### Requirement: One book session for both apps
-Target spec: mac-interface
-
-The Mac app SHALL read and commit records through the same book session as the iPhone and iPad app. A record that one app rejects SHALL be rejected by the other with the same reason.
-
-#### Scenario: Invalid record
-
-- **WHEN** a person enters a record on the Mac that the iPhone app rejects, such as an amount with more digits than the currency permits
-- **THEN** the Mac app prevents the save, shows the reason at the field, and keeps the accepted book intact
-
-#### Scenario: Draft survives an interruption
-
-- **WHEN** a person types a record and the app stops before the save
-- **THEN** the draft is available after the app starts again
-
-### Requirement: Book window structure
-Target spec: mac-interface
-
-A book window SHALL have a sidebar, a content area, and an inspector. The sidebar SHALL list each destination that has a Mac page, in the iPhone order and with the iPhone names and symbols, and Review in a separate group. A destination with no Mac page SHALL NOT show. The app SHALL open on Overview.
-
-#### Scenario: English launch
-
-- **WHEN** the Mac app opens a book in English and has the pages of this change
-- **THEN** the sidebar shows Overview and Transactions in that order, then Review, and Overview is selected
-
-#### Scenario: Russian launch
-
-- **WHEN** the Mac app opens a book in Russian
-- **THEN** the sidebar shows Обзор and Операции
-
-#### Scenario: Review count
-
-- **WHEN** agent proposals wait for the person
-- **THEN** the Review item shows their count
-
-#### Scenario: Space menu
-
-- **WHEN** this Mac has more than one book
-- **THEN** the header of the sidebar lists the books with the selected one, and a selection opens that book in the window
-
 ### Requirement: Window state is independent and restored
 Target spec: mac-interface
 
@@ -136,171 +74,6 @@ Each window SHALL keep its own sidebar selection, table selection, sort order, s
 
 - **WHEN** a person selects Transactions, quits the app, and opens it again
 - **THEN** the window shows Transactions
-
-### Requirement: Menu bar holds each command
-Target spec: mac-interface
-
-Each command of the Mac app SHALL be in the menu bar. A command that cannot run SHALL be dimmed and stay in its place. A context menu SHALL hold only commands that the menu bar also holds. Add, Search, Settings, and Go to SHALL have the names and the shortcuts of the iPad commands.
-
-#### Scenario: Add from the keyboard
-
-- **WHEN** a person presses Command-N in a book window
-- **THEN** the entry form opens in that window with the cursor in the amount field
-
-#### Scenario: Command that cannot run
-
-- **WHEN** no record is selected
-- **THEN** Move to Trash is dimmed in the menu bar
-
-#### Scenario: Go to a destination
-
-- **WHEN** a person presses Command-2
-- **THEN** the window shows Transactions
-
-#### Scenario: Space that the person cannot change
-
-- **WHEN** the person has read access only to the open space
-- **THEN** Add, Edit, and Move to Trash are dimmed, and no entry form opens
-
-### Requirement: Transactions table
-Target spec: mac-interface
-
-Transactions SHALL show records in a table with at least a date, a payee or note, a category, an account, and an amount. A person SHALL be able to sort by a column, search, and select more than one record. With the sort by date, records SHALL be in groups by day. A category SHALL show its icon and its name with its color.
-
-#### Scenario: Sort by date
-
-- **WHEN** a person reverses the sort by date
-- **THEN** the order of the days reverses and each record stays in its day
-
-#### Scenario: Sort by another column
-
-- **WHEN** a person sorts by category
-- **THEN** the table is one list in category order with no day groups, and each row shows its date
-
-#### Scenario: Search
-
-- **WHEN** a person types a payee in the search field
-- **THEN** the table shows only the records that match, and the result count is available to VoiceOver
-
-#### Scenario: No result
-
-- **WHEN** a search matches no record
-- **THEN** the content area shows the empty result state with a command that clears the search
-
-#### Scenario: Select a day
-
-- **WHEN** a person selects a day on the day line above the table
-- **THEN** the table shows the records of that day only
-
-### Requirement: Commands for a selection of records
-Target spec: mac-interface
-
-A selection of more than one record SHALL offer the batch commands of iPhone Transactions: change the selected records, move them to Trash, and export them. A command that changes records SHALL show the review of the same command on iPhone, with the number of records, before it applies.
-
-#### Scenario: Move three records to Trash
-
-- **WHEN** a person selects three records and confirms Move to Trash
-- **THEN** the table shows none of the three, and Trash holds the three
-
-#### Scenario: Cancel
-
-- **WHEN** the person cancels the review
-- **THEN** no record changes
-
-#### Scenario: Export a selection
-
-- **WHEN** a person selects two records and exports them
-- **THEN** the file holds the two records with their exact amounts and currencies, and the book does not change
-
-### Requirement: Inspector shows and edits the selection
-Target spec: mac-interface
-
-The inspector SHALL show the detail of the one selected record. Edit SHALL change that detail into a form in the same place. With no selection or with more than one selected record, the inspector SHALL show no record detail.
-
-#### Scenario: Select a record
-
-- **WHEN** a person selects one record in the table
-- **THEN** the inspector shows its amount, type, account, category, date, and note
-
-#### Scenario: Edit a record
-
-- **WHEN** a person edits the amount of the selected record and saves
-- **THEN** the row and each total of the window show the new amount
-
-### Requirement: Record entry in the window
-Target spec: mac-interface
-
-The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book window that has the focus. Return SHALL save, Command-Return SHALL save and start the next record of the same type, and Escape SHALL cancel. A cancel with typed input SHALL ask Keep editing or Discard. A change of selection SHALL NOT discard a draft.
-
-#### Scenario: Save an income
-
-- **WHEN** a person adds an income of EUR 500.00 to an account with EUR 100.00
-- **THEN** the account balance is EUR 600.00 and the table shows the income
-
-#### Scenario: Transfer between accounts
-
-- **WHEN** a person transfers EUR 40.00 from one EUR account to another
-- **THEN** the first balance goes down by EUR 40.00, the second goes up by EUR 40.00, and the total of both stays the same
-
-#### Scenario: Save and start the next record
-
-- **WHEN** a person types a valid expense and presses Command-Return
-- **THEN** the expense is in the table, and the form is empty with Expense selected and the cursor in the amount field
-
-#### Scenario: Cancel with input
-
-- **WHEN** a person types an amount and presses Escape
-- **THEN** the app asks Keep editing or Discard, and Keep editing returns to the form with the amount
-
-#### Scenario: Selection changes during entry
-
-- **WHEN** a person types an amount and then selects another sidebar item
-- **THEN** the draft stays available with the typed amount
-
-### Requirement: Undo and Redo for record changes
-Target spec: mac-interface
-
-Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person made to records in the window, and Edit › Redo SHALL apply it again. Undo of an add SHALL move the record to Trash. A command for a selection SHALL be one step. When a record of the step changed after the step, Undo SHALL change nothing and say so.
-
-#### Scenario: Undo a move to Trash
-
-- **WHEN** a person moves a record to Trash and selects Undo
-- **THEN** the record is in the table again with its amount, and each total is as before
-
-#### Scenario: Undo a command for a selection
-
-- **WHEN** a person moves three records to Trash in one command and selects Undo once
-- **THEN** the three records are in the table again
-
-#### Scenario: Record changed in another window
-
-- **WHEN** a person edits a record, the same record changes in another window, and the person selects Undo in the first window
-- **THEN** the record keeps the later change, and the app says that nothing was undone
-
-#### Scenario: Nothing to undo
-
-- **WHEN** the person made no record change in the window
-- **THEN** Undo is dimmed
-
-### Requirement: Settings window
-Target spec: mac-interface
-
-The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
-
-#### Scenario: Open Settings
-
-- **WHEN** a person presses Command-Comma
-- **THEN** the Settings window opens, and no book window shows a sheet
-
-#### Scenario: Setting that is absent on the Mac
-
-- **WHEN** the person opens the appearance settings
-- **THEN** the window shows no haptics switch and no app icon choice
-
-#### Scenario: Sync state in the toolbar
-
-- **WHEN** a person selects the sync state in the toolbar of a book window
-- **THEN** the Settings window shows Sync and backup
 
 ### Requirement: Surface layers in a Mac window
 Target spec: mac-interface
@@ -327,46 +100,6 @@ Each control of a book window and of the Settings window SHALL be reachable with
 - **WHEN** a person uses the keyboard only
 - **THEN** the person can add, edit, and move a record to Trash, and can open Settings
 
-### Requirement: Hide amounts and the cover of the book
-Target spec: mac-interface
-
-Hide amounts SHALL mask each amount and total in each window of the app and SHALL start as shown at each launch. In hidden mode the table SHALL NOT offer a sort by amount. The cover of the book SHALL stay a separate control with its owner check and SHALL cover each window that shows data of the book, the Settings window included.
-
-#### Scenario: Two windows in hidden mode
-
-- **WHEN** a person turns on Hide amounts in one window
-- **THEN** each window masks its amounts
-
-#### Scenario: Sort by amount
-
-- **WHEN** Hide amounts is on
-- **THEN** the amount column offers no sort
-
-#### Scenario: Relaunch
-
-- **WHEN** a person turns on Hide amounts and starts the app again
-- **THEN** amounts show, and a book that the person hid with Hide book stays hidden
-
-#### Scenario: Hidden book with Settings open
-
-- **WHEN** a person hides the book while the Settings window shows the devices of the book
-- **THEN** the Settings window shows no data of the book until the owner check passes
-
-### Requirement: Review and history import keep their entries
-Target spec: mac-interface
-
-The Review item SHALL show the proposal queue and the entry to history import. A book with accounts and no record SHALL show the history import offer on Overview. Agent access in the Settings window SHALL be the page where the person makes and revokes a grant.
-
-#### Scenario: Book with accounts and no record
-
-- **WHEN** the person saved the first account and the book holds no record
-- **THEN** Overview offers history import
-
-#### Scenario: Book with records
-
-- **WHEN** the book holds records
-- **THEN** Overview shows no offer, and Review holds the entry to history import
-
 ### Requirement: Complete English and Russian text on the Mac
 Target spec: mac-interface
 
@@ -382,93 +115,19 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 - **WHEN** a command exists on iPad and on the Mac, such as Add or Search
 - **THEN** both apps use the same English name and the same Russian name for it
 
-### Requirement: Native Mac local ledger
-Target spec: app-shell
-
-The native macOS app SHALL support a local account with a chosen currency and opening balance, dated account balances, and the record table of Transactions. It SHALL commit valid records with the same financial rules as iOS and use the accepted data after relaunch.
-
-#### Scenario: Local expense survives relaunch
-- **WHEN** a user opens a new book with EUR 100 and saves an expense of EUR 12.34
-- **THEN** the overview shows EUR 87.66 and Transactions contains one expense after relaunch
-
-#### Scenario: Invalid expense
-- **WHEN** the user enters zero, a negative expense or more digits than the currency permits
-- **THEN** the app prevents the save and keeps the accepted book intact
-
-### Requirement: Mac ledger audit guarantees
-Target spec: app-shell
-
-The native Mac app SHALL preserve the selected expense source during a book refresh, display the complete expense in each original currency and refresh a reopened window. It SHALL accept system time zones, resume polling after Low Power Mode and keep grant tokens out of commands that enter shell history.
-
-#### Scenario: Archived source
-
-- **WHEN** the source of an open expense draft becomes unavailable
-- **THEN** saving requires an explicit source choice
-
-#### Scenario: Split payment
-
-- **WHEN** one expense uses two accounts
-- **THEN** its row in Transactions shows the complete expense amount
-
-#### Scenario: Reopen after an external write
-
-- **WHEN** the person opens a window after an external edit with all windows closed
-- **THEN** the window shows the current balance
-
-#### Scenario: System time zone alias
-
-- **WHEN** the device uses a valid time zone alias
-- **THEN** the person can record a dated expense
-
-#### Scenario: Resume polling
-
-- **WHEN** Low Power Mode ends in an active synced book
-- **THEN** periodic polling resumes
-
-#### Scenario: Connect an agent
-
-- **WHEN** the person copies a connection command
-- **THEN** the command contains no grant token and accepts it separately
-
-### Requirement: Mac financial date display
-Target spec: app-shell
-
-The Mac Transactions table, the record detail, and the agent proposal review SHALL display the stored financial day in the selected display locale and calendar, including when the device time zone skipped that day.
-
-#### Scenario: Skipped local day
-
-- **WHEN** a person in Pacific/Apia views a financial record dated December 30, 2011
-- **THEN** each of these surfaces displays the calendar date of that record
-
-#### Scenario: Review a proposal created between whole seconds
-
-- **WHEN** a valid proposal contains a timestamp with fractional seconds
-- **THEN** the Mac review shows its record and permits approval while its basis remains valid
-
 ### Open tasks
 - Measure the light and the veil in a large Mac window: text contrast over a table and the frame time while a table scrolls.
 - List for each catalog feature whether the Mac app has it, and get the owner to confirm the list.
 - Move the motion tokens into VeyrandiPresentation. The color sets, Geist, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
-- Show amounts on the Mac with LumenMoneyText in place of the own format of MacLedgerWindow, so that the requirement "Shared identity elements have one implementation" is met and can go to mac-interface.
-- Move the book session into the shared module and replace the reading and committing of MacLedger and MacEntrySession with it. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
+- Verify the shared book session in both apps. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
 - Run the complete iOS snapshot comparison after the move of the light and the veil to VeyrandiPresentation; it must show no difference.
-- Build the sidebar, content area, and inspector with Overview, Transactions, and Review, and the space menu. Keep the Overview content, the history import offer, and the Review pages. Restore the window state.
-- Build the menu bar with each command and its dimmed state, and the toolbar. Add takes Command-N and New Window moves to Option-Command-N.
-- Build the Settings window with Sync and backup and Agent access, covered by the book cover.
-- Update the documents that name the current shortcuts, Journal, or the panels: README.md, docs/testing.md, F-087, the application structure document, the feature coverage map, and the macos-readiness skill.
-- Build the Transactions table with its columns, day groups for the sort by date, sorting, search, and the day line, replacing Journal.
-- Build the record detail and the edit form in the inspector.
-- Build the entry of Expense, Income, Transfer, and Refund with the keyboard rules and the draft.
-- Build the commands for a selection, with their reviews, and Trash.
-- Connect Undo and Redo to the undo manager of the window.
-- Apply Hide amounts to each window, reset it at launch, and remove the sort by amount in hidden mode.
-- Dim the commands that change the book in a space that the person cannot change.
+- Check the menu, keyboard shortcuts and disabled commands with a read-only space and two book windows.
 - Review each Mac screen in the running app in light and dark appearance, with Reduce Transparency, Increase Contrast, and Reduce Motion, in English and Russian, and with the keyboard only.
 - Check the Mac string catalog for a missing Russian string and for a name that differs from the iOS name.
 
 ## Build the Mac Overview page
 
-This is step 5 of the order of work in DESIGN.md section 17 (docs/design/spec/17-mac.md). It starts after the section "Give the Mac app a native window, menus, and Transactions": it needs the shared module, the book window, and the owner selection of the prototype. The current Mac Overview shows only the balance of one account.
+The Mac Overview uses the shared report, the summary, the block settings and the tile layout. Step 5 still needs comparison on the same book at each supported width.
 
 ### Requirement: Mac Overview shows the iPhone blocks
 Target spec: mac-interface
@@ -485,21 +144,6 @@ The Mac Overview SHALL show the summary sentence and the blocks of DESIGN.md sec
 - **WHEN** the person makes the window wider than the readable width of one column
 - **THEN** the page adds a column, and no block or line of text becomes wider than its readable width
 
-### Requirement: Chart value on hover
-Target spec: mac-interface
-
-A pointer over a chart mark SHALL show the value of that mark in the place where a touch selection shows it on iPhone. A click SHALL keep the selection. The keyboard SHALL reach the same selection.
-
-#### Scenario: Hover a cash flow bar
-
-- **WHEN** the pointer is over a bar of the cash flow chart
-- **THEN** the chart shows the period and the amount of that bar, and hides them when the pointer leaves, unless a click kept the selection
-
-#### Scenario: Hidden amounts
-
-- **WHEN** Hide amounts is on and the pointer is over a chart mark
-- **THEN** the value shows the mask of the amount text
-
 ### Requirement: Light of the Mac Overview
 Target spec: mac-interface
 
@@ -511,37 +155,13 @@ The Mac Overview SHALL show the mood of the light that the iPhone Overview shows
 - **THEN** the Mac Overview shows the same mood for that state
 
 ### Open tasks
-- Move the chart marks, the category marks, and the cash flow chart into the shared module. The iOS snapshot comparison must show no difference.
-- Move the presentation of the summary sentence and of the block values into the shared module, with no UIKit dependency.
-- Build the Mac Overview page in the Mac target with the column rules of section 11, and remove the single account balance page.
-- Add the hover and click selection of chart marks, with a keyboard route.
-- Get the owner decision whether block configuration (F-079) comes to the Mac in this step.
-- Add a desktop UI test for the Overview content and run the design review in light and dark appearance, with the accessibility settings of the layers, in English and Russian.
-- Update F-087, the feature coverage map, and the stage boundary of section 17.
+- Compare the summary, order and values on both platforms with the same input. Include empty, masked and incomplete reports.
+- Check the widths in section 11 and chart selection by pointer and keyboard. Compare light and dark appearance in English and Russian with the accessibility settings of the layers.
+- Check the iOS snapshot comparison after the move of chart geometry and marks to the shared module.
 
 ## Build the Mac Planning, Capital, and Analytics pages
 
-This is step 6 of the order of work in DESIGN.md section 17. Each destination is a separate batch of work, in the order that the owner selects. The proposed order is Analytics, Planning, then Capital, because large charts and comparisons gain the most from a large window. The catalog feature list of the Mac (an open task of the window section) sets which features each page has.
-
-### Requirement: A destination shows when its page exists
-Target spec: mac-interface
-
-The sidebar SHALL show Planning, Capital, or Analytics only when the Mac app has its page, at its place in the order of DESIGN.md section 3. Its shortcut from Command-1 to Command-5 SHALL open it.
-
-#### Scenario: Analytics page added
-
-- **WHEN** the Mac app has the Analytics page and no Planning or Capital page
-- **THEN** the sidebar shows Overview, Transactions, and Analytics in that order, and Command-5 opens Analytics
-
-### Requirement: Lists are tables with the detail in the inspector
-Target spec: mac-interface
-
-The lists of a destination, such as budgets, subscriptions, recurring payments, goals, accounts, investments, and debts, SHALL be tables with sorting. The selected item SHALL show its detail in the inspector, and Edit SHALL change that detail into its form in the same place.
-
-#### Scenario: Select a subscription
-
-- **WHEN** the person selects a subscription in the Planning table
-- **THEN** the inspector shows its detail with the same values as the iPhone detail page
+Planning, Capital and Analytics use native tables and the shared financial services. Step 6 still needs a comparison of equivalent reports and coverage of the remaining analysis paths.
 
 ### Requirement: Same figures as iPhone
 Target spec: mac-interface
@@ -564,53 +184,19 @@ Analytics SHALL offer Ask AI with the consent, the data paths, and the processin
 - **THEN** the Mac app shows the consent step first and sends no book data
 
 ### Open tasks
-- Get the owner decision on the order of the three destinations.
-- For each destination: move the presentation that has no UIKit dependency from VeyrandiUI into the shared module, build the page in the Mac target, add the shortcut and the menu commands, add a desktop UI test for its main path, and run the design review.
-- Compose the AI and analysis services for the Mac target; today NativeAIComposition and NativeAnalysisComposition are in the iOS target.
-- Show the chart and table alternatives of DESIGN.md section 11 on each page.
-- Update F-087, the feature coverage map, and the stage boundary of section 17 after each destination.
+- Check that each editor fits its inspector. Move the remaining position editors from sheets to the inspector when all fields fit.
+- Compare debt balances, net worth, period totals, cash flow and the chart alternatives for the same space, dates, currencies and filters.
+- Check local analysis on a Mac with the model available. Check each additional provider against the same disclosure and consent requirements before enabling it.
 
 ## Bring capture and system surfaces to the Mac
 
-This is step 7 of the order of work in DESIGN.md section 17. It starts after the Transactions table exists, because each capture route ends in the review of records.
-
-### Requirement: Import and export with Mac commands
-Target spec: mac-interface
-
-File › Import a bank file (Shift-Command-I) and a file dropped on a book window SHALL open the file import review of F-024. File › Export records (Shift-Command-E) SHALL export the selected records, or all records of the period when no record is selected, in the formats of F-025.
-
-#### Scenario: Drop a bank file
-
-- **WHEN** the person drops a supported bank file on a book window
-- **THEN** the Mac app opens the import review and changes no record before the person approves it
-
-### Requirement: Capture from a file
-Target spec: mac-interface
-
-A receipt image or a document file that the person opens or drops SHALL become an editable draft for review, with the extraction rules of F-015 and F-016. Extraction SHALL run on the device.
-
-#### Scenario: Receipt image
-
-- **WHEN** the person drops a receipt image on the entry form
-- **THEN** the form shows a draft with the amount, the date, and the payee that it found, and saves nothing before the person saves it
-
-### Requirement: Menu bar summary respects privacy
-Target spec: mac-interface
-
-The menu bar summary SHALL show the same summary figures as the Overview. It SHALL show the mask when Hide amounts is on, and it SHALL show no book data while the cover of the book is on.
-
-#### Scenario: Covered book
-
-- **WHEN** the cover of the book is on
-- **THEN** the menu bar summary shows no amount and no name from the book
+The Mac can capture images, PDFs and text. The menu bar, widgets, Shortcuts and Spotlight need system checks outside the app window.
 
 ### Open tasks
-- Check which VisionKit and Vision APIs for document and receipt extraction exist on macOS 26, and record the result in docs/apple-platform-research.md.
-- Build the import and export commands and the drop target of the book window.
-- Build the menu bar summary with MenuBarExtra and a setting to turn it off.
-- Bring the widgets of DESIGN.md section 16 to the Mac with the code of the Widgets target, the App Intents of the system surfaces, and Spotlight indexing (F-085) that excludes private books.
-- Review usage descriptions, entitlements, and PrivacyInfo.xcprivacy of the Mac target for each new route.
-- Update F-087, the feature coverage map, and the stage boundary of section 17.
+- Add spreadsheet, structured bank and plain text formats of F-025 when the shared exporters are available. Keep the selected records or use the filtered period when no record is selected.
+- Check file drop, the menu bar summary, amount masking and the app cover on a Mac desktop.
+- Verify all six widget families, Shortcuts, app links, and removal from Spotlight in a build with the app group. Check that a change of book or access removes stale information.
+- Check usage descriptions, entitlements and PrivacyInfo.xcprivacy for each new route.
 
 ## Verify the Planning reserve on the Simulator
 

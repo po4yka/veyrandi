@@ -98,4 +98,19 @@ struct NativeLongevityBoundaryTests {
         }
         #expect(offenders.isEmpty, "The life-time profile stays on the device: \(offenders.sorted())")
     }
+
+    @Test func macProfileIsOnlyAvailableToItsLocalViews() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../..").standardized
+        let composition = try String(
+            contentsOf: root.appending(path: "App/NativeMacLifeTimeComposition.swift"), encoding: .utf8)
+        let ledger = try String(contentsOf: root.appending(path: "Mac/MacLedger.swift"), encoding: .utf8)
+        #expect(composition.contains("fileprivate private(set) var session: NativeLongevitySession?"))
+        #expect(!ledger.contains("MacTimeDisplay"))
+        for sink in [
+            "MacLedger", "SystemSurface", "NativeAnalysis", "WidgetCenter", "NativeSync", "URLSession",
+            "NativeFailureLog",
+        ] {
+            #expect(!composition.contains(sink))
+        }
+    }
 }

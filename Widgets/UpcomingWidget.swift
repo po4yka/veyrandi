@@ -11,7 +11,11 @@ struct UpcomingWidget: Widget {
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Upcoming")))
         .description(Text(verbatim: SystemSurfaceText.current("Planned payments in the next 14 days.")))
-        .supportedFamilies([.systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
+        #if os(macOS)
+            .supportedFamilies([.systemMedium, .systemLarge])
+        #else
+            .supportedFamilies([.systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
+        #endif
     }
 }
 
@@ -25,11 +29,13 @@ struct UpcomingView: View {
     var body: some View {
         Group {
             if page.isAccessory {
-                if let week = SystemSurfaceDisplay.itemsThisWeek(upcoming, on: page.day, firstWeekday: 2) {
-                    UpcomingAccessoryView(page: page, week: week)
-                } else {
-                    SurfaceEmpty(page: page, block: .upcoming, title: text("Open Veyrandi to update"))
-                }
+                #if os(iOS)
+                    if let week = SystemSurfaceDisplay.itemsThisWeek(upcoming, on: page.day, firstWeekday: 2) {
+                        UpcomingAccessoryView(page: page, week: week)
+                    } else {
+                        SurfaceEmpty(page: page, block: .upcoming, title: text("Open Veyrandi to update"))
+                    }
+                #endif
             } else if items.isEmpty && !upcoming.coversNext14Days(on: page.day) {
                 SurfaceEmpty(page: page, block: .upcoming, title: text("Open Veyrandi to update"))
             } else if items.isEmpty {
@@ -130,68 +136,71 @@ struct UpcomingLines {
     }
 }
 
-struct UpcomingAccessoryView: View {
-    let page: SurfacePage
+#if os(iOS)
+    struct UpcomingAccessoryView: View {
+        let page: SurfacePage
 
-    private var text: SystemSurfaceText { page.text }
-    let week: [SystemSurfaceUpcoming.Item]
-    private var next: SystemSurfaceUpcoming.Item? {
-        SystemSurfaceDisplay.items(page.content.upcoming, on: page.day).first
-    }
-    private var weekPhrase: String { text("\(week.count) planned this week") }
-
-    var body: some View {
-        Group {
-            if page.family == .accessoryCircular {
-                VStack(spacing: 0) {
-                    Image(systemName: "calendar.badge.clock").font(.caption)
-                    Text(verbatim: week.count.formatted(.number.locale(text.locale))).font(.title2.weight(.semibold))
-                }
-                .widgetAccentable()
-            } else {
-                rectangular
-            }
+        private var text: SystemSurfaceText { page.text }
+        let week: [SystemSurfaceUpcoming.Item]
+        private var next: SystemSurfaceUpcoming.Item? {
+            SystemSurfaceDisplay.items(page.content.upcoming, on: page.day).first
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: page.spoken(label)))
-    }
+        private var weekPhrase: String { text("\(week.count) planned this week") }
 
-    private var rectangular: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Label {
-                Text(verbatim: SurfaceBlock.upcoming.name(text))
-            } icon: {
-                Image(systemName: "calendar.badge.clock")
-            }
-            .font(.headline)
-            if page.disclosure == .shown, let next {
-                HStack(spacing: 4) {
-                    Text(verbatim: next.title).lineLimit(1)
-                    Spacer(minLength: 2)
-                    if let amount = next.amount {
-                        Text(verbatim: text.money(amount, precision: .whole)).fixedSize()
+        var body: some View {
+            Group {
+                if page.family == .accessoryCircular {
+                    VStack(spacing: 0) {
+                        Image(systemName: "calendar.badge.clock").font(.caption)
+                        Text(verbatim: week.count.formatted(.number.locale(text.locale))).font(
+                            .title2.weight(.semibold))
                     }
+                    .widgetAccentable()
+                } else {
+                    rectangular
                 }
-                .privacySensitive(page.isSensitive)
-                Text(verbatim: text.weekdayDayMonth(next.date))
-            } else {
-                Text(verbatim: weekPhrase)
-                if let next { Text(verbatim: text("Next: \(text.weekdayDayMonth(next.date))")) }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: page.spoken(label)))
         }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 
-    private var label: String {
-        let name = SurfaceBlock.upcoming.name(text)
-        if page.family == .accessoryCircular { return text("\(name), \(weekPhrase)") }
-        guard let next else { return text("\(name), \(weekPhrase)") }
-        let dayPhrase = text.spokenDay(next.date)
-        if page.disclosure == .shown {
-            let value = next.amount.map { text.spoken($0) } ?? text("not available")
-            return text("\(name): \(next.title), \(dayPhrase), \(value)")
+        private var rectangular: some View {
+            VStack(alignment: .leading, spacing: 1) {
+                Label {
+                    Text(verbatim: SurfaceBlock.upcoming.name(text))
+                } icon: {
+                    Image(systemName: "calendar.badge.clock")
+                }
+                .font(.headline)
+                if page.disclosure == .shown, let next {
+                    HStack(spacing: 4) {
+                        Text(verbatim: next.title).lineLimit(1)
+                        Spacer(minLength: 2)
+                        if let amount = next.amount {
+                            Text(verbatim: text.money(amount, precision: .whole)).fixedSize()
+                        }
+                    }
+                    .privacySensitive(page.isSensitive)
+                    Text(verbatim: text.weekdayDayMonth(next.date))
+                } else {
+                    Text(verbatim: weekPhrase)
+                    if let next { Text(verbatim: text("Next: \(text.weekdayDayMonth(next.date))")) }
+                }
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        return text("\(name): \(weekPhrase); next on \(dayPhrase)")
+
+        private var label: String {
+            let name = SurfaceBlock.upcoming.name(text)
+            if page.family == .accessoryCircular { return text("\(name), \(weekPhrase)") }
+            guard let next else { return text("\(name), \(weekPhrase)") }
+            let dayPhrase = text.spokenDay(next.date)
+            if page.disclosure == .shown {
+                let value = next.amount.map { text.spoken($0) } ?? text("not available")
+                return text("\(name): \(next.title), \(dayPhrase), \(value)")
+            }
+            return text("\(name): \(weekPhrase); next on \(dayPhrase)")
+        }
     }
-}
+#endif

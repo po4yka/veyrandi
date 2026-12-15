@@ -51,15 +51,57 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: Mac
-        excludes: [Resources/connect-agent.sh]
+        excludes: [Resources/connect-agent.sh, Info.plist]
       - path: Mac/Resources/connect-agent.sh
         buildPhase: resources
+      - Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift
+      - Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift
+      - Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureServices.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession+Reading.swift
+      - Sources/VeyrandiUI/Capture/NativeCaptureSession+Save.swift
+      - Sources/VeyrandiUI/Longevity/NativeLongevitySession.swift
+      - Sources/VeyrandiUI/Data/NativeDataExportSession.swift
+      - Sources/VeyrandiUI/Data/NativeDataExportRetention.swift
+      - Sources/VeyrandiUI/Data/NativeDataRestoreSession.swift
+      - Sources/VeyrandiUI/DesignSystem/ShellTint.swift
+      - Sources/VeyrandiUI/Finance/NativeRefundPurchaseInput.swift
+      - Sources/VeyrandiUI/Preferences/NativeAppearanceSession.swift
+      - Sources/VeyrandiUI/Preferences/NativeInterfaceSession.swift
+      - Sources/VeyrandiUI/Preferences/NativeNotificationEditor.swift
+      - Sources/VeyrandiUI/Preferences/NativeNotificationSession.swift
+      - Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift
+      - Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift
+      - Sources/VeyrandiUI/OverviewTiles/NativeOverviewBlockLayout.swift
+      - Sources/VeyrandiUI/OverviewTiles/NativeOverviewTileLayout.swift
+      - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
+      - App/NativeMacLifeTimeComposition.swift
+      - App/NativeNotificationComposition.swift
+      - App/SystemSurfaces/SystemSurfacePreferenceStore.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeRateFeedComposition.swift
       - App/NativeSyncSyntheticScene.swift
+      - App/SystemSurfaces/Intents/BudgetRemainingIntent.swift
+      - App/SystemSurfaces/Intents/CategorySpendingIntent.swift
+      - App/SystemSurfaces/Intents/FinanceEntities.swift
+      - App/SystemSurfaces/Intents/FindFinanceItemsIntent.swift
+      - App/SystemSurfaces/Intents/RecordEntryIntents.swift
+      - App/SystemSurfaces/Intents/SubscriptionCountIntent.swift
+      - App/SystemSurfaces/Intents/SystemSurfaceIntentAnswer.swift
+      - App/SystemSurfaces/Intents/UpcomingDueIntent.swift
+      - App/SystemSurfaces/AppIntents.xcstrings
+      - App/SystemSurfaces/AppShortcuts.xcstrings
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Widgets/Shared/SystemSurfaceFigure.swift
+      - Widgets/Shared/SystemSurfaceSnippetView.swift
+      - Widgets/Shared/SystemSurfaceText.swift
+      - Widgets/Shared/SystemSurfaces.xcstrings
       - Widgets/Shared/NativeFailureLogSink.swift
+      - Widgets/Shared/SystemSurfaceSnapshotReader.swift
       - path: App/VeyrandiCoin.icon
     dependencies:
+      - target: VeyrandiMacWidgets
       - package: Veyrandi
         product: VeyrandiCore
       - package: Veyrandi
@@ -75,12 +117,52 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac
         PRODUCT_NAME: Veyrandi
         GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Mac/Info.plist
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin
         VEYRANDI_MAC_ENTITLEMENTS: Mac/VeyrandiMac.entitlements
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
-        ENABLE_USER_SELECTED_FILES: ""
+        ENABLE_USER_SELECTED_FILES: readwrite
+  VeyrandiMacWidgets:
+    type: app-extension
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Widgets
+        excludes:
+          - Info.plist
+          - VeyrandiWidgets.entitlements
+          - AddEntryControl.swift
+          - BudgetAccessories.swift
+          - LifeTimeWidget.swift
+          - Shared/SystemSurfaceSnippetView.swift
+          - Shared/TripActivityAttributes.swift
+          - SurfacePreviews.swift
+          - TripLiveActivity.swift
+      - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+      - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
+      - Sources/VeyrandiPresentation/Resources/Colors.xcassets
+      - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/Fonts
+      - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) VEYRANDI_WIDGET"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac.widgets
+        PRODUCT_NAME: VeyrandiMacWidgets
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Widgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        ENABLE_APP_SANDBOX: "YES"
+        VEYRANDI_MAC_WIDGET_ENTITLEMENTS: Widgets/VeyrandiWidgets.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_WIDGET_ENTITLEMENTS)
+        SKIP_INSTALL: "YES"
   VeyrandiMacTests:
     type: bundle.unit-test
     platform: macOS
@@ -90,7 +172,14 @@ targets:
       - Mac/MacEntryInput.swift
       - Mac/MacFinancialDateText.swift
       - Mac/MacJournalNames.swift
+      - Mac/MacPDFPages.swift
+      - Mac/MacWidgetLink.swift
+      - Mac/MacWidgetPublisher.swift
+      - Tests/VeyrandiApplicationTests/NativeEntryFixture.swift
+      - Widgets/Shared/SystemSurfaceSnapshotReader.swift
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiCore
     settings:
@@ -116,7 +205,8 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes: [NativeMacLifeTimeComposition.swift]
       # The snapshot reader, the activity attributes, the snippet view, and their strings are shared with the
       # widget extension.
       - Widgets/Shared
@@ -240,6 +330,8 @@ targets:
         product: VeyrandiCore
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPresentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.motiontests

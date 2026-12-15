@@ -43,15 +43,15 @@ compile pass proves the code builds; it does not prove Mac behavior.
 
 ## Desktop behavior and checks
 
-- `Mac/VeyrandiMacApp.swift` creates a `WindowGroup`. **⌘N** opens a window and
-  **⇧⌘N** starts an expense in the focused window.
+- `Mac/VeyrandiMacApp.swift` creates a `WindowGroup`. **⌥⌘N** opens a window.
+  **⌘N** starts or resumes a record in the inspector of the focused window.
 - `Mac/MacLedgerWindow.swift` covers all book windows when the app loses focus or
   the person hides the book. The cover also hides financial accessibility values.
 - Run the desktop UI tests for changes to windows, input or the local sync panel.
   For changes to encrypted delivery, the two-store test checks replay and balances.
   Live iCloud acceptance requires a provisioned Mac and iPhone on the same test account.
   See [Mac ledger tests](../../../docs/testing.md#mac-ledger).
-- Historical trends and the menu-bar summary remain planned. The current scope is
+- The optional menu bar summary uses the same cover. The current scope is
   in [F-087](../../../docs/features/experience/f-087-mac-companion.md).
 
 ## Sources

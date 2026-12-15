@@ -144,9 +144,9 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
 
 ## Stage boundary
 
-- **Built (F-087):** a sidebar with Overview, Journal, and Review; the balance of one account; an expense form; the review of agent proposals and of a history import; the sync panel, the agent access panel, and the cover of the book. These screens use the standard controls of macOS and none of the shared visual elements.
+- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. Overview can also show a work comparison and the personal life-time range. The range has a median marker and a text equivalent. The optional menu bar summary uses the Overview figures and privacy controls. Desktop widgets use the system sizes of section 16 and the current book. The person turns them on in Settings. Shortcuts and Spotlight have separate switches. A shortcut opens a draft in the key book window. Spotlight lists only the five main sections. Bank import opens a review in the book window. Receipt images, documents and text open a review sheet with the source next to editable candidates. Ask AI in Analytics uses a split sheet for scope and conversation. The Spending plans and Life tools sheets each have a search field, a table and a detail pane. Life tools uses a segmented control for lists, weekends, jobs, habits and items. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, backup, export, restore and agent access.
 - **Prototype (Debug builds only):** the book window of step 1 with synthetic data, in `Mac/Prototype`. The launch argument `-show-book-window-prototype` opens it in place of the app. It is the reference for steps 3 and 4, and it reads and changes no book.
-- **Not built:** each other rule of this section.
+- **Open work**. The [backlog](../../backlog.md) lists the remaining workflows and acceptance checks. A destination can have a page while some of its iPhone tools are still in development.
 - **Order of the work:**
   1. Done: a SwiftUI prototype of the book window with synthetic data. The owner selected the variant "table on the veil" (2026-12-15).
   2. The shared visual elements and the shared book session, in a module that both apps use.
@@ -156,7 +156,7 @@ Hide amounts and the cover of the book are two controls. Hide amounts masks the 
   6. Planning, Capital, and Analytics, one destination at a time.
   7. Capture from files and devices, then the system surfaces (a menu bar summary, widgets, Spotlight).
 
-The backlog (`docs/backlog.md`) holds the requirements and the tasks of each step: steps 1 to 4 in one section, and steps 5, 6, and 7 in a section each. The feature list below can change the later sections.
+The [screen comparison](../../features/experience/f-087-mac-companion.md#screen-comparison) maps each destination to its desktop controls. The [Mac interface spec](../../specs/mac-interface.md) holds the implemented requirements. The [backlog](../../backlog.md) tracks open requirements and checks for each step.
 
 ### Open points
 
@@ -164,7 +164,7 @@ The prototype of step 1 answered the place of the entry form, the surface of a t
 
 - The shortcuts of the second Commands table, and a shortcut for the previous and the next period.
 - A window of its own for one record or one account.
-- Which catalog features the Mac app does not need. The candidates are the life tools, the shopping lists, and the purchase decisions.
+- Which catalog features the Mac app does not need. The Mac includes purchase checks, waiting lists and reviews.
 
 ## Checks
 

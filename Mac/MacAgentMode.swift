@@ -145,7 +145,7 @@ enum MacAgentMode {
                     throw DomainValidationError.invalidValue("financial date")
                 }
                 return day
-            }, now: Date.init, rates: { await NativeAgentRates.stored(at: MacCurrencyRates.storeURL(root: root)) },
+            }, now: Date.init, rates: { await NativeAgentRates.stored(at: MacBookStore.currencyURL(root: root)) },
             changed: { MacAgentSignal.post() })
         return NativeAgentServer(
             version: version, instructions: NativeAgentGuidance.instructions,

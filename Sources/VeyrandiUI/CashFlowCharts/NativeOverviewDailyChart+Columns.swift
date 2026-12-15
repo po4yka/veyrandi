@@ -11,13 +11,7 @@
             if hidden {
                 return 1
             }
-            let positive = values.filter { $0 > 0 }.sorted(by: >)
-            guard let first = positive.first else { return 1 }
-            if positive.count > 1, first > positive[1] * 2 {
-                let mean = averagePlotted ?? 0
-                return max(max(positive[1], mean), 1)
-            }
-            return max(first, 1)
+            return OverviewChartGeometry.spendingScale(values, average: averagePlotted)
         }
 
         var step: Double {

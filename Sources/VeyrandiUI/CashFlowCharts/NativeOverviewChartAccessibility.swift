@@ -4,6 +4,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewChartAccessibility: AXChartDescriptorRepresentable {
         let title: String

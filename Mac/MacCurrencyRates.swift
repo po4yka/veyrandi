@@ -1,61 +1,26 @@
-import Observation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
-
-@MainActor @Observable
-final class MacCurrencyRates {
-    private(set) var session: NativeCurrencySession?
-    private(set) var failed = false
-    @ObservationIgnored private var opening = false
-
-    nonisolated static func storeURL(root: URL) -> URL { root.appending(path: "currency.sqlite") }
-
-    func refresh(root: URL?) async {
-        guard let root, !opening else { return }
-        opening = true
-        defer { opening = false }
-        do {
-            if let session {
-                if !session.hasLoaded { await session.load() }
-            } else {
-                session = await NativeRateFeedComposition.session(
-                    try SwiftDataCurrencyStore(storeURL: Self.storeURL(root: root)))
-            }
-        } catch {
-            NativeFailureLog.record("Mac currency store", error)
-        }
-        failed = session?.hasLoaded != true
-        guard let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current) else { return }
-        await session?.refreshIfOld(today: today)
-    }
-}
 
 struct MacCurrencySettings: View {
-    let rates: MacCurrencyRates
+    let session: NativeCurrencySession
     @State private var pending: NativeRateFeed?
 
     var body: some View {
-        Form {
-            if let session, let value = session.value {
-                Section {
-                    feedPicker(session, current: value.feed)
-                    if let state = value.feedState { status(state, session: session) }
-                } header: {
-                    Text("Currency and rates")
-                } footer: {
-                    Text("Agents use these rates to convert amounts in reports and plans.")
-                }
-            } else if rates.failed {
+        Section {
+            if let value = session.value {
+                feedPicker(session, current: value.feed)
+                if let state = value.feedState { status(state, session: session) }
+            } else if session.failed {
                 Text("The rates could not be opened.")
             } else {
                 ProgressView()
             }
+        } header: {
+            Text("Currency and rates")
+        } footer: {
+            Text("Agents use these rates to convert amounts in reports and plans.")
         }
-        .formStyle(.grouped)
-        .frame(width: 480)
-        .fixedSize(horizontal: false, vertical: true)
         .confirmationDialog(
             pending.map { Text("Turn on \(Text(name($0))) rates?") } ?? Text(verbatim: ""),
             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), presenting: pending
@@ -69,8 +34,6 @@ struct MacCurrencySettings: View {
                 """)
         }
     }
-
-    private var session: NativeCurrencySession? { rates.session }
 
     private func feedPicker(_ session: NativeCurrencySession, current: NativeRateFeed?) -> some View {
         Picker(
@@ -107,11 +70,11 @@ struct MacCurrencySettings: View {
     }
 
     private var today: FinancialDate? {
-        session.flatMap { SystemSurfaceDisplay.financialDay($0.now(), timeZone: .current) }
+        SystemSurfaceDisplay.financialDay(session.now(), timeZone: .current)
     }
 
     private func choose(_ feed: NativeRateFeed?) {
-        guard let session, let today else { return }
+        guard let today else { return }
         Task { await session.chooseFeed(feed, today: today) }
     }
 

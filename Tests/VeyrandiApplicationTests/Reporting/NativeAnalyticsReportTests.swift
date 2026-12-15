@@ -145,6 +145,29 @@ struct NativeAnalyticsReportTests {
         #expect(report.categories.map(\.amount.value) == [try rational("124"), try rational("80")])
     }
 
+    @Test func filteredChartAndPeriodRowsUseTheSameRecordsAndAmounts() throws {
+        var ledger = try twoWeeks()
+        try ledger.expense("200", on: day(9, 9), category: ledger.food, kind: .income)
+        let scope = try ledger.input(.month, today: day(9, 22))
+        let whole = try NativeAnalyticsProjection.calculate(scope)
+        let date = try day(9, 9)
+        let incomeDay = try #require(whole.days.first { $0.date == date })
+        #expect(whole.incomeEvents.count == 1)
+        #expect(Set(whole.incomeEvents).isSubset(of: Set(incomeDay.eventIDs)))
+        var filter = NativeAnalyticsFilter()
+        filter.category = ledger.food.id
+        let selected = try NativeAnalyticsProjection.calculate(ledger.input(.month, today: day(9, 22), filter: filter))
+        #expect(selected.days.count == 22)
+        #expect(selected.incomeEvents.isEmpty)
+        #expect(selected.expense?.value == (try rational("124")))
+        #expect(Set(selected.days.flatMap(\.eventIDs)) == Set(selected.rows.flatMap(\.events)))
+        #expect(Set(selected.days.flatMap(\.eventIDs)) == Set(selected.categories.flatMap(\.eventIDs)))
+        #expect(
+            selected.days.filter { !$0.eventIDs.isEmpty }.map(\.date) == [
+                try day(9, 8), try day(9, 15), try day(9, 21),
+            ])
+    }
+
     @Test func weekOverWeekComparesTheLastTwoCompleteWeeksOfTheScope() throws {
         let ledger = try twoWeeks()
         let report = try NativeAnalyticsProjection.calculate(ledger.input(.month, today: day(9, 22)))

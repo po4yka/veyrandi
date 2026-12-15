@@ -2,6 +2,7 @@ public import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
+public import VeyrandiPresentation
 
 @MainActor @Observable
 public final class NativeCaptureSession {
@@ -270,6 +271,30 @@ extension NativeCaptureSession {
 
     public func needsDecision(_ card: NativeCaptureCard) -> Bool {
         duplicate(of: card) != nil || card.item.issues.contains(.invoice)
+    }
+
+    public func revise(
+        _ card: NativeCaptureCard, name: String, kind: NativeCaptureItemKind, amount: Money, date: FinancialDate
+    ) {
+        guard phase == .review, !busy, !isLocked(card), amount.currency == unit?.currency, amount.isPositive,
+            amount.hasEntryPrecision, !card.planned || kind == .expense,
+            let index = cards.firstIndex(of: card)
+        else { return }
+        var changed = card
+        if changed.item.kind != kind { changed.category = nil; changed.categoryName = nil }
+        changed.item.kind = kind
+        changed.item.name = name
+        changed.item.amount = amount.amount
+        changed.item.currencyCode = amount.currency.code
+        changed.item.date = date
+        changed.item.issues.removeAll { $0 != .invoice && $0 != .repeats }
+        cards[index] = changed
+        keptDuplicates.removeAll()
+        refreshDuplicates()
+        selected.subtract(duplicates.keys)
+        if !needsDecision(changed), NativeCaptureReview.money(changed, unit: unit) != nil {
+            selected.insert(changed.id)
+        }
     }
 
     public func keepBoth(_ card: NativeCaptureCard) {

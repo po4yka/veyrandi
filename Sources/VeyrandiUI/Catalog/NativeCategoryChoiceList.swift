@@ -47,6 +47,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeBookWritable) private var writable
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
         @State private var created: EntityID<VeyrandiCore.Category>?
 
@@ -63,7 +64,7 @@
                 }
                 if writable {
                     Button {
-                        var route = NativeCatalogEditorRoute(category: nil)
+                        var route = NativeCatalogEditorRoute(category: nil, locale: locale)
                         route.forIncome = income
                         route.suggestedName = term
                         created = .init(route.id)
