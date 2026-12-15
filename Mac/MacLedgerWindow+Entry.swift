@@ -59,4 +59,20 @@ extension MacLedgerWindow {
             if editor != nil { entering = true; inspector = true }
         }
     }
+
+    func finish(_ saved: Bool, next: NativeEntryKind?) {
+        Task {
+            if saved, let draft = editor?.draft { history.register(draft, ledger: ledger, manager: undoManager) }
+            await ledger.entries.close(windowID)
+            entering = false
+            inspector = false
+            if saved {
+                query = .init()
+                transactionsMonth = 0
+                selection = []
+                page = .transactions
+            }
+            if let next { begin(.new(next, entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first)) }
+        }
+    }
 }

@@ -138,14 +138,22 @@ struct MacPlanning: View {
         }
     }
 
+    private var sections: some View {
+        Picker("Planning", selection: $kind) {
+            ForEach(MacPlanKind.allCases) { section in Text(section.title).tag(section) }
+        }.labelsHidden().accessibilityIdentifier("planKind")
+    }
+
     var body: some View {
         let items = report.plans.filter { $0.kind == kind }
         VStack(spacing: 12) {
             HStack {
-                Picker("Planning", selection: $kind) {
-                    ForEach(MacPlanKind.allCases) { section in Text(section.title).tag(section) }
-                }.pickerStyle(.segmented).labelsHidden().accessibilityIdentifier("planKind")
-                Button("Create", systemImage: "plus", action: create).disabled(!ledger.canSave || hidden)
+                ViewThatFits(in: .horizontal) {
+                    sections.pickerStyle(.segmented).fixedSize()
+                    sections.pickerStyle(.menu)
+                }
+                Spacer(minLength: 0)
+                Button("Create", systemImage: "plus", action: create).fixedSize().disabled(!ledger.canSave || hidden)
                     .accessibilityIdentifier("newPlan")
             }
             Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
@@ -170,6 +178,8 @@ struct MacPlanning: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .alternatingRowBackgrounds(.disabled)
+            .macVeil(padding: 8)
             .overlay {
                 if items.isEmpty {
                     ContentUnavailableView("No plans", systemImage: "calendar.badge.clock")

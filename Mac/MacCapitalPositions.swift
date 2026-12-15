@@ -18,6 +18,14 @@ final class MacCapitalSelection {
         }
     }
 
+    enum Insight: Identifiable {
+        case history, growth
+        var id: Self { self }
+    }
+
+    var insight: Insight?
+    var chartDate: FinancialDate?
+    var range = NativeNetWorthHistory.Range.all
     var kind = Kind.accounts
     var position: UUID?
     var edit: MacCapitalEdit?
@@ -99,7 +107,10 @@ struct MacCapitalPositions: View {
                         )
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                }.scrollContentBackground(.hidden)
+                }
+                .scrollContentBackground(.hidden)
+                .alternatingRowBackgrounds(.disabled)
+                .macVeil(padding: 8)
             }
         }
     }

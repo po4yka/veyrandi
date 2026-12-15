@@ -22,7 +22,7 @@ struct MacLedgerWindow: View {
     @State var reportFailed = false
     @SceneStorage("reportMonth") var reportMonth = 0
     @SceneStorage("transactionsMonth") var transactionsMonth = 0
-    @Environment(\.undoManager) private var undoManager
+    @Environment(\.undoManager) var undoManager
     @State var history = MacRecordHistory()
     @State var visibleRecords = MacRecordHistory.IDs()
     @State var inspector = false
@@ -55,6 +55,14 @@ struct MacLedgerWindow: View {
                     mask: $mask
                 ).id(item.id)
             }
+            .sheet(item: Binding(get: { capitalSelection.insight }, set: { capitalSelection.insight = $0 })) { value in
+                if let report, let read = ledger.read, report.request.basis == read.basis {
+                    MacCapitalInsight(insight: value, chart: capitalSelection, report: report, read: read)
+                        .id(report.request).modifier(MacSheetPrivacy())
+                }
+            }
+            .onChange(of: ledger.read?.basis) { capitalSelection.insight = nil }
+            .onChange(of: amountsHidden) { capitalSelection.insight = nil }
             .sheet(isPresented: $converter) {
                 MacConverter(ledger: ledger).modifier(MacSheetPrivacy())
             }
@@ -270,24 +278,9 @@ extension MacLedgerWindow {
 }
 
 extension MacLedgerWindow {
-    func finish(_ saved: Bool, next: NativeEntryKind?) {
-        Task {
-            if saved, let draft = editor?.draft { history.register(draft, ledger: ledger, manager: undoManager) }
-            await ledger.entries.close(windowID)
-            entering = false
-            inspector = false
-            if saved {
-                query = .init()
-                transactionsMonth = 0
-                selection = []
-                page = .transactions
-            }
-            if let next { begin(.new(next, entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first)) }
-        }
-    }
-
     private var showingPanel: Bool {
         showingAgents || showingHistory || importing || catalog || converter || capitalSelection.edit != nil
+            || capitalSelection.insight != nil
     }
     private var acceptsNavigation: Bool {
         !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil && capture == nil && editor == nil

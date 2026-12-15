@@ -93,7 +93,6 @@ final class MacLedgerWindowTests: XCTestCase {
                 NSPredicate(format: "value CONTAINS %@", "You recorded no income and spent")
             ).firstMatch.waitForExistence(timeout: 5))
 
-        capture(overview, named: "Mac Overview")
         journal.buttons["Hide book"].click()
         XCTAssertTrue(journal.buttons["Show book"].waitForExistence(timeout: 5))
         XCTAssertFalse(balance.exists)
@@ -109,6 +108,7 @@ final class MacLedgerWindowTests: XCTestCase {
         let reopened = window.staticTexts["accountBalance"]
         XCTAssertTrue(reopened.waitForExistence(timeout: 8))
         XCTAssertTrue(reopened.valueDescription.contains("87.66"))
+        capture(window, named: "Mac Overview")
         window.staticTexts["Transactions"].click()
         XCTAssertTrue(window.staticTexts[Self.note].waitForExistence(timeout: 5))
     }
@@ -245,10 +245,12 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(net.valueDescription.contains("120.00"))
         let history = window.buttons["capitalHistory"]
         XCTAssertTrue(history.waitForExistence(timeout: 6))
+        XCTAssertTrue(history.wait(for: \.isHittable, toEqual: true, timeout: 6))
         capture(window, named: "Mac Capital")
         history.click()
         let table = window.sheets.tables.firstMatch
         let ready = table.waitForExistence(timeout: 6)
+        if !ready { self.add(XCTAttachment(string: window.debugDescription)) }
         capture(window, named: "Mac net worth history")
         XCTAssertTrue(ready)
         let current = table.staticTexts["snapshotNetWorth"].firstMatch

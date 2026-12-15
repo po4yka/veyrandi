@@ -355,6 +355,11 @@ The lists of a destination, such as budgets, subscriptions, recurring payments, 
 
 Planning SHALL use the same payment, budget, and goal commands as the iPhone app. A payment plan SHALL stay separate from the recorded transactions until the person records a payment.
 
+#### Scenario: Open the inspector in a narrow window
+
+- **WHEN** the section names and Create cannot fit on one line
+- **THEN** the section picker becomes a menu and Create keeps its full label
+
 #### Scenario: Inspect a plan with accessibility enabled
 
 - **WHEN** a person selects a payment, budget, goal, schedule or subscription
@@ -535,6 +540,11 @@ File and Settings SHALL open a catalog with templates, categories, tags, payees 
 ### Requirement: Capital positions in a book window
 
 Capital SHALL keep the net worth chart above the account, debt, investment, or other position table. Each window SHALL keep its own table and row selection. A position inspector SHALL use the selected identifier in the current book. The editor SHALL check the read basis and retain a reviewed command before a save. The privacy cover SHALL also cover the sheet and its accessibility elements.
+
+#### Scenario: Inspect the capital of a book
+
+- **WHEN** a person opens net worth history or a growth scenario
+- **THEN** the sheet belongs to that book window and closes when the book revision changes or amounts are hidden
 
 #### Scenario: Correct the opening balance of an account
 

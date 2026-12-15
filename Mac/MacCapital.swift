@@ -13,7 +13,6 @@ struct MacCapital: View {
     @Environment(\.amountsHidden) private var hidden
     @State private var sort = [KeyPathComparator(\MacReport.Balance.name)]
     @State private var restoreFailed = false
-    @State private var growth = false
     private var archived: [Account] {
         ledger.read?.ledger.accounts.filter { $0.metadata.state == .archived } ?? []
     }
@@ -22,7 +21,7 @@ struct MacCapital: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
-                MacCapitalTrend(capital: capital, display: ledger.display)
+                MacCapitalTrend(capital: capital, display: ledger.display, chart: selection)
                 VStack(alignment: .leading, spacing: 12) {
                     LabeledContent("Assets") {
                         LumenMoneyText(money: capital.assetTotal, size: .row, estimated: capital.estimates.assets)
@@ -32,7 +31,7 @@ struct MacCapital: View {
                             money: capital.liabilityTotal, size: .row, estimated: capital.estimates.liabilities)
                     }
                     if !capital.gaps.isEmpty { Text("Some values are unavailable.").foregroundStyle(.secondary) }
-                    Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { growth = true }
+                    Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
                         .disabled(hidden).accessibilityIdentifier("capitalGrowth")
                 }.macVeil()
             }
@@ -49,15 +48,14 @@ struct MacCapital: View {
                         LumenMoneyText(money: row.amount, currency: row.unit.currency, size: .row)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                }.scrollContentBackground(.hidden)
+                }
+                .scrollContentBackground(.hidden)
+                .alternatingRowBackgrounds(.disabled)
+                .macVeil(padding: 8)
             } else {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
         }.padding().navigationTitle("Capital")
-            .sheet(isPresented: $growth) {
-                MacCapitalGrowth(read: read, request: report.request, initial: capital.netWorth)
-                    .id(report.request).modifier(MacSheetPrivacy())
-            }
     }
 
     @ViewBuilder private var accountHeader: some View {

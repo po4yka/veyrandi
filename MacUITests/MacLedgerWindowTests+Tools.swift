@@ -213,10 +213,12 @@ extension MacLedgerWindowTests {
         window.staticTexts["Capital"].firstMatch.click()
         let growth = window.buttons["capitalGrowth"]
         XCTAssertTrue(growth.waitForExistence(timeout: 8))
+        XCTAssertTrue(growth.wait(for: \.isHittable, toEqual: true, timeout: 6))
         growth.click()
         let sheet = window.sheets.firstMatch
         let monthly = sheet.textFields["growthContribution"]
         let ready = monthly.waitForExistence(timeout: 6)
+        if !ready { self.add(XCTAttachment(string: window.debugDescription)) }
         capture(window, named: "Mac growth scenario")
         XCTAssertTrue(sheet.exists)
         XCTAssertTrue(ready)

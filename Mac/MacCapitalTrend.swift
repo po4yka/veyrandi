@@ -7,10 +7,8 @@ struct MacCapitalTrend: View {
     let capital: NativeOverviewCapital
     let display: MacDisplay
     @Environment(\.amountsHidden) private var hidden
-    @State private var selected: FinancialDate?
+    @Bindable var chart: MacCapitalSelection
     @State private var hover: FinancialDate?
-    @State private var range = NativeNetWorthHistory.Range.all
-    @State private var showingHistory = false
 
     private var history: NativeNetWorthHistory {
         NativeNetWorthHistory(points: capital.monthly, today: capital.asOf)
@@ -18,14 +16,14 @@ struct MacCapitalTrend: View {
 
     var body: some View {
         let data = history
-        let rows = data.form == .line ? data.chartRows(in: range) : data.comparison
-        let point = hidden ? nil : rows.first { $0.date == (hover ?? selected) && $0.isComplete }
+        let rows = data.form == .line ? data.chartRows(in: chart.range) : data.comparison
+        let point = hidden ? nil : rows.first { $0.date == (hover ?? chart.chartDate) && $0.isComplete }
         MacBlock("Net worth") {
             HStack {
                 MacFinancialDateText(day: point?.date ?? capital.asOf).foregroundStyle(.secondary)
                 Spacer()
                 if !hidden && !data.rows.isEmpty {
-                    Button("Net worth history", systemImage: "tablecells") { showingHistory = true }
+                    Button("Net worth history", systemImage: "tablecells") { chart.insight = .history }
                         .labelStyle(.iconOnly).accessibilityIdentifier("capitalHistory")
                 }
             }
@@ -48,9 +46,9 @@ struct MacCapitalTrend: View {
                 }
             } else if rows.count == 2 {
                 Button {
-                    selected = selected == rows[0].date ? nil : rows[0].date
+                    chart.chartDate = chart.chartDate == rows[0].date ? nil : rows[0].date
                 } label: {
-                    let other = selected == rows[0].date ? rows[1] : rows[0]
+                    let other = chart.chartDate == rows[0].date ? rows[1] : rows[0]
                     HStack {
                         MacFinancialDateText(day: other.date)
                         Spacer()
@@ -60,21 +58,13 @@ struct MacCapitalTrend: View {
             }
             if !hidden { controls(data, point: point) }
         }
-        .onChange(of: range) {
+        .onChange(of: chart.range) {
             hover = nil
-            if !rows.contains(where: { $0.date == selected }) { selected = nil }
+            if !rows.contains(where: { $0.date == chart.chartDate }) { chart.chartDate = nil }
         }
-        .onChange(of: hidden) {
-            clear(); showingHistory = false
-        }
+        .onChange(of: hidden) { clear() }
         .onChange(of: data) { clear() }
-        .sheet(isPresented: $showingHistory) {
-            MacCapitalHistory(history: data, selection: selected) { date in
-                if !rows.contains(where: { $0.date == date }) { range = .all }
-                selected = date
-                hover = nil
-            }.modifier(MacSheetPrivacy())
-        }
+        .onChange(of: chart.insight) { hover = nil }
     }
 
     @ViewBuilder private func controls(_ data: NativeNetWorthHistory, point: NativeNetWorthHistory.Row?) -> some View {
@@ -87,19 +77,19 @@ struct MacCapitalTrend: View {
                     estimated: point?.changeEstimated ?? capital.changeEstimated)
             }
         }
-        if data.hasGap(in: range) {
+        if data.hasGap(in: chart.range) {
             Text("A missing snapshot breaks the line. No change is inferred across it.")
                 .font(.subheadline).foregroundStyle(.secondary)
         }
-        if data.offersRecentRange || selected != nil {
+        if data.offersRecentRange || chart.chartDate != nil {
             HStack {
                 if data.offersRecentRange {
-                    Picker("Period", selection: $range) {
+                    Picker("Period", selection: $chart.range) {
                         Text("Recent").tag(NativeNetWorthHistory.Range.recent)
                         Text("All time").tag(NativeNetWorthHistory.Range.all)
                     }.pickerStyle(.segmented).labelsHidden()
                 }
-                if selected != nil {
+                if chart.chartDate != nil {
                     Button("Clear selection") { clear() }
                 }
             }
@@ -131,13 +121,13 @@ struct MacCapitalTrend: View {
             let next = direction == .increment ? index + 1 : index - 1
             if complete.indices.contains(next) {
                 hover = nil
-                selected = complete[next].date
+                chart.chartDate = complete[next].date
             }
         }
     }
 
     private func clear() {
-        selected = nil
+        chart.chartDate = nil
         hover = nil
     }
 
@@ -152,12 +142,33 @@ struct MacCapitalTrend: View {
             hover: { index in hover = index.map { rows[$0].date } },
             select: { index in
                 let day = rows[index].date
-                selected = day == selected ? nil : day
+                chart.chartDate = day == chart.chartDate ? nil : day
                 hover = nil
             }
         ).frame(height: 88)
     }
 
+}
+
+struct MacCapitalInsight: View {
+    let insight: MacCapitalSelection.Insight
+    let chart: MacCapitalSelection
+    let report: MacReport
+    let read: FinancialEngineRead
+
+    var body: some View {
+        let capital = report.snapshot.capital
+        switch insight {
+        case .growth:
+            MacCapitalGrowth(read: read, request: report.request, initial: capital.netWorth)
+        case .history:
+            let history = NativeNetWorthHistory(points: capital.monthly, today: capital.asOf)
+            MacCapitalHistory(history: history, selection: chart.chartDate) { date in
+                if !history.chartRows(in: chart.range).contains(where: { $0.date == date }) { chart.range = .all }
+                chart.chartDate = date
+            }
+        }
+    }
 }
 
 private struct MacCapitalHistory: View {
