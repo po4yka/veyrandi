@@ -50,13 +50,29 @@ public enum NativeQIFReader {
             let (category, transfer) = category(record.fields["L"] ?? "")
             return [[date, amount(record.fields["T"] ?? record.fields["U"] ?? ""), payee, memo, category, transfer]]
         }
+        let balanced = splitsBalance(record)
         return record.splits.enumerated().map { index, split in
             let (category, transfer) = category(split.category)
             let splitNote = "Split \(index + 1) of \(record.splits.count)"
             return [
-                date, amount(split.amount), payee, join(split.memo.isEmpty ? memo : split.memo, splitNote),
+                date, balanced ? amount(split.amount) : "", payee,
+                join(split.memo.isEmpty ? memo : split.memo, splitNote),
                 category, transfer,
             ]
+        }
+    }
+
+    private static func splitsBalance(_ record: Record) -> Bool {
+        do {
+            let sum = try record.splits.reduce(ExactDecimal.zero) { total, split in
+                let value = try NativeImportValues.amount(amount(split.amount), decimalSeparator: ".")
+                return try total.adding(value)
+            }
+            return try [record.fields["T"], record.fields["U"]].compactMap { $0 }.allSatisfy {
+                try NativeImportValues.amount(amount($0), decimalSeparator: ".") == sum
+            }
+        } catch {
+            return false
         }
     }
 

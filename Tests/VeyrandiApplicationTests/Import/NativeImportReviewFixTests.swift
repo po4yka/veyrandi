@@ -31,6 +31,19 @@ struct NativeImportReviewFixTests {
         #expect(sheet.rows == [["2026-10-05", "-4.50", "Cafe", "", "", ""]])
     }
 
+    @Test(arguments: ["T-100.00", "U-100.00", "T60.00", "T-60.00\nU-80", "Tinvalid"])
+    func anUnbalancedQIFSplitKeepsEveryPartOutOfTheLedger(_ total: String) throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let text = "!Type:Bank\nD10/07'26\n\(total)\nSFood\n$-25.00\nSOther\n$-35.00\n^\nD10/08'26\nT-2\n^"
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "Split.qif")
+        var settings = NativeImportSettings.suggested(for: file)
+        settings.target = fixture.sourceUnit.id
+        let preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        #expect(preview.failedCount == 2)
+        #expect(preview.readyRows.compactMap { $0.amount?.amount.canonicalString } == ["2"])
+    }
+
     @Test(arguments: ["L[Destination]", "S[Destination]\n$-40.00"])
     func qifTransfer(_ category: String) throws {
         let fixture = try NativeEntryFixture()

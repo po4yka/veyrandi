@@ -1103,6 +1103,11 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 - **THEN** each transaction is one row with its FITID identity, an ISO date, and its amount
 - **AND** the rows get the synthetic accounts `Savings 1` and `Card 2` with the types savings and credit
 
+#### Scenario: A QIF split disagrees with the transaction
+
+- **WHEN** a split amount cannot be read or the signed sum differs from a stated total
+- **THEN** every part of that transaction fails amount validation and other transactions remain available
+
 #### Scenario: QIF transfer to another account
 
 - **WHEN** a QIF category or split names `[Destination]` for an outgoing 40.00 EUR and Destination is an account in the book
