@@ -87,45 +87,6 @@ public final class NativeBankImportSession {
         evaluate()
     }
 
-    package func repeats(_ row: String) -> Bool { settings.repeating.contains(row) }
-
-    package func setRepeating(_ row: String, enabled: Bool) {
-        if enabled { settings.repeating.insert(row) } else { settings.repeating.remove(row) }
-    }
-
-    public func includes(_ row: String) -> Bool { !settings.excluded.contains(row) }
-
-    public func setIncluded(_ row: String, included: Bool) {
-        if included { settings.excluded.remove(row) } else { settings.excluded.insert(row) }
-    }
-
-    package func keepDuplicate(_ row: String) { settings.keptDuplicates.insert(row) }
-
-    package func accountEdit(for plan: NativeImportAccountPlan) -> NativeImportAccountEdit {
-        settings.accountEdits[plan.key] ?? .init(name: plan.name, type: plan.type, choice: plan.choice)
-    }
-
-    package func editAccount(_ plan: NativeImportAccountPlan, change: (inout NativeImportAccountEdit) -> Void) {
-        var edit = accountEdit(for: plan)
-        change(&edit)
-        settings.accountEdits[plan.key] = edit
-    }
-
-    package func accountUnit(for group: String) -> EntityID<AccountUnit>? { settings.ambiguousAccounts[group] }
-
-    package func selectAccountUnit(_ unit: EntityID<AccountUnit>?, for group: String) {
-        settings.ambiguousAccounts[group] = unit
-    }
-
-    public func column(for target: NativeImportTarget) -> String? { settings.columns[target] }
-
-    public func selectColumn(_ header: String?, for target: NativeImportTarget) {
-        var columns = settings.columns
-        for (other, value) in columns where value == header && other != target { columns[other] = nil }
-        columns[target] = header
-        settings.columns = columns
-    }
-
     public func selectSheet(_ index: Int) {
         guard let file else { return }
         var suggested = NativeImportSettings.suggested(for: file, sheet: index, target: settings.target)
@@ -244,5 +205,46 @@ public final class NativeBankImportSession {
         _ file: NativeImportFile, settings: NativeImportSettings, book: LedgerBook
     ) async throws -> NativeImportPreview {
         try NativeImportEvaluation.evaluate(file, settings: settings, book: book) { try Task.checkCancellation() }
+    }
+}
+
+extension NativeBankImportSession {
+    package func repeats(_ row: String) -> Bool { settings.repeating.contains(row) }
+
+    package func setRepeating(_ row: String, enabled: Bool) {
+        if enabled { settings.repeating.insert(row) } else { settings.repeating.remove(row) }
+    }
+
+    public func includes(_ row: String) -> Bool { !settings.excluded.contains(row) }
+
+    public func setIncluded(_ row: String, included: Bool) {
+        if included { settings.excluded.remove(row) } else { settings.excluded.insert(row) }
+    }
+
+    package func keepDuplicate(_ row: String) { settings.keptDuplicates.insert(row) }
+
+    package func accountEdit(for plan: NativeImportAccountPlan) -> NativeImportAccountEdit {
+        settings.accountEdits[plan.key] ?? .init(name: plan.name, type: plan.type, choice: plan.choice)
+    }
+
+    package func editAccount(_ plan: NativeImportAccountPlan, change: (inout NativeImportAccountEdit) -> Void) {
+        var edit = accountEdit(for: plan)
+        change(&edit)
+        settings.accountEdits[plan.key] = edit
+    }
+
+    package func accountUnit(for group: String) -> EntityID<AccountUnit>? { settings.ambiguousAccounts[group] }
+
+    package func selectAccountUnit(_ unit: EntityID<AccountUnit>?, for group: String) {
+        settings.ambiguousAccounts[group] = unit
+    }
+
+    public func column(for target: NativeImportTarget) -> String? { settings.columns[target] }
+
+    public func selectColumn(_ header: String?, for target: NativeImportTarget) {
+        var columns = settings.columns
+        for (other, value) in columns where value == header && other != target { columns[other] = nil }
+        columns[target] = header
+        settings.columns = columns
     }
 }
