@@ -6,7 +6,7 @@
     extension NativeEntrySession {
         func startPlanPayment(_ seed: NativePlanEntrySeed, date: FinancialDate, locale: Locale) async {
             await loadDrafts()
-            if let waiting = retained.first(where: { $0.planPayment == seed.payment }) {
+            if let waiting = retainedDraft(for: seed.payment) {
                 await resume(waiting)
                 return
             }
@@ -19,7 +19,7 @@
             _ seed: NativePurchaseEntrySeed, payment: NativeEntryPlanPayment? = nil, date: FinancialDate, locale: Locale
         ) async {
             await start(date: date, locale: locale)
-            let book = ledger.book
+            let book = self.book
             updateInput { input in
                 let current = book?.units.first { $0.id == input.source?.id }?.currency
                 if current != seed.currency { input.source = NativePlanEntrySeed.unit(seed.currency, book: book) }
@@ -38,11 +38,11 @@
 
         func finishPlanLink(life: NativeLifeSession?, referenceDate: Date?) async -> Bool {
             guard saved, let value = draft, let payment = value.planPayment else { return true }
+            let instant = self.instant(referenceDate)
             guard let life, let plans = life.book?.plans, let read = ledger.financialRead,
-                let today = ledger.financialDay(referenceDate), let prepared = value.prepared,
+                let today = NativeFinancialDay.from(instant), let prepared = value.prepared,
                 read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
             else { return false }
-            let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             guard
@@ -65,7 +65,7 @@
                 let next = NativePlanRecords.planWithoutNewRecord(
                     value.eventID, payment: payment, plan: plan, read: read)
                 if next.payments != plan.payments {
-                    guard await life.updatePlan(plan.id, at: ledger.instant(nil), { $0.payments = next.payments })
+                    guard await life.updatePlan(plan.id, at: instant(nil), { $0.payments = next.payments })
                     else { return false }
                 }
             }

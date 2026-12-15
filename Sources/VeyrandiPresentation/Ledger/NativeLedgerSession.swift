@@ -38,9 +38,17 @@ public final class NativeLedgerSession {
     private let reviewStore: any NativeLedgerCommandReviewStore
     @ObservationIgnored private var loadWaiters: [CheckedContinuation<Void, Never>] = []
 
-    public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) { waitingToSync = ids }
+    public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) {
+        if waitingToSync != ids { waitingToSync = ids }
+    }
 
-    package func instant(_ reference: Date?) -> Date { reference ?? now() }
+    public func isWaitingToSync(_ event: EntityID<LedgerEvent>) -> Bool { waitingToSync.contains(event) }
+
+    public func pendingReview(for operationID: UUID) -> NativeReviewedLedgerCommand? {
+        pendingReviews.first { $0.operationID == operationID }
+    }
+
+    public func instant(_ reference: Date?) -> Date { reference ?? now() }
 
     package func exportRead() async throws -> FinancialEngineRead {
         let read = try await repository.read(spaceID: spaceID)
@@ -148,7 +156,7 @@ public final class NativeLedgerSession {
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, source: FinancialEngineRead, at instant: Date
     ) async throws -> NativeReviewedLedgerCommand {
         let review = try await commands.prepare(command, expectedBasis: expectedBasis, source: source, at: instant)
-        if !pendingReviews.contains(where: { $0.operationID == review.operationID }) {
+        if pendingReview(for: review.operationID) == nil {
             pendingReviews.append(review)
         }
         reviewStorageUnavailable = false
@@ -206,7 +214,7 @@ extension NativeLedgerSession {
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis
     ) async -> ReviewAbandonment {
         let operationID = command.identity.operationID
-        guard pendingReviews.contains(where: { $0.operationID == operationID }) else { return .discarded }
+        guard pendingReview(for: operationID) != nil else { return .discarded }
         guard failure != .unknownOutcome else { return .blocked }
         let cause = failure
         let outcome = await abandonReviewedCommand(

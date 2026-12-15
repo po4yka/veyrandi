@@ -68,19 +68,8 @@
             _ plan: NativeImportAccountPlan, _ path: WritableKeyPath<NativeImportAccountEdit, Value>
         ) -> Binding<Value> {
             Binding(
-                get: {
-                    let current =
-                        session.settings.accountEdits[plan.key]
-                        ?? .init(name: plan.name, type: plan.type, choice: plan.choice)
-                    return current[keyPath: path]
-                },
-                set: { value in
-                    var current =
-                        session.settings.accountEdits[plan.key]
-                        ?? .init(name: plan.name, type: plan.type, choice: plan.choice)
-                    current[keyPath: path] = value
-                    session.settings.accountEdits[plan.key] = current
-                })
+                get: { session.accountEdit(for: plan)[keyPath: path] },
+                set: { value in session.editAccount(plan) { $0[keyPath: path] = value } })
         }
     }
 

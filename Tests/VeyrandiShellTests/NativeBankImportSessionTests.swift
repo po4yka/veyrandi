@@ -94,12 +94,32 @@ struct NativeBankImportSessionTests {
         #expect(session.settings.target == harness.units["Everyday"])
         #expect(session.settings.currency == .eur)
         #expect(session.preview?.readyRows.map(\.id) == ["row 1", "row 2"])
-        session.settings.excluded = ["row 1"]
+        session.setIncluded("row 1", included: false)
+        #expect(!session.includes("row 1"))
         #expect(session.isEvaluating, "The rows are evaluated off the main actor")
         await session.settle()
         #expect(!session.isEvaluating)
         #expect(session.preview?.rows.map(\.state) == [.excluded, .ready])
         #expect(session.canClose)
+    }
+
+    @Test func movingAColumnReleasesTheOldTargetAndRestoresTheReviewedRows() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
+        await session.open(try harness.file())
+        session.selectColumn("Amount", for: .payee)
+        #expect(session.column(for: .amount) == nil)
+        #expect(session.column(for: .payee) == "Amount")
+        session.selectColumn(nil, for: .payee)
+        #expect(session.column(for: .payee) == nil)
+        session.selectColumn("Amount", for: .amount)
+        session.selectColumn("Payee", for: .payee)
+        session.setIncluded("row 1", included: false)
+        session.setIncluded("row 1", included: true)
+        await session.settle()
+        #expect(session.includes("row 1"))
+        #expect(session.preview?.readyRows.map(\.id) == ["row 1", "row 2"])
     }
 
     @Test func severalAccountsAreSortedByNameAndLeaveTheTargetOpen() async throws {

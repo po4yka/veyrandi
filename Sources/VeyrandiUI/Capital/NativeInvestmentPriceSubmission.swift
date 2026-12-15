@@ -11,9 +11,7 @@ public enum NativeInvestmentPriceSubmission {
         if ledger.financialRead?.ledger.accepted(prepared.command) == true {
             return await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
         }
-        if let original = ledger.pendingReviews.first(where: {
-            $0.operationID == prepared.command.identity.operationID
-        }) {
+        if let original = ledger.pendingReview(for: prepared.command.identity.operationID) {
             guard matches(original, prepared: prepared, ledger: ledger) else { return false }
             return await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
         }

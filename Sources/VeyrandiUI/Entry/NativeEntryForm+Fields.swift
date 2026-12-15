@@ -39,7 +39,7 @@
             Value
         > {
             Binding(
-                get: { entry.draft?[keyPath: keyPath] ?? fallback },
+                get: { entry.input(keyPath, fallback: fallback) },
                 set: { value in
                     entry.updateInput { $0[keyPath: keyPath] = value }
                 })
@@ -180,7 +180,7 @@
         @ViewBuilder func amountField(
             _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String
         ) -> some View {
-            let raw = entry.draft?[keyPath: keyPath] ?? ""
+            let raw = entry.input(keyPath, fallback: "")
             let input = projectedInput(keyPath, identifier: identifier)
             let masked = hidden && !raw.isEmpty && input.wrappedValue.isEmpty
             let currency = fieldCurrency(keyPath)

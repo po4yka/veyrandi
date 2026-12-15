@@ -166,6 +166,26 @@ public struct NativeSubscriptionFields: Equatable {
             terms: [terms], access: access, reportingCurrency: currency,
             horizon: .init(start: start, end: horizonEnd))
     }
+    package var needsName: Bool { name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    package mutating func start(name: String, service: NativeSubscriptionService? = nil) {
+        if let service { apply(service) }
+        self.name = name
+    }
+
+    package mutating func changeCurrency(
+        to next: Currency?, restoring: (Currency?, (String, String, String)) -> (String, String, String)
+    ) {
+        (amount, lowest, highest) = restoring(currency, (amount, lowest, highest))
+        currency = next
+    }
+
+    package func includesWeekday(_ day: Int) -> Bool { weekdays.contains(day) }
+
+    package mutating func setWeekday(_ day: Int, selected: Bool) {
+        if selected { weekdays.insert(day) } else { weekdays.remove(day) }
+    }
+
     public mutating func apply(_ service: NativeSubscriptionService) {
         name = service.name
         kind = service.kind
@@ -209,7 +229,7 @@ extension NativeSubscriptionFields {
     }
 
     public func inputIssue(locale: Locale) -> LocalizedStringKey? {
-        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name." }
+        if needsName { return "Enter a name." }
         guard currency != nil else { return "Choose the charge currency." }
         if !chargeIsValid(locale: locale) {
             return priceVaries ? "Check the charge and its lower and upper limits." : "Enter a valid charge amount."

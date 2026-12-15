@@ -127,6 +127,22 @@ public final class NativeEntrySession {
         return true
     }
 
+    package func input<Value>(_ path: KeyPath<NativeEntryDraft, Value>, fallback: Value) -> Value {
+        draft?[keyPath: path] ?? fallback
+    }
+
+    package func retainedDrafts(limit: Int?) -> [NativeEntryDraft] {
+        limit.map { Array(retained.prefix($0)) } ?? retained
+    }
+
+    package func retainedDraft(for payment: NativeEntryPlanPayment) -> NativeEntryDraft? {
+        retained.first { $0.planPayment == payment }
+    }
+
+    package var savedPlace: ScopedReference<Place>? {
+        draft?.place.map(\.saved) ?? (draft?.original ?? draft?.repeatedEvent)?.content.annotations.place
+    }
+
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
         let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty, oldRate = value.rateText

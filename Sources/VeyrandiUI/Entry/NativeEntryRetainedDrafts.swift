@@ -18,7 +18,7 @@
             self.entry = entry; self.hidden = hidden; self.limit = limit; self.select = select
         }
 
-        private var shown: [NativeEntryDraft] { limit.map { Array(entry.retained.prefix($0)) } ?? entry.retained }
+        private var shown: [NativeEntryDraft] { entry.retainedDrafts(limit: limit) }
 
         var body: some View {
             if !entry.retained.isEmpty {

@@ -332,7 +332,7 @@
             Binding(
                 get: {
                     !hidden || (focusedField == identifier && typedFields.contains(identifier))
-                        ? entry.draft?[keyPath: path] ?? "" : ""
+                        ? entry.input(path, fallback: "") : ""
                 },
                 set: { value in
                     guard !hidden || focusedField == identifier else { return }
