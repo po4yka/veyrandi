@@ -180,6 +180,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
     public let content: LedgerEventContent
     public let bankImportRow: UUID?
     public let origin: LedgerEventOrigin?
+    public var affectsBalance: Bool { metadata.state.hasFinancialEffect && origin?.imported == nil }
     public var components: [EventComponent] { content.components }
     public var movements: [AccountMovement] { content.movements }
 

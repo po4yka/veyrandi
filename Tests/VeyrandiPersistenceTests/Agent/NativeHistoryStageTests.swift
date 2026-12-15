@@ -197,6 +197,33 @@ import VeyrandiPersistence
         #expect(blocked.allSatisfy { $0["reason"]?.text?.contains("2026-08-01") == true })
     }
 
+    @Test func movingTheOpeningBeforeApprovedHistoryKeepsTheBalance() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let unit = try await fixture.setUp().unit
+        let cash = unit.account.id.rawValue.uuidString
+        let server = fixture.historian()
+        let stage = try await NativeAgentFixture.stage(
+            server,
+            [
+                "sources": [NativeAgentFixture.source(account: cash)],
+                "rows": [NativeAgentFixture.line("row", amount: "55.00", account: cash)],
+            ])
+        let id = try #require(stage.value?["importId"]?.text)
+        _ = try await NativeAgentFixture.submit(server, id)
+        try await fixture.approve(id)
+        try await move(unit, to: FinancialDate(year: 2024, month: 1, day: 1), fixture: fixture)
+        let book = try await fixture.ledger()
+        let opening = try #require(book.openings.first { $0.accountUnit.id == unit.id })
+        let ref = opening.accountUnit
+        let expected = try Money("500", currency: .eur)
+        #expect(book.events.count == 1)
+        #expect(try book.balance(for: ref, asOf: fixture.today).basis == .anchored(expected))
+        #expect(try LedgerBalance.asOf(fixture.today, opening: opening, events: book.events) == .anchored(expected))
+        #expect(try NativeRecordListing.statement(ref, book: book, through: fixture.today).closing == expected)
+        #expect(try NativeBalanceHistory.make(book: book, unit: ref, today: fixture.today).latest?.balance == expected)
+    }
+
     @Test func callsKeepTheLimits() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

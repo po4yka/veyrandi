@@ -124,6 +124,11 @@ A record that a history import added SHALL NOT change an account balance, on any
 - **WHEN** an account has a balance of 500.00 EUR and the person approves an import of 2,000 rows for that account
 - **THEN** the balance is 500.00 EUR
 
+#### Scenario: Opening moved after approval
+
+- **WHEN** the person moves a 500.00 EUR opening to a date before an imported expense of 55.00 EUR
+- **THEN** the expense stays in history and the account balance stays 500.00 EUR
+
 ### Requirement: The same source line is added one time
 
 A row whose source and reference match a row of the same import, or a record that an earlier import added, SHALL NOT be staged a second time. The state SHALL name the row or the record.

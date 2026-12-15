@@ -115,7 +115,7 @@ public enum LedgerBalance {
         var amount = opening.amount
         for event in events {
             try event.metadata.require(spaceID: opening.metadata.spaceID)
-            if case .trashed = event.metadata.state { continue }
+            guard event.affectsBalance else { continue }
             guard event.dates.financialDate >= opening.date,
                 event.dates.financialDate <= cutoff
             else { continue }

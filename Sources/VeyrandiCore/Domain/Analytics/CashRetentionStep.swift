@@ -29,7 +29,7 @@ struct CashRetentionStep {
 
     static func ordered(_ events: [LedgerEvent], through end: FinancialDate) throws -> [CashRetentionStep] {
         var steps: [CashRetentionStep] = []
-        for event in events where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= end {
+        for event in events where event.affectsBalance && event.dates.financialDate <= end {
             let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
             let principal = event.movements.filter { principalIDs.contains($0.component.id) }
             if !principal.isEmpty { steps.append(.init(event: event, kind: .transfer(principal), movementID: nil)) }

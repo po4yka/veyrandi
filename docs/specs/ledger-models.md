@@ -19,7 +19,7 @@ The domain SHALL model accounts with independent currency units, editable day-st
 - **AND** an event with a zero movement on an expense, a duplicate unit or a mismatched movement denomination is rejected
 
 ### Requirement: Explicit balance and refund basis
-Balance queries SHALL add effective non-trashed movements on or after the opening and at or before the financial cutoff. Missing pre-anchor basis SHALL remain unknown. Refund allocations SHALL preserve received cash, cap allocation at received amount and expose excess against the original purchase.
+Balance queries SHALL add effective non-trashed movements on or after the opening and at or before the financial cutoff. Imported agent history SHALL stay outside balances, statements, and daily closing amounts even if the opening moves. Missing pre-anchor basis SHALL remain unknown. Refund allocations SHALL preserve received cash, cap allocation at received amount and expose excess against the original purchase.
 
 #### Scenario: Opening and future cutoff
 - **WHEN** an opening 100 is dated October 1, expense 20 is September 30 and expense 25 is October 5

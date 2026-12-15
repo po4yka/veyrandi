@@ -43,7 +43,9 @@ struct LedgerMonetaryIndex: Hashable, Sendable {
             let amount = movement.amount
             let remaining = try units[id]?.subtracting(amount.isNegative ? amount.negated() : amount)
             units[id] = remaining?.isZero == true ? nil : remaining
-            try history[id]?.change(by: amount.negated(), on: event.dates.financialDate)
+            if event.affectsBalance {
+                try history[id]?.change(by: amount.negated(), on: event.dates.financialDate)
+            }
         }
         for component in event.components {
             let currency = component.amount.currency
@@ -56,7 +58,9 @@ struct LedgerMonetaryIndex: Hashable, Sendable {
         for movement in event.movements {
             let id = movement.accountUnit.id
             try add(movement.amount, to: id)
-            try history[id]?.change(by: movement.amount, on: event.dates.financialDate)
+            if event.affectsBalance {
+                try history[id]?.change(by: movement.amount, on: event.dates.financialDate)
+            }
         }
         for component in event.components {
             let amount = component.amount
