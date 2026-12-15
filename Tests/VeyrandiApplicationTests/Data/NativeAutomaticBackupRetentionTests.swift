@@ -22,18 +22,33 @@ struct NativeAutomaticBackupRetentionTests {
         #expect(!kept.contains { $0.createdAt == date(12) })
     }
 
-    @Test("Two due runs at the same time make one backup")
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }
+
+    private func startRun(
+        _ service: isolated NativeAutomaticBackupService, at instant: Date, calendar: Calendar
+    ) -> Task<Bool, any Error> {
+        Task.immediate { try await service.runIfDue(at: instant, calendar: calendar) }
+    }
+
+    @Test("Two due runs at the same time make one backup", .timeLimit(.minutes(1)))
     func concurrentDueRuns() async throws {
         let store = AutomaticBackupTestStore()
+        let held = HeldRun()
         let service = NativeAutomaticBackupService(store: store) { instant in
-            try await Task.sleep(for: .milliseconds(50))
+            await held.hold()
             return try await AutomaticBackupTestSeal.seal(instant)
         }
         try await service.setEnabled(true)
         let instant = date(5)
-        async let first = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
-        async let second = service.runIfDue(at: instant, calendar: Calendar(identifier: .gregorian))
-        let made = try await [first, second]
+        let first = await startRun(service, at: instant, calendar: calendar)
+        let second = await startRun(service, at: instant, calendar: calendar)
+        await held.untilHeld()
+        held.release()
+        let made = try await [first.value, second.value]
         #expect(made.filter { $0 }.count == 1)
         #expect(await store.backups().count == 1)
     }
@@ -45,6 +60,17 @@ struct NativeAutomaticBackupRetentionTests {
         for day in 1...8 { _ = try await service.backUpNow(at: date(day)) }
         #expect(await store.backups().count == NativeAutomaticBackupService.kept)
     }
+}
+
+private final class HeldRun: Sendable {
+    private let entered = AsyncStream<Void>.makeStream()
+    private let released = AsyncStream<Void>.makeStream()
+    func hold() async {
+        entered.continuation.finish()
+        for await _ in released.stream {}
+    }
+    func untilHeld() async { for await _ in entered.stream {} }
+    func release() { released.continuation.finish() }
 }
 
 private actor FailingSettingsStore: NativeAutomaticBackupStore {
