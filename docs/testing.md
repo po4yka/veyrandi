@@ -48,13 +48,14 @@ new tests, temporary assertions, or an artificial red/green cycle.
 ## Time, calendar, time zone, and locale
 
 A package test does not wait for real time. To make two calls overlap, the test
-holds one call in a gate of its test double and starts the other call from a
-helper whose parameter is `isolated` to the actor under test, with
-`Task.immediate`; the call is then registered before the helper returns. A gate
-waits on an `AsyncStream`, which ends when the task is cancelled, and the test
-has a `.timeLimit`, so a signal that does not come fails the test. The
-`time-in-test` lint of `deslop-please` finds a sleep or a read of the real
-clock in a test.
+holds one call in a gate of its test double. It starts the other call with
+`Task.immediate` from a helper whose parameter is `isolated` to the actor under
+test. The call runs on the actor up to its first suspension before the helper
+returns. A gate waits on an `AsyncStream`, which ends when the task is
+cancelled. The test has a `.timeLimit`, so a gate signal that does not come
+fails the test. A wait on a task value or on a continuation in product code does
+not end on cancellation. The `time-in-test` lint of `deslop-please` finds a
+sleep or a read of the real clock in a test.
 
 A test fixes each calendar, time zone, and locale that its expected value
 depends on: `Calendar(identifier: .gregorian)` with a set `timeZone`, a
