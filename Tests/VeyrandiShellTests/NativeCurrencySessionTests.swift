@@ -154,6 +154,8 @@ struct NativeRateFeedSessionTests {
     }
 
     @Test func aFailedSaveDoesNotRepeatTheDailyRequest() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
         let store = CurrencyTestStore()
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
         let today = try FinancialDate(year: 1970, month: 1, day: 1)
@@ -161,8 +163,8 @@ struct NativeRateFeedSessionTests {
         let session = NativeCurrencySession(store: store, feeds: reader) { Date(timeIntervalSince1970: 0) }
         await session.load()
         await store.setFailure(true)
-        await session.refreshIfOld(today: today, timeZone: .gmt)
-        await session.refreshIfOld(today: today, timeZone: .gmt)
+        await session.refreshIfOld(today: today, calendar: calendar)
+        await session.refreshIfOld(today: today, calendar: calendar)
         #expect(session.failed)
         #expect(await reader.calls == 1)
     }
@@ -172,19 +174,19 @@ struct NativeRateFeedSessionTests {
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
         let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
         let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader, now: Date.init)
-        await session.refreshIfOld(today: try day, timeZone: .gmt)
+        await session.refreshIfOld(today: try day, calendar: calendar)
         #expect(await reader.calls == 0, "Nothing loaded means nothing to refresh.")
         await session.load()
-        await session.refreshIfOld(today: try day, timeZone: .gmt)
+        await session.refreshIfOld(today: try day, calendar: calendar)
         #expect(await reader.calls == 0, "No feed is on.")
         #expect(await session.chooseFeed(.nbg, today: try day))
         #expect(await reader.calls == 1)
         let now = calendar.dateComponents([.year, .month, .day], from: Date())
         let today = try FinancialDate(
             year: try #require(now.year), month: try #require(now.month), day: try #require(now.day))
-        await session.refreshIfOld(today: today, timeZone: .gmt)
+        await session.refreshIfOld(today: today, calendar: calendar)
         #expect(await reader.calls == 1, "A check of the same day is not repeated.")
-        await session.refreshIfOld(today: try day, timeZone: .gmt)
+        await session.refreshIfOld(today: try day, calendar: calendar)
         #expect(await reader.calls == 2)
     }
 }
