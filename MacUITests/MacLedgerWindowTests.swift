@@ -346,6 +346,14 @@ final class MacLedgerWindowTests: XCTestCase {
             settings.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
                 timeout: 5))
         XCTAssertFalse(settings.buttons["Turn on iCloud sync"].exists)
+        let transfer = settings.buttons["bookTransfer"]
+        XCTAssertTrue(transfer.waitForExistence(timeout: 6))
+        transfer.click()
+        let backup = app.buttons["macBackup"]
+        XCTAssertTrue(backup.waitForExistence(timeout: 10))
+        XCTAssertTrue(backup.isEnabled)
+        app.sheets.buttons["Done"].firstMatch.click()
+        XCTAssertTrue(backup.waitForNonExistence(timeout: 5))
         let panel = XCTAttachment(screenshot: settings.screenshot())
         panel.name = "Mac sync without a provisioning profile"
         panel.lifetime = .keepAlways

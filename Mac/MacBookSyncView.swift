@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacBookSyncView: View {
     let ledger: MacLedger
@@ -13,6 +14,8 @@ struct MacBookSyncView: View {
     @State private var codes: NativeSyncKitCodes?
     @State private var confirmation = ""
     @State private var confirmingOff = false
+    @State private var transfer = false
+    @Environment(\.amountsHidden) private var masked
 
     var body: some View {
         Form {
@@ -46,6 +49,13 @@ struct MacBookSyncView: View {
             .disabled(ledger.changingBook && revealed == nil)
             if ledger.changingBook { ProgressView() }
             if revealed == nil {
+                Section {
+                    Button("Backup, export and restore…") { transfer = true }
+                        .disabled(
+                            masked || covered || ledger.changingBook || ledger.bookReadFailed || ledger.store == nil
+                        )
+                        .accessibilityIdentifier("bookTransfer")
+                }
                 Button("Done", action: close).keyboardShortcut(.cancelAction)
             }
         }
@@ -53,6 +63,9 @@ struct MacBookSyncView: View {
         .task(id: ledger.status) {
             guard revealed == nil, ledger.cloudAvailable, let care = ledger.care else { return }
             await care.load(ledger.status)
+        }
+        .sheet(isPresented: $transfer) {
+            MacTransferPanel(ledger: ledger).modifier(MacSheetPrivacy())
         }
         .sheet(isPresented: removalShown) {
             if !covered, let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }
@@ -169,6 +182,9 @@ struct MacBookSyncView: View {
         copied = nil
     }
 
+}
+
+extension MacBookSyncView {
     private func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {
         switch object {
         case .life: "Life tools"

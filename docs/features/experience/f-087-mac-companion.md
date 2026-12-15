@@ -9,6 +9,10 @@ destinations of the iPhone app and the conventions of macOS.
 `docs/specs/mac-interface.md` holds its requirements. The text below
 describes the part that is built.
 
+## Back up and restore spaces
+
+Open **Sync and backup** in Settings, then choose **Backup, export and restore**. Select the spaces and create an encrypted backup. Keep the recovery code separate from the file. JSON and CSV are readable exports. Use an encrypted backup to keep attachment files. A restore shows the captured facts for each space and creates private copies. Open a copy after confirmation.
+
 ## Use the ledger
 
 - Create an account with its currency and opening balance, or join an existing personal book with its recovery kit.

@@ -620,3 +620,25 @@ Planning SHALL open a searchable table of shopping lists, weekend windows, jobs,
 
 - **WHEN** the person records a habit outcome, a weekend budget or a warranty
 - **THEN** the selected detail shows the result and the balance stays unchanged
+
+### Requirement: Transfer data from Settings
+
+Sync and backup SHALL offer an encrypted backup, readable JSON and record CSV independently of iCloud. The app SHALL use the same capture, export access, retained original and restoration services as iPhone. The sheet SHALL hide data when the book is locked, amounts are hidden or the app becomes inactive.
+
+#### Scenario: A local build without iCloud
+
+- **WHEN** the owner opens Sync and backup in a local build
+- **THEN** the owner can select spaces for an export and open the restore panel
+- **AND** closing the panel without confirmation creates no file and changes no record
+
+#### Scenario: Save an encrypted backup
+
+- **WHEN** a person reviews the captured spaces and confirms that the recovery code is safe
+- **THEN** the Save panel accepts a destination and the app verifies the bytes before it confirms the save
+- **AND** retry uses the retained original if delivery is uncertain
+
+#### Scenario: Restore private copies
+
+- **WHEN** the person opens a backup with its code and reviews the retained records, drafts, reviews, analysis and attachments
+- **THEN** approval creates new private spaces and keeps the existing books
+- **AND** Open restored space selects the destination of that operation

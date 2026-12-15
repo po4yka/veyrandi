@@ -11168,6 +11168,526 @@
           }
         }
       }
+    },
+    "Accepted records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Принятые записи"
+          }
+        }
+      }
+    },
+    "Allow readable export": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить экспорт открытых данных"
+          }
+        }
+      }
+    },
+    "An attachment is damaged. Remove it from its record, then try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вложение повреждено. Удалите его из записи и повторите попытку."
+          }
+        }
+      }
+    },
+    "Anyone with the file can read it. Keep it in a private folder.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любой, у кого есть файл, сможет его прочитать. Храните файл в личной папке."
+          }
+        }
+      }
+    },
+    "Attachment files are not in this file. Use an encrypted backup to keep them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлов вложений нет в этом файле. Чтобы сохранить их, используйте зашифрованную резервную копию."
+          }
+        }
+      }
+    },
+    "Backup and export": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копирование и экспорт"
+          }
+        }
+      }
+    },
+    "Backup, export and restore…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервная копия, экспорт и восстановление…"
+          }
+        }
+      }
+    },
+    "CSV cannot restore drafts, settings or financial history.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV не восстанавливает черновики, настройки или финансовую историю."
+          }
+        }
+      }
+    },
+    "CSV contains opening balances, account movements and category allocations.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В CSV входят начальные остатки, движения по счетам и распределение сумм по категориям."
+          }
+        }
+      }
+    },
+    "Check original": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить оригинал"
+          }
+        }
+      }
+    },
+    "Check the file, recovery code and access to this book.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте файл, код восстановления и доступ к книге."
+          }
+        }
+      }
+    },
+    "Choose backup…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать резервную копию…"
+          }
+        }
+      }
+    },
+    "Create encrypted backup": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать зашифрованную копию"
+          }
+        }
+      }
+    },
+    "Current records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущие записи"
+          }
+        }
+      }
+    },
+    "Delivery outcome is unknown. Retry keeps the original file.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат доставки неизвестен. При повторе используется исходный файл."
+          }
+        }
+      }
+    },
+    "Discard review": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить подготовленные изменения"
+          }
+        }
+      }
+    },
+    "Discard the restore review?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить проверку восстановления?"
+          }
+        }
+      }
+    },
+    "Encrypted backup": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зашифрованная копия"
+          }
+        }
+      }
+    },
+    "Export CSV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт в CSV"
+          }
+        }
+      }
+    },
+    "Export JSON": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт в JSON"
+          }
+        }
+      }
+    },
+    "Export is blocked. Check access and unlock the app.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспорт заблокирован. Проверьте права доступа и разблокируйте приложение."
+          }
+        }
+      }
+    },
+    "File delivery failed. The original prepared file is kept.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось доставить файл. Исходный подготовленный файл сохранён."
+          }
+        }
+      }
+    },
+    "File delivery is not confirmed. Check the original file before retrying.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доставка файла не подтверждена. Проверьте исходный файл перед повторной попыткой."
+          }
+        }
+      }
+    },
+    "File saved and verified.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл сохранён и проверен."
+          }
+        }
+      }
+    },
+    "File scope": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Состав файла"
+          }
+        }
+      }
+    },
+    "I have checked the copies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я проверил копии"
+          }
+        }
+      }
+    },
+    "I have kept the recovery code": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код восстановления сохранён отдельно"
+          }
+        }
+      }
+    },
+    "Imported files": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортированные файлы"
+          }
+        }
+      }
+    },
+    "Keep review for later": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить проверку на потом"
+          }
+        }
+      }
+    },
+    "Keep the other device's version": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить версию другого устройства"
+          }
+        }
+      }
+    },
+    "Keep this device's version": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить версию этого устройства"
+          }
+        }
+      }
+    },
+    "New space name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название нового пространства"
+          }
+        }
+      }
+    },
+    "Open restored space": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть восстановленное пространство"
+          }
+        }
+      }
+    },
+    "Pending command reviews": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидающие проверки команд"
+          }
+        }
+      }
+    },
+    "Pending restores": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Незавершённые восстановления"
+          }
+        }
+      }
+    },
+    "Private copies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личные копии"
+          }
+        }
+      }
+    },
+    "Recovery code": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код восстановления"
+          }
+        }
+      }
+    },
+    "Restore copies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить копии"
+          }
+        }
+      }
+    },
+    "Restore creates private copies. Your current spaces stay in place.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление создаёт личные копии. Текущие пространства сохранятся."
+          }
+        }
+      }
+    },
+    "Retained analysis": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые анализы"
+          }
+        }
+      }
+    },
+    "Retained drafts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые черновики"
+          }
+        }
+      }
+    },
+    "Retry original export": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить исходный экспорт"
+          }
+        }
+      }
+    },
+    "Review private copies": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить личные копии"
+          }
+        }
+      }
+    },
+    "Save file": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить файл"
+          }
+        }
+      }
+    },
+    "Save the recovery code separately. The backup cannot be opened without it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраните код восстановления отдельно. Без него резервную копию нельзя открыть."
+          }
+        }
+      }
+    },
+    "Saved exports": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые файлы экспорта"
+          }
+        }
+      }
+    },
+    "Spaces": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пространства"
+          }
+        }
+      }
+    },
+    "The book could not be opened. Check the list of spaces.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть книгу. Проверьте список пространств."
+          }
+        }
+      }
+    },
+    "The file could not be prepared. Your records are kept.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подготовить файл. Ваши записи сохранены."
+          }
+        }
+      }
+    },
+    "The original file may have been saved. Check it before retrying.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, исходный файл уже сохранён. Проверьте его перед повторной попыткой."
+          }
+        }
+      }
+    },
+    "This file is too large. Choose fewer spaces or remove attachments.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл слишком большой. Выберите меньше пространств или удалите вложения."
+          }
+        }
+      }
+    },
+    "Trash groups": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Группы в корзине"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
