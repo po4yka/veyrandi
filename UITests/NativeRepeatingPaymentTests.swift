@@ -99,6 +99,41 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Paid"].waitForExistence(timeout: shellTimeout))
     }
 
+    func testARepeatingIncomeIsPlannedWithAPlusAndApproved() async {
+        let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        shellTabButton(.planning, in: app).tap()
+        revealRootMoreItem("native.repeating.new", in: app).tap()
+        let direction = app.segmentedControls["native.repeating.direction"]
+        XCTAssertTrue(direction.waitForExistence(timeout: shellTimeout))
+        direction.buttons["Income"].tap()
+        XCTAssertTrue(app.staticTexts["New repeating income"].waitForExistence(timeout: shellTimeout))
+        let name = app.textFields["native.repeating.name"]
+        name.tap(); name.typeText("Salary")
+        let amount = app.textFields["native.repeating.amount"]
+        amount.tap(); amount.typeText("2000")
+        app.buttons["native.repeating.save"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+            .firstMatch
+        scrollTo(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Salary"), row.label)
+        row.tap()
+        let occurrence = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row.")
+        ).firstMatch
+        XCTAssertTrue(occurrence.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(occurrence.label.contains("+€2,000.00"), occurrence.label)
+        occurrence.tap()
+        XCTAssertTrue(app.navigationBars["Planned income"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.occurrence.approve"].tap()
+        let confirm = app.buttons["native.occurrence.approve.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
+    }
+
     func testPauseResumeAndEndKeepThePlanStateAcrossARelaunch() async {
         let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
         let app = launchPreparedShell(book, ShellLaunch.english)

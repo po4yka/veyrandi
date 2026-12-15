@@ -7,7 +7,7 @@ public import VeyrandiCore
 public final class NativeRecordUndoNotice {
     public enum Message: Hashable, Sendable {
         case movedToTrash, recordUpdated, restored, reviewChanged, couldNotSave, unknownOutcome
-        case paymentApproved, paymentChanged
+        case paymentApproved, incomeApproved, paymentChanged
 
         public var key: String {
             switch self {
@@ -18,6 +18,7 @@ public final class NativeRecordUndoNotice {
             case .couldNotSave: "Could not save"
             case .unknownOutcome: "The save outcome is unknown. Retry the original command or check its outcome."
             case .paymentApproved: "Payment approved"
+            case .incomeApproved: "Income approved"
             case .paymentChanged: "The payment changed. Nothing was undone."
             }
         }
@@ -47,7 +48,7 @@ public final class NativeRecordUndoNotice {
 
     public var canUndo: Bool {
         guard reversal != nil, let message else { return false }
-        return [.movedToTrash, .recordUpdated, .paymentApproved].contains(message)
+        return [.movedToTrash, .recordUpdated, .paymentApproved, .incomeApproved].contains(message)
     }
     public var canRetry: Bool { submission != nil && (message == .couldNotSave || message == .unknownOutcome) }
     public var canClose: Bool { !isUndoing && message != .unknownOutcome }
@@ -66,9 +67,10 @@ public final class NativeRecordUndoNotice {
         dropSubmission(); reversal = .edit(prior: prior, edited: edited); message = .recordUpdated
     }
 
-    public func postApproval(_ approval: NativeOccurrenceApproval) {
+    public func postApproval(_ approval: NativeOccurrenceApproval, income: Bool = false) {
         guard message != .unknownOutcome else { return }
-        dropSubmission(); reversal = .approval(approval); message = .paymentApproved
+        dropSubmission(); reversal = .approval(approval)
+        message = income ? .incomeApproved : .paymentApproved
     }
 
     public func claimAnnouncement() -> Bool {

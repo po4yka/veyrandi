@@ -135,6 +135,23 @@
         }
       }
     },
+    "Income approved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income approved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход подтверждён"
+          }
+        }
+      }
+    },
     "New repeating income" : {
       "extractionState" : "manual",
       "localizations" : {

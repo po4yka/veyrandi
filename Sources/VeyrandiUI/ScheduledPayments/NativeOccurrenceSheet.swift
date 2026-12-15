@@ -286,7 +286,7 @@
                     of: sent.prepared, before: sent.before, after: after)
             else { return }
             approving = nil
-            undoNotice?.postApproval(receipt)
+            undoNotice?.postApproval(receipt, income: isIncome)
         }
 
         private func skip(_ occurrence: NativeOccurrence) async {
