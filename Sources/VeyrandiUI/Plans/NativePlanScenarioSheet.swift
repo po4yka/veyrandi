@@ -16,7 +16,7 @@
         @Environment(\.dismiss) var dismiss
         @State var name: String
         @State var months: Int
-        @State var floor: String
+        @State var floor: NativePlanFloorInput
         @State var dates: [EntityID<PaymentStage>: FinancialDate]
         @State var option: EntityID<PlanVariant>?
         @State var receipts: [NativePlanScenarioReceipt]
@@ -32,7 +32,7 @@
             self.scenario = scenario
             _name = State(initialValue: scenario?.name ?? "")
             _months = State(initialValue: scenario?.horizonMonths ?? 12)
-            _floor = State(initialValue: scenario.map { NativePlanText.input($0.floor, locale: locale) } ?? "0")
+            _floor = State(initialValue: NativePlanFloorInput(scenario?.floor, locale: locale))
             _dates = State(initialValue: scenario?.stageDates ?? [:])
             _option = State(initialValue: scenario?.option)
             _receipts = State(initialValue: scenario?.receipts ?? [])
@@ -41,10 +41,7 @@
         var reporting: Currency? { plan.currency ?? currencySession?.value?.reportingCurrency }
 
         var draft: NativePlanScenario? {
-            guard let reporting else { return nil }
-            let money =
-                (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale))
-                ?? Money(.zero, currency: reporting)
+            guard let reporting, let money = floor.value(reporting: reporting, locale: locale) else { return nil }
             return .init(
                 id: scenario?.id ?? .init(), name: name.isEmpty ? plan.name : name, horizonMonths: months, floor: money,
                 stageDates: dates, option: option, receipts: receipts)
@@ -78,9 +75,14 @@
                         .accessibilityIdentifier("native.plan.scenario.name")
                     Stepper(value: $months, in: 1...24) { Text.shell("Over \(months) months") }
                         .accessibilityIdentifier("native.plan.scenario.months")
-                    TextField(text: $floor) { Text.shell("Lowest balance to keep").foregroundStyle(Lumen.secondaryInk) }
+                    HStack {
+                        TextField(text: $floor.text) {
+                            Text.shell("Lowest balance to keep").foregroundStyle(Lumen.secondaryInk)
+                        }
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("native.plan.scenario.floor")
+                        if let reporting { Text(verbatim: floor.currency(reporting: reporting).code) }
+                    }
                 }
                 stageSection
                 optionSection
@@ -182,18 +184,13 @@
             receiptAmount = ""
         }
 
-        func parsedFloor() -> Bool {
-            guard let reporting else { return false }
-            return (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale)) != nil
-        }
-
         func save() async -> Bool {
-            guard let life, let draft else { return false }
+            guard let life else { return false }
             guard NativeLifeFormat.name(name) != nil else {
                 message = "Enter a name of up to 80 characters."
                 return false
             }
-            guard parsedFloor() else {
+            guard let draft else {
                 message = "Enter a valid amount."
                 return false
             }

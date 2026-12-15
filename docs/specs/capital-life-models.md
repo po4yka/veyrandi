@@ -1362,6 +1362,11 @@ A plan scenario SHALL count each unpaid stage that is not waived on its due date
 ### Requirement: Native plan scenario floor currency
 A scenario SHALL compare its floor in the reporting currency. A floor in another currency SHALL be converted with the rates of the run day. Without a rate the run SHALL fail with `missingReference("scenario floor rate")` and SHALL show no path.
 
+#### Scenario: Open and save after a currency change
+- **WHEN** a person opens a saved 22 USD floor after the plan or reporting currency changes to EUR
+- **THEN** the editor SHALL show USD and save the floor in USD with or without a rate
+- **AND** an invalid edit SHALL produce no path and SHALL prevent saving
+
 #### Scenario: Reporting currency changed after the floor was saved
 - **WHEN** a floor of 22 USD runs with EUR as the reporting currency and a rate of 0.5
 - **THEN** the shortfall is measured against 11.00 EUR
