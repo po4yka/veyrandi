@@ -121,10 +121,25 @@ public actor NativeAIClient: NativeAIService {
     }
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+        try await readAccount(provider, matching: nil)
+    }
+
+    public func account(_ provider: NativeAIProvider, matching handle: UUID) async throws -> NativeAIAccountFacts {
+        try await readAccount(provider, matching: handle)
+    }
+
+    private func readAccount(
+        _ provider: NativeAIProvider, matching handle: UUID?
+    ) async throws -> NativeAIAccountFacts {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider).secret
-        return try adapter.parseAccount(
-            await send(adapter.accountRequest(key: key), adapter: adapter), key: key)
+        let key = try await storedKey(provider, matching: handle)
+        let response = try await send(adapter.accountRequest(key: key.secret), adapter: adapter)
+        if let handle {
+            guard try await storedKey(provider, matching: handle).secret == key.secret else {
+                throw NativeAIFailure.routeChanged
+            }
+        }
+        return try adapter.parseAccount(response, key: key.secret)
     }
 
     public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {

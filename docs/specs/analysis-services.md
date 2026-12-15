@@ -313,3 +313,14 @@ The app SHALL validate the OpenRouter account response and model list before it 
 #### Scenario: Malformed response during key replacement
 - **WHEN** a pasted key or a sign-in receives an empty or malformed account or model response with a successful HTTP status
 - **THEN** the app rejects the change and keeps the active key, selected model and last accepted catalog
+
+### Requirement: OpenRouter usage after an interrupted request
+The app SHALL estimate an unknown charge only from two usage readings for the credential handle of the request.
+
+#### Scenario: The key changes before the second reading
+- **WHEN** an OpenRouter request fails with an unknown charge and another key becomes active
+- **THEN** the app records one unknown charge without an amount and does not read usage from the new key
+
+#### Scenario: The request has no credential handle
+- **WHEN** the app cannot identify the key of an interrupted request
+- **THEN** it keeps the charge unknown without making an account request

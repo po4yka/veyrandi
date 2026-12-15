@@ -281,6 +281,17 @@ struct NativeAIClientKeyTests {
 }
 
 struct NativeOpenRouterCredentialTests {
+    @Test func usageReadsUseOnlyTheReviewedKey() async throws {
+        let (client, transport, keys) = scripted([json(["data": ["usage": 1.25]])], keys: [.openRouter: "sk-or-1234"])
+        let service: any NativeAIService = client
+        #expect(try await service.account(.openRouter, matching: testAIKeyHandle).usageUSD == "1.25")
+        await keys.save("sk-or-new-1234", for: .openRouter, handle: UUID())
+        await #expect(throws: NativeAIFailure.missingKey) {
+            try await service.account(.openRouter, matching: testAIKeyHandle)
+        }
+        #expect(await transport.recorded().count == 1)
+    }
+
     @MainActor @Test func aFailedReplacementKeepsTheSelectedModelAndCatalog() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-ai-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
