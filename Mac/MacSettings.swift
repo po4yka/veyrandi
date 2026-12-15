@@ -12,7 +12,7 @@ struct MacSettings: View {
     @State private var active = false
     @State private var page = Page.home
 
-    private enum Page { case home, sync, agents, rates, catalog, timeEstimate, display }
+    private enum Page { case home, sync, agents, rates, catalog, timeEstimate, display, notifications }
     private var covered: Bool { !active || hidden }
 
     var body: some View {
@@ -24,7 +24,10 @@ struct MacSettings: View {
                     MacPreferences(
                         ledger: ledger, mask: $mask, sync: { page = .sync },
                         agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog },
-                        timeEstimate: { page = .timeEstimate }, display: { page = .display })
+                        timeEstimate: { page = .timeEstimate }, display: { page = .display },
+                        notifications: { page = .notifications })
+                case .notifications:
+                    MacNotificationSettings(ledger: ledger) { page = .home }
                 case .display:
                     MacDisplaySettings(ledger: ledger) { page = .home }
                 case .timeEstimate:
@@ -86,6 +89,7 @@ private struct MacPreferences: View {
     let catalog: () -> Void
     let timeEstimate: () -> Void
     let display: () -> Void
+    let notifications: () -> Void
     @State private var defaults: NativeEntryDefaults?
     @State private var failed = false
     @State private var name = ""
@@ -109,6 +113,7 @@ private struct MacPreferences: View {
             Section("You across all spaces") {
                 Button("Sync and backup", action: sync)
                 Button("Appearance and language", action: display).accessibilityIdentifier("displaySettings")
+                Button("Notifications", action: notifications).disabled(!ledger.reminders.available)
                 Toggle("Show summary in menu bar", isOn: $menuSummary)
                 if MacWidgetPublisher.liveContainer != nil {
                     Toggle("Show the current book in widgets", isOn: $widgets)

@@ -31,6 +31,25 @@ struct MacWidgetTests {
         #expect(MacWidgetLink(.add(spaceID: space), space: space) == nil)
     }
 
+    @MainActor @Test func monthlyReviewUsesTheChosenHourAndStopsForALockedBook() async throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let read = try fixture.read(book)
+        let source = MacWidgetPublisher.Source(
+            basis: read.basis, name: "Test book", currency: try NativeCurrencyPreferences(), overview: nil,
+            today: fixture.day, locale: Locale(identifier: "en_US"), timeZone: .gmt, masked: false)
+        let snapshot = try await MacWidgetPublisher.snapshot(source, read: read)
+        #expect(snapshot.macReminders(.fresh).isEmpty)
+        let choice = SystemSurfacePreferences(monthlyReview: true, upcomingHour: 18)
+        let plans = snapshot.macReminders(choice)
+        #expect(!plans.isEmpty)
+        #expect(plans.allSatisfy { $0.fireHour == 18 && $0.disclosure == .monthlyReview && $0.fireDay.day == 1 })
+        let locked = SystemSurfaceSnapshot(
+            generatedAt: fixture.instant, day: fixture.day, timeZoneID: "UTC", localeIdentifier: "en_US",
+            amountsHidden: true, state: .locked)
+        #expect(locked.macReminders(choice).isEmpty)
+    }
+
     @MainActor @Test func maskingReplacesTheSnapshotAndLockCancelsOutstandingWork() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

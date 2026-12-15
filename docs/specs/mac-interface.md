@@ -293,6 +293,25 @@ The Mac app SHALL show its settings in the Settings window of the app, with the 
 - **WHEN** a person selects the sync state in the toolbar of a book window
 - **THEN** the Settings window shows Sync and backup
 
+### Requirement: Local notifications on Mac
+
+Mac Settings SHALL use the shared daily schedule, permission status, due reminder rules and budget warnings. The switches SHALL start off. Only Allow notifications SHALL request permission. A system inspection SHALL NOT delay opening the book.
+
+#### Scenario: Check a daily schedule
+
+- **WHEN** a person saves a time and a time zone without notification permission
+- **THEN** the schedule preference is saved and the blocked state remains visible
+- **WHEN** the system accepts the schedule
+- **THEN** the settings show the pending time and time zone after readback
+
+#### Scenario: Change the open book
+
+- **WHEN** a person opts into payments, renewals, monthly review or budget warnings
+- **THEN** the Mac uses the active book independently of desktop widgets
+- **AND** notification text contains no book names, payees or amounts
+- **WHEN** the book is covered or unavailable
+- **THEN** the Mac removes its pending upcoming reminders without changing other apps or daily logging
+
 ### Requirement: A destination shows when its page exists
 
 The sidebar SHALL show Planning, Capital, or Analytics only when the Mac app has its page, at its place in the order of DESIGN.md section 3. Its shortcut from Command-1 to Command-5 SHALL open it.

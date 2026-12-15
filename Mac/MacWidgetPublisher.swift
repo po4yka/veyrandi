@@ -103,3 +103,12 @@ final class MacWidgetPublisher {
         return snapshot
     }
 }
+
+extension SystemSurfaceSnapshot {
+    func macReminders(_ preferences: SystemSurfacePreferences) -> [SystemSurfaceDueReminder] {
+        guard case .ready(let content) = state else { return [] }
+        return SystemSurfaceDueReminder.reminders(
+            content, day: day, amountsHidden: amountsHidden,
+            appLocked: false, showAmounts: false, plan: .init(preferences))
+    }
+}

@@ -69,12 +69,16 @@ targets:
       - Sources/VeyrandiUI/Finance/NativeRefundPurchaseInput.swift
       - Sources/VeyrandiUI/Preferences/NativeAppearanceSession.swift
       - Sources/VeyrandiUI/Preferences/NativeInterfaceSession.swift
+      - Sources/VeyrandiUI/Preferences/NativeNotificationEditor.swift
+      - Sources/VeyrandiUI/Preferences/NativeNotificationSession.swift
       - Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift
       - Sources/VeyrandiUI/OverviewTiles/NativeBlockFlow.swift
       - Sources/VeyrandiUI/OverviewTiles/NativeOverviewBlockLayout.swift
       - Sources/VeyrandiUI/OverviewTiles/NativeOverviewTileLayout.swift
       - Sources/VeyrandiUI/ModelDisclosure/NativeAnalysisAccountDisclosure.swift
       - App/NativeMacLifeTimeComposition.swift
+      - App/NativeNotificationComposition.swift
+      - App/SystemSurfaces/SystemSurfacePreferenceStore.swift
       - App/NativePersonalSyncComposition.swift
       - App/NativeSyncSyntheticScene.swift
       - App/SystemSurfaces/Intents/BudgetRemainingIntent.swift

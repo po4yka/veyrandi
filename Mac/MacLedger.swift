@@ -21,6 +21,7 @@ final class MacLedger {
     var currencyFailed = false
     let entries = MacWindowEntries()
     let display = MacDisplay()
+    let reminders = MacReminders()
 
     func accept(_ current: FinancialEngineRead) async throws {
         guard let session else { throw DomainValidationError.conflict }
