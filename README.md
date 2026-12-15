@@ -63,6 +63,7 @@ open .local-output/mac-local/Build/Products/Debug/Veyrandi.app
 ```
 
 The local build keeps books in the app sandbox and shows the profile requirement in the sync panel.
+It can read bank rates after you turn on a rate feed in Settings.
 See [Mac ledger tests](docs/testing.md#mac-ledger) for the desktop tests and live iCloud acceptance step.
 
 ## Start
