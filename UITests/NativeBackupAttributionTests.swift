@@ -79,7 +79,7 @@ extension NativeBackupTests {
 
     private func checkHiddenReplacement(in app: XCUIApplication) {
         let deletion = app.buttons["native.data.delete.open"]
-        showCoreControl(deletion, in: app)
+        showCoreControl(deletion, in: app, searchUpward: true)
         deletion.tap()
         let replacement = app.shellElement("native.data.delete.replacement")
         XCTAssertTrue(replacement.waitForExistence(timeout: shellTimeout))
