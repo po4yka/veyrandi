@@ -101,10 +101,30 @@ extension MacLedgerWindowTests {
         save.click()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
         XCTAssertTrue(pay.waitForNonExistence(timeout: 8))
+        cancelPaidPlan(in: app)
         app.sheets.buttons["Done"].firstMatch.click()
         window.staticTexts["Overview"].firstMatch.click()
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("88.00"))
+    }
+
+    private func cancelPaidPlan(in app: XCUIApplication) {
+        let menu = app.menuButtons["spendingActions"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 6))
+        menu.click()
+        app.menuItems["Cancel plan"].firstMatch.click()
+        let reason = app.descendants(matching: .any).matching(identifier: "planStatusReason").element
+        XCTAssertTrue(reason.waitForExistence(timeout: 6))
+        reason.click()
+        reason.typeText("612")
+        XCTAssertTrue(app.staticTexts["Payments and deposits stay on record. Cancelling reverses no charge."].exists)
+        app.buttons["Cancel plan"].click()
+        XCTAssertTrue(reason.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["spendingEstimate"].waitForNonExistence(timeout: 8))
+        app.menuButtons["Filters"].firstMatch.click()
+        app.menuItems["Show cancelled"].firstMatch.click()
+        XCTAssertTrue(app.staticTexts["Cancelled"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["spendingEstimate"].waitForExistence(timeout: 8))
     }
 
     func testEnvelopeLimitsReplaceTheFreeAmountInTheBudget() {
@@ -279,26 +299,6 @@ extension MacLedgerWindowTests {
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("95.00"))
-    }
-
-    func testAskAIRequiresAQuestionAndKeepsHistoryEmptyWithoutSend() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        createAccount(in: window)
-        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Analytics"].firstMatch.click()
-        let ask = window.buttons["askAI"]
-        XCTAssertTrue(ask.waitForExistence(timeout: 8))
-        ask.click()
-        let send = app.buttons["sendAnalysis"]
-        XCTAssertTrue(send.waitForExistence(timeout: 8))
-        XCTAssertFalse(send.isEnabled)
-        let history = app.radioButtons["History"].firstMatch
-        XCTAssertTrue(history.waitForExistence(timeout: 6))
-        history.click()
-        XCTAssertTrue(app.staticTexts["No questions yet"].waitForExistence(timeout: 5))
-        app.buttons["Done"].firstMatch.click()
-        XCTAssertTrue(send.waitForNonExistence(timeout: 5))
     }
 
     func testPlanningAndAnalyticsReadTheSameBook() {

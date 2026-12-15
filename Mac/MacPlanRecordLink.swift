@@ -145,7 +145,7 @@ private struct MacPlanLinkEditor: View {
         busy = true
         defer { busy = false }
         let funding = link.command.map { NativePlanFundingPrepared(command: $0, expectedBasis: snapshot.basis) }
-        let saved = await ledger.savePaymentPlan(link.plan, in: life, funding: funding)
+        let saved = await ledger.savePlan(link.plan, in: life, funding: funding)
         if saved { dismiss() } else { failed = true }
     }
 }

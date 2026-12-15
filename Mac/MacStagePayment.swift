@@ -85,7 +85,7 @@ extension MacLedger {
             command = link.command
         }
         let funding = command.map { NativePlanFundingPrepared(command: $0, expectedBasis: read.basis) }
-        guard await savePaymentPlan(next, in: life, funding: funding),
+        guard await savePlan(next, in: life, funding: funding),
             entry.ledger === session, self.life?.scope == life.scope
         else { return false }
         return await entry.abandonOverviewLink()

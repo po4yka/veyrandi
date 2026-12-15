@@ -47,7 +47,7 @@ extension MacLedger {
         }
     }
 
-    func savePaymentPlan(_ next: NativePlan, in source: MacLife, funding: NativePlanFundingPrepared?) async -> Bool {
+    func savePlan(_ next: NativePlan, in source: MacLife, funding: NativePlanFundingPrepared?) async -> Bool {
         guard let session, !lifeFailed, life?.scope == source.scope,
             life?.book.revision == source.book.revision
         else { return false }

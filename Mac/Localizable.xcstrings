@@ -14788,6 +14788,56 @@
           }
         }
       }
+    },
+    "Reason (optional)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Причина (необязательно)"
+          }
+        }
+      }
+    },
+    "Release held money": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освободить удержанные деньги"
+          }
+        }
+      }
+    },
+    "Payments and deposits stay on record. Cancelling reverses no charge.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платежи и депозиты остаются в записях. Отмена не возвращает списания."
+          }
+        }
+      }
+    },
+    "Reopening creates no payment and assigns no money.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторное открытие не создаёт платежей и не назначает деньги."
+          }
+        }
+      }
+    },
+    "Enter a reason of up to 200 characters.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите причину длиной до 200 символов."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

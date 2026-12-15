@@ -891,6 +891,13 @@ Planning SHALL open a searchable table of spending plans and a detail pane. The 
 - **AND** the app saves a link that uses assigned money and its funding command together, for both existing and new records
 - **AND** a retry after an interrupted save does not use the same assigned money twice
 
+#### Scenario: Cancel a funded spending plan
+
+- **WHEN** a person cancels a plan with reserved money
+- **THEN** the sheet shows the reserved amount and lets the person keep or release it
+- **AND** the app saves an optional reason in the plan history and any release with the cancellation
+- **AND** payments and deposits stay on record
+
 #### Scenario: Return or retain a deposit
 
 - **WHEN** the person opens a refundable deposit or one of its settlements

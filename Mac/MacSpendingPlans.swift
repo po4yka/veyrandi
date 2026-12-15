@@ -15,6 +15,7 @@ struct MacSpendingPlans: View {
     @State private var selection: UUID?
     @State private var editing: Edit?
     @State private var paying: MacStagePayment?
+    @State private var transition: MacPlanTransition?
     @State private var failed = false
 
     struct Edit: Identifiable {
@@ -43,6 +44,9 @@ struct MacSpendingPlans: View {
         }
         .frame(minWidth: 680, idealWidth: 900, minHeight: 440, idealHeight: 540)
         .padding().task { await ledger.loadLife() }
+        .sheet(item: $transition) { change in
+            MacPlanStatusEditor(ledger: ledger, change: change).modifier(MacSheetPrivacy())
+        }
         .sheet(item: $paying) { item in
             MacStageEditor(ledger: ledger, request: item).modifier(MacSheetPrivacy())
         }
@@ -94,6 +98,7 @@ struct MacSpendingPlans: View {
                             ledger: ledger, plan: plan, read: read, today: request.today,
                             currency: plan.currency ?? request.currency
                         ).id(plan.id)
+                        history(plan)
                         actions(plan, life: life, read: read)
                     }.padding()
                 }.frame(minWidth: 280, idealWidth: 320)
@@ -101,6 +106,18 @@ struct MacSpendingPlans: View {
         }
         .onChange(of: items.map(\.id), initial: true) { _, ids in
             if !ids.contains(where: { $0 == selection }) { selection = ids.first }
+        }
+    }
+
+    @ViewBuilder private func history(_ plan: NativePlan) -> some View {
+        if !plan.history.isEmpty {
+            DisclosureGroup("History") {
+                ForEach(plan.history.indices.reversed(), id: \.self) { index in
+                    let item = plan.history[index]
+                    LabeledContent(item.status.macName) { Text(item.changedAt, format: .dateTime) }
+                    if let reason = item.reason { Text(verbatim: reason) }
+                }
+            }
         }
     }
 
@@ -156,7 +173,7 @@ struct MacSpendingPlans: View {
                     next.updatedAt = max(next.createdAt, Date())
                     save(next, in: life)
                 }
-            }
+            }.accessibilityIdentifier("spendingActions")
         }.disabled(!ledger.canSave)
     }
 
@@ -165,11 +182,16 @@ struct MacSpendingPlans: View {
     {
         Button(status.macAction) {
             do {
-                let next =
-                    status == .completed
-                    ? try NativePlanLifecycle.complete(plan, read: read, cutoff: request.today, at: Date())
-                    : try NativePlanLifecycle.transition(plan, to: status, reason: nil, at: Date())
-                save(next, in: life)
+                if status == .completed {
+                    let next = try NativePlanLifecycle.complete(plan, read: read, cutoff: request.today, at: Date())
+                    save(next, in: life)
+                } else {
+                    let held = try NativePlanFundingPreparation.held(
+                        plan, currency: plan.currency ?? request.currency, read: read)
+                    transition = MacPlanTransition(
+                        plan: plan, status: status, life: life, read: read, day: request.today,
+                        held: status == .cancelled && held.isPositive ? held : nil)
+                }
             } catch { failed = true }
         }
     }

@@ -104,3 +104,83 @@ struct MacSpendingFunding: View {
         } catch { failed = true }
     }
 }
+
+struct MacPlanTransition: Identifiable {
+    let id = UUID()
+    let plan: NativePlan
+    let status: NativePlanStatus
+    let life: MacLife
+    let read: FinancialEngineRead
+    let day: FinancialDate
+    let held: Money?
+}
+
+struct MacPlanStatusEditor: View {
+    let ledger: MacLedger
+    let change: MacPlanTransition
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.amountsHidden) private var hidden
+    @State private var reason = ""
+    @State private var release = false
+    @State private var busy = false
+    @State private var failed = false
+
+    private var current: Bool {
+        ledger.read?.basis == change.read.basis && ledger.life?.scope == change.life.scope
+            && ledger.life?.book.revision == change.life.book.revision && !ledger.lifeFailed
+            && MacFinancialDateText.localDay(Date()) == change.day
+    }
+
+    private var note: String { reason.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: change.plan.name).fontWeight(.medium)
+            TextField("Reason (optional)", text: $reason, axis: .vertical)
+                .lineLimit(1...4).accessibilityIdentifier("planStatusReason")
+            if note.count > 200 { Text("Enter a reason of up to 200 characters.") }
+            if change.status == .cancelled {
+                Text("Payments and deposits stay on record. Cancelling reverses no charge.")
+                if let held = change.held {
+                    HStack {
+                        Toggle("Release held money", isOn: $release)
+                        Spacer()
+                        LumenMoneyText(money: held, size: .row)
+                    }
+                }
+            } else if change.plan.status == .cancelled || change.plan.status == .completed {
+                Text("Reopening creates no payment and assigns no money.")
+            }
+            if !current { Text("The book changed. Reopen the editor.") }
+            if failed { Text("Check the plan, linked payments and funding.") }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(change.status.macAction) { Task { await save() } }
+                    .disabled(!current || hidden || !ledger.canSave || note.count > 200)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }.padding().frame(width: 420).disabled(busy).interactiveDismissDisabled(busy)
+    }
+
+    private func save() async {
+        guard !busy, !hidden, current, note.count <= 200, let session = ledger.session else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let instant = Date()
+            let next = try NativePlanLifecycle.transition(
+                change.plan, to: change.status, reason: note.isEmpty ? nil : note, at: instant)
+            var funding: NativePlanFundingPrepared?
+            if release, let held = change.held {
+                funding = try NativePlanFundingPreparation.release(
+                    change.plan, amount: held, read: change.read,
+                    context: .init(
+                        cutoff: change.day, timeZoneIdentifier: TimeZone.current.identifier,
+                        deviceID: session.deviceID, at: instant))
+            }
+            failed = !(await ledger.savePlan(next, in: change.life, funding: funding))
+            if !failed { dismiss() }
+        } catch { failed = true }
+    }
+}
