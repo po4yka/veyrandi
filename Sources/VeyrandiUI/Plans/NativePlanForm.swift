@@ -62,11 +62,14 @@
                     .navigationTitle(Text.shell(title))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar { toolbar }
-                    .onAppear { currency = currency ?? currencies.first }
+                    .modifier(
+                        NativeDraftCancellation(
+                            fields: draftValues, busy: life?.isSaving == true, dismiss: dismiss,
+                            prepare: { currency = currency ?? currencies.first })
+                    )
                     .onChange(of: error) { _, new in errorFocused = new != nil }
                     .onChange(of: template) { _, id in apply(templates.first { $0.id == id }) }
             }
-            .interactiveDismissDisabled()
         }
 
         var form: some View {
@@ -91,14 +94,15 @@
             }
         }
 
+        private func draftValues() -> [AnyHashable] {
+            [
+                name, kind, target as AnyHashable, amount, currency as AnyHashable, category as AnyHashable,
+                note, quantity, priceUnknown, fees, feesIncluded, confidence as AnyHashable, priority,
+                template as AnyHashable,
+            ]
+        }
+
         @ToolbarContentBuilder var toolbar: some ToolbarContent {
-            ToolbarItem(placement: .cancellationAction) {
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Cancel")
-                }
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
                     Task { await save() }
