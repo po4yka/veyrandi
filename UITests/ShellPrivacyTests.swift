@@ -28,7 +28,7 @@ final class ShellPrivacyTests: XCTestCase {
     func testAuthenticationExplanationMeetsNativeLightContrastFloor() async throws {
         try await assertSettingsCaptionContrast(
             "Restarting the app always locks it. System authentication restores your page and draft.",
-            name: "Settings authentication explanation")
+            name: "Settings authentication explanation", requiresAuthentication: true)
     }
 
     func testHideAmountsFooterMeetsNativeLightContrastFloor() async throws {
@@ -185,13 +185,18 @@ final class ShellPrivacyTests: XCTestCase {
         dismissShellMenu(shown, root: .overview, in: app)
     }
 
-    private func assertSettingsCaptionContrast(_ expected: String, name: String) async throws {
+    private func assertSettingsCaptionContrast(
+        _ expected: String, name: String, requiresAuthentication: Bool = false
+    ) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = await launchAcceptedShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        if expected.hasPrefix("Restarting the app") { openSettingsPage("privacy", in: app) }
+        if requiresAuthentication {
+            openSettingsPage("privacy", in: app)
+            setShellSwitch(app.shellElement("native.settings.lock"), to: "1")
+        }
         let caption = app.staticTexts[expected].firstMatch
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(caption.label, expected)
