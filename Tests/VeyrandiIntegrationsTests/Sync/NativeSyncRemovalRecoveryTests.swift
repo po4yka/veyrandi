@@ -70,6 +70,16 @@ struct NativeSyncRemovalRecoveryTests {
         #expect(try await base.salt(of: device) == pending.newSalt)
         try files.removeItem(at: file)
         try files.moveItem(at: backup, to: file)
+        let service = NativeSyncCopyDeletionService(
+            services: .init(
+                transport: cloud, keys: device.keys, state: device.state,
+                store: NativeSyncCopyDeletionDisk(root: device.directory)))
+        await #expect(throws: NativeSyncCopyFailure.waiting) {
+            try await service.begin(
+                operationID: UUID(), spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: true)
+        }
+        #expect(try await service.pending().isEmpty)
+        #expect(try await engine.pendingRemoval() == pending)
         await cloud.signIn("account-b")
         await #expect(throws: NativeSyncError.accountUnavailable) { _ = try await engine.sync(at: base.at(250)) }
         #expect(try await engine.pendingRemoval() == pending)
@@ -77,10 +87,6 @@ struct NativeSyncRemovalRecoveryTests {
         _ = try await engine.sync(at: base.at(300))
         let target = try #require(try await device.state.copyTarget(spaceID: space))
         #expect(target.generation == pending.made?.account.generation)
-        let service = NativeSyncCopyDeletionService(
-            services: .init(
-                transport: cloud, keys: device.keys, state: device.state,
-                store: NativeSyncCopyDeletionDisk(root: device.directory)))
         let receipt = try NativeLocalBookDeletionReceipt(
             operationID: UUID(), canonicalDigest: Data(repeating: 1, count: 32), deletedSpaceID: space,
             deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil, acceptedAt: base.at(400))

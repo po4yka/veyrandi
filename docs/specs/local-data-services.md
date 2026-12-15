@@ -801,6 +801,7 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 #### Scenario: Interrupted update of the deletion target
 - **WHEN** the removing device saves the new sync state but cannot save the new copy generation for deletion
 - **THEN** the removal stays pending until the original account saves the new target, even if the sync state already names the new zone
+- **AND** while the key write or its recovery is pending, a request to delete the cloud copy waits without deleting the local book
 - **AND** deleting the copy after the removal deletes the new zone before the device confirms deletion
 
 #### Scenario: Lost reply
