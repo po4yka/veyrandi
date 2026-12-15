@@ -48,7 +48,7 @@ def event_range():
 MAC_BUILD_INPUTS = (
     "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
     "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
-    "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift",
+    "Sources/VeyrandiPersistence", "Sources/VeyrandiPresentation", "App/NativePersonalSyncComposition.swift",
     "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoin.icon",
     "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
     ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
