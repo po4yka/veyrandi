@@ -43,13 +43,15 @@ struct NativeRepeatingPaymentTests {
         }
 
         func rule(
-            day: Int = 1, amount: String = "100", missingDay: MissingDayPolicy = .lastValidDay
+            day: Int = 1, amount: String = "100", missingDay: MissingDayPolicy = .lastValidDay,
+            direction: ObligationDirection = .payable
         ) async throws -> EntityID<RepeatingPayment> {
-            let input = try NativeRepeatingPaymentInput(
+            var input = try NativeRepeatingPaymentInput(
                 spaceID: fixture.space, name: "Rent", amount: Money(amount, currency: .eur), isEstimate: false,
                 account: .init(spaceID: fixture.space, id: fixture.sourceUnit.id), category: nil, note: nil,
                 schedule: .monthly(every: 1, day: day), missingDay: missingDay,
                 start: FinancialDate(year: 2026, month: 10, day: 1), timeZoneIdentifier: "UTC")
+            input.direction = direction
             let prepared = try NativeOccurrenceCommands.save(input, read: try await read(), stamp: stamp())
             try await commit(prepared)
             return input.id
@@ -795,6 +797,59 @@ extension NativeRepeatingPaymentTests {
         #expect(restored.amount == (try Money("150", currency: .eur)))
         #expect(restored.dueDate == (try day(10, 5)))
         #expect(restored.isOpen)
+    }
+}
+
+extension NativeRepeatingPaymentTests {
+    @Test func approvedIncomeAddsToTheAccountAndKeepsItsDirectionAcrossRelaunchAndRestore() async throws {
+        let harness = try await Harness()
+        let id = try await harness.rule(direction: .receivable)
+        let start = try await harness.relaunch()
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
+        #expect(first.isIncome)
+        var turned = try NativeOccurrenceCommands.editInput(id, in: start.ledger)
+        #expect(turned.direction == .receivable)
+        turned.direction = .payable
+        #expect(throws: DomainValidationError.invalidValue("repeating payment direction")) {
+            _ = try NativeOccurrenceCommands.saveThisAndLater(turned, read: start, stamp: harness.stamp())
+        }
+        try await harness.commit(NativeOccurrenceCommands.approve(first, read: start, stamp: harness.stamp()))
+
+        let approved = try await harness.relaunch()
+        let event = try #require(approved.ledger.events.first)
+        #expect(event.components.map(\.purpose) == [.income])
+        let balance = try approved.ledger.balance(
+            for: .init(spaceID: harness.fixture.space, id: harness.fixture.sourceUnit.id), asOf: day(10, 31))
+        #expect(balance.basis == .anchored(try Money("600", currency: .eur)))
+        let restored = try LedgerRestore.rebuild(approved.ledger, destination: SpaceID()).book
+        let row = try #require(
+            try NativeOccurrenceAgenda.occurrences(
+                in: restored, window: .init(start: day(10, 1), end: day(10, 31)), asOf: day(10, 2)
+            ).first)
+        #expect(row.isIncome)
+        #expect(row.status == .approved)
+    }
+
+    @Test func anIncomeLinksOnlyToAnIncomeRecord() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule(direction: .receivable)
+        let expense = try harness.fixture.expense(amount: "100", day: day(10, 1), read: try await harness.read())
+        _ = harness.stamp()
+        _ = try await harness.repository.commit(
+            expense.command, expectedBasis: try await harness.read().basis, at: harness.clock)
+        let start = try await harness.read()
+        let rows = try harness.occurrences(start, from: day(10, 1), to: day(11, 30), asOf: day(11, 2))
+        #expect(try NativeOccurrenceAgenda.linkCandidates(for: rows[0], in: start.ledger).isEmpty)
+
+        try await harness.commit(
+            NativeOccurrenceCommands.record(
+                rows[0], amount: Money("40", currency: .eur), on: day(10, 1), read: start, stamp: harness.stamp()))
+        let part = try await harness.relaunch()
+        let open = try #require(
+            try harness.occurrences(part, from: day(10, 1), to: day(10, 31), asOf: day(11, 2)).first)
+        #expect(open.status == .remaining(try Money("60", currency: .eur)))
+        #expect(part.ledger.planning.repeatingPayments.first?.obligations.map(\.terms.direction) == [.receivable])
     }
 }
 

@@ -4,16 +4,18 @@ public struct RepeatingPayment: DomainEntity, Hashable, Sendable {
     public static let stableTag = "RepeatingPayment"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
+    public let direction: ObligationDirection
     public let rule: ScopedReference<RecurrenceRule>
     public let lastDay: FinancialDate?
 
     public init(
-        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, rule: ScopedReference<RecurrenceRule>,
-        lastDay: FinancialDate? = nil
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, direction: ObligationDirection,
+        rule: ScopedReference<RecurrenceRule>, lastDay: FinancialDate? = nil
     ) throws {
         try rule.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
+        self.direction = direction
         self.rule = rule
         self.lastDay = lastDay
     }
@@ -67,7 +69,8 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         try ObligationCalendar.validateExpansion(
             rule: rule, terms: terms.map(\.recurrence), existing: occurrences, overrides: overrides, limit: 10000)
         try Self.requireOverrideCurrencies(overrides, terms: terms)
-        try Self.requireRecords(obligations: obligations, coverage: coverage, occurrences: occurrences, space: space)
+        try Self.requireRecords(
+            obligations: obligations, coverage: coverage, occurrences: occurrences, payment: payment)
         self.payment = payment
         self.rule = rule
         self.terms = terms
@@ -90,14 +93,15 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
     }
 
     private static func requireRecords(
-        obligations: [Obligation], coverage: [PaidCoverage], occurrences: [Occurrence], space: SpaceID
+        obligations: [Obligation], coverage: [PaidCoverage], occurrences: [Occurrence], payment: RepeatingPayment
     ) throws {
+        let space = payment.metadata.spaceID
         try DomainValidation.unique(obligations.map(\.id))
         try DomainValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
         for value in obligations {
             try value.metadata.require(spaceID: space)
-            guard value.terms.direction == .payable, value.terms.owner == .independent else {
+            guard value.terms.direction == payment.direction, value.terms.owner == .independent else {
                 throw DomainValidationError.invalidValue("repeating payment obligation")
             }
         }

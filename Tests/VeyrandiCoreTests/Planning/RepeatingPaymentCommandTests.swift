@@ -12,7 +12,7 @@ struct RepeatingPaymentCommandTests {
         let rule: RecurrenceRule
         let payment: RepeatingPayment
 
-        init() throws {
+        init(direction: ObligationDirection = .payable) throws {
             finance = try FinancialEngineFixture()
             let space = finance.metadata.spaceID
             let period = try FinancialDateRange(
@@ -22,7 +22,8 @@ struct RepeatingPaymentCommandTests {
                 settings: .init(schedule: .monthly(every: 1, day: 1), clock: .init(timeZoneIdentifier: "UTC")))
             rule = try RecurrenceRule(
                 metadata: finance.metadata, name: "Rent", terms: [.init(spaceID: space, id: terms.id)])
-            payment = try RepeatingPayment(metadata: finance.metadata, rule: .init(spaceID: space, id: rule.id))
+            payment = try RepeatingPayment(
+                metadata: finance.metadata, direction: direction, rule: .init(spaceID: space, id: rule.id))
         }
 
         var space: SpaceID { finance.metadata.spaceID }
@@ -40,7 +41,7 @@ struct RepeatingPaymentCommandTests {
 
         func obligation(_ due: Money) throws -> Obligation {
             try Obligation(
-                metadata: finance.metadata, terms: .init(direction: .payable, due: due, dueDate: finance.day))
+                metadata: finance.metadata, terms: .init(direction: payment.direction, due: due, dueDate: finance.day))
         }
 
         func link(
@@ -113,6 +114,37 @@ struct RepeatingPaymentCommandTests {
             try scenario.apply([.repeatingPayment(foreign)], digest: "foreign")
         }
         _ = try scenario.apply([.repeatingPayment(scenario.plan())], digest: "native")
+    }
+
+    @Test("The direction of a stored repeating payment cannot change, and an expense record cannot cover an income")
+    func theDirectionDecidesTheRecordAndStays() throws {
+        let scenario = try Scenario(direction: .receivable)
+        let income = try scenario.plan()
+        let stored = try scenario.apply([.repeatingPayment(income)], digest: "income")
+        let payment = try RepeatingPayment(
+            id: income.payment.id, metadata: scenario.stored(in: stored).payment.metadata, direction: .payable,
+            rule: income.payment.rule)
+        let turned = try RepeatingPaymentPlan(payment: payment, rule: income.rule, terms: income.terms)
+        #expect(throws: DomainValidationError.invalidState("retained repeating payment identities")) {
+            try scenario.apply([.repeatingPayment(turned)], to: stored, digest: "turned")
+        }
+        let event = try scenario.finance.expense("100")
+        let obligation = try scenario.obligation(scenario.usd("100"))
+        let due = try scenario.occurrence(
+            scenario.finance.day, .obligation(.init(spaceID: scenario.space, id: obligation.id)))
+        let link = try scenario.link(
+            obligation, event,
+            CoverageAmounts(obligationMoney: scenario.usd("100"), actualMoney: scenario.usd("100")))
+        let covered = try scenario.plan(occurrences: [due], obligations: [obligation], coverage: [link])
+        #expect(throws: DomainValidationError.missingReference("repeating payment record")) {
+            try scenario.apply([.event(event), .repeatingPayment(covered)], digest: "expense")
+        }
+        let approved = try scenario.occurrence(
+            scenario.finance.day, .actual(.init(spaceID: scenario.space, id: event.id)))
+        #expect(throws: DomainValidationError.missingReference("repeating payment record")) {
+            try scenario.apply(
+                [.event(event), .repeatingPayment(scenario.plan(occurrences: [approved]))], digest: "approved")
+        }
     }
 
     @Test("A record that an occurrence saves in full cannot also pay a link")

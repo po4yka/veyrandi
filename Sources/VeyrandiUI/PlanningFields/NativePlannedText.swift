@@ -5,7 +5,7 @@
 
     enum NativePlannedSum {
         case dated
-        case hours(ExactRational?)
+        case hours(ExactRational?, income: ExactRational? = nil)
     }
 
     struct NativePlanNumbers {
@@ -59,18 +59,23 @@
             }
         }
 
-        private func time(_ amount: Money, on date: FinancialDate, estimated: Bool) -> (
+        private func time(_ amount: Money, on date: FinancialDate, estimated: Bool, income: Bool) -> (
             shown: String, spoken: String
         )? {
-            today.flatMap { figures?.text(amount, on: min(date, $0), as: .cost, estimated: estimated) }
+            today.flatMap {
+                figures?.text(amount, on: min(date, $0), as: income ? .income : .cost, estimated: estimated)
+            }
         }
 
         private func amountPair(_ item: NativePlannedItem) -> (shown: String, spoken: String) {
             guard let amount = item.amount else { return (localizer("No price"), localizer("No price")) }
-            if let time = time(amount, on: item.date, estimated: item.isEstimate) { return time }
-            let money = payment.money(amount, estimated: item.isEstimate)
+            let income = item.isIncome
+            if let time = time(amount, on: item.date, estimated: item.isEstimate, income: income) { return time }
+            let money = payment.money(amount, estimated: item.isEstimate, income: income)
             guard !hidden else { return (money, money) }
-            return (money, OverviewPresentation.spoken(amount, estimated: item.isEstimate, locale: locale))
+            return (
+                money, OverviewPresentation.spoken(amount, estimated: item.isEstimate, locale: locale, signed: income)
+            )
         }
 
         func amount(_ item: NativePlannedItem) -> String { amountPair(item).shown }
@@ -80,7 +85,7 @@
                 return localizer(item.isHandled(asOf: today) ? "Handled" : "Renews")
             }
             if status == .planned { return hidden ? nil : item.category }
-            return payment.status(status)
+            return payment.status(status, income: item.isIncome)
         }
 
         func accessibilityLabel(_ item: NativePlannedItem, today: FinancialDate) -> String {
@@ -90,9 +95,9 @@
             if item.isHandled(asOf: today) {
                 parts.append(localizer("Handled"))
             } else if let status = item.status, status != .planned {
-                parts.append(payment.status(status))
+                parts.append(payment.status(status, income: item.isIncome))
             } else {
-                parts.append(localizer("Planned, not paid"))
+                parts.append(payment.status(.planned, income: item.isIncome))
             }
             if !hidden || item.amount == nil { parts.append(amountPair(item).spoken) }
             return parts.joined(separator: ", ")
@@ -106,8 +111,10 @@
             totalPair(day, sum: sum)?.spoken
         }
 
-        static func estimated(_ total: Money, in day: NativePlannedDay) -> Bool {
-            day.items.contains { $0.isEstimate && $0.amount?.currency == total.currency }
+        static func estimated(_ total: Money, in day: NativePlannedDay, income: Bool = false) -> Bool {
+            day.items.contains {
+                $0.isEstimate && $0.isIncome == income && $0.amount?.currency == total.currency
+            }
         }
 
         private func totalPair(_ day: NativePlannedDay, sum: NativePlannedSum) -> (shown: String, spoken: String)? {
@@ -122,24 +129,45 @@
                 shown = times?.map(\.shown) ?? shown
                 spoken = times?.map(\.spoken) ?? spoken
             }
-            let amounts = (shown + gap, spoken + gap)
+            let income = incomeTotals(day, sum: sum)
+            let amounts = (shown + income.map(\.shown) + gap, spoken + income.map(\.spoken) + gap)
             return amounts.0.isEmpty ? nil : (amounts.0.joined(separator: " · "), amounts.1.joined(separator: " · "))
         }
 
-        private func timeTotals(
+        private func incomeTotals(
             _ day: NativePlannedDay, sum: NativePlannedSum
+        ) -> [(shown: String, spoken: String)] {
+            guard !day.income.isEmpty else { return [] }
+            return timeTotals(day, sum: sum, income: true)
+                ?? day.income.map { total in
+                    let estimated = Self.estimated(total, in: day, income: true)
+                    return (
+                        payment.money(total, estimated: estimated, income: true),
+                        OverviewPresentation.spoken(total, estimated: estimated, locale: locale, signed: true)
+                    )
+                }
+        }
+
+        private func timeTotals(
+            _ day: NativePlannedDay, sum: NativePlannedSum, income: Bool = false
         ) -> [(shown: String, spoken: String)]? {
+            let totals = income ? day.income : day.totals
+            let meaning: NativeFigure.Meaning = income ? .income : .cost
             switch sum {
-            case .hours(let hours):
-                let money = FigureEntry.sign(of: day.totals.map { ExactRational($0.amount) })
-                let estimated = day.items.contains(where: \.isEstimate)
-                return figures?.text(FigureEntry(hours: hours, money: money, as: .cost, estimated: estimated))
-                    .map { [$0] }
+            case .hours(let cost, let incoming):
+                let money = FigureEntry.sign(of: totals.map { ExactRational($0.amount) })
+                let estimated = day.items.contains { $0.isEstimate && $0.isIncome == income }
+                return figures?.text(
+                    FigureEntry(hours: income ? incoming : cost, money: money, as: meaning, estimated: estimated)
+                )
+                .map { [$0] }
             case .dated:
                 guard let today else { return nil }
                 return figures?.texts(
-                    day.totals.map {
-                        FigureEntry($0, on: min(day.date, today), as: .cost, estimated: Self.estimated($0, in: day))
+                    totals.map {
+                        FigureEntry(
+                            $0, on: min(day.date, today), as: meaning,
+                            estimated: Self.estimated($0, in: day, income: income))
                     })
             }
         }

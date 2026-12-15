@@ -560,7 +560,8 @@ struct TransactionQueryFixture {
         let rule = try RecurrenceRule(
             metadata: metadata, name: "Rent", terms: [.init(spaceID: space, id: terms.id)])
         let plan = try RepeatingPaymentPlan(
-            payment: .init(metadata: metadata, rule: .init(spaceID: space, id: rule.id)), rule: rule,
+            payment: .init(metadata: metadata, direction: .payable, rule: .init(spaceID: space, id: rule.id)),
+            rule: rule,
             terms: [
                 .init(
                     recurrence: .init(terms: terms, anchor: today), amount: Money("900", currency: .eur),

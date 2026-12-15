@@ -4,7 +4,8 @@ import VeyrandiCore
 
 struct NativeBudgetEvenPaceTests {
     private func pace(
-        spent: String, rentDay: Int = 5, dollarRent: Bool = false, excludeRent: Bool = false
+        spent: String, rentDay: Int = 5, dollarRent: Bool = false, excludeRent: Bool = false,
+        direction: ObligationDirection = .payable
     ) throws -> NativeBudgetPace {
         let fixture = try NativeBudgetPaceFixture()
         let rules = excludeRent ? [BudgetSelection(accounts: [fixture.accountReference])] : []
@@ -23,7 +24,9 @@ struct NativeBudgetEvenPaceTests {
         let rule = try RecurrenceRule(
             metadata: fixture.metadata, name: "Rent", terms: [.init(spaceID: fixture.space, id: terms.id)])
         let rent = try RepeatingPaymentPlan(
-            payment: .init(metadata: fixture.metadata, rule: .init(spaceID: fixture.space, id: rule.id)), rule: rule,
+            payment: .init(
+                metadata: fixture.metadata, direction: direction, rule: .init(spaceID: fixture.space, id: rule.id)),
+            rule: rule,
             terms: [
                 .init(
                     recurrence: .init(terms: terms, anchor: start), amount: amount,
@@ -38,6 +41,14 @@ struct NativeBudgetEvenPaceTests {
         let read = try FinancialEngineRead(ledger: book, basis: base.basis.with(generation: book.generation))
         return try NativeBudgetPace.make(
             plan: plan, period: try fixture.period(plan, 9), read: read, today: today, rates: dollarRent ? [rate] : [])
+    }
+
+    @Test func aPlannedIncomeLeavesTheEvenPaceUnchanged() throws {
+        let income = try #require(try pace(spent: "50", direction: .receivable).even)
+        let withoutPlan = try #require(try pace(spent: "50", excludeRent: true).even)
+        let rent = try #require(try pace(spent: "50").even)
+        #expect(income.line == withoutPlan.line)
+        #expect(income.line != rent.line)
     }
 
     @Test func onlySelectedConvertedRentMarksTheEvenPaceAndGap() throws {
@@ -98,7 +109,8 @@ struct NativeBudgetEvenPaceTests {
             metadata: fixture.metadata, name: "Payment",
             terms: terms.map { .init(spaceID: fixture.space, id: $0.recurrence.terms.id) })
         let payment = try RepeatingPaymentPlan(
-            payment: .init(metadata: fixture.metadata, rule: .init(spaceID: fixture.space, id: rule.id)),
+            payment: .init(
+                metadata: fixture.metadata, direction: .payable, rule: .init(spaceID: fixture.space, id: rule.id)),
             rule: rule, terms: terms)
         let base = try fixture.read(budget, [], categories: [food.record, shopping.record])
         let book = try LedgerBook(

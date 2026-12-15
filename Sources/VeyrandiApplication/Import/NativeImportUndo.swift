@@ -143,7 +143,7 @@ private struct NativeImportBatch {
             else { continue }
             let payment = try RepeatingPayment(
                 id: plan.payment.id, metadata: Self.archived(plan.payment.metadata, at: instant),
-                rule: plan.payment.rule, lastDay: plan.payment.lastDay)
+                direction: plan.payment.direction, rule: plan.payment.rule, lastDay: plan.payment.lastDay)
             operations.append(.repeatingPayment(try NativeOccurrenceCommands.replacing(plan, payment: payment)))
             expected.append(
                 .init(

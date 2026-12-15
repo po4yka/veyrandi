@@ -11,7 +11,8 @@ struct NativeCapForecastTests {
     init() throws { fixture = try NativePurchaseFixture() }
 
     private func planned(
-        _ amount: String, on day: FinancialDate, category: VeyrandiCore.Category?, currency: Currency = .eur
+        _ amount: String, on day: FinancialDate, category: VeyrandiCore.Category?, currency: Currency = .eur,
+        direction: ObligationDirection = .payable
     ) throws -> RepeatingPaymentPlan {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.entry.instant)
         let terms = try RecurrenceTerms(
@@ -21,7 +22,8 @@ struct NativeCapForecastTests {
         let rule = try RecurrenceRule(
             metadata: metadata, name: "Jacket", terms: [.init(spaceID: fixture.space, id: terms.id)])
         return try RepeatingPaymentPlan(
-            payment: .init(metadata: metadata, rule: .init(spaceID: fixture.space, id: rule.id)), rule: rule,
+            payment: .init(metadata: metadata, direction: direction, rule: .init(spaceID: fixture.space, id: rule.id)),
+            rule: rule,
             terms: [
                 .init(
                     recurrence: .init(terms: terms, anchor: day), amount: Money(amount, currency: currency),
@@ -71,6 +73,15 @@ struct NativeCapForecastTests {
             rates: [], today: fixture.day(10, 14))
         #expect(status.over == (try fixture.money("7.00")))
         #expect(status.forecastOver == nil)
+    }
+
+    @Test("A planned income of the category is not planned spending")
+    func plannedIncome() throws {
+        let income = try planned(
+            "30.00", on: fixture.day(10, 16), category: fixture.shopping, direction: .receivable)
+        let status = try status(spent: "80.00", plans: [income])
+        #expect(status.spent == .value(try fixture.money("80.00")))
+        #expect(status.forecast == nil)
     }
 
     @Test("A payment of a subcategory counts; one of another category, of the next week, or within the cap does not")

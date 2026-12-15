@@ -59,12 +59,12 @@ struct NativeImportRepeatTests {
         #expect(NativeImportTarget.repeat.field == nil)
     }
 
-    @Test("A known repeat word of an expense becomes a proposal that is off by default")
+    @Test("A known repeat word of an expense or an income becomes a proposal that is off by default")
     func proposals() throws {
         let preview = try context(rows).preview
-        #expect(preview.repeats.map(\.row) == ["row 1", "row 3"])
-        #expect(preview.repeats.map(\.cadence) == [.monthly, .monthly])
-        #expect(preview.repeats.map(\.name) == ["Landlord", "Gym"])
+        #expect(preview.repeats.map(\.row) == ["row 1", "row 3", "row 5"])
+        #expect(preview.repeats.map(\.cadence) == [.monthly, .monthly, .monthly])
+        #expect(preview.repeats.map(\.name) == ["Landlord", "Gym", "Employer"])
         #expect(preview.repeats.allSatisfy { !$0.isOn })
         #expect(preview.createdRepeats.isEmpty)
     }
@@ -143,6 +143,17 @@ struct NativeImportRepeatTests {
         #expect(kinds.filter { $0 == "plan" }.count == 7)
         let rules = try NativeOccurrenceAgenda.rules(in: context.book, asOf: context.fixture.day)
         #expect(Set(rules.map(\.name)).count == 7)
+    }
+
+    @Test("A ticked income row becomes a repeating income with a positive amount")
+    func createdIncome() throws {
+        var context = try context(rows)
+        context.settings.repeating = ["row 1", "row 5"]
+        _ = try context.commit()
+        #expect(try context.plan("Landlord").payment.direction == .payable)
+        let salary = try context.plan("Employer")
+        #expect(salary.payment.direction == .receivable)
+        #expect(salary.currentTerms?.amount == (try Money("1200", currency: .eur)))
     }
 
     @Test("A commit without ticks creates no repeating payment")

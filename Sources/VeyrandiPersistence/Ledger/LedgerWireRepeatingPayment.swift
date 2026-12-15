@@ -75,10 +75,10 @@ struct LedgerWirePaymentObligation: Codable {
         id = value.id.rawValue; metadata = .init(value.metadata); due = .init(value.terms.due)
         dueDate = .init(value.terms.dueDate)
     }
-    func value() throws -> Obligation {
+    func value(direction: ObligationDirection) throws -> Obligation {
         try .init(
             id: .init(id), metadata: metadata.value(),
-            terms: .init(direction: .payable, due: due.value(), dueDate: dueDate.value()))
+            terms: .init(direction: direction, due: due.value(), dueDate: dueDate.value()))
     }
 }
 
@@ -107,6 +107,7 @@ struct LedgerWirePaymentCoverage: Codable {
 struct LedgerWireRepeatingPayment: Codable {
     let id: UUID
     let metadata: LedgerWireMetadata
+    let direction: String
     let lastDay: LedgerWireDay?
     let ruleID: UUID
     let ruleMetadata: LedgerWireMetadata
@@ -119,6 +120,7 @@ struct LedgerWireRepeatingPayment: Codable {
     let coverage: [LedgerWirePaymentCoverage]
     init(_ value: RepeatingPaymentPlan) {
         id = value.payment.id.rawValue; metadata = .init(value.payment.metadata)
+        direction = value.payment.direction.rawValue
         lastDay = value.payment.lastDay.map(LedgerWireDay.init)
         ruleID = value.rule.id.rawValue; ruleMetadata = .init(value.rule.metadata); ruleName = value.rule.name
         ruleTerms = value.rule.terms.map(LedgerWireReference.init)
@@ -130,15 +132,19 @@ struct LedgerWireRepeatingPayment: Codable {
     }
     func value() throws -> RepeatingPaymentPlan {
         let metadata = try metadata.value()
+        guard let direction = ObligationDirection(rawValue: direction) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
         return try .init(
             payment: .init(
-                id: .init(id), metadata: metadata,
+                id: .init(id), metadata: metadata, direction: direction,
                 rule: .init(spaceID: metadata.spaceID, id: .init(ruleID)), lastDay: lastDay?.value()),
             rule: .init(
                 id: .init(ruleID), metadata: ruleMetadata.value(), name: ruleName,
                 terms: ruleTerms.map { $0.value() }),
             terms: terms.map { try $0.value() }, overrides: overrides.map { try $0.value() },
-            occurrences: occurrences.map { try $0.value() }, obligations: obligations.map { try $0.value() },
+            occurrences: occurrences.map { try $0.value() },
+            obligations: obligations.map { try $0.value(direction: direction) },
             coverage: coverage.map { try $0.value() })
     }
 }

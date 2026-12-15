@@ -31,10 +31,12 @@
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: text.name(plan.name))
-                        Text(verbatim: text.date(plan.dueDate) + " · " + text.status(plan.status))
-                            .font(.caption)
-                            .foregroundStyle(
-                                Color("ShellSecondaryLabel", bundle: Bundle.presentation))
+                        Text(
+                            verbatim: text.date(plan.dueDate) + " · " + text.status(plan.status, income: plan.isIncome)
+                        )
+                        .font(.caption)
+                        .foregroundStyle(
+                            Color("ShellSecondaryLabel", bundle: Bundle.presentation))
                     }
                     Spacer(minLength: 12)
                     Text(verbatim: text.amount(plan)).monospacedDigit()

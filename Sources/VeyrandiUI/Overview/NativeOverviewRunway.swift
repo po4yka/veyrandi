@@ -173,11 +173,11 @@
         private static let floor = 0.3
 
         init(days: [NativePlannedDay], hidden: Bool) {
-            let amounts = days.flatMap(\.items).compactMap(\.amount)
+            let amounts = days.flatMap(\.items).filter { !$0.isIncome }.compactMap(\.amount)
             let counts = Dictionary(amounts.map { ($0.currency, 1) }, uniquingKeysWith: +)
             let currency = counts.max { ($0.value, $1.key.code) < ($1.value, $0.key.code) }?.key
             func magnitude(_ item: NativePlannedItem) -> Double {
-                guard !hidden, let money = item.amount, money.currency == currency else { return 0 }
+                guard !hidden, !item.isIncome, let money = item.amount, money.currency == currency else { return 0 }
                 return abs(NativeChartValue.plotted(money))
             }
             let item = days.map { $0.items.map(magnitude) }

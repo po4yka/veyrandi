@@ -74,7 +74,7 @@ extension NativeTransactionQuery {
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
     ) throws -> [NativeOccurrence] {
         let bounded = !amountsHidden && (minimumAmount != nil || maximumAmount != nil)
-        guard state == .planned, tag == nil, payee == nil, !bounded, purpose == nil || purpose == .expense
+        guard state == .planned, tag == nil, payee == nil, !bounded, [nil, .expense, .income].contains(purpose)
         else { return [] }
         let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let numeric = isAmountText(term, in: book, locale: locale)
@@ -83,7 +83,8 @@ extension NativeTransactionQuery {
             start: day ?? start ?? today.adding(days: -400), end: day ?? end ?? today.adding(days: 92))
         let categoryNames = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
         return try NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: today).filter { row in
-            guard row.isOpen, currency.map({ row.amount.currency == $0 }) ?? true,
+            guard row.isOpen, purpose.map({ row.direction.purpose == $0 }) ?? true,
+                currency.map({ row.amount.currency == $0 }) ?? true,
                 let terms = book.planning.repeatingPayments.first(where: { $0.payment.id == row.plan })?.currentTerms,
                 account.map({ terms.account == $0 }) ?? true, category.map({ terms.category == $0 }) ?? true
             else { return false }

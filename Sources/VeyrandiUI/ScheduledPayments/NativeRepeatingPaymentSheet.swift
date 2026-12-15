@@ -57,7 +57,7 @@
                 }
             }
             .accessibilityIdentifier("native.repeating.sheet")
-            .navigationTitle(Text.shell(row?.isOnce == true ? "Planned payment" : "Repeating payment"))
+            .navigationTitle(Text.shell(title))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -93,10 +93,11 @@
                     Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
                 }
                 let amount = row.current.amount
-                let shown = text.money(amount, on: today, estimated: row.current.isEstimate)
+                let shown = text.money(
+                    amount, on: today, estimated: row.current.isEstimate, income: row.isIncome)
                 cell("Amount", shown)
                 if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
-                if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
+                if let next = row.next { cell(row.isIncome ? "Next income" : "Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
                     let account = NativeAccountUnitLabel.textIfInBook(
                         for: row.current.account, in: book, hidden: hidden, locale: locale)
@@ -119,7 +120,7 @@
                             .accessibilityIdentifier("native.occurrence.row.\(occurrence.id)")
                         }
                     } header: {
-                        Text.shell("Payments")
+                        Text.shell(row.isIncome ? "Income" : "Payments")
                     }
                 }
             }
@@ -222,6 +223,14 @@
         }
     }
 
+    extension NativeRepeatingPaymentSheet {
+        private var title: LocalizedStringKey {
+            let once = row?.isOnce == true
+            if row?.isIncome == true { return once ? "Planned income" : "Repeating income" }
+            return once ? "Planned payment" : "Repeating payment"
+        }
+    }
+
     private struct NativeRepeatingPaymentDateSheet: View {
         let level: NativeRepeatingPaymentSheet.Level
         let submission: NativeOccurrenceSubmission
@@ -259,7 +268,7 @@
             LumenForm {
                 if let firstDay = NativeFinancialDay.from(first) {
                     NativeBudgetDatePicker(
-                        title: level == .pause ? "Pause from" : "Last payment day", selection: $first, day: firstDay
+                        title: level == .pause ? "Pause from" : "Last day", selection: $first, day: firstDay
                     )
                     NativeScheduleWeek(selection: $first, earliest: earliest)
                 }
@@ -325,7 +334,8 @@
                 Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.date(occurrence.dueDate))
-                    Text(verbatim: text.status(occurrence.status)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: text.status(occurrence.status, income: occurrence.isIncome)).font(.footnote)
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 Text(verbatim: text.amount(occurrence))

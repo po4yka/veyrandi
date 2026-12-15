@@ -87,9 +87,9 @@
         private var title: LocalizedStringKey {
             switch level {
             case .postpone: "Postpone"
-            case .record: occurrence.isDue ? "Record payment" : "Record early"
+            case .record: occurrence.isDue ? (occurrence.isIncome ? "Record income" : "Record payment") : "Record early"
             case .link: "Link a record"
-            case .change: "Change this payment"
+            case .change: occurrence.isIncome ? "Change this income" : "Change this payment"
             }
         }
 

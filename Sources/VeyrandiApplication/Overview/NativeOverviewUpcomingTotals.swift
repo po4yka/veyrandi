@@ -1,8 +1,13 @@
 public import VeyrandiCore
 
+extension NativeOverviewUpcoming {
+    public var isScheduledIncome: Bool { kind != .recorded && recordPurpose == .income }
+    public var isScheduledPayment: Bool { kind != .recorded && !isScheduledIncome }
+}
+
 extension NativeOverviewProjection {
     public static func upcomingTotals(_ items: [NativeOverviewUpcoming]) throws -> [Money]? {
-        let scheduled = items.filter { $0.kind != .recorded }
+        let scheduled = items.filter(\.isScheduledPayment)
         guard scheduled.allSatisfy({ $0.amount != nil }) else { return nil }
         var totals: [Currency: Money] = [:]
         for item in scheduled {

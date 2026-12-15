@@ -119,7 +119,7 @@ enum NativeConversationDomainSource {
             NativeFailureLog.record("conversation planned payments", error)
             return []
         }
-        let next = rows.compactMap(\.next)
+        let next = rows.filter { !$0.isIncome }.compactMap(\.next)
             .sorted { ($0.dueDate, $0.name, $0.id) < ($1.dueDate, $1.name, $1.id) }
             .prefix(limit)
         return next.enumerated().map { index, payment in

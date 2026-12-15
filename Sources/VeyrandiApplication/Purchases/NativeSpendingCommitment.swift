@@ -229,7 +229,7 @@ public enum NativeCommitments {
         var forecast = net
         var hasPlan = false
         let occurrences = try NativeOccurrenceAgenda.forecastOccurrences(in: read.ledger, window: range, asOf: today)
-        for occurrence in occurrences where occurrence.isOpen {
+        for occurrence in occurrences where occurrence.isOpen && !occurrence.isIncome {
             guard let reference = occurrence.category,
                 BudgetEngine.lineage(of: reference, records: records).contains(where: { $0.id == category })
             else { continue }

@@ -86,6 +86,18 @@
             #expect(label.contains("900.50"))
         }
 
+        @Test func incomeShowsAPlusAndStaysApartFromThePayments() throws {
+            let text = NativePlannedText(locale: locale, hidden: false)
+            let salary = NativePlannedItem(
+                source: .payment(plan: rule, slot: today), name: "Salary", date: today,
+                amount: try Money("2000", currency: .eur), isEstimate: false, status: .planned, isIncome: true)
+            #expect(text.amount(salary) == "+€2,000.00")
+            #expect(text.accessibilityLabel(salary, today: today).contains("Planned, not received"))
+            let day = try NativePlannedDay(date: today, items: [try payment(), salary])
+            #expect(text.total(day) == "€900.50 · +€2,000.00")
+            #expect(NativePlannedText(locale: locale, hidden: true).total(day) == nil)
+        }
+
         @Test func aChargeBeforeTodayIsHandledAndOneFromTodayRenews() throws {
             let text = NativePlannedText(locale: locale, hidden: false)
             let past = try charge(on: try today.adding(days: -1))

@@ -33,6 +33,7 @@
             guard let book = ledger.book, let today else { return nil }
             return NativeOccurrenceAgenda.occurrenceIfAvailable(plan: plan, slot: slot, in: book, asOf: today)
         }
+        private var isIncome: Bool { occurrence?.isIncome == true }
         private var isBusy: Bool { submission?.isSubmitting != false || submission?.pending != nil }
 
         var body: some View {
@@ -53,7 +54,7 @@
             }
             .accessibilityIdentifier("native.occurrence.sheet")
             .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
-            .navigationTitle(Text.shell("Planned payment"))
+            .navigationTitle(Text.shell(isIncome ? "Planned income" : "Planned payment"))
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(submission?.pending != nil)
             .interactiveDismissDisabled(submission?.pending != nil)
@@ -65,7 +66,8 @@
                 }
             }
             .confirmationDialog(
-                Text.shell("Approve this payment?"), isPresented: $confirmsApprove, titleVisibility: .visible
+                Text.shell(isIncome ? "Approve this income?" : "Approve this payment?"), isPresented: $confirmsApprove,
+                titleVisibility: .visible
             ) {
                 Button {
                     Task { await approve() }
@@ -87,7 +89,7 @@
             Section {
                 Text(verbatim: text.name(occurrence.name)).font(.headline)
                 Label {
-                    Text(verbatim: text.status(occurrence.status))
+                    Text(verbatim: text.status(occurrence.status, income: isIncome))
                 } icon: {
                     Image(systemName: text.symbol(occurrence.status))
                 }
@@ -129,7 +131,7 @@
                         }
                     }
                 } header: {
-                    Text.shell("Payments")
+                    Text.shell(isIncome ? "Income" : "Payments")
                 }
             }
         }
@@ -150,7 +152,8 @@
                         Button {
                             level = .record
                         } label: {
-                            Text.shell(occurrence.isDue ? "Record payment" : "Record early")
+                            Text.shell(
+                                occurrence.isDue ? (isIncome ? "Record income" : "Record payment") : "Record early")
                         }
                         .accessibilityIdentifier("native.occurrence.record")
                     }
@@ -182,14 +185,14 @@
                     Button {
                         level = .change
                     } label: {
-                        Text.shell("Change this payment")
+                        Text.shell(isIncome ? "Change this income" : "Change this payment")
                     }
                     .disabled(hidden)
                     .accessibilityIdentifier("native.occurrence.change")
                     Button {
                         Task { await skip(occurrence) }
                     } label: {
-                        Text.shell("Skip this payment")
+                        Text.shell(isIncome ? "Skip this income" : "Skip this payment")
                     }
                     .accessibilityIdentifier("native.occurrence.skip")
                 }
@@ -206,7 +209,7 @@
                     Button {
                         Task { await undo(restoreValue) }
                     } label: {
-                        Text.shell("Restore this payment")
+                        Text.shell(isIncome ? "Restore this income" : "Restore this payment")
                     }
                     .accessibilityIdentifier("native.occurrence.restore").nativeWriteControl()
                 } else if occurrence.dueDate != slot, occurrence.payments.isEmpty {

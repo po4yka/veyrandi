@@ -151,7 +151,7 @@ extension NativeOccurrenceCommands {
         } else {
             let added = try Obligation(
                 metadata: metadata,
-                terms: .init(direction: .payable, due: occurrence.amount, dueDate: occurrence.dueDate))
+                terms: .init(direction: plan.payment.direction, due: occurrence.amount, dueDate: occurrence.dueDate))
             obligations.append(added)
             obligationID = added.id
         }

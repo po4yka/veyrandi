@@ -14,6 +14,7 @@ extension LedgerRestoreMapper {
         return try .init(
             payment: .init(
                 id: id(value.payment.id), metadata: metadata(value.payment.metadata),
+                direction: value.payment.direction,
                 rule: reference(value.payment.rule), lastDay: value.payment.lastDay),
             rule: .init(
                 id: id(value.rule.id), metadata: metadata(value.rule.metadata), name: value.rule.name,

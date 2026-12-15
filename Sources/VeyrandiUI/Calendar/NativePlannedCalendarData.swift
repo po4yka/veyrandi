@@ -20,6 +20,7 @@
         let month: ExactRational?
         let handled: ExactRational?
         let stillToCome: ExactRational?
+        let income: ExactRational?
         let forecast: ExactRational?
         let costRows: [EntityID<Subscription>: ExactRational]
     }
@@ -71,8 +72,8 @@
             lifeTime.flatMap { Self.hours(parts, lifeTime: $0, today: today) }
         }
 
-        private func hours(_ items: [NativePlannedItem]) -> ExactRational? {
-            hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
+        private func hours(_ items: [NativePlannedItem], income: Bool = false) -> ExactRational? {
+            hours(items.filter { $0.isIncome == income }.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
         func calculate() throws -> NativePlannedCalendarData {
@@ -87,6 +88,7 @@
             let pending = items.filter { !$0.isHandled(asOf: today) }
             let summed = NativePlannedHours(
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
+                income: hours(items, income: true),
                 forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
                 costRows: lifeTime.map { Self.rowHours(cost.rows + cost.otherCurrency, lifeTime: $0, today: today) }
                     ?? [:])

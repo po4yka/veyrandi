@@ -322,8 +322,8 @@
             guard let draft = entry.draft else { return nil }
             let amount = parsedInputAmount.flatMap { $0.currency == unit(draft.source)?.currency ? $0 : nil }
             return .init(
-                amount: amount, unit: draft.source?.id, category: draft.category?.id, note: draft.note,
-                date: draft.date)
+                direction: draft.kind == .income ? .receivable : .payable, amount: amount, unit: draft.source?.id,
+                category: draft.category?.id, note: draft.note, date: draft.date)
         }
 
         func projectedInput(

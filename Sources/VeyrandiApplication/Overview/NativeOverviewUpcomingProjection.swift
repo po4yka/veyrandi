@@ -59,7 +59,7 @@ enum NativeOverviewUpcomingProjection {
                 .init(
                     id: "planned:\(occurrence.id)", date: occurrence.dueDate, title: occurrence.name,
                     amount: occurrence.unlinked, kind: .planned, subscriptionID: nil, eventID: nil,
-                    recordPurpose: nil, isEstimated: occurrence.isEstimate)
+                    recordPurpose: occurrence.isIncome ? .income : nil, isEstimated: occurrence.isEstimate)
             }
     }
 }
