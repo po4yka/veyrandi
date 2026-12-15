@@ -411,6 +411,19 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **WHEN** the person records a payment from an account in the same currency
 - **THEN** the inspector shows the new principal and payment history, and cash changes once
 
+#### Scenario: Adjust a debt without a payment
+
+- **WHEN** a person adds a fee, changes a dated rate or waives part of the debt
+- **THEN** the review keeps cash balances unchanged and uses the shared date and debt limits
+- **AND** a waiver requires a reason and shows the new debt position before save
+
+#### Scenario: Reverse a settlement
+
+- **WHEN** a person selects a posted repayment and enters a reason
+- **THEN** the review shows the effect on the debt and the account
+- **AND** saving restores the balance once and keeps the reason in history
+- **AND** the reversed item has no second reversal action
+
 #### Scenario: Confirm an overpayment
 
 - **WHEN** a payment would create a credit

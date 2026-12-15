@@ -36,7 +36,7 @@ Open **Sync and backup** in Settings, then choose **Backup, export and restore**
 - Choose Currency converter in Tools. Reverse the pair or enter a temporary rate. The converter does not save a rate or change a balance.
 - Use **⌘4** for Capital. Check net worth and its monthly history, open an account, add a currency, restore an archived account, or reconcile a balance with a statement.
 - Use Growth scenario in Capital to compare nominal values and values in today's money after fees and tax. A scenario does not move money. For a debt you owe, compare repayment strategies and review the schedule before you save a plan.
-- Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save.
+- Select Debts to enter the terms, review the payment schedule, or record a payment. Confirm any overpayment before you save. Use More to add a fee, change a dated rate or waive an amount. Reverse a settlement from the payment history. Review the effect on cash before you save.
 - Select Investments to enter a holding, add a price, buy or sell units, or reverse a trade. Check the quantity and the cash balances before you save.
 - Select Other positions to add an asset or a liability. You can add or correct a valuation or archive the position.
 - Type a place or pick a saved place in the entry form. Search Apple Maps sends the name to Maps. Select a result to save its coordinates. In Analytics, open Places and choose Show map to see the pins. Each pin and each list row can open the related transactions.

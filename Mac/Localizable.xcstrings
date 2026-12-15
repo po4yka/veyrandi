@@ -13688,6 +13688,136 @@
           }
         }
       }
+    },
+    "Account balance after": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баланс счёта после"
+          }
+        }
+      }
+    },
+    "Add fee": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить комиссию"
+          }
+        }
+      }
+    },
+    "After changes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После изменений"
+          }
+        }
+      }
+    },
+    "Change rate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить ставку"
+          }
+        }
+      }
+    },
+    "Choose a date after the last settlement.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите дату после последнего погашения."
+          }
+        }
+      }
+    },
+    "Enter amounts within the outstanding debt.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите суммы в пределах остатка долга."
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё"
+          }
+        }
+      }
+    },
+    "Reverse settlement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить погашение"
+          }
+        }
+      }
+    },
+    "Run a repayment scenario": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рассчитать сценарий погашения"
+          }
+        }
+      }
+    },
+    "The date precedes the opening.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата раньше открытия."
+          }
+        }
+      }
+    },
+    "Use a date on or after the last settlement.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите дату не раньше последнего погашения."
+          }
+        }
+      }
+    },
+    "Use an open debt date on or before today.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите дату не раньше открытия долга и не позже сегодняшней."
+          }
+        }
+      }
+    },
+    "Waive amount": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Списать сумму"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

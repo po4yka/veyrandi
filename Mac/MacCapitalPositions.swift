@@ -34,6 +34,7 @@ struct MacCapitalEdit: Identifiable {
     enum Action {
         case debt(DebtPlan?)
         case repayment(DebtPlan)
+        case change(DebtPlan, MacDebtChange.Action)
         case payoff(DebtPlan)
         case investment
         case trade(InvestmentAsset, InvestmentHoldingPlan, TradeSide)

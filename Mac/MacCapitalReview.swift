@@ -171,6 +171,8 @@ private struct MacCapitalEditor: View {
         switch review.edit.action {
         case .debt(let original):
             MacDebtForm(review: review, original: original)
+        case .change(let plan, let action):
+            MacDebtChange(review: review, plan: plan, action: action)
         case .payoff(let plan):
             MacDebtPayoff(review: review, plan: plan)
         case .repayment(let plan):

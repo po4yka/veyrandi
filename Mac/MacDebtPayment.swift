@@ -136,6 +136,13 @@ struct MacDebtDetail: View {
                 .disabled(!canWrite || position == nil || !plan.debt.metadata.state.isActive)
             Button("Edit debt") { selection.open(.debt(plan), in: read) }
                 .disabled(!canWrite || !plan.debt.metadata.state.isActive)
+            Menu("More") {
+                if plan.policy.accrual == .datedTerms {
+                    Button("Change rate") { selection.open(.change(plan, .rate), in: read) }
+                }
+                Button("Add fee") { selection.open(.change(plan, .fee), in: read) }
+                Button("Waive amount") { selection.open(.change(plan, .waiver), in: read) }
+            }.disabled(!canWrite || !plan.debt.metadata.state.isActive)
             if plan.debt.definition.direction == .owed {
                 Button("Run a repayment scenario") { selection.open(.payoff(plan), in: read) }
                     .disabled(!canWrite || !plan.debt.metadata.state.isActive)
@@ -165,6 +172,14 @@ struct MacDebtDetail: View {
                 case .writeOff: Text("Write-off")
                 }
                 MacSettlementAmounts(amounts: item.settlement.amounts)
+                if let reason = item.reason { Text(verbatim: reason) }
+                if item.settlement.metadata.state.hasFinancialEffect {
+                    Button("Reverse settlement") {
+                        selection.open(.change(plan, .reverse(item.settlement.id)), in: read)
+                    }.disabled(!canWrite || !plan.debt.metadata.state.isActive)
+                } else if let reason = item.reversalReason {
+                    Text(verbatim: reason)
+                }
             } header: {
                 MacFinancialDateText(day: item.date)
             }
