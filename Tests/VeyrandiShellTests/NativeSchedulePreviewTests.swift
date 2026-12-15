@@ -3,8 +3,7 @@ import SwiftUI
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-
-@testable import VeyrandiUI
+import VeyrandiPresentation
 
 @MainActor
 struct NativeSchedulePreviewTests {
@@ -103,11 +102,12 @@ extension NativeSchedulePreviewTests {
 
     @Test func invalidNameCurrencyScheduleAndServiceDatesPreventPreview() throws {
         var draft = try fields()
+        func issue() -> LocalizedStringKey? { draft.inputIssue(locale: locale) }
         draft.name = " "
-        #expect(draft.inputIssue(locale: locale) == "Enter a name.")
+        #expect(issue() == "Enter a name.")
         draft.name = "Radio"
         draft.currency = nil
-        #expect(draft.inputIssue(locale: locale) == "Choose the charge currency.")
+        #expect(issue() == "Choose the charge currency.")
         #expect(!draft.chargeIsValid(locale: locale))
         #expect(throws: DomainValidationError.missingReference("subscription currency")) {
             try draft.plan(locale: locale, at: instant)
@@ -115,18 +115,18 @@ extension NativeSchedulePreviewTests {
         draft.currency = .eur
         draft.cycle = .weekly
         draft.weekdays = []
-        #expect(draft.inputIssue(locale: locale) == "Choose at least one weekday.")
+        #expect(issue() == "Choose at least one weekday.")
         draft.weekdays = [1]
         draft.timeZoneIdentifier = "No/Such_Zone"
-        #expect(draft.inputIssue(locale: locale) == "Choose a valid time zone.")
+        #expect(issue() == "Choose a valid time zone.")
         draft.timeZoneIdentifier = "UTC"
         draft.fixedTerm = true
         draft.end = try FinancialDate(year: 2026, month: 1, day: 30)
-        #expect(draft.inputIssue(locale: locale) == "Check the renewal dates.")
+        #expect(issue() == "Check the renewal dates.")
         draft.fixedTerm = false
         draft.accessKind = .trial
         draft.accessEnd = draft.end
-        #expect(draft.inputIssue(locale: locale) == "Check the access dates.")
+        #expect(issue() == "Check the access dates.")
         #expect(draft.schedulePreview(locale: locale, at: instant) == nil)
     }
 
