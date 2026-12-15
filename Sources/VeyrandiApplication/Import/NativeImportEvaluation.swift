@@ -124,7 +124,14 @@ public struct NativeImportEvaluation {
                 drafts[index], plans: plans, catalog: catalog, generation: generation, lines: &lines)
         }
         var rows = finished.compactMap(\.self)
-        if file.table.format == .qif { pairTransfers(&rows, generation: generation) }
+        if file.table.format == .qif {
+            for group in sheet.splitGroups where !group.allSatisfy({ rows[$0].state == .ready }) {
+                for index in group where rows[index].state == .ready {
+                    rows[index].state = .failed([.splitIncomplete])
+                }
+            }
+            pairTransfers(&rows, generation: generation)
+        }
         let categories = catalog.plans(rows)
         var seen: Set<String> = []
         let ambiguous = drafts.compactMap { draft -> NativeImportAmbiguousAccount? in

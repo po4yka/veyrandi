@@ -4885,6 +4885,16 @@
         }
       }
     },
+    "Review all parts of this transaction before import.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перед импортом проверьте все части операции."
+          }
+        }
+      }
+    },
     "Check decimal places": {
       "localizations": {
         "ru": {

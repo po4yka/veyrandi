@@ -1107,6 +1107,7 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 
 - **WHEN** a split amount cannot be read or the signed sum differs from a stated total
 - **THEN** every part fails validation, the review explains the split total and other transactions remain available
+- **AND** if a part fails currency precision or another row check, no other part can post alone
 
 #### Scenario: QIF transfer to another account
 

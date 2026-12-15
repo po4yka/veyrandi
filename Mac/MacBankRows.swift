@@ -81,6 +81,7 @@ struct MacBankRows: View {
         case .date: "Check date"
         case .amount: "Check amount"
         case .splitTotal: "The split amounts must add up to the transaction total."
+        case .splitIncomplete: "Review all parts of this transaction before import."
         case .precision: "Check decimal places"
         case .currency: "Check currency"
         case .account: "Check account"

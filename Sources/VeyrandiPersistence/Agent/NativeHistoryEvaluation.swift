@@ -117,6 +117,7 @@ struct NativeHistoryEvaluation {
         case .opening: return Self.failure("date", opening(row))
         case .date: return Self.failure("date", "The date has the form YYYY-MM-DD.")
         case .splitTotal: return Self.failure("amount", "The split amounts must add up to the transaction total.")
+        case .splitIncomplete: return Self.failure("amount", "Review all parts of this transaction before import.")
         case .amount, .precision:
             return Self.failure("amount", "The amount does not fit the currency of the account.")
         case .currency: return Self.failure("currency", "The account has no unit in this currency.")

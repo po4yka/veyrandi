@@ -24,17 +24,21 @@ public enum NativeQIFReader {
         let many = blocks.count > 1
         let dayFirst = blocks.contains { $0.records.contains { isDayFirst($0.fields["D"] ?? "") } }
         var rows: [[String]] = []
+        var splits: [Range<Int>] = []
         var invalidSplits = Set<Int>()
         for block in blocks {
             for record in block.records {
-                if !record.splits.isEmpty, !splitsBalance(record) {
-                    invalidSplits.formUnion(rows.count..<(rows.count + record.splits.count))
+                if !record.splits.isEmpty {
+                    let range = rows.count..<(rows.count + record.splits.count)
+                    splits.append(range)
+                    if !splitsBalance(record) { invalidSplits.formUnion(range) }
                 }
                 rows += self.rows(record, dayFirst: dayFirst).map { $0 + (many ? [block.account, block.type] : []) }
             }
         }
         let columns = many ? headers : Array(headers.prefix(6))
         var sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
+        sheet.splitGroups = splits
         sheet.invalidSplitRows = invalidSplits
         var fields: [NativeImportTarget: String] = [
             .date: "Date", .amount: "Amount", .payee: "Payee", .note: "Memo", .category: "Category",

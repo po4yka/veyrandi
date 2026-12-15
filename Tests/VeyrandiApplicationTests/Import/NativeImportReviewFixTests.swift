@@ -46,6 +46,19 @@ struct NativeImportReviewFixTests {
         #expect(preview.readyRows.compactMap { $0.amount?.amount.canonicalString } == ["2"])
     }
 
+    @Test func aBalancedSplitWithInvalidPrecisionCannotPostItsLastPartAlone() throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let text = "!Type:Bank\nD10/07'26\nT-100\nSA\n$-25.001\nSB\n$-34.999\nSC\n$-40.00\n^"
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "Split.qif")
+        var settings = NativeImportSettings.suggested(for: file)
+        settings.target = fixture.sourceUnit.id
+        let preview = NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        #expect(preview.failedCount == 3)
+        #expect(preview.rows.last?.state == .failed([.splitIncomplete]))
+        #expect(!preview.canCommit)
+    }
+
     @Test(arguments: [1, 2, 3])
     func mirroredQIFTransfersPairOncePerMovement(_ count: Int) throws {
         let fixture = try NativeEntryFixture()

@@ -80,6 +80,7 @@
             case .date: "Date does not match the date format."
             case .amount: "Amount is missing or not a number."
             case .splitTotal: "The split amounts must add up to the transaction total."
+            case .splitIncomplete: "Review all parts of this transaction before import."
             case .precision: "Amount has more decimals than the currency allows."
             case .currency: "No account unit in this currency."
             case .account: "Choose an account for this row."

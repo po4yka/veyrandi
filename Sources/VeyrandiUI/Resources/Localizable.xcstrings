@@ -11219,6 +11219,23 @@
         }
       }
     },
+    "Review all parts of this transaction before import." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review all parts of this transaction before import."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед импортом проверьте все части операции."
+          }
+        }
+      }
+    },
     "Amount sign" : {
       "extractionState" : "manual",
       "localizations" : {
