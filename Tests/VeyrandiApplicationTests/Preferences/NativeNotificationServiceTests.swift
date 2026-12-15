@@ -119,14 +119,11 @@ struct NativeNotificationServiceTests {
         let applying = Task { try await service.apply(proposed) }
         let started = await center.waitForReplacement()
         #expect(started)
-        let retiring = Task { try await service.retire() }
-        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
-        while await !service.isRetired, ContinuousClock.now < deadline { await Task.yield() }
-        let retired = await service.isRetired
+        let retiring = await startRetiring(service)
+        #expect(await service.isRetired)
         await center.releaseReplacement()
         _ = try await applying.value
         try await retiring.value
-        #expect(retired)
         #expect(await center.pending == nil, "Retirement must remove a replacement accepted after exit started.")
         #expect(await center.removals == 1)
         let accepted = try await store.read()
@@ -135,6 +132,10 @@ struct NativeNotificationServiceTests {
         #expect(rejected)
         #expect(try await store.read() == accepted)
         #expect(await center.replacements == 1)
+    }
+
+    private func startRetiring(_ service: isolated NativeNotificationService) -> Task<Void, any Error> {
+        Task.immediate { try await service.retire() }
     }
 
     @Test func idleRetirementRemovesOnlyTheOwnedQueueWithoutChangingPreferencesOrRequestingPermission() async throws {
