@@ -55,17 +55,8 @@ extension NativeSyncExchange {
         let waiting = missing.filter { state.keyWaits[$0, default: 0] < Self.keyWaitLimit }
         for epoch in waiting { state.keyWaits[epoch, default: 0] += 1 }
         for epoch in missing.subtracting(waiting) { state.keyWaits[epoch] = Self.keyWaitLimit }
-        if !missing.isEmpty { await refreshKeys() }
         if waiting.isEmpty { state.token = fetched.token }
         return state
-    }
-
-    private func refreshKeys() async {
-        do {
-            try await services.access?.refreshKeys(spaceID: spaceID)
-        } catch {
-            NativeFailureLog.record("Sync key refresh", error)
-        }
     }
 
     private func record(_ rejected: [NativeSyncCommand], in current: NativeSyncState) -> NativeSyncState {

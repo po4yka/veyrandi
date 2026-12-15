@@ -74,13 +74,32 @@
         private var unit: AccountUnit? { units.first { $0.unit.id == unitID }?.unit }
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
+        private func accountLabel(_ choice: (unit: AccountUnit, name: String)) -> String {
+            guard hidden else { return choice.name }
+            guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
+            return NativeAccountUnitLabel.displayText(
+                for: .init(spaceID: book.spaceID, id: choice.unit.id), in: book, hidden: true, locale: locale)
+        }
+
+        private var accountSelection: Binding<EntityID<AccountUnit>?> {
+            Binding(
+                get: { unitID },
+                set: { id in
+                    let next = units.first { $0.unit.id == id }?.unit.currency
+                    amount = LocalizedMoneyInput.retained(amount, from: unit?.currency, to: next)
+                    unitID = id
+                })
+        }
+
         @ViewBuilder private var fields: some View {
             Section {
                 TextField(text: $amount) { Text.shell("Actual checkout").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.checkout.amount")
-                Picker(selection: $unitID) {
-                    ForEach(units, id: \.unit.id) { Text(verbatim: $0.name).tag(Optional($0.unit.id)) }
+                Picker(selection: accountSelection) {
+                    ForEach(units, id: \.unit.id) { choice in
+                        Text(verbatim: accountLabel(choice)).tag(Optional(choice.unit.id))
+                    }
                 } label: {
                     Text.shell("Cash account")
                 }
@@ -150,6 +169,9 @@
             }
         }
 
+    }
+
+    extension NativeShoppingCheckoutSheet {
         private func load() {
             guard !loaded else { return }
             loaded = true

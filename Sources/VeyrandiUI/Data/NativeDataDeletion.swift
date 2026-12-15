@@ -47,6 +47,7 @@
         let session: NativeDataDeletionSession
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var replacement: SpaceID?
         @State private var confirm = false
         private var remaining: [NativeLocalBook] {
@@ -105,22 +106,16 @@
         }
         private var chooseScope: some View {
             Section {
-                if let book = session.value?.books.first(where: { $0.spaceID == session.value?.selectedSpaceID }) {
-                    spaceName(book)
+                if let value = session.value,
+                    let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID })
+                {
+                    let labels = NativeLocalBookLabels(validating: value.books)
+                    spaceName(book, labels: labels).fontWeight(.medium)
                     if !remaining.isEmpty {
                         Picker(selection: $replacement) {
                             Text.shell("Choose a remaining space").tag(Optional<SpaceID>.none)
-                            ForEach(Array(remaining.enumerated()), id: \.element.spaceID) { index, book in
-                                Group {
-                                    if hidden {
-                                        HStack {
-                                            Text.shell("Local space"); Text(verbatim: String(index + 1))
-                                        }
-                                    } else {
-                                        Text(verbatim: book.name)
-                                    }
-                                }
-                                .tag(Optional(book.spaceID))
+                            ForEach(remaining, id: \.spaceID) { other in
+                                spaceName(other, labels: labels).tag(Optional(other.spaceID))
                             }
                         } label: {
                             Text.shell("Continue in")
@@ -140,17 +135,16 @@
                 }
             }
         }
-        private func spaceName(_ book: NativeLocalBook) -> some View {
-            Group {
-                if hidden { Text.shell("Local space") } else { Text(verbatim: book.name) }
-            }
-            .font(.headline)
+        private func spaceName(_ book: NativeLocalBook, labels: NativeLocalBookLabels?) -> Text {
+            let label = labels?.listedLabel(for: book, hidden: hidden, locale: locale)
+            return Text(verbatim: label ?? Localizer(locale: locale)("Unavailable"))
         }
         @ViewBuilder private func reviewedScope(_ review: NativeReviewedLocalBookDeletion) -> some View {
             Section {
                 Text.shell("Review local deletion").accessibilityIdentifier("native.data.delete.scope")
                 if let book = review.registry.books.first(where: { $0.spaceID == review.source.spaceID }) {
-                    spaceName(book)
+                    spaceName(book, labels: NativeLocalBookLabels(validating: review.registry.books)).fontWeight(
+                        .medium)
                 }
                 Text.shell("All records, budgets, goals, debts and financial history in this space are removed.")
                 Text.shell("Entry and planning drafts are removed.")

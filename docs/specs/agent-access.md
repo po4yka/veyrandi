@@ -387,6 +387,11 @@ An add SHALL fail when a row has the same account, date, amount, and kind as an 
 - **THEN** the second call returns a duplicate error that names ten rows and their ten records
 - **AND** the book holds ten records
 
+#### Scenario: A matching record arrives before approval
+
+- **WHEN** the person previews or approves an add proposal after the book received a matching record
+- **THEN** the app checks the current book and refuses the full proposal unless each matching row permits its duplicate
+
 #### Scenario: Intended duplicate
 
 - **WHEN** a row that matches an existing record states that the duplicate is intended

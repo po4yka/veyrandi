@@ -3,6 +3,7 @@ public import Foundation
 public import VeyrandiCore
 
 public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
+    public internal(set) var account: String
     public let salt: Data
     public let sealed: Data
     public let parents: [NativeSyncParentProof]
@@ -12,9 +13,10 @@ public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
     public let sealedCarried: Data
 
     public init(
-        salt: Data, sealed: Data, parents: [NativeSyncParentProof] = [], entered: Date,
+        account: String, salt: Data, sealed: Data, parents: [NativeSyncParentProof] = [], entered: Date,
         parentKey: NativeSyncParentKey, carried: [NativeSyncParentKey] = [], sealedCarried: Data = Data()
     ) {
+        self.account = account
         self.salt = salt
         self.sealed = sealed
         self.parents = parents
@@ -23,6 +25,8 @@ public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
         self.carried = carried
         self.sealedCarried = sealedCarried
     }
+
+    var target: NativeCloudCopyTarget { .init(account: account, generation: zoneRecord.generation) }
 
     public var zoneRecord: NativeSyncZoneKeyRecord {
         .init(salt: salt, sealed: sealed, parents: parents, carried: sealedCarried)
@@ -156,6 +160,8 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
             }
             lastCopy = copy
             stops = 0
+        } else {
+            lastCopy?.account = copy.account
         }
         bookKey = key.bytes
         kitCode = kit.code

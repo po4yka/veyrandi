@@ -1,7 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import VeyrandiApplication
-import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiPresentation
 

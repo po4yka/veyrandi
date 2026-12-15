@@ -69,7 +69,7 @@ public struct NativeAIMeteredService: NativeAIService {
         let catalog = await priceCatalog(request, provider: provider)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
         let held = try await hold(request, provider: provider, pricing: pricing, month: month)
-        let usageBefore = await keyUsage(provider)
+        let usageBefore = await keyUsage(provider, matching: request.credentialHandle)
         var response: NativeAIStructuredResponse
         do {
             response =
@@ -82,7 +82,8 @@ public struct NativeAIMeteredService: NativeAIService {
             if error is CancellationError || (error as? NativeAIFailure)?.mayHaveCharge == false {
                 if let held { await release(held, provider: provider, month: month) }
             } else {
-                await recordUnknownCharge(usageBefore: usageBefore, provider: provider, month: month)
+                await recordUnknownCharge(
+                    usageBefore: usageBefore, provider: provider, handle: request.credentialHandle, month: month)
             }
             throw error
         }
@@ -111,10 +112,10 @@ public struct NativeAIMeteredService: NativeAIService {
     }
 
     private func recordUnknownCharge(
-        usageBefore: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
+        usageBefore: Decimal?, provider: NativeAIProvider, handle: UUID?, month: NativeAIUsageMonth
     ) async {
         var approximate: Decimal?
-        if let usageBefore, let usageAfter = await keyUsage(provider), usageAfter >= usageBefore {
+        if let usageBefore, let usageAfter = await keyUsage(provider, matching: handle), usageAfter >= usageBefore {
             approximate = usageAfter - usageBefore
         }
         do {
@@ -132,11 +133,11 @@ public struct NativeAIMeteredService: NativeAIService {
         }
     }
 
-    private func keyUsage(_ provider: NativeAIProvider) async -> Decimal? {
-        guard provider == .openRouter else { return nil }
+    private func keyUsage(_ provider: NativeAIProvider, matching handle: UUID?) async -> Decimal? {
+        guard provider == .openRouter, let handle else { return nil }
         let text: String?
         do {
-            text = try await base.account(provider).usageUSD
+            text = try await base.account(provider, matching: handle).usageUSD
         } catch {
             NativeFailureLog.record("AI usage key balance", error)
             return nil
@@ -179,6 +180,10 @@ public struct NativeAIMeteredService: NativeAIService {
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
         try await base.account(provider)
+    }
+
+    public func account(_ provider: NativeAIProvider, matching handle: UUID) async throws -> NativeAIAccountFacts {
+        try await base.account(provider, matching: handle)
     }
 
     public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {

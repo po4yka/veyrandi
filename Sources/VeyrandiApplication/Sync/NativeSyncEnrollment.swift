@@ -26,7 +26,7 @@ struct NativeSyncEnrollment: Sendable {
 
     func enter(
         _ zone: NativeSyncZoneKeyRecord, key: NativeSyncKey, kit: NativeSyncRecoveryKit,
-        turnOn: NativeSyncKeyRecord? = nil
+        account: String, turnOn: NativeSyncKeyRecord? = nil
     ) async throws {
         if try await services.keys.grantKey(spaceID: spaceID) == nil {
             try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: spaceID)
@@ -36,7 +36,7 @@ struct NativeSyncEnrollment: Sendable {
         var vault = try await services.keys.vault(spaceID: spaceID) ?? NativeSyncVault(spaceID: spaceID)
         let complete = vault.enter(
             .init(
-                salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: now(),
+                account: account, salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: now(),
                 parentKey: try services.crypto.parentKey(of: kit, salt: zone.salt),
                 carried: carried,
                 sealedCarried: zone.carried),

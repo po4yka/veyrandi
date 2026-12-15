@@ -113,15 +113,33 @@ public actor NativeAIClient: NativeAIService {
         let adapter = Self.adapter(provider)
         let facts = try adapter.parseAccount(
             await send(adapter.accountRequest(key: key), adapter: adapter), key: key)
+        if provider == .openRouter {
+            return try await saveOpenRouterKey(key, handle: handle, facts: facts)
+        }
         try await keys.save(key, for: provider, handle: handle)
         return facts
     }
 
     public func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
+        try await readAccount(provider, matching: nil)
+    }
+
+    public func account(_ provider: NativeAIProvider, matching handle: UUID) async throws -> NativeAIAccountFacts {
+        try await readAccount(provider, matching: handle)
+    }
+
+    private func readAccount(
+        _ provider: NativeAIProvider, matching handle: UUID?
+    ) async throws -> NativeAIAccountFacts {
         let adapter = Self.adapter(provider)
-        let key = try await storedKey(provider).secret
-        return try adapter.parseAccount(
-            await send(adapter.accountRequest(key: key), adapter: adapter), key: key)
+        let key = try await storedKey(provider, matching: handle)
+        let response = try await send(adapter.accountRequest(key: key.secret), adapter: adapter)
+        if let handle {
+            guard try await storedKey(provider, matching: handle).secret == key.secret else {
+                throw NativeAIFailure.routeChanged
+            }
+        }
+        return try adapter.parseAccount(response, key: key.secret)
     }
 
     public func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID> {
@@ -158,7 +176,9 @@ public actor NativeAIClient: NativeAIService {
         }
         throw NativeAIFailure.incompleteCatalog
     }
+}
 
+extension NativeAIClient {
     public func exchangeOpenRouterCode(_ code: String, verifier: String, handle: UUID) async throws
         -> NativeAIAccountFacts
     {
@@ -166,16 +186,28 @@ public actor NativeAIClient: NativeAIService {
         let response = try await transmit(adapter.exchangeRequest(code: code, verifier: verifier))
         let key = try adapter.parseExchange(response)
         try Self.validate(key, for: .openRouter)
-        try await keys.save(key, for: .openRouter, handle: handle)
+        let facts: NativeAIAccountFacts
         do {
             let account = try await send(adapter.accountRequest(key: key), adapter: adapter)
-            return try adapter.parseAccount(account, key: key)
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            NativeFailureLog.record("openrouter account lookup", error)
-            return .init(suffix: OpenRouterChatAdapter.suffix(key))
+            facts = try adapter.parseAccount(account, key: key)
+        } catch NativeAIFailure.serverError {
+            guard try await keys.key(for: .openRouter, matching: nil) == nil else { throw NativeAIFailure.serverError }
+            facts = .init(suffix: OpenRouterChatAdapter.suffix(key))
         }
+        return try await saveOpenRouterKey(key, handle: handle, facts: facts)
+    }
+
+    private func saveOpenRouterKey(
+        _ key: String, handle: UUID, facts: NativeAIAccountFacts
+    ) async throws -> NativeAIAccountFacts {
+        let adapter = OpenRouterChatAdapter()
+        let request = try adapter.catalogRequest(key: key, after: nil)
+        let page = try adapter.parseCatalog(await send(request, adapter: adapter))
+        var checked = facts
+        checked.verifiedCatalog = .init(
+            provider: .openRouter, models: page.models, fetchedAt: now(), credentialHandle: handle)
+        try await keys.save(key, for: .openRouter, handle: handle)
+        return checked
     }
 
     private static func validate(_ key: String, for provider: NativeAIProvider) throws {

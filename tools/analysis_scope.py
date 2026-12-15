@@ -24,11 +24,12 @@ def inventory(root):
 
 
 # The iOS build has no compiler invocation for these Mac targets.
-HOST_ONLY_DIRECTORIES = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests", "Tests/VeyrandiMacTests", "Mac", "MacUITests")
+HOST_ONLY_PATHS = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests", "Tests/VeyrandiMacTests",
+                   "Mac", "MacUITests", "App/NativeMacLifeTimeComposition.swift")
 
 
 def host_only(root, path):
-    return any(path.is_relative_to((root / name).resolve()) for name in HOST_ONLY_DIRECTORIES)
+    return any(path.is_relative_to((root / name).resolve()) for name in HOST_ONLY_PATHS)
 
 
 def normalized(path):
@@ -45,9 +46,9 @@ def git(root, *arguments):
 
 
 def changed_paths(root, revision):
-    """Added, copied, modified, and renamed files after the merge base, including the work tree."""
+    """Include deleted paths and both sides of renames since the merge base."""
     base = git(root, "merge-base", "--end-of-options", revision, "HEAD")[0].strip()
-    tracked = git(root, "diff", "-z", "--name-only", "--diff-filter=ACMR", base, "--")
+    tracked = git(root, "diff", "-z", "--name-only", "--no-renames", base, "--")
     untracked = git(root, "ls-files", "-z", "--others", "--exclude-standard")
     return sorted(set(tracked + untracked))
 

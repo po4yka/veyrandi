@@ -80,12 +80,14 @@ struct NativeRestoreSelection {
 
         @ViewBuilder private var replace: some View {
             if let current = replaceable {
-                Toggle(isOn: replaceBinding(current)) { Text.shell("Replace \(current.name)") }
+                let labels = NativeLocalBookLabels(validating: localBooks?.value?.books ?? [])
+                let title = NativeLocalBookLabels.spaceName(current, labels: labels, hidden: hidden, locale: locale)
+                Toggle(isOn: replaceBinding(current)) { Text.shell("Replace \(title)") }
                     .disabled(session.hasOriginalPreparation || hidden)
                     .accessibilityIdentifier("native.data.restore.replace")
                 if session.replacing != nil {
                     Text.shell(
-                        "The current records of \(current.name) stay on this device as \(recoveryName(current))."
+                        "The current records of \(title) stay on this device as \(recoveryName(title))."
                     )
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
@@ -98,7 +100,11 @@ struct NativeRestoreSelection {
                     let request = selection.begin()
                     Task { await chooseFileSync(fileSync, request: request) }
                 } label: {
-                    Text.shell("File in \(fileSync.folder?.lastPathComponent ?? "")")
+                    if hidden {
+                        Text.shell("Backup file")
+                    } else {
+                        Text.shell("File in \(fileSync.folder?.lastPathComponent ?? "")")
+                    }
                 }
                 .disabled(session.hasOriginalPreparation)
                 .accessibilityIdentifier("native.data.restore.fileSync")
@@ -136,15 +142,15 @@ struct NativeRestoreSelection {
             return book
         }
 
-        private func recoveryName(_ book: NativeLocalBook) -> String {
-            String(Localizer(locale: locale)("\(book.name) · Recovery copy").prefix(120))
+        private func recoveryName(_ title: String) -> String {
+            String(Localizer(locale: locale)("\(title) · Recovery copy").prefix(120))
         }
 
         private func replaceBinding(_ book: NativeLocalBook) -> Binding<Bool> {
             Binding(
                 get: { session.replacing?.spaceID == book.spaceID },
                 set: { replaces in
-                    session.replacing = replaces ? (book.spaceID, recoveryName(book)) : nil
+                    session.replacing = replaces ? (book.spaceID, recoveryName(book.name)) : nil
                     if replaces { name = book.name }
                 })
         }

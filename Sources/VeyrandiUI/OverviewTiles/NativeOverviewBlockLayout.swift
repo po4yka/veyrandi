@@ -1,7 +1,4 @@
-import Foundation
 import SwiftUI
-import VeyrandiApplication
-import VeyrandiCore
 
 nonisolated struct NativeOverviewBlockSpans: LayoutValueKey {
     static let defaultValue = false

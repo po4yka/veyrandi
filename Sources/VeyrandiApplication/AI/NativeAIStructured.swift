@@ -145,6 +145,7 @@ public struct NativeAIAccountFacts: Hashable, Sendable {
     public let limitUSD: String?
     public let remainingUSD: String?
     public let usageUSD: String?
+    public var verifiedCatalog: NativeAIModelCatalog?
     public init(suffix: String, limitUSD: String? = nil, remainingUSD: String? = nil, usageUSD: String? = nil) {
         self.suffix = suffix; self.limitUSD = limitUSD; self.remainingUSD = remainingUSD; self.usageUSD = usageUSD
     }
@@ -160,6 +161,7 @@ public protocol NativeAIService: Sendable {
     ) async throws -> NativeAIStructuredResponse
     func connect(key: String, provider: NativeAIProvider, handle: UUID) async throws -> NativeAIAccountFacts
     func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts
+    func account(_ provider: NativeAIProvider, matching handle: UUID) async throws -> NativeAIAccountFacts
     func storedHandles(_ provider: NativeAIProvider) async throws -> Set<UUID>
     func removeKey(_ provider: NativeAIProvider, handle: UUID) async throws
     func catalog(_ provider: NativeAIProvider, handle: UUID, at instant: Date) async throws -> NativeAIModelCatalog
@@ -168,6 +170,10 @@ public protocol NativeAIService: Sendable {
 }
 
 extension NativeAIService {
+    public func account(_ provider: NativeAIProvider, matching handle: UUID) async throws -> NativeAIAccountFacts {
+        throw NativeAIFailure.routeChanged
+    }
+
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
         partial: @escaping @Sendable (String) async -> Void

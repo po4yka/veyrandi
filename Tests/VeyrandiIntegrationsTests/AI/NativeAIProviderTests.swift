@@ -328,7 +328,8 @@ struct NativeAIReviewFixTests {
     }
 
     @Test func signInKeyIsKeptWhenTheLimitReadFails() async throws {
-        let (client, _, keys) = client([json(["key": "sk-or-v1-minted"]), json([:], status: 500)], keys: [:])
+        let (client, _, keys) = client(
+            [json(["key": "sk-or-v1-minted"]), json([:], status: 500), json(["data": []])], keys: [:])
         let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "nted")
         #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-minted")
@@ -372,16 +373,19 @@ struct NativeAIClientTests {
     }
 
     @Test func acceptedKeyIsStoredAndShowsOnlyItsEnd() async throws {
-        let (client, transport, keys) = client([json(["data": ["limit": 10, "limit_remaining": 7.5]])], keys: [:])
-        let facts = try await client.connect(key: "  sk-or-v1-abcd  ", provider: .openRouter, handle: UUID())
-        #expect(facts == .init(suffix: "abcd", limitUSD: "10", remainingUSD: "7.5"))
+        let (client, transport, keys) = client(
+            [json(["data": ["limit": 10, "limit_remaining": 7.5]]), json(["data": []])], keys: [:])
+        let handle = UUID()
+        let facts = try await client.connect(key: "  sk-or-v1-abcd  ", provider: .openRouter, handle: handle)
+        #expect(facts.suffix == "abcd" && facts.limitUSD == "10" && facts.remainingUSD == "7.5")
+        #expect(facts.verifiedCatalog?.credentialHandle == handle)
         #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-abcd")
         #expect(await transport.recorded().first?.url.absoluteString == "https://openrouter.ai/api/v1/key")
     }
 
     @Test func signInExchangeStoresTheReturnedKey() async throws {
         let (client, transport, keys) = client(
-            [json(["key": "sk-or-v1-from-oauth"]), json(["data": ["limit": NSNull()]])], keys: [:])
+            [json(["key": "sk-or-v1-from-oauth"]), json(["data": ["limit": NSNull()]]), json(["data": []])], keys: [:])
         let facts = try await client.exchangeOpenRouterCode("code-1", verifier: "verifier-1", handle: UUID())
         #expect(facts.suffix == "auth")
         #expect(await keys.key(for: .openRouter)?.secret == "sk-or-v1-from-oauth")

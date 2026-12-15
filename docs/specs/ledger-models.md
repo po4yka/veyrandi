@@ -1103,10 +1103,22 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 - **THEN** each transaction is one row with its FITID identity, an ISO date, and its amount
 - **AND** the rows get the synthetic accounts `Savings 1` and `Card 2` with the types savings and credit
 
+#### Scenario: A QIF split disagrees with the transaction
+
+- **WHEN** a split amount cannot be read or the signed sum differs from a stated total
+- **THEN** every part fails validation, the review explains the split total and other transactions remain available
+- **AND** if a part fails currency precision or another row check, no other part can post alone
+
 #### Scenario: QIF transfer to another account
 
 - **WHEN** a QIF category or split names `[Destination]` for an outgoing 40.00 EUR and Destination is an account in the book
 - **THEN** the import debits the source and credits Destination by 40.00 EUR as one transfer
+
+#### Scenario: Both accounts report the same QIF transfer
+
+- **WHEN** matching debits and credits name each other on the same day for the same amount and currency
+- **THEN** each debit pairs with one credit and the preview flags that credit as a possible duplicate
+- **AND** an unpaired movement remains available and a posted pair is not offered again
 
 #### Scenario: Workbook with a title row
 - **WHEN** an XLSX or XLS sheet has a title row above the header and date-formatted serial cells
@@ -1260,6 +1272,11 @@ The native Record metadata editors SHALL expose one localized Done confirmation 
 
 ### Requirement: Durable local command acceptance
 The application SHALL commit reviewed native financial commands durably and atomically, preserving Core scope, expected revisions, exact values and operation identity. A failed commit SHALL publish no accepted effect. Restart or lost acknowledgement SHALL preserve accepted results and identical replay without duplication. Invalid current-format input SHALL be rejected before mutation.
+
+#### Scenario: Reuse money held after a payment removal
+- **WHEN** a reviewed plan release needs money held by an inactive payment
+- **THEN** the ledger retires the inactive use on that allocation and records the release in one command
+- **AND** restoring the payment cannot spend released money a second time
 
 #### Scenario: Transfer fee and lost acknowledgement
 - **WHEN** EUR 100 transfers from an opening of EUR 500 to EUR 100 with an EUR 2 fee and acknowledgement is interrupted after commit

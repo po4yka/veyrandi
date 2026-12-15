@@ -1263,6 +1263,16 @@
         }
       }
     },
+    "Record date must precede the opening date": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата записи должна быть раньше даты открытия"
+          }
+        }
+      }
+    },
     "Recovery kit from the other device": {
       "localizations": {
         "ru": {
@@ -4861,6 +4871,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверьте сумму"
+          }
+        }
+      }
+    },
+    "The split amounts must add up to the transaction total.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сумма частей должна совпадать с итогом операции."
+          }
+        }
+      }
+    },
+    "Review all parts of this transaction before import.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перед импортом проверьте все части операции."
           }
         }
       }

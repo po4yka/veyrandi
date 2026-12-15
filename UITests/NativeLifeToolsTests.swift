@@ -23,6 +23,28 @@ final class NativeLifeToolsTests: XCTestCase {
         XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
     }
 
+    func testHiddenCheckoutUsesANeutralAccountLabel() {
+        let app = launchLifeExample()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: "1")
+        app.buttons["shell.sheet.close"].tap()
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        lifeTap(app.buttons["native.life.new.list"], in: app)
+        lifeType("Weekly shop", into: app.textFields["native.life.list.name"], in: app)
+        lifeTap(app.buttons["native.life.list.save"], in: app)
+        lifeTap(lifeRow("native.life.list.row.", containing: "Weekly shop", in: app), in: app)
+        addItem("Milk", price: "10", in: app)
+        lifeTap(lifeRow("native.life.item.", containing: "Milk", in: app), in: app)
+        lifeTap(app.buttons["native.life.checkout.review"], in: app)
+        let picker = app.shellElement("native.life.checkout.account")
+        XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout))
+        let visible = picker.label + " " + (picker.value as? String ?? "")
+        XCTAssertNotNil(visible.range(of: "Account [0-9]+ · EUR", options: .regularExpression))
+        XCTAssertEqual(app.textFields["native.life.checkout.amount"].value as? String, "Actual checkout")
+    }
+
     func testShoppingCheckoutRecordsExplicitAmountAndReversesWithReason() {
         let app = launchLifeExample()
         openPlanningLink("native.life.open", page: "native.life.tools", in: app)

@@ -17,6 +17,7 @@ public struct NativeAgentProposal: Codable, Hashable, Sendable, Identifiable {
     public let createdAt: Date
     public let entities: Int
     public let command: Data
+    let allowedDuplicates: Set<UUID>
     public var state: State
     public var resolvedAt: Date?
     var approvalStarted = false
@@ -28,7 +29,7 @@ public struct NativeAgentProposalStore: Sendable {
     let folder: URL
     let grants: NativePersonalAPIStore
 
-    private let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
+    let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
 
     public init(
         folder: URL, grants: NativePersonalAPIStore,
@@ -219,7 +220,33 @@ public struct NativeAgentProposalStore: Sendable {
 public enum NativeAgentProposalReview {
     public static func command(of proposal: NativeAgentProposal, in book: LedgerBook) throws -> LedgerCommand {
         guard proposal.book == book.spaceID.rawValue else { throw DomainValidationError.scopeMismatch }
-        return try NativeLedgerJSON.decodeCommand(proposal.command, units: book.units)
+        let command = try NativeLedgerJSON.decodeCommand(proposal.command, units: book.units)
+        if proposal.tool == "add_records" {
+            for case .event(let event) in command.operations
+            where !proposal.allowedDuplicates.contains(event.id.rawValue) {
+                try requireDistinct(event, in: book)
+            }
+        }
+        return command
+    }
+
+    private static func requireDistinct(_ event: LedgerEvent, in book: LedgerBook) throws {
+        guard let principal = event.components.first(where: { $0.purpose != .fee }),
+            let kind = NativeEntryKind.allCases.first(where: { $0.purpose == principal.purpose }),
+            let source = event.movements.first(where: {
+                $0.component.id == principal.id && (kind.isIncoming ? $0.amount.isPositive : $0.amount.isNegative)
+            })
+        else { throw DomainValidationError.conflict }
+        var draft = NativeEntryDraft(
+            spaceID: book.spaceID, date: event.dates.financialDate, kind: kind, inputLocaleIdentifier: "en_US_POSIX")
+        draft.source = source.accountUnit
+        draft.amountText = principal.amount.amount.canonicalString
+        draft.counterparty = principal.counterparty
+        if let match = NativeEntryDuplicate.match(draft, book: book) {
+            throw NativeAgentToolError(
+                .duplicate, "A proposed record matches a record in the book.",
+                items: [NativeAgentValue.id(match.id.rawValue)])
+        }
     }
 
     public static func preview(_ proposal: NativeAgentProposal, in book: LedgerBook, at instant: Date) throws

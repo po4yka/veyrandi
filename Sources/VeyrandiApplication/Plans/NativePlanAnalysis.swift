@@ -24,8 +24,8 @@ public struct NativePlanFigures: Hashable, Sendable {
     public let cost: NativePlanCostFigures
     public let paid: Money?
     public let stillToPay: Money?
-    public let assigned: Money
-    public let extra: Money
+    public let assigned: Money?
+    public let extra: Money?
     public let shortage: Money?
     public let exposure: Money?
     public let paidByStage: [EntityID<PaymentStage>: Money]
@@ -65,6 +65,7 @@ public enum NativePlanAnalysis {
             exposure: counted.contains { $0.exposure == nil } ? nil : try sum(\.exposure),
             partial: counted.contains {
                 !$0.cost.complete || !$0.inactivePayments.isEmpty || $0.exposure == nil || $0.paid == nil
+                    || $0.assigned == nil
             },
             plans: figures)
     }
@@ -108,9 +109,11 @@ public enum NativePlanAnalysis {
         } else {
             still = nil
         }
-        let assigned = still.map { $0.amount < held.amount ? $0 : held } ?? held
-        let extra = try held.subtracting(assigned)
-        let shortage = try still.map { try $0.subtracting(assigned) }
+        let assigned = held.map { reserve in
+            still.map { $0.amount < reserve.amount ? $0 : reserve } ?? reserve
+        }
+        let extra = try assigned.flatMap { try held?.subtracting($0) }
+        let shortage = try assigned.flatMap { try still?.subtracting($0) }
         let paidByStage = try stagePayments(selectedPayments.payments)
         return .init(
             cost: cost, paid: paid, stillToPay: still, assigned: assigned, extra: extra, shortage: shortage,
@@ -155,24 +158,21 @@ public enum NativePlanAnalysis {
     private static func outstanding(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, selected: [ExchangeRateBasis],
         context: FinancialCalculationContext
-    ) throws -> (held: Money, unused: Set<EntityID<EventComponent>>) {
+    ) throws -> (held: Money?, unused: Set<EntityID<EventComponent>>) {
         let zero = Money(.zero, currency: context.reportingCurrency)
         let planning = read.ledger.planning
         let owned = planning.allocations.filter { $0.target.id == plan.fundingTarget }
         guard !owned.isEmpty else { return (zero, []) }
-        var records = FundingRecords()
-        records.targets = planning.targets
-        records.allocations = planning.allocations
-        records.uses = planning.uses
-        records.rates = selected
-        let run = try FundingEngine.evaluate(
-            read: read.fundingRead(cutoff: cutoff, reportingCurrency: context.reportingCurrency, records: records),
-            currentReadBasis: read.basis)
+        let run = try NativePlanFundingPreparation.run(
+            read, cutoff: cutoff, currency: context.reportingCurrency, rates: selected)
         var total = MoneyCalculations.quantity(zero)
+        var complete = true
         for allocation in owned {
-            guard let left = run.outstanding[allocation.id],
-                let converted = try context.converted(left)
-            else { continue }
+            guard let left = run.outstanding[allocation.id], !left.amount.isZero else { continue }
+            guard let converted = try context.converted(left) else {
+                complete = false
+                continue
+            }
             total = try total.adding(converted)
         }
         let ownedIDs = Set(owned.map(\.id))
@@ -182,7 +182,7 @@ public enum NativePlanAnalysis {
             else { return nil }
             return reference.id
         }
-        return (try money(total, currency: context.reportingCurrency) ?? zero, Set(unused))
+        return (complete ? try money(total, currency: context.reportingCurrency) : nil, Set(unused))
     }
 
     private static func stagePayments(_ payments: [NativePlanPayment]) throws -> [EntityID<PaymentStage>: Money] {

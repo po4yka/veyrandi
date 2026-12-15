@@ -1,3 +1,6 @@
+import CoreGraphics
+import CoreText
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -28,33 +31,61 @@ struct OnDeviceCaptureExtractorBoundaryTests {
     }
 }
 
-#if os(iOS)
-    import Foundation
-    import UIKit
-
-    struct CaptureDocumentBoundaryTests {
-        @MainActor
-        @Test func aPDFBeyondThePageLimitIsRejectedBeforeRecognition() async throws {
-            let bounds = CGRect(x: 0, y: 0, width: 200, height: 200)
-            let renderer = UIGraphicsPDFRenderer(bounds: bounds)
-            let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).pdf")
-            defer { try? FileManager.default.removeItem(at: url) }
-            try renderer.writePDF(to: url) { context in
-                for _ in 0...NativeCaptureInput.maximumDocumentPages { context.beginPage() }
-            }
-            await #expect(throws: NativeCaptureFailure.tooManyPages) {
-                try await VisionCaptureTextRecognizer().read(fileAt: url)
-            }
+struct CaptureDocumentBoundaryTests {
+    private func pdf(_ pages: [String]) throws -> Data {
+        let bytes = NSMutableData()
+        var bounds = CGRect(x: 0, y: 0, width: 300, height: 200)
+        let consumer = try #require(CGDataConsumer(data: bytes))
+        let context = try #require(CGContext(consumer: consumer, mediaBox: &bounds, nil))
+        let font = CTFontCreateWithName("Helvetica" as CFString, 14, nil)
+        for text in pages {
+            context.beginPDFPage(nil)
+            let line = NSAttributedString(
+                string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
+            context.textPosition = CGPoint(x: 20, y: 100)
+            CTLineDraw(CTLineCreateWithAttributedString(line), context)
+            context.endPDFPage()
         }
+        context.closePDF()
+        return bytes as Data
+    }
 
-        @Test func anOverlongTextFileDoesNotReturnAPartialAmount() async throws {
-            let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).txt")
-            defer { try? FileManager.default.removeItem(at: url) }
-            let text = String(repeating: "x", count: NativeCaptureInput.documentLimit - 4) + " $123.45"
-            try Data(text.utf8).write(to: url)
-            await #expect(throws: NativeCaptureFailure.tooLong) {
-                try await VisionCaptureTextRecognizer().read(fileAt: url)
-            }
+    private func read(_ data: Data, as suffix: String) async throws -> NativeCaptureDocumentText {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).\(suffix)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try data.write(to: url)
+        return try await VisionCaptureTextRecognizer().read(fileAt: url)
+    }
+
+    @Test func aPDFBeyondThePageLimitIsRejectedBeforeRecognition() async throws {
+        let data = try pdf([String](repeating: "", count: NativeCaptureInput.maximumDocumentPages + 1))
+        await #expect(throws: NativeCaptureFailure.tooManyPages) { try await read(data, as: "pdf") }
+    }
+
+    @Test func selectableTextRetainsPageOrderAndAmounts() async throws {
+        let data = try pdf(["Coffee 4.25", "Taxi 13.00"])
+        let scanned = try await read(data, as: "pdf")
+        #expect(scanned.pageCount == 2)
+        #expect(scanned.text.split(separator: "\n") == ["Coffee 4.25", "Taxi 13.00"])
+    }
+
+    @Test func anOverlongTextFileDoesNotReturnAPartialAmount() async throws {
+        let text = String(repeating: "x", count: NativeCaptureInput.documentLimit - 4) + " $123.45"
+        await #expect(throws: NativeCaptureFailure.tooLong) { try await read(Data(text.utf8), as: "txt") }
+    }
+
+    @Test func plainTextKeepsItsContentsAndRejectsUnreadableInputs() async throws {
+        let text = "Coffee 4.25\nTaxi 13.00"
+        let file = try await read(Data(text.utf8), as: "txt")
+        #expect(file == NativeCaptureDocumentText(text: text, pageCount: 1))
+        for data in [Data([0xff, 0xff]), Data("  \n".utf8)] {
+            await #expect(throws: NativeCaptureFailure.unreadable) { try await read(data, as: "txt") }
+        }
+        let invalid = Data(text.utf8)
+        await #expect(throws: NativeCaptureFailure.unreadable) { try await read(invalid, as: "png") }
+        await #expect(throws: NativeCaptureFailure.unsupported) { try await read(invalid, as: "zip") }
+        await #expect(throws: NativeCaptureFailure.tooLarge) {
+            try await read(Data(count: VisionCaptureTextRecognizer.fileLimit + 1), as: "txt")
         }
     }
-#endif
+}

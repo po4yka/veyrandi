@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 extension NativeEntrySessionTests {
     @Test func aPausedQuoteCannotFollowAReusedUnitID() async throws {

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 private actor HeldRepository: LedgerRepository {
     private var book: LedgerBook

@@ -186,11 +186,11 @@ struct MacSpendingPlans: View {
                     let next = try NativePlanLifecycle.complete(plan, read: read, cutoff: request.today, at: Date())
                     save(next, in: life)
                 } else {
-                    let held = try NativePlanFundingPreparation.held(
-                        plan, currency: plan.currency ?? request.currency, read: read)
+                    let held = try NativePlanFundingPreparation.heldBalances(
+                        plan, currency: plan.currency ?? request.currency, read: read, cutoff: request.today)
                     transition = MacPlanTransition(
                         plan: plan, status: status, life: life, read: read, day: request.today,
-                        held: status == .cancelled && held.isPositive ? held : nil)
+                        held: status == .cancelled ? held : [])
                 }
             } catch { failed = true }
         }
@@ -210,6 +210,10 @@ private struct MacSpendingFigures: View {
     let request: MacReport.Request
     let canSave: Bool
     @Binding var paying: MacStagePayment?
+    private struct Calculation: Hashable {
+        let plan: NativePlan
+        let request: MacReport.Request
+    }
     @State private var figures: NativePlanFigures?
     @State private var failed = false
 
@@ -242,7 +246,7 @@ private struct MacSpendingFigures: View {
             } else {
                 ProgressView()
             }
-        }.task(id: read.basis) {
+        }.task(id: Calculation(plan: plan, request: request)) {
             figures = nil
             failed = false
             do {

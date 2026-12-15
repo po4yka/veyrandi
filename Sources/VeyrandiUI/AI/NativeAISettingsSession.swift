@@ -139,7 +139,9 @@ public final class NativeAISettingsSession {
     }
 
     public func cancelOpenRouterSignIn() { pendingSignIn = nil }
+}
 
+extension NativeAISettingsSession {
     private func accept(
         _ facts: NativeAIAccountFacts, provider: NativeAIProvider, origin: NativeAIKeyOrigin, handle: UUID,
         previous: UUID?
@@ -161,7 +163,7 @@ public final class NativeAISettingsSession {
         if let previous { await removeOrphanedKey(provider, handle: previous) }
         catalogs[provider] = nil
         do {
-            try await loadCatalog(provider)
+            try await loadCatalog(provider, verified: facts.verifiedCatalog)
         } catch {
             failure = error as? NativeAIFailure ?? .serverError
             return
@@ -177,9 +179,17 @@ public final class NativeAISettingsSession {
             { $0.models[provider] = model })
     }
 
-    private func loadCatalog(_ provider: NativeAIProvider) async throws {
+    private func loadCatalog(_ provider: NativeAIProvider, verified: NativeAIModelCatalog? = nil) async throws {
         guard let handle = preferences.credentials[provider]?.handle else { throw NativeAIFailure.missingKey }
-        let catalog = try await service.catalog(provider, handle: handle, at: now())
+        let catalog: NativeAIModelCatalog
+        if let verified {
+            guard verified.credentialHandle == handle, verified.provider == provider else {
+                throw NativeAIFailure.routeChanged
+            }
+            catalog = verified
+        } else {
+            catalog = try await service.catalog(provider, handle: handle, at: now())
+        }
         let accepted = try await store.saveCatalog(catalog)
         guard preferences.credentials[provider]?.handle == handle else { throw NativeAIFailure.routeChanged }
         catalogs[provider] = accepted

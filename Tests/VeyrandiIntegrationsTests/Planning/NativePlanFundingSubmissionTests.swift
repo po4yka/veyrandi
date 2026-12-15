@@ -3,7 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
-import VeyrandiUI
+import VeyrandiPresentation
 
 @MainActor
 struct NativePlanFundingSubmissionTests {

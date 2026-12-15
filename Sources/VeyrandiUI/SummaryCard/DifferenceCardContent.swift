@@ -1,5 +1,4 @@
 public import Foundation
-import VeyrandiApplication
 public import VeyrandiCore
 
 public enum DifferenceCardIntent: Hashable, Sendable {

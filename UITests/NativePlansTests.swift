@@ -445,6 +445,28 @@ final class NativePlansTests: XCTestCase {
 }
 
 extension NativePlansTests {
+    func testPlanCancelAsksOnlyAfterAnEditAndPreservesTheDraft() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let add = app.buttons["native.plans.new.expense"]
+        lifeTap(add, in: app)
+        let name = app.textFields["native.plans.form.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+        lifeTap(add, in: app)
+        lifeType("Bike repair", into: name, in: app)
+        app.buttons["Cancel"].firstMatch.tap()
+        let keep = app.buttons["Keep editing"]
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
+        keep.tap()
+        XCTAssertEqual(name.value as? String, "Bike repair")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.buttons["Discard changes"].tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.plans.empty").waitForExistence(timeout: shellTimeout))
+    }
+
     func testPlanCostShowsInMoneyAndInLifeTime() {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Plan cash", opening: "500"),

@@ -72,7 +72,7 @@ struct MacBankRows: View {
             Button("Keep possible duplicate") { session.settings.keptDuplicates.insert(row.id) }
         case .skipped: Text("Skipped")
         case .failed(let issues):
-            ForEach(issues, id: \.self) { issue in Text(label(issue)) }
+            ForEach(issues, id: \.self) { issue in Text(label(issue)).help(Text(label(issue))) }
         }
     }
 
@@ -80,6 +80,8 @@ struct MacBankRows: View {
         switch issue {
         case .date: "Check date"
         case .amount: "Check amount"
+        case .splitTotal: "The split amounts must add up to the transaction total."
+        case .splitIncomplete: "Review all parts of this transaction before import."
         case .precision: "Check decimal places"
         case .currency: "Check currency"
         case .account: "Check account"

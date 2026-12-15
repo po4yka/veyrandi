@@ -24,13 +24,22 @@ public enum NativeQIFReader {
         let many = blocks.count > 1
         let dayFirst = blocks.contains { $0.records.contains { isDayFirst($0.fields["D"] ?? "") } }
         var rows: [[String]] = []
+        var splits: [Range<Int>] = []
+        var invalidSplits = Set<Int>()
         for block in blocks {
             for record in block.records {
+                if !record.splits.isEmpty {
+                    let range = rows.count..<(rows.count + record.splits.count)
+                    splits.append(range)
+                    if !splitsBalance(record) { invalidSplits.formUnion(range) }
+                }
                 rows += self.rows(record, dayFirst: dayFirst).map { $0 + (many ? [block.account, block.type] : []) }
             }
         }
         let columns = many ? headers : Array(headers.prefix(6))
-        let sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
+        var sheet = try NativeBankFileSheet(name: name, headers: columns, rows: rows)
+        sheet.splitGroups = splits
+        sheet.invalidSplitRows = invalidSplits
         var fields: [NativeImportTarget: String] = [
             .date: "Date", .amount: "Amount", .payee: "Payee", .note: "Memo", .category: "Category",
             .transfer: "Transfer",
@@ -57,6 +66,20 @@ public enum NativeQIFReader {
                 date, amount(split.amount), payee, join(split.memo.isEmpty ? memo : split.memo, splitNote),
                 category, transfer,
             ]
+        }
+    }
+
+    private static func splitsBalance(_ record: Record) -> Bool {
+        do {
+            let sum = try record.splits.reduce(ExactDecimal.zero) { total, split in
+                let value = try NativeImportValues.amount(amount(split.amount), decimalSeparator: ".")
+                return try total.adding(value)
+            }
+            return try [record.fields["T"], record.fields["U"]].compactMap { $0 }.allSatisfy {
+                try NativeImportValues.amount(amount($0), decimalSeparator: ".") == sum
+            }
+        } catch {
+            return false
         }
     }
 

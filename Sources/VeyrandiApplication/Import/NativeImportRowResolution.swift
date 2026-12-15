@@ -14,6 +14,7 @@ struct NativeImportRowDraft {
 extension NativeImportEvaluation {
     func draft(_ index: Int) -> NativeImportRowDraft {
         var issues: [NativeImportIssue] = []
+        if sheet.invalidSplitRows.contains(index) { issues.append(.splitTotal) }
         let date = NativeImportValues.date(cell(.date, index), formatter: dateFormatter)
         if date == nil { issues.append(.date) }
         var signed: ExactDecimal?

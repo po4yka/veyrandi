@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 
 enum MacLifeKind: CaseIterable {
     case shopping, weekends, jobs, habits, items

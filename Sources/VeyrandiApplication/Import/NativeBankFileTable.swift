@@ -29,6 +29,8 @@ public struct NativeBankFileSheet: Hashable, Sendable {
     public let headers: [String]
     public let rows: [[String]]
     public let rowIDs: [String]
+    var splitGroups: [Range<Int>] = []
+    var invalidSplitRows: Set<Int> = []
 
     public init(name: String, headers: [String], rows: [[String]], rowIDs: [String]? = nil) throws {
         let width = headers.count

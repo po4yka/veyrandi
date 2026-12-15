@@ -307,6 +307,12 @@ A consumption whose record has no financial effect, or whose record amount is be
 - **WHEN** a record with an accepted consumption of 200 from an allocation of 300 is trashed
 - **THEN** the allocation holds 300, the run names the record as an inactive consumption, and a restore of the record makes the consumption count again
 
+#### Scenario: Release after removal of a plan payment
+- **WHEN** a person removes a payment of 300 from a plan with 400 assigned
+- **THEN** the plan and release form both show 400 available for release at the same cutoff
+- **AND** if a release needs the inactive use, the ledger retires that use and keeps its history
+- **AND** restoring the payment after a full release restores the expense without consuming the money again
+
 #### Scenario: Record corrected below its consumption
 - **WHEN** a record with accepted consumptions of 120 and 80 is corrected from 200 to 150
 - **THEN** neither consumption counts, the allocation holds its full amount, and the run names the record as an inactive consumption
@@ -955,6 +961,28 @@ Plan actual and plan completion evaluation SHALL reject an input with more than 
 #### Scenario: Input at the limit
 - **WHEN** a plan completion input has exactly 10,000 costs
 - **THEN** evaluation completes
+
+### Requirement: Start a plan from a template
+Both template selectors SHALL create a fresh plan with the template kind, renewed cost identities and all template fields.
+
+#### Scenario: Replace a priced template
+- **WHEN** the person switches from a priced template to one without an estimate
+- **THEN** the earlier estimate and all unrelated fields clear
+- **AND** a purchase with only a delivery fee uses the fee currency
+
+### Requirement: Plan currency selection
+A currency change SHALL clear the affected price, fees, estimate range or stage amount before further input.
+
+#### Scenario: Currency change after price entry
+- **WHEN** a person changes a purchase from EUR to JPY after entering a price and fees
+- **THEN** both fields are empty and switching back to EUR keeps them empty
+
+### Requirement: Undo a saved plan
+The editor SHALL only undo the exact saved plan on the same ledger read basis.
+
+#### Scenario: A later payment or reserve
+- **WHEN** a person links a payment after an edit or assigns money after creation
+- **THEN** the earlier Undo action is unavailable and a stale request changes nothing
 
 ### Requirement: Plan completion selection and lifecycle
 Plan completion SHALL take the selected variant identifiers. It MUST ignore required costs of unselected variants. It MUST ignore milestones without financial effect, so a trashed required milestone does not block completion. A selected variant without financial effect SHALL be rejected with an invalid-state error after the trashed-plan check.
@@ -2192,6 +2220,12 @@ Stage payments and open deposits SHALL use effective component links at the calc
 #### Scenario: Plan figures at a cutoff
 - **WHEN** a deposit payment occurs after the cutoff
 - **THEN** paid and exposed amounts exclude it
+
+#### Scenario: A plan has a reserve in a different currency
+- **WHEN** a plan has 300 EUR assigned and an estimate of 500 USD without an exchange rate
+- **THEN** the portfolio is partial and the plan has no assigned, excess or shortage figure in USD
+- **AND** the person can release the original EUR reserve, including when they cancel the plan
+- **AND** the released allocation no longer needs a rate
 
 ### Requirement: Future opening in a forecast
 A forecast SHALL apply a known future opening at the start of its day and include subsequent movements exactly once.

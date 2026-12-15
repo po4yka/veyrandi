@@ -4,7 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
-@testable import VeyrandiUI
+@testable import VeyrandiPresentation
 
 private actor SwitchableReviewStore: NativeLedgerCommandReviewStore {
     let base: NativeTestReviewStore

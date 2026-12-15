@@ -112,7 +112,7 @@ struct MacPlanTransition: Identifiable {
     let life: MacLife
     let read: FinancialEngineRead
     let day: FinancialDate
-    let held: Money?
+    let held: [Money]
 }
 
 struct MacPlanStatusEditor: View {
@@ -141,11 +141,15 @@ struct MacPlanStatusEditor: View {
             if note.count > 200 { Text("Enter a reason of up to 200 characters.") }
             if change.status == .cancelled {
                 Text("Payments and deposits stay on record. Cancelling reverses no charge.")
-                if let held = change.held {
+                if !change.held.isEmpty {
                     HStack {
                         Toggle("Release held money", isOn: $release)
                         Spacer()
-                        LumenMoneyText(money: held, size: .row)
+                        VStack(alignment: .trailing) {
+                            ForEach(change.held, id: \.currency) { held in
+                                LumenMoneyText(money: held, size: .row)
+                            }
+                        }
                     }
                 }
             } else if change.plan.status == .cancelled || change.plan.status == .completed {
@@ -172,9 +176,9 @@ struct MacPlanStatusEditor: View {
             let next = try NativePlanLifecycle.transition(
                 change.plan, to: change.status, reason: note.isEmpty ? nil : note, at: instant)
             var funding: NativePlanFundingPrepared?
-            if release, let held = change.held {
-                funding = try NativePlanFundingPreparation.release(
-                    change.plan, amount: held, read: change.read,
+            if release, !change.held.isEmpty {
+                funding = try NativePlanFundingPreparation.releaseBalances(
+                    change.plan, amounts: change.held, read: change.read,
                     context: .init(
                         cutoff: change.day, timeZoneIdentifier: TimeZone.current.identifier,
                         deviceID: session.deviceID, at: instant))

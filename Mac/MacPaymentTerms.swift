@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 
 struct MacPaymentTerms {
     enum Frequency { case once, daily, weekly, monthly, yearly, interval }

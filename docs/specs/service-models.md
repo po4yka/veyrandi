@@ -4,6 +4,7 @@ paths:
   - Sources/VeyrandiCore/Domain/Analytics/DistributionModels.swift
   - Sources/VeyrandiCore/Domain/Analytics/DistributionThresholds.swift
   - Sources/VeyrandiCore/Domain/Analytics/StatisticalComparisonEngine.swift
+  - Sources/VeyrandiApplication/Automation/NativeAutomationCatalog.swift
   - Sources/VeyrandiApplication/Statistics
   - Sources/VeyrandiIntegrations/Statistics
 ---
@@ -1393,6 +1394,11 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** the user invokes a configured entry shortcut
 - **THEN** the host app opens a scoped review with the supplied values, and no payment is saved before the required confirmation
 
+#### Scenario: Concealed Shortcuts catalog
+- **WHEN** the host writes a catalog while amounts are hidden
+- **THEN** names, notes and amounts are absent from storage and search results
+- **AND** neutral labels distinguish entities of the same kind and retain their identifiers
+
 #### Scenario: Locked snapshot
 - **WHEN** a widget or Live Activity reads while protection requires hiding
 - **THEN** it exposes no financial name, amount, sign or private accessible value and provides a safe host-app handoff
@@ -1615,6 +1621,8 @@ The native forms SHALL prevent silent currency reassignment and blind reconcilia
 #### Scenario: Review a draft
 - **WHEN** the person cancels a changed payment, subscription, shopping list or plan editor
 - **THEN** they can continue or discard changes and a clean editor closes without a discard question
+- **AND** the initial plan currency is part of the clean draft
+- **AND** after an edit, a swipe cannot discard the plan and Keep editing retains all fields
 
 #### Scenario: Correct input
 - **WHEN** required or numeric input is invalid

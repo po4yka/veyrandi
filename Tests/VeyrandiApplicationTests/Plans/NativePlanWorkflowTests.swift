@@ -74,6 +74,31 @@ struct NativePlanWorkflowTests {
         return (try apply([fixture.command("expense \(amount)", [.event(event)])], to: book), event)
     }
 
+    @Test func undoRequiresTheSavedPlanAndLedgerGeneration() throws {
+        let original = plan(estimate: try eur("500"))
+        var saved = original
+        saved.name = "New name"
+        let basis = try fixture.read(book).basis
+        let edit = NativePlanUndo(before: original, saved: saved, basis: basis)
+        var plans = [saved]
+        try edit.restore(in: &plans, current: basis, at: fixture.instant)
+        #expect(plans == [original])
+        #expect(!edit.available(in: plans, current: basis))
+        #expect(throws: DomainValidationError.conflict) {
+            try edit.restore(in: &plans, current: basis, at: fixture.instant)
+        }
+        let creation = NativePlanUndo(before: nil, saved: saved, basis: basis)
+        plans = [saved]
+        let funded = try fixture.read(assign(saved, "300", on: book)).basis
+        #expect(!creation.available(in: plans, current: funded))
+        #expect(throws: DomainValidationError.conflict) {
+            try creation.restore(in: &plans, current: funded, at: fixture.instant)
+        }
+        #expect(plans == [saved])
+        try creation.restore(in: &plans, current: basis, at: fixture.instant)
+        #expect(plans.isEmpty)
+    }
+
     @Test func assignmentHoldsPoolMoneyOnceAndShowsTheShortage() throws {
         let plan = plan(estimate: try eur("500"))
         let funded = try assign(plan, "300", on: book)
@@ -155,6 +180,25 @@ struct NativePlanWorkflowTests {
         #expect(result.stillToPay == nil, "Core gives no unpaid cash while a link is inactive.")
         #expect(result.shortage == nil)
         #expect(try result.assigned == eur("400"), "The money stays assigned.")
+        let read = try fixture.read(removed)
+        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: read, cutoff: fixture.day)
+        #expect(held == result.assigned)
+        let group = try #require(removed.trash.first)
+        let restore = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "restore-event",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: Revision(1))
+                ]),
+            operations: [.restore(group.group.id)], authorDeviceID: fixture.device)
+        let restored = try removed.applying(restore, at: fixture.instant.addingTimeInterval(120)).book
+        #expect(try figures(plan, restored).assigned == eur("100"))
+        let release = try NativePlanFundingPreparation.release(plan, amount: held, read: read, context: linkContext)
+        let released = try apply([release.command], to: removed)
+        #expect(try figures(plan, released).assigned == eur("0"))
+        let after = try released.applying(restore, at: fixture.instant.addingTimeInterval(120)).book
+        #expect(try figures(plan, after).assigned == eur("0"))
+        #expect(try figures(plan, after).paid == eur("300"))
     }
 
     @Test func firstUnpaidStageSkipsPaidAndFreeStagesAndStatesWhatIsLeft() throws {
@@ -249,7 +293,8 @@ struct NativePlanWorkflowTests {
             event.id, payment: payment, plans: [link.plan], read: fixture.read(consumed), context: linkContext)
         #expect(done.command == nil)
         #expect(done.plan.payments == link.plan.payments)
-        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: fixture.read(consumed))
+        let held = try NativePlanFundingPreparation.held(
+            plan, currency: .eur, read: fixture.read(consumed), cutoff: fixture.day)
         #expect(held.amount.isZero)
 
         let keptBefore = NativePlanRecords.planWithoutNewRecord(
@@ -386,6 +431,9 @@ struct NativePlanWorkflowTests {
         #expect(try result.rows.map(\.total) == [eur("100"), nil])
     }
 
+}
+
+extension NativePlanWorkflowTests {
     private func day(_ offset: Int) throws -> FinancialDate { try fixture.day.adding(days: offset) }
 
     @Test func movingAPaymentAfterAReceiptClearsTheDeficitInTheScenarioOnly() throws {
@@ -411,9 +459,6 @@ struct NativePlanWorkflowTests {
         #expect(target.stages[0].dueDate == (try day(10)), "A scenario changes no saved date.")
     }
 
-}
-
-extension NativePlanWorkflowTests {
     @Test func undatedReceiptOrStageLeavesTheScenarioIncomplete() throws {
         let stage = NativePlanStage(name: "Open", amount: try eur("10"))
         let target = plan(stages: [stage])

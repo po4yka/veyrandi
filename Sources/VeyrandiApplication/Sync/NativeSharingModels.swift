@@ -226,6 +226,5 @@ public struct NativeSharingOverview: Hashable, Sendable {
 
 public protocol NativeSyncAccessPreparing: Sendable {
     func prepareSync(spaceID: SpaceID, at instant: Date) async throws -> Bool
-    func refreshKeys(spaceID: SpaceID) async throws
     func isMember(spaceID: SpaceID) async throws -> Bool
 }

@@ -3,7 +3,6 @@ import Testing
 import VeyrandiCore
 
 @testable import VeyrandiPresentation
-@testable import VeyrandiUI
 
 @Suite("Native transaction search")
 struct NativeTransactionQuerySearchTests {

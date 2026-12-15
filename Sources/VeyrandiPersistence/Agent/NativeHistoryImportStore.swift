@@ -11,9 +11,12 @@ public struct NativeHistoryImportStore: Sendable {
     let grants: NativePersonalAPIStore
     let now: @Sendable () -> Date
 
-    public init(folder: URL, grants: NativePersonalAPIStore, now: @escaping @Sendable () -> Date) {
-        self.folder = folder
-        self.grants = grants
+    private let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
+
+    public init(proposals: NativeAgentProposalStore, now: @escaping @Sendable () -> Date) {
+        folder = proposals.folder.deletingLastPathComponent().appending(path: "Imports")
+        grants = proposals.grants
+        readBook = proposals.readBook
         self.now = now
     }
 
@@ -33,15 +36,25 @@ public struct NativeHistoryImportStore: Sendable {
     }
 
     public func all(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
-        try await access { try entries(book: book) }
+        try await access { try await current(entries(book: book)) }
     }
 
     public func summaries(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
-        try await access { try entries(book: book, resolvedRows: false) }
+        try await access { try await current(entries(book: book, resolvedRows: false)) }
     }
 
     public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
-        try await access { try content(id) }
+        try await access { () throws -> NativeHistoryContent? in
+            guard let stored = try await content(id) else { return nil }
+            return try await current([stored]).first
+        }
+    }
+
+    private func current(_ stored: [NativeHistoryContent]) async throws -> [NativeHistoryContent] {
+        guard let removed = stored.first(where: { $0.state == .removed }),
+            let ledger = try await readBook(SpaceID(removed.header.book))
+        else { return stored }
+        return stored.map { $0.current(in: ledger) }
     }
 
     func access<Value: Sendable>(_ body: @escaping @Sendable () async throws -> Value)
@@ -76,23 +89,41 @@ public struct NativeHistoryImportStore: Sendable {
         }
     }
 
-    func entries(book: UUID, resolvedRows: Bool = true) throws -> [NativeHistoryContent] {
+    func entries(book: UUID, resolvedRows: Bool = true) async throws -> [NativeHistoryContent] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        return try names.compactMap(UUID.init(uuidString:)).compactMap { try content($0, resolvedRows: resolvedRows) }
-            .filter { $0.header.book == book }
-            .sorted { ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString) }
+        var items: [NativeHistoryContent] = []
+        for id in names.compactMap(UUID.init(uuidString:)) {
+            if let value = try await content(id, book: book, resolvedRows: resolvedRows) { items.append(value) }
+        }
+        return items.sorted {
+            ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString)
+        }
     }
 
-    func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
-        guard let header = try header(id) else { return nil }
-        let decision = try decision(id)
+    func content(_ id: UUID, book: UUID? = nil, resolvedRows: Bool = true) async throws -> NativeHistoryContent? {
+        guard var header = try header(id), book == nil || header.book == book else { return nil }
+        let decision = try await resolvedDecision(header)
+        if decision?.state == .removed { try discardPayload(&header) }
         let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
             header: header, rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
     }
 
-    private func header(_ id: UUID) throws -> NativeHistoryImport? {
+    func discardPayload(_ header: inout NativeHistoryImport) throws {
+        for name in ["parts", "rows"] {
+            let url = directory(header.id).appending(path: name)
+            if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+        }
+        if !header.sources.isEmpty || !header.accounts.isEmpty || !header.categories.isEmpty {
+            header.sources = []
+            header.accounts = []
+            header.categories = []
+            try save(header)
+        }
+    }
+
+    func header(_ id: UUID) throws -> NativeHistoryImport? {
         try read(NativeHistoryImport.self, at: directory(id).appending(path: "import.json"))
     }
 
@@ -172,10 +203,27 @@ public struct NativeHistoryImportStore: Sendable {
     }
 }
 
+extension NativeHistoryImportStore {
+    private func resolvedDecision(_ header: NativeHistoryImport) async throws -> NativeHistoryDecision? {
+        let stored = try decision(header.id)
+        guard var result = stored, let operation = result.pendingRemoval else { return stored }
+        guard let ledger = try await readBook(SpaceID(header.book)), ledger.spaceID.rawValue == header.book else {
+            throw DomainValidationError.scopeMismatch
+        }
+        if let receipt = ledger.receipt(for: operation), case .committed = receipt.result.outcome {
+            result = NativeHistoryDecision(state: .removed, resolvedAt: receipt.result.metadata.createdAt)
+        } else if ledger.execution.purgedOperationIDs.contains(operation) {
+            result = NativeHistoryDecision(state: .removed, resolvedAt: now())
+        } else {
+            result.pendingRemoval = nil
+        }
+        try save(result, in: header.id)
+        return result
+    }
+}
+
 extension NativeAgentBook {
     public var imports: NativeHistoryImportStore {
-        NativeHistoryImportStore(
-            folder: proposals.folder.deletingLastPathComponent().appending(path: "Imports"),
-            grants: proposals.grants, now: now)
+        NativeHistoryImportStore(proposals: proposals, now: now)
     }
 }

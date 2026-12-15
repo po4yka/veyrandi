@@ -11202,6 +11202,40 @@
         }
       }
     },
+    "The split amounts must add up to the transaction total." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The split amounts must add up to the transaction total."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма частей должна совпадать с итогом операции."
+          }
+        }
+      }
+    },
+    "Review all parts of this transaction before import." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review all parts of this transaction before import."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед импортом проверьте все части операции."
+          }
+        }
+      }
+    },
     "Amount sign" : {
       "extractionState" : "manual",
       "localizations" : {

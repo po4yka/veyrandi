@@ -103,6 +103,20 @@ class AnalysisScopeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.selected(), ["Sources/Core/A.swift"])
 
+    def test_removed_analysis_input_selects_every_file(self):
+        self.write("Tests/.swiftlint.yml", "included: []")
+        self.commit("nested rules")
+        self.git("checkout", "-q", "-b", "feature")
+        self.git("mv", "Tests/.swiftlint.yml", "old-rules.yml")
+        for action in ("rename", "delete"):
+            with self.subTest(action=action):
+                if action == "delete":
+                    self.git("rm", "-f", "old-rules.yml")
+                result = self.scope("--groups", "2", "--changed-since", "main")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Tests/.swiftlint.yml", result.stdout)
+                self.assertEqual(len(self.selected()), 5)
+
     def test_changed_analysis_input_selects_every_file(self):
         for name in ("Tests/.swiftlint.yml", "project.yml", "Package.swift",
                      "Veyrandi.xcworkspace/xcshareddata/swiftpm/Package.resolved",
@@ -378,7 +392,10 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
                 'swiftlint': "echo 0.65.1\n",
                 'python3': 'exit 0\n',
                 'xcodebuild': 'echo ios >> "$COMMAND_LOG"\n',
-                'swift': 'echo "host $*" >> "$COMMAND_LOG"\n',
+                'swift': ('echo "host $*" >> "$COMMAND_LOG"\n'
+                          'printf "swiftc -module-name Vey"\n'
+                          'echo "asset diagnostic" >&2\n'
+                          'echo "randiCLI"\n'),
             }.items():
                 tool = root / 'bin' / name
                 tool.write_text('#!/bin/bash\n' + body); tool.chmod(0o755)
@@ -397,6 +414,9 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
                 self.assertIn(argument, host[0])
             self.assertIn('static-analysis.', host[0])
             self.assertIn(str(root / 'private cache'), host[0])
+            log = next((root / 'private cache').glob('static-analysis.*/host-build.log'))
+            self.assertIn('swiftc -module-name VeyrandiCLI', log.read_text().splitlines())
+            self.assertIn('asset diagnostic', log.read_text().splitlines())
             commands.write_text('')
             (root / 'tools/run-analysis-groups.sh').write_text(
                 '#!/bin/bash\necho groups >> "$COMMAND_LOG"\nexit 7\n')

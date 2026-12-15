@@ -15,6 +15,12 @@ import VeyrandiPersistence
         #expect(review.rows.map(\.state) == [.possibleDuplicate, .included, .included, .included])
         #expect(review.rows.first?.source == "Phone")
         #expect(review.included == 3)
+        let capital = try #require(review.capital.first)
+        #expect(capital.date == (try FinancialDate(year: 2024, month: 12, day: 31)))
+        #expect(capital.currency == .eur)
+        #expect(capital.assets == (try Money("1000", currency: .eur)))
+        #expect(capital.liabilities == (try Money("250", currency: .eur)))
+        #expect(capital.netWorth == (try Money("750", currency: .eur)))
         let difference = try Money("17.50", currency: .eur)
         #expect(review.sources.map(\.balance) == [.difference(difference), .unavailable])
         #expect(review.sources.map(\.rows) == [2, 2])
@@ -84,6 +90,12 @@ import VeyrandiPersistence
                             account: cash,
                             extra: ["currency": "EUR", "openingBalance": "100.00", "closingBalance": "40.00"]),
                         NativeAgentFixture.source("Phone", kind: "message", account: cash),
+                    ],
+                    "capital": [
+                        [
+                            "date": "2024-12-31", "currency": "EUR", "assets": "1000", "liabilities": "250",
+                            "netWorth": "750",
+                        ]
                     ],
                     "rows": [
                         NativeAgentFixture.line(

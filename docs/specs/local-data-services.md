@@ -34,6 +34,14 @@ Local-book and export source selection SHALL show distinct localized neutral ord
 - **WHEN** two actual private restored books have adversarial same-currency names and the user hides amounts
 - **THEN** local-book choices and export toggles have distinct full-registry ordinal labels; changing selected space does not reorder or renumber those choices
 
+#### Scenario: Restore choices in hidden mode
+- **WHEN** a person opens restore for a restored book while names are hidden
+- **THEN** the disabled replacement control and recovery text use the registry ordinal and the file choice omits the folder name
+
+#### Scenario: Select a replacement before deletion
+- **WHEN** the first of three registered spaces is selected for deletion in hidden mode
+- **THEN** the deletion review identifies space 1 and the remaining choices keep numbers 2 and 3
+
 #### Scenario: Invalid descriptor lookup
 - **WHEN** a duplicate ID/store/location, foreign descriptor or missing SpaceID is supplied
 - **THEN** label projection fails closed and does not disclose a raw name or UUID
@@ -170,6 +178,11 @@ A device of the owner SHALL upload only records sealed under a key of its own iC
 - **WHEN** the directory names a newer epoch and the editor cannot open its key or the grant lacks it
 - **THEN** the command stays on the device and no command goes to the shared book under an older key
 - **AND** after the key becomes available the command uploads once under the current key
+
+#### Scenario: The key rotates during download
+- **WHEN** an editor starts sync with a valid key and the owner rotates it during the download
+- **THEN** the editor checks the role and current key again before sending any record
+- **AND** a missing or damaged grant keeps the command local until the editor can send it once with the new key
 
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
@@ -543,6 +556,16 @@ A locally accepted command above the inline field limit SHALL sync as a complete
 
 ### Requirement: Delete only the reviewed cloud copy
 Every destructive request and its confirmation SHALL refer to the original account and physical copy generation.
+
+#### Scenario: Book deletion during device removal
+- **WHEN** a device has started to publish a replacement key and removal is incomplete
+- **THEN** both local and cloud deletion wait until removal completes
+- **AND** cleanup for a deletion reviewed earlier keeps the pending removal and its keys
+
+#### Scenario: A join stops after the device saves the new key
+- **WHEN** a device joins a new copy but cannot update the separate deletion target
+- **THEN** a deletion uses the account and generation saved with the new key
+- **AND** the next sync repairs the separate target only in that account
 
 #### Scenario: Replacement and account change
 - **WHEN** a device retries or checks a deletion after another device creates a replacement or the person changes account

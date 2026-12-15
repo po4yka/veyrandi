@@ -90,6 +90,12 @@ Shared capture SHALL preserve complete amount tokens and SHALL import each messa
 - **WHEN** A share ends at an amount boundary or a message is replayed after an interrupted import
 - **THEN** No partial amount token is read and each retained draft appears once
 
+#### Scenario: A region change while a bank message waits
+
+- **WHEN** the region changes between capture and review
+- **THEN** the app reads the amount with the original locale and formats the draft with the current locale
+- **AND** a failed parse or draft write leaves the request in the queue
+
 ### Requirement: Document capture feedback
 
 Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.

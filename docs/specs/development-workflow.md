@@ -587,6 +587,11 @@ history to reduce CI runs.
 
 Apple CI SHALL validate same-repository pull requests to main in both draft and ready states, main pushes and explicit manual requests. The ready_for_review event SHALL trigger normal validation. Nightly full-scope semantic coverage SHALL stay separate from changed-scope validation, and the daily Security advisory scan SHALL remain. No top-level path filter SHALL leave a required check pending. Cancellation SHALL follow the requirement on superseded runs.
 
+#### Scenario: Removal of analysis settings
+
+- **WHEN** a change deletes an analysis input or renames it outside the set of inputs
+- **THEN** semantic analysis selects all current Swift files
+
 #### Scenario: Iterate on a draft PR
 
 - **WHEN** a draft PR to main opens or changes
@@ -829,16 +834,27 @@ The repository check MUST run the Python tool tests in parallel workers and MUST
 
 ### Requirement: Semantic analysis uses the active platform context
 
-The semantic analysis gate SHALL use fresh host compiler evidence for source
-files with explicit macOS conditional declarations and fresh iOS Simulator
-evidence for other selected files. It MUST verify the target and source
-membership of each selected context.
+The semantic analysis gate SHALL use fresh host compiler evidence for Mac-only
+target sources and files with explicit macOS conditional declarations. It SHALL
+use fresh iOS Simulator evidence for other selected files. It MUST verify the
+target and source membership of each selected context.
+
+#### Scenario: A Mac-only source is in the shared app directory
+
+- **WHEN** only the Mac target compiles `App/NativeMacLifeTimeComposition.swift`
+- **THEN** the Mac analyzer must cover the file and fail if its compiler invocation is missing
+- **AND** the iOS analyzer still requires compiler evidence for each iOS source in `App`
 
 #### Scenario: macOS test declarations use their real host context
 
 - **WHEN** a selected test source contains an explicit macOS conditional declaration
 - **THEN** the analyzer uses a fresh macOS compiler invocation that includes that source and its module sources
 - **AND** every other selected source remains covered
+
+#### Scenario: Asset diagnostics arrive during a compiler command
+
+- **WHEN** SwiftPM writes a compiler command to standard output and an asset diagnostic to standard error
+- **THEN** the host build log keeps the command intact and includes the diagnostic on a separate line
 
 #### Scenario: Swift driver forwards linker operands
 

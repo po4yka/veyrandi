@@ -40,9 +40,7 @@ enum MacAgentFiles {
     }
 
     static func imports(root: URL) -> NativeHistoryImportStore {
-        NativeHistoryImportStore(
-            folder: root.appending(path: "Automation").appending(path: "Imports"),
-            grants: grants(root: root), now: Date.init)
+        NativeHistoryImportStore(proposals: proposals(root: root), now: Date.init)
     }
 
     static func proposals(root: URL) -> NativeAgentProposalStore {

@@ -109,7 +109,7 @@ public struct NativeImportSettings: Hashable, Sendable {
 }
 
 public enum NativeImportIssue: String, Hashable, Sendable, CaseIterable {
-    case date, amount, precision, currency, account, category, transfer, opening
+    case date, amount, precision, currency, account, category, transfer, opening, splitTotal, splitIncomplete
 }
 
 public enum NativeImportRowState: Hashable, Sendable {
@@ -138,7 +138,7 @@ public enum NativeImportCategoryRef: Hashable, Sendable {
 
 public struct NativeImportRow: Hashable, Sendable, Identifiable {
     public let id: String
-    public let state: NativeImportRowState
+    public internal(set) var state: NativeImportRowState
     public let date: FinancialDate?
     public let amount: Money?
     public let isIncome: Bool

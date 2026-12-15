@@ -3,7 +3,7 @@ import Synchronization
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
-import VeyrandiUI
+import VeyrandiPresentation
 
 enum NativeSubmissionFailure: Error { case storage }
 

@@ -12,7 +12,7 @@ extension NativeSyncRemovalCoordinator {
         pending = try await writtenRemovalCopy(pending, made: made, key: key, kit: kit)
         if !entered {
             try await markJoined(pending)
-            try await enrollment.enter(made.zone, key: key, kit: kit)
+            try await enrollment.enter(made.zone, key: key, kit: kit, account: made.ownerAccount)
         }
         try await carryState(pending, made: made)
         try await services.transport.deleteZones(salts: [pending.oldSalt], spaceID: spaceID)

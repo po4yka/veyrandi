@@ -1,8 +1,6 @@
 import Dispatch
 import Synchronization
 
-@testable import VeyrandiIntegrations
-
 final class NotificationReadCallbackFixture: Sendable {
     private struct State {
         var callback: (@Sendable (Int) -> Void)?

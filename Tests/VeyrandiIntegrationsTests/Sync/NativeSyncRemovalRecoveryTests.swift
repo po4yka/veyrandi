@@ -74,9 +74,11 @@ struct NativeSyncRemovalRecoveryTests {
             services: .init(
                 transport: cloud, keys: device.keys, state: device.state,
                 store: NativeSyncCopyDeletionDisk(root: device.directory)))
-        await #expect(throws: NativeSyncCopyFailure.waiting) {
-            try await service.begin(
-                operationID: UUID(), spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: true)
+        for deleteCloudCopy in [false, true] {
+            await #expect(throws: NativeSyncCopyFailure.waiting) {
+                try await service.begin(
+                    operationID: UUID(), spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: deleteCloudCopy)
+            }
         }
         #expect(try await service.pending().isEmpty)
         #expect(try await engine.pendingRemoval() == pending)
@@ -92,6 +94,46 @@ struct NativeSyncRemovalRecoveryTests {
             deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil, acceptedAt: base.at(400))
         _ = try await service.begin(
             operationID: receipt.operationID, spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: true)
+        #expect(try await service.deleteCloudCopy(receipt)?.iCloud == .confirmed)
+        #expect(await cloud.zoneSalts(spaceID: space).isEmpty)
+    }
+
+    @Test(arguments: [false, true])
+    func interruptedJoinBindsDeletionToTheEnteredCopy(syncFirst: Bool) async throws {
+        let (all, _) = try await base.devices(3)
+        defer { all.forEach { $0.remove() } }
+        let device = all[2]
+        let (kit, _) = try await base.remove([all[1]], on: all[0])
+        let folder = device.directory.appending(path: "sync")
+        let file = folder.appending(path: space.rawValue.uuidString + ".copy")
+        let backup = folder.appending(path: "saved-copy")
+        let files = FileManager.default
+        try files.moveItem(at: file, to: backup)
+        try files.createDirectory(at: file, withIntermediateDirectories: false)
+        await #expect(throws: CocoaError.self) { _ = try await device.engine.enterCopy(.kit(kit.kit)) }
+        try files.removeItem(at: file)
+        try files.moveItem(at: backup, to: file)
+        let generation = try #require(await cloud.key?.generation)
+        let target = NativeCloudCopyTarget(account: "account-a", generation: generation)
+        #expect(try await device.state.copyTarget(spaceID: space) != target)
+        if syncFirst {
+            await cloud.signIn("account-b")
+            await #expect(throws: NativeSyncError.accountUnavailable) { _ = try await device.engine.sync() }
+            #expect(try await device.state.copyTarget(spaceID: space) != target)
+            await cloud.signIn("account-a")
+            _ = try await device.engine.sync(at: base.at(300))
+            #expect(try await device.state.copyTarget(spaceID: space) == target)
+        }
+        let service = NativeSyncCopyDeletionService(
+            services: .init(
+                transport: cloud, keys: device.keys, state: device.state,
+                store: NativeSyncCopyDeletionDisk(root: device.directory)))
+        let receipt = try NativeLocalBookDeletionReceipt(
+            operationID: UUID(), canonicalDigest: Data(repeating: 1, count: 32), deletedSpaceID: space,
+            deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil, acceptedAt: base.at(400))
+        let deletion = try await service.begin(
+            operationID: receipt.operationID, spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: true)
+        #expect(deletion.target == target)
         #expect(try await service.deleteCloudCopy(receipt)?.iCloud == .confirmed)
         #expect(await cloud.zoneSalts(spaceID: space).isEmpty)
     }
@@ -162,5 +204,35 @@ struct NativeSyncRemovalRecoveryTests {
         _ = try await all[0].engine.sync(at: base.at(300))
         #expect(try await all[0].engine.pendingRemoval() == nil)
         #expect(try await all[0].engine.unconfirmedDevices().isEmpty)
+    }
+}
+
+extension NativeSyncRemovalRecoveryTests {
+    @Test func publicationAfterReviewStillProtectsThePendingRemoval() async throws {
+        let (all, _) = try await base.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let device = all[0]
+        let service = NativeSyncCopyDeletionService(
+            services: .init(
+                transport: cloud, keys: device.keys, state: device.state,
+                store: NativeSyncCopyDeletionDisk(root: device.directory)))
+        let receipt = try NativeLocalBookDeletionReceipt(
+            operationID: UUID(), canonicalDigest: Data(repeating: 1, count: 32), deletedSpaceID: space,
+            deletedStoreID: UUID(), deletedDirectoryID: nil, replacementSpaceID: nil, acceptedAt: base.at(400))
+        _ = try await service.begin(
+            operationID: receipt.operationID, spaceID: space, spaceName: "Synthetic book", deleteCloudCopy: false)
+        _ = try await device.engine.startRemoval(at: base.at(200))
+        _ = try await device.engine.makeRemoval(removing: [try await all[1].recordID()], grants: true)
+        await cloud.failZoneKeyWrites(1)
+        await #expect(throws: NativeSyncError.transport) { _ = try await device.engine.completeRemoval() }
+        let pending = try #require(try await device.engine.pendingRemoval())
+        #expect(pending.stepSixStarted)
+        await #expect(throws: NativeSyncCopyFailure.waiting) { _ = try await service.retireLocalSync(receipt) }
+        await #expect(throws: NativeSyncCopyFailure.waiting) { _ = try await service.deleteCloudCopy(receipt) }
+        #expect(try await device.engine.pendingRemoval() == pending)
+        _ = try await device.engine.sync(at: base.at(300))
+        #expect(try await device.engine.pendingRemoval() == nil)
+        #expect(try await service.deleteCloudCopy(receipt)?.isSettled == true)
+        #expect(await cloud.zoneSalts(spaceID: space) == [try #require(pending.newSalt)])
     }
 }

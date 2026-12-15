@@ -1,10 +1,19 @@
 import Foundation
 import Testing
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 @Suite("Native exact amount entry")
 struct LocalizedMoneyInputTests {
+    @Test func amountTextOnlyFollowsAccountsWithTheSameCurrency() throws {
+        let yen = try Currency(code: "JPY")
+        #expect(LocalizedMoneyInput.retained("100", from: .eur, to: yen).isEmpty)
+        #expect(LocalizedMoneyInput.retained("100", from: yen, to: .eur).isEmpty)
+        #expect(LocalizedMoneyInput.retained("5,50", from: .eur, to: .usd).isEmpty)
+        #expect(LocalizedMoneyInput.retained("100,00", from: .eur, to: .eur) == "100,00")
+        #expect(LocalizedMoneyInput.retained("100", from: .eur, to: nil).isEmpty)
+    }
+
     @Test("Russian decimal separator is exact")
     func russianDecimal() throws {
         let value = try LocalizedMoneyInput.parse("1234,56", currency: .eur, locale: Locale(identifier: "ru_RU"))

@@ -10,7 +10,7 @@ extension NativeHistoryImportStore {
         timeZone: TimeZone = .current
     ) async throws -> LedgerCommand? {
         try await access { () throws -> LedgerCommand? in
-            let content = try submitted(id)
+            let content = try await submitted(id)
             try requireGrant(content.header)
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
             let evaluation = try NativeHistoryEvaluation(
@@ -44,7 +44,7 @@ extension NativeHistoryImportStore {
     }
 
     private func addLocked(_ id: UUID, repository: any LedgerRepository, limit: Int?) async throws {
-        guard let content = try content(id, resolvedRows: false),
+        guard let content = try await content(id, resolvedRows: false),
             var decision = content.decision, [.approved, .partlyAdded].contains(decision.state)
         else { throw NativeAgentToolError(.conflict, "The import is not approved.") }
         var read = try await repository.read(spaceID: SpaceID(content.header.book))
@@ -76,23 +76,29 @@ extension NativeHistoryImportStore {
 
     public func remove(_ id: UUID, repository: any LedgerRepository, device: UUID, at instant: Date) async throws {
         try await access {
-            guard let content = try content(id, resolvedRows: false), var decision = content.decision,
-                [.partlyAdded, .added].contains(decision.state)
-            else { throw NativeAgentToolError(.conflict, "The import is not added.") }
+            guard let content = try await content(id, resolvedRows: false), var decision = content.decision else {
+                throw NativeAgentToolError(.conflict, "The import is not added.")
+            }
             let read = try await repository.read(spaceID: SpaceID(content.header.book))
+            guard [.approved, .partlyAdded, .added].contains(content.current(in: read.ledger).state) else {
+                throw NativeAgentToolError(.conflict, "The import is not added.")
+            }
             if let command = try NativeImportCommand.remove(
                 importID: id, book: read.ledger, deviceID: device, operationID: UUID(), at: instant)
             {
+                decision.pendingRemoval = command.identity.operationID
+                try save(decision, in: id)
                 try await Self.commit(command, basis: read.basis, repository: repository, at: instant)
             }
-            decision.state = .removed
-            try save(decision, in: id)
+            try save(NativeHistoryDecision(state: .removed, resolvedAt: instant), in: id)
+            var header = content.header
+            try discardPayload(&header)
         }
     }
 
     public func reject(_ id: UUID, at instant: Date) async throws {
         try await access {
-            _ = try submitted(id)
+            _ = try await submitted(id)
             try save(NativeHistoryDecision(state: .rejected, resolvedAt: instant), in: id)
         }
     }
@@ -107,8 +113,8 @@ extension NativeHistoryImportStore {
         }
     }
 
-    private func submitted(_ id: UUID) throws -> NativeHistoryContent {
-        guard let content = try content(id) else {
+    private func submitted(_ id: UUID) async throws -> NativeHistoryContent {
+        guard let content = try await content(id) else {
             throw NativeAgentToolError(.invalid, "The book holds no import with this identifier.")
         }
         guard content.state == .submitted else {
@@ -136,20 +142,16 @@ extension NativeHistoryImportStore {
         }
         guard !pending.isEmpty else { return nil }
         let operations: [LedgerCommandOperation] = try pending.map { value in
-            guard let date = NativeAgentValue.day(value.date) else {
-                throw DomainValidationError.invalidState("capital date")
-            }
-            let currency = try Currency(code: value.currency)
-            let money = { (text: String?) throws -> Money? in try text.map { try Money($0, currency: currency) } }
+            let capital = try NativeHistoryImportReview.Capital(value)
             return .capitalSnapshot(
                 try CapitalSnapshot(
                     id: EntityID(
                         NativeImportCommand.capitalID(
                             space: book.spaceID, importID: content.header.id,
-                            key: NativePersonalAPIRecords.dateText(date))),
-                    metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: date,
-                    origin: .imported, currency: currency, assets: try money(value.assets),
-                    liabilities: try money(value.liabilities), netWorth: try money(value.netWorth), estimates: .exact))
+                            key: NativePersonalAPIRecords.dateText(capital.date))),
+                    metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), date: capital.date,
+                    origin: .imported, currency: capital.currency, assets: capital.assets,
+                    liabilities: capital.liabilities, netWorth: capital.netWorth, estimates: .exact))
         }
         let figures = pending.flatMap { value in
             [value.date, value.currency, value.assets ?? "", value.liabilities ?? "", value.netWorth ?? ""]
@@ -165,5 +167,26 @@ extension NativeHistoryImportStore {
 
     private static func hex(_ parts: [String]) -> String {
         SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+extension NativeHistoryContent {
+    public func current(in ledger: LedgerBook) -> Self {
+        guard var decision, decision.state == .removed, ledger.spaceID.rawValue == header.book else { return self }
+        let hasRecords = ledger.events.contains {
+            $0.origin?.imported?.id == header.id && $0.metadata.state.hasFinancialEffect
+        }
+        guard
+            hasRecords
+                || ledger.capital.snapshots.contains(where: { snapshot in
+                    snapshot.origin == .imported
+                        && snapshot.id.rawValue
+                            == NativeImportCommand.capitalID(
+                                space: ledger.spaceID, importID: header.id,
+                                key: NativePersonalAPIRecords.dateText(snapshot.date))
+                })
+        else { return self }
+        decision.state = .added
+        return Self(header: header, rows: rows, capital: capital, decision: decision)
     }
 }

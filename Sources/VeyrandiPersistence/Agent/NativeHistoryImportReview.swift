@@ -27,6 +27,26 @@ public struct NativeHistoryImportReview: Sendable {
         public let money: Money
     }
 
+    public struct Capital: Sendable, Hashable {
+        public let date: FinancialDate
+        public let currency: Currency
+        public let assets: Money?
+        public let liabilities: Money?
+        public let netWorth: Money?
+
+        init(_ value: NativeHistoryCapital) throws {
+            guard let date = NativeAgentValue.day(value.date) else {
+                throw DomainValidationError.invalidState("capital date")
+            }
+            self.date = date
+            let currency = try Currency(code: value.currency)
+            self.currency = currency
+            assets = try value.assets.map { try Money($0, currency: currency) }
+            liabilities = try value.liabilities.map { try Money($0, currency: currency) }
+            netWorth = try value.netWorth.map { try Money($0, currency: currency) }
+        }
+    }
+
     public struct Row: Sendable, Hashable, Identifiable {
         public let id: String
         public let source: String
@@ -41,6 +61,7 @@ public struct NativeHistoryImportReview: Sendable {
         public let note: String?
         public let quote: String?
         public let state: RowState
+        public let conflictingOpening: FinancialDate?
         public let match: String?
         public let kept: Bool
         public let includedByAgent: Bool
@@ -60,7 +81,7 @@ public struct NativeHistoryImportReview: Sendable {
     public let categories: [Category]
     public let first: FinancialDate?
     public let last: FinancialDate?
-    public let capital: Int
+    public let capital: [Capital]
 
     public var included: Int { rows.count { $0.state == .included } }
 
@@ -77,7 +98,8 @@ public struct NativeHistoryImportReview: Sendable {
                 account: sheet.accountName(row.account) ?? row.account,
                 toAccount: row.toAccount.map { sheet.accountName($0) ?? $0 }, category: Self.category(row.category),
                 categoryInferred: row.inferred.contains(LedgerEventImport.Field.category.rawValue), payee: row.payee,
-                note: row.note, quote: row.quote, state: evaluation.reviewState(row), match: evaluation.match(row),
+                note: row.note, quote: row.quote, state: evaluation.reviewState(row),
+                conflictingOpening: evaluation.conflictingOpening(row), match: evaluation.match(row),
                 kept: decision.includedRows.contains(row.key) && evaluation.reviewState(row) == .included,
                 includedByAgent: row.allowDuplicate)
         }
@@ -112,7 +134,7 @@ public struct NativeHistoryImportReview: Sendable {
         let dates = rows.compactMap(\.date)
         first = dates.min()
         last = dates.max()
-        capital = content.capital.count
+        capital = try content.capital.map(Capital.init).sorted { $0.date < $1.date }
     }
 
     private static func category(_ value: String?) -> String {

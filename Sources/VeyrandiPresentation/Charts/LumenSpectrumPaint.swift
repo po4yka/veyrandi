@@ -1,29 +1,5 @@
 package import SwiftUI
 
-package struct LumenSpectrumVector: VectorArithmetic, Sendable {
-    var values: [Double]
-
-    package static var zero: Self { .init(values: []) }
-
-    package var magnitudeSquared: Double { values.reduce(0) { $0 + $1 * $1 } }
-
-    package static func + (left: Self, right: Self) -> Self { combine(left, right, +) }
-
-    package static func - (left: Self, right: Self) -> Self { combine(left, right, -) }
-
-    package mutating func scale(by factor: Double) {
-        for index in values.indices { values[index] *= factor }
-    }
-
-    private static func combine(_ left: Self, _ right: Self, _ change: (Double, Double) -> Double) -> Self {
-        let count = max(left.values.count, right.values.count)
-        return .init(
-            values: (0..<count).map {
-                change($0 < left.values.count ? left.values[$0] : 0, $0 < right.values.count ? right.values[$0] : 0)
-            })
-    }
-}
-
 package struct LumenSpectrumFigure: Sendable {
     static let points = LumenSpectrumLayout.steps + 2
     static let size = points * 2

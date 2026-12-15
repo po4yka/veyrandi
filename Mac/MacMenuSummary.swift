@@ -1,9 +1,7 @@
 import AppKit
-import Combine
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 
 struct MacMenuSummary: View {
     let ledger: MacLedger

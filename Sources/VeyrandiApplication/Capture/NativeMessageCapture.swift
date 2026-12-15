@@ -6,8 +6,13 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     public let spaceID: UUID?
     public let text: String
     public let receivedAt: Date
+    public let localeIdentifier: String
 
-    public init(spaceID: UUID?, text: String, receivedAt: Date, id: UUID = UUID()) {
+    public init(
+        spaceID: UUID?, text: String, receivedAt: Date, id: UUID = UUID(),
+        localeIdentifier: String = Locale.current.identifier
+    ) {
+        self.localeIdentifier = localeIdentifier
         self.id = id; self.spaceID = spaceID; self.text = Self.limited(text)
         self.receivedAt = receivedAt
     }
@@ -49,7 +54,7 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         else { return false }
         do {
             let input = try NativeCaptureInput(
-                source: .text, text: text, today: day, localeIdentifier: Locale.current.identifier)
+                source: .text, text: text, today: day, localeIdentifier: localeIdentifier)
             return !NativeCaptureParser.parse(input).items.isEmpty
         } catch {
             return false
@@ -68,7 +73,7 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         let day = came.map { min($0, today) } ?? today
         let input = try NativeCaptureInput(
             source: .text, text: Self.limited(text), today: day,
-            localeIdentifier: locale.identifier,
+            localeIdentifier: localeIdentifier,
             categoryNames: NativeCaptureReview.categories(for: .expense, in: book).map(\.name))
         let cards = NativeCaptureReview.cards(NativeCaptureParser.parse(input), book: book)
         guard !cards.isEmpty else { throw NativeCaptureFailure.empty }
@@ -125,7 +130,8 @@ public struct NativeMessageCaptureStore: Sendable {
             held.entry.spaceID == nil || held.entry.spaceID == spaceID
         else { return nil }
         let scoped = NativeMessageCaptureRequest(
-            spaceID: spaceID, text: held.entry.text, receivedAt: held.entry.receivedAt, id: id)
+            spaceID: spaceID, text: held.entry.text, receivedAt: held.entry.receivedAt, id: id,
+            localeIdentifier: held.entry.localeIdentifier)
         if held.entry.spaceID == nil { try files.write(scoped, to: held.id) }
         return scoped
     }
