@@ -90,7 +90,8 @@ device: the code is in the device-only Keychain (`AfterFirstUnlockThisDeviceOnly
 not synchronizable). File sync writes the same format under one code to a folder
 that the person picks; the provider gets ciphertext only. The person shows the
 code once and enters it on the other device. A file that changed since this
-device wrote it is never overwritten without an explicit Replace.
+device wrote it is never overwritten without an explicit Replace. When Automatic
+backup is on, the nightly run also updates the file in the chosen folder.
 
 In backup settings, **Delete a backup** lets the person select one local backup
 or choose an exported backup in Files. The backup settings are also available

@@ -45,7 +45,7 @@ account), You across all spaces, and Help (What's new, Setup guides, Diagnostics
 Sync and backup is the first person-wide row. It holds the sync status, a conflict choice with
 both versions, the devices of this person with Remove, the records that wait, the nightly
 encrypted backup (off by default, kept on this device, the last 7), Back up now, restore, and
-file sync to a folder in Files. Connections holds Apple Pay, bank messages through a Shortcuts
+file sync to a folder in Files, which the nightly run also updates. Connections holds Apple Pay, bank messages through a Shortcuts
 automation, the share sheet for text, Shortcuts and Siri, the Personal data API with named
 tokens, and spreadsheet delivery to a folder. Read connections to banks stay out of the first
 release. Diagnostics is off by default; a report stays on the device until the person sends it.
