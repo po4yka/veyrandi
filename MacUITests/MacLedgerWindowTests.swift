@@ -229,78 +229,6 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(balance.valueDescription.contains("90.00"))
     }
 
-    func testGoalContributionReservesCashWithoutATransfer() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        createAccount(in: window)
-        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        let goals = window.segmentedControls["planKind"].radioButtons["Goals"]
-        XCTAssertTrue(goals.waitForExistence(timeout: 6))
-        goals.click()
-        window.buttons["newPlan"].click()
-        let name = window.textFields["planName"]
-        XCTAssertTrue(name.waitForExistence(timeout: 6))
-        name.click()
-        name.typeText("703")
-        let target = window.textFields["planAmount"]
-        target.click()
-        target.typeText("80")
-        window.buttons["savePlan"].click()
-        let row = window.staticTexts["703"].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 8))
-        row.click()
-        let add = window.buttons["Add contribution"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
-        add.click()
-        let money = window.textFields["contributionAmount"]
-        money.click()
-        money.typeText("15")
-        window.buttons["Review changes"].click()
-        XCTAssertFalse(window.staticTexts["goalContribution"].exists)
-        window.buttons["Save"].click()
-        let entry = window.staticTexts["goalContribution"]
-        XCTAssertTrue(entry.waitForExistence(timeout: 8))
-        XCTAssertTrue(entry.valueDescription.contains("15.00"))
-        window.staticTexts["Overview"].firstMatch.click()
-        let balance = window.staticTexts["accountBalance"]
-        XCTAssertTrue(balance.waitForExistence(timeout: 8))
-        XCTAssertTrue(balance.valueDescription.contains("100.00"))
-    }
-
-    func testPlanningAndAnalyticsReadTheSameBook() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        createAccount(in: window)
-        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        let add = window.buttons["newPlan"]
-        XCTAssertTrue(add.waitForExistence(timeout: 6))
-        add.click()
-        let name = window.textFields["planName"]
-        XCTAssertTrue(name.waitForExistence(timeout: 6))
-        name.click()
-        name.typeText("702")
-        let amount = window.textFields["planAmount"]
-        amount.click()
-        amount.typeText("17")
-        window.buttons["savePlan"].click()
-        let planned = window.staticTexts["702"].firstMatch
-        XCTAssertTrue(planned.waitForExistence(timeout: 8))
-        planned.click()
-        XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
-        window.staticTexts["Analytics"].firstMatch.click()
-        XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
-        let period = window.segmentedControls["analyticsRange"]
-        XCTAssertTrue(period.waitForExistence(timeout: 5))
-        period.radioButtons["Year"].click()
-        XCTAssertTrue(window.staticTexts["No records in this period"].firstMatch.waitForExistence(timeout: 8))
-        window.staticTexts["Overview"].firstMatch.click()
-        let balance = window.staticTexts["accountBalance"]
-        XCTAssertTrue(balance.waitForExistence(timeout: 8))
-        XCTAssertTrue(balance.valueDescription.contains("100.00"))
-    }
-
     func testClosingBankImportLeavesTheBookUnchanged() {
         let app = launchBook()
         let window = app.windows.firstMatch
@@ -330,7 +258,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
     }
 
-    private func launchBook() -> XCUIApplication {
+    func launchBook() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["VEYRANDI_MAC_TEST_BOOK"] = UUID().uuidString
@@ -364,7 +292,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 
-    private func createAccount(in window: XCUIElement) {
+    func createAccount(in window: XCUIElement) {
         let name = window.textFields["accountName"]
         XCTAssertTrue(name.waitForExistence(timeout: 12))
         name.click()
@@ -415,5 +343,5 @@ final class MacLedgerWindowTests: XCTestCase {
 }
 
 extension XCUIElement {
-    fileprivate var valueDescription: String { (value as? String) ?? label }
+    var valueDescription: String { (value as? String) ?? label }
 }

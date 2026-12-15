@@ -13,7 +13,6 @@ struct MacSubscriptionForm: View {
     @State private var input: NativeSubscriptionFields?
     @State private var review: NativeSubscriptionPrepared?
     @State private var failed = false
-    @State private var start = Date()
 
     var body: some View {
         Form {
@@ -25,19 +24,25 @@ struct MacSubscriptionForm: View {
                 editor(fields)
             }
             if failed { Text("Could not save. Check the book and try again.") }
-            HStack {
-                Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
-                Spacer()
-                if let review {
-                    Button("Save subscription") { submit(review) }
-                        .disabled(hidden || !ledger.canSave || read.basis != ledger.read?.basis)
-                } else {
-                    Button("Review changes") { prepare() }
-                        .disabled(hidden || !ledger.canSave || input?.inputIssue(locale: locale) != nil)
-                }
-            }
+            if read.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
         }.formStyle(.grouped).scrollContentBackground(.hidden)
             .onAppear { if input == nil { load() } }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
+                    Spacer()
+                    if let review {
+                        Button("Save subscription") { submit(review) }.keyboardShortcut(.defaultAction)
+                            .disabled(hidden || !ledger.canSave || read.basis != ledger.read?.basis)
+                    } else {
+                        Button("Review changes") { prepare() }.keyboardShortcut(.defaultAction)
+                            .disabled(
+                                hidden || !ledger.canSave || read.basis != ledger.read?.basis || input == nil
+                                    || input?.inputIssue(locale: locale) != nil
+                                    || !SubscriptionProfile.isValidWebsite(input?.website ?? ""))
+                    }
+                }.padding()
+            }
     }
 
     private func load() {
@@ -46,59 +51,44 @@ struct MacSubscriptionForm: View {
         if case .subscription(let item) = original?.item { plan = item } else { plan = nil }
         var fields = NativeSubscriptionFields(original: plan, spaceID: read.ledger.spaceID, day: today, locale: locale)
         if plan == nil { fields.currency = ledger.currencies?.reportingCurrency ?? read.ledger.units.first?.currency }
+        if let plan, NativeSubscriptionStatus.state(plan, on: today) == .ended {
+            fields.startReactivation()
+        }
         input = fields
     }
 
     @ViewBuilder private func editor(_ fields: Binding<NativeSubscriptionFields>) -> some View {
         Section("Subscriptions") {
-            TextField("Name", text: fields.name)
+            TextField("Name", text: fields.name).accessibilityIdentifier("subscriptionName")
             Picker("Currency", selection: fields.currency) {
                 ForEach(Currency.supportedCodes, id: \.self) { code in
                     Text(verbatim: code).tag(Currency(isoCode: code))
                 }
             }
+            .onChange(of: fields.wrappedValue.currency) {
+                fields.wrappedValue.amount = ""
+                fields.wrappedValue.lowest = ""
+                fields.wrappedValue.highest = ""
+            }
             Toggle("Unknown price", isOn: fields.unknownCharge)
             if !fields.wrappedValue.unknownCharge {
-                TextField("Price", text: fields.amount)
+                TextField("Price", text: fields.amount).accessibilityIdentifier("subscriptionPrice")
                 Toggle("Variable price", isOn: fields.priceVaries)
                 if fields.wrappedValue.priceVaries {
                     TextField("Minimum", text: fields.lowest)
                     TextField("Maximum", text: fields.highest)
                 }
             }
-            Picker("Repeat", selection: fields.cycle) {
-                ForEach(SubscriptionCycle.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
-            }
-            Stepper(value: fields.interval, in: 1...365) {
-                LabeledContent("Interval", value: fields.wrappedValue.interval.formatted())
-            }
-            if original == nil {
-                DatePicker("Start date", selection: $start, displayedComponents: .date)
-                    .onChange(of: start, initial: true) { _, date in
-                        guard let day = MacFinancialDateText.localDay(date) else { return }
-                        fields.wrappedValue.start = day
-                        fields.wrappedValue.anchor = day
-                        fields.wrappedValue.weekdays = [NativeStoryMonth.weekday(of: day)]
-                        fields.wrappedValue.scheduleDay = day.day
-                        fields.wrappedValue.scheduleMonth = day.month
-                        fields.wrappedValue.horizonEnd = day.addingDaysIfInRange(364) ?? day
-                    }
-            } else {
-                Text("From the next charge")
-            }
+        }
+        MacSubscriptionFields(fields: fields, book: read.ledger)
+        if let issue = fields.wrappedValue.inputIssue(locale: locale), !fields.wrappedValue.name.isEmpty {
+            Text(issue).foregroundStyle(Lumen.secondaryInk)
         }
     }
 
     @ViewBuilder private func summary(_ value: NativeSubscriptionPrepared) -> some View {
         Text(verbatim: value.plan.subscription.name).font(.body.weight(.medium))
-        if let costs = value.calculation.value {
-            LabeledContent("Scheduled charges") {
-                LumenMoneyText(money: costs.scheduled.target?.quantizedMoney?.money, size: .row)
-            }
-            LabeledContent("Normalized monthly cost") {
-                LumenMoneyText(money: costs.normalizedMonthly.target?.quantizedMoney?.money, size: .row)
-            }
-        }
+        MacSubscriptionCosts(value: value)
         ForEach(input?.schedulePreview(locale: locale, at: Date()) ?? []) { point in
             LabeledContent {
                 LumenMoneyText(money: point.amount, size: .row, estimated: point.estimated)
@@ -106,7 +96,6 @@ struct MacSubscriptionForm: View {
                 MacFinancialDateText(day: point.day)
             }
         }
-        if !value.calculation.gaps.isEmpty { Text("Some values are unavailable.") }
         Button("Change review") {
             review = nil; failed = false
         }

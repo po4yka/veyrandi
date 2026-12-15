@@ -76,6 +76,7 @@ struct MacEntryRecovery: View {
             if let reason = review.use.reason { Text(verbatim: reason) }
         case .reviewedSubscription(let review):
             Text(verbatim: review.plan.subscription.name)
+            Text(NativeSubscriptionStatus.state(review.plan, on: review.cutoff).macLabel)
             MacFinancialDateText(day: review.cutoff)
         default: capital(item)
         }

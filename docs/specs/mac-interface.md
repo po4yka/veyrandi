@@ -263,6 +263,16 @@ Planning SHALL build the proposed subscription with the same fields and command 
 - **WHEN** a person sets a subscription name, price, currency, and renewal schedule and selects Review changes
 - **THEN** the inspector shows the proposed terms and the book stays unchanged until Save subscription
 
+#### Scenario: Change a renewal schedule
+
+- **WHEN** a person changes the price from a date, pauses renewals, or ends local tracking
+- **THEN** the inspector shows the proposed schedule and costs before save and no command goes to the service provider
+
+#### Scenario: Archive and restore a subscription
+
+- **WHEN** a person archives a subscription and later restores it from the Planning table
+- **THEN** its status changes from Archived to Active for the current term and no payment is recorded
+
 ### Requirement: Import a bank file
 
 The File menu command (Shift-Command-I) and a single file dropped on a book window SHALL use the bank import session of F-024. The review SHALL show the destination book, row status, and balance effects. It SHALL apply only the ready rows after explicit confirmation. A change of book SHALL close the review. An uncertain result SHALL use the retained command for recovery.

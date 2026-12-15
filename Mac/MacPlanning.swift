@@ -71,13 +71,18 @@ struct MacPlanRow: Identifiable, Sendable {
                     date: deadline, amount: value.progress.value?.funded.quantizedMoney?.money,
                     estimated: value.isEstimated, item: .goal(value)))
         }
-        for plan in book.planning.subscriptions where plan.subscription.metadata.state.isActive {
+        for plan in book.planning.subscriptions {
+            let state = NativeSubscriptionStatus.state(plan, on: query.today)
+            guard state != .deleted else { continue }
             let price = plan.terms.first { $0.metadata.state.isActive && $0.effective.contains(query.today) }
-            let next = snapshot.upcoming.first { $0.subscriptionID == plan.subscription.id }
+            let next =
+                plan.subscription.metadata.state.isActive
+                ? snapshot.upcoming.first { $0.subscriptionID == plan.subscription.id }?.date
+                    ?? NativeSubscriptionStatus.nextChargeIfAvailable(plan, after: query.today) : nil
             rows.append(
                 Self(
                     id: plan.subscription.id.rawValue.uuidString, kind: .subscription,
-                    name: plan.subscription.name, date: next?.date, amount: price?.charge.target,
+                    name: plan.subscription.name, date: next, amount: price?.charge.target,
                     estimated: price?.charge.low != price?.charge.target || price?.charge.high != price?.charge.target,
                     item: .subscription(plan)))
         }
@@ -115,6 +120,13 @@ struct MacPlanning: View {
             }
             Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
                 TableColumn("Name", value: \.name)
+                if kind == .subscription {
+                    TableColumn("Status") { (row: MacPlanRow) in
+                        if case .subscription(let plan) = row.item {
+                            Text(NativeSubscriptionStatus.state(plan, on: report.request.today).macLabel)
+                        }
+                    }
+                }
                 TableColumn("Date", value: \.dateKey) { (row: MacPlanRow) in
                     if let date = row.date { MacFinancialDateText(day: date) }
                 }
@@ -174,13 +186,10 @@ struct MacPlanDetail: View {
             case .payment(let occurrence):
                 payment(occurrence)
             case .subscription(let plan):
-                editButton
-                ForEach(plan.terms, id: \.id) { term in
-                    LabeledContent {
-                        LumenMoneyText(money: term.charge.target, currency: term.currency, size: .row)
-                    } label: {
-                        MacFinancialDateText(day: term.effective.start)
-                    }
+                if let today = MacFinancialDateText.localDay(Date()) {
+                    MacSubscriptionDetail(
+                        ledger: ledger, read: read, plan: plan, today: today, edit: edit, close: close
+                    ).id(read.basis)
                 }
             }
             if failed { Text("Could not save. Check the book and try again.") }

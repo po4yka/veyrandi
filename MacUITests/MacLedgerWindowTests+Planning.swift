@@ -1,0 +1,121 @@
+import XCTest
+
+extension MacLedgerWindowTests {
+    func testGoalContributionReservesCashWithoutATransfer() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let goals = window.segmentedControls["planKind"].radioButtons["Goals"]
+        XCTAssertTrue(goals.waitForExistence(timeout: 6))
+        goals.click()
+        window.buttons["newPlan"].click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("703")
+        let target = window.textFields["planAmount"]
+        target.click()
+        target.typeText("80")
+        window.buttons["savePlan"].click()
+        let row = window.staticTexts["703"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        let add = window.buttons["Add contribution"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.click()
+        let money = window.textFields["contributionAmount"]
+        money.click()
+        money.typeText("15")
+        window.buttons["Review changes"].click()
+        XCTAssertFalse(window.staticTexts["goalContribution"].exists)
+        window.buttons["Save"].click()
+        let entry = window.staticTexts["goalContribution"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 8))
+        XCTAssertTrue(entry.valueDescription.contains("15.00"))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testPlanningAndAnalyticsReadTheSameBook() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let add = window.buttons["newPlan"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = window.textFields["planName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("702")
+        let amount = window.textFields["planAmount"]
+        amount.click()
+        amount.typeText("17")
+        window.buttons["savePlan"].click()
+        let planned = window.staticTexts["702"].firstMatch
+        XCTAssertTrue(planned.waitForExistence(timeout: 8))
+        planned.click()
+        XCTAssertTrue(window.buttons["Record payment"].waitForExistence(timeout: 5))
+        window.staticTexts["Analytics"].firstMatch.click()
+        XCTAssertTrue(window.staticTexts["Cash flow"].firstMatch.waitForExistence(timeout: 8))
+        let period = window.segmentedControls["analyticsRange"]
+        XCTAssertTrue(period.waitForExistence(timeout: 5))
+        period.radioButtons["Year"].click()
+        XCTAssertTrue(window.staticTexts["No records in this period"].firstMatch.waitForExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testArchivedSubscriptionCanBeRestoredWithoutRecordingAPayment() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Planning"].firstMatch.click()
+        let subscriptions = window.segmentedControls["planKind"].radioButtons["Subscriptions"]
+        XCTAssertTrue(subscriptions.waitForExistence(timeout: 6))
+        subscriptions.click()
+        window.buttons["newPlan"].click()
+        let name = window.textFields["subscriptionName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("705")
+        let price = window.textFields["subscriptionPrice"]
+        price.click()
+        price.typeText("19")
+        window.buttons["Review changes"].click()
+        let save = window.buttons["Save subscription"]
+        XCTAssertTrue(save.waitForExistence(timeout: 6))
+        save.click()
+        let row = window.staticTexts["705"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.click()
+        changeSubscription("Archive local tracking", in: window)
+        XCTAssertTrue(window.staticTexts["Archived"].firstMatch.waitForExistence(timeout: 8))
+        row.click()
+        changeSubscription("Restore local tracking", in: window)
+        XCTAssertTrue(window.staticTexts["Active"].firstMatch.waitForExistence(timeout: 8))
+        window.staticTexts["Overview"].firstMatch.click()
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 8))
+        XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    private func changeSubscription(_ label: String, in window: XCUIElement) {
+        let button = window.buttons[label]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.click()
+        window.buttons["Review changes"].click()
+        let save = window.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.click()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    }
+}
