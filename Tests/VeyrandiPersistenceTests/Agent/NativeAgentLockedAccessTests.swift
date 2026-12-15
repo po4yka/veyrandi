@@ -25,7 +25,8 @@ import VeyrandiCore
                     let values = try file.resourceValues(forKeys: [.isRegularFileKey, .fileProtectionKey])
                     guard values.isRegularFile == true, !file.lastPathComponent.hasSuffix(".lock") else { continue }
                     let path = file.pathComponents.drop { $0 != part }.joined(separator: "/")
-                    levels[path] = try #require(values.fileProtection)
+                    let level = try #require(values.fileProtection)
+                    levels[path] = level
                 }
             }
             return levels
