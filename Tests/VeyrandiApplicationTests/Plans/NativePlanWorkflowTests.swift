@@ -180,6 +180,25 @@ struct NativePlanWorkflowTests {
         #expect(result.stillToPay == nil, "Core gives no unpaid cash while a link is inactive.")
         #expect(result.shortage == nil)
         #expect(try result.assigned == eur("400"), "The money stays assigned.")
+        let read = try fixture.read(removed)
+        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: read, cutoff: fixture.day)
+        #expect(held == result.assigned)
+        let group = try #require(removed.trash.first)
+        let restore = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "restore-event",
+                expectedRevisions: [
+                    .init(target: .event(.init(spaceID: fixture.space, id: event.id)), revision: Revision(1))
+                ]),
+            operations: [.restore(group.group.id)], authorDeviceID: fixture.device)
+        let restored = try removed.applying(restore, at: fixture.instant.addingTimeInterval(120)).book
+        #expect(try figures(plan, restored).assigned == eur("100"))
+        let release = try NativePlanFundingPreparation.release(plan, amount: held, read: read, context: linkContext)
+        let released = try apply([release.command], to: removed)
+        #expect(try figures(plan, released).assigned == eur("0"))
+        let after = try released.applying(restore, at: fixture.instant.addingTimeInterval(120)).book
+        #expect(try figures(plan, after).assigned == eur("0"))
+        #expect(try figures(plan, after).paid == eur("300"))
     }
 
     @Test func firstUnpaidStageSkipsPaidAndFreeStagesAndStatesWhatIsLeft() throws {
@@ -274,7 +293,8 @@ struct NativePlanWorkflowTests {
             event.id, payment: payment, plans: [link.plan], read: fixture.read(consumed), context: linkContext)
         #expect(done.command == nil)
         #expect(done.plan.payments == link.plan.payments)
-        let held = try NativePlanFundingPreparation.held(plan, currency: .eur, read: fixture.read(consumed))
+        let held = try NativePlanFundingPreparation.held(
+            plan, currency: .eur, read: fixture.read(consumed), cutoff: fixture.day)
         #expect(held.amount.isZero)
 
         let keptBefore = NativePlanRecords.planWithoutNewRecord(

@@ -307,6 +307,12 @@ A consumption whose record has no financial effect, or whose record amount is be
 - **WHEN** a record with an accepted consumption of 200 from an allocation of 300 is trashed
 - **THEN** the allocation holds 300, the run names the record as an inactive consumption, and a restore of the record makes the consumption count again
 
+#### Scenario: Release after removal of a plan payment
+- **WHEN** a person removes a payment of 300 from a plan with 400 assigned
+- **THEN** the plan and release form both show 400 available for release at the same cutoff
+- **AND** if a release needs the inactive use, the ledger retires that use and keeps its history
+- **AND** restoring the payment after a full release restores the expense without consuming the money again
+
 #### Scenario: Record corrected below its consumption
 - **WHEN** a record with accepted consumptions of 120 and 80 is corrected from 200 to 150
 - **THEN** neither consumption counts, the allocation holds its full amount, and the run names the record as an inactive consumption

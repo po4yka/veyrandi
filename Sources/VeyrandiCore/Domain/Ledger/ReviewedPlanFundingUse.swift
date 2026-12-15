@@ -46,15 +46,42 @@ extension LedgerCommandWorkingRead {
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
         records.uses = uses
-        let captured = try FinancialEngineRead(ledger: sourceBook, basis: review.basis).fundingRead(
-            cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
-        let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
+        records.reassignments = reassignments
+        let read = try FinancialEngineRead(ledger: sourceBook, basis: review.basis)
+        func evaluate(_ records: FundingRecords) throws -> FundingRun {
+            let captured = try read.fundingRead(
+                cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
+            return try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
+        }
+        var run = try evaluate(records)
+        if !run.inactiveConsumption.isEmpty,
+            let allocation = allocations.first(where: { $0.id == use.allocation.id }),
+            try allocation.remaining(after: uses.filter { $0.allocation == use.allocation }).amount < use.money.amount
+        {
+            records.uses = try retiringInactiveUses(of: use.allocation, in: run, at: instant)
+            run = try evaluate(records)
+        }
         var mutation = FundingMutation(); mutation.uses = [use]
         let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: review.basis)
         guard accepted.basis.storeGeneration == (try sourceBook.generation.advanced()) else {
             throw DomainValidationError.conflict
         }
         uses = accepted.records.uses
+    }
+
+    private func retiringInactiveUses(
+        of allocation: ScopedReference<FundingAllocation>, in run: FundingRun, at instant: Date
+    ) throws -> [FundingUse] {
+        try uses.map { use in
+            guard use.allocation == allocation, use.metadata.state.hasFinancialEffect,
+                case .consumed(let reference) = use.kind, run.inactiveConsumption.contains(reference)
+            else { return use }
+            let metadata = try revisionRules.rebasedMetadata(
+                use.metadata, previous: use.metadata, at: instant, state: .trashed(removedAt: instant))
+            return try FundingUse(
+                id: use.id, metadata: metadata, allocation: allocation, money: use.money,
+                kind: use.kind, reason: use.reason)
+        }
     }
 }
 

@@ -87,12 +87,20 @@ struct NativePlansAvailabilityTests {
         let ready = try funded(target, "300")
         let readyRead = try fixture.read(ready)
         let three = try eur("300")
-        #expect(NativePlanFundingPreparation.heldAmount(target, currency: .eur, read: readyRead) == three)
-        #expect(NativePlanFundingPreparation.heldPositive(target, currency: .eur, read: readyRead) == three)
+        #expect(
+            NativePlanFundingPreparation.heldAmount(target, currency: .eur, read: readyRead, cutoff: fixture.day)
+                == three)
+        #expect(
+            NativePlanFundingPreparation.heldPositive(target, currency: .eur, read: readyRead, cutoff: fixture.day)
+                == three)
         let bookRead = try fixture.read(book)
         let zero = try eur("0")
-        #expect(NativePlanFundingPreparation.heldAmount(target, currency: .eur, read: bookRead) == zero)
-        #expect(NativePlanFundingPreparation.heldPositive(target, currency: .eur, read: try fixture.read(book)) == nil)
+        #expect(
+            NativePlanFundingPreparation.heldAmount(target, currency: .eur, read: bookRead, cutoff: fixture.day)
+                == zero)
+        #expect(
+            NativePlanFundingPreparation.heldPositive(target, currency: .eur, read: bookRead, cutoff: fixture.day)
+                == nil)
     }
 
     @Test func releasingNeedsHeldMoney() throws {

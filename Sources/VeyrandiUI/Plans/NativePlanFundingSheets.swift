@@ -64,8 +64,9 @@
         var currency: Currency? { plan.currency ?? figures?.cost.currency }
 
         var held: Money? {
-            guard let read = ledger.financialRead, let currency else { return nil }
-            return NativePlanFundingPreparation.heldAmount(plan, currency: currency, read: read)
+            guard let read = ledger.financialRead, let currency, let today = ledger.financialDay(referenceDate)
+            else { return nil }
+            return NativePlanFundingPreparation.heldAmount(plan, currency: currency, read: read, cutoff: today)
         }
 
         var unassigned: Money? {

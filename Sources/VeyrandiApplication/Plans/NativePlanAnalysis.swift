@@ -160,14 +160,8 @@ public enum NativePlanAnalysis {
         let planning = read.ledger.planning
         let owned = planning.allocations.filter { $0.target.id == plan.fundingTarget }
         guard !owned.isEmpty else { return (zero, []) }
-        var records = FundingRecords()
-        records.targets = planning.targets
-        records.allocations = planning.allocations
-        records.uses = planning.uses
-        records.rates = selected
-        let run = try FundingEngine.evaluate(
-            read: read.fundingRead(cutoff: cutoff, reportingCurrency: context.reportingCurrency, records: records),
-            currentReadBasis: read.basis)
+        let run = try NativePlanFundingPreparation.run(
+            read, cutoff: cutoff, currency: context.reportingCurrency, rates: selected)
         var total = MoneyCalculations.quantity(zero)
         for allocation in owned {
             guard let left = run.outstanding[allocation.id],

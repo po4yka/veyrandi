@@ -88,7 +88,7 @@ public enum NativePlanFundingPreparation {
         _ plan: NativePlan, amount: Money, component: EntityID<EventComponent>, read: FinancialEngineRead,
         context: NativePlanFundingContext
     ) throws -> LedgerCommand? {
-        let held = try held(plan, currency: amount.currency, read: read)
+        let held = try held(plan, currency: amount.currency, read: read, cutoff: context.cutoff)
         guard !held.amount.isZero else { return nil }
         let money = amount.amount < held.amount ? amount : held
         let reference = ScopedReference<EventComponent>(spaceID: read.ledger.spaceID, id: component)
@@ -97,25 +97,39 @@ public enum NativePlanFundingPreparation {
         ).command
     }
 
+    static func run(
+        _ read: FinancialEngineRead, cutoff: FinancialDate, currency: Currency, rates: [ExchangeRateBasis] = []
+    ) throws -> FundingRun {
+        var records = FundingRecords()
+        records.targets = read.ledger.planning.targets
+        records.allocations = read.ledger.planning.allocations
+        records.uses = read.ledger.planning.uses
+        records.reassignments = read.ledger.planning.reassignments
+        records.rates = rates
+        return try FundingEngine.evaluate(
+            read: read.fundingRead(cutoff: cutoff, reportingCurrency: currency, records: records),
+            currentReadBasis: read.basis)
+    }
+
     public static func held(
-        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> Money {
-        try allocations(plan, currency: currency, read: read).reduce(Money(.zero, currency: currency)) {
-            try $0.adding($1.left)
-        }
+        let items = try allocations(plan, currency: currency, read: read, cutoff: cutoff)
+        return try items.reduce(Money(.zero, currency: currency)) { try $0.adding($1.left) }
     }
 
     private static func allocations(
-        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead
+        _ plan: NativePlan, currency: Currency, read: FinancialEngineRead, cutoff: FinancialDate
     ) throws -> [(allocation: FundingAllocation, left: Money)] {
         let owned = read.ledger.planning.allocations.filter {
             $0.metadata.state.hasFinancialEffect && $0.target.id == plan.fundingTarget
                 && $0.assignment.money.currency == currency
         }
+        guard !owned.isEmpty else { return [] }
+        let balances = try run(read, cutoff: cutoff, currency: currency).outstanding
         var result: [(allocation: FundingAllocation, left: Money)] = []
         for allocation in owned {
-            let uses = read.ledger.planning.uses.filter { $0.allocation.id == allocation.id }
-            let left = try allocation.remaining(after: uses)
+            guard let left = balances[allocation.id] else { throw DomainValidationError.conflict }
             if !left.amount.isZero { result.append((allocation, left)) }
         }
         return result.sorted { $0.allocation.metadata.createdAt > $1.allocation.metadata.createdAt }
@@ -137,7 +151,7 @@ public enum NativePlanFundingPreparation {
         var parts = [
             label, space.rawValue.uuidString, String(read.basis.storeGeneration.rawValue), deviceID.uuidString,
         ]
-        for item in try allocations(plan, currency: amount.currency, read: read) {
+        for item in try allocations(plan, currency: amount.currency, read: read, cutoff: cutoff) {
             guard !rest.amount.isZero else { break }
             let money = rest.amount < item.left.amount ? rest : item.left
             let use = try FundingUse(
