@@ -225,12 +225,16 @@
 
         @ViewBuilder func trashContent(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
-            case .trashEvents(let ids):
+            case .trashEvents(let ids, let snapshots):
                 Text.shell("Move selected records to Trash")
                 records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
+                NativeTrashSnapshots(values: ledger.book?.capital.snapshots.filter { snapshots.contains($0.id) } ?? [])
             case .restore(let id):
                 Text.shell("Restore records")
-                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
+                if let entry = ledger.book?.trash.first(where: { $0.group.id == id }) {
+                    records(entry.priorEvents)
+                    NativeTrashSnapshots(values: entry.snapshots)
+                }
             default: EmptyView()
             }
         }

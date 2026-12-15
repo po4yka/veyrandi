@@ -49,11 +49,10 @@
                 let link = NativePlanRecords.newRecordLink(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
             else { return false }
-            guard await life.updatePlan(payment.plan, at: ledger.instant(nil), { $0.payments = link.plan.payments })
+            let funding = link.command.map { NativePlanFundingPrepared(command: $0, expectedBasis: read.basis) }
+            guard let previous = plans.first(where: { $0.id == payment.plan }),
+                await life.savePlan(link.plan, replacing: previous, funding: funding, ledger: ledger, at: instant)
             else { return false }
-            if let command = link.command {
-                guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
-            }
             return await abandonOverviewLink()
         }
     }

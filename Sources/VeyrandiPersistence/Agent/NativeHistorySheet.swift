@@ -4,11 +4,11 @@ import VeyrandiCore
 
 struct NativeHistorySheet {
     static let columns: [NativeImportTarget: String] = [
-        .date: "Date", .amount: "Amount", .currency: "Currency", .account: "Account", .accountType: "Type",
+        .date: "Date", .amount: "Amount", .currency: "Currency", .account: "Account",
         .transfer: "Transfer", .category: "Category", .payee: "Payee", .note: "Note",
     ]
     private static let headers = [
-        "Date", "Amount", "Currency", "Account", "Type", "Transfer", "Category", "Payee", "Note",
+        "Date", "Amount", "Currency", "Account", "Transfer", "Category", "Payee", "Note",
     ]
 
     let header: NativeHistoryImport
@@ -36,6 +36,11 @@ struct NativeHistorySheet {
 
     func settings(_ rows: [NativeHistoryRow], decision: NativeHistoryDecision?) -> NativeImportSettings {
         var settings = NativeImportSettings(columns: Self.columns)
+        for plan in header.accounts {
+            guard let type = AccountType(rawValue: plan.type) else { continue }
+            settings.accountEdits[NativeImportValues.key(plan.name)] = .init(
+                name: plan.name, type: type, choice: .create, currency: Currency(isoCode: plan.currency))
+        }
         let excludedSources = decision?.excludedSources ?? []
         settings.excluded = Set(rows.filter { excludedSources.contains($0.source) }.map(\.key))
             .union(decision?.excludedRows ?? [])
@@ -63,9 +68,8 @@ struct NativeHistorySheet {
 
     private func cells(_ row: NativeHistoryRow) -> [String] {
         let sign = row.isIncoming ? "" : "-"
-        let plan = header.accounts.first { $0.key == row.account }
         return [
-            row.date, sign + row.amount, row.currency, accountName(row.account) ?? "", plan?.type ?? "",
+            row.date, sign + row.amount, row.currency, accountName(row.account) ?? "",
             row.toAccount.map { accountName($0) ?? $0 } ?? "", row.category.flatMap(categoryName) ?? "",
             row.payee ?? "", row.note ?? "",
         ]

@@ -177,6 +177,7 @@
         let title: LocalizedStringKey
         @Binding var text: String
         let identifier: String
+        var keyboard: UIKeyboardType = .decimalPad
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
         @State private var display = NativeRetainedNameInput()
@@ -193,7 +194,7 @@
             ) {
                 Text.shell(title).foregroundStyle(Lumen.secondaryInk)
             }
-            .keyboardType(.decimalPad)
+            .keyboardType(keyboard)
             .focused($focused)
             .onChange(of: focused) { display.reset() }
             .onChange(of: hidden) { display.reset() }

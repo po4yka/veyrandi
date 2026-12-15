@@ -87,7 +87,7 @@ public struct NativeBalanceHistory: Hashable, Sendable {
         var changes: [FinancialDate: Money] = [:]
         for event in book.events {
             try event.metadata.require(spaceID: book.spaceID)
-            if case .trashed = event.metadata.state { continue }
+            guard event.affectsBalance else { continue }
             let date = event.dates.financialDate
             guard date >= opening.date, date <= today else { continue }
             for movement in event.movements where movement.accountUnit == unit {

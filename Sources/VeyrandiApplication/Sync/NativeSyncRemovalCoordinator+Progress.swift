@@ -4,6 +4,8 @@ extension NativeSyncRemovalCoordinator {
     func continuedRemoval(_ start: NativeSyncPendingRemoval) async throws -> NativeSyncRemovalResult {
         var pending = start
         guard let made = pending.made else { throw NativeSyncError.removalNotDone }
+        guard try await enrollment.ownerAccount() == made.ownerAccount else { throw NativeSyncError.accountUnavailable }
+        guard made.zone.salt == made.account.salt else { throw NativeSyncError.keyRecordChanged }
         let key = try NativeSyncKey(bytes: made.key)
         let kit = try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit)
         let entered = try await services.keys.vault(spaceID: spaceID)?.lastCopy?.salt == made.zone.salt
@@ -15,6 +17,7 @@ extension NativeSyncRemovalCoordinator {
         try await carryState(pending, made: made)
         try await services.transport.deleteZones(salts: [pending.oldSalt], spaceID: spaceID)
         let signalWritten = await signal(made.account)
+        if pending.stopAfterRemoval { try await stopped() }
         try await services.keys.removePendingRemoval(spaceID: spaceID)
         return .init(
             kitCode: try services.crypto.kitCode(of: kit), signalWritten: signalWritten,
@@ -119,10 +122,8 @@ extension NativeSyncRemovalCoordinator {
             state.uploaded = pending.uploaded
             state.awaiting = made.remaining
             try await services.state.save(state, spaceID: spaceID)
-            if let account = try await services.transport.accountIdentity() {
-                try await enrollment.remember(generation: made.account.generation, account: account)
-            }
         }
+        try await enrollment.remember(generation: made.account.generation, account: made.ownerAccount)
     }
 
     private func signal(_ record: NativeSyncKeyRecord) async -> Bool {

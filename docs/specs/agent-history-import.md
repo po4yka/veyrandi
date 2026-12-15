@@ -124,6 +124,11 @@ A record that a history import added SHALL NOT change an account balance, on any
 - **WHEN** an account has a balance of 500.00 EUR and the person approves an import of 2,000 rows for that account
 - **THEN** the balance is 500.00 EUR
 
+#### Scenario: Opening moved after approval
+
+- **WHEN** the person moves a 500.00 EUR opening to a date before an imported expense of 55.00 EUR
+- **THEN** the expense stays in history and the account balance stays 500.00 EUR
+
 ### Requirement: The same source line is added one time
 
 A row whose source and reference match a row of the same import, or a record that an earlier import added, SHALL NOT be staged a second time. The state SHALL name the row or the record.
@@ -166,6 +171,18 @@ An import MAY plan an account for a source that has no account in the book, and 
 
 - **WHEN** an import plans the account Old card in EUR and the person approves the import
 - **THEN** the book holds the archived account Old card with the history rows and a balance of 0.00 EUR
+
+#### Scenario: A planned account receives a transfer
+
+- **WHEN** an approved transfer names a planned credit account only as its destination
+- **THEN** the book holds that archived credit account and a transfer with both movements
+- **AND** a transfer to an account outside the book and the plan keeps only the local movement, excluded from reports
+
+#### Scenario: A row uses a different currency from a planned account
+
+- **WHEN** a row in USD names a planned EUR account as the source or destination
+- **THEN** staging rejects the row with a currency error and keeps the account in EUR
+- **AND** other valid rows can enter the same import
 
 #### Scenario: Rejected import
 
@@ -286,6 +303,14 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 
 - **WHEN** the person removes an import of 2,000 records and restores it within 30 days
 - **THEN** the book holds the 2,000 records with their origin
+
+#### Scenario: Remove imported capital
+
+- **WHEN** the person removes an import with capital snapshots, with or without transactions
+- **THEN** one trash group holds the snapshots and transactions of that import
+- **AND** the capital history excludes the removed snapshots and permits another import for the same dates
+- **AND** restore returns the entire group or refuses it if a snapshot date is now in use
+- **AND** after 30 days the purge removes the group and its retained values
 
 #### Scenario: Removed import in analytics
 

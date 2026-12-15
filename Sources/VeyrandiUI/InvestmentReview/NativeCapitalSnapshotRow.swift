@@ -5,6 +5,14 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct NativeTrashSnapshots: View {
+        let values: [CapitalSnapshot]
+
+        var body: some View {
+            ForEach(values, id: \.id) { NativeCapitalSnapshotRow(snapshot: $0, stale: false) }
+        }
+    }
+
     struct NativeCapitalSnapshotRow: View {
         let snapshot: CapitalSnapshot
         let stale: Bool

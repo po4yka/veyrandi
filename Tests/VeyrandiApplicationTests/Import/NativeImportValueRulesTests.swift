@@ -95,6 +95,44 @@ struct NativeImportValueRulesTests {
         #expect(chosen.table.sheets.first?.rows.first?[3] == "Kavinė Žalia")
     }
 
+    @Test("Only a bank FITID on the same account identifies a row across statements")
+    func overlappingOFX() throws {
+        let fixture = try NativeEntryFixture()
+        var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        func file(_ rows: String) throws -> NativeImportFile {
+            let text = "<OFX><STMTRS><CURDEF>EUR<BANKTRANLIST>\(rows)</BANKTRANLIST></STMTRS></OFX>"
+            return try NativeImportFile.open(Data(text.utf8), fileName: "Bank.ofx")
+        }
+        let first = "<STMTTRN><DTPOSTED>20261005<TRNAMT>-25.00<FITID>A1</STMTTRN>"
+        let second = "<STMTTRN><DTPOSTED>20261006<TRNAMT>-10.00<FITID>A2</STMTTRN>"
+        let original = try file(first)
+        var settings = NativeImportSettings.suggested(for: original)
+        settings.target = fixture.sourceUnit.id
+        func preview(_ file: NativeImportFile) -> NativeImportPreview {
+            NativeImportEvaluation.evaluate(file, settings: settings, book: book)
+        }
+        func apply(_ file: NativeImportFile) throws {
+            let command = try NativeImportCommand.prepare(
+                preview(file), file: file, read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant)
+            book = try book.applying(command, at: fixture.instant).book
+        }
+        try apply(original)
+        let overlap = try file(first + second + second)
+        #expect(preview(overlap).rows.map(\.state) == [.duplicate, .ready, .duplicate])
+        try apply(overlap)
+        let ref = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let day = try FinancialDate(year: 2026, month: 10, day: 6)
+        let expected = try Money("465", currency: .eur)
+        #expect(try book.balance(for: ref, asOf: day).basis == .anchored(expected))
+        settings.target = fixture.destinationUnit.id
+        #expect(preview(original).rows.map(\.state) == [.ready])
+        try apply(original)
+        let unnamed = try file(first.replacingOccurrences(of: "<FITID>A1", with: ""))
+        try apply(unnamed)
+        let other = try file(second.replacingOccurrences(of: "<FITID>A2", with: ""))
+        #expect(preview(other).rows.map(\.state) == [.ready])
+    }
+
     @Test("A row with a payee and a note matches the record that an earlier file made from it")
     func overlappingStatements() throws {
         let fixture = try NativeEntryFixture()

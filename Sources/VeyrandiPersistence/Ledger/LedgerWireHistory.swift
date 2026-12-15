@@ -32,11 +32,13 @@ struct LedgerWireTrash: Codable {
     let removed: Date
     let command: LedgerWireReference
     let prior: [LedgerWireEvent]
+    let snapshots: [LedgerWireCapitalSnapshot]
     init(_ value: LedgerTrashEntry) {
         id = value.group.id.rawValue; metadata = .init(value.group.metadata)
         members = value.group.members.map(LedgerWireEntityReference.init)
         removed = value.group.removedAt; command = .init(value.group.removalCommand)
         prior = value.priorEvents.map(LedgerWireEvent.init)
+        snapshots = value.snapshots.map(LedgerWireCapitalSnapshot.init)
     }
     func value(units: [UUID: AccountUnit]) throws -> LedgerTrashEntry {
         let references = members.map { $0.value() }
@@ -45,7 +47,7 @@ struct LedgerWireTrash: Codable {
             group: .init(
                 id: .init(id), metadata: metadata.value(), members: Set(references),
                 removedAt: removed, removalCommand: command.value()),
-            priorEvents: prior.map { try $0.value(units: units) })
+            priorEvents: prior.map { try $0.value(units: units) }, snapshots: snapshots.map { try $0.value() })
     }
 }
 

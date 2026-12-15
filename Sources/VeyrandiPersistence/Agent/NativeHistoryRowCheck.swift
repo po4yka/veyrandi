@@ -20,7 +20,16 @@ struct NativeHistoryRowCheck {
         let (source, reference) = try identity(input, staged: staged)
         let (date, kind) = try values(input)
         let (amount, currency) = try money(input)
-        let account = try accounts(input, source: source, kind: kind, date: date)
+        let account = try accounts(input, source: source, kind: kind)
+        for key in [account, kind == "transfer" ? input.toAccount : nil] {
+            guard let plan = sheet.header.accounts.first(where: { $0.key == key }) else { continue }
+            guard currency == plan.currency else {
+                throw .init(field: "currency", reason: "The planned account uses \(plan.currency).")
+            }
+            guard date < today else {
+                throw .init(field: "date", reason: "A row of a planned account is before today.")
+            }
+        }
         try texts(input, kind: kind)
         return NativeHistoryRow(
             source: source, reference: reference, date: input.date ?? "", kind: kind, amount: amount,
@@ -69,15 +78,12 @@ struct NativeHistoryRowCheck {
         return (amount, currency)
     }
 
-    private func accounts(_ input: NativeHistoryStageInput.Row, source: String, kind: String, date: FinancialDate)
+    private func accounts(_ input: NativeHistoryStageInput.Row, source: String, kind: String)
         throws(NativeHistoryFailure) -> String
     {
         guard let account = input.account,
             NativeHistoryDeclaration.known(account, book: sheet.book, header: sheet.header)
         else { throw .init(field: "account", reason: "The account is an account of the book or a planned account.") }
-        if UUID(uuidString: account) == nil, date >= today {
-            throw .init(field: "date", reason: "A row of a planned account is before today.")
-        }
         let declared = sheet.header.sources.first { $0.label == source }?.account
         guard account == declared || (kind == "transfer" && input.toAccount == declared) else {
             throw .init(field: "account", reason: "The row is not of the account that its source declares.")
