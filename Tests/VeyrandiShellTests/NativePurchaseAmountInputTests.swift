@@ -10,6 +10,21 @@ struct NativePurchaseAmountInputTests {
     private let english = Locale(identifier: "en_US")
     private let russian = Locale(identifier: "ru_RU")
 
+    @Test func reopeningAScenarioPreservesItsFloorWhenReportingChanges() throws {
+        var scenario = NativePlanScenario(name: "Move", floor: try Money("22", currency: .usd))
+        let reopened = NativePlanFloorInput(scenario.floor, locale: english)
+        #expect(reopened.currency(reporting: .eur) == .usd)
+        scenario.floor = try #require(reopened.value(reporting: .eur, locale: english))
+        #expect(try scenario.floor == Money("22", currency: .usd))
+        var edited = NativePlanFloorInput(scenario.floor, locale: russian)
+        edited.text = "22,50"
+        #expect(try edited.value(reporting: .eur, locale: russian) == Money("22.50", currency: .usd))
+        edited.text = "22,"
+        #expect(edited.value(reporting: .eur, locale: russian) == nil)
+        let new = NativePlanFloorInput(nil, locale: english)
+        #expect(new.value(reporting: .eur, locale: english) == Money(.zero, currency: .eur))
+    }
+
     @Test("Switching currencies keeps separate raw drafts, including incomplete amounts")
     func currencyDraft() throws {
         let eur = try Currency(code: "EUR")

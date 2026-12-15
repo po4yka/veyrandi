@@ -1362,9 +1362,21 @@ A plan scenario SHALL count each unpaid stage that is not waived on its due date
 ### Requirement: Native plan scenario floor currency
 A scenario SHALL compare its floor in the reporting currency. A floor in another currency SHALL be converted with the rates of the run day. Without a rate the run SHALL fail with `missingReference("scenario floor rate")` and SHALL show no path.
 
+#### Scenario: Open and save after a currency change
+- **WHEN** a person opens a saved 22 USD floor after the plan or reporting currency changes to EUR
+- **THEN** the editor SHALL show USD and save the floor in USD with or without a rate
+- **AND** an invalid edit SHALL produce no path and SHALL prevent saving
+
 #### Scenario: Reporting currency changed after the floor was saved
 - **WHEN** a floor of 22 USD runs with EUR as the reporting currency and a rate of 0.5
 - **THEN** the shortfall is measured against 11.00 EUR
+
+### Requirement: Hidden scenario floor
+Hidden mode SHALL hide the saved floor and the presence of a shortfall in visible and accessible content.
+
+#### Scenario: Edit a hidden floor
+- **WHEN** the person opens the scenario, focuses the floor field and types a new amount
+- **THEN** only the new digits appear during input and they disappear when the field loses focus
 
 ### Requirement: Native plan status transitions
 A draft, active or on-hold plan MAY move to each other status, but to completed only through the completion check. A completed or cancelled plan SHALL move only to active or draft, which is a reopen (`docs/domain-model.md`: "Reopening is explicit"). Each other move, and a move to the current status, SHALL be refused with `invalidState("plan transition")`. A status change SHALL keep payments, funding and links.
@@ -1380,9 +1392,28 @@ A draft, active or on-hold plan MAY move to each other status, but to completed 
 ### Requirement: Native plan completion counts each stage
 A stage that is not paid in full and not waived SHALL block the completion of its plan. This SHALL also hold when each cost of the plan is optional.
 
+#### Scenario: Waived stage due tomorrow
+- **WHEN** a priced plan has a waived stage due tomorrow and another unpaid stage due the next day
+- **THEN** the next action and the payment form SHALL select the second stage and skip the waived stage
+
 #### Scenario: Only optional costs
 - **WHEN** a plan has one optional cost and one unpaid stage of 100 EUR that is not refundable
 - **THEN** the completion check names that stage and the plan cannot be completed
+
+### Requirement: Missing rate for a plan payment
+A missing rate for any counted payment SHALL make the paid total, remaining amount and shortage unavailable. The plans summary SHALL indicate a partial result.
+
+#### Scenario: Only one payment can be converted
+- **WHEN** a plan of 100 USD has payments of 25 EUR and 10 USD and no EUR rate
+- **THEN** the plan shows no payment total, amount still to pay or shortage and makes no payment suggestion
+
+### Requirement: Save plan payments and releases with their reserve use
+The local stores SHALL commit a plan payment and its reserve use together. The same rule SHALL apply to cancellation with a release. A stale plan revision SHALL block the reserve change.
+
+#### Scenario: Interrupted before or after reserve use
+- **WHEN** the process stops between preparing the plan and completing the save
+- **THEN** on restart the plan change is visible only if the ledger has the exact command receipt
+- **AND** retrying the command changes the reserve once and preserves later edits to the plan
 
 ### Requirement: Native inactive plan payments and funding uses
 A plan payment or a funding use whose record was removed, or was corrected below the linked total, SHALL stay stored and SHALL count for nothing (owner decision 2026-11-18). The plan page, the plan funding sheet and the cash budget page SHALL show each one as a row with its amount, the date of its record and the reason, and SHALL show no identifier. While a plan has such a payment, its amount still to pay and its shortage SHALL be unavailable and its stage SHALL NOT show as paid by it.

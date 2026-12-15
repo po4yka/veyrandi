@@ -467,3 +467,45 @@ extension NativePlansTests {
         XCTAssertFalse(app.shellElement("native.plan.figure.estimated").label.contains("€"))
     }
 }
+
+extension NativePlansTests {
+    func testHiddenScenarioFloorOnlyShowsNewInputWhileFocused() {
+        let app = launchLifeExample()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: "1")
+        app.buttons["shell.sheet.close"].tap()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Move", estimate: "", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Move", in: app), in: app)
+        planTap(app.buttons["native.plan.scenario.add"], in: app)
+        let name = app.textFields["native.plan.scenario.name"]
+        let floor = app.textFields["native.plan.scenario.floor"]
+        lifeType("Early move", into: name, in: app)
+        lifeType("91250", into: floor, in: app)
+        lifeWaitValue(floor, equals: "91250", "Only the digits just typed are visible.")
+        name.tap()
+        assertPrivateFloor(floor)
+        saveEditor(in: app)
+        planTap(app.buttons["native.plan.scenario.Early move"], in: app)
+        XCTAssertTrue(floor.waitForExistence(timeout: shellTimeout))
+        assertPrivateFloor(floor)
+        floor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        assertPrivateFloor(floor)
+        floor.typeText("87321")
+        lifeWaitValue(floor, equals: "87321", "The new value replaces the saved value.")
+        name.tap()
+        assertPrivateFloor(floor)
+        let end = app.shellElement("native.plan.scenario.end")
+        nudge(to: end, in: app)
+        XCTAssertTrue(end.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.plan.scenario.shortfall").exists)
+    }
+
+    private func assertPrivateFloor(_ field: XCUIElement) {
+        let text = field.label + (field.value as? String ?? "")
+        XCTAssertFalse(text.contains(where: { $0.isNumber }), "A saved floor must have no visible or spoken digits.")
+    }
+}

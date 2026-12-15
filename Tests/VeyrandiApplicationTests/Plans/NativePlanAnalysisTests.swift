@@ -81,6 +81,20 @@ struct NativePlanAnalysisTests {
         #expect(result.shortage == result.stillToPay)
     }
 
+    @Test func nextActionAndRecordPaymentSkipWaivedStages() throws {
+        let tomorrow = try fixture.day.adding(days: 1)
+        let waived = NativePlanStage(name: "First", amount: try eur("90"), dueDate: tomorrow)
+        var value = plan(stages: [waived], estimate: waived.amount)
+        value.waivedStages.insert(waived.id)
+        #expect(try figures(value).nextAction != .pay(stage: waived.id, day: tomorrow))
+        #expect(try NativePlanRecords.firstUnpaid(value, paidByStage: [:]) == nil)
+        let later = try tomorrow.adding(days: 1)
+        let open = NativePlanStage(name: "Second", amount: try eur("45"), dueDate: later)
+        value.stages.append(open)
+        #expect(try figures(value).nextAction == .pay(stage: open.id, day: later))
+        #expect(try NativePlanRecords.firstUnpaid(value, paidByStage: [:])?.stage == open)
+    }
+
     @Test func requiredAndOptionalCostsAreSeparateFigures() throws {
         let result = try figures(
             plan(costs: [
@@ -166,6 +180,51 @@ struct NativePlanDatedDepositTests {
         let after = try figures(on: tomorrow, in: ledger.applying(trash, at: source.later).book)
         #expect(try after.exposure == source.eur("400"))
         #expect(after.inactivePayments.map(\.reason) == [.removedRecord])
+    }
+
+    @Test func missingPaymentRateWithholdsTotalsEvenWhenAnotherPaymentHasARate() throws {
+        let source = try NativeRecordFixture()
+        let foreign = try source.event(.expense, "25")
+        let metadata = try source.metadata
+        let account = try Account(metadata: metadata, name: "USD", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: .init(spaceID: source.space, id: account.id), currency: .usd)
+        let amount = try Money("10", currency: .usd)
+        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: amount)
+        let move = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: source.space, id: part.id), unit: unit,
+            amount: amount.negated())
+        let local = try LedgerEvent(
+            metadata: metadata, dates: foreign.dates, content: .init(components: [part], movements: [move]))
+        let command = try source.base.command("local", [.account(account), .unit(unit), .event(local)])
+        let read = try source.base.read(source.book([foreign]).applying(command, at: source.later).book)
+        let context = NativePlanFundingContext(
+            cutoff: source.day, timeZoneIdentifier: "UTC", deviceID: source.device, at: source.later)
+        var plan = NativePlan(
+            name: "Move", kind: .relocation, status: .active, estimate: try Money("100", currency: .usd),
+            createdAt: source.base.instant, updatedAt: source.base.instant)
+        for (event, share) in [(foreign, try source.eur("25")), (local, amount)] {
+            plan = try NativePlanRecords.link(
+                .init(event, amount: share, stage: nil, role: .payment), plan: plan, plans: [plan],
+                read: read, context: context
+            ).plan
+            let summary = try NativePlanAnalysis.portfolio(
+                [plan], read: read, cutoff: source.day, rates: [], reporting: .usd)
+            let detail = try #require(summary.plans[plan.id])
+            #expect(detail.paid == nil)
+            #expect(detail.stillToPay == nil)
+            #expect(detail.shortage == nil)
+            #expect(detail.nextAction == nil)
+            #expect(summary.partial)
+        }
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("2"),
+            provenance: .init(source: "Manual", date: source.day, manualOverride: true))
+        let summary = try NativePlanAnalysis.portfolio(
+            [plan], read: read, cutoff: source.day, rates: [rate], reporting: .usd)
+        #expect(!summary.partial)
+        #expect(try summary.paid == Money("60", currency: .usd))
+        #expect(try summary.stillToPay == Money("40", currency: .usd))
     }
 
     @Test func unconvertedDepositIsUnavailableInBothThePlanAndThePortfolio() throws {
