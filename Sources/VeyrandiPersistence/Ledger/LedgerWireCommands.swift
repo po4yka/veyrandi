@@ -48,7 +48,7 @@ enum LedgerWireOperation: Codable {
     case reviewedFundingMove(LedgerWireReviewedMove)
     case reviewedGoalRelease(LedgerWireReviewedGoalRelease)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
-    case trashEvents([UUID]), restore(UUID)
+    case trashEvents([UUID], snapshots: [UUID]), restore(UUID)
     // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerCommandOperation) {
         switch value {
@@ -88,7 +88,10 @@ enum LedgerWireOperation: Codable {
         case .reviewedFundingProposal(let record): self = .reviewedFundingProposal(.init(record))
         case .reviewedFundingMove(let record): self = .reviewedFundingMove(.init(record))
         case .reviewedGoalRelease(let record): self = .reviewedGoalRelease(.init(record))
-        case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
+        case .trashEvents(let ids, let snapshots):
+            self = .trashEvents(
+                ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString },
+                snapshots: snapshots.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
         case .restore(let id): self = .restore(id.rawValue)
         }
     }
@@ -131,9 +134,13 @@ enum LedgerWireOperation: Codable {
         case .reviewedFundingProposal(let record): return try .reviewedFundingProposal(record.value())
         case .reviewedFundingMove(let record): return try .reviewedFundingMove(record.value())
         case .reviewedGoalRelease(let record): return try .reviewedGoalRelease(record.value())
-        case .trashEvents(let ids):
-            guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
-            return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))
+        case .trashEvents(let ids, let snapshots):
+            guard Set(ids).count == ids.count, Set(snapshots).count == snapshots.count else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return .trashEvents(
+                Set(ids.map { EntityID<LedgerEvent>($0) }),
+                snapshots: Set(snapshots.map { EntityID<CapitalSnapshot>($0) }))
         case .restore(let id): return .restore(.init(id))
         }
     }

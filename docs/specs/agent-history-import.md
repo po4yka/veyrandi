@@ -287,6 +287,14 @@ The person SHALL be able to remove an approved import. The removal SHALL move ea
 - **WHEN** the person removes an import of 2,000 records and restores it within 30 days
 - **THEN** the book holds the 2,000 records with their origin
 
+#### Scenario: Remove imported capital
+
+- **WHEN** the person removes an import with capital snapshots, with or without transactions
+- **THEN** one trash group holds the snapshots and transactions of that import
+- **AND** the capital history excludes the removed snapshots and permits another import for the same dates
+- **AND** restore returns the entire group or refuses it if a snapshot date is now in use
+- **AND** after 30 days the purge removes the group and its retained values
+
 #### Scenario: Removed import in analytics
 
 - **WHEN** the person removes an import

@@ -37,7 +37,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case reviewedFundingProposal(ReviewedFundingProposal)
     case reviewedFundingMove(ReviewedFundingMove)
     case reviewedGoalRelease(ReviewedGoalRelease)
-    case trashEvents(Set<EntityID<LedgerEvent>>)
+    case trashEvents(Set<EntityID<LedgerEvent>>, snapshots: Set<EntityID<CapitalSnapshot>> = [])
     case restore(EntityID<TrashGroup>)
 
     public var directTarget: LedgerEntityReference? {
@@ -148,13 +148,22 @@ public struct LedgerTrashEntry: Hashable, Sendable {
     public let group: TrashGroup
     public let priorEvents: [LedgerEvent]
 
-    public init(group: TrashGroup, priorEvents: [LedgerEvent]) throws {
-        guard Set(priorEvents.flatMap(LedgerEntityReference.owned)) == group.members,
+    public let snapshots: [CapitalSnapshot]
+
+    public init(group: TrashGroup, priorEvents: [LedgerEvent], snapshots: [CapitalSnapshot] = []) throws {
+        guard Self.members(priorEvents, snapshots) == group.members,
+            snapshots.allSatisfy({ $0.origin == .imported && $0.metadata.state == .trashed(removedAt: group.removedAt) }
+            ),
             Set(priorEvents.map(\.id)).count == priorEvents.count,
             priorEvents.allSatisfy({ $0.metadata.state.hasFinancialEffect })
         else { throw DomainValidationError.invalidState("trash prior effects") }
         self.group = group
         self.priorEvents = priorEvents
+        self.snapshots = snapshots
+    }
+
+    static func members(_ events: [LedgerEvent], _ snapshots: [CapitalSnapshot]) -> Set<LedgerEntityReference> {
+        Set(events.flatMap(LedgerEntityReference.owned)).union(snapshots.map(\.reference))
     }
 }
 

@@ -21,7 +21,7 @@ extension LedgerRestoreMapper {
                 id: id(value.group.id), metadata: metadata(value.group.metadata),
                 members: Set(value.group.members.map(entity)), removedAt: value.group.removedAt,
                 removalCommand: reference(value.group.removalCommand)),
-            priorEvents: value.priorEvents.map(event))
+            priorEvents: value.priorEvents.map(event), snapshots: value.snapshots.map(capitalSnapshotRecord))
     }
     func revision(_ value: RevisionRecord) throws -> RevisionRecord {
         let detail = try value.detailedChange.map { detail in

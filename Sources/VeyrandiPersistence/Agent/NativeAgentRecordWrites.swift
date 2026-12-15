@@ -145,7 +145,7 @@ enum NativeAgentRecordWrites {
                 records.map { .init(spaceID: book.spaceID, id: $0.id) }, book: book, deviceID: device,
                 operationID: operation, at: instant)
             var events: [EntityID<LedgerEvent>] = []
-            for case .trashEvents(let ids) in command.operations { events += ids }
+            for case .trashEvents(let ids, _) in command.operations { events += ids }
             return NativeAgentChange(command, events: events)
         } catch {
             throw NativeAgentToolError(.invalid, "The book does not accept this change: \(error).")

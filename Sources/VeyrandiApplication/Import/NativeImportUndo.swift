@@ -29,12 +29,23 @@ extension NativeImportCommand {
         return command
     }
 
+    package static func capitalID(space: SpaceID, importID: UUID, key: String) -> UUID {
+        NativeImportIdentity.uuid([space.rawValue.uuidString, importID.uuidString, "capital", key])
+    }
+
     public static func remove(
-        importID id: UUID, book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
+        importID id: UUID, book: LedgerBook, deviceID: UUID, operationID: UUID,
+        at instant: Date
     ) throws -> LedgerCommand? {
         let events = book.events.filter { $0.origin?.imported?.id == id && $0.metadata.state.hasFinancialEffect }
-        guard !events.isEmpty else { return nil }
-        let (operations, expected) = trashing(events, book: book)
+        let snapshots = book.capital.snapshots.filter {
+            $0.origin == .imported
+                && $0.id.rawValue
+                    == capitalID(
+                        space: book.spaceID, importID: id, key: NativePersonalAPIRecords.dateText($0.date))
+        }
+        guard !events.isEmpty || !snapshots.isEmpty else { return nil }
+        let (operations, expected) = trashing(events, snapshots: snapshots, book: book)
         let values =
             [
                 "remove-import", book.spaceID.rawValue.uuidString, id.uuidString, operationID.uuidString,
@@ -48,7 +59,7 @@ extension NativeImportCommand {
         return command
     }
 
-    private static func trashing(_ events: [LedgerEvent], book: LedgerBook) -> (
+    private static func trashing(_ events: [LedgerEvent], snapshots: [CapitalSnapshot] = [], book: LedgerBook) -> (
         operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]
     ) {
         var seen = Set<EntityID<LedgerEvent>>()
@@ -56,7 +67,10 @@ extension NativeImportCommand {
         let expected: [ExpectedLedgerRevision] = removed.map {
             .init(target: .event(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
         }
-        return ([.trashEvents(Set(removed.map(\.id)))], expected)
+        let capital: [ExpectedLedgerRevision] = snapshots.map {
+            .init(target: .capitalSnapshot(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
+        }
+        return ([.trashEvents(Set(removed.map(\.id)), snapshots: Set(snapshots.map(\.id)))], expected + capital)
     }
 }
 

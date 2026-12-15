@@ -3,6 +3,14 @@
     import SwiftUI
     import VeyrandiCore
 
+    struct NativeTrashSnapshots: View {
+        let values: [CapitalSnapshot]
+
+        var body: some View {
+            ForEach(values, id: \.id) { NativeCapitalSnapshotRow(snapshot: $0, stale: false) }
+        }
+    }
+
     struct NativeTrashList: View {
         enum NavigationContext { case root, settings }
         let spaceID: UUID
@@ -46,6 +54,7 @@
         private func groupRow(_ entry: LedgerTrashEntry) -> some View {
             VStack(alignment: .leading) {
                 ForEach(entry.priorEvents, id: \.id) { event in NativeTransactionRow(event: event) }
+                NativeTrashSnapshots(values: entry.snapshots)
             }.contentShape(Rectangle())
         }
 
@@ -69,6 +78,7 @@
                     ForEach(entry.priorEvents, id: \.id) { event in
                         NativeTransactionRow(event: event)
                     }
+                    NativeTrashSnapshots(values: entry.snapshots)
                     Button {
                         reviewing = true
                     } label: {

@@ -88,7 +88,7 @@ extension LedgerBook {
                 if case .event(let reference) = member { return eventsByID[reference.id] }
                 return nil
             }
-            guard Set(current.flatMap(LedgerEntityReference.owned)) == priorMembers,
+            guard LedgerTrashEntry.members(current, entry.snapshots) == priorMembers,
                 current.allSatisfy({ $0.metadata.state == .trashed(removedAt: entry.group.removedAt) })
             else { throw DomainValidationError.invalidState("trash current effects") }
         }

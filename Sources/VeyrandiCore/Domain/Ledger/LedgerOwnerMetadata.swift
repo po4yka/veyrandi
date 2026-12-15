@@ -6,6 +6,7 @@ protocol LedgerOwnerSource {
     var reconciliations: [Reconciliation] { get }
     var catalog: LedgerCatalog { get }
     var capital: LedgerCapitalCatalog { get }
+    var trash: [LedgerTrashEntry] { get }
     var planning: PlanningCatalog { get }
     func event(id: EntityID<LedgerEvent>) -> LedgerEvent?
 }
@@ -51,6 +52,9 @@ extension LedgerOwnerSource {
             if index[reference] == nil { index[reference] = metadata }
         }
         for (reference, metadata) in capitalMetadataEntries() { add(reference, metadata) }
+        for entry in trash {
+            for value in entry.snapshots { add(value.reference, value.metadata) }
+        }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }

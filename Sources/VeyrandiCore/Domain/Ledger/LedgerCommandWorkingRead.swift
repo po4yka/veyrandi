@@ -88,8 +88,8 @@ struct LedgerCommandWorkingRead {
             .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove,
             .reviewedGoalRelease:
             try updatePlanningOwner(operation, at: instant)
-        case .trashEvents(let ids):
-            try removeEvents(ids, command: command, at: instant)
+        case .trashEvents(let ids, let capital):
+            try removeEvents(ids, snapshots: capital, command: command, at: instant)
         case .restore(let id):
             try restoreEvents(id, at: instant)
         }

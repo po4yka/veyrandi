@@ -5,7 +5,7 @@ extension LedgerBook {
         try DomainValidation.unique(capital.noncash.map(\.id))
         for value in capital.noncash { try value.metadata.require(spaceID: spaceID) }
         guard capital.snapshots.count <= 4096 else { throw DomainValidationError.outOfRange("capital snapshots") }
-        try DomainValidation.unique(capital.snapshots.map(\.id))
+        try DomainValidation.unique(capital.snapshots.map(\.id) + trash.flatMap { $0.snapshots.map(\.id) })
         for value in capital.snapshots { try value.metadata.require(spaceID: spaceID) }
         guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
         try DomainValidation.unique(capital.debts.map { $0.debt.id })

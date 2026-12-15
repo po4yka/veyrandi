@@ -146,16 +146,14 @@ extension LedgerBook {
             return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
         case .reorderAccounts(let ids):
             return ids.map { .account(.init(spaceID: spaceID, id: $0)) }
-        case .trashEvents(let ids):
-            guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
-            return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
-                .event(.init(spaceID: spaceID, id: $0))
-            }
+        case .trashEvents(let ids, let snapshots):
+            return try removalTargets(ids, snapshots: snapshots)
         case .restore(let id):
             guard let entry = trash.first(where: { $0.group.id == id }) else {
                 throw DomainValidationError.missingReference("trash group")
             }
             return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
+                + entry.snapshots.map(\.reference)
         default:
             guard let reference = operation.directTarget else {
                 throw DomainValidationError.invalidValue("missing command target")
@@ -165,16 +163,27 @@ extension LedgerBook {
         }
     }
 
+    private func removalTargets(
+        _ ids: Set<EntityID<LedgerEvent>>, snapshots: Set<EntityID<CapitalSnapshot>>
+    ) throws -> [LedgerEntityReference] {
+        guard !ids.isEmpty || !snapshots.isEmpty else {
+            throw DomainValidationError.invalidValue("empty event removal")
+        }
+        let events = ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
+            LedgerEntityReference.event(.init(spaceID: spaceID, id: $0))
+        }
+        return events
+            + snapshots.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
+                .capitalSnapshot(.init(spaceID: spaceID, id: $0))
+            }
+    }
+
     private func lifecycleTargets(of command: LedgerCommand) throws -> Set<LedgerEntityReference> {
         var targets = Set<LedgerEntityReference>()
         for operation in command.operations {
             switch operation {
-            case .trashEvents(let ids):
-                for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
-            case .restore(let id):
-                for prior in trash.first(where: { $0.group.id == id })?.priorEvents ?? [] {
-                    targets.insert(.event(.init(spaceID: spaceID, id: prior.id)))
-                }
+            case .trashEvents, .restore:
+                targets.formUnion(try self.targets(of: operation))
             case .reviewedInvestmentReversal, .reviewedInvestmentActionReversal:
                 if let id = reversedCash(operation) { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             case .reviewedDebtSettlementChange(let review):

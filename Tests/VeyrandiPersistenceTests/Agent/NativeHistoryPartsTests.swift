@@ -57,6 +57,60 @@ import VeyrandiCore
         #expect(again["rows"]?.items?.map { $0["state"] } == ["staged", "staged", "staged"])
     }
 
+    @Test(arguments: [false, true])
+    func importedCapitalSharesTheTrashGroupAndRecoveryWindow(withRows: Bool) async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let server = fixture.historian()
+        let instant = NativeAgentFixture.instant
+        func addImport(rows: Bool, value: String) async throws -> UUID {
+            var fields: [String: NativeAgentJSON] = [
+                "sources": [NativeAgentFixture.source(account: cash)],
+                "capital": [["date": "2024-12-31", "currency": "EUR", "netWorth": .string(value)]],
+            ]
+            if rows { fields["rows"] = [NativeAgentFixture.line("one", account: cash)] }
+            let staged = try #require(try await NativeAgentFixture.stage(server, fields).value)
+            #expect(staged["capital"]?.items?.first?["state"] == "staged")
+            let id = try #require(staged["importId"]?.text)
+            _ = try await NativeAgentFixture.submit(server, id)
+            try await fixture.approve(id)
+            return try #require(UUID(uuidString: id))
+        }
+        let id = try await addImport(rows: withRows, value: "12400")
+        let original = try #require(try await fixture.ledger().capital.snapshots.first)
+        try await fixture.book.imports.remove(
+            id, repository: fixture.repository, device: NativeAgentFixture.device, at: instant)
+        let removed = try await fixture.ledger()
+        #expect(removed.capital.snapshots.isEmpty)
+        #expect(removed.trash.count == 1)
+        let entry = try #require(removed.trash.first)
+        #expect(entry.priorEvents.count == (withRows ? 1 : 0))
+        #expect(entry.snapshots.map(\.id) == [original.id])
+        let decoded = try LedgerArchive.decode(LedgerArchive.encode(removed), spaceID: fixture.space)
+        #expect(decoded == removed)
+        func restore(_ book: LedgerBook, at date: Date) throws -> LedgerBook {
+            let command = try NativeRecordActions.restore(
+                .init(spaceID: fixture.space, id: entry.group.id), book: book,
+                deviceID: NativeAgentFixture.device, operationID: UUID(), at: date)
+            return try book.applying(command, at: date).book
+        }
+        let restored = try restore(decoded, at: entry.group.purgeAfter.addingTimeInterval(-1))
+        #expect(restored.capital.snapshots.first?.netWorth == original.netWorth)
+        #expect(restored.events.filter(\.metadata.state.isActive).count == entry.priorEvents.count)
+        #expect(restored.trash.isEmpty)
+        #expect(throws: DomainValidationError.expired) { try restore(decoded, at: entry.group.purgeAfter) }
+        let purged = try decoded.purgingExpiredTrash(at: entry.group.purgeAfter)
+        #expect(purged.trash.isEmpty)
+        #expect(purged.events.isEmpty)
+        #expect(!String(decoding: try LedgerArchive.encode(purged), as: UTF8.self).contains("12400"))
+        _ = try await addImport(rows: false, value: "9900")
+        let replaced = try await fixture.ledger()
+        #expect(throws: DomainValidationError.conflict) { try restore(replaced, at: instant) }
+        #expect(replaced.capital.snapshots.map(\.netWorth) == [try Money("9900", currency: .eur)])
+        #expect(replaced.events.allSatisfy { !$0.metadata.state.hasFinancialEffect })
+    }
+
     @Test func anApprovalNeedsAKnownSubmittedImport() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

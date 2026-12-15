@@ -17,12 +17,16 @@ public enum NativeRecordActions {
             return current
         }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let revived = try revival(of: events, book: book, at: instant)
+        let capital = entry.snapshots.map {
+            ExpectedLedgerRevision(
+                target: .capitalSnapshot(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
+        }
         let expected =
             events.map {
                 ExpectedLedgerRevision(
                     target: .event(.init(spaceID: book.spaceID, id: $0.id)),
                     revision: $0.metadata.revision)
-            } + revived.expected
+            } + capital + revived.expected
         let values =
             [
                 "restore", book.spaceID.rawValue.uuidString, selected.id.rawValue.uuidString,
@@ -31,7 +35,7 @@ public enum NativeRecordActions {
             + events.flatMap {
                 [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
             }
-            + revived.expected.map { String(reflecting: $0) }
+            + (capital + revived.expected).map { String(reflecting: $0) }
         let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
