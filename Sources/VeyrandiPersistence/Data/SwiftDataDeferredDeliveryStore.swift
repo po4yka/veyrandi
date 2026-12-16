@@ -97,6 +97,22 @@ public actor SwiftDataDeferredDeliveryStore: NativeDeferredDataDeliveryStore, Na
         }
         return values.sorted { $0.prepared.id.uuidString < $1.prepared.id.uuidString }
     }
+    public func discard(artifactID: UUID) async throws {
+        let discarded = try locked { current in
+            let disk = try NativeDeferredDeliveryDisk.context(root: root, allowsSave: allowsSave)
+            guard
+                let row = try NativeDeferredDeliveryDisk.rows(disk).first(where: {
+                    $0.artifactKey == artifactID.uuidString
+                }), !row.completed
+            else { throw DomainValidationError.conflict }
+            let value = try NativeDeferredDeliveryDisk.value(row)
+            try NativeDeferredDeliveryDisk.requireIdentity(value.context.registry, current: current)
+            row.sealedBytes = nil
+            do { try disk.save() } catch { disk.rollback(); throw error }
+            return value.context
+        }
+        try await protection.removeKey(context: discarded)
+    }
     public func pendingKeyCleanup() async throws -> [UUID] {
         try locked { current in
             let contents = try NativeLocalRegistryDisk.contents(root: root)

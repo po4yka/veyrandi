@@ -56,6 +56,26 @@ import VeyrandiPersistence
             #expect(retained.prepared == original.prepared)
         }
 
+        @Test func discardDeletesThePreparedBytesAndTheirKeyAndLeavesNoCleanup() async throws {
+            let fixture = try await DeferredDiskFixture.make()
+            defer { fixture.dispose() }
+            let basis = try await fixture.registry.read().basis
+            let original = try NativeDeferredDataDelivery(prepared: fixture.prepared, registry: basis)
+            _ = try await fixture.store.save(original, expectedRevision: nil)
+            #expect(try await operationalKeyExists(fixture.crypto.keys, context: original.context))
+            try await fixture.store.discard(artifactID: original.prepared.id)
+            #expect(try await fixture.store.pending().isEmpty)
+            #expect(try await fixture.store.read(artifactID: original.prepared.id) == nil)
+            #expect(try await operationalKeyExists(fixture.crypto.keys, context: original.context) == false)
+            #expect(try await fixture.store.pendingKeyCleanup().isEmpty)
+            let source = try #require(fixture.actual.archive.books.first?.source)
+            let deleted = try await fixture.registry.delete(
+                fixture.registry.prepareDeletion(source: source.basis, replacementSpaceID: nil), at: Date())
+            #expect(
+                try await fixture.store.retire(
+                    operationID: deleted.receipt.operationID, expected: deleted.registry.basis) == .complete)
+        }
+
         @Test func pendingSkipsFinishedDeliveriesAndThoseOfADeletedBookWithoutOpeningThem() async throws {
             let fixture = try await DeferredDiskFixture.make()
             defer { fixture.dispose() }

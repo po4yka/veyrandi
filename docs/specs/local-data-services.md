@@ -330,7 +330,19 @@ independent 256-bit symmetric key per artifact and a fresh nonce. Authentication
 SHALL cover the declared current format, purpose and opaque artifact identity.
 Recovery material SHALL be separately disclosed and confirmed by the person
 before export. The recovery code SHALL NOT appear in the ordinary database,
-encrypted artifact, logs or diagnostic reflection.
+encrypted artifact, logs or diagnostic reflection. The app SHALL show the code
+in groups of four characters with no added character. A copy of the code SHALL
+hold the complete code, stay on this device and expire after two minutes.
+
+#### Scenario: Copy the recovery code
+- **WHEN** the person copies the recovery code and puts it in the restore field, with or without spaces between the groups
+- **THEN** the code opens the backup
+- **AND** the copy does not go to other devices and leaves the clipboard after two minutes
+
+#### Scenario: Discard a prepared file
+- **WHEN** the person confirms the deletion of a prepared file that is not in delivery
+- **THEN** the app deletes the prepared bytes and their key, the file leaves the unfinished files, and the records do not change
+- **AND** the app does not delete a file that the person saved before
 
 #### Scenario: Real encrypted artifact and recovery
 - **WHEN** the person confirms the generated recovery code and saves the encrypted synthetic snapshot
@@ -338,7 +350,7 @@ encrypted artifact, logs or diagnostic reflection.
 
 #### Scenario: Original prepared bytes survive interrupted local delivery
 - **WHEN** JSON disclosure or the exact separate encrypted recovery code has been explicitly reviewed and local delivery fails, is cancelled or has an unknown outcome
-- **THEN** retry retains the original prepared artifact identity, exact bytes and recovery code rather than encoding another snapshot or minting another key
+- **THEN** until the person discards the file, retry retains the original prepared artifact identity, exact bytes and recovery code rather than encoding another snapshot or minting another key
 - **AND** a late callback for another artifact or an earlier delivery attempt cannot acknowledge the current delivery, and preparation or a pending write never implies that a local destination received the file
 
 #### Scenario: Resolve an unknown original delivery from its explicit late receipt
@@ -365,6 +377,7 @@ mutation.
 #### Scenario: Tampered input or wrong recovery code
 - **WHEN** ciphertext, authenticated header or the recovery code is changed
 - **THEN** decryption or validation fails and the current registry, accepted book, settings and source files remain unchanged
+- **AND** the message names the recovery code and the file as the two things to check
 
 ### Requirement: Checked local space registry and reviewed restore
 

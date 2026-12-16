@@ -19,6 +19,18 @@ struct NativeDataRestoreSessionTests {
         #expect(await fixture.store.executions == 1)
         #expect(session.accepted?.receipt.operationID == review.operationID)
     }
+    @Test func aWrongRecoveryCodeIsNamedAndACodeWithSpacesOpensTheBackup() async throws {
+        let fixture = try RestorePresentationFixture()
+        let session = fixture.session()
+        let code = fixture.code.displayText
+        await session.prepare(atURL: fixture.url, recoveryText: String(code.dropLast(4)), name: "Copy")
+        #expect(session.failed && session.codeFailed)
+        #expect(session.review == nil)
+        #expect(await fixture.store.retained == nil)
+        let grouped = stride(from: 0, to: code.count, by: 4).map { code.dropFirst($0).prefix(4) }
+        await session.prepare(atURL: fixture.url, recoveryText: grouped.joined(separator: " "), name: "Copy")
+        #expect(session.review != nil && !session.codeFailed)
+    }
     @Test func changedRegistryCannotForwardStaleAcceptedSelection() async throws {
         let fixture = try RestorePresentationFixture()
         let callbacks = RestorePresentationCallbacks()

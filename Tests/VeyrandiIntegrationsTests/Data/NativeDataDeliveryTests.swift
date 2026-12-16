@@ -65,7 +65,8 @@ struct NativeDataDeliveryTests {
         let fixture = try await DataDeliveryFixture.make()
         defer { fixture.dispose() }
         let prepared = try fixture.preparation.prepare(fixture.archive, format: format)
-        #expect(prepared.suggestedFilename.contains(prepared.id.uuidString))
+        #expect(prepared.suggestedFilename.contains(prepared.id.uuidString.prefix(8)))
+        #expect(prepared.suggestedFilename.hasPrefix("veyrandi-19"))
         #expect(prepared.suggestedFilename.hasSuffix(format == .json ? ".json" : ".backup"))
         let job = try await fixture.job(prepared: prepared)
         if case .protectedBackup(let backup) = prepared.payload {

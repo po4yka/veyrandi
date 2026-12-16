@@ -23,11 +23,13 @@ public final class NativeDataExportSession {
     public internal(set) var pending: [NativeDeferredDataDelivery] = []
     public internal(set) var retentionPending = false
     public internal(set) var isBusy = false
-    public internal(set) var failed = false
+    public internal(set) var failed = false { didSet { discardFailed = false } }
+    private var discardFailed = false
     public internal(set) var platformSaveReported = false
     public internal(set) var byteVerification: NativeDataDeliveryVerification?
     public var canDisclose: Bool { mayDisclose() }
     public var failureExplanationKey: String {
+        if discardFailed { return "The deletion did not finish. Try again." }
         if delivery?.state == .delivering {
             return "File delivery is not confirmed. Check the original file before retrying."
         }
@@ -42,7 +44,7 @@ public final class NativeDataExportSession {
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let services: NativeDataExportServices
     private let capture: @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
     let mayDisclose: @MainActor () -> Bool
     var registryReview: NativeLocalRegistryRead?
     var job: NativeDataDeliveryJob?
@@ -119,6 +121,21 @@ public final class NativeDataExportSession {
         generation += 1; job = nil; delivery = nil; registryReview = nil; failed = false
         platformSaveReported = false; byteVerification = nil
         await load()
+    }
+    public func discard(artifactID: UUID) async {
+        guard !isBusy, delivery?.state != .delivering, mayDisclose() else { return }
+        isBusy = true
+        do {
+            try await services.deliveryStore.discard(artifactID: artifactID)
+            isBusy = false
+            if delivery?.prepared.id == artifactID {
+                generation += 1; job = nil; delivery = nil; registryReview = nil
+                platformSaveReported = false; byteVerification = nil
+            }
+            await load()
+        } catch {
+            isBusy = false; failed = true; discardFailed = true
+        }
     }
     public func approveJSON() async {
         guard let job, let delivery, !isBusy, mayDisclose() else { return }

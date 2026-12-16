@@ -51,6 +51,7 @@
                 ) {
                     Label {
                         Text.shell("Export these records")
+                        Text.shell("CSV file that anyone can read")
                     } icon: {
                         Image(systemName: "square.and.arrow.up")
                     }
