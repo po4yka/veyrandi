@@ -92,6 +92,8 @@ funding, authority, or retention in a screen or adapter.
 | Life tools (2026-12-16) | Life tools are not in the first version: shopping lists, weekends, jobs, habits, and owned items. Their features keep their IDs in the catalog. The split of a bill between people stays. This changes the scope of the 2026-11-11 decision on mockup gaps. The work-time comparison uses the pay that the person enters ([design](design/spec/07-reports-facts-and-ai-dialogue.md)) |
 | Names in system search (2026-12-16) | The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the system index. Design: [DESIGN.md section 3](design/spec/03-information-architecture.md#system-surfaces) |
 | Mac book stays open (2026-12-16) | The Mac app does not close the book when another app is active. The book closes by a command, at a screen lock, and after 15 minutes of idle time. Design: [DESIGN.md section 17](design/spec/17-mac.md#settings) |
+| Mac inspector (2026-12-16) | The inspector closes when nothing is selected, and the window keeps its width. Design: [DESIGN.md section 17](design/spec/17-mac.md#window) |
+| Mac Planning page (2026-12-16) | The three planning menus of the Mac app become sections of one Planning page. Design: [DESIGN.md section 17](design/spec/17-mac.md#window) |
 | Category order for the form chips (2026-11-22) | By frequency. The categories that the person chose most often recently come first. The app computes the order from the records; the data needs no new field. The period is the last 90 days, and a tie is in order of the names (2026-11-23) |
 
 EU names a target region, not identical banking, tax or statistical coverage in

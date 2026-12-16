@@ -1365,7 +1365,7 @@ AI-assisted entry and the own-key providers SHALL count as verified only after d
 
 ## Build the owner decisions of 2026-12-16
 
-On 2026-12-16 the owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps ([decision log](design/decision-log.md#2026-12-16)). The design documents hold the rules. The code and the living specs still have the old behavior. Each requirement below replaces an existing requirement of its target spec, or a part of it.
+On 2026-12-16 the owner made nine decisions, and later on that date two decisions about the Mac app, after a UX audit of the iPhone, iPad, and Mac apps ([decision log](design/decision-log.md#2026-12-16)). The design documents hold the rules. The code and the living specs still have the old behavior. Each requirement below replaces an existing requirement of its target spec, or a part of it.
 
 Each change of a screen also applies the [word list](design/word-list.md) to the strings of that screen, in English and in Russian.
 
@@ -1499,6 +1499,40 @@ The Mac app SHALL keep the book open when another app is active. It SHALL cover 
 
 - **WHEN** a book is open and the Mac has no input for 15 minutes
 - **THEN** the book is covered and the owner check opens it again
+
+### Requirement: The Mac inspector closes with no selection
+
+Target spec: mac-interface
+
+The inspector SHALL close when nothing is selected, and the window SHALL keep its width. The inspector SHALL stay open while it holds an entry form. This changes the requirement "Inspector shows and edits the selection".
+
+#### Scenario: Clear the selection
+
+- **WHEN** the inspector shows a record and the person clears the selection
+- **THEN** the inspector closes and the width of the window does not change
+- **AND** the content area takes the free width
+
+#### Scenario: Add with no selection
+
+- **WHEN** nothing is selected and the person selects Add
+- **THEN** the inspector opens with the entry form and stays open until the form closes
+
+### Requirement: One Planning page in the Mac app
+
+Target spec: mac-interface
+
+Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL have no section in the first version. This changes the requirement that the Tools menu opens them.
+
+#### Scenario: Find a spending plan
+
+- **WHEN** the person opens Planning in the Mac app
+- **THEN** the page has a section for spending plans and a section for purchase decisions
+- **AND** a selected plan shows its detail in the inspector
+
+#### Scenario: Tools menu
+
+- **WHEN** the person opens the Tools menu
+- **THEN** it has no command that opens Spending plans, Purchase decisions, or Life tools in a separate window
 
 ### Requirement: Names of accounts and goals in system search
 

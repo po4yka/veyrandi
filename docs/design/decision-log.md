@@ -433,6 +433,11 @@ The owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps
 
 The owner also confirmed four rules that follow from these decisions: the Entry mode setting ends with the chooser; the Default account setting stays and comes before the only account and the last one used; with no jobs, the work-time comparison uses the pay that the person enters; and the switch for names in system search is on iPhone and iPad.
 
-The audit named six written rules that cause problems for a person. Four of them change here: the chooser (1), the Saved state (3), the order of Planning (5), and the cover of the Mac book (7). Two of them stay, because the owner did not decide them: the inspector of the Mac app shows nothing when nothing is selected, and the planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) do not become sections of one page. Life tools leaves the first version by decision 6; the other two menus stay. [Section 15](spec/15-remaining-implementation-decisions.md) lists both as open.
+The audit named six written rules that cause problems for a person. Four of them change here: the chooser (1), the Saved state (3), the order of Planning (5), and the cover of the Mac book (7). The owner decided the other two later on the same date, in answer to two open questions: "По двум вопросам Mac тоже по рекомендациям."
+
+- The inspector of the Mac app closes when nothing is selected, and the window keeps its width. This replaces the open, empty inspector ([section 17](spec/17-mac.md#window)).
+- The three planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) become sections of one Planning page (section 17). Life tools leaves the first version by decision 6.
+
+[Section 15](spec/15-remaining-implementation-decisions.md) lists the questions that stay open.
 
 The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The owner confirmed all the words on the same date, so they are an owner decision.
