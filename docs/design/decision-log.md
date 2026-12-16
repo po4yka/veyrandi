@@ -427,7 +427,7 @@ The owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps
 4. With no budget, the place of "Left" offers to set a budget. The app does not guess the amount from a balance ([section 4](spec/04-modular-dashboard.md#no-budget)).
 5. Planning shows an overspent budget first, then the next payment ([section 3](spec/03-information-architecture.md)). This replaces the rule that upcoming payments come first.
 6. Life tools are not in the first version: lists, weekends, jobs, habits, and owned items ([product decisions](../product-decisions.md#explicit-owner-decisions)). This changes the scope of 2026-11-11.
-7. The Mac book stays open when another app is active. It closes by a command, at a screen lock, and after an idle time ([section 17](spec/17-mac.md#settings)). This replaces the cover at each change to another app.
+7. The Mac book stays open when another app is active. It closes by a command, at a screen lock, and after 15 minutes of idle time ([section 17](spec/17-mac.md#settings)). This replaces the cover at each change to another app.
 8. The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the index ([section 3](spec/03-information-architecture.md#system-surfaces)).
 9. A day in life time is a work day of 8 hours ([product decisions](../product-decisions.md#explicit-owner-decisions)). This replaces the 24 hours of 2026-11-27.
 

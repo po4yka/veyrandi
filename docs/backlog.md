@@ -1483,7 +1483,7 @@ The apps SHALL show no entry to Life tools: shopping lists, weekends, jobs, habi
 
 Target spec: mac-interface
 
-The Mac app SHALL keep the book open when another app is active. It SHALL cover the book when the person selects Hide book, when the screen locks, and after the idle time. This also changes the part of app-shell that covers the Mac book at a change to another app.
+The Mac app SHALL keep the book open when another app is active. It SHALL cover the book when the person selects Hide book, when the screen locks, and after 15 minutes with no input on the Mac. This also changes the part of app-shell that covers the Mac book at a change to another app.
 
 #### Scenario: Compare with a bank page
 
@@ -1493,6 +1493,11 @@ The Mac app SHALL keep the book open when another app is active. It SHALL cover 
 #### Scenario: The screen locks
 
 - **WHEN** the screen of the Mac locks while a book is open
+- **THEN** the book is covered and the owner check opens it again
+
+#### Scenario: The Mac is idle
+
+- **WHEN** a book is open and the Mac has no input for 15 minutes
 - **THEN** the book is covered and the owner check opens it again
 
 ### Requirement: Names of accounts and goals in system search
@@ -1513,6 +1518,5 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 
 ### Open tasks
 - Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
-- Get the length of the idle time of the Mac book from the owner.
 - Get the life time from which the reflection question shows from the owner.
 - Do a privacy review of the system search index before the switch ships.

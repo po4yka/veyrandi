@@ -142,7 +142,7 @@ A row of iPhone Settings that the Mac cannot apply does not show: the app icon c
 
 Hide amounts and the cover of the book are two controls. Hide amounts masks the amounts in each window and starts as shown at each launch, as on iPhone. The cover of the book covers each window that shows data of the book, and it opens with the owner check of F-087.
 
-**Owner decision (2026-12-16):** the book stays open when another app is active, so the person can compare it with a bank page or a receipt. The cover closes the book in three cases only: the person selects Hide book, the screen locks, or the Mac is idle for a set time. This replaces the cover at each change to another app. The length of the idle time is open ([section 15](15-remaining-implementation-decisions.md)). **Design default:** the inactive-scene cover of section 12 does not apply to the Mac.
+**Owner decision (2026-12-16):** the book stays open when another app is active, so the person can compare it with a bank page or a receipt. The cover closes the book in three cases only: the person selects Hide book, the screen locks, or the Mac is idle for 15 minutes. This replaces the cover at each change to another app. **Design default:** the inactive-scene cover of section 12 does not apply to the Mac.
 
 ## Stage boundary
 
