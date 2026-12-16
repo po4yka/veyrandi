@@ -96,7 +96,9 @@ struct VeyrandiCLIAgentTests {
         #expect(foreign.first?["error"]?["data"]?["reason"] == "book-absent")
         #expect(foreign.first?["result"] == nil)
         let own = try await Self.replies(folder, token: token, [list])
-        #expect(own.first?["result"]?["tools"]?.items?.count == 7)
+        let tools = try #require(own.first?["result"]?["tools"]?.items)
+        let names = try tools.map { tool in try #require(tool["name"]?.text) }.sorted()
+        #expect(names == ["capital", "get", "list", "overview", "parse_text", "plans", "report", "search_records"])
     }
 
     @Test func aMissingOrUnknownTokenDoesNotCreateABook() async throws {
