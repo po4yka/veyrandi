@@ -88,7 +88,7 @@
             opacity(masked && !text.isEmpty ? 0 : 1)
                 .overlay(alignment: .topLeading) {
                     if masked, !text.isEmpty {
-                        Text(verbatim: NativeCaptureVoiceInput.masked(text))
+                        Text(verbatim: NativeRecordLine.masked(text))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .allowsHitTesting(false)
                     }

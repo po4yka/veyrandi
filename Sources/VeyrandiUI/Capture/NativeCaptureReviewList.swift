@@ -131,7 +131,7 @@
             Section {
                 ForEach(Array(session.notUnderstood.enumerated()), id: \.offset) { _, passage in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(passage) : passage)
+                        Text(verbatim: hidden ? NativeRecordLine.masked(passage) : passage)
                         HStack {
                             Button {
                                 var draft = NativeEntryDraft(
@@ -175,17 +175,6 @@
             return NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
                 ?? unit.currency.code
-        }
-    }
-
-    enum NativeCaptureDuplicateText {
-        static func record(
-            _ name: String, _ date: FinancialDate, _ amount: Money, hidden: Bool, locale: Locale
-        ) -> String {
-            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(locale)
-            let day = NativeFinancialDay.display(date)?.formatted(style) ?? ""
-            if hidden { return [NativeCaptureVoiceInput.masked(name), day].joined(separator: " · ") }
-            return [name, day, Localizer(locale: locale).money(amount)].joined(separator: " · ")
         }
     }
 #endif

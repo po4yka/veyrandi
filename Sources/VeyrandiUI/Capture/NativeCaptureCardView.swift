@@ -50,7 +50,7 @@
                     if card.item.name.isEmpty {
                         Text.shell("No description").foregroundStyle(Lumen.secondaryInk)
                     } else {
-                        Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(card.item.name) : card.item.name)
+                        Text(verbatim: hidden ? NativeRecordLine.masked(card.item.name) : card.item.name)
                     }
                     HStack(spacing: 6) {
                         amount
@@ -75,7 +75,7 @@
                 if duplicate.isEarlierDraft {
                     Text.shell("Possible duplicate of an earlier draft")
                 } else {
-                    let record = NativeCaptureDuplicateText.record(
+                    let record = NativeRecordLine.text(
                         duplicate.name, duplicate.date, duplicate.amount, hidden: hidden, locale: locale)
                     Text.shell("Possible duplicate: \(record)")
                 }

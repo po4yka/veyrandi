@@ -11,6 +11,8 @@ public struct NativeCaptureSavedRecord: Hashable, Sendable, Identifiable {
 
 extension NativeCaptureSession {
     public var savedRecordCount: Int { savedCount - savedPlanCount }
+    public func firstSavedRecords(_ limit: Int) -> [NativeCaptureSavedRecord] { Array(savedRecords.prefix(limit)) }
+    public func clearFailure() { failure = nil }
 
     public func save(today: FinancialDate, locale: Locale) async {
         guard !busy, phase == .review else { return }

@@ -93,8 +93,27 @@ public enum NativeDelimitedReader {
 }
 
 enum NativeTableHeaders {
+    static let words: [(NativeImportTarget, [String])] = [
+        (.accountType, ["account type", "тип счета"]),
+        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
+        (.currency, ["currency", "ccy", "валюта"]),
+        (.account, ["account", "счет", "счёт", "konto"]),
+        (.group, ["group", "category group", "группа"]),
+        (.category, ["category", "категория", "kategorie"]),
+        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
+        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (
+            .note,
+            [
+                "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
+                "описание",
+            ]
+        ),
+    ]
+
     static func nameDate(_ cells: [String]) -> Bool {
-        NativeImportSettings.headerWords.contains { target, words in
+        words.contains { target, words in
             target == .date
                 && cells.contains { words.contains(NativeImportValues.key($0).trimmingCharacters(in: .whitespaces)) }
         }
