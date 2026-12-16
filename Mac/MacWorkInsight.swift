@@ -132,6 +132,7 @@ struct MacWorkEditor: View {
                 Button("Save") { if let input = draft.value(locale: locale) { save(input) } }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!current || !ledger.canSave || draft.value(locale: locale) == nil)
+                    .id(read.basis).id(life.book.revision)
             }.padding()
         }
         .frame(width: 480, height: 510).disabled(saving).interactiveDismissDisabled(saving)

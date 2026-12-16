@@ -50,8 +50,8 @@ struct MacBudgetForm: View {
                         TextField("Name", text: $draft.budget.name).accessibilityIdentifier("planName")
                         Picker("Budget type", selection: $draft.budget.cash) {
                             Text("Spending limit").tag(false)
-                            Text("Reserve draft.budget.cash").tag(true)
-                        }.disabled(plan != nil)
+                            Text("Reserve cash").tag(true)
+                        }.disabled(plan != nil).accessibilityIdentifier("budgetType")
                         Picker("Currency", selection: $draft.budget.currency) {
                             ForEach(Currency.supportedCodes.compactMap { Currency(isoCode: $0) }, id: \.self) {
                                 Text(verbatim: $0.code).tag($0)

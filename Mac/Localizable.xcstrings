@@ -15188,6 +15188,86 @@
           }
         }
       }
+    },
+    "Discard the recognized records?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить распознанные операции?"
+          }
+        }
+      }
+    },
+    "Selected records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбранные операции"
+          }
+        }
+      }
+    },
+    "There isn’t enough available cash for this amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступных денег не хватает для этой суммы."
+          }
+        }
+      }
+    },
+    "You can’t reserve, use or move cash while you hold or reserve money in %@. This budget counts %@ only.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервировать, тратить и переносить резерв нельзя, пока есть деньги или резервы в %1$@. Этот бюджет учитывает только %2$@."
+          }
+        }
+      }
+    },
+    "You can’t reserve, use or move cash. Check the opening balances of your accounts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервировать, тратить и переносить резерв нельзя. Проверьте начальные остатки счетов."
+          }
+        }
+      }
+    },
+    "You can’t reserve, use or move cash. An account with reserved cash is archived or not part of your available cash.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервировать, тратить и переносить резерв нельзя. Счёт с резервом в архиве или не входит в доступные деньги."
+          }
+        }
+      }
+    },
+    "Reserved cash is already more than your accounts hold.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резерв уже больше, чем денег на счетах."
+          }
+        }
+      }
+    },
+    "Records without a rate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операции без курса"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

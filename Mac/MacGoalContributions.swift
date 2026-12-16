@@ -208,7 +208,7 @@ struct MacPlanConfirmation: View {
             Text("Could not save. Check the book and try again.")
         }
         HStack {
-            Button("Edit", action: back).disabled(saving)
+            Button("Back", action: back).disabled(saving)
             Spacer()
             Button("Save") {
                 saving = true

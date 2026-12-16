@@ -31,7 +31,7 @@ struct MacAnalytics: View {
     let request: MacReport.Request
     let read: FinancialEngineRead
     @Binding var selection: MacAnalyticsSelection
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     @State private var loaded: Report?
     @State private var failed: Query?

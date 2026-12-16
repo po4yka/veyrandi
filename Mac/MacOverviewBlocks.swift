@@ -41,7 +41,7 @@ struct MacOverviewBlocks<Card: View>: View {
 
 struct MacDifferenceSummary: View {
     let report: MacReport
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.locale) private var locale
 
@@ -97,7 +97,9 @@ struct MacDifferenceSummary: View {
             let ties = categories.filter { $0.amount.value == first.amount.value }
             let figure = money(amount, estimated: ties.contains(where: \.isEstimated))
             Button {
-                showRecords(ties.flatMap(\.eventIDs))
+                showRecords(
+                    ties.flatMap(\.eventIDs), name: ties.count == 1 ? first.macName : nil,
+                    period: report.snapshot.query.period)
             } label: {
                 if ties.count == 1 {
                     Text("The largest share went to \(name(first)), \(figure).")

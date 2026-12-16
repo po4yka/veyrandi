@@ -102,7 +102,7 @@ extension MacLedgerWindow {
                 MacAgentReviewView(ledger: ledger).id(book.spaceID)
             } else if page == .transactions {
                 MacTransactions(
-                    read: read, query: $query, selection: $selection,
+                    read: read, scopeLabel: recordScope, query: $query, selection: $selection,
                     edit: { begin(.edit($0)) }, editable: canEnter && editor == nil,
                     monthKey: $transactionsMonth, visible: $visibleRecords, searching: searching
                 )

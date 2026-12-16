@@ -147,8 +147,9 @@ private struct MacCaptureEdit: View {
     @State private var kind = NativeCaptureItemKind.expense
     @State private var date = Date()
 
+    private var money: Money? { LocalizedMoneyInput.money(amount, currency: unit.currency, locale: locale) }
+
     var body: some View {
-        let money = LocalizedMoneyInput.money(amount, currency: unit.currency, locale: locale)
         VStack {
             Form {
                 Text(verbatim: card.item.quote).textSelection(.enabled)
@@ -167,7 +168,7 @@ private struct MacCaptureEdit: View {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button("Apply") {
-                    guard let money, let day = MacFinancialDateText.localDay(date) else { return }
+                    guard let money, money.isPositive, let day = MacFinancialDateText.localDay(date) else { return }
                     session.revise(card, name: name, kind: kind, amount: money, date: day)
                     dismiss()
                 }.keyboardShortcut(.defaultAction)

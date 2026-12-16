@@ -111,7 +111,7 @@ private struct MacTermEditor: View {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save") { Task { await save() } }.keyboardShortcut(.defaultAction)
-                    .disabled(!current || !ledger.canSave || name.isEmpty)
+                    .disabled(!current || !ledger.canSave || name.isEmpty).id(life.book.revision)
             }.padding()
         }
         .frame(width: 420, height: 460).onAppear { load() }

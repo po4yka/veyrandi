@@ -6,6 +6,7 @@ import VeyrandiPresentation
 
 struct MacTransactions: View {
     let read: FinancialEngineRead
+    let scopeLabel: MacRecordScope
     @Binding var query: NativeTransactionQuery
     @Binding var selection: Set<EntityID<LedgerEvent>>
     let edit: (LedgerEvent) -> Void
@@ -96,11 +97,6 @@ struct MacTransactions: View {
             if hidden && (searching || !query.text.isEmpty) {
                 Text("Amount search is off while amounts are hidden.").foregroundStyle(.secondary)
             }
-            if query.eventIDs != nil && results?.days.isEmpty == false {
-                Button("Show all records") {
-                    query = .init(); monthKey = 0
-                }
-            }
             if let results, !results.days.isEmpty {
                 let days = visibleDays(results)
                 HStack {
@@ -143,12 +139,12 @@ extension MacTransactions {
             }
         } actions: {
             if monthKey != 0 || filtered {
-                Button("Clear filters") {
-                    query = .init(); monthKey = 0
-                }
+                Button("Clear filters", action: showAll)
             }
         }
     }
+
+    private func showAll() { query = .init(); monthKey = 0 }
 
     private var filtered: Bool {
         query.eventIDs != nil || !query.text.isEmpty || !query.appliedFilters(amountsHidden: hidden).isEmpty
@@ -168,11 +164,14 @@ extension MacTransactions {
                     filters(labeled: false).labelsHidden()
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     @ViewBuilder private func period(_ month: NativeStoryMonth) -> some View {
-        if let start = query.start, let end = query.end {
+        if query.eventIDs != nil {
+            MacRecordScopeLabel(scope: scopeLabel, clearable: results?.days.isEmpty == false, clear: showAll)
+        } else if let start = query.start, let end = query.end {
             HStack {
                 MacFinancialDateText(day: start)
                 Text(verbatim: "–")
@@ -223,7 +222,7 @@ extension MacTransactions {
                     let reverse = sort.first?.keyPath == \MacTransaction.category && sort.first?.order == .forward
                     sort = [KeyPathComparator(\MacTransaction.category, order: reverse ? .reverse : .forward)]
                 }
-                .labelStyle(.iconOnly).help("Sort by category")
+                .labelStyle(.iconOnly).help("Sort by category").accessibilityIdentifier("sortByCategory")
             }
         }
     }
@@ -340,6 +339,7 @@ extension MacTransactions {
                 ForEach(rows.flatMap { $0 }.sorted(using: sort)) { TableRow($0) }
             }
         }
+        .background(MacTableFit(columns: [compact, byDay, hidden]))
         .scrollContentBackground(.hidden)
         .alternatingRowBackgrounds(.disabled)
         .overlay(alignment: .topLeading) { orderButton }

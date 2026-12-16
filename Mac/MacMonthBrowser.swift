@@ -19,7 +19,7 @@ struct MacCalendarButton: View {
     let planning: Bool
     @Binding var key: Int
     let ready: Bool
-    let openRecords: ([EntityID<LedgerEvent>]) -> Void
+    let openRecords: MacShowRecords
     let openPlan: (NativePlannedItem.Source) -> Void
     @State private var presented = false
 
@@ -41,7 +41,7 @@ private struct MacMonthBrowser: View {
     let read: FinancialEngineRead
     let planning: Bool
     @Binding var key: Int
-    let openRecords: ([EntityID<LedgerEvent>]) -> Void
+    let openRecords: MacShowRecords
     let openPlan: (NativePlannedItem.Source) -> Void
     let ready: Bool
     @Environment(\.dismiss) private var dismiss
@@ -105,7 +105,8 @@ private struct MacMonthBrowser: View {
         switch value {
         case .recorded(let month, let story):
             if detail {
-                MacMonthStory(story: story, currency: request.currency, open: records)
+                MacMonthStory(
+                    story: story, currency: request.currency, period: request.month.periodIfAvailable, open: records)
             } else {
                 MacCalendarGrid(
                     month: .recorded(month), request: request, selected: $selected,
@@ -122,9 +123,11 @@ private struct MacMonthBrowser: View {
         }
     }
 
-    private func records(_ ids: [EntityID<LedgerEvent>]) {
-        dismiss()
-        openRecords(ids)
+    private var records: MacShowRecords {
+        .init { ids, scope in
+            dismiss()
+            openRecords.open(ids, scope)
+        }
     }
 
     private func plan(_ source: NativePlannedItem.Source) {

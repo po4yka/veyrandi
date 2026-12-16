@@ -199,6 +199,7 @@ struct MacPlanning: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
+            .modifier(MacPlanColumns(kind: kind, compact: compact))
             .scrollContentBackground(.hidden)
             .alternatingRowBackgrounds(.disabled)
             .macVeil(padding: 8)
@@ -223,6 +224,16 @@ struct MacPlanning: View {
         }
         .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
 
+    }
+}
+
+private struct MacPlanColumns: ViewModifier {
+    let kind: MacPlanKind
+    let compact: Bool
+
+    func body(content: Content) -> some View {
+        content.id([kind.rawValue, compact.description])
+            .background(MacTableFit(columns: MacPlanKind.allCases.map { $0 == kind } + [compact]))
     }
 }
 

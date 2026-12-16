@@ -6,7 +6,8 @@ import VeyrandiPresentation
 struct MacMonthStory: View {
     let story: NativeMonthStory?
     let currency: VeyrandiCore.Currency
-    let open: ([EntityID<LedgerEvent>]) -> Void
+    let period: FinancialDateRange?
+    let open: MacShowRecords
 
     var body: some View {
         if let story {
@@ -28,7 +29,7 @@ struct MacMonthStory: View {
                         Text("Spending by week").fontWeight(.medium)
                         ForEach(story.weeks, id: \.firstDay) { week in
                             Button {
-                                open(Array(week.records))
+                                open(Array(week.records), period: week.dates)
                             } label: {
                                 HStack {
                                     MacPeriodText(period: week.dates)
@@ -70,7 +71,7 @@ struct MacMonthStory: View {
             ForEach(story.categories.indices, id: \.self) { index in
                 let row = story.categories[index]
                 Button {
-                    open(row.eventIDs)
+                    open(row.eventIDs, name: row.macName, period: period)
                 } label: {
                     HStack {
                         if row.isOther {

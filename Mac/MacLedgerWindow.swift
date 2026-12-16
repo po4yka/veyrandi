@@ -29,6 +29,7 @@ struct MacLedgerWindow: View {
     @State var visibleRecords = MacRecordHistory.IDs()
     @State var inspector = false
     @State var query = NativeTransactionQuery()
+    @State var recordScope = MacRecordScope()
     @State var selection: Set<EntityID<LedgerEvent>> = []
     @State var drafts = MacWindowDrafts()
     @Environment(\.locale) var locale

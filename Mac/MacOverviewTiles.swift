@@ -6,7 +6,7 @@ import VeyrandiPresentation
 
 struct MacWeekDays: View {
     let week: NativeOverviewWeek
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.locale) private var locale
     private var ink: Color { Color("ShellChartInk", bundle: .presentation) }
 
@@ -22,7 +22,7 @@ struct MacWeekDays: View {
                 let day = week.days[index]
                 let value = values[index] ?? 0
                 Button {
-                    showRecords(day.eventIDs)
+                    showRecords(day.eventIDs, day: day.date)
                 } label: {
                     VStack(spacing: 4) {
                         RoundedRectangle(cornerRadius: Lumen.barRadius)
@@ -57,8 +57,9 @@ struct MacWeekDays: View {
 
 struct MacCategoryBlock: View {
     let values: [NativeOverviewCategory]
+    let period: FinancialDateRange
     let week: FinancialDateRange?
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     @State private var expanded = false
 
@@ -129,7 +130,7 @@ struct MacCategoryBlock: View {
                 let value = values[index]
                 Button {
                     expanded = false
-                    showRecords(value.eventIDs)
+                    showRecords(value.eventIDs, name: value.macName, period: period)
                 } label: {
                     HStack {
                         Circle().fill(Lumen.category(value.color)).frame(width: 8, height: 8).accessibilityHidden(true)

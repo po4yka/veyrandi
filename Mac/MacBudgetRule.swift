@@ -52,7 +52,9 @@ struct MacCashRuleFields: View {
                     Text(verbatim: option.name).tag(Optional(option.id))
                 }
             }
-            if rule.category == nil { TextField("New category", text: $rule.name) }
+            if rule.category == nil {
+                TextField("New category", text: $rule.name).accessibilityIdentifier("newCategory")
+            }
             Picker("Contribution plan", selection: $rule.value.kind) {
                 Text("Manual").tag(NativeCashBudgetRule.Kind.manual)
                 Text("Top up").tag(NativeCashBudgetRule.Kind.refill)

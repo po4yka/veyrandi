@@ -111,6 +111,17 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **WHEN** a person transfers EUR 40.00 from one EUR account to another
 - **THEN** the first balance goes down by EUR 40.00, the second goes up by EUR 40.00, and the total of both stays the same
 
+#### Scenario: Save with Return
+
+- **WHEN** a person types the digits of an amount one at a time and presses Return
+- **THEN** the app saves the amount that the field shows, for a new record and for an edit
+- **AND** each other form that Return confirms reads its fields when the person presses the key
+
+#### Scenario: Normal save
+
+- **WHEN** a save is in progress and its outcome is not yet known
+- **THEN** the form keeps Save and shows no command to check or retry an earlier save
+
 #### Scenario: Save and start the next record
 
 - **WHEN** a person types a valid expense and presses Command-Return
@@ -158,6 +169,17 @@ Transactions SHALL show records in a table with at least a date, a payee or note
 - **WHEN** the person opens the inspector or changes the width
 - **THEN** the date control still shows all dates, the selected month, or the dates of the selected week
 - **AND** a change in width alone does not change the totals or the selection
+
+#### Scenario: Open the records of a category
+
+- **WHEN** a person opens a set of records from a report, such as a category, a day, a place, or a trip
+- **THEN** Transactions shows the name of the set, or Selected records, with its dates when the report has them, in place of All dates
+- **AND** the name goes away with Show all records, and hidden amounts hide the name
+
+#### Scenario: Amount column
+
+- **WHEN** a person sorts by another column, or the inspector opens or closes
+- **THEN** the columns fit the width of the table and Amount stays visible
 
 #### Scenario: Search with amounts hidden
 
@@ -397,6 +419,11 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** the section names and Create cannot fit on one line
 - **THEN** the section picker becomes a menu and Create keeps its full label
 
+#### Scenario: Change the plan section
+
+- **WHEN** a person changes between Payments and income, Budgets, and the other sections
+- **THEN** each column has the header of its data, and the columns keep one order
+
 #### Scenario: Inspect a plan with accessibility enabled
 
 - **WHEN** a person selects a payment, budget, goal, schedule or subscription
@@ -431,6 +458,14 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person adds two category limits of 23 and 16 and saves the review
 - **THEN** the total limit is 39, the two envelopes are visible in the selected period, and a limit move keeps the same total
 
+#### Scenario: Cash cannot be reserved
+
+- **WHEN** an account in another currency holds money, an opening balance is missing, or the account of a reserve is archived
+- **THEN** the inspector names the reason, and the commands that reserve, use, or move cash are not available
+- **AND** Release is available only for a protected reserve, because the engine accepts only a confirmed release
+- **AND** an amount above the available cash gets its own message
+- **AND** the review has Back, and only the command that opens the budget form has the name Edit
+
 #### Scenario: Reserve cash for budget periods
 
 - **WHEN** a person assigns available cash, links it to a matching expense, moves it to another period, or releases it
@@ -455,6 +490,11 @@ The Mac app SHALL accept receipt images, PDF and text documents in the book wind
 
 - **WHEN** a person drops an image on the entry form, selects the receipt area and starts recognition
 - **THEN** the review shows the image, recognized text and editable candidates without changing the book or replacing the open draft
+
+#### Scenario: Close a review with recognized records
+
+- **WHEN** a person presses Done or Escape while the review holds records that are not saved
+- **THEN** the app asks Discard or Keep editing, and Keep editing returns to the same records
 
 #### Scenario: Pay or plan a bill
 

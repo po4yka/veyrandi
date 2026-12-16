@@ -166,7 +166,7 @@ private struct MacAnalysisWorkspace: View {
                 TextField("Ask a question", text: $question, axis: .vertical).lineLimit(1...5)
                     .textFieldStyle(.roundedBorder).disabled(locked)
                 Button("Send", action: send).keyboardShortcut(.return, modifiers: .command)
-                    .disabled(!canSend).accessibilityIdentifier("sendAnalysis")
+                    .disabled(!canSend).accessibilityIdentifier("sendAnalysis").id(request)
             }
         }
     }

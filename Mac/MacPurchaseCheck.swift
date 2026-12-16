@@ -61,6 +61,7 @@ struct MacPurchaseCheck: View {
                 if planSaved { Text("Installment plan saved") }
                 Button("Check a purchase") { Task { await check() } }
                     .disabled(input == nil).keyboardShortcut(.defaultAction).accessibilityIdentifier("purchaseCheck")
+                    .id(context.read.basis)
                 if failed { Text("Check the fields and the latest changes to this book.") }
             }.formStyle(.grouped).frame(minWidth: 310)
             resultPanel

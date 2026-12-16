@@ -27,7 +27,7 @@ struct MacCalendarGrid: View {
     let month: Month
     let request: MacReport.Request
     @Binding var selected: FinancialDate?
-    let openRecords: ([EntityID<LedgerEvent>]) -> Void
+    let openRecords: MacShowRecords
     let openPlan: (NativePlannedItem.Source) -> Void
     @Environment(\.locale) private var locale
 
@@ -105,7 +105,7 @@ struct MacCalendarGrid: View {
             if item.eventIDs.isEmpty {
                 Text("No transactions").foregroundStyle(.secondary)
             } else {
-                Button("Show transactions") { openRecords(item.eventIDs) }
+                Button("Show transactions") { openRecords(item.eventIDs, day: date) }
                     .accessibilityIdentifier("openDayRecords")
             }
             Divider()

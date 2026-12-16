@@ -16,7 +16,7 @@ struct MacOverview: View {
     @Binding var showingHistory: Bool
     @Binding var page: MacPage
     let account: (MacReport.Balance) -> Void
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Binding var reportMonth: Int
     let showWeek: (NativeOverviewWeek) -> Void
     @Environment(\.amountsHidden) private var hidden
@@ -104,8 +104,12 @@ struct MacOverview: View {
         case .accounts: accounts
         case .week: weekly
         case .topSpending:
-            MacCategoryBlock(values: snapshot.week.categories, week: snapshot.week.period, showRecords: showRecords)
-        case .categories: MacCategoryBlock(values: snapshot.categories, week: nil, showRecords: showRecords)
+            MacCategoryBlock(
+                values: snapshot.week.categories, period: snapshot.week.period, week: snapshot.week.period,
+                showRecords: showRecords)
+        case .categories:
+            MacCategoryBlock(
+                values: snapshot.categories, period: snapshot.query.period, week: nil, showRecords: showRecords)
         default: capitalCard(kind)
         }
     }
@@ -193,7 +197,9 @@ struct MacOverview: View {
                 } else {
                     ForEach(active, id: \.id) { trip in
                         Button {
-                            showRecords(trip.linkedEventIDs.map { EntityID<LedgerEvent>($0) })
+                            showRecords(
+                                trip.linkedEventIDs.map { EntityID<LedgerEvent>($0) },
+                                name: Text(verbatim: trip.definition.name))
                         } label: {
                             LabeledContent {
                                 LumenMoneyText(money: trip.definition.budget, size: .row)
@@ -277,7 +283,7 @@ extension MacOverview {
     private var upcoming: some View {
         MacUpcomingBlock(report: report) { item in
             if let event = item.eventID {
-                showRecords([event])
+                showRecords([event], day: item.date)
             } else {
                 reportMonth = item.date.year * 100 + item.date.month
                 planning(item.kind == .subscription ? .subscription : .payment)()
