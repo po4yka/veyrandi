@@ -18,7 +18,7 @@ public struct NativeAgentRefusal: Error, Hashable, Sendable {
     public let reason: String
     public init(reason: String) { self.reason = reason }
 
-    var message: String {
+    public var message: String {
         let renew = "Make a new token in Agent access in Veyrandi and connect this client again."
         return switch reason {
         case "token-absent": "This connection has no Veyrandi token. \(renew)"

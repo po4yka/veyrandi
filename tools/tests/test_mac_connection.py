@@ -52,6 +52,7 @@ class MacConnectionTests(unittest.TestCase):
                     )
                     self.assertNotEqual(refused.returncode, 0)
                     self.assertEqual(refused.stdout, "")
+                    self.assertIn("Nothing was changed.", refused.stderr)
                     self.assertEqual(calls.read_text(), recorded)
 
     def test_claude_replacement_preserves_the_previous_registration_on_failure(self):
@@ -110,5 +111,7 @@ esac
                     self.assertNotIn("sample-input", reply.stdout + reply.stderr + (root / "calls").read_text())
                     if failure == "both":
                         self.assertIn("Could not restore", reply.stderr)
+                        self.assertNotIn("was restored", reply.stderr)
                     else:
                         self.assertEqual(registration.read_text().strip(), current if failure == "none" else previous)
+                        self.assertEqual("was restored" in reply.stderr, failure == "add")

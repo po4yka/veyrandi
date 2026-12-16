@@ -326,6 +326,25 @@ The write tools SHALL add records, change named fields of records, move records 
 
 The apply tool SHALL accept the operations that save or reorder an entity. It SHALL reject an operation that only a review flow of the app can make, a trash or restore operation, and one side of a transfer between two books. A rejection SHALL name the operation kind.
 
+For a grant that can write, the list tool SHALL return an example for each kind that apply can add without a review flow of the app or a calculation of the app. The example SHALL be a complete operation for apply with new identifiers for this book, and the reply SHALL give the values of the fields with a fixed set that the example shows as the type, kind, direction, or mode of the entity. A reference to an entity that the example does not make SHALL hold a new identifier, which the agent replaces. The repeating payment example SHALL need an active account unit. When the example cannot be made, the list SHALL return its items without an example. When a value does not have the canonical form, the error SHALL name the field and the list kind that returns the example.
+
+#### Scenario: Add the first debt
+
+- **WHEN** an agent sends a debt in a form that it guessed, to a book with no debt
+- **THEN** the tool returns an invalid error that names the field and the list kind debts
+- **AND** the list of debts returns no items and a complete example operation
+- **AND** apply accepts the example with a new name and principal
+
+#### Scenario: Two entities from examples
+
+- **WHEN** an agent calls list two times and adds one debt from each example
+- **THEN** the book holds two debts with different identifiers
+
+#### Scenario: Example with a read grant
+
+- **WHEN** an agent with a read grant lists the debts
+- **THEN** the reply holds no example
+
 #### Scenario: Save a category and a tag
 
 - **WHEN** an agent with an edit grant applies one category operation and one tag operation in the canonical form
@@ -773,6 +792,12 @@ The Mac connection command SHALL send the token through standard input to Veyran
 - **THEN** the command registers the Mac host with the grant identifier
 - **AND** the token is absent from the client arguments and configuration
 - **AND** the host refuses later requests after the grant ends
+
+#### Scenario: The connection command cannot register
+
+- **WHEN** the token is empty, unknown, expired, or revoked, or the Keychain refuses it, such as for a build without a developer signature
+- **THEN** the command states the cause and the next step, reports failure, and does not change the client
+- **AND** the output does not hold the token
 
 #### Scenario: Reconnect Claude Code
 

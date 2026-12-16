@@ -38,13 +38,28 @@ public enum NativeAgentReadTools {
         NativeAgentTool(
             name: "list", title: "List entities",
             summary: "All entities of one kind in the canonical form, with identifier and revision. "
+                + "With a grant that can write, example is an operation for apply that adds an entity of this "
+                + "kind, and choices gives the values that a field accepts. "
                 + "The kind trash returns the trash groups. Records come from search_records.",
             level: .read, effect: .read, input: NativeAgentReadSchemas.kindInput(listKinds, id: false),
             output: NativeAgentReadSchemas.listOutput
-        ) { (arguments, _) async throws(NativeAgentToolError) in
+        ) { (arguments, level) async throws(NativeAgentToolError) in
             let kind = try kind(arguments, among: listKinds)
-            let items = try kind.entries(in: await book.read().ledger)
-            return ["kind": .string(kind.name), "items": .array(items.map(\.value))]
+            let read = try await book.read()
+            let items = try kind.entries(in: read.ledger)
+            var reply: [String: NativeAgentJSON] = [
+                "kind": .string(kind.name), "items": .array(items.map(\.value)),
+            ]
+            guard .propose <= level else { return .object(reply) }
+            do {
+                reply["example"] = try NativeAgentExample(
+                    read: read, device: book.device, today: book.day(), instant: book.now()
+                ).operation(for: kind.name)
+            } catch {
+                NativeFailureLog.record("Agent entity example", error)
+            }
+            if reply["example"] != nil { reply["choices"] = NativeAgentExample.choices[kind.name] }
+            return .object(reply)
         }
     }
 

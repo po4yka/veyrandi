@@ -129,6 +129,16 @@ public enum NativeAgentGuidance {
 
             - update_records sets the category, the tags, or the account unit on many records. apply changes \
             the other fields of a record and the other entities, in the form that get and list return.
+            - To add an entity, such as a debt, a budget, or an account, call list for its kind. The example \
+            in the reply is a complete operation for apply with new identifiers. Change its names, amounts, \
+            currencies, and dates, and keep its identifiers and metadata. choices gives the values that a \
+            field accepts. Call list again for a second entity of the same kind.
+            - Send entities that need each other in one call of apply. A new account needs the operations \
+            account, unit, and opening. A new goal needs the operations fundingTarget and goal. Put the id of \
+            the first entity in the reference of the next one.
+            - The example of a unit, an opening, a holding, or a goal refers to an entity that the book does \
+            not hold. Put the id of its account, unit, asset, or target there. A repeating payment has an \
+            example only when the book has an account.
             - trash_records moves records to the trash and returns trashGroup. restore with that trashGroup \
             returns them with their values. Move to the trash only a record that you added in this task or \
             that the person told you to remove. Ask the person about each other record that looks wrong.
