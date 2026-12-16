@@ -119,13 +119,13 @@
             if textSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) {
                     name
-                    amount
+                    amount.fittedFigure()
                 }
             } else {
                 HStack(alignment: .firstTextBaseline) {
                     name
                     Spacer()
-                    amount
+                    amount.fixedSize(horizontal: true, vertical: true)
                 }
             }
         }
@@ -153,6 +153,12 @@
         }
     }
 
+    private struct NativeCalendarDayTileStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+        }
+    }
+
     struct NativeCalendarDayTile: View {
         let day: NativePlannedDay
         let today: FinancialDate
@@ -174,7 +180,7 @@
                     gridLabel
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(NativeCalendarDayTileStyle())
             .disabled(isDisabled)
             .accessibilityLabel(
                 Text(
@@ -201,7 +207,10 @@
                 Spacer(minLength: 0)
                 if isSelected { Image(systemName: "checkmark") }
             }
-            .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .foregroundStyle(
+                isToday
+                    ? AnyShapeStyle(.tint) : isDisabled ? AnyShapeStyle(Lumen.secondaryInk) : AnyShapeStyle(.primary)
+            )
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(.rect)
         }
@@ -247,7 +256,7 @@
                 .foregroundStyle(
                     isToday
                         ? AnyShapeStyle(.background)
-                        : isDisabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Lumen.secondaryInk)
+                        : AnyShapeStyle(Lumen.secondaryInk)
                 )
                 .padding(.horizontal, isToday ? 4 : 0)
                 .background { if isToday { Capsule().fill(.tint) } }

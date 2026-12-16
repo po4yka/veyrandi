@@ -290,7 +290,8 @@ records and indicate missing or stale valuation/rate inputs.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
   the month grid. At accessibility sizes, show the seven dates as rows below the
   week controls. Selecting a day scrolls the list. Scrolling leaves the selection
-  unchanged. In the agenda, show a day total only for multiple payments. Keep
+  unchanged. A past day with no item has no tile fill and no action; its number
+  keeps the secondary ink. In the agenda, show a day total only for multiple payments. Keep
   the total in the month grid list.
 - **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
   runway: fourteen day tiles from today under the weekday initials, above its

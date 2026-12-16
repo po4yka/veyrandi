@@ -1693,8 +1693,10 @@ The app SHALL conceal private names and notes in hidden widgets and account sele
 
 ### Requirement: Populated chooser has a stable readable presentation
 
-The native Add chooser SHALL present its financial content over an opaque
-semantic sheet background. Its ordinary-size initial presentation SHALL remain
+The native Add chooser SHALL present its financial content over the system sheet
+glass. In dark appearance, a translucent layer of the page color SHALL cover the
+sheet ground, so that each text has a contrast of at least 4.5:1 at each
+height of the sheet with the default accessibility settings. Its ordinary-size initial presentation SHALL remain
 medium, with native expansion to large. It SHALL prioritize native content
 scrolling within the medium presentation and retain grabber expansion to large.
 It SHALL retain recent records, their complete accessible descriptions, Manual
