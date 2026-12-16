@@ -39,8 +39,7 @@ public enum NativeCaptureParser {
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
         switch input.source {
         case .text, .voice: parseSentences(input)
-        case .receipt: parseDocument(input)
-        case .document: statementRows(input) ?? parseDocument(input)
+        case .receipt, .document: statementRows(input) ?? parseDocument(input)
         }
     }
 

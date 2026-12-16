@@ -111,19 +111,36 @@
             guard let document = try await request.perform(on: image, orientation: nil).first?.document else {
                 return ""
             }
-            let lines = document.text.lines.map { (text: $0.transcript, box: $0.boundingBox.cgRect) }
+            let lines = document.text.lines
+            let widest = lines.sorted { $0.topRight.x - $0.topLeft.x > $1.topRight.x - $1.topLeft.x }.prefix(3)
+            let slopes = widest.compactMap { line -> CGFloat? in
+                let width = line.topRight.x - line.topLeft.x
+                let slope = width > 0 ? (line.topRight.y - line.topLeft.y) / width : 0
+                return abs(slope) < 0.15 ? slope : nil
+            }
+            let readings = ([0] + slopes).map { rows(lines, slope: $0) }
+            return (readings.min { $0.count < $1.count } ?? []).joined(separator: "\n")
+        }
+
+        private static func rows(_ lines: [RecognizedTextObservation], slope: CGFloat) -> [String] {
+            let level = lines.map { line in
+                (
+                    text: line.transcript, x: line.topLeft.x,
+                    midY: (line.topLeft.y + line.bottomLeft.y) / 2 - slope * line.topLeft.x,
+                    height: abs(line.topLeft.y - line.bottomLeft.y)
+                )
+            }
             var rows: [(midY: CGFloat, height: CGFloat, parts: [(x: CGFloat, text: String)])] = []
-            for line in lines.sorted(by: { $0.box.midY > $1.box.midY }) {
+            for line in level.sorted(by: { $0.midY > $1.midY }) {
                 if let index = rows.lastIndex(where: {
-                    abs($0.midY - line.box.midY) < max($0.height, line.box.height) / 2
+                    abs($0.midY - line.midY) < max($0.height, line.height) / 2
                 }) {
-                    rows[index].parts.append((line.box.minX, line.text))
+                    rows[index].parts.append((line.x, line.text))
                 } else {
-                    rows.append((line.box.midY, line.box.height, [(line.box.minX, line.text)]))
+                    rows.append((line.midY, line.height, [(line.x, line.text)]))
                 }
             }
             return rows.map { row in row.parts.sorted { $0.x < $1.x }.map(\.text).joined(separator: " ") }
-                .joined(separator: "\n")
         }
 
         private static func downscaled(_ data: Data, maxPixelSize: Int = 3_000) -> CGImage? {

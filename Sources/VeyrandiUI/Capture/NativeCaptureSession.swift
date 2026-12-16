@@ -24,6 +24,7 @@ public final class NativeCaptureSession {
     public internal(set) var failure: Failure?
     public private(set) var cards: [NativeCaptureCard] = []
     public private(set) var notUnderstood: [String] = []
+    var unreadPages: [String] = []
     public internal(set) var savedCount = 0
     public internal(set) var savedPlanCount = 0
     public internal(set) var savedRecords: [NativeCaptureSavedRecord] = []
@@ -220,8 +221,7 @@ extension NativeCaptureSession {
 
     public func editInput() {
         cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]; plans = [:]
-        duplicates = [:]; keptDuplicates = []
-        imageNotKept = false; tripLinkPending = false
+        duplicates = [:]; keptDuplicates = []; imageNotKept = false; tripLinkPending = false
     }
 
     public func remove(_ card: NativeCaptureCard) {

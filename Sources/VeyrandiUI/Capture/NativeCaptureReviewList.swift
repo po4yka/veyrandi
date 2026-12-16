@@ -32,6 +32,12 @@
                         tint: ShellTint.color(for: palette))
                 }
                 if !session.notUnderstood.isEmpty { notUnderstood }
+                if !session.unreadPages.isEmpty {
+                    Section {
+                        ForEach(session.unreadPages, id: \.self) { Text(verbatim: $0) }
+                    }
+                    .accessibilityIdentifier("native.capture.unreadPages")
+                }
                 Section {
                     if session.source == .text || session.source == .voice {
                         Button {
@@ -122,7 +128,7 @@
                         .accessibilityIdentifier("native.capture.account.needed")
                 }
                 if session.keepsImage {
-                    Text.shell("The image stays on this device as an attachment of the saved record.")
+                    Text.shell("The image stays on this device. Each saved record gets it as an attachment.")
                 }
             }
         }

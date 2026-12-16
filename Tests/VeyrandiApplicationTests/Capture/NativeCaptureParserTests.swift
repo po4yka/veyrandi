@@ -250,7 +250,6 @@ struct NativeCaptureDocumentParserTests {
     @Test func aDocumentWithOneDatedRowStaysOneDraft() throws {
         let text = "Shop\n20.09.2026 Bread 3.10\nTotal 3.10"
         #expect(NativeCaptureParser.parse(try input(text, .document)).items.count == 1)
-        let receipt = "20.09.2026 Bread 3.10\n21.09.2026 Milk 2.49"
-        #expect(NativeCaptureParser.parse(try input(receipt, .receipt)).items.count == 1, "A receipt is one record")
+        #expect(NativeCaptureParser.parse(try input(text, .receipt)).items.count == 1)
     }
 }
