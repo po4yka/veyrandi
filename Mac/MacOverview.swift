@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacOverview: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     @Binding var planKind: MacPlanKind
     let capitalSelection: MacCapitalSelection
@@ -16,12 +17,17 @@ struct MacOverview: View {
     @Binding var page: MacPage
     let account: (MacReport.Balance) -> Void
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    @Binding var reportMonth: Int
+    let showWeek: (NativeOverviewWeek) -> Void
     @Environment(\.amountsHidden) private var hidden
     private var snapshot: NativeOverviewSnapshot { report.snapshot }
     private var capital: NativeOverviewCapital { snapshot.capital }
 
     private var visible: [DashboardBlock] {
         let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
+        if entries == NativeOverviewState.defaultBlocks, !hidden {
+            return defaults(entries)
+        }
         return entries.filter { block in
             guard !block.hidden else { return false }
             switch block.kind {
@@ -29,6 +35,31 @@ struct MacOverview: View {
             case .goals: return snapshot.firstGoal != nil
             default: return block.kind.macTitle != nil
             }
+        }
+    }
+
+    private func defaults(_ entries: [DashboardBlock]) -> [DashboardBlock] {
+        let multiple = capital.assets.count > 1 || !capital.liabilities.isEmpty
+        let sparse = report.sparse || report.future
+        var blocks = entries.filter { includes($0, sparse: sparse, multiple: multiple) }
+        if sparse, let index = blocks.firstIndex(where: { $0.kind == .accounts }) {
+            let accounts = blocks.remove(at: index)
+            blocks.insert(accounts, at: empty ? 0 : 1)
+        }
+        return blocks
+    }
+
+    private func includes(_ block: DashboardBlock, sparse: Bool, multiple: Bool) -> Bool {
+        switch block.kind {
+        case .week: return !sparse && snapshot.week.days.contains { !$0.eventIDs.isEmpty }
+        case .topSpending: return !sparse && snapshot.week.categories.count > 1
+        case .categories: return !report.future && snapshot.categories.count > 1
+        case .netWorth: return multiple && !empty
+        case .assets: return capital.assets.count > 1 && !empty
+        case .liabilities: return !capital.liabilities.isEmpty && !empty
+        case .goals: return snapshot.firstGoal != nil
+        case .insights: return !report.future
+        default: return true
         }
     }
 
@@ -41,7 +72,7 @@ struct MacOverview: View {
             if ledger.dashboardFailed {
                 Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
             }
-        }.navigationTitle("Overview")
+        }.navigationTitle(String(localized: LocalizedStringResource("Overview", locale: locale)))
             .task(id: report.request.today) {
                 guard ledger.isPersonalBook else { return }
                 await display.refresh(root: ledger.store?.root)
@@ -72,8 +103,9 @@ struct MacOverview: View {
         case .insights: MacWorkInsight(ledger: ledger, report: report)
         case .accounts: accounts
         case .week: weekly
-        case .topSpending: if !empty { categories(snapshot.week.categories, title: "Top spending") }
-        case .categories: if !empty { categories(report.categories, title: "Categories") }
+        case .topSpending:
+            MacCategoryBlock(values: snapshot.week.categories, week: snapshot.week.period, showRecords: showRecords)
+        case .categories: MacCategoryBlock(values: snapshot.categories, week: nil, showRecords: showRecords)
         default: capitalCard(kind)
         }
     }
@@ -94,17 +126,8 @@ struct MacOverview: View {
             if !empty || kind == .capital {
                 MacCapitalTrend(capital: capital, display: ledger.display, chart: capitalSelection)
             }
-        case .liabilities:
-            if !empty {
-                positions(
-                    capital.liabilities, title: "Liabilities", amount: capital.liabilityTotal,
-                    estimated: capital.estimates.liabilities)
-            }
-        case .assets:
-            if !empty {
-                positions(
-                    capital.assets, title: "Assets", amount: capital.assetTotal, estimated: capital.estimates.assets)
-            }
+        case .liabilities, .assets:
+            MacPositionBlock(report: report, liabilities: kind == .liabilities, selection: capitalSelection)
         case .debt: debts
         case .context: trips
         default: planningCard(kind)
@@ -186,12 +209,9 @@ struct MacOverview: View {
 }
 
 extension MacOverview {
-    private func navigate(_ page: MacPage) -> () -> Void {
-        { self.page = page }
-    }
-
     private var accounts: some View {
         MacBlock("Accounts", action: position(.accounts)) {
+            MacFinancialDateText(day: report.request.today).foregroundStyle(.secondary)
             ForEach(report.balances) { balance in
                 HStack {
                     Button {
@@ -218,79 +238,21 @@ extension MacOverview {
     }
 
     private var week: some View {
-        MacBlock("Week", action: navigate(.analytics)) {
-            MacFinancialDateText(day: snapshot.week.period.start)
-                .foregroundStyle(.secondary)
-            LumenMoneyText(
-                money: snapshot.week.total?.quantizedMoney?.money,
-                estimated: snapshot.week.estimates.current)
-            if let prior = snapshot.week.previousTotal {
-                LabeledContent("Previous week") {
-                    LumenMoneyText(
-                        money: prior.quantizedMoney?.money, size: .row,
-                        estimated: snapshot.week.estimates.previous)
-                }
-            }
-            if let delta = snapshot.week.change {
-                LabeledContent("Change") {
-                    LumenMoneyText(
-                        money: delta.quantizedMoney?.money, size: .row, signed: true,
-                        estimated: snapshot.week.estimates.change)
-                }
-            }
-        }
-    }
-
-    private func categories(_ values: [NativeOverviewCategory], title: LocalizedStringKey) -> some View {
-        MacBlock(title) {
-            if hidden {
-                Text("Amounts hidden")
-            } else if values.isEmpty {
-                Text("No spending").foregroundStyle(.secondary)
+        let week = snapshot.week
+        return MacBlock("Week", action: hidden ? nil : { showWeek(week) }) {
+            MacPeriodText(period: week.period).foregroundStyle(.secondary)
+            if report.future {
+                Text("This month hasn’t started yet.")
             } else {
-                ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                    Button {
-                        showRecords(value.eventIDs)
-                    } label: {
-                        VStack(spacing: 4) {
-                            HStack {
-                                if value.isOther {
-                                    Text("Other")
-                                } else if let name = value.name {
-                                    Text(verbatim: name)
-                                } else {
-                                    Text("Uncategorized")
-                                }
-                                Spacer()
-                                if let percent = value.compactPercent {
-                                    Text(percent.decimalValue / 100, format: .percent).foregroundStyle(.secondary)
-                                }
-                                LumenMoneyText(
-                                    money: value.complete ? value.amount.quantizedMoney?.money : nil,
-                                    size: .row, estimated: value.isEstimated)
-                            }
-                            if let percent = value.percent {
-                                ProgressView(value: percent.doubleApproximation, total: 100)
-                                    .accessibilityHidden(true)
-                            }
-                        }.contentShape(.rect)
-                    }.buttonStyle(.plain).disabled(value.eventIDs.isEmpty)
-                }
-            }
-        }
-    }
-
-    private func positions(
-        _ items: [NativeOverviewPosition], title: LocalizedStringKey, amount: Money?, estimated: Bool
-    ) -> some View {
-        MacBlock(title, action: navigate(.capital)) {
-            LumenMoneyText(money: amount, estimated: estimated)
-            if !hidden {
-                ForEach(items.prefix(4), id: \.id) { item in
-                    LabeledContent {
-                        LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated)
-                    } label: {
-                        Text(verbatim: item.name)
+                LumenMoneyText(money: week.total?.quantizedMoney?.money, estimated: week.estimates.current)
+                if !hidden {
+                    MacWeekDays(week: week, showRecords: showRecords)
+                    if let delta = week.change {
+                        LabeledContent("Change from last week") {
+                            LumenMoneyText(
+                                money: delta.quantizedMoney?.money, size: .row, signed: true,
+                                estimated: week.estimates.change)
+                        }
                     }
                 }
             }
@@ -313,16 +275,12 @@ extension MacOverview {
     }
 
     private var upcoming: some View {
-        MacBlock("Upcoming payments", action: planning(.payment)) {
-            ForEach(snapshot.upcoming, id: \.id) { item in
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: item.title)
-                        MacFinancialDateText(day: item.date).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated)
-                }
+        MacUpcomingBlock(report: report) { item in
+            if let event = item.eventID {
+                showRecords([event])
+            } else {
+                reportMonth = item.date.year * 100 + item.date.month
+                planning(item.kind == .subscription ? .subscription : .payment)()
             }
         }
     }

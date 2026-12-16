@@ -85,7 +85,7 @@ struct MacCatalog: View {
                 TableColumn("Status") { item in
                     Text(item.archived ? LocalizedStringKey("Archived") : "Active")
                 }.width(90)
-            }
+            }.alternatingRowBackgrounds(.disabled)
             Button("Create", systemImage: "plus") {
                 editing = Editing(source: read, item: newItem())
             }.disabled(!ledger.canSave)
@@ -127,7 +127,7 @@ struct MacCatalog: View {
                                 HStack {
                                     Text(
                                         verbatim: operation.event.content.note
-                                            ?? MacTransaction.name(operation.kind.purpose))
+                                            ?? MacTransaction.name(operation.kind.purpose, locale: locale))
                                     Spacer()
                                     LumenMoneyText(money: operation.amount, size: .row)
                                 }
@@ -182,7 +182,7 @@ struct MacCatalog: View {
                     case .account(let ref): book.accounts.first { $0.id == ref.id }?.name ?? ""
                     case .textContains(let text): text
                     case .currency(let currency): currency.code
-                    case .purpose(let purpose): MacTransaction.name(purpose)
+                    case .purpose(let purpose): MacTransaction.name(purpose, locale: locale)
                     }
                 }.joined(separator: " · ")
                 return Item(

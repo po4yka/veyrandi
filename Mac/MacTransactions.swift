@@ -17,6 +17,8 @@ struct MacTransactions: View {
     @SceneStorage("transactionColumns") private var columns: TableColumnCustomization<MacTransaction>
     @Binding var monthKey: Int
     @Binding var visible: MacRecordHistory.IDs
+    let searching: Bool
+    @State private var compact = false
     @State private var failed = false
 
     private struct Request: Hashable {
@@ -61,7 +63,12 @@ struct MacTransactions: View {
         .onChange(of: query.day) { _, _ in
             updateSelection(results)
         }
-        .navigationTitle("Transactions")
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width < 530
+        } action: {
+            compact = $0
+        }
+        .navigationTitle(String(localized: LocalizedStringResource("Transactions", locale: locale)))
     }
 
     private func updateSelection(_ result: NativeTransactionResults?) {
@@ -86,7 +93,10 @@ struct MacTransactions: View {
             if let month {
                 dateControls(month)
             }
-            if query.eventIDs != nil {
+            if hidden && (searching || !query.text.isEmpty) {
+                Text("Amount search is off while amounts are hidden.").foregroundStyle(.secondary)
+            }
+            if query.eventIDs != nil && results?.days.isEmpty == false {
                 Button("Show all records") {
                     query = .init(); monthKey = 0
                 }
@@ -95,9 +105,16 @@ struct MacTransactions: View {
                 let days = visibleDays(results)
                 HStack {
                     totals(query.day == nil ? results.totals : days.first?.totals ?? results.totals)
-                    LabeledContent("Records", value: days.reduce(0) { $0 + $1.records.count }.formatted()).fixedSize()
+                    let count = days.reduce(0) { $0 + $1.records.count }
+                    if compact {
+                        Label(count.formatted(), systemImage: "list.bullet")
+                            .foregroundStyle(.secondary).accessibilityLabel("Records").accessibilityValue(
+                                Text(count, format: .number))
+                    } else {
+                        LabeledContent("Records", value: count.formatted()).fixedSize()
+                    }
                 }
-                if !hidden, let month,
+                if !hidden, query.start == nil, let month,
                     monthKey != 0 || results.days.allSatisfy({ NativeStoryMonth(containing: $0.date) == month })
                 {
                     MacDayLine(month: month, results: results, selection: $query.day)
@@ -106,15 +123,7 @@ struct MacTransactions: View {
             } else if failed {
                 ContentUnavailableView("Transactions unavailable", systemImage: "exclamationmark.triangle")
             } else if results != nil {
-                ContentUnavailableView {
-                    Label("No transactions", systemImage: "list.bullet")
-                } actions: {
-                    if monthKey != 0 || !query.text.isEmpty || !query.appliedFilters(amountsHidden: hidden).isEmpty {
-                        Button("Clear filters") {
-                            query = .init(); monthKey = 0
-                        }
-                    }
-                }
+                noResults
             } else {
                 ProgressView("Loading transactions")
             }
@@ -123,38 +132,86 @@ struct MacTransactions: View {
 }
 
 extension MacTransactions {
-    private func dateControls(_ month: NativeStoryMonth) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack {
-                MacMonthPicker(month: month, key: $monthKey, day: $query.day)
-                Toggle(
-                    "All dates",
-                    isOn: Binding(
-                        get: { monthKey == 0 },
-                        set: { all in
-                            monthKey = all ? 0 : month.year * 100 + month.month
-                            query.day = nil
-                        }))
-                Spacer()
-                filters
+    private var noResults: some View {
+        ContentUnavailableView {
+            if filtered {
+                Label("No matching records", systemImage: "magnifyingglass")
+            } else if monthKey != 0 {
+                Label("No records this month", systemImage: "calendar")
+            } else {
+                Label("No transactions", systemImage: "list.bullet")
             }
-            VStack(alignment: .leading) {
-                MacMonthPicker(month: month, key: $monthKey, day: $query.day)
-                filters
+        } actions: {
+            if monthKey != 0 || filtered {
+                Button("Clear filters") {
+                    query = .init(); monthKey = 0
+                }
             }
         }
     }
 
-    private var filters: some View {
+    private var filtered: Bool {
+        query.eventIDs != nil || !query.text.isEmpty || !query.appliedFilters(amountsHidden: hidden).isEmpty
+    }
+
+    private func dateControls(_ month: NativeStoryMonth) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                period(month)
+                Spacer()
+                filters(labeled: true).fixedSize()
+            }
+            VStack(alignment: .leading) {
+                period(month)
+                ViewThatFits(in: .horizontal) {
+                    filters(labeled: true).fixedSize()
+                    filters(labeled: false).labelsHidden()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func period(_ month: NativeStoryMonth) -> some View {
+        if let start = query.start, let end = query.end {
+            HStack {
+                MacFinancialDateText(day: start)
+                Text(verbatim: "–")
+                MacFinancialDateText(day: end)
+            }.accessibilityElement(children: .combine)
+        } else {
+            monthScope(month)
+        }
+    }
+
+    private func monthScope(_ month: NativeStoryMonth) -> some View {
+        HStack {
+            Toggle(
+                "All dates",
+                isOn: Binding(
+                    get: { monthKey == 0 },
+                    set: { all in
+                        monthKey = all ? 0 : month.year * 100 + month.month
+                        query.day = nil
+                    })
+            )
+            .accessibilityIdentifier("allDates")
+            if monthKey != 0 {
+                MacMonthPicker(month: month, key: $monthKey, day: $query.day)
+            }
+        }.fixedSize()
+    }
+
+    private func filters(labeled: Bool) -> some View {
         HStack {
             Picker("Record type", selection: $query.purpose) {
-                Text("All").tag(Optional<ComponentPurpose>.none)
+                Text(labeled ? LocalizedStringKey("All") : "All types").tag(Optional<ComponentPurpose>.none)
                 ForEach(ComponentPurpose.allCases, id: \.self) { purpose in
-                    Text(verbatim: MacTransaction.name(purpose)).tag(Optional(purpose))
+                    Text(verbatim: MacTransaction.name(purpose, locale: locale)).tag(Optional(purpose))
                 }
             }.frame(maxWidth: 185)
             Picker("Account", selection: $query.account) {
-                Text("All").tag(Optional<ScopedReference<AccountUnit>>.none)
+                Text(labeled ? LocalizedStringKey("All") : "All accounts").tag(
+                    Optional<ScopedReference<AccountUnit>>.none)
                 let names = MacJournalNames(read.ledger)
                 ForEach(read.ledger.units, id: \.id) { unit in
                     Text(verbatim: (names.accounts[unit.id] ?? "") + " · " + unit.currency.code)
@@ -173,7 +230,7 @@ extension MacTransactions {
 
     private func totals(_ totals: NativeTransactionTotals) -> some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 32) {
+            HStack(spacing: compact ? 12 : 32) {
                 ForEach(totals.lines, id: \.income.currency.code) { line in
                     VStack(alignment: .leading) {
                         Text("Difference").foregroundStyle(.secondary)
@@ -193,11 +250,15 @@ extension MacTransactions {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+}
+
+extension MacTransactions {
     private func cell(_ row: MacTransaction) -> some View {
         HStack {
             NativeEntityMark(identity: row.mark, form: .disc)
             VStack(alignment: .leading) {
                 Text(verbatim: row.title)
+                if compact { Text(verbatim: row.account).foregroundStyle(.secondary) }
                 if !hidden && !row.category.isEmpty {
                     Text(verbatim: row.category).foregroundStyle(.secondary)
                 } else if row.kind != row.title {
@@ -220,7 +281,9 @@ extension MacTransactions {
     private var byDay: Bool { sort.first?.keyPath == \MacTransaction.date }
 
     private var recordHeaderWidth: CGFloat {
-        32 + NSTableHeaderCell(textCell: String(localized: "Record")).attributedStringValue.size().width
+        32
+            + NSTableHeaderCell(textCell: String(localized: LocalizedStringResource("Record", locale: locale)))
+            .attributedStringValue.size().width
     }
 
     @ViewBuilder private var orderButton: some View {
@@ -242,12 +305,16 @@ extension MacTransactions {
     private func table(_ shown: [NativeTransactionDay]) -> some View {
         let names = MacJournalNames(read.ledger)
         let days = sort.first?.order == .forward ? Array(shown.reversed()) : shown
-        let rows = days.map { day in day.records.map { MacTransaction($0, book: read.ledger, names: names) } }
+        let rows = days.map { day in
+            day.records.map { MacTransaction($0, book: read.ledger, names: names, locale: locale) }
+        }
         return Table(of: MacTransaction.self, selection: $selection, sortOrder: $sort, columnCustomization: $columns) {
             TableColumn("Record", value: \.title) { row in
                 cell(row)
-            }.width(min: 160, ideal: 240).customizationID("record")
-            TableColumn("Account", value: \.account).width(min: 72, ideal: 125).customizationID("account")
+            }.width(min: compact ? 110 : 160, ideal: compact ? 132 : 240).customizationID("record")
+            if !compact {
+                TableColumn("Account", value: \.account).width(min: 72, ideal: 125).customizationID("account")
+            }
             if !byDay {
                 TableColumn("Date", value: \.date) { row in MacFinancialDateText(day: row.date) }
                     .width(min: 88, ideal: 115).customizationID("date")
@@ -283,29 +350,5 @@ extension MacTransactions {
         }
         .macVeil(padding: 8)
         .modifier(MacTableCommands(read: read, selection: $selection, editable: editable, edit: edit))
-    }
-}
-
-private struct MacTableCommands: ViewModifier {
-    let read: FinancialEngineRead
-    @Binding var selection: Set<EntityID<LedgerEvent>>
-    let editable: Bool
-    let edit: (LedgerEvent) -> Void
-
-    func body(content: Content) -> some View {
-        content
-            .contextMenu(forSelectionType: EntityID<LedgerEvent>.self) { ids in
-                if ids.count == 1, let id = ids.first, let event = read.ledger.event(id: id) {
-                    Button("Edit") {
-                        selection = ids; edit(event)
-                    }.disabled(!editable || !event.isEditableInEntryForm)
-                }
-            } primaryAction: { ids in
-                if editable, ids.count == 1, let id = ids.first, let event = read.ledger.event(id: id),
-                    event.isEditableInEntryForm
-                {
-                    edit(event)
-                }
-            }
     }
 }

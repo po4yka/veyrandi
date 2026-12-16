@@ -32,7 +32,7 @@ struct MacRecordForm: View {
                     } else {
                         Group {
                             if draft.original == nil && draft.planPayment == nil {
-                                Button("Add from receipt, document or text…", systemImage: "doc.text.viewfinder") {
+                                Button("Receipt, document or text…", systemImage: "doc.text.viewfinder") {
                                     capture = MacCaptureStart(file: nil)
                                 }.accessibilityIdentifier("captureEntry")
                             }
@@ -119,7 +119,7 @@ struct MacRecordForm: View {
             TextField("Amount", text: field(\.amountText, draft))
                 .focused($editingAmount).accessibilityIdentifier("amount")
             if !draft.amountText.isEmpty && entry.parsedInputAmount == nil {
-                Text("Enter a positive amount with valid currency precision.").foregroundStyle(.secondary)
+                amountIssue(draft, currency: draft.foreignCurrency ?? source?.currency).foregroundStyle(.secondary)
             }
             account("Account", field(\.source, draft), units).accessibilityIdentifier("recordSource")
             if draft.kind == .transfer {
@@ -134,9 +134,32 @@ struct MacRecordForm: View {
                 currency(draft, source: source)
             }
             DatePicker("Date", selection: date(draft), displayedComponents: .date)
+            openingNotice(draft, source: source)
         } header: {
             Text(draft.original == nil ? LocalizedStringKey("Add record") : "Edit record").font(.body.weight(.medium))
         }
+    }
+
+    @ViewBuilder private func openingNotice(_ draft: NativeEntryDraft, source: AccountUnit?) -> some View {
+        if let source,
+            book.openings.contains(where: {
+                $0.accountUnit.id == source.id && $0.metadata.state.isActive && draft.date < $0.date
+            })
+        {
+            Text("This record predates the account. It appears in reports but won’t change this balance.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func amountIssue(_ draft: NativeEntryDraft, currency: Currency?) -> Text {
+        if entry.inputValue != nil { return Text("Enter an amount greater than zero.") }
+        let separator = Locale(identifier: draft.inputLocaleIdentifier).decimalSeparator ?? "."
+        let parts = draft.amountText.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: separator)
+        if let currency, parts.count == 2, parts[1].count > currency.minorUnits, parts[1].allSatisfy(\.isNumber) {
+            if currency.minorUnits == 0 { return Text("Enter a whole amount in \(currency.code).") }
+            return Text("Use up to \(currency.minorUnits) decimal places for \(currency.code).")
+        }
+        return Text("Check the amount. Use \(separator) as the decimal separator.")
     }
 
     private func date(_ draft: NativeEntryDraft) -> Binding<Date> {

@@ -17,7 +17,9 @@ struct MacLedgerWindow: View {
     @State var planningTool: MacPlanningTool?
     @State var planKind = MacPlanKind.payment
     @State var planID: String?
-    @State var planEdit: FinancialEngineRead?
+    @State var planEdit: MacPlanDraft?
+    @State var planDrafts: [MacPlanDraft.Key: MacPlanDraft] = [:]
+    @State private var columns = NavigationSplitViewVisibility.all
     @State var report: MacReport?
     @State var reportFailed = false
     @SceneStorage("reportMonth") var reportMonth = 0
@@ -31,7 +33,7 @@ struct MacLedgerWindow: View {
     @State var drafts = MacWindowDrafts()
     @Environment(\.locale) var locale
     @Environment(\.amountsHidden) var amountsHidden
-    @FocusState private var searching: Bool
+    @FocusState var searching: Bool
 
     @State var windowID = UUID()
     @Environment(\.openSettings) private var openSettings
@@ -107,6 +109,7 @@ struct MacLedgerWindow: View {
                 analyticsSelection = MacAnalyticsSelection()
                 planID = nil
                 planEdit = nil
+                planDrafts.removeAll()
                 addingAccount = false
                 planningTool = nil
                 report = nil
@@ -305,49 +308,19 @@ extension MacLedgerWindow {
         if let read = ledger.read {
             let book = read.ledger
             withPageSelection(
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $columns) {
                     sidebar(book)
                 } detail: {
-                    VStack(spacing: 0) {
-                        if ledger.bookReadFailed || ledger.entries.unavailable
-                            || (ledger.retentionUnknown && ledger.pendingEntry == nil)
-                        {
-                            HStack {
-                                Text(
-                                    ledger.bookReadFailed || ledger.retentionUnknown
-                                        ? LocalizedStringKey("The book may be out of date.") : "Drafts unavailable")
-                                Button("Retry") {
-                                    Task {
-                                        await ledger.reload(); await ledger.entries.refresh()
-                                    }
-                                }
-                                .disabled(ledger.changingBook)
-                            }.padding()
-                        }
-                        if let pending = ledger.pendingEntry {
-                            MacEntryRecovery(ledger: ledger, entry: pending)
-                        } else if page == .review {
-                            MacAgentReviewView(ledger: ledger).id(book.spaceID)
-                        } else if page == .transactions {
-                            MacTransactions(
-                                read: read, query: $query, selection: $selection,
-                                edit: { begin(.edit($0)) }, editable: canEnter && editor == nil,
-                                monthKey: $transactionsMonth, visible: $visibleRecords
-                            )
-                            .id(read.basis.storeID)
-                            .searchable(text: $query.text, placement: .toolbar)
-                            .searchFocused($searching)
-                        } else {
-                            reportPage(read)
+                    HSplitView {
+                        ledgerPage(read).frame(minWidth: 320)
+                        if inspector {
+                            details(book)
+                                .frame(minWidth: 308, idealWidth: 350, maxWidth: 440, maxHeight: .infinity)
+                                .background { MacLight().ignoresSafeArea() }
                         }
                     }
-                    .background { MacLight(mood: mood).ignoresSafeArea() }
-                    .inspector(isPresented: $inspector) {
-                        details(book)
-                            .inspectorColumnWidth(min: 308, ideal: 350, max: 440)
-                            .background { MacLight().ignoresSafeArea() }
-                    }
-                })
+                }
+                .modifier(MacSidebarLayout(inspector: inspector, columns: $columns)))
         } else if ledger.openFailed {
             ContentUnavailableView {
                 Label("Could not open the book", systemImage: "exclamationmark.triangle")

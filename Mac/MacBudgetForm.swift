@@ -10,19 +10,23 @@ struct MacBudgetForm: View {
     let finish: (Bool) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
-    @State private var name = ""
-    @State private var currency = Currency.eur
-    @State private var start = Date()
-    @State private var end = Date()
-    @State private var frequency = Frequency.months
-    @State private var interval = 1
-    @State private var cash = false
-    @State private var limits = MacBudgetLimits()
-    @State private var reservation = MacBudgetRule()
+    @Bindable var draft: MacPlanDraft
     @State private var review: LedgerCommand?
     @State private var failed = false
-    @State private var loaded = false
-    @State private var unsupported = false
+
+    struct Fields {
+        var name = ""
+        var currency = Currency.eur
+        var start = Date()
+        var end = Date()
+        var frequency = Frequency.months
+        var interval = 1
+        var cash = false
+        var limits = MacBudgetLimits()
+        var reservation = MacBudgetRule()
+        var loaded = false
+        var unsupported = false
+    }
 
     enum Frequency { case single, days, weeks, months, years }
 
@@ -38,27 +42,27 @@ struct MacBudgetForm: View {
         Form {
             if hidden {
                 Text("Show amounts to edit this record.")
-            } else if unsupported {
+            } else if draft.budget.unsupported {
                 Text("This budget is unavailable.")
             } else {
                 Group {
                     Section("Budgets") {
-                        TextField("Name", text: $name).accessibilityIdentifier("planName")
-                        Picker("Budget type", selection: $cash) {
+                        TextField("Name", text: $draft.budget.name).accessibilityIdentifier("planName")
+                        Picker("Budget type", selection: $draft.budget.cash) {
                             Text("Spending limit").tag(false)
-                            Text("Reserve cash").tag(true)
+                            Text("Reserve draft.budget.cash").tag(true)
                         }.disabled(plan != nil)
-                        Picker("Currency", selection: $currency) {
+                        Picker("Currency", selection: $draft.budget.currency) {
                             ForEach(Currency.supportedCodes.compactMap { Currency(isoCode: $0) }, id: \.self) {
                                 Text(verbatim: $0.code).tag($0)
                             }
                         }.disabled(plan != nil)
                     }
                     dates
-                    if cash {
-                        MacCashRuleFields(read: read, rule: $reservation)
+                    if draft.budget.cash {
+                        MacCashRuleFields(read: read, rule: $draft.budget.reservation)
                     } else {
-                        MacLimitFields(read: read, currency: currency, limits: $limits)
+                        MacLimitFields(read: read, currency: draft.budget.currency, limits: $draft.budget.limits)
                     }
                 }.disabled(review != nil)
                 if failed { Text("Check the fields and try again.") }
@@ -66,7 +70,7 @@ struct MacBudgetForm: View {
             }
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)
-        .onAppear { if !loaded { load(); loaded = true } }
+        .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
         .safeAreaInset(edge: .bottom) { actions.padding() }
     }
 
@@ -81,99 +85,107 @@ struct MacBudgetForm: View {
                 Spacer()
                 Button("Review changes") { prepare() }.keyboardShortcut(.defaultAction)
                     .disabled(
-                        hidden || unsupported || name.isEmpty || !ledger.canSave || ledger.read?.basis != read.basis)
+                        hidden || draft.budget.unsupported || draft.budget.name.isEmpty || !ledger.canSave
+                            || ledger.read?.basis != read.basis)
             }
         }
     }
 
     private var dates: some View {
         Section("Schedule") {
-            DatePicker("Start date", selection: $start, displayedComponents: .date)
-            DatePicker("End date", selection: $end, displayedComponents: .date)
-            Picker("Repeat", selection: $frequency) {
+            DatePicker("Start date", selection: $draft.budget.start, displayedComponents: .date)
+            DatePicker("End date", selection: $draft.budget.end, displayedComponents: .date)
+            Picker("Repeat", selection: $draft.budget.frequency) {
                 Text("Once").tag(Frequency.single)
                 Text("Days").tag(Frequency.days)
                 Text("Weeks").tag(Frequency.weeks)
                 Text("Months").tag(Frequency.months)
                 Text("Years").tag(Frequency.years)
             }
-            if frequency != .single {
-                Stepper(value: $interval, in: 1...1000) { LabeledContent("Interval", value: interval.formatted()) }
+            if draft.budget.frequency != .single {
+                Stepper(value: $draft.budget.interval, in: 1...1000) {
+                    LabeledContent("Interval", value: draft.budget.interval.formatted())
+                }
             }
         }
     }
 
     private func cycle(_ first: FinancialDate, _ last: FinancialDate) -> BudgetCycle {
-        switch frequency {
+        switch draft.budget.frequency {
         case .single: .days(max(1, first.days(to: last) + 1))
-        case .days: .days(interval)
-        case .weeks: .weeks(interval)
-        case .months: .months(interval)
-        case .years: .years(interval)
+        case .days: .days(draft.budget.interval)
+        case .weeks: .weeks(draft.budget.interval)
+        case .months: .months(draft.budget.interval)
+        case .years: .years(draft.budget.interval)
         }
     }
 
     private func load() {
         guard let plan else {
-            currency = ledger.currencies?.reportingCurrency ?? read.ledger.units.first?.currency ?? currency
+            draft.budget.currency =
+                ledger.currencies?.reportingCurrency ?? read.ledger.units.first?.currency ?? draft.budget.currency
             if let day = MacFinancialDateText.localDay(Date()),
                 let range = NativeStoryMonth(containing: day).periodIfAvailable
             {
-                start = range.start.macDate ?? start
-                end = range.end.macDate ?? end
+                draft.budget.start = range.start.macDate ?? draft.budget.start
+                draft.budget.end = range.end.macDate ?? draft.budget.end
             }
             return
         }
-        name = plan.budget.definition.name
-        currency = plan.budget.definition.currency
-        start = plan.schedule.anchor.macDate ?? start
-        end = plan.schedule.horizon.end.macDate ?? end
+        draft.budget.name = plan.budget.definition.name
+        draft.budget.currency = plan.budget.definition.currency
+        draft.budget.start = plan.schedule.anchor.macDate ?? draft.budget.start
+        draft.budget.end = plan.schedule.horizon.end.macDate ?? draft.budget.end
         switch plan.schedule.cycle {
         case .days(let value):
-            frequency = value == plan.schedule.anchor.days(to: plan.schedule.horizon.end) + 1 ? .single : .days
-            interval = value
-        case .weeks(let value): frequency = .weeks; interval = value
-        case .months(let value): frequency = .months; interval = value
-        case .years(let value): frequency = .years; interval = value
+            draft.budget.frequency =
+                value == plan.schedule.anchor.days(to: plan.schedule.horizon.end) + 1 ? .single : .days
+            draft.budget.interval = value
+        case .weeks(let value): draft.budget.frequency = .weeks; draft.budget.interval = value
+        case .months(let value): draft.budget.frequency = .months; draft.budget.interval = value
+        case .years(let value): draft.budget.frequency = .years; draft.budget.interval = value
         }
-        cash = plan.budget.definition.mode == .cashAssignment
-        if cash {
+        draft.budget.cash = plan.budget.definition.mode == .cashAssignment
+        if draft.budget.cash {
             guard let source, let input = NativeCashBudgetInput.editingIfAvailable(source) else {
-                unsupported = true; return
+                draft.budget.unsupported = true; return
             }
-            reservation.load(input, locale: locale)
+            draft.budget.reservation.load(input, locale: locale)
         } else {
-            guard let input = NativeBudgetInput.editingIfAvailable(plan) else { unsupported = true; return }
-            limits.load(input, locale: locale)
+            guard let input = NativeBudgetInput.editingIfAvailable(plan) else {
+                draft.budget.unsupported = true; return
+            }
+            draft.budget.limits.load(input, locale: locale)
         }
     }
 
     private func prepare() {
         guard let session = ledger.session, session.financialRead?.basis == read.basis,
-            let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end)
+            let first = MacFinancialDateText.localDay(draft.budget.start),
+            let last = MacFinancialDateText.localDay(draft.budget.end)
         else { failed = true; return }
         do {
-            if cash {
+            if draft.budget.cash {
                 var input = NativeCashBudgetInput(spaceID: read.ledger.spaceID, anchor: first, horizonEnd: last)
                 if let source { input = try NativeCashBudgetInput(editing: source) }
-                input.name = name
-                input.currency = currency
+                input.name = draft.budget.name
+                input.currency = draft.budget.currency
                 input.anchor = first
                 input.horizonEnd = last
                 input.cycle = cycle(first, last)
-                try reservation.apply(to: &input, book: read.ledger, locale: locale)
+                try draft.budget.reservation.apply(to: &input, book: read.ledger, locale: locale)
                 review = try NativeCashBudgetPreparation.prepare(
                     input, read: read, deviceID: session.deviceID, at: Date()
                 ).command
             } else {
                 var input = NativeBudgetInput(spaceID: read.ledger.spaceID, anchor: first, horizonEnd: last)
                 if let plan { input = try NativeBudgetInput(editing: plan) }
-                input.name = name
-                input.currency = currency
+                input.name = draft.budget.name
+                input.currency = draft.budget.currency
                 input.anchor = first
                 input.horizonEnd = last
                 input.cycle = cycle(first, last)
-                let amounts = try limits.apply(to: &input, locale: locale)
+                let amounts = try draft.budget.limits.apply(to: &input, locale: locale)
                 review = try NativeBudgetPreparation.prepare(
                     input, amounts: amounts, read: read, deviceID: session.deviceID, at: Date()
                 ).command

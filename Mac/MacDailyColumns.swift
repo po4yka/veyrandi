@@ -63,7 +63,8 @@ struct MacDailyColumns: View {
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .frame(height: 120)
-            .padding(.vertical, 12)
+            .padding(.top, points.contains { ($0.value ?? 0) > upper } ? 28 : 12)
+            .padding(.bottom, 12)
             .accessibilityHidden(true)
             .overlay { controls(points) }
             HStack(spacing: 0) {
@@ -74,15 +75,6 @@ struct MacDailyColumns: View {
                         .frame(width: 1).frame(maxWidth: .infinity)
                 }
             }.accessibilityHidden(true)
-            if let high = points.first(where: { ($0.value ?? 0) > upper }) {
-                LabeledContent {
-                    LumenMoneyText(
-                        money: high.day.netSpending.quantizedMoney?.money, size: .row,
-                        estimated: high.day.expenseEstimated)
-                } label: {
-                    MacFinancialDateText(day: high.day.date)
-                }
-            }
         }
     }
 
@@ -103,7 +95,14 @@ struct MacDailyColumns: View {
                 .foregroundStyle(active ? Color.accentColor : ink.opacity(focus == nil ? 1 : 0.4))
             if value > upper {
                 PointMark(x: position, y: .value("Spending", upper)).symbol {
-                    Image(systemName: "line.diagonal").font(.footnote).foregroundStyle(ink)
+                    Rectangle().fill(Lumen.page).frame(width: 40, height: 4)
+                        .rotationEffect(.degrees(-18)).offset(y: 14)
+                }
+                .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                    LumenMoneyText(
+                        money: point.day.netSpending.quantizedMoney?.money, size: .row,
+                        estimated: point.day.expenseEstimated
+                    ).fixedSize()
                 }
             }
             if point.day.income.value.isPositive {
@@ -153,10 +152,12 @@ struct MacDailyColumns: View {
     private func spoken(_ day: NativeOverviewDay) -> String {
         guard day.complete, let income = day.income.quantizedMoney?.money,
             let spending = day.netSpending.quantizedMoney?.money
-        else { return String(localized: "Unavailable") }
+        else { return String(localized: LocalizedStringResource("Unavailable", locale: locale)) }
         return [
-            String(localized: "Income"), LumenFigureParts.spoken(income, locale: locale),
-            String(localized: "Spending"), LumenFigureParts.spoken(spending, locale: locale),
+            String(localized: LocalizedStringResource("Income", locale: locale)),
+            LumenFigureParts.spoken(income, locale: locale),
+            String(localized: LocalizedStringResource("Spending", locale: locale)),
+            LumenFigureParts.spoken(spending, locale: locale),
         ].joined(separator: " ")
     }
 }

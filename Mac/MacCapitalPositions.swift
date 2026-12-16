@@ -19,7 +19,7 @@ final class MacCapitalSelection {
     }
 
     enum Insight: Identifiable {
-        case history, growth
+        case history, growth, assets, liabilities
         var id: Self { self }
     }
 

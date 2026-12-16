@@ -70,7 +70,7 @@ struct MacSpendingPlans: View {
                 TableColumn("Date") { plan in
                     if let date = plan.targetDate { MacFinancialDateText(day: date) }
                 }.width(min: 75, ideal: 110)
-            }.frame(minWidth: 350).overlay {
+            }.alternatingRowBackgrounds(.disabled).frame(minWidth: 350).overlay {
                 if items.isEmpty {
                     ContentUnavailableView {
                         Label("No plans", systemImage: "calendar")

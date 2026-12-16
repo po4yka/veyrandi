@@ -11,19 +11,23 @@ struct MacPlanForm: View {
     let finish: (Bool) -> Void
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.locale) private var locale
-    @State private var name = ""
-    @State private var amount = ""
-    @State private var currency = Currency.eur.code
-    @State private var unit: EntityID<AccountUnit>?
-    @State private var start = Date()
-    @State private var end = Date()
-    @State private var goalTerms = MacGoalTerms()
-    @State private var payment = MacPaymentTerms()
+    @Bindable var draft: MacPlanDraft
     @State private var review: LedgerCommand?
     @State private var preview: [NativeSchedulePoint] = []
     @State private var failed = false
-    @State private var loaded = false
     @FocusState private var focus: Bool
+
+    struct Fields {
+        var name = ""
+        var amount = ""
+        var currency = Currency.eur.code
+        var unit: EntityID<AccountUnit>?
+        var start = Date()
+        var end = Date()
+        var goalTerms = MacGoalTerms()
+        var payment = MacPaymentTerms()
+        var loaded = false
+    }
 
     private var isPayment: Bool { kind == .payment || kind == .series }
 
@@ -33,9 +37,10 @@ struct MacPlanForm: View {
     }
 
     private var money: Money? {
-        let code = isPayment ? units.first { $0.id == unit }?.currency : Currency(isoCode: currency)
+        let code =
+            isPayment ? units.first { $0.id == draft.plan.unit }?.currency : Currency(isoCode: draft.plan.currency)
         guard let code else { return nil }
-        return LocalizedMoneyInput.money(amount, currency: code, locale: locale)
+        return LocalizedMoneyInput.money(draft.plan.amount, currency: code, locale: locale)
     }
 
     var body: some View {
@@ -44,19 +49,21 @@ struct MacPlanForm: View {
                 Text("Show amounts to edit this record.")
             } else {
                 Section {
-                    TextField("Name", text: $name).focused($focus).accessibilityIdentifier("planName")
-                    TextField("Amount", text: $amount).accessibilityIdentifier("planAmount")
+                    TextField("Name", text: $draft.plan.name).focused($focus).accessibilityIdentifier("planName")
+                    TextField("Amount", text: $draft.plan.amount).accessibilityIdentifier("planAmount")
                     if isPayment {
                         paymentFields
                     } else {
-                        Picker("Currency", selection: $currency) {
+                        Picker("Currency", selection: $draft.plan.currency) {
                             ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
                         }.disabled(original != nil)
-                            .onChange(of: currency) {
-                                if original == nil { goalTerms.linked = nil }
+                            .onChange(of: draft.plan.currency) {
+                                if original == nil { draft.plan.goalTerms.linked = nil }
                             }
                         MacGoalFields(
-                            book: read.ledger, currency: Currency(isoCode: currency), terms: $goalTerms, end: $end)
+                            book: read.ledger, currency: Currency(isoCode: draft.plan.currency),
+                            terms: $draft.plan.goalTerms,
+                            end: $draft.plan.end)
                     }
                 } header: {
                     Text(kind.title).font(.body.weight(.medium))
@@ -66,7 +73,8 @@ struct MacPlanForm: View {
                     ForEach(preview) { item in
                         LabeledContent {
                             LumenMoneyText(
-                                money: item.amount, size: .row, signed: payment.isIncome, estimated: item.estimated)
+                                money: item.amount, size: .row, signed: draft.plan.payment.isIncome,
+                                estimated: item.estimated)
                         } label: {
                             MacFinancialDateText(day: item.day)
                         }
@@ -79,7 +87,7 @@ struct MacPlanForm: View {
         .formStyle(.grouped).scrollContentBackground(.hidden)
         .safeAreaInset(edge: .bottom) { footer.padding() }
         .onAppear {
-            if !loaded { load(); loaded = true }; focus = true
+            if !draft.plan.loaded { load(); draft.plan.loaded = true }; focus = true
         }
     }
 
@@ -91,10 +99,10 @@ struct MacPlanForm: View {
             HStack {
                 Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(isPayment && payment.frequency != .once ? "Review changes" : "Save") { save() }
+                Button(isPayment && draft.plan.payment.frequency != .once ? "Review changes" : "Save") { save() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(
-                        hidden || !ledger.canSave || money?.isPositive != true || name.isEmpty
+                        hidden || !ledger.canSave || money?.isPositive != true || draft.plan.name.isEmpty
                             || ledger.read?.basis != read.basis
                     )
                     .accessibilityIdentifier("savePlan")
@@ -107,59 +115,63 @@ struct MacPlanForm: View {
             Picker(
                 "Type",
                 selection: Binding(
-                    get: { payment.direction },
+                    get: { draft.plan.payment.direction },
                     set: {
-                        guard original == nil, payment.direction != $0 else { return }
+                        guard original == nil, draft.plan.payment.direction != $0 else { return }
+                        var payment = draft.plan.payment
                         payment.direction = $0
                         payment.category = nil
+                        draft.plan.payment = payment
                     })
             ) {
                 Text("Expense").tag(ObligationDirection.payable)
                 Text("Income").tag(ObligationDirection.receivable)
             }
             .pickerStyle(.segmented).disabled(original != nil).accessibilityIdentifier("planDirection")
-            Picker("Account", selection: $unit) {
+            Picker("Account", selection: $draft.plan.unit) {
                 ForEach(units, id: \.id) { item in
                     let label = read.ledger.accounts.first { $0.id == item.account.id }?.name ?? ""
                     Text(verbatim: label + " · " + item.currency.code).tag(Optional(item.id))
                 }
             }
-            DatePicker("Date", selection: $start, displayedComponents: .date)
-            MacPaymentFields(terms: $payment, book: read.ledger, start: start, editing: kind == .series)
+            DatePicker("Date", selection: $draft.plan.start, displayedComponents: .date)
+            MacPaymentFields(
+                terms: $draft.plan.payment, book: read.ledger, start: draft.plan.start, editing: kind == .series)
         }
     }
 
     private func load() {
-        currency = ledger.currencies?.reportingCurrency?.code ?? units.first?.currency.code ?? currency
-        unit = units.first?.id
+        draft.plan.currency =
+            ledger.currencies?.reportingCurrency?.code ?? units.first?.currency.code ?? draft.plan.currency
+        draft.plan.unit = units.first?.id
         if let day = MacFinancialDateText.localDay(Date()),
             let range = NativeStoryMonth(containing: day).periodIfAvailable
         {
-            end = display(range.end)
+            draft.plan.end = display(range.end)
         }
-        if kind == .series { payment.frequency = .monthly }
+        if kind == .series { draft.plan.payment.frequency = .monthly }
         guard let original else { return }
-        name = original.name
+        draft.plan.name = original.name
         let initial: Money?
         switch original.item {
         case .series(let row):
             guard let input = NativeOccurrenceCommands.editInputIfAvailable(row.id, in: read.ledger) else {
                 failed = true; return
             }
-            payment.load(input)
-            unit = input.account.id
+            draft.plan.payment.load(input)
+            draft.plan.unit = input.account.id
             initial = input.amount
             let day = MacFinancialDateText.localDay(Date()) ?? input.start
-            start = display(max(day, input.start))
+            draft.plan.start = display(max(day, input.start))
         case .goal(let value):
             initial = value.source.target.definition.target
-            goalTerms.load(value.source, locale: locale)
-            if let day = original.date { end = display(day) }
+            draft.plan.goalTerms.load(value.source, locale: locale)
+            if let day = original.date { draft.plan.end = display(day) }
         default: return
         }
         if let initial {
-            currency = initial.currency.code
-            amount = LocalizedMoneyInput.text(initial, locale: locale)
+            draft.plan.currency = initial.currency.code
+            draft.plan.amount = LocalizedMoneyInput.text(initial, locale: locale)
         }
     }
 
@@ -172,10 +184,10 @@ struct MacPlanForm: View {
 
 extension MacPlanForm {
     private func save() {
-        guard let money, let first = MacFinancialDateText.localDay(start),
-            let last = MacFinancialDateText.localDay(end)
+        guard let money, let first = MacFinancialDateText.localDay(draft.plan.start),
+            let last = MacFinancialDateText.localDay(draft.plan.end)
         else { failed = true; return }
-        if isPayment, payment.frequency != .once {
+        if isPayment, draft.plan.payment.frequency != .once {
             guard let session = ledger.session, session.financialRead?.basis == read.basis else {
                 failed = true; return
             }
@@ -207,9 +219,9 @@ extension MacPlanForm {
         case .goal:
             var input = NativeGoalInput(spaceID: space)
             if case .goal(let value) = original?.item { input = try NativeGoalInput(editing: value.source) }
-            input.name = name
+            input.name = draft.plan.name
             input.currency = money.currency
-            try goalTerms.apply(to: &input, currency: money.currency, end: last, locale: locale)
+            try draft.plan.goalTerms.apply(to: &input, currency: money.currency, end: last, locale: locale)
             return try NativeGoalPreparation.prepare(
                 input, amount: money, read: read, deviceID: device, at: now
             ).command
@@ -225,18 +237,18 @@ extension MacPlanForm {
     }
 
     private func paymentInput(_ money: Money, first: FinancialDate) throws -> NativeRepeatingPaymentInput {
-        guard let unit else { throw DomainValidationError.conflict }
+        guard let unit = draft.plan.unit else { throw DomainValidationError.conflict }
         let space = read.ledger.spaceID
         var input = NativeRepeatingPaymentInput(
-            spaceID: space, name: name, amount: money, isEstimate: payment.estimate,
+            spaceID: space, name: draft.plan.name, amount: money, isEstimate: draft.plan.payment.estimate,
             account: .init(spaceID: space, id: unit),
-            category: payment.category.map { .init(spaceID: space, id: $0) },
-            note: payment.note.isEmpty ? nil : payment.note,
-            schedule: payment.schedule(first), missingDay: payment.missing, start: first,
-            timeZoneIdentifier: payment.zone)
+            category: draft.plan.payment.category.map { .init(spaceID: space, id: $0) },
+            note: draft.plan.payment.note.isEmpty ? nil : draft.plan.payment.note,
+            schedule: draft.plan.payment.schedule(first), missingDay: draft.plan.payment.missing, start: first,
+            timeZoneIdentifier: draft.plan.payment.zone)
         if case .series(let row) = original?.item { input.id = row.id }
-        input.direction = payment.direction
-        input.repeats = payment.frequency != .once
+        input.direction = draft.plan.payment.direction
+        input.repeats = draft.plan.payment.frequency != .once
         return input
     }
 }

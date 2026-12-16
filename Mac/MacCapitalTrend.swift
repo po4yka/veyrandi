@@ -77,6 +77,17 @@ struct MacCapitalTrend: View {
                     estimated: point?.changeEstimated ?? capital.changeEstimated)
             }
         }
+        if point == nil, let gap = capital.comparisonGap {
+            Group {
+                switch gap {
+                case .noEarlierSnapshot: Text("No opening balance for this month. Changes can’t be compared.")
+                case .future: Text("This month hasn’t started yet.")
+                case .incomplete: Text("Missing values prevent a comparison with the start of the month.")
+                }
+            }.foregroundStyle(.secondary)
+        } else if point == nil && capital.valuationChange == nil && capital.monthChange != nil {
+            Text("The valuation change can’t be separated from cash flow.").foregroundStyle(.secondary)
+        }
         if data.hasGap(in: chart.range) {
             Text("A missing snapshot breaks the line. No change is inferred across it.")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -161,6 +172,8 @@ struct MacCapitalInsight: View {
         switch insight {
         case .growth:
             MacCapitalGrowth(read: read, request: report.request, initial: capital.netWorth)
+        case .assets, .liabilities:
+            MacPositionList(capital: capital, liabilities: insight == .liabilities)
         case .history:
             let history = NativeNetWorthHistory(points: capital.monthly, today: capital.asOf)
             MacCapitalHistory(history: history, selection: chart.chartDate) { date in

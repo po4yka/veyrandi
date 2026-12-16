@@ -67,7 +67,7 @@ struct MacPurchasePatterns: View {
             let book = context.read.ledger
             let names = MacJournalNames(book)
             ForEach(book.events.filter { set.contains($0.id) }, id: \.id) { event in
-                let row = MacTransaction(event, book: book, names: names)
+                let row = MacTransaction(event, book: book, names: names, locale: locale)
                 HStack {
                     MacFinancialDateText(day: row.date)
                     Text(verbatim: row.title)

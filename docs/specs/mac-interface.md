@@ -69,6 +69,18 @@ A book window SHALL have a sidebar, a content area, and an inspector. The sideba
 - **WHEN** the Mac app opens a book in Russian
 - **THEN** the sidebar shows Обзор, Операции, Планирование, Капитал, and Аналитика before the review queue
 
+#### Scenario: Change the language in Settings
+
+- **WHEN** the person changes the app language
+- **THEN** the window titles, app commands, transaction types, and their accessibility text use that language without a restart
+- **AND** the system commands and the names that the person entered do not change
+
+#### Scenario: Open an inspector in a narrow window
+
+- **WHEN** the person opens an inspector in a narrow window or reduces the width with the inspector open
+- **THEN** the sidebar collapses before the editor hides the amount, date, or actions
+- **AND** the window restores the previous sidebar setting when there is space
+
 #### Scenario: Review count
 
 - **WHEN** agent proposals wait for the person
@@ -82,6 +94,12 @@ A book window SHALL have a sidebar, a content area, and an inspector. The sideba
 ### Requirement: Record entry in the window
 
 The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book window that has the focus. Return SHALL save, Command-Return SHALL save and start the next record of the same type, and Escape SHALL cancel. A cancel with typed input SHALL ask Keep editing or Discard. A change of selection SHALL NOT discard a draft.
+
+#### Scenario: Check an amount or date
+
+- **WHEN** the amount is not positive, is not a number, or has too many decimal places
+- **THEN** the form identifies the error and gives the currency limit for excess decimal places
+- **AND** a date before the account opened has a separate notice about its effect on the balance
 
 #### Scenario: Save an income
 
@@ -134,6 +152,18 @@ After a failed refresh the Mac SHALL mark the last read as stale. Each window SH
 ### Requirement: Transactions table
 
 Transactions SHALL show records in a table with at least a date, a payee or note, a category, an account, and an amount. A person SHALL be able to sort by a column, search, and select more than one record. With the sort by date, records SHALL be in groups by day. A category SHALL show its icon and its name with its color.
+
+#### Scenario: Read the date range
+
+- **WHEN** the person opens the inspector or changes the width
+- **THEN** the date control still shows all dates, the selected month, or the dates of the selected week
+- **AND** a change in width alone does not change the totals or the selection
+
+#### Scenario: Search with amounts hidden
+
+- **WHEN** the person opens search with amounts hidden
+- **THEN** the table states that amount search is off without disclosing any match
+- **AND** the empty states distinguish an empty month, a new book, and no matches
 
 #### Scenario: Sort by date
 
@@ -354,6 +384,13 @@ The lists of a destination, such as budgets, subscriptions, recurring payments, 
 ### Requirement: Payment planning on Mac
 
 Planning SHALL use the same payment, budget, and goal commands as the iPhone app. A payment plan SHALL stay separate from the recorded transactions until the person records a payment.
+
+#### Scenario: Resume a plan in the same book window
+
+- **WHEN** a person leaves an unfinished payment, schedule, budget, goal, or subscription and returns to the same editor
+- **THEN** the window restores the input for that type and item, without applying a change to the book
+- **AND** Cancel asks before it discards changes
+- **AND** the window clears the draft after a save or a confirmed discard and isolates input when the book changes
 
 #### Scenario: Open the inspector in a narrow window
 
@@ -777,6 +814,33 @@ Analytics SHALL use the same period limits, reporting currency, exchange rates, 
 
 The Mac SHALL use the Overview store for the selected book and owner. The editor SHALL preserve blocks it cannot display and check the revision before it saves. Overview and Analytics SHALL read the same cash flow mode.
 
+#### Scenario: Read a short history
+
+- **WHEN** the default Overview has fewer than two days with spending
+- **THEN** the account balances appear next to the short summary and a single category has no breakdown
+- **AND** a future month has an explanation instead of a daily average
+- **AND** a custom block order stays in effect
+
+#### Scenario: Follow a figure
+
+- **WHEN** the person selects Week after a different Analytics period or account filter
+- **THEN** Transactions shows the dates and records of that week
+- **AND** Top spending uses weekly shares and Categories shows monthly shares with two decimal places
+- **AND** Assets and Liabilities each open their own positions
+- **AND** a missing comparison has a separate explanation from a missing price, rate, or opening date
+
+#### Scenario: Upcoming payments keep their own dates
+
+- **WHEN** the selected month does not include today
+- **THEN** Upcoming payments shows its own 14-day period and opens the same list
+- **AND** each row opens its recorded event or the correct month and type in Planning
+
+#### Scenario: Compare spending days
+
+- **WHEN** a daily column exceeds the common scale
+- **THEN** the column has a visible break and the full amount at its top
+- **AND** the selected day identifies income and spending separately
+
 #### Scenario: Hide a block and restart
 
 - **WHEN** a person hides Cash flow, saves and reopens the book
@@ -927,6 +991,11 @@ The first block and each group of consecutive tiles SHALL span the content width
 
 Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data.
 
+#### Scenario: Open a tool with no selection
+
+- **WHEN** a person opens a shopping list or checks a purchase
+- **THEN** the table or form uses the available height before the first selection or calculation
+
 #### Scenario: A basket estimate without an expense
 
 - **WHEN** a person adds a product with a unit price of 25 to the basket and reopens the book
@@ -1000,6 +1069,12 @@ The Tools menu SHALL open the currency converter in an available book window. Tr
 ### Requirement: Purchase decisions on the Mac
 
 The purchase check SHALL use the same price, earnings, budget, wait, savings and repeated cost calculations as iPhone. An item on the waiting list SHALL use the linked spending plan. The purchase review SHALL save the answer, reason and return date in the current space.
+
+#### Scenario: Check a price without a name
+
+- **WHEN** the person checks a price without a purchase name
+- **THEN** the check returns its result
+- **AND** an attempt to save a plan or join the waiting list requests a name and focuses its field
 
 #### Scenario: Review a price without spending money
 

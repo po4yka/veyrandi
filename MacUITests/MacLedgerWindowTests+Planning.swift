@@ -229,6 +229,7 @@ extension MacLedgerWindowTests {
         let direction = window.radioGroups["planDirection"].radioButtons["Income"]
         XCTAssertTrue(direction.waitForExistence(timeout: 6))
         direction.click()
+        XCTAssertEqual(direction.value as? Int, 1)
         let name = window.textFields["planName"]
         name.click()
         name.typeText("706")
@@ -299,6 +300,49 @@ extension MacLedgerWindowTests {
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("95.00"))
+    }
+
+}
+
+extension MacLedgerWindowTests {
+    func testPlanSurvivesNavigationAndRequiresExplicitDiscard() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        let planning = window.staticTexts["Planning"].firstMatch
+        planning.click()
+        let add = window.buttons["newPlan"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = window.textFields["planName"]
+        let amount = window.textFields["planAmount"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("714")
+        amount.click()
+        amount.typeText("450.90")
+        window.staticTexts["Capital"].firstMatch.click()
+        XCTAssertTrue(window.staticTexts["netWorth"].waitForExistence(timeout: 6))
+        planning.click()
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        XCTAssertEqual(name.value as? String, "714")
+        XCTAssertEqual(amount.value as? String, "450.90")
+        window.buttons["Cancel"].firstMatch.click()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 5))
+        keep.click()
+        XCTAssertTrue(amount.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertEqual(amount.value as? String, "450.90")
+        window.buttons["Cancel"].firstMatch.click()
+        app.buttons["Discard"].firstMatch.click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 5))
+        add.click()
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        XCTAssertEqual(name.value as? String, "")
+        XCTAssertEqual(amount.value as? String, "")
     }
 
     func testPlanningAndAnalyticsReadTheSameBook() {

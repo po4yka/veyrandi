@@ -7,6 +7,8 @@ struct MacPurchaseCheck: View {
     let context: MacPurchaseContext
     let showWaits: () -> Void
     @Environment(\.locale) private var locale
+    @FocusState private var naming: Bool
+    @State private var needsName = false
     @State private var name = ""
     @State private var price = ""
     @State private var currency: Currency?
@@ -38,7 +40,8 @@ struct MacPurchaseCheck: View {
     var body: some View {
         HSplitView {
             Form {
-                TextField("Name", text: $name).accessibilityIdentifier("checkName")
+                TextField("Name", text: $name).focused($naming).accessibilityIdentifier("checkName")
+                if needsName { Text("Enter a purchase name.").foregroundStyle(.secondary) }
                 TextField("Price", text: $price).accessibilityIdentifier("checkPrice")
                 MacCapitalCurrency(currency: $currency)
                 Picker("Category", selection: $category) {
@@ -62,10 +65,13 @@ struct MacPurchaseCheck: View {
             }.formStyle(.grouped).frame(minWidth: 310)
             resultPanel
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .disabled(busy)
         .onAppear { if currency == nil { currency = context.request.currency } }
         .onChange(of: input) { clear() }
-        .onChange(of: name) { clear() }
+        .onChange(of: name) {
+            needsName = false; clear()
+        }
         .onChange(of: note) { clear() }
         .onChange(of: currency) { old, _ in
             if old != nil {
@@ -89,18 +95,19 @@ struct MacPurchaseCheck: View {
                     if case .value = result.parts {
                         Button("Save installment plan") {
                             Task { await wait(result.price, days: 0, installment: true) }
-                        }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
                     }
                     if case .value(let days) = result.waitDays {
                         LabeledContent("Waiting period in days") { Text(days, format: .number) }
                         Button("Add to waiting list") { Task { await wait(result.price, days: days) } }
-                            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }.formStyle(.grouped)
             } else {
-                ContentUnavailableView("Check a purchase", systemImage: "cart")
+                ContentUnavailableView(
+                    input == nil ? LocalizedStringKey("Enter a price to check the purchase") : "Ready to check",
+                    systemImage: "cart")
             }
-        }.frame(minWidth: 360)
+        }.frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func clear(keepConfirmation: Bool = false) {
@@ -133,6 +140,11 @@ struct MacPurchaseCheck: View {
     }
 
     private func wait(_ money: Money, days: Int, installment: Bool = false) async {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            needsName = true
+            naming = true
+            return
+        }
         guard context.valid, installment == (plan != nil) || pending == nil else { failed = true; return }
         busy = true
         defer { busy = false }

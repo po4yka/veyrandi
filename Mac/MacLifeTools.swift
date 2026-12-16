@@ -15,6 +15,16 @@ enum MacLifeKind: CaseIterable {
         }
     }
 
+    var empty: LocalizedStringKey {
+        switch self {
+        case .shopping: "No shopping lists yet"
+        case .weekends: "No weekends yet"
+        case .jobs: "No jobs yet"
+        case .habits: "No habits yet"
+        case .items: "No items yet"
+        }
+    }
+
     func rows(_ book: NativeLifeBook) -> [MacLifeRow] {
         switch self {
         case .shopping: book.shoppingLists.map { .init(id: $0.id, name: $0.name, archived: $0.archived) }
@@ -130,7 +140,7 @@ struct MacLifeTools: View {
                 TableColumn("Status") { row in
                     Text(row.archived ? LocalizedStringKey("Archived") : "Active")
                 }.width(86)
-            }.frame(minWidth: 250, idealWidth: 300)
+            }.alternatingRowBackgrounds(.disabled).frame(minWidth: 250, idealWidth: 300, maxHeight: .infinity)
             if let row = rows.first(where: { $0.id == selection }) {
                 VStack {
                     HStack {
@@ -148,9 +158,18 @@ struct MacLifeTools: View {
                     }.formStyle(.grouped).disabled(row.archived || !ledger.canSave).id(row.id)
                 }.padding(.leading).frame(minWidth: 390)
             } else {
-                ContentUnavailableView(kind.title, systemImage: "list.bullet").frame(minWidth: 390)
+                Group {
+                    if rows.isEmpty {
+                        ContentUnavailableView(
+                            search.isEmpty && kind.rows(life.book).isEmpty ? kind.empty : "No matching records",
+                            systemImage: search.isEmpty ? "list.bullet" : "magnifyingglass")
+                    } else {
+                        Color.clear.accessibilityHidden(true)
+                    }
+                }
+                .frame(minWidth: 390, maxWidth: .infinity, maxHeight: .infinity)
             }
-        }
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder private func detail(_ row: MacLifeRow, life: MacLife, read: FinancialEngineRead) -> some View {

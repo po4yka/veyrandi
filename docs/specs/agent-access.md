@@ -452,6 +452,11 @@ A write under a propose grant SHALL become a proposal in the review queue and SH
 
 The Mac app SHALL show each waiting proposal with the grant name, the reason of the agent, and each change with its values before and after. The person SHALL be able to approve or reject a proposal. An approval SHALL commit the complete proposal. A proposal that the current book cannot accept SHALL show as outdated and SHALL NOT be approvable.
 
+#### Scenario: No proposals
+
+- **WHEN** the queue is empty
+- **THEN** Review shows the empty state on the full page and uses the selected interface language for the window title
+
 #### Scenario: Approve
 
 - **WHEN** the person approves a proposal that adds three records

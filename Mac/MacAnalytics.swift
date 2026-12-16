@@ -26,6 +26,7 @@ struct MacAnalyticsSelection {
 }
 
 struct MacAnalytics: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let request: MacReport.Request
     let read: FinancialEngineRead
@@ -96,7 +97,7 @@ struct MacAnalytics: View {
                 ProgressView("Calculating report").frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding().navigationTitle("Analytics")
+        .padding().navigationTitle(String(localized: LocalizedStringResource("Analytics", locale: locale)))
         .sheet(isPresented: $asking) {
             MacAskAI(ledger: ledger, request: request)
         }

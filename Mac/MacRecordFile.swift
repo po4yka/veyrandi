@@ -84,7 +84,7 @@ private struct MacRecordPDF {
         for movement in movements {
             let purpose = event.components.first { $0.id == movement.component.id }?.purpose
             let account = names.accounts[movement.accountUnit.id] ?? String(localized: "Account", locale: locale)
-            pages.line(account + " · " + MacTransaction.name(purpose) + "   " + amount(movement.amount))
+            pages.line(account + " · " + MacTransaction.name(purpose, locale: locale) + "   " + amount(movement.amount))
         }
         for original in NativeRecordListing.originalAmounts(in: event, for: movements) {
             pages.line(String(localized: "Original amount", locale: locale) + "   " + amount(original.amount))

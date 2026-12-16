@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacCapital: View {
+    @Environment(\.locale) private var locale
     let report: MacReport
     let ledger: MacLedger
     let read: FinancialEngineRead
@@ -12,38 +13,59 @@ struct MacCapital: View {
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
     @State private var sort = [KeyPathComparator(\MacReport.Balance.name)]
+    @State private var compact = false
     @State private var restoreFailed = false
     private var archived: [Account] {
         ledger.read?.ledger.accounts.filter { $0.metadata.state == .archived } ?? []
     }
     private var capital: NativeOverviewCapital { report.snapshot.capital }
 
+    private var summary: some View {
+        let layout =
+            compact
+            ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return layout {
+            MacCapitalTrend(capital: capital, display: ledger.display, chart: selection)
+            VStack(alignment: .leading, spacing: 12) {
+                LabeledContent("Assets") {
+                    LumenMoneyText(money: capital.assetTotal, size: .row, estimated: capital.estimates.assets)
+                }
+                LabeledContent("Liabilities") {
+                    LumenMoneyText(
+                        money: capital.liabilityTotal, size: .row, estimated: capital.estimates.liabilities)
+                }
+                if !hidden {
+                    ForEach((capital.assets + capital.liabilities).filter { $0.gap != nil }, id: \.id) { item in
+                        VStack(alignment: .leading) {
+                            Text(verbatim: item.name)
+                            MacPositionGap(item: item).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
+                    .disabled(hidden).accessibilityIdentifier("capitalGrowth")
+            }.macVeil()
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                MacCapitalTrend(capital: capital, display: ledger.display, chart: selection)
-                VStack(alignment: .leading, spacing: 12) {
-                    LabeledContent("Assets") {
-                        LumenMoneyText(money: capital.assetTotal, size: .row, estimated: capital.estimates.assets)
-                    }
-                    LabeledContent("Liabilities") {
-                        LumenMoneyText(
-                            money: capital.liabilityTotal, size: .row, estimated: capital.estimates.liabilities)
-                    }
-                    if !capital.gaps.isEmpty { Text("Some values are unavailable.").foregroundStyle(.secondary) }
-                    Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
-                        .disabled(hidden).accessibilityIdentifier("capitalGrowth")
-                }.macVeil()
-            }
-            Picker("Capital", selection: $selection.kind) {
+            summary
+            let kinds = Picker("Capital", selection: $selection.kind) {
                 ForEach(MacCapitalSelection.Kind.allCases, id: \.self) { kind in Text(kind.title).tag(kind) }
-            }.labelsHidden().pickerStyle(.segmented)
+            }.labelsHidden()
+            ViewThatFits(in: .horizontal) {
+                kinds.pickerStyle(.segmented).fixedSize()
+                kinds.pickerStyle(.menu)
+            }
             if selection.kind == .accounts {
                 accountHeader
                 Table(report.balances.sorted(using: sort), selection: $selectedUnit, sortOrder: $sort) {
                     TableColumn("Account", value: \.name)
-                    TableColumn("Account type") { row in Text(MacEntryForm.label(row.account.type)) }
-                    TableColumn("Currency", value: \.code).width(min: 60, ideal: 90)
+                    if !compact {
+                        TableColumn("Account type") { row in Text(MacEntryForm.label(row.account.type)) }
+                        TableColumn("Currency", value: \.code).width(min: 60, ideal: 90)
+                    }
                     TableColumn("Balance") { row in
                         LumenMoneyText(money: row.amount, currency: row.unit.currency, size: .row)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -55,7 +77,12 @@ struct MacCapital: View {
             } else {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
-        }.padding().navigationTitle("Capital")
+        }.onGeometryChange(for: Bool.self) {
+            $0.size.width < 560
+        } action: {
+            compact = $0
+        }
+        .padding().navigationTitle(String(localized: LocalizedStringResource("Capital", locale: locale)))
     }
 
     @ViewBuilder private var accountHeader: some View {

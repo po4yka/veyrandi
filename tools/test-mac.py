@@ -56,10 +56,10 @@ def handoff_env(book, fifo):
     return dict(os.environ, VEYRANDI_AGENT_TOKEN=token, VEYRANDI_MAC_TEST_BOOK=str(uuid.UUID(book)))
 
 
-def add_records(executable, env, reason, notes, status):
+def add_records(executable, env, reason, notes, status, *, first_amount=1):
     overview = request(executable, env, "overview", {})["result"]["structuredContent"]
     rows = [{"kind": "expense", "date": overview["today"], "account": overview["accounts"][0]["id"],
-             "amount": f"{index}.00", "note": note} for index, note in enumerate(notes, start=1)]
+             "amount": f"{index}.00", "note": note} for index, note in enumerate(notes, start=first_amount)]
     result = request(executable, env, "add_records", {
         "operationId": str(uuid.uuid4()), "reason": reason, "records": rows,
     })
@@ -127,8 +127,8 @@ def propose_first_account(executable, book, fifo):
 def propose_records(executable, book, fifo):
     env = handoff_env(book, fifo)
     add_records(executable, env, "Three lunches", ["Lunch 1", "Lunch 2", "Lunch 3"], "proposed")
-    add_records(executable, env, "One taxi", ["Taxi"], "proposed")
-    add_records(executable, env, "One coffee", ["Coffee"], "proposed")
+    add_records(executable, env, "One taxi", ["Taxi"], "proposed", first_amount=4)
+    add_records(executable, env, "One coffee", ["Coffee"], "proposed", first_amount=5)
     record = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"][0]
     for reason in ("Remove an expense", "Remove it again"):
         result = request(executable, env, "trash_records", {

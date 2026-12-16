@@ -10,7 +10,7 @@ struct MacSubscriptionForm: View {
     let finish: (Bool) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
-    @State private var input: NativeSubscriptionFields?
+    @Binding var input: NativeSubscriptionFields?
     @State private var review: NativeSubscriptionPrepared?
     @State private var failed = false
 

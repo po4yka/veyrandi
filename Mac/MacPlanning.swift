@@ -120,12 +120,16 @@ enum MacPlanningTool: Identifiable {
 }
 
 struct MacPlanning: View {
+    @Environment(\.locale) private var locale
     let report: MacReport
     let ledger: MacLedger
     @Binding var kind: MacPlanKind
     @Binding var selection: String?
     @Environment(\.amountsHidden) private var hidden
     @Binding var tool: MacPlanningTool?
+    let editing: Bool
+    let resuming: Bool
+    @State private var compact = false
     let create: () -> Void
     @State private var sort = [KeyPathComparator(\MacPlanRow.dateKey)]
 
@@ -144,21 +148,37 @@ struct MacPlanning: View {
         }.labelsHidden().accessibilityIdentifier("planKind")
     }
 
+    private var controls: some View {
+        HStack {
+            ViewThatFits(in: .horizontal) {
+                sections.pickerStyle(.segmented).fixedSize()
+                sections.pickerStyle(.menu)
+            }
+            Spacer(minLength: 0)
+            if !editing {
+                Button(
+                    resuming ? LocalizedStringKey("Resume plan") : "Create", systemImage: resuming ? "pencil" : "plus",
+                    action: create
+                ).fixedSize().disabled(!ledger.canSave || hidden)
+                    .accessibilityIdentifier("newPlan")
+            }
+        }
+    }
+
     var body: some View {
         let items = report.plans.filter { $0.kind == kind }
         VStack(spacing: 12) {
-            HStack {
-                ViewThatFits(in: .horizontal) {
-                    sections.pickerStyle(.segmented).fixedSize()
-                    sections.pickerStyle(.menu)
-                }
-                Spacer(minLength: 0)
-                Button("Create", systemImage: "plus", action: create).fixedSize().disabled(!ledger.canSave || hidden)
-                    .accessibilityIdentifier("newPlan")
-            }
+            controls
             Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
-                TableColumn("Name", value: \.name)
-                if kind == .subscription || kind == .payment || kind == .series {
+                TableColumn("Name", value: \.name) { row in
+                    VStack(alignment: .leading) {
+                        Text(verbatim: row.name)
+                        if compact, let date = row.date {
+                            MacFinancialDateText(day: date).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if !compact && (kind == .subscription || kind == .payment || kind == .series) {
                     TableColumn("Status") { (row: MacPlanRow) in
                         switch row.item {
                         case .subscription(let plan):
@@ -169,8 +189,10 @@ struct MacPlanning: View {
                         }
                     }
                 }
-                TableColumn("Date", value: \.dateKey) { (row: MacPlanRow) in
-                    if let date = row.date { MacFinancialDateText(day: date) }
+                if !compact {
+                    TableColumn("Date", value: \.dateKey) { (row: MacPlanRow) in
+                        if let date = row.date { MacFinancialDateText(day: date) }
+                    }
                 }
                 TableColumn(label) { row in
                     LumenMoneyText(money: row.amount, size: .row, signed: row.isIncome, estimated: row.estimated)
@@ -185,16 +207,21 @@ struct MacPlanning: View {
                     ContentUnavailableView("No plans", systemImage: "calendar.badge.clock")
                 }
             }
-        }.padding().navigationTitle("Planning")
-            .toolbar {
-                Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
-                    .disabled(hidden).accessibilityIdentifier("lifeTools")
-                Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
-                    .disabled(hidden).accessibilityIdentifier("purchaseDecisions")
-                Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
-                    .disabled(hidden).accessibilityIdentifier("spendingPlans")
-            }
-            .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
+        }.onGeometryChange(for: Bool.self) {
+            $0.size.width < 530
+        } action: {
+            compact = $0
+        }
+        .padding().navigationTitle(String(localized: LocalizedStringResource("Planning", locale: locale)))
+        .toolbar {
+            Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
+                .disabled(hidden).accessibilityIdentifier("lifeTools")
+            Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
+                .disabled(hidden).accessibilityIdentifier("purchaseDecisions")
+            Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
+                .disabled(hidden).accessibilityIdentifier("spendingPlans")
+        }
+        .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
 
     }
 }

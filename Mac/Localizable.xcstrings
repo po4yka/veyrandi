@@ -14868,6 +14868,326 @@
           }
         }
       }
+    },
+    "Discard changes to this plan?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить изменения в плане?"
+          }
+        }
+      }
+    },
+    "Resume plan": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить ввод"
+          }
+        }
+      }
+    },
+    "No records this month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За этот месяц записей нет"
+          }
+        }
+      }
+    },
+    "Amount search is off while amounts are hidden.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока суммы скрыты, поиск по сумме отключён."
+          }
+        }
+      }
+    },
+    "Enter a price to check the purchase": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите цену для проверки покупки"
+          }
+        }
+      }
+    },
+    "Enter an amount greater than zero.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите сумму больше нуля."
+          }
+        }
+      }
+    },
+    "Enter a whole amount in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите целую сумму в %@."
+          }
+        }
+      }
+    },
+    "Use up to %lld decimal places for %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для %2$@ можно указать до %1$lld знаков после запятой."
+          }
+        }
+      }
+    },
+    "Check the amount. Use %@ as the decimal separator.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте сумму. Дробную часть отделите знаком «%@»."
+          }
+        }
+      }
+    },
+    "This month hasn’t started yet.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот месяц ещё не начался."
+          }
+        }
+      }
+    },
+    "Change from last week": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменение за неделю"
+          }
+        }
+      }
+    },
+    "Daily activity": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По дням"
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить"
+          }
+        }
+      }
+    },
+    "Change since": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменение с"
+          }
+        }
+      }
+    },
+    "Next payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ближайший платёж"
+          }
+        }
+      }
+    },
+    "No positions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет позиций"
+          }
+        }
+      }
+    },
+    "Check the latest price in Capital.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте последнюю цену в «Капитале»."
+          }
+        }
+      }
+    },
+    "Check the exchange rate for this currency.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте курс этой валюты."
+          }
+        }
+      }
+    },
+    "Check the account opening date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте дату открытия счёта."
+          }
+        }
+      }
+    },
+    "No opening balance for this month. Changes can’t be compared.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет остатка на начало месяца для сравнения."
+          }
+        }
+      }
+    },
+    "Missing values prevent a comparison with the start of the month.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сравнения с началом месяца не хватает данных."
+          }
+        }
+      }
+    },
+    "The valuation change can’t be separated from cash flow.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нельзя отделить переоценку от движения денег."
+          }
+        }
+      }
+    },
+    "This record predates the account. It appears in reports but won’t change this balance.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись сделана до открытия счёта. Она попадёт в отчёты, но не изменит остаток на этом счёте."
+          }
+        }
+      }
+    },
+    "All types": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все типы"
+          }
+        }
+      }
+    },
+    "Ready to check": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно проверить покупку"
+          }
+        }
+      }
+    },
+    "Receipt, document or text…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек, документ или текст…"
+          }
+        }
+      }
+    },
+    "No shopping lists yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Списков покупок пока нет"
+          }
+        }
+      }
+    },
+    "No weekends yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выходных пока нет"
+          }
+        }
+      }
+    },
+    "No jobs yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мест работы пока нет"
+          }
+        }
+      }
+    },
+    "No habits yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привычек пока нет"
+          }
+        }
+      }
+    },
+    "No items yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вещей пока нет"
+          }
+        }
+      }
+    },
+    "Enter a purchase name.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите название покупки."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

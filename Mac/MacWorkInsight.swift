@@ -10,9 +10,9 @@ struct MacWorkInsight: View {
     @State private var editing = false
 
     var body: some View {
-        MacBlock("Insight") {
+        MacBlock("Work equivalent") {
             if hidden {
-                Text("Work equivalent")
+                Text("Amounts hidden")
             } else if ledger.lifeFailed {
                 Button("Retry") { Task { await ledger.loadLife() } }
             } else if let read = ledger.read, let value = ledger.dashboard, let life = ledger.life,
@@ -21,7 +21,7 @@ struct MacWorkInsight: View {
                 if let input = value.workInsight {
                     MacWorkResult(ledger: ledger, input: input, read: read, life: life, request: report.request)
                 }
-                Button(value.workInsight == nil ? "Set up work equivalent" : "Edit work equivalent") {
+                Button(value.workInsight == nil ? "Set up" : "Edit") {
                     editing = true
                 }.disabled(!ledger.canSave)
                     .accessibilityIdentifier("editWorkEquivalent")

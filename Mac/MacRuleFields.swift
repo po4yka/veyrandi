@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacRuleFields: View {
+    @Environment(\.locale) private var locale
     @Binding var input: NativeRuleEditorValues
     let book: LedgerBook
     let existing: Bool
@@ -59,7 +60,7 @@ struct MacRuleFields: View {
         case .purpose:
             Picker("Record type", selection: condition.purpose) {
                 ForEach(NativeRulePreparation.supportedPurposes, id: \.self) { purpose in
-                    Text(verbatim: MacTransaction.name(purpose)).tag(purpose)
+                    Text(verbatim: MacTransaction.name(purpose, locale: locale)).tag(purpose)
                 }
             }
         }

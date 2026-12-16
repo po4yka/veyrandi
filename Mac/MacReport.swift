@@ -27,6 +27,13 @@ struct MacReport: Sendable {
     let balances: [Balance]
     let categories: [NativeOverviewCategory]
     let plans: [MacPlanRow]
+    let nextPayment: NativeDebtPaymentStep?
+    let upcomingPeriod: FinancialDateRange
+
+    var future: Bool { snapshot.query.period.start > request.today }
+    var sparse: Bool {
+        snapshot.days.lazy.filter { $0.complete && $0.canSelect && !$0.netSpending.value.isZero }.prefix(2).count < 2
+    }
 
     @concurrent static func load(
         _ request: Request, read: FinancialEngineRead, now: Date
@@ -49,10 +56,17 @@ struct MacReport: Sendable {
             if case .anchored(let value) = balance.basis { amount = value } else { amount = nil }
             return Balance(unit: unit, account: account, amount: amount)
         }
+        let nextPayment: NativeDebtPaymentStep?
+        do {
+            nextPayment = try NativeDebtPaymentTimeline.next(of: book.capital.debts, read: read, cutoff: request.today)
+        } catch {
+            nextPayment = nil
+        }
         return try MacReport(
             request: request, snapshot: snapshot, balances: balances,
             categories: NativeOverviewProjection.chartCategories(snapshot.categories),
-            plans: MacPlanRow.rows(snapshot: snapshot, read: read))
+            plans: MacPlanRow.rows(snapshot: snapshot, read: read), nextPayment: nextPayment,
+            upcomingPeriod: FinancialDateRange(start: query.today, end: query.today.adding(days: 13)))
     }
 
     var income: Money? { flow(snapshot.report.value?.totals.income) }

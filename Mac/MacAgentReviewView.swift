@@ -3,6 +3,7 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct MacAgentReviewView: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     @State private var failed = false
     @State private var acting = false
@@ -40,7 +41,7 @@ struct MacAgentReviewView: View {
                 }
             }
         }
-        .navigationTitle("Review")
+        .navigationTitle(String(localized: LocalizedStringResource("Review", locale: locale)))
     }
 
     @ViewBuilder private func rows(_ proposal: NativeAgentProposal) -> some View {

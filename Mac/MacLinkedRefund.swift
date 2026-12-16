@@ -124,10 +124,10 @@ struct MacLinkedRefund: View {
     private var allocations: some View {
         Section("Purchases") {
             let names = MacJournalNames(book)
-            let source = MacTransaction(purchase, book: book, names: names)
+            let source = MacTransaction(purchase, book: book, names: names, locale: locale)
             LabeledContent(source.title) { LumenMoneyText(money: remainder, size: .row) }
             ForEach($purchases) { $row in
-                let item = MacTransaction(row.event, book: book, names: names)
+                let item = MacTransaction(row.event, book: book, names: names, locale: locale)
                 HStack {
                     Text(verbatim: item.title)
                     MacFinancialDateText(day: item.date)
@@ -148,7 +148,7 @@ struct MacLinkedRefund: View {
             if !available.isEmpty {
                 Menu("Add purchase") {
                     ForEach(available, id: \.id) { event in
-                        let item = MacTransaction(event, book: book, names: names)
+                        let item = MacTransaction(event, book: book, names: names, locale: locale)
                         Button {
                             purchases.append(.init(event: event))
                         } label: {

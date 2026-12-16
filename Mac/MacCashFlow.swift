@@ -7,15 +7,28 @@ struct MacCashFlow: View {
     let report: MacReport
     let ledger: MacLedger
     let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    @Environment(\.amountsHidden) private var hidden
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Cash flow").font(.body.weight(.medium))
-            if report.snapshot.report.value?.flowTotalsComplete != true {
-                Text("Some exchange rates are missing.").foregroundStyle(.secondary)
+            if report.future {
+                Text("This month hasn’t started yet.").foregroundStyle(.secondary)
+            } else if !hidden && report.snapshot.days.allSatisfy({ $0.eventIDs.isEmpty }) {
+                Text("No records this month").foregroundStyle(.secondary)
+            } else {
+                if report.snapshot.report.value?.flowTotalsComplete != true {
+                    Text("Some exchange rates are missing.").foregroundStyle(.secondary)
+                }
+                MacDifferenceSummary(report: report, showRecords: showRecords)
+                if !hidden && report.sparse {
+                    DisclosureGroup("Daily activity") {
+                        MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
+                    }
+                } else {
+                    MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
+                }
             }
-            MacDifferenceSummary(report: report, showRecords: showRecords)
-            MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
-        }.macVeil()
+        }.frame(maxWidth: .infinity, alignment: .leading).macVeil()
     }
 }
 
@@ -93,12 +106,6 @@ struct MacCashChart: View {
 
     private var dayTable: some View {
         VStack(spacing: 4) {
-            HStack {
-                Text("Date")
-                Spacer()
-                Text("Income")
-                Text("Spending").frame(minWidth: 120, alignment: .trailing)
-            }.foregroundStyle(.secondary)
             ForEach(days.filter { !$0.eventIDs.isEmpty }, id: \.date) { day in dayRow(day) }
             if days.allSatisfy({ $0.eventIDs.isEmpty }) { Text("No transactions") }
         }
@@ -111,14 +118,18 @@ struct MacCashChart: View {
             HStack {
                 MacFinancialDateText(day: day.date)
                 Spacer()
-                LumenMoneyText(
-                    money: day.complete ? day.income.quantizedMoney?.money : nil,
-                    size: .row, estimated: day.incomeEstimated)
-                LumenMoneyText(
-                    money: day.complete ? day.netSpending.quantizedMoney?.money : nil,
-                    size: .row, estimated: day.expenseEstimated
-                )
-                .frame(minWidth: 120, alignment: .trailing)
+                VStack(alignment: .trailing) {
+                    Text("Income").foregroundStyle(.secondary)
+                    LumenMoneyText(
+                        money: day.complete ? day.income.quantizedMoney?.money : nil,
+                        size: .row, estimated: day.incomeEstimated)
+                }
+                VStack(alignment: .trailing) {
+                    Text("Spending").foregroundStyle(.secondary)
+                    LumenMoneyText(
+                        money: day.complete ? day.netSpending.quantizedMoney?.money : nil,
+                        size: .row, estimated: day.expenseEstimated)
+                }
                 Image(systemName: "chevron.forward")
             }.frame(minHeight: 28).contentShape(.rect)
         }.buttonStyle(.plain).disabled(day.eventIDs.isEmpty)

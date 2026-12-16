@@ -116,7 +116,7 @@ struct MacTripEditor: View {
                     ) { Text(verbatim: NativeSourceRecords.title(of: event, in: book)) }
                     MacFinancialDateText(day: event.dates.financialDate)
                     Spacer()
-                    MacTransactionAmounts(row: MacTransaction(event, book: book, names: names))
+                    MacTransactionAmounts(row: MacTransaction(event, book: book, names: names, locale: locale))
                     if sharing.isShared && links.contains(key) {
                         Picker("Paid by", selection: payer(key)) {
                             ForEach(sharing.members.indices, id: \.self) { index in

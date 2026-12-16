@@ -65,6 +65,31 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
     }
 
+    func testDateScopeSurvivesAnInspectorAndPageChange() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.staticTexts["Transactions"].firstMatch.click()
+        let dates = window.checkBoxes["allDates"]
+        XCTAssertTrue(dates.waitForExistence(timeout: 6))
+        XCTAssertEqual(dates.value as? Int, 1)
+        dates.click()
+        XCTAssertTrue(window.staticTexts["No records this month"].waitForExistence(timeout: 6))
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Add"].click()
+        XCTAssertTrue(window.textFields["amount"].waitForExistence(timeout: 6))
+        XCTAssertEqual(dates.value as? Int, 0)
+        window.staticTexts["Planning"].firstMatch.click()
+        XCTAssertTrue(window.buttons["newPlan"].waitForExistence(timeout: 6))
+        window.staticTexts["Transactions"].firstMatch.click()
+        XCTAssertTrue(dates.waitForExistence(timeout: 6))
+        XCTAssertEqual(dates.value as? Int, 0)
+        dates.click()
+        XCTAssertTrue(window.staticTexts["No transactions"].waitForExistence(timeout: 6))
+        XCTAssertEqual(dates.value as? Int, 1)
+    }
+
     func testExpenseAcrossWindowsAndRelaunch() {
         let app = launchBook()
         let overview = app.windows[app.windows.firstMatch.identifier]
@@ -363,6 +388,9 @@ final class MacLedgerWindowTests: XCTestCase {
             selectFieldContents(in: app)
             app.typeText(invalid)
             XCTAssertEqual(input.value as? String, invalid)
+            if invalid == "1.234" {
+                XCTAssertTrue(window.staticTexts["Use up to 2 decimal places for EUR."].waitForExistence(timeout: 5))
+            }
             XCTAssertFalse(window.buttons["saveEntry"].isEnabled)
         }
         selectFieldContents(in: app)

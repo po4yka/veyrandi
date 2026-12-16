@@ -23,7 +23,7 @@ struct MacMonthPicker: View {
             Button("Next month", systemImage: "chevron.forward") { move(1) }
                 .disabled(month.adjacentIfAvailable(step: 1) == nil)
         }
-        .buttonStyle(.borderless).labelStyle(.iconOnly)
+        .buttonStyle(.borderless).labelStyle(.iconOnly).fixedSize()
     }
 
     private func move(_ step: Int) {
@@ -108,7 +108,7 @@ struct MacDayLine: View {
                     .frame(maxWidth: 16).frame(height: max(2, height))
                     .opacity(point.empty ? 0.14 : selected || hover == point.day ? 1 : 0.66)
                     .frame(maxWidth: .infinity, minHeight: 46, alignment: .bottom)
-                Text(point.day.day, format: .number).font(.footnote)
+                Text(point.day.day, format: .number).font(.footnote).fixedSize().frame(width: 1)
                     .opacity(point.day.day == 1 || point.day.day.isMultiple(of: 5) || selected ? 1 : 0)
             }
             .background(selected ? Color.accentColor.opacity(0.12) : .clear, in: .capsule)

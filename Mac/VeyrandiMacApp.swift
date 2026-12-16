@@ -1,4 +1,5 @@
 import SwiftUI
+import VeyrandiApplication
 import VeyrandiPresentation
 
 @main
@@ -52,7 +53,11 @@ struct VeyrandiMacApp: App {
                 }
         }
         .defaultSize(width: 1180, height: 760)
-        .commands { MacBookCommands(hidden: $hidden, amountsHidden: $amountsHidden) }
+        .commands {
+            MacBookCommands(
+                locale: ledger.display.interface?.value?.displayLocale(overriding: .autoupdatingCurrent)
+                    ?? .autoupdatingCurrent, hidden: $hidden, amountsHidden: $amountsHidden)
+        }
         MenuBarExtra("Veyrandi", systemImage: "chart.bar", isInserted: $menuSummary) {
             MacMenuSummary(ledger: ledger, locked: hidden)
                 .modifier(MacWidgetPublication(ledger: ledger, locked: hidden, masked: amountsHidden))
@@ -70,6 +75,14 @@ struct VeyrandiMacApp: App {
 }
 
 struct MacBookCommands: Commands {
+    let locale: Locale
+
+    private func title(_ key: LocalizedStringResource) -> String {
+        var resource = key
+        resource.locale = locale
+        return String(localized: resource)
+    }
+
     @Binding var hidden: Bool
     @Binding var amountsHidden: Bool
     @Environment(\.openWindow) private var openWindow
@@ -90,56 +103,56 @@ struct MacBookCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button(entry?.wrappedValue == true ? LocalizedStringKey("Resume record") : "Add") {
+            Button(entry?.wrappedValue == true ? title("Resume record") : title("Add")) {
                 entry?.wrappedValue = true
             }
             .keyboardShortcut("n").disabled(entry == nil)
-            Button("Templates and categories…") { catalog?.wrappedValue = true }.disabled(catalog == nil)
-            Button("New Veyrandi Window") { openWindow(id: "book") }
+            Button(title("Templates and categories…")) { catalog?.wrappedValue = true }.disabled(catalog == nil)
+            Button(title("New Veyrandi Window")) { openWindow(id: "book") }
                 .keyboardShortcut("n", modifiers: [.option, .command])
         }
         CommandGroup(after: .importExport) {
-            Button("Add from receipt, document or text…") { capture?.wrappedValue = MacCaptureStart(file: nil) }
+            Button(title("Add from receipt, document or text…")) { capture?.wrappedValue = MacCaptureStart(file: nil) }
                 .disabled(capture == nil)
-            Button("Import a bank file…") { bankImport?.wrappedValue = true }
+            Button(title("Import a bank file…")) { bankImport?.wrappedValue = true }
                 .keyboardShortcut("i", modifiers: [.command, .shift]).disabled(bankImport == nil)
-            Button("Save PDF…") { pdf?.wrappedValue = true }.disabled(pdf == nil)
-            Button("Export records…") { exportAction?.wrappedValue = true }
+            Button(title("Save PDF…")) { pdf?.wrappedValue = true }.disabled(pdf == nil)
+            Button(title("Export records…")) { exportAction?.wrappedValue = true }
                 .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(exportAction == nil)
         }
         CommandGroup(after: .pasteboard) {
-            Button("Edit record") { edit?.wrappedValue = true }.keyboardShortcut("e").disabled(edit == nil)
-            Button("Change records…") { selection?.wrappedValue = .change }.disabled(selection == nil)
-            Button("Move to Trash") { selection?.wrappedValue = .trash }
+            Button(title("Edit record")) { edit?.wrappedValue = true }.keyboardShortcut("e").disabled(edit == nil)
+            Button(title("Change records…")) { selection?.wrappedValue = .change }.disabled(selection == nil)
+            Button(title("Move to Trash")) { selection?.wrappedValue = .trash }
                 .keyboardShortcut(.delete).disabled(selection == nil)
-            Button("Search") { search?.wrappedValue = true }.keyboardShortcut("f").disabled(search == nil)
+            Button(title("Search")) { search?.wrappedValue = true }.keyboardShortcut("f").disabled(search == nil)
         }
-        CommandMenu("Tools") {
-            Button("Currency converter") { converter?.wrappedValue = true }.disabled(converter == nil)
-            Button("Trips") { trips?.wrappedValue = true }.disabled(trips == nil)
+        CommandMenu(title("Tools")) {
+            Button(title("Currency converter")) { converter?.wrappedValue = true }.disabled(converter == nil)
+            Button(title("Trips")) { trips?.wrappedValue = true }.disabled(trips == nil)
             Divider()
             Group {
-                Button("Spending plans") { planning?.wrappedValue = .spending }
-                Button("Purchase decisions") { planning?.wrappedValue = .purchases }
-                Button("Life tools") { planning?.wrappedValue = .life }
+                Button(title("Spending plans")) { planning?.wrappedValue = .spending }
+                Button(title("Purchase decisions")) { planning?.wrappedValue = .purchases }
+                Button(title("Life tools")) { planning?.wrappedValue = .life }
             }.disabled(planning == nil)
         }
-        CommandMenu("Go to") {
+        CommandMenu(title("Go to")) {
             Group {
-                Button("Overview") { page?.wrappedValue = .overview }.keyboardShortcut("1")
-                Button("Transactions") { page?.wrappedValue = .transactions }.keyboardShortcut("2")
-                Button("Planning") { page?.wrappedValue = .planning }.keyboardShortcut("3")
-                Button("Capital") { page?.wrappedValue = .capital }.keyboardShortcut("4")
-                Button("Analytics") { page?.wrappedValue = .analytics }.keyboardShortcut("5")
-                Button("Review") { page?.wrappedValue = .review }.keyboardShortcut("6")
+                Button(title("Overview")) { page?.wrappedValue = .overview }.keyboardShortcut("1")
+                Button(title("Transactions")) { page?.wrappedValue = .transactions }.keyboardShortcut("2")
+                Button(title("Planning")) { page?.wrappedValue = .planning }.keyboardShortcut("3")
+                Button(title("Capital")) { page?.wrappedValue = .capital }.keyboardShortcut("4")
+                Button(title("Analytics")) { page?.wrappedValue = .analytics }.keyboardShortcut("5")
+                Button(title("Review")) { page?.wrappedValue = .review }.keyboardShortcut("6")
             }.disabled(page == nil)
         }
         CommandGroup(after: .sidebar) {
-            Button("Inspector") { inspector?.wrappedValue.toggle() }
+            Button(title("Inspector")) { inspector?.wrappedValue.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .option]).disabled(inspector == nil)
-            Button(amountsHidden ? LocalizedStringKey("Show amounts") : "Hide amounts") { amountsHidden.toggle() }
+            Button(amountsHidden ? title("Show amounts") : title("Hide amounts")) { amountsHidden.toggle() }
                 .keyboardShortcut("a", modifiers: [.command, .shift]).disabled(hidden)
-            Button("Hide book") { hidden = true }
+            Button(title("Hide book")) { hidden = true }
                 .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(hidden)
         }
     }

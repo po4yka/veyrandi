@@ -180,6 +180,7 @@ struct MacSelectionReview: Identifiable {
 }
 
 struct MacChangeReview: View {
+    @Environment(\.locale) private var locale
     let review: MacSelectionReview
     let ledger: MacLedger
     let history: MacRecordHistory
@@ -230,7 +231,7 @@ struct MacChangeReview: View {
             let names = MacJournalNames(book)
             List {
                 ForEach(book.events.filter { action.ids.contains($0.id) }, id: \.id) { event in
-                    let row = MacTransaction(event, book: book, names: names)
+                    let row = MacTransaction(event, book: book, names: names, locale: locale)
                     HStack {
                         Text(verbatim: row.title)
                         Spacer()

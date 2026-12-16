@@ -24,10 +24,10 @@ struct MacTransaction: Identifiable {
         }
     }
 
-    init(_ event: LedgerEvent, book: LedgerBook, names: MacJournalNames) {
+    init(_ event: LedgerEvent, book: LedgerBook, names: MacJournalNames, locale: Locale) {
         self.event = event
         let component = event.components.first { $0.purpose != .fee } ?? event.components.first
-        kind = Self.name(component?.purpose)
+        kind = Self.name(component?.purpose, locale: locale)
         let payee = book.catalog.counterparties.first { $0.id == component?.counterparty?.id }?.name
         title = payee ?? event.content.note ?? kind
         let categories = event.content.classifications.compactMap { $0.category.flatMap { names.categories[$0.id] } }
@@ -44,25 +44,26 @@ struct MacTransaction: Identifiable {
             }
     }
 
-    static func name(_ purpose: ComponentPurpose?) -> String {
+    static func name(_ purpose: ComponentPurpose?, locale: Locale) -> String {
         switch purpose {
-        case .income: String(localized: "Income")
-        case .expense: String(localized: "Expense")
-        case .transferPrincipal: String(localized: "Transfer")
-        case .refund: String(localized: "Refund")
-        case .fee: String(localized: "Fee")
-        case .interest: String(localized: "Interest")
-        case .reconciliation: String(localized: "Reconciliation")
-        default: capitalName(purpose)
+        case .income: String(localized: LocalizedStringResource("Income", locale: locale))
+        case .expense: String(localized: LocalizedStringResource("Expense", locale: locale))
+        case .transferPrincipal: String(localized: LocalizedStringResource("Transfer", locale: locale))
+        case .refund: String(localized: LocalizedStringResource("Refund", locale: locale))
+        case .fee: String(localized: LocalizedStringResource("Fee", locale: locale))
+        case .interest: String(localized: LocalizedStringResource("Interest", locale: locale))
+        case .reconciliation: String(localized: LocalizedStringResource("Reconciliation", locale: locale))
+        default: capitalName(purpose, locale: locale)
         }
     }
 
-    private static func capitalName(_ purpose: ComponentPurpose?) -> String {
+    private static func capitalName(_ purpose: ComponentPurpose?, locale: Locale) -> String {
         switch purpose {
-        case .debtPrincipal: String(localized: "Debt")
-        case .assetPrincipal: String(localized: "Asset")
-        case .depositExposure, .depositReturn, .retainedDeposit: String(localized: "Refundable deposit")
-        default: String(localized: "Record")
+        case .debtPrincipal: String(localized: LocalizedStringResource("Debt", locale: locale))
+        case .assetPrincipal: String(localized: LocalizedStringResource("Asset", locale: locale))
+        case .depositExposure, .depositReturn, .retainedDeposit:
+            String(localized: LocalizedStringResource("Refundable deposit", locale: locale))
+        default: String(localized: LocalizedStringResource("Record", locale: locale))
         }
     }
 }
@@ -75,5 +76,29 @@ struct MacTransactionAmounts: View {
                 LumenMoneyText(money: money, size: .row, signed: true)
             }
         }
+    }
+}
+
+struct MacTableCommands: ViewModifier {
+    let read: FinancialEngineRead
+    @Binding var selection: Set<EntityID<LedgerEvent>>
+    let editable: Bool
+    let edit: (LedgerEvent) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu(forSelectionType: EntityID<LedgerEvent>.self) { ids in
+                if ids.count == 1, let id = ids.first, let event = read.ledger.event(id: id) {
+                    Button("Edit") {
+                        selection = ids; edit(event)
+                    }.disabled(!editable || !event.isEditableInEntryForm)
+                }
+            } primaryAction: { ids in
+                if editable, ids.count == 1, let id = ids.first, let event = read.ledger.event(id: id),
+                    event.isEditableInEntryForm
+                {
+                    edit(event)
+                }
+            }
     }
 }

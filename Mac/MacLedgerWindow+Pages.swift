@@ -12,7 +12,7 @@ extension MacLedgerWindow {
                 planForm(editing)
             } else if let selectedPlan, report?.request.basis == read.basis {
                 MacPlanDetail(
-                    row: selectedPlan, ledger: ledger, read: read, edit: { planEdit = read },
+                    row: selectedPlan, ledger: ledger, read: read, edit: { startPlan(read, original: selectedPlan) },
                     close: {
                         inspector = false; planID = nil
                     }
@@ -43,20 +43,31 @@ extension MacLedgerWindow {
         }
     }
 
-    @ViewBuilder private func planForm(_ read: FinancialEngineRead) -> some View {
-        if planKind == .budget {
-            MacBudgetForm(ledger: ledger, read: read, original: selectedPlan, finish: finishPlan)
-        } else if planKind == .subscription {
-            MacSubscriptionForm(ledger: ledger, read: read, original: selectedPlan, finish: finishPlan)
+    private func startPlan(_ read: FinancialEngineRead, original: MacPlanRow?) {
+        let key = MacPlanDraft.Key(kind: planKind, id: original?.id)
+        let draft: MacPlanDraft
+        if let saved = planDrafts[key], saved.changed {
+            saved.resumeCreation(in: read)
+            draft = saved
         } else {
-            MacPlanForm(ledger: ledger, read: read, kind: planKind, original: selectedPlan, finish: finishPlan)
+            draft = MacPlanDraft(key: key, read: read, original: original)
         }
+        planDrafts[key] = draft
+        planEdit = draft
+        entering = false
+        planID = original?.id
+        inspector = true
     }
 
-    private func finishPlan(_ saved: Bool) {
-        planEdit = nil
-        inspector = false
-        if saved { planID = nil }
+    private func planForm(_ draft: MacPlanDraft) -> some View {
+        MacPlanEditor(ledger: ledger, draft: draft) { saved in
+            guard planDrafts[draft.key] === draft else { return }
+            planDrafts[draft.key] = nil
+            guard planEdit === draft else { return }
+            planEdit = nil
+            inspector = false
+            if saved { planID = nil }
+        }.id(ObjectIdentifier(draft))
     }
 
     private var selectedPlan: MacPlanRow? {
@@ -161,6 +172,7 @@ extension MacLedgerWindow {
                     ready: report?.request == request && !reportFailed,
                     openRecords: showRecords, openPlan: openCalendarPlan
                 )
+                .labelStyle(.iconOnly)
                 .disabled(amountsHidden || planEdit != nil || entering)
             }
             Spacer()
@@ -173,7 +185,7 @@ extension MacLedgerWindow {
                     })
             ) {
                 ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
-            }.fixedSize()
+            }.labelsHidden().fixedSize()
         }.padding(.horizontal).padding(.top, 12)
     }
 
@@ -199,16 +211,23 @@ extension MacLedgerWindow {
                 case .planning:
                     MacPlanning(
                         report: report, ledger: ledger, kind: $planKind, selection: $planID,
-                        tool: $planningTool
+                        tool: $planningTool, editing: planEdit != nil,
+                        resuming: planDrafts[.init(kind: planKind, id: nil)]?.changed == true
                     ) {
-                        entering = false; planID = nil; planEdit = read; inspector = true
+                        startPlan(read, original: nil)
                     }
                 default:
                     MacOverview(
                         ledger: ledger, planKind: $planKind, capitalSelection: capitalSelection,
                         report: report, empty: !read.ledger.events.contains { $0.metadata.state.hasFinancialEffect },
                         showingHistory: $showingHistory, page: $page,
-                        account: { showAccount($0.unit) }, showRecords: showRecords)
+                        account: { showAccount($0.unit) }, showRecords: showRecords,
+                        reportMonth: $reportMonth,
+                        showWeek: { week in
+                            showRecords(week.days.flatMap(\.eventIDs))
+                            query.start = week.period.start
+                            query.end = week.period.end
+                        })
                 }
             } else if reportFailed {
                 ContentUnavailableView {
@@ -226,7 +245,7 @@ extension MacLedgerWindow {
                 case .spending: MacSpendingPlans(ledger: ledger, request: request)
                 case .purchases: MacPurchaseDecisions(ledger: ledger, request: request)
                 }
-            }.modifier(MacSheetPrivacy())
+            }.modifier(MacSheetPrivacy()).environment(\.locale, locale)
         }
     }
 }

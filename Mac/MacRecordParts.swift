@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacRecordParts: View {
+    @Environment(\.locale) private var locale
     let event: LedgerEvent
     let read: FinancialEngineRead
     let ledger: MacLedger
@@ -89,7 +90,8 @@ struct MacRecordParts: View {
                     let original = read.ledger.events.first(where: { event in event.components.contains { $0.id == id }
                     })
                 {
-                    let row = MacTransaction(original, book: read.ledger, names: MacJournalNames(read.ledger))
+                    let row = MacTransaction(
+                        original, book: read.ledger, names: MacJournalNames(read.ledger), locale: locale)
                     Text(verbatim: row.title)
                     MacFinancialDateText(day: row.date)
                     MacMoneyText(money: link.amount)
@@ -150,7 +152,8 @@ private struct MacSplitEditor: View {
             HStack {
                 if undo { Text("Undo split").fontWeight(.medium) } else { Text("Split expense").fontWeight(.medium) }
                 Spacer()
-                MacTransactionAmounts(row: MacTransaction(event, book: book, names: MacJournalNames(book)))
+                MacTransactionAmounts(
+                    row: MacTransaction(event, book: book, names: MacJournalNames(book), locale: locale))
             }
             if undo {
                 Text("Restore the original expense and remove its parts and transfers.")
