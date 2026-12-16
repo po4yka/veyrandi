@@ -18,7 +18,7 @@ struct MacBudgetCash: View {
     @State private var destination: EntityID<BudgetPeriod>?
     @State private var expense: EntityID<EventComponent>?
     @State private var confirmed = false
-    @State private var failed = false
+    @State private var issue: LocalizedStringKey?
     @State private var review: LedgerCommand?
     @State private var preview: NativeCashBudgetMovePreview?
 
@@ -49,14 +49,15 @@ struct MacBudgetCash: View {
             if run.isComplete {
                 LabeledContent("Available cash") { LumenMoneyText(money: run.unassigned, size: .row) }
             } else {
-                Text("Some values are unavailable.")
+                Text(incomplete).accessibilityIdentifier("cashBlocked")
             }
             if let selection = Binding($proposal) {
                 MacBudgetProposal(ledger: ledger, read: read, input: selection) { proposal = nil }
             } else if let action {
                 editor(action)
             } else {
-                Button("Reserve cash") { begin(.reserve) }.disabled(!ledger.canSave)
+                Button("Reserve cash") { begin(.reserve) }.disabled(!ledger.canSave || !run.isComplete)
+                    .accessibilityIdentifier("reserveCash")
                 if period.definition.dates.contains(run.read.cutoff),
                     let suggested = NativeCashBudgetProposalInput.ifAvailable(
                         currency: currency, read: read, cutoff: run.read.cutoff,
@@ -73,10 +74,11 @@ struct MacBudgetCash: View {
                     }
                     if entry.assignment.protected { Label("Protected", systemImage: "lock") }
                     Group {
-                        Button("Use reserved cash") { begin(.consume, entry) }
+                        Button("Use reserved cash") { begin(.consume, entry) }.disabled(!run.isComplete)
                         Button("Release reserved cash") { begin(.release, entry) }
+                            .disabled(!run.isComplete && !entry.assignment.protected)
                         if !destinations.isEmpty {
-                            Button("Move reserved cash") { begin(.move, entry) }
+                            Button("Move reserved cash") { begin(.move, entry) }.disabled(!run.isComplete)
                         }
                     }.disabled(!ledger.canSave)
                 }
@@ -86,11 +88,32 @@ struct MacBudgetCash: View {
         }
     }
 
+    private var incomplete: LocalizedStringKey {
+        let currencies = Set(
+            run.gaps.compactMap { gap -> String? in
+                if case .conversion(let pair) = gap { pair.source.code } else { nil }
+            }
+        ).sorted().formatted(.list(type: .and).locale(locale))
+        if !currencies.isEmpty {
+            return """
+                You can’t reserve, use or move cash while you hold or reserve money in \(currencies). \
+                This budget counts \(currency.code) only.
+                """
+        }
+        let ineligible = run.gaps.contains { if case .ineligibleSource = $0 { true } else { false } }
+        return ineligible
+            ? """
+            You can’t reserve, use or move cash. \
+            An account with reserved cash is archived or not part of your available cash.
+            """
+            : "You can’t reserve, use or move cash. Check the opening balances of your accounts."
+    }
+
     private func begin(_ choice: Action, _ item: FundingAllocation? = nil) {
         allocation = item
         amount = item.flatMap { run.outstanding[$0.id] }.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
         action = choice
-        failed = false
+        issue = nil
         confirmed = false
         preview = nil
         destination = nil
@@ -105,7 +128,7 @@ struct MacBudgetCash: View {
     @ViewBuilder private func editor(_ choice: Action) -> some View {
         Group {
             Text(LocalizedStringKey(choice.rawValue)).font(.body.weight(.medium))
-            TextField("Amount", text: $amount)
+            TextField("Amount", text: $amount).accessibilityIdentifier("cashAmount")
             switch choice {
             case .reserve: sourcePicker
             case .move: destinationPicker
@@ -122,7 +145,7 @@ struct MacBudgetCash: View {
                     self.review = nil; preview = nil
                 }, finish: { action = nil })
         } else {
-            if failed { Text("Check the fields and try again.") }
+            if let issue { Text(issue) }
             HStack {
                 Button("Cancel") { action = nil }
                 Button("Review changes") { prepare(choice) }
@@ -212,11 +235,19 @@ extension MacBudgetCash {
     }
 
     private func prepare(_ choice: Action) {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis else { failed = true; return }
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = "The book changed. Reopen the editor."; return
+        }
+        guard let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale), money.isPositive else {
+            issue = "Enter a positive amount with valid currency precision."; return
+        }
+        prepare(choice, money: money, device: session.deviceID)
+    }
+
+    private func prepare(_ choice: Action, money: Money, device: UUID) {
         let zone = TimeZone.current.identifier
         let day = run.read.cutoff
         do {
-            let money = try LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
             switch choice {
             case .reserve:
                 var input = NativeCashBudgetAssignmentInput(
@@ -224,7 +255,7 @@ extension MacBudgetCash {
                 input.source = source
                 review = try NativeCashBudgetAssignmentPreparation.prepare(
                     input, amount: money, read: read,
-                    deviceID: session.deviceID, at: Date()
+                    deviceID: device, at: Date()
                 ).command
             case .move:
                 guard let allocation,
@@ -239,7 +270,7 @@ extension MacBudgetCash {
                 input.confirmedProtectedRelease = confirmed
                 preview = try NativeCashBudgetMovePreparation.preview(input, amount: money, read: read)
                 review = try NativeCashBudgetMovePreparation.prepare(
-                    input, amount: money, read: read, deviceID: session.deviceID, at: Date()
+                    input, amount: money, read: read, deviceID: device, at: Date()
                 ).command
             case .release, .consume:
                 guard let allocation else { throw DomainValidationError.conflict }
@@ -251,10 +282,15 @@ extension MacBudgetCash {
                     input.choice = .consumed(event: item.event, component: item.component.id)
                 }
                 review = try NativeCashBudgetUsePreparation.prepare(
-                    input, amount: money, read: read, deviceID: session.deviceID, at: Date()
+                    input, amount: money, read: read, deviceID: device, at: Date()
                 ).command
             }
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch DomainValidationError.outOfRange where choice == .reserve {
+            issue =
+                run.shortage.isPositive
+                ? "Reserved cash is already more than your accounts hold."
+                : "There isn’t enough available cash for this amount."
+        } catch { issue = "Check the fields and try again." }
     }
 }

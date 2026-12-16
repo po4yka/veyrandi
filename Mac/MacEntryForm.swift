@@ -32,7 +32,7 @@ struct MacEntryForm: View {
                 DatePicker("Opening date", selection: $input.date, displayedComponents: .date)
                 Picker("Currency", selection: $input.code) {
                     ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
-                }
+                }.accessibilityIdentifier("accountCurrency")
                 if hidden {
                     Text("Show amounts to edit this record.")
                 } else {

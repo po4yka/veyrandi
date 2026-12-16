@@ -442,6 +442,14 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** a person adds two category limits of 23 and 16 and saves the review
 - **THEN** the total limit is 39, the two envelopes are visible in the selected period, and a limit move keeps the same total
 
+#### Scenario: Cash cannot be reserved
+
+- **WHEN** an account in another currency holds money, an opening balance is missing, or the account of a reserve is archived
+- **THEN** the inspector names the reason, and the commands that reserve, use, or move cash are not available
+- **AND** Release is available only for a protected reserve, because the engine accepts only a confirmed release
+- **AND** an amount above the available cash gets its own message
+- **AND** the review has Back, and only the command that opens the budget form has the name Edit
+
 #### Scenario: Reserve cash for budget periods
 
 - **WHEN** a person assigns available cash, links it to a matching expense, moves it to another period, or releases it
