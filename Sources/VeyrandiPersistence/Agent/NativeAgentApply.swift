@@ -83,7 +83,7 @@ enum NativeAgentApply {
             return try JSONDecoder().decode(
                 LedgerWireOperation.self, from: NativeAgentJSON.object([kind: ["_0": value]]).encoded())
         } catch let error as DecodingError {
-            throw failure(.invalid, index, path(error), "The value does not have the canonical form of \(kind).")
+            throw failure(.invalid, index, path(error), reason(error, kind: kind))
         } catch {
             throw failure(.invalid, index, "value", "The value could not be read.")
         }
@@ -197,8 +197,20 @@ enum NativeAgentApply {
             code, "Operation \(index) is not valid. Nothing was changed.",
             items: [["operation": .integer(index), "field": .string(field), "reason": .string(reason)]])
     }
+}
 
-    private static func path(_ error: DecodingError) -> String {
+extension NativeAgentApply {
+    fileprivate static func reason(_ error: DecodingError, kind: String) -> String {
+        let problem =
+            switch error {
+            case .keyNotFound, .valueNotFound: "This field is missing"
+            default: "This field does not hold a correct value"
+            }
+        let form = NativeAgentExample.lists[kind].map { " Call list with the kind \($0) and use its example." }
+        return "\(problem) in the canonical form of \(kind).\(form ?? "")"
+    }
+
+    fileprivate static func path(_ error: DecodingError) -> String {
         let keys: [any CodingKey]
         switch error {
         case .keyNotFound(let key, let context): keys = context.codingPath + [key]

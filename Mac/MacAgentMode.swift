@@ -64,17 +64,36 @@ enum MacAgentMode {
         do {
             guard let data = try FileHandle.standardInput.read(upToCount: 96), data.count < 96,
                 let token = String(data: data, encoding: .utf8)
-            else { return 1 }
+            else { return refuse(unknownToken) }
+            _ = try NativeAutomationKeychain.device.seal.seal(Data(), as: "registration")
             let root = try MacBookStore.location().root
             let access = NativeAgentAccess(store: MacAgentFiles.grants(root: root), token: token, now: Date.init)
             let grant = try access.grant()
-            guard grant.book != nil else { return 1 }
+            guard grant.book != nil else { return refuse(unknownToken) }
             try NativeAutomationKeychain.device.saveRegistration(token, for: grant.id)
             try FileHandle.standardOutput.write(contentsOf: Data("\(grant.id.uuidString)\n".utf8))
             return 0
+        } catch let error as NativeAgentRefusal {
+            return refuse(error.reason == "token-unknown" ? unknownToken : error.message)
+        } catch is NativeAutomationSealError {
+            return refuse(
+                "Veyrandi could not use the Keychain of this Mac. Unlock the Mac and run the command "
+                    + "again. A build of Veyrandi without a developer signature cannot use this Keychain.")
         } catch {
-            return 1
+            return refuse(NativeAgentRefusal(reason: "book-store").message)
         }
+    }
+
+    private static let unknownToken =
+        "Veyrandi did not find this token. Copy the complete token, or make a new token in Agent access in Veyrandi."
+
+    private static func refuse(_ message: String) -> Int32 {
+        do {
+            try FileHandle.standardError.write(contentsOf: Data((message + "\n").utf8))
+        } catch {
+            NativeFailureLog.record("Mac agent registration message", error)
+        }
+        return 1
     }
 
     static func run(arguments: [String]) async {

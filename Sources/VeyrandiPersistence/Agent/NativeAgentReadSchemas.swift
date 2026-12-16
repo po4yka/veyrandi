@@ -117,7 +117,10 @@ enum NativeAgentReadSchemas {
 
     static let listOutput: NativeAgentJSON = [
         "type": "object", "required": ["kind", "items"],
-        "properties": ["kind": text, "items": ["type": "array", "items": ["type": "object"]]],
+        "properties": [
+            "kind": text, "items": ["type": "array", "items": ["type": "object"]],
+            "example": ["type": "object"], "choices": ["type": "object"],
+        ],
     ]
 
     static let getOutput: NativeAgentJSON = [

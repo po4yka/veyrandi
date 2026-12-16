@@ -100,8 +100,8 @@ extension NativeAgentWriteTools {
             summary: "Saves or reorders entities in the canonical form of get and list: accounts, categories, "
                 + "tags, budgets, goals, and the other entity kinds, and records when a field of a record "
                 + "other than its category, tags, or account changes. All operations apply or none. An "
-                + "operation on an existing entity carries its revision. A new entity can leave out id and "
-                + "metadata.",
+                + "operation on an existing entity carries its revision. For a new entity, change the values "
+                + "of the example that list returns for its kind.",
             level: .propose, effect: .destructive, input: NativeAgentWriteSchemas.applyInput,
             output: NativeAgentWriteSchemas.output
         ) { (arguments, level) async throws(NativeAgentToolError) in
