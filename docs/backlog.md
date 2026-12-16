@@ -1463,6 +1463,22 @@ One day of life SHALL be 8 hours of work time, and the interface SHALL name it a
 - **WHEN** a cost has 170.5 hours of work time
 - **THEN** the cost shows 21.3 work days
 
+### Requirement: The reflection question starts above one work day
+
+Target spec: life-time-display
+
+The detail of a cost SHALL show the reflection question when the cost is more than 8 hours of work time. With hidden amounts, the detail SHALL give no hint that a cost is above this limit. This changes the limit of 24 hours in the requirement "Reflection question".
+
+#### Scenario: A cost above one work day
+
+- **WHEN** a cost is 180 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 9 hours of work time and the question
+
+#### Scenario: A cost of one work day
+
+- **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows its work time and no question
+
 ### Requirement: No Life tools in the first version
 
 Target spec: mac-interface
@@ -1552,5 +1568,4 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 
 ### Open tasks
 - Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
-- Get the life time from which the reflection question shows from the owner.
 - Do a privacy review of the system search index before the switch ships.

@@ -438,6 +438,8 @@ The audit named six written rules that cause problems for a person. Four of them
 - The inspector of the Mac app closes when nothing is selected, and the window keeps its width. This replaces the open, empty inspector ([section 17](spec/17-mac.md#window)).
 - The three planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) become sections of one Planning page (section 17). Life tools leaves the first version by decision 6.
 
+The owner also set the limit of the reflection question on the same date: the detail of a cost shows it when the cost is more than one work day of 8 hours ([section 7](spec/07-reports-facts-and-ai-dialogue.md)). This replaces the limit of 24 hours.
+
 [Section 15](spec/15-remaining-implementation-decisions.md) lists the questions that stay open.
 
 The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The owner confirmed all the words on the same date, so they are an owner decision.

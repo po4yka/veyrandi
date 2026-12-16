@@ -137,6 +137,10 @@ plan (F-104), and a trip summary (F-052).
   The time is a data span. The paragraph shows in both display units and only when each
   cost of the month has a time equivalent (`add-life-time-reports`).
 
+**Owner decision (2026-12-16):** the detail of a cost shows the question "Was it worth
+the time?" when the cost is more than one work day, which is 8 hours of work time. A
+cost of 8 hours or less shows no question. This replaces the limit of 24 hours.
+
 The category report follows the display unit. In the life-time unit, each category
 row and the expense total of the period show time, the rows rank by time, and the
 bars and percents are the share of the time expense. The total and its rows are one
