@@ -54,7 +54,10 @@
             }
             .interactiveDismissDisabled()
             .onDisappear { Task { await commit.release(ledger: ledger) } }
-            .onChange(of: focused) { _, _ in typed.removeAll() }
+            .onChange(of: focused) { previous, current in
+                typed.removeAll()
+                if current == nil, case .amount(let id) = previous { fillOtherPart(after: id) }
+            }
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed.removeAll()
             }
@@ -171,6 +174,13 @@
                 return
             }
             parts[index].amount = NativeOverviewInputText.number(left.amount, locale: locale)
+        }
+
+        private func fillOtherPart(after id: UUID) {
+            guard parts.count == 2, let other = parts.first(where: { $0.id != id }), other.amount.isEmpty,
+                partIndex(id).flatMap({ amounts[$0] })?.isPositive == true
+            else { return }
+            useRemainder(other.id)
         }
 
         private func confirm() {

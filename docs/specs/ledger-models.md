@@ -1685,6 +1685,10 @@ The ledger SHALL distinguish an accepted operation from a missing review and kee
 - **WHEN** an edit is accepted while Transactions is visible next to the record
 - **THEN** Transactions shows no draft for that edit
 
+#### Scenario: Two parts of a split
+- **WHEN** a person splits a record in two parts on iPhone or iPad, types the amount of one part and closes the keypad
+- **THEN** an empty second part gets the amount that is left, and a part that already has an amount does not change
+
 #### Scenario: Interrupted preparation
 - **WHEN** a draft was stored before its review and the book changed
 - **THEN** a verified unaccepted draft allows a fresh review or discard and an uncertain outcome cannot cause a duplicate
