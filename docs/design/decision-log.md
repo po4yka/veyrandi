@@ -433,4 +433,4 @@ The owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps
 
 The audit named six written rules that cause problems for a person. Four of them change here: the chooser (1), the Saved state (3), the order of Planning (5), and the cover of the Mac book (7). Two of them stay, because the owner did not decide them: the inspector of the Mac app shows nothing when nothing is selected, and the planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) do not become sections of one page. Life tools leaves the first version by decision 6; the other two menus stay. [Section 15](spec/15-remaining-implementation-decisions.md) lists both as open.
 
-The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The selected words are design defaults and not statements of the owner.
+The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The owner confirmed all the words on the same date, so they are an owner decision.

@@ -51,7 +51,6 @@ these rows open. The rules in force stay until the owner answers.
 | Life time from which the reflection question shows | 7 | Open: the built rule is more than one day of life, which was 24 hours and is now a work day of 8 hours |
 | The empty inspector of the Mac app: close it when nothing is selected | 17 | Open: a proposal of the UX audit; the rule of section 17 stays |
 | The three planning menus of the Mac app (Spending plans, Purchase decisions, Life tools): sections of one Planning page in place of separate windows | 17 | Open: a proposal of the UX audit. Life tools leaves the first version by the decision of 2026-12-16; the other two stay as they are |
-| Words that the owner did not confirm | 2 | Open: the [word list](../word-list.md#words-to-confirm) names them |
 
 The light optics direction of 2026-11-28
 ([Lumen foundation](../overview-visual-foundation.md#light-optics)) has these

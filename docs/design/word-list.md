@@ -2,7 +2,7 @@
 
 This list gives one English word and one Russian word for each money idea. It is the one home of these words for the iPhone, iPad, and Mac apps, the widgets, and the notifications. [Section 2](spec/02-native-foundation-and-identity.md) owns the copy tone, sentence case, and the fixed names.
 
-**Design default (2026-12-16):** the words are selected from a UX audit and from the String Catalogs. The owner did not confirm each word; [Words to confirm](#words-to-confirm) names the open ones.
+**Owner decision (2026-12-16):** the words of this list are the words of the app. They are selected from a UX audit and from the String Catalogs, and the owner confirmed all of them.
 
 ## How to use the list
 
@@ -91,18 +91,3 @@ These words came to the screen from the data model. Use the plain word.
 | Counterparty | Payee; Payer for income | Получатель; Плательщик | |
 | Horizon · months | Months ahead | Месяцев вперёд | A field label with the number in its own control. A sentence with the number has plural variants |
 | Remaining after horizon | Left after these months | Останется после этих месяцев | |
-
-## Words to confirm
-
-The owner can change each of these words. Until then, use the list.
-
-| Choice | Why it is open |
-| --- | --- |
-| Spending rules / Правила трат, for Commitments | The name is near Payees and rules |
-| Set aside / Отложить, and Postpone / Перенести | It changes a Russian word that the app uses now for a payment |
-| Left / Осталось, for Remaining | It is in running speech, and Remaining is the older design term |
-| Liabilities / Обязательства for the total, Debt / Долг for one item | One idea has a formal word and a plain word |
-| Difference / Разница as a part of the net worth change | The part is named Cash flow now |
-| No category / Без категории | It also replaces "Expense" as the title of a record with no category |
-| Settle up / Рассчитаться, Settled / Рассчитались | The current Russian word is "Погашено", as for a debt |
-| Work days of your life / рабочих дней вашей жизни | The phrase joins the 8-hour day with the words of 2026-11-27 |
