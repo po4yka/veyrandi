@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacCashSeries {
+    let period: FinancialDateRange
     let days: [NativeOverviewDay]
     let categories: [NativeOverviewCategory]
     let income: ExactQuantity?
@@ -13,6 +14,7 @@ struct MacCashSeries {
     let estimates: NativeAnalyticsEstimate
 
     init(_ report: MacReport) {
+        period = report.snapshot.query.period
         days = report.snapshot.days
         categories = report.categories
         let source = report.snapshot.report.value
@@ -27,6 +29,7 @@ struct MacCashSeries {
     }
 
     init(_ report: NativeAnalyticsReport) {
+        period = report.covered
         days = report.days
         categories = NativeOverviewProjection.chartCategoriesIfAvailable(report.categories) ?? report.categories
         income = report.income
@@ -41,7 +44,7 @@ struct MacCashSeries {
 
 struct MacFlowDiagram: View {
     let series: MacCashSeries
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.colorScheme) private var scheme
@@ -121,7 +124,7 @@ struct MacFlowDiagram: View {
 
     @ViewBuilder private var source: some View {
         Button {
-            showRecords(series.incomeEvents)
+            showRecords(series.incomeEvents, name: Text("Income"), period: series.period)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Income").foregroundStyle(Lumen.income)
@@ -143,7 +146,7 @@ struct MacFlowDiagram: View {
         if index < groups.count {
             let group = groups[index]
             Button {
-                showRecords(group.eventIDs)
+                showRecords(group.eventIDs, name: group.macName, period: series.period)
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     MacAnalyticsCategoryName(group: group)

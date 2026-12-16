@@ -6,7 +6,7 @@ import VeyrandiPresentation
 struct MacCashFlow: View {
     let report: MacReport
     let ledger: MacLedger
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,7 +34,7 @@ struct MacCashFlow: View {
 
 struct MacCashChart: View {
     let series: MacCashSeries
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
     let ledger: MacLedger
     private var flow: Bool { ledger.chartMode.wrappedValue }
@@ -113,7 +113,7 @@ struct MacCashChart: View {
 
     private func dayRow(_ day: NativeOverviewDay) -> some View {
         Button {
-            showRecords(day.eventIDs)
+            showRecords(day.eventIDs, day: day.date)
         } label: {
             HStack {
                 MacFinancialDateText(day: day.date)

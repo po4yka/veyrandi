@@ -7,6 +7,7 @@ extension MacLedgerWindow {
     @ViewBuilder func details(_ book: LedgerBook) -> some View {
         if entering, let editor {
             MacRecordForm(ledger: ledger, entry: editor, book: book, units: entryUnits, finish: finish)
+                .id(ObjectIdentifier(editor))
         } else if page == .planning, let read = ledger.read {
             if let editing = planEdit {
                 planForm(editing)
@@ -85,12 +86,15 @@ extension MacLedgerWindow {
         return value.isNegative ? .deficit : .surplus
     }
 
-    private func showRecords(_ ids: [EntityID<LedgerEvent>]) {
-        query = .init()
-        query.eventIDs = Set(ids)
-        transactionsMonth = 0
-        selection = []
-        page = .transactions
+    private var showRecords: MacShowRecords {
+        .init { ids, scope in
+            query = .init()
+            query.eventIDs = Set(ids)
+            recordScope = scope
+            transactionsMonth = 0
+            selection = []
+            page = .transactions
+        }
     }
 
     private func showAccount(_ unit: AccountUnit) {
@@ -108,7 +112,7 @@ extension MacLedgerWindow {
             drafts.finish(in: store)
             addingAccount = false
             inspector = false
-        }
+        }.id(store)
     }
 
     @ViewBuilder func reportPage(_ read: FinancialEngineRead) -> some View {
@@ -224,7 +228,7 @@ extension MacLedgerWindow {
                         account: { showAccount($0.unit) }, showRecords: showRecords,
                         reportMonth: $reportMonth,
                         showWeek: { week in
-                            showRecords(week.days.flatMap(\.eventIDs))
+                            showRecords(week.days.flatMap(\.eventIDs), period: week.period)
                             query.start = week.period.start
                             query.end = week.period.end
                         })

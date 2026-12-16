@@ -7,7 +7,7 @@ import VeyrandiPresentation
 struct MacPlacesMap: View {
     let places: [NativePlaceRow]
     let currency: VeyrandiCore.Currency
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @State private var showing = false
     @State private var position = MapCameraPosition.automatic
     @State private var selection: NativePlaceRow.ID?
@@ -63,7 +63,7 @@ struct MacPlacesMap: View {
             LumenMoneyText(
                 money: place.total?.quantizedMoney?.money, currency: currency,
                 size: .row, estimated: place.isEstimated)
-            Button("Show transactions") { showRecords(place.events) }
+            Button("Show transactions") { showRecords(place.events, name: Text(verbatim: place.name)) }
         }
     }
 

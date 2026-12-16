@@ -7,7 +7,7 @@ struct MacAnalyticsLead: View {
     let report: NativeAnalyticsReport
     let currency: Currency
     let showCategories: () -> Void
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.amountsHidden) private var hidden
 
     var body: some View {
@@ -23,7 +23,11 @@ struct MacAnalyticsLead: View {
             }
             if !hidden {
                 if !report.missingRateRows.isEmpty {
-                    Button("Some exchange rates are missing.") { showRecords(report.missingRateRows.map(\.event.id)) }
+                    Button("Some exchange rates are missing.") {
+                        showRecords(
+                            report.missingRateRows.map(\.event.id), name: Text("Records without a rate"),
+                            period: report.covered)
+                    }
                 } else if !report.gaps.isEmpty {
                     Text("Some values are unavailable.").foregroundStyle(.secondary)
                 }
@@ -55,7 +59,11 @@ struct MacAnalyticsLead: View {
 
     private var spectrum: some View {
         MacAnalyticsSpectrum(report: report) { group in
-            if group.isOther { showCategories() } else { showRecords(group.eventIDs) }
+            if group.isOther {
+                showCategories()
+            } else {
+                showRecords(group.eventIDs, name: group.macName, period: report.covered)
+            }
         }
     }
 }
@@ -185,11 +193,5 @@ private struct MacAnalyticsSpectrum: View {
 
 struct MacAnalyticsCategoryName: View {
     let group: NativeOverviewCategory
-    var body: some View {
-        if let name = group.name {
-            Text(verbatim: name)
-        } else {
-            Text(group.isOther ? LocalizedStringKey("Other") : "Uncategorized")
-        }
-    }
+    var body: some View { group.macName }
 }

@@ -15199,6 +15199,16 @@
         }
       }
     },
+    "Selected records": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбранные операции"
+          }
+        }
+      }
+    },
     "There isn’t enough available cash for this amount.": {
       "localizations": {
         "ru": {
@@ -15245,6 +15255,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Резерв уже больше, чем денег на счетах."
+          }
+        }
+      }
+    },
+    "Records without a rate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операции без курса"
           }
         }
       }

@@ -6,7 +6,7 @@ import VeyrandiPresentation
 struct MacTrips: View {
     let ledger: MacLedger
     let request: MacReport.Request
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     @Environment(\.dismiss) private var dismiss
     @State private var selected: UUID?
     @State private var editor: MacTripEdit?
@@ -75,7 +75,7 @@ struct MacTrips: View {
                     }.disabled(!ledger.canSave)
                     MacTripDetail(ledger: ledger, edit: edit, trip: trip, request: request) {
                         dismiss()
-                        showRecords($0)
+                        showRecords($0, name: Text(verbatim: trip.definition.name))
                     }.id(trip.id)
                 }.frame(minWidth: 385).padding(.leading)
             } else {

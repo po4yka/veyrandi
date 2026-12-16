@@ -170,6 +170,17 @@ Transactions SHALL show records in a table with at least a date, a payee or note
 - **THEN** the date control still shows all dates, the selected month, or the dates of the selected week
 - **AND** a change in width alone does not change the totals or the selection
 
+#### Scenario: Open the records of a category
+
+- **WHEN** a person opens a set of records from a report, such as a category, a day, a place, or a trip
+- **THEN** Transactions shows the name of the set, or Selected records, with its dates when the report has them, in place of All dates
+- **AND** the name goes away with Show all records, and hidden amounts hide the name
+
+#### Scenario: Amount column
+
+- **WHEN** a person sorts by another column, or the inspector opens or closes
+- **THEN** the columns fit the width of the table and Amount stays visible
+
 #### Scenario: Search with amounts hidden
 
 - **WHEN** the person opens search with amounts hidden
@@ -407,6 +418,11 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 
 - **WHEN** the section names and Create cannot fit on one line
 - **THEN** the section picker becomes a menu and Create keeps its full label
+
+#### Scenario: Change the plan section
+
+- **WHEN** a person changes between Payments and income, Budgets, and the other sections
+- **THEN** each column has the header of its data, and the columns keep one order
 
 #### Scenario: Inspect a plan with accessibility enabled
 

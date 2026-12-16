@@ -7,7 +7,7 @@ struct MacAnalyticsBreakdown: View {
     let ledger: MacLedger
     let result: NativeAnalyticsResult
     @Binding var selection: MacAnalyticsSelection.Page
-    let showRecords: ([EntityID<LedgerEvent>]) -> Void
+    let showRecords: MacShowRecords
     private var report: NativeAnalyticsReport { result.report }
 
     var body: some View {
@@ -51,7 +51,7 @@ struct MacAnalyticsBreakdown: View {
                     ForEach(report.rows, id: \.period) { row in
                         GridRow {
                             Button {
-                                showRecords(row.events)
+                                showRecords(row.events, period: row.period)
                             } label: {
                                 MacPeriodText(period: row.period)
                             }
@@ -71,7 +71,7 @@ struct MacAnalyticsBreakdown: View {
         ForEach(report.categories.indices, id: \.self) { index in
             let item = report.categories[index]
             Button {
-                showRecords(item.eventIDs)
+                showRecords(item.eventIDs, name: item.macName, period: report.covered)
             } label: {
                 HStack {
                     Circle().fill(Lumen.category(item.color)).frame(width: 8, height: 8).accessibilityHidden(true)
@@ -91,7 +91,7 @@ struct MacAnalyticsBreakdown: View {
         if report.accounts.isEmpty { empty }
         ForEach(report.accounts, id: \.accountID) { row in
             Button {
-                showRecords(row.events)
+                showRecords(row.events, name: Text(verbatim: row.name), period: report.covered)
             } label: {
                 HStack {
                     Text(verbatim: row.name)
@@ -121,7 +121,7 @@ struct MacAnalyticsBreakdown: View {
             ForEach(comparison.contributions.indices, id: \.self) { index in
                 let item = comparison.contributions[index]
                 Button {
-                    showRecords(item.events)
+                    showRecords(item.events, name: item.name.map { Text(verbatim: $0) } ?? Text("Uncategorized"))
                 } label: {
                     HStack {
                         if let name = item.name { Text(verbatim: name) } else { Text("Uncategorized") }
@@ -143,7 +143,7 @@ struct MacAnalyticsBreakdown: View {
             }
             ForEach(data.places) { place in
                 Button {
-                    showRecords(place.events)
+                    showRecords(place.events, name: Text(verbatim: place.name), period: report.covered)
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -166,7 +166,7 @@ struct MacAnalyticsBreakdown: View {
     @ViewBuilder private func unmapped(_ title: LocalizedStringKey, _ item: NativePlacesUnmapped) -> some View {
         if !item.isEmpty {
             Button {
-                showRecords(item.events)
+                showRecords(item.events, name: Text(title), period: report.covered)
             } label: {
                 HStack {
                     Text(title)
