@@ -23,6 +23,8 @@ public final class NativeEntrySession {
     public private(set) var saveWasBlocked = false
     public package(set) var busy = false
     public package(set) var failure: Failure?
+    public private(set) var submitting = false
+    public var outcomeUnresolved: Bool { draft?.prepared != nil && !saved && !submitting }
     @ObservationIgnored private var pendingInput: NativeEntryDraft?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     public let ledger: NativeLedgerSession
@@ -146,10 +148,12 @@ public final class NativeEntrySession {
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
         let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty, oldRate = value.rateText
+        let previous = value
         if value.amountCurrency == nil {
             value.amountCurrency = ledger.book?.units.first { $0.id == value.source?.id }?.currency
         }
         edit(&value)
+        value.dropCapturedRate(changedFrom: previous)
         if oldSource != value.source, let book = ledger.book {
             do { value = try value.selectingSource(value.source, in: book) } catch { failure = .changedSource; return }
             let currencies = [oldSource, value.source].map { old in book.units.first { $0.id == old?.id }?.currency }
@@ -179,8 +183,10 @@ extension NativeEntrySession {
         guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true
         saveWasBlocked = false
+        submitting = value.prepared == nil
         defer {
             busy = false
+            submitting = false
             saveWasBlocked = !saved && failure != nil
         }
         await flushInput()
@@ -329,11 +335,25 @@ extension NativeEntrySession {
     public func loadDrafts() async {
         draftReadState = .notLoaded
         do {
-            retained = try await ledger.entryDrafts()
+            var open: [NativeEntryDraft] = []
+            for value in try await ledger.entryDrafts() {
+                guard isFinished(value) else { open.append(value); continue }
+                do { try await ledger.removeDraft(value) } catch {
+                    NativeFailureLog.record("finished entry draft", error)
+                }
+            }
+            retained = open
             draftReadState = .ready; failure = nil
         } catch {
             draftReadState = .failed; failure = .draftStorage
         }
+    }
+
+    private func isFinished(_ value: NativeEntryDraft) -> Bool {
+        guard value.overviewTripID == nil, value.planPayment == nil, let prepared = value.prepared,
+            let read = ledger.financialRead
+        else { return false }
+        return read.hasAcceptedReceipt(for: prepared.command, from: prepared.basis)
     }
 
     package func persist(_ value: NativeEntryDraft) async {
@@ -356,26 +376,4 @@ extension NativeEntrySession {
     public func flushInput() async {
         while let writer = inputWriter { await writer.value }
     }
-}
-
-extension NativeEntrySession {
-    public func finishOverviewLink(accepted: NativeOverviewState) async -> Bool {
-        guard !busy, saved, let value = draft else { return false }
-        guard let tripID = value.overviewTripID else { return true }
-        guard let read = ledger.financialRead, accepted.scope.accepts(read),
-            accepted.trips.contains(where: { $0.id == tripID && $0.linkedEventIDs.contains(value.eventID.rawValue) })
-        else { return false }
-        return await abandonOverviewLink()
-    }
-
-    public func abandonOverviewLink() async -> Bool {
-        guard !busy, saved, var value = draft else { return false }
-        busy = true
-        defer { busy = false }
-        do {
-            try await ledger.removeDraft(value)
-            value.overviewTripID = nil; value.planPayment = nil; draft = value; failure = nil; return true
-        } catch { failure = .draftStorage; return false }
-    }
-
 }

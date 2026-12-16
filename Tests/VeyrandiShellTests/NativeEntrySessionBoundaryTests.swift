@@ -242,6 +242,89 @@ extension NativeEntrySessionBoundaryTests {
         #expect(entry.draft == nil && entry.book == book)
     }
 
+    @Test(arguments: [
+        ("100", "300", "3"), ("35", "107.77", "3.079142857143"), ("3", "10", "3.333333333333"),
+        ("999999999999.99", "0.01", "0.00000000000001"),
+    ])
+    func aTransferNeedsOnlyItsTwoAmounts(sent: String, received: String, rate: String) async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = gel
+        }
+        await entry.change { $0.amountText = sent }
+        #expect(entry.parsedAmounts() == nil)
+        await entry.change { $0.receivedText = received }
+        let amounts = try #require(entry.parsedAmounts())
+        #expect(amounts.amount == (try Money(sent, currency: .eur)))
+        #expect(amounts.received == (try Money(received, currency: .gel)))
+        #expect(amounts.rate?.rate == (try ExactDecimal(rate)))
+        await entry.save(amounts: amounts)
+        #expect(entry.saved && entry.failure == nil)
+        let event = try #require(entry.book?.events.first { $0.id == entry.draft?.eventID })
+        let credit = event.movements.first { $0.accountUnit == gel }
+        #expect(credit?.amount == (try Money(received, currency: .gel)))
+    }
+
+    @Test func aTransferIsRefusedWhenNoRateGivesTheReceivedAmount() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = gel
+        }
+        await entry.change { $0.amountText = "3" + String(repeating: "0", count: 29) }
+        await entry.change { $0.receivedText = "1" }
+        #expect(entry.parsedAmounts() == nil)
+    }
+
+    @Test func anEditedTransferKeepsItsRateUntilAnAmountChanges() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = gel
+        }
+        await entry.change {
+            $0.amountText = "35"; $0.receivedText = "107.77"; $0.rateText = "3.0791"
+        }
+        await entry.save(amounts: entry.parsedAmounts())
+        #expect(entry.saved)
+        let event = try #require(entry.book?.events.first { $0.id == entry.draft?.eventID })
+        let accepted = try #require(event.content.conversionRates.first)
+        await entry.beginEdit(event, locale: .init(identifier: "en_US"))
+        await entry.change { $0.note = "Only a note" }
+        #expect(entry.parsedAmounts()?.rate == accepted)
+        await entry.change { $0.receivedText = "108" }
+        let changed = try #require(entry.parsedAmounts()?.rate)
+        #expect(changed.rate == (try ExactDecimal("3.085714285714")))
+        await entry.save(amounts: entry.parsedAmounts())
+        #expect(entry.saved)
+    }
+
+    @Test func aTypedTransferRateStaysWhenAnAmountFollowsIt() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = gel
+        }
+        await entry.change { $0.amountText = "3" }
+        await entry.change { $0.rateText = "0.3333333333" }
+        await entry.change { $0.receivedText = "1" }
+        let rate = try #require(entry.parsedAmounts()?.rate)
+        #expect(rate.rate == (try ExactDecimal("0.3333333333")) && rate.provenance.source == "Manual entry")
+    }
+
+    @Test func aTransferToTheSameAccountCannotBeSaved() async throws {
+        let entry = try await EntryBoundaryHarness.make().entry
+        await entry.change {
+            $0.kind = .transfer; $0.destination = $0.source; $0.amountText = "10"
+        }
+        #expect(entry.parsedAmounts() == nil)
+    }
+
     @Test func aNewDestinationInTheSameCurrencyPreservesManualTerms() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry

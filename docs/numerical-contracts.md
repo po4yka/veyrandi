@@ -160,6 +160,13 @@ An entry that accepts a saved inverse or cross rate quantizes that rate to 12
 decimal places, because it has no exact decimal. The record retains the quantized
 rate as its accepted rate, and the movement uses that rate.
 
+A cross-currency transfer with a sent and a received amount and no typed rate
+derives its accepted rate from them: the exact ratio of received to sent, quantized
+half even at the smallest scale from 12 to 30 decimal places at which the conversion
+of the sent amount gives the received amount. The record keeps both amounts as typed
+and refuses the entry when no such scale exists. A typed rate is used as typed. A
+rate that comes from an earlier record is dropped when one of the amounts changes.
+
 A refundable deposit keeps the rate that it accepted when it left cash, either
 direct or as the exact inverse of the stored rate (`1/2` for EUR to USD 2), so
 neither the deposit nor a settlement quantizes a new rate. The exact converted

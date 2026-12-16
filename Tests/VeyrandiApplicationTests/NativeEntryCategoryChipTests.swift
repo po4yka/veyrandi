@@ -129,4 +129,16 @@ struct NativeEntryCategoryChipTests {
         #expect(
             NativeEntryCategoryChips.chips(for: .expense, in: removed, today: today).map(\.name) == ["Books", "Cafes"])
     }
+
+    @Test func theRecordInTheFormDoesNotChangeTheOrder() throws {
+        let (cafes, books) = try (category("Cafes"), category("Books"))
+        let added = try records(1, of: cafes)[0]
+        let before = try book([cafes, books], records(2, of: cafes) + records(2, of: books))
+        let after = try book([cafes, books], records(2, of: cafes) + records(2, of: books) + [added])
+        for value in [before, after] {
+            #expect(
+                NativeEntryCategoryChips.chips(for: .expense, in: value, today: today, excluding: added.id).map(\.name)
+                    == ["Books", "Cafes"])
+        }
+    }
 }

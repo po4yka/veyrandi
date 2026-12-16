@@ -2,8 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativePurchaseRefund {
-    private static let derivedScale = 12
-    private static let maximumScale = 30
 
     public static func canRefund(_ event: LedgerEvent) -> Bool {
         guard event.metadata.state.isActive, event.content.annotations.settles == nil,
@@ -140,16 +138,9 @@ public enum NativePurchaseRefund {
         try credited.require(currency: currency)
         try credited.requirePositive()
         try credited.requireEntryPrecision()
-        let exact = try ExactRational(credited.amount).divided(by: ExactRational(amount.amount))
-        for scale in derivedScale...maximumScale {
-            let value = try exact.quantized(using: DecimalQuantization(scale: scale)).value
-            guard value.isPositive else { continue }
-            let rate = try ExchangeRateBasis(
-                pair: .init(source: amount.currency, destination: currency), rate: value,
-                provenance: .init(source: "Credited amount", date: day, manualOverride: true))
-            if try MoneyCalculations.converted(amount, using: rate).money == credited { return (credited, rate) }
-        }
-        throw DomainValidationError.invalidValue("credited amount")
+        guard let rate = try NativeEntryRate.derived(from: amount, to: credited, on: day, source: "Credited amount")
+        else { throw DomainValidationError.invalidValue("credited amount") }
+        return (credited, rate)
     }
 
     private static func classifications(  // swiftlint:disable:this function_parameter_count

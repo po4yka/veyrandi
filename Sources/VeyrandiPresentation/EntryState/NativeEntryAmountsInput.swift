@@ -41,7 +41,7 @@ extension NativeEntrySession {
                         for: draft, source: amount.currency, destination: source.currency, rates: rates,
                         locale: inputLocale))
             }
-            guard let destination = unit(draft.destination) else { return nil }
+            guard let destination = unit(draft.destination), destination.id != source.id else { return nil }
             let crossCurrency = source.currency != destination.currency
             let received =
                 crossCurrency
@@ -51,11 +51,9 @@ extension NativeEntrySession {
             let fee =
                 draft.feeText.isEmpty
                 ? nil : try LocalizedMoneyInput.parse(draft.feeText, currency: source.currency, locale: inputLocale)
-            let rate =
-                crossCurrency
-                ? try NativeEntryRate.basis(
-                    for: draft, source: source.currency, destination: destination.currency, rates: [],
-                    locale: inputLocale) : nil
+            let rate = try received.map {
+                try NativeEntryRate.transferBasis(for: draft, sent: amount, received: $0, locale: inputLocale)
+            }
             return .init(amount: amount, received: received, fee: fee, rate: rate)
         } catch { return nil }
     }

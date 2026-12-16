@@ -6,7 +6,8 @@ public enum NativeEntryCategoryChips {
     public static let periodDays = 90
 
     public static func chips(
-        for kind: NativeEntryKind, in book: LedgerBook, today: FinancialDate
+        for kind: NativeEntryKind, in book: LedgerBook, today: FinancialDate,
+        excluding edited: EntityID<LedgerEvent>? = nil
     ) -> [VeyrandiCore.Category] {
         let purpose: ComponentPurpose = kind == .transfer ? .expense : kind.purpose
         let allowed = book.catalog.categories.filter {
@@ -15,7 +16,9 @@ public enum NativeEntryCategoryChips {
         }
         var uses: [EntityID<VeyrandiCore.Category>: Int] = [:]
         for event in book.eventRows
-        where event.metadata.state.isActive && (0..<periodDays).contains(event.dates.financialDate.days(to: today)) {
+        where event.metadata.state.isActive && event.id != edited
+            && (0..<periodDays).contains(event.dates.financialDate.days(to: today))
+        {
             for split in event.content.classifications { if let id = split.category?.id { uses[id, default: 0] += 1 } }
         }
         let ranked = allowed.sorted { left, right in
