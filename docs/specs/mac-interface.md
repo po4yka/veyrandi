@@ -111,6 +111,17 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **WHEN** a person transfers EUR 40.00 from one EUR account to another
 - **THEN** the first balance goes down by EUR 40.00, the second goes up by EUR 40.00, and the total of both stays the same
 
+#### Scenario: Save with Return
+
+- **WHEN** a person types the digits of an amount one at a time and presses Return
+- **THEN** the app saves the amount that the field shows, for a new record and for an edit
+- **AND** each other form that Return confirms reads its fields when the person presses the key
+
+#### Scenario: Normal save
+
+- **WHEN** a save is in progress and its outcome is not yet known
+- **THEN** the form keeps Save and shows no command to check or retry an earlier save
+
 #### Scenario: Save and start the next record
 
 - **WHEN** a person types a valid expense and presses Command-Return
@@ -455,6 +466,11 @@ The Mac app SHALL accept receipt images, PDF and text documents in the book wind
 
 - **WHEN** a person drops an image on the entry form, selects the receipt area and starts recognition
 - **THEN** the review shows the image, recognized text and editable candidates without changing the book or replacing the open draft
+
+#### Scenario: Close a review with recognized records
+
+- **WHEN** a person presses Done or Escape while the review holds records that are not saved
+- **THEN** the app asks Discard or Keep editing, and Keep editing returns to the same records
 
 #### Scenario: Pay or plan a bill
 

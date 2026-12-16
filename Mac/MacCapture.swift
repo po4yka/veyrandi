@@ -35,9 +35,11 @@ struct MacCapture: View {
     @State private var crop = NativeCaptureCrop.full
     @State private var text = ""
     @State private var working = false
+    @State private var discarding = false
 
     private var safe: Bool { !hidden && phase == .active && ledger.session === source && !ledger.bookReadFailed }
     private var busy: Bool { loading || working || session?.busy == true }
+    private var unsaved: Bool { session?.phase == .review && session?.cards.isEmpty == false }
     private var today: FinancialDate? { MacFinancialDateText.localDay(source.now()) }
 
     var body: some View {
@@ -65,7 +67,7 @@ struct MacCapture: View {
             Divider()
             HStack {
                 Button("Done") {
-                    session?.cancel(); dismiss()
+                    if unsaved { discarding = true } else { close() }
                 }
                 .disabled(working || session?.hasRetainedCommand == true).keyboardShortcut(.cancelAction)
                 Spacer()
@@ -78,7 +80,11 @@ struct MacCapture: View {
         }
         .padding(20)
         .frame(minWidth: 680, idealWidth: 800, minHeight: 440, idealHeight: 560)
-        .interactiveDismissDisabled(working || session?.hasRetainedCommand == true)
+        .interactiveDismissDisabled(working || unsaved || session?.hasRetainedCommand == true)
+        .confirmationDialog("Discard the recognized records?", isPresented: $discarding) {
+            Button("Discard", role: .destructive) { close() }
+            Button("Keep editing", role: .cancel) {}
+        }
         .task { if let url = start.file { await open(url) } }
         .onDisappear { session?.cancel() }
         .onChange(of: safe) { if !safe { session?.cancel() } }
@@ -141,6 +147,11 @@ struct MacCapture: View {
             }.frame(minWidth: 200, idealWidth: 260)
             MacCaptureReview(session: session).frame(minWidth: 410, idealWidth: 480)
         }.disabled(busy)
+    }
+
+    private func close() {
+        session?.cancel()
+        dismiss()
     }
 
     private func reset() {

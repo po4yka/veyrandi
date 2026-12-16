@@ -47,7 +47,7 @@ struct MacRecordForm: View {
                         }
                         .disabled(draft.prepared != nil || !ledger.canWrite)
                     }
-                    if draft.prepared != nil {
+                    if unresolved(draft) {
                         Button("Check the previous save") {
                             Task {
                                 await entry.reviewAgain()
@@ -268,8 +268,14 @@ extension MacRecordForm {
         }
     }
 
+    private var amounts: NativeEntryAmounts? { entry.parsedAmounts(rates: ledger.currencies?.activeRates ?? []) }
+
+    private func unresolved(_ draft: NativeEntryDraft) -> Bool {
+        draft.prepared != nil && !entry.busy && !entry.saved
+    }
+
     private func actions(_ draft: NativeEntryDraft) -> some View {
-        let amounts = entry.parsedAmounts(rates: ledger.currencies?.activeRates ?? [])
+        let amounts = amounts
         let valid =
             units.contains { $0.id == draft.source?.id } && amounts != nil
             && (draft.kind != .transfer
@@ -287,12 +293,12 @@ extension MacRecordForm {
             Group {
                 if draft.original == nil && draft.planPayment == nil {
                     Button("Save and add another", systemImage: "plus.square.on.square") {
-                        save(amounts, next: draft.kind)
+                        save(another: true)
                     }
                     .labelStyle(.iconOnly).keyboardShortcut(.return, modifiers: .command)
                 }
-                Button(draft.prepared == nil ? LocalizedStringKey("Save") : "Retry original save") {
-                    save(amounts, next: nil)
+                Button(unresolved(draft) ? LocalizedStringKey("Retry original save") : "Save") {
+                    save(another: false)
                 }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("saveEntry")
@@ -305,9 +311,11 @@ extension MacRecordForm {
         Task { if await entry.discard() { finish(entry.saved, nil) } }
     }
 
-    private func save(_ amounts: NativeEntryAmounts?, next: NativeEntryKind?) {
+    private func save(another: Bool) {
         Task {
             guard !linking else { return }
+            let amounts = amounts
+            let next = another ? entry.draft?.kind : nil
             linking = entry.draft?.planPayment != nil
             defer { linking = false }
             await ledger.submit(entry, amounts: amounts)

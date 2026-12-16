@@ -15188,6 +15188,16 @@
           }
         }
       }
+    },
+    "Discard the recognized records?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить распознанные операции?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
