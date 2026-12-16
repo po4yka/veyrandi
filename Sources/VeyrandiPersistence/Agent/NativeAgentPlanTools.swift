@@ -198,7 +198,7 @@ enum NativeAgentPlanSchemas {
         ],
     ]
 
-    private static func rows(type: NativeAgentJSON = "array", _ fields: [String: NativeAgentJSON])
+    static func rows(type: NativeAgentJSON = "array", _ fields: [String: NativeAgentJSON])
         -> NativeAgentJSON
     {
         [

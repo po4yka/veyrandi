@@ -46,7 +46,9 @@ struct NativeAgentScenarioTests {
         let notes = Dictionary(
             tools.compactMap { tool in tool["name"]?.text.map { ($0, tool["annotations"] ?? .null) } },
             uniquingKeysWith: { first, _ in first })
-        let read = ["overview", "search_records", "list", "get", "report", "plans", "parse_text", "proposals"]
+        let read = [
+            "overview", "search_records", "list", "get", "report", "plans", "capital", "parse_text", "proposals",
+        ]
         let additive = ["add_records", "restore"]
         let destructive = ["update_records", "trash_records", "apply"]
         #expect(Set(notes.keys) == Set(read + additive + destructive))

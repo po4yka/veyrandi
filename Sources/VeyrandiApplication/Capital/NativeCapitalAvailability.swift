@@ -42,6 +42,20 @@ extension NativeCapitalGrowthProjection {
     }
 }
 
+extension DebtPosition {
+    public var remaining: ExactQuantity? {
+        do {
+            return try balance
+        } catch {
+            return nil
+        }
+    }
+
+    var balance: ExactQuantity {
+        get throws { try principal.adding(interest).adding(fees).subtracting(overpayment) }
+    }
+}
+
 public enum NativeDebtPositionRead {
     public static func value(for source: DebtPlan, read: FinancialEngineRead, cutoff: FinancialDate) -> DebtPosition? {
         do {

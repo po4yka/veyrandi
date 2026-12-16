@@ -40,6 +40,25 @@ public struct NativeOverviewLiabilityChange: Hashable, Sendable {
     public let isEstimated: Bool
 }
 
+public struct NativeCapitalToday: Hashable, Sendable {
+    public let assets: [NativeOverviewPosition]
+    public let liabilities: [NativeOverviewPosition]
+    public let assetTotal: Money?
+    public let liabilityTotal: Money?
+    public let netWorth: Money?
+    public let estimates: CapitalSnapshot.Estimates
+
+    public init(read: FinancialEngineRead, query: NativeOverviewQuery) throws {
+        let current = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: query.today)
+        assets = try current.positions(liabilities: false)
+        liabilities = try current.positions(liabilities: true)
+        assetTotal = try current.assets.map(NativeOverviewCapitalRead.money)
+        liabilityTotal = try current.liabilities.map(NativeOverviewCapitalRead.money)
+        netWorth = try current.netWorth.map(NativeOverviewCapitalRead.money)
+        estimates = try current.estimates
+    }
+}
+
 public struct NativeOverviewCapital: Hashable, Sendable {
     public let asOf: FinancialDate
     public let assets: [NativeOverviewPosition]

@@ -113,6 +113,6 @@ struct NativeAgentReportToolsTests {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
         let names = try await NativeAgentFixture.schemas(fixture.server(level: .read)).keys.sorted()
-        #expect(names == ["get", "list", "overview", "parse_text", "plans", "report", "search_records"])
+        #expect(names == ["capital", "get", "list", "overview", "parse_text", "plans", "report", "search_records"])
     }
 }

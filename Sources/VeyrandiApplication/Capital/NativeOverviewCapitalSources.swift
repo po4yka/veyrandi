@@ -46,9 +46,7 @@ enum NativeOverviewCapitalSources {
         do {
             let input = try plan.calculation(events: read.ledger.events)
             let result = try DebtEngine.evaluate(input, context: context, currentBasis: read.basis)
-            value = try result.value.map {
-                try $0.principal.adding($0.interest).adding($0.fees).subtracting($0.overpayment)
-            }
+            value = try result.value.map { try $0.balance }
         } catch let error as DomainValidationError where error != .conflict {
             value = nil
         }
