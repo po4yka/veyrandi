@@ -12,7 +12,7 @@
         }
 
         @ViewBuilder private var reviewSection: some View {
-            if entry.draft?.prepared != nil {
+            if entry.outcomeUnresolved {
                 Section {
                     Text.shell("This reviewed command is retained until its outcome is resolved.")
                     Button {

@@ -8,10 +8,14 @@
         let entry: NativeEntrySession
         var hidden: Set<NativeEntryOptionalField> = []
         var onlyDetails = false
+        var choosePayee: () -> Void = {}
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(\.locale) var locale
         @State private var failed = false
         @State private var expanded = false
+        private var showsPayee: Bool {
+            entry.draft?.counterparty != nil || (!hidden.contains(.payee) && entry.draft?.kind != .transfer)
+        }
         private var income: Bool { entry.draft?.kind == .income }
         var body: some View {
             if onlyDetails {
@@ -23,7 +27,7 @@
                     Text.shell("Payee and tags")
                 }
             } else if let book = entry.book {
-                if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
+                if showsPayee { payee(book) }
                 previousPayee(in: book)
                 if unavailablePayee(book) {
                     Text.shell(
@@ -97,9 +101,7 @@
         }
         private func payee(_ book: LedgerBook) -> some View {
             let selected = book.catalog.counterparties.first { $0.id == entry.draft?.counterparty?.id }
-            return NavigationLink {
-                NativeEntryPartyList(entry: entry, income: income)
-            } label: {
+            return NativeEntryPageRow(open: choosePayee) {
                 LabeledContent {
                     Group {
                         if let selected {

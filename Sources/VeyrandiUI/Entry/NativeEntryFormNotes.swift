@@ -46,7 +46,7 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            if let draft = entry.draft, draft.prepared == nil, let book = entry.book,
+            if let draft = entry.draft, !entry.outcomeUnresolved, let book = entry.book,
                 let match = NativeEntryDuplicate.match(
                     draft, book: book, arithmetic: entry.defaults?.arithmetic == true)
             {
@@ -73,7 +73,8 @@
             if let book = entry.book, let draft = entry.draft, draft.purpose != .depositExposure,
                 let today = NativeFinancialDay.from(entry.instant(referenceDate))
             {
-                let chips = NativeEntryCategoryChips.chips(for: draft.kind, in: book, today: today)
+                let chips = NativeEntryCategoryChips.chips(
+                    for: draft.kind, in: book, today: today, excluding: draft.eventID)
                 if !chips.isEmpty, textSize < .accessibility3 {
                     ViewThatFits(in: .horizontal) {
                         grid(chips, columns: 3, draft: draft).fixedSize(horizontal: true, vertical: false)
@@ -195,10 +196,9 @@
 
     extension NativeEntryForm {
         func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
-            guard widthClass == .compact, keyPath == \.amountText,
-                let defaults = entry.defaults
-            else { return .numbersAndPunctuation }
-            return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
+            guard widthClass == .compact else { return .numbersAndPunctuation }
+            let sums = keyPath == \.amountText && entry.defaults?.arithmetic == true
+            return sums || entry.defaults?.keypad == .calculator ? .numbersAndPunctuation : .decimalPad
         }
     }
 #endif

@@ -505,22 +505,29 @@ extension NativeEntryTests {
         destination.tap()
         let inputs = [
             ("native.entry.amount", "100,24"), ("native.entry.received", "125,30"),
-            ("native.entry.rate", "1,2500"), ("native.entry.fee", "2,26"),
+            ("native.entry.fee", "2,26"),
         ]
+        let save = app.buttons["native.entry.save"]
+        XCTAssertFalse(save.isEnabled)
         for (identifier, raw) in inputs {
             let field = revealRussianTransferField(identifier, in: app)
             field.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
             field.typeText(raw)
-            XCTAssertEqual(field.value as? String, raw)
+            let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", raw), object: field)
+            await fulfillment(of: [typed], timeout: shellTimeout)
             XCTAssertEqual(app.buttons["native.entry.inputDone"].label, "Готово")
             await finishAmountInput(in: app)
             XCTAssertEqual(field.value as? String, raw, "Done must retain the exact localized input.")
             XCTAssertTrue(app.shellElement("native.entry.form").exists)
             XCTAssertFalse(app.shellElement("native.entry.saved").exists)
         }
-        XCTAssertTrue(app.buttons["native.entry.save"].isEnabled)
-        capture(app, name: "Russian transfer exact comma amount received rate and fee after native Done")
+        XCTAssertTrue(save.isEnabled)
+        XCTAssertFalse(app.textFields["native.entry.rate"].exists)
+        XCTAssertFalse(app.shellElement("native.entry.payee").exists)
+        let rate = app.shellElement("native.entry.transferRate")
+        XCTAssertTrue(rate.label.contains("1 EUR") && rate.label.contains("USD"), rate.label)
+        capture(app, name: "Russian transfer with two exact comma amounts, the derived rate and the fee")
         app.buttons["native.entry.cancel"].tap()
         let pause = app.buttons["Сохранить черновик и закрыть"]
         XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
@@ -535,9 +542,8 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         for (identifier, raw) in inputs {
             let field = revealRussianTransferField(identifier, in: app)
-            XCTAssertEqual(field.value as? String, raw, "The real draft must retain all four original raw inputs.")
+            XCTAssertEqual(field.value as? String, raw, "The real draft must retain each original raw input.")
         }
-        let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
         guard ready else { return }

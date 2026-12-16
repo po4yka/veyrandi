@@ -22467,23 +22467,6 @@
         }
       }
     },
-    "Destination per source" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destination per source"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Курс: получено за единицу"
-          }
-        }
-      }
-    },
     "Details" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44611,6 +44594,57 @@
         }
       }
     },
+    "From account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со счёта"
+          }
+        }
+      }
+    },
+    "To account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На счёт"
+          }
+        }
+      }
+    },
+    "Choose two different accounts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two different accounts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите два разных счёта."
+          }
+        }
+      }
+    },
     "Received amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56001,23 +56035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конец должен быть позже начала."
-          }
-        }
-      }
-    },
-    "The exact rate and both original amounts are retained with this transfer." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The exact rate and both original amounts are retained with this transfer."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Точный курс и обе исходные суммы сохраняются с этим переводом."
           }
         }
       }

@@ -86,6 +86,47 @@ final class NativeEntryCategoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Food"].exists)
     }
 
+    func testReturnFromCategoriesKeepsSaveAboveTheKeypad() async {
+        for language in [ShellLaunch.english, ShellLaunch.russian] {
+            let book = NativeTestBook(currency: "EUR").account("Cash").category("Food")
+            let app = launchPreparedShell(book, language)
+            app.shellElement("shell.toolbar.add").tap()
+            app.buttons["native.entry.amountFirst"].tap()
+            let amount = app.textFields["native.entry.amount"]
+            XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+            amount.typeText("12")
+            app.shellElement("native.entry.account").tap()
+            app.buttons["Cash · EUR"].tap()
+            let keyboard = app.keyboards.firstMatch
+            XCTAssertTrue(keyboard.waitForExistence(timeout: shellTimeout), "The test needs the software keypad.")
+            let category = app.shellElement("native.entry.category")
+            let form = app.shellElement("native.entry.form")
+            form.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.4)).press(
+                forDuration: 0.1, thenDragTo: form.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.28)))
+            XCTAssertLessThan(category.frame.maxY, app.buttons["native.entry.save"].frame.minY)
+            XCTAssertTrue(keyboard.exists)
+            category.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+            let food = app.buttons["Food"].firstMatch
+            XCTAssertTrue(food.waitForExistence(timeout: shellTimeout))
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(amount.value as? String, "12")
+            _ = keyboard.waitForExistence(timeout: 3)
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.name = "Quick entry after the return from All categories"
+            image.lifetime = .keepAlways
+            add(image)
+            let save = app.buttons["native.entry.save"]
+            XCTAssertTrue(
+                !keyboard.exists || save.frame.maxY <= keyboard.frame.minY,
+                "Save \(save.frame) must not be under the keypad \(keyboard.exists ? keyboard.frame : .zero).")
+            XCTAssertTrue(save.isEnabled)
+            save.tap()
+            XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+            app.terminate()
+        }
+    }
+
     func testCleanEditClosesAndChangedEditNeedsConfirmation() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Cash").income("120"), ShellLaunch.english)
@@ -274,7 +315,7 @@ extension NativeEntryCategoryTests {
         let amount = app.textFields["native.entry.amount"]
         amount.tap(); amount.typeText("38.25")
         app.buttons["native.entry.inputDone"].tap()
-        app.buttons["Choose method"].tap()
+        app.buttons["native.entry.method"].tap()
         let pause = app.buttons["Save draft and choose method"]
         XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
         pause.tap()

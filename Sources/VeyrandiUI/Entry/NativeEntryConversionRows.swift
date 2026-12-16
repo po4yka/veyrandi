@@ -9,6 +9,7 @@
         let entry: NativeEntrySession
         let rates: [ExchangeRateBasis]
         let inputLocale: Locale
+        let chooseRate: () -> Void
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -34,9 +35,7 @@
         ) -> some View {
             let basis = NativeEntryRate.basisIfAvailable(
                 for: draft, source: foreign, destination: account, rates: rates, locale: inputLocale)
-            NavigationLink {
-                NativeEntryRateLevel(entry: entry, foreign: foreign, account: account, rates: rates)
-            } label: {
+            NativeEntryPageRow(open: chooseRate) {
                 LabeledContent {
                     if hidden {
                         Text.shell("Amounts are hidden")
@@ -61,6 +60,27 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.entry.accountAmount")
             }
+        }
+    }
+
+    struct NativeEntryTransferRate: View {
+        let basis: ExchangeRateBasis
+        let sent: Money
+        let received: Money
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            let rate = NativeEntryRate.shortRate(basis.rate, sent: sent, received: received)
+            let number = rate.rate.inputText(locale)
+            let sign = rate.exact ? "=" : "≈"
+            LabeledContent {
+                Text(verbatim: "1 \(basis.pair.source.code) \(sign)\u{00A0}\(number) \(basis.pair.destination.code)")
+                    .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+            } label: {
+                Text.shell("Rate")
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.entry.transferRate")
         }
     }
 
@@ -123,7 +143,7 @@
         }
     }
 
-    private struct NativeEntryRateLevel: View {
+    struct NativeEntryRateLevel: View {
         let entry: NativeEntrySession
         let foreign: Currency
         let account: Currency

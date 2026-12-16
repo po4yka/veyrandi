@@ -12,6 +12,15 @@
             return plan?.stages.first { $0.id == payment.stage }?.amount.currency
         }
 
+        private func choices(_ selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>)
+            -> [AccountUnit]
+        {
+            guard selection == \.destination, let draft = entry.draft, draft.source != draft.destination else {
+                return units
+            }
+            return units.filter { $0.id != draft.source?.id }
+        }
+
         private var units: [AccountUnit] {
             entry.book?.units.filter { unit in
                 (planCurrency == nil || unit.currency == planCurrency) && unit.metadata.state.isActive
@@ -65,7 +74,7 @@
         ) -> some View {
             NativeAccountUnitPicker(
                 title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
-                units: units, unitLabel: accountUnitLabel, inline: entry.inputMode == .amountFirst
+                units: choices(selection), unitLabel: accountUnitLabel, inline: entry.inputMode == .amountFirst
             )
             .accessibilityIdentifier(identifier)
         }
@@ -95,7 +104,7 @@
                     unit(entry.draft?.source) != nil
                 {
                     Button {
-                        choosingCurrency = true
+                        open(.currency)
                     } label: {
                         Text(verbatim: currency.code).font(.subheadline.weight(.medium)).fixedSize()
                             .contentTransition(.opacity)
