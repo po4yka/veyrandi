@@ -332,6 +332,42 @@ extension NativeEntryCategoryTests {
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
     }
 
+    func testAReceivedAmountThatGivesNoRateShowsTheReason() {
+        let cases = [
+            (
+                ShellLaunch.english, "Transfer", "0.0", "Enter an amount greater than zero.",
+                "No rate fits these two amounts. Check them."
+            ),
+            (
+                ShellLaunch.russian, "Перевод", "0,0", "Введите сумму больше нуля.",
+                "Для этих двух сумм нет курса. Проверьте их."
+            ),
+        ]
+        for (language, transfer, nothing, zero, noRate) in cases {
+            let app = launchPreparedShell(.entrySource.account("Dollars", currency: "USD"), language)
+            openShellSheet(from: "shell.toolbar.add", in: app)
+            app.buttons["native.entry.manual"].tap()
+            app.shellElement("native.entry.kind").tap(); app.buttons[transfer].tap()
+            app.shellElement("native.entry.account").tap(); app.buttons["Entry source · EUR"].tap()
+            app.shellElement("native.entry.destination").tap(); app.buttons["Dollars · USD"].tap()
+            let amount = app.textFields["native.entry.amount"]
+            amount.tap(); amount.typeText("3" + String(repeating: "0", count: 29))
+            app.buttons["native.entry.inputDone"].tap()
+            let received = app.textFields["native.entry.received"]
+            let reason = app.staticTexts["native.entry.received.error"]
+            XCTAssertFalse(reason.exists)
+            showCoreControl(received, in: app)
+            received.tap(); received.typeText(nothing)
+            XCTAssertTrue(waitForShell(reason, property: "label", equals: zero), reason.label)
+            received.typeText("1")
+            app.buttons["native.entry.inputDone"].tap()
+            XCTAssertTrue(waitForShell(reason, property: "label", equals: noRate), reason.label)
+            XCTAssertFalse(app.buttons["native.entry.save"].isEnabled)
+            captureCore(app, "Transfer amounts that give no rate")
+            app.terminate()
+        }
+    }
+
     func testTransferFeeUndoPreservesOtherEdits() async {
         let book = NativeTestBook.entrySource.account("Savings")
         let app = launchPreparedShell(book, ShellLaunch.english)

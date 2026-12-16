@@ -138,7 +138,7 @@ public enum NativePurchaseRefund {
         try credited.require(currency: currency)
         try credited.requirePositive()
         try credited.requireEntryPrecision()
-        guard let rate = try NativeEntryRate.derived(from: amount, to: credited, on: day, source: "Credited amount")
+        guard let rate = try NativeDerivedRate.basis(from: amount, to: credited, on: day, source: "Credited amount")
         else { throw DomainValidationError.invalidValue("credited amount") }
         return (credited, rate)
     }

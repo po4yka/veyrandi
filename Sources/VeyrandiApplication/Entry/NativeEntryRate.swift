@@ -3,7 +3,6 @@ public import VeyrandiCore
 
 public enum NativeEntryRate {
     private static let derivedScale = 12
-    private static let maximumScale = 30
 
     public static func basis(
         for draft: NativeEntryDraft, source: Currency, destination: Currency, rates: [ExchangeRateBasis],
@@ -31,27 +30,13 @@ public enum NativeEntryRate {
             return try basis(
                 for: draft, source: sent.currency, destination: received.currency, rates: [], locale: locale)
         }
-        guard let rate = try derived(from: sent, to: received, on: draft.date, source: "Transfer amounts") else {
+        guard
+            let rate = try NativeDerivedRate.basis(
+                from: sent, to: received, on: draft.date, source: "Transfer amounts")
+        else {
             throw DomainValidationError.invalidValue("transfer amounts")
         }
         return rate
-    }
-
-    static func derived(
-        from amount: Money, to result: Money, on date: FinancialDate, source: String
-    ) throws -> ExchangeRateBasis? {
-        try amount.requirePositive()
-        try result.requirePositive()
-        let exact = try ExactRational(result.amount).divided(by: ExactRational(amount.amount))
-        for scale in derivedScale...maximumScale {
-            let value = try exact.quantized(using: DecimalQuantization(scale: scale)).value
-            guard value.isPositive else { continue }
-            let rate = try ExchangeRateBasis(
-                pair: .init(source: amount.currency, destination: result.currency), rate: value,
-                provenance: .init(source: source, date: date, manualOverride: true))
-            if try MoneyCalculations.converted(amount, using: rate).money == result { return rate }
-        }
-        return nil
     }
 
     public static func shortRate(

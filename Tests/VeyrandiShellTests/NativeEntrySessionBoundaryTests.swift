@@ -276,7 +276,24 @@ extension NativeEntrySessionBoundaryTests {
         }
         await entry.change { $0.amountText = "3" + String(repeating: "0", count: 29) }
         await entry.change { $0.receivedText = "1" }
-        #expect(entry.parsedAmounts() == nil)
+        #expect(entry.parsedAmounts() == nil && entry.receivedIssue == .noRate)
+    }
+
+    @Test func anUnusableReceivedAmountHasAReason() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let gel = try await harness.addAccount(currency: .gel)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = gel
+        }
+        await entry.change { $0.amountText = "35" }
+        #expect(entry.receivedIssue == nil)
+        await entry.change { $0.receivedText = "0" }
+        #expect(entry.parsedAmounts() == nil && entry.receivedIssue == .notPositive)
+        await entry.change { $0.receivedText = "1.234" }
+        #expect(entry.parsedAmounts() == nil && entry.receivedIssue == .unreadable)
+        await entry.change { $0.receivedText = "107.77" }
+        #expect(entry.parsedAmounts() != nil && entry.receivedIssue == nil)
     }
 
     @Test func anEditedTransferKeepsItsRateUntilAnAmountChanges() async throws {

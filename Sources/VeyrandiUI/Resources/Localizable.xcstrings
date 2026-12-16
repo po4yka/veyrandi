@@ -44645,6 +44645,23 @@
         }
       }
     },
+    "No rate fits these two amounts. Check them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rate fits these two amounts. Check them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этих двух сумм нет курса. Проверьте их."
+          }
+        }
+      }
+    },
     "Received amount" : {
       "extractionState" : "manual",
       "localizations" : {

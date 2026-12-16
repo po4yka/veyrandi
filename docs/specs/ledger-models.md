@@ -1633,6 +1633,10 @@ The editor SHALL invalidate the received amount and quote when the destination c
 - **WHEN** a person moves EUR 35 to a GEL account and enters GEL 107.77 as received
 - **THEN** Save is available with no rate field, and the record holds both exact amounts
 
+#### Scenario: Received amount that gives no rate
+- **WHEN** the received amount on iPhone or iPad cannot be read, is zero, or gives no rate with the sent amount
+- **THEN** Save is not available and the form shows the reason under the received amount, unless amounts are hidden
+
 #### Scenario: Correct an amount of a transfer
 - **WHEN** a person edits a transfer and changes one of its amounts
 - **THEN** the app derives a new rate, and an edit that keeps both amounts keeps the accepted rate

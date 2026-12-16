@@ -22,12 +22,24 @@
             if entry.draft?.kind == .transfer {
                 if crossCurrency {
                     amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
+                    if !hidden, let issue = entry.receivedIssue {
+                        Text.shell(message(issue)).font(.footnote).foregroundStyle(Color.primary)
+                            .accessibilityIdentifier("native.entry.received.error")
+                    }
                     if !hidden, let amounts = parsedAmounts, let rate = amounts.rate, let received = amounts.received {
                         NativeEntryTransferRate(basis: rate, sent: amounts.amount, received: received)
                     }
                 }
                 amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
                 previousFee
+            }
+        }
+
+        private func message(_ issue: NativeEntryReceivedIssue) -> LocalizedStringKey {
+            switch issue {
+            case .unreadable: "Check the amount for the selected currency."
+            case .notPositive: "Enter an amount greater than zero."
+            case .noRate: "No rate fits these two amounts. Check them."
             }
         }
     }

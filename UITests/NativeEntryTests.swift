@@ -302,6 +302,7 @@ final class NativeEntryTests: XCTestCase {
         chooseAccount(app)
         app.shellElement("native.entry.destination").tap(); app.buttons["Transfer destination · EUR"].tap()
         app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText("100")
+        app.buttons["native.entry.inputDone"].tap()
         app.textFields["native.entry.fee"].tap(); app.textFields["native.entry.fee"].typeText("2")
         XCTAssertTrue(app.staticTexts["Amount"].exists)
         XCTAssertTrue(app.staticTexts["Fee"].exists)
