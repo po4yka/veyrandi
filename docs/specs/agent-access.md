@@ -194,9 +194,9 @@ The report tool SHALL return period totals by category and by account that the a
 - **WHEN** a period holds amounts in two currencies and the app holds no rate between them
 - **THEN** the reply holds no combined total and states that a rate is absent
 
-### Requirement: Reports and plans use the rates of the app
+### Requirement: Reports, plans, and capital use the rates of the app
 
-The report tool and the plans tool SHALL convert amounts with the rates that the Mac app holds at the time of the request, and SHALL mark a converted value as estimated. A conversion SHALL use the newest rate that is dated on or before the calculation day, also for an earlier record. When the stored rates cannot be read, the tools SHALL use no rate and SHALL still return the values that need none.
+The report tool, the plans tool, and the capital tool SHALL convert amounts with the rates that the Mac app holds at the time of the request, and SHALL mark a converted value as estimated. A conversion SHALL use the newest rate that is dated on or before the calculation day, also for an earlier record. When the stored rates cannot be read, the tools SHALL use no rate and SHALL still return the values that need none.
 
 #### Scenario: Two currencies with a rate
 
@@ -233,6 +233,27 @@ The plans tool SHALL return the current period of each active budget with its li
 
 - **WHEN** the requested range holds an occurrence of a repeating income
 - **THEN** the reply holds that occurrence with the kind income, and not the kind payment
+
+### Requirement: Capital comes from the app calculation
+
+The capital tool SHALL return the net worth, the asset total, and the liability total of today in the requested currency, with each position that the app counts in the net worth. It SHALL return the remaining principal, interest, fees, and overpayment of each debt in the currency of the debt, and their remainder. The app SHALL calculate each value. Each position SHALL hold the kind and the identifier that the get tool accepts. When the app cannot calculate a value, the reply SHALL hold no number for it, SHALL state the reason, and SHALL keep the other values.
+
+#### Scenario: Accounts and debts in two currencies
+
+- **WHEN** an agent requests the capital in EUR of a book with a USD account, a USD debt, and a stored rate
+- **THEN** the reply holds the net worth in EUR and marks it as estimated
+- **AND** the debt holds its remainder in USD
+
+#### Scenario: Holding with no price
+
+- **WHEN** the book holds an investment with no price
+- **THEN** the reply holds no net worth and no asset total, and the position states the reason
+- **AND** the reply holds the liability total and the values of the other positions
+
+#### Scenario: Debt that opens later
+
+- **WHEN** the book holds a debt that opens after today
+- **THEN** the debt holds no remainder and states the reason, and the positions do not hold it
 
 #### Scenario: Budget with an absent rate
 

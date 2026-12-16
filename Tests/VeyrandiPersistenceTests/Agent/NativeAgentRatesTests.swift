@@ -61,7 +61,7 @@ struct NativeAgentRatesTests {
         #expect(report["expenses"] == "10")
     }
 
-    private func state(day: Int) throws -> NativeRateFeedState {
+    func state(day: Int) throws -> NativeRateFeedState {
         let rate = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.25"),
             provenance: .init(

@@ -4,7 +4,7 @@ import VeyrandiCore
 
 enum NativeAgentReportTools {
     static func tools(_ book: NativeAgentBook) -> [NativeAgentTool] {
-        [report(book), NativeAgentPlanTools.plans(book), parse(book)]
+        [report(book), NativeAgentPlanTools.plans(book), NativeAgentCapitalTools.capital(book), parse(book)]
     }
 
     private static func report(_ book: NativeAgentBook) -> NativeAgentTool {

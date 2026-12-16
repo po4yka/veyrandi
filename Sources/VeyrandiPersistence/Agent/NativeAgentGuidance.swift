@@ -11,7 +11,7 @@ public enum NativeAgentGuidance {
         - An amount is a decimal string with a currency code, such as "12.50" and "EUR". Do not turn an amount \
         into a floating-point number, and do not add amounts of different currencies. Use report for totals: \
         the app calculates them. Use plans for the remainder of a budget, the progress of a goal, and the \
-        payments that come next.
+        payments that come next. Use capital for net worth and for the remainder of each debt.
         - A date is a calendar date in the form YYYY-MM-DD.
 
         Writing
@@ -145,6 +145,9 @@ public enum NativeAgentGuidance {
 
             Use plans for budgets, goals, and planned payments. list returns their definitions only, with no \
             spending or progress. Do not calculate a remainder yourself.
+
+            Use capital for net worth, its positions, and the remainder of each debt. The overview balances \
+            are not net worth: they hold no debts, investments, or other property.
 
             ## Report to the person
 
