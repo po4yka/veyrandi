@@ -17,7 +17,7 @@ a period, category, or context opens the relevant breakdown and source records.
 
 **Design default:** Flow pools the income sources into one Income node, then shows
 categories and a Difference node. It draws no band from a source to a category,
-because a recorded expense does not identify its source income. Uncategorized is
+because a recorded expense does not identify its source income. No category is
 its own node, small categories group into Other, and a shortfall is its own labeled
 node. The Income node and the source nodes use the positive color, and category
 nodes use their category colors. The Difference node and a shortfall node are
@@ -271,7 +271,7 @@ records and indicate missing or stale valuation/rate inputs.
 
 **Design defaults:**
 
-- The main budget block keeps Remaining (after overspend) as its main figure. **Owner decision (2026-11-29):** below the figure and the sentence it shows one mark, the reserve, in place of the compact pace chart and the 14 pt spent bar. The block states the even-pace amount once, outside the sentence, and the amount ahead of the even pace at today.
+- The main budget block keeps Left (after overspend) as its main figure. **Owner decision (2026-11-29):** below the figure and the sentence it shows one mark, the reserve, in place of the compact pace chart and the 14 pt spent bar. The block states the even-pace amount once, outside the sentence, and the amount ahead of the even pace at today.
 - The reserve is a bundle of 24 threads that is the limit, across the days of the period. The count of lit threads at today is the remaining part of the limit, with one thread at least while an amount remains. A thread has its light from the first day to the place where the cumulative spending passed its part; the spending of a day goes across the slot of that day on a curve through the exact total of each day, and one hairline at that exact level goes through the ends of the threads. A spent thread ends in a short trace that lifts from the bundle and fades. After its light a thread is a dim track to the day on which the even pace takes its part, so the bundle narrows to the last day and a planned payment takes its threads on its own day; nothing extrapolates the spending. The lit threads have the mood colors of the root: the surplus colors when the spending is not ahead of the even pace, the tint when it is ahead and within the limit, and the deficit colors over the limit. The side of the lit front against the tracks is the cue with no color.
 - Spending over the limit shows in the reserve as threads below the baseline in the negative color, on the same scale as the bundle, with one thread at least. The reserve has room below the baseline only while such a thread shows. When a save or a Cover flips the budget from within to over its limit, that part plays the ink bleed of section 10 once; the envelope rows update at once.
 - A tap on a day of the reserve, or a press and a drag, selects that day: the main figure shows the amount that remained after the day with its date, one line shows the spending of the day, and the part after the day is dim. With hidden amounts the reserve shows its tracks only. The reserve is one accessibility element with the adjustable action; its value states the spending, the limit, and the date, or the selected day.
@@ -333,7 +333,7 @@ records and indicate missing or stale valuation/rate inputs.
   list, including Overview Upcoming and Transactions. The ring remains visible on
   its surface at the graphics floor of 3:1 (section 9). It is never dashed, so it
   does not look like the
-  Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
+  No category icon; a planned occurrence with no category uses a solid neutral ring.
   The row keeps full opacity, and the amount stays in the label color. A
   future-dated actual keeps the filled icon and the label "Dated after today".
 - **Owner decision (2026-10-15):** a list of planned payments shows one caption:

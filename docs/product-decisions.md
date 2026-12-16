@@ -83,9 +83,18 @@ funding, authority, or retention in a screen or adapter.
 | Agent access (2026-11-27) | A local agent that the person connects on the Mac works under a grant with one book and one level. Read: the agent reads. Propose (the default): each change waits for review in the Mac app. Edit: the agent commits a change of at most 20 entities without that review, up to 100 entities in one hour (owner decision 2026-12-04), and each other change waits for review. This is a new path beside three earlier decisions, which keep their scope: Ask AI inside the app still applies each change only through the reviewed Apply and never writes by itself. A record that an agent created holds a mark. History import by an agent always goes through review, and accepts only dates before the opening of the account, so it changes no balance. The grant states that the agent sends what it reads to its model provider |
 | Amounts in widgets (2026-11-22) | Widgets show real amounts and names. On a locked device and in hidden mode the system mask covers the values. This replaces generic widget content. Hidden mode and the app lock reach a widget at its next render (accepted 2026-11-24). Design: [DESIGN.md section 16](design/spec/16-widgets.md) |
 | Undo of an approval (2026-11-22) | After Approve of a planned occurrence, the same glass undo banner as for records and budgets shows. Undo deletes the created record and returns the occurrence to pending |
-| Life-time positioning (2026-11-27) | The app speaks about spent life, for fatalism and self-reflection. The work time of a cost is "hours of your life"; one day of life is 24 hours of work time. The tone is a direct challenge. The question "was it worth this time?" appears only after the fact, never in the purchase check. One switch changes the unit of each amount in the reporting currency between money and life time; money widgets stay in money. No text says or implies that a purchase shortens life, changes the time of death, or that saving extends life. This replaces the rule that a work-time equivalent is only a monetary equivalent |
+| Life-time positioning (2026-11-27) | The app speaks about spent life, for fatalism and self-reflection. The work time of a cost is "hours of your life"; one day of life is a work day of 8 hours of work time (2026-12-16; it was 24 hours). The tone is a direct challenge. The question "was it worth this time?" appears only after the fact, never in the purchase check. One switch changes the unit of each amount in the reporting currency between money and life time; money widgets stay in money. No text says or implies that a purchase shortens life, changes the time of death, or that saving extends life. This replaces the rule that a work-time equivalent is only a monetary equivalent |
 | Life-time estimate (2026-11-27) | For a person who opts in, the app estimates remaining life time as a group average with a 10th to 90th percentile range, from a bundled UN World Population Prospects 2024 life table. The estimate is not a personal forecast and not medical advice. The profile stays on the device of entry: no sync, sharing, export, AI request, log, or diagnostic contains it. A risk factor needs a model calibrated to the bundled table; with no such model the app uses the population table. The counter shows "≈" and whole days, with no date of death and no timer to the second. The app needs no legal review, because it is open and gives no medical recommendation. This replaces the rule that the app does not estimate a remaining lifespan; the rule that no text says a purchase shortens life stays |
 | Default life table (2026-12-05) | A new life-time profile uses the UN World Population Prospects period table. The cohort basis and the national sources stay choices in the profile and do not become the default. |
+| Entry and account (2026-12-16) | Add opens the amount at once, and each other way of entry is in the same form. The default account is the only account, or the account that the person used last, and it is visible before Save; an account set in Settings comes before these two. The Entry mode setting ends. There is no "Saved" screen: the new record shows in its place in the list, with Undo. Design: [DESIGN.md section 6](design/spec/06-entry-editing-and-review.md) |
+| Left with no budget (2026-12-16) | With no budget, the app offers to set one in the place of "Left". It does not calculate "Left" from a balance. Design: [DESIGN.md section 4](design/spec/04-modular-dashboard.md#no-budget) |
+| Planning order (2026-12-16) | An overspent budget is first, then the next payment. Design: [DESIGN.md section 3](design/spec/03-information-architecture.md) |
+| Life tools (2026-12-16) | Life tools are not in the first version: shopping lists, weekends, jobs, habits, and owned items. Their features keep their IDs in the catalog. The split of a bill between people stays. This changes the scope of the 2026-11-11 decision on mockup gaps. The work-time comparison uses the pay that the person enters ([design](design/spec/07-reports-facts-and-ai-dialogue.md)) |
+| Names in system search (2026-12-16) | The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the system index. Design: [DESIGN.md section 3](design/spec/03-information-architecture.md#system-surfaces) |
+| Mac book stays open (2026-12-16) | The Mac app does not close the book when another app is active. The book closes by a command, at a screen lock, and after 15 minutes of idle time. Design: [DESIGN.md section 17](design/spec/17-mac.md#settings) |
+| Reflection question (2026-12-16) | The detail of a cost asks "Was it worth the time?" when the cost is more than one work day of 8 hours. Design: [DESIGN.md section 7](design/spec/07-reports-facts-and-ai-dialogue.md) |
+| Mac inspector (2026-12-16) | The inspector closes when nothing is selected, and the window keeps its width. Design: [DESIGN.md section 17](design/spec/17-mac.md#window) |
+| Mac Planning page (2026-12-16) | The three planning menus of the Mac app become sections of one Planning page. Design: [DESIGN.md section 17](design/spec/17-mac.md#window) |
 | Category order for the form chips (2026-11-22) | By frequency. The categories that the person chose most often recently come first. The app computes the order from the records; the data needs no new field. The period is the last 90 days, and a tie is in order of the names (2026-11-23) |
 
 EU names a target region, not identical banking, tax or statistical coverage in
@@ -155,12 +164,13 @@ cost to Could save. A subscription stores one type from a fixed list; two or mor
 live subscriptions of one type overlap, except other and insurance. A what-if that
 leaves subscriptions out changes no record.
 
-Entry mode belongs to the person across spaces. The person's default account maps
+With no account set, entry uses the only account of the space or the account that the
+person used last (Entry and account, 2026-12-16). The person's default account maps
 each space to one scoped account unit, including its currency. It is a local
 personal preference, separate from shared space defaults. Selection requires an
 active unit and parent account. An unavailable saved choice requires a new choice;
-it never selects another account silently. Entry-mode and account pages update
-only their own field or space, preserve unrelated fields, and use the accepted
+it never selects another account silently. The account page updates
+only its own space, preserve unrelated fields, and use the accepted
 preference revision. Explicit personal preferences precede template defaults.
 
 ## Statistical fact defaults
@@ -172,8 +182,8 @@ visible completeness warning. A rank needs a compatible distribution and matchin
 population denominator. Use a band when the source cannot support a point value;
 show ties and precision from the source's allowed method.
 
-Use selected jobs and observed paid/actual hours as explicit alternatives for work
-equivalents. Savings time requires positive capacity after selected obligations.
+Use entered pay with its paid or actual hours as the explicit basis for work
+equivalents; jobs are a later basis (Life tools, 2026-12-16). Savings time requires positive capacity after selected obligations.
 Recurring projections use their actual calendar occurrences and effective prices.
 No percentile is derived from a mean/median/GDP, or extrapolated beyond source tails.
 Year, purchasing-power and currency alignment must be allowed by the metric

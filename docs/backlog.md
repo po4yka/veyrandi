@@ -217,7 +217,7 @@ Decision to keep: Do not put the unit switch in a `ToolbarItem(placement: .large
 
 ## Drive Simulator appearance in UI fixtures through native Settings
 
-XCUIDevice.appearance writes can differ from the Simulator operating-system mode and persist a test override, so fixtures must change the appearance through the observed native Settings controls. The shared helper, the fixture replacements, and the source guard exist; the Manual chooser measurement is open.
+XCUIDevice.appearance writes can differ from the Simulator operating-system mode and persist a test override, so fixtures must change the appearance through the observed native Settings controls. The shared helper, the fixture replacements, and the source guard exist; the Manual chooser measurement is open. The [decisions of 2026-12-16](#build-the-owner-decisions-of-2026-12-16) remove the chooser; this measurement ends when the entry form replaces it.
 
 ### Requirement: Measure the Manual chooser phrase without its leading native icon
 Target spec: native-system-appearance-driver
@@ -271,6 +271,8 @@ Financial forms SHALL keep their complete raw input clear of native bars, comple
 ### Requirement: Check: Modal chooser keeps the presenting root inactive
 
 Target spec: app-shell
+
+The entry form replaces the chooser ([decisions of 2026-12-16](#build-the-owner-decisions-of-2026-12-16)). Apply the rule for the inactive root to the form then, and remove the medium detent from it.
 
 While the native chooser is modal, presenting-root controls SHALL remain
 inactive and excluded from accessibility focus, without changing their rendered
@@ -866,7 +868,7 @@ A recorded month before the first accepted record of the book SHALL be unavailab
 An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15 and AN-16 are done and are not listed.
 
 ### Open tasks
-- Implement or defer each row of the first group: OV-8, OV-18, OV-34 (Add chooser groups, export entry points, goal tile foot and Reached state).
+- Implement or defer each row of the first group: OV-8, OV-18, OV-34 (ways of entry in the Add form, export entry points, goal tile foot and Reached state).
 - Implement or defer AN-10, AN-12, AN-13 (purchase and plan integration, Buy now path, entry points).
 - Implement or defer AN-19 (the pay basis and fix actions of the purchase check lines).
 - Implement or defer AN-17, AN-22, AN-29 (system surfaces and notifications).
@@ -886,12 +888,12 @@ Each row below states its requirement. A row that the audit marks as a proposal 
 
 ### Group: Overview, records, entry, capture and import
 
-#### OV-8 Add chooser groups
+#### OV-8 Ways of entry in the Add form
 
-- The Add chooser has these groups beside Manual, With AI, Drafts, and Repeat recent: Templates, Plan ahead, Import a bank file, and All drafts.
-- Templates: a template is usable from the chooser, from Settings > Templates > Use now, and Duplicate is on the record menu, the row menu, and a swipe.
+- The entry form has these ways of entry beside the capture sources, Drafts, and Repeat recent: Templates, Plan ahead, Import a bank file, and All drafts. The form opens at the amount ([section 6](design/spec/06-entry-editing-and-review.md), owner decision 2026-12-16), so there is no chooser.
+- Templates: a template is usable from the form, from Settings > Templates > Use now, and Duplicate is on the record menu, the row menu, and a swipe.
 - Plan ahead holds the budget entry, named by state: "Edit budget" when the space has a budget, "Set a budget" (RU «Задать бюджет») when it has none. It opens the existing edit or create sheet. A read-only space does not show it. The budget entry is first in the group. (Planning row 22 implemented the Plan ahead group on 2026-11-11; check the budget entry.)
-- Import a bank file: one command name, "Import a bank file" (RU «Импортировать файл банка»), in the Transactions More menu, the Settings data row, the Overview and Transactions capsule, the Add chooser file row, and the sheet title. Rows state no file format. Only the Files step footer lists the formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, QIF. PDF is not offered. The run reads the file, maps columns, plans new accounts, reviews rows, then shows "Import {k} records (and create {a} accounts)" and Undo import.
+- Import a bank file: one command name, "Import a bank file" (RU «Импортировать файл банка»), in the Transactions More menu, the Settings data row, the Overview and Transactions capsule, the file row of the entry form, and the sheet title. Rows state no file format. Only the Files step footer lists the formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, QIF. PDF is not offered. The run reads the file, maps columns, plans new accounts, reviews rows, then shows "Import {k} records (and create {a} accounts)" and Undo import.
 
 #### OV-18 Export entry points
 
@@ -941,7 +943,7 @@ Each row below states its requirement. A row that the audit marks as a proposal 
 
 #### AN-20 Wait by price editor
 
-- Settings > This space > Spending commitments holds wait thresholds, weekly and monthly category caps, a fixed 48-hour delay before a looser rule takes effect, cancellation, stricter edits that apply at once, and the Wait by price rules of each space (owner decision 2026-10-16).
+- Settings > This space > Spending rules holds wait thresholds, weekly and monthly category caps, a fixed 48-hour delay before a looser rule takes effect, cancellation, stricter edits that apply at once, and the Wait by price rules of each space (owner decision 2026-10-16).
 - Effective rules show in checks. Rules never block entry.
 - The counts, the Waiting list, the reviews, the patterns, and the wait tiers come from the open space only.
 
@@ -974,7 +976,7 @@ Each row below states its requirement. A row that the audit marks as a proposal 
 
 #### AN-28 Commitments and challenge page
 
-- Spending commitments sit under Settings > This space (see AN-20).
+- Spending rules sit under Settings > This space (see AN-20).
 - Planning > Spending challenges: an editable period, a category, payee, or tag scope, and a zero or stated allowance. Confirmed actuals and refunds set the spending. State order: Over, then Unknown, then On track. Day states and source records are visible. Wallet and capture drafts stay unknown until review. No badge, no check-in savings, no celebration.
 
 #### AN-29 Wallet tap feedback
@@ -1111,7 +1113,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 
 #### SE-36 Settings rows under This space and You here
 
-- This space: Members and sharing; Categories and tags; Payees and rules; Spending commitments; Templates; Trash; Import and export.
+- This space: Members and sharing; Categories and tags; Payees and rules; Spending rules; Templates; Trash; Import and export.
 - You in this space: Customize Overview (only when the space has records); Default account.
 
 #### SE-37 Author of a shared record
@@ -1360,3 +1362,210 @@ AI-assisted entry and the own-key providers SHALL count as verified only after d
 - Render the entry, review, AI settings, and attachment screens in Russian, dark mode, larger text, iPad, and VoiceOver.
 - Decide whether invoices and bills create planned payments.
 - Decide whether attachments join the data export.
+
+## Build the owner decisions of 2026-12-16
+
+On 2026-12-16 the owner made nine decisions, and later on that date two decisions about the Mac app, after a UX audit of the iPhone, iPad, and Mac apps ([decision log](design/decision-log.md#2026-12-16)). The design documents hold the rules. The code and the living specs still have the old behavior. Each requirement below replaces an existing requirement of its target spec, or a part of it.
+
+Each change of a screen also applies the [word list](design/word-list.md) to the strings of that screen, in English and in Russian.
+
+### Requirement: Add opens the amount
+
+Target spec: app-shell
+
+Add SHALL open the entry form with the focus in the amount field. The form SHALL hold each other available way of entry. The app SHALL have no input-method chooser and no Entry mode setting. This also changes the entry preferences in service-models.
+
+#### Scenario: Add a first expense
+
+- **WHEN** the person selects Add on a root
+- **THEN** the entry form opens and the amount field has the focus
+- **AND** no step asks for an input method
+
+#### Scenario: Use a receipt
+
+- **WHEN** the person selects the receipt source in the form and confirms the image
+- **THEN** the values of the receipt fill the same form for review
+- **AND** nothing saves before Save
+
+### Requirement: Default account of entry
+
+Target spec: service-models
+
+With no account from the screen and no account set in Settings, entry SHALL select the only active account of the space, or the account of the last record that the person saved in that space. The form SHALL show the account before Save.
+
+#### Scenario: One account
+
+- **WHEN** the space has one active account and the person opens Add
+- **THEN** the form shows that account and its currency as selected
+
+#### Scenario: Two accounts
+
+- **WHEN** the space has two active accounts and the last saved record used the second one
+- **THEN** the form shows the second account as selected
+
+### Requirement: A saved record shows in its place
+
+Target spec: app-shell
+
+After a successful save the entry form SHALL close with no "Saved" screen. The record SHALL show at its place in the list, with an Undo action. Undo of a new record SHALL move that record to Trash.
+
+#### Scenario: Save and undo a new expense
+
+- **WHEN** the person saves a new expense from Transactions
+- **THEN** the form closes and the expense is in the list on its day
+- **AND** Undo moves the expense to Trash and restores the totals
+
+#### Scenario: The save fails
+
+- **WHEN** the store refuses the write
+- **THEN** the form stays open with the typed input and the reason
+
+### Requirement: Left needs a budget
+
+Target spec: app-shell
+
+A place that shows the amount Left of a budget SHALL offer "Set a budget" when the space has no budget. The app SHALL NOT calculate an amount Left from an account balance.
+
+#### Scenario: A space with no budget
+
+- **WHEN** the space has accounts with money and no budget
+- **THEN** the place of Left shows the action to set a budget and no amount
+
+### Requirement: Planning starts with what needs attention
+
+Target spec: planning-models
+
+Planning SHALL show an overspent budget first, then the next planned payment. With no overspent budget, the next planned payment SHALL be first.
+
+#### Scenario: An overspent budget
+
+- **WHEN** one budget is over its limit and a payment is due tomorrow
+- **THEN** Planning shows the overspent budget first and the payment after it
+
+#### Scenario: No overspent budget
+
+- **WHEN** no budget is over its limit and a payment is due tomorrow
+- **THEN** Planning shows the payment first
+
+### Requirement: A day of life is a work day
+
+Target spec: life-time-display
+
+One day of life SHALL be 8 hours of work time, and the interface SHALL name it a work day. This also changes each day count of life-time-outputs, life-time-reports, and life-time-scenarios that converts work time of a cost. The remaining life-time estimate SHALL keep calendar days.
+
+#### Scenario: Costs of a month
+
+- **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
+- **THEN** the period summary shows 30 work days
+
+#### Scenario: A cost with a part of a day
+
+- **WHEN** a cost has 170.5 hours of work time
+- **THEN** the cost shows 21.3 work days
+
+### Requirement: The reflection question starts above one work day
+
+Target spec: life-time-display
+
+The detail of a cost SHALL show the reflection question when the cost is more than 8 hours of work time. With hidden amounts, the detail SHALL give no hint that a cost is above this limit. This changes the limit of 24 hours in the requirement "Reflection question".
+
+#### Scenario: A cost above one work day
+
+- **WHEN** a cost is 180 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 9 hours of work time and the question
+
+#### Scenario: A cost of one work day
+
+- **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows its work time and no question
+
+### Requirement: No Life tools in the first version
+
+Target spec: mac-interface
+
+The apps SHALL show no entry to Life tools: shopping lists, weekends, jobs, habits, and owned items. The work-time comparison SHALL use the pay that the person enters and SHALL offer no job. This also removes the parts of other specs that open Life tools.
+
+#### Scenario: Planning in the Mac app
+
+- **WHEN** the person opens the tools of Planning
+- **THEN** no command opens Life tools
+
+#### Scenario: Earning basis
+
+- **WHEN** the person sets an earning basis
+- **THEN** the form asks for the pay and its hours and offers no job
+
+### Requirement: The Mac book stays open beside another app
+
+Target spec: mac-interface
+
+The Mac app SHALL keep the book open when another app is active. It SHALL cover the book when the person selects Hide book, when the screen locks, and after 15 minutes with no input on the Mac. This also changes the part of app-shell that covers the Mac book at a change to another app.
+
+#### Scenario: Compare with a bank page
+
+- **WHEN** the person changes from the Mac app to a browser and back
+- **THEN** the book windows stay open and no owner check shows
+
+#### Scenario: The screen locks
+
+- **WHEN** the screen of the Mac locks while a book is open
+- **THEN** the book is covered and the owner check opens it again
+
+#### Scenario: The Mac is idle
+
+- **WHEN** a book is open and the Mac has no input for 15 minutes
+- **THEN** the book is covered and the owner check opens it again
+
+### Requirement: The Mac inspector closes with no selection
+
+Target spec: mac-interface
+
+The inspector SHALL close when nothing is selected, and the window SHALL keep its width. The inspector SHALL stay open while it holds an entry form. This changes the requirement "Inspector shows and edits the selection".
+
+#### Scenario: Clear the selection
+
+- **WHEN** the inspector shows a record and the person clears the selection
+- **THEN** the inspector closes and the width of the window does not change
+- **AND** the content area takes the free width
+
+#### Scenario: Add with no selection
+
+- **WHEN** nothing is selected and the person selects Add
+- **THEN** the inspector opens with the entry form and stays open until the form closes
+
+### Requirement: One Planning page in the Mac app
+
+Target spec: mac-interface
+
+Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL have no section in the first version. This changes the requirement that the Tools menu opens them.
+
+#### Scenario: Find a spending plan
+
+- **WHEN** the person opens Planning in the Mac app
+- **THEN** the page has a section for spending plans and a section for purchase decisions
+- **AND** a selected plan shows its detail in the inspector
+
+#### Scenario: Tools menu
+
+- **WHEN** the person opens the Tools menu
+- **THEN** it has no command that opens Spending plans, Purchase decisions, or Life tools in a separate window
+
+### Requirement: Names of accounts and goals in system search
+
+Target spec: app-shell
+
+The iPhone and iPad app SHALL offer a switch that puts the names of accounts and goals into the system search. The switch SHALL be off by default. The index SHALL hold no amount. Turning the switch off SHALL remove the names from the index.
+
+#### Scenario: The switch is off
+
+- **WHEN** the person did not turn the switch on and searches an account name in the system search
+- **THEN** the app gives no result
+
+#### Scenario: The switch is on
+
+- **WHEN** the person turned the switch on and searches a goal name in the system search
+- **THEN** the result shows the name with no amount and opens the goal
+
+### Open tasks
+- Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
+- Do a privacy review of the system search index before the switch ships.

@@ -25,22 +25,24 @@ the app creates the example. Identify that book in Settings.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
 space owns categories and tags, payees, templates, Trash, and export. The person on
-all spaces owns these rows. They are appearance and palette, entry mode, reporting
+all spaces owns these rows. They are appearance and palette, reporting
 currency and rate sources, privacy and lock, language and region, notifications,
 backup, sync, and connections. Since 2026-10-05, the person on all spaces also owns
 haptics. Since 2026-12-01, the Appearance group has the Tilt and touch effects
 switch below Haptics; its value is for the device
 ([section 10](10-motion-and-feedback.md)). The
 person in one space owns the dashboard layout and the default account.
-Entry mode is a person-wide preference. The default account is one explicit account
-unit for this person in this space; it includes the currency. Selecting it requires
+Since 2026-12-16 there is no Entry mode setting (section 6). The default account is
+one explicit account unit for this person in this space; it includes the currency. Selecting it requires
 an active unit and account. If it later becomes unavailable, entry asks for a new
-choice. Saving either preference preserves the other scopes.
+choice. With no account set here, entry uses the rule of
+[section 6](06-entry-editing-and-review.md). A save of one preference preserves the
+other scopes.
 
 **Owner decision (2026-11-11), open native gaps in the first release:** Settings starts with the
 spaces of this device and New space; a space other than Personal has Rename space. Then come
 Hide amounts, This space (Members and sharing, Categories and tags, Payees and rules, Spending
-commitments, Templates, Trash, Import and export), You in this space (Customize Overview, Default
+rules (Spending commitments until the [word list](../word-list.md) of 2026-12-16), Templates, Trash, Import and export), You in this space (Customize Overview, Default
 account), You across all spaces, and Help (What's new, Setup guides, Diagnostics, About Veyrandi).
 Sync and backup is the first person-wide row. It holds the sync status, a conflict choice with
 both versions, the devices of this person with Remove, the records that wait, the nightly
@@ -113,7 +115,8 @@ and resets at relaunch. The cover uses the timing of the App lock row in
 section 10: it appears at once and fades out over 0.2 s. The first stage
 covers only while amounts are hidden. The lock stage widens the trigger, and so
 does the Hide in the app switcher switch, which is off by default. Turning that
-switch off asks for device-owner authentication.
+switch off asks for device-owner authentication. This cover is for iPhone and iPad;
+[section 17](17-mac.md#settings) owns the cover of the Mac book.
 
 The lock timing choices are Immediately, After 1 minute, After 5 minutes, and After
 15 minutes. Each change asks for device-owner authentication. A delayed lock still

@@ -416,3 +416,30 @@ The owner decided that the Mac app has its own interface: "Паттерны вз
 ## 2026-12-15
 
 The owner selected the book window variant "table on the veil" from the prototype of [section 17](spec/17-mac.md): "Интегрируй всё на `main`", then "Да, запиши" to the question whether to record the selection of this direction. The variant puts the entry form in the inspector, draws the table as one veil section, and shows only the destinations in the sidebar. In the rounds on the prototype the owner also asked for no date column while the table is in groups by day ("Убери пустой столбец Date"), and for a pinned day order button that starts from the newest day ("закрепи кнопку и верни порядок от новых дней"). The text styles of a row and the merge of the category into the record column are values of the prototype that the owner saw, not separate statements of the owner. The shortcuts that iPad does not have and the Undo of an add stay design defaults. The prototype is in `Mac/Prototype`, for Debug builds only.
+
+## 2026-12-16
+
+The owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps. The sections mark them **Owner decision (2026-12-16)**. The code has the old behavior until the work of the [backlog](../backlog.md#build-the-owner-decisions-of-2026-12-16) is done.
+
+1. Add opens the amount at once, and each other way of entry is in the same form ([section 6](spec/06-entry-editing-and-review.md)). This replaces the input-method chooser, the medium chooser sheet of 2026-10-22, and the three default entry modes.
+2. The default account is the only account, or the account that the person used last. It is visible before Save (section 6). An entry with no account set no longer starts with an empty account.
+3. There is no "Saved" screen. The new record shows in its place in the list, with Undo (sections 6 and [10](spec/10-motion-and-feedback.md)). This replaces the Saved state with Done and Add another of 2026-10-04.
+4. With no budget, the place of "Left" offers to set a budget. The app does not guess the amount from a balance ([section 4](spec/04-modular-dashboard.md#no-budget)).
+5. Planning shows an overspent budget first, then the next payment ([section 3](spec/03-information-architecture.md)). This replaces the rule that upcoming payments come first.
+6. Life tools are not in the first version: lists, weekends, jobs, habits, and owned items ([product decisions](../product-decisions.md#explicit-owner-decisions)). This changes the scope of 2026-11-11.
+7. The Mac book stays open when another app is active. It closes by a command, at a screen lock, and after 15 minutes of idle time ([section 17](spec/17-mac.md#settings)). This replaces the cover at each change to another app.
+8. The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the index ([section 3](spec/03-information-architecture.md#system-surfaces)).
+9. A day in life time is a work day of 8 hours ([product decisions](../product-decisions.md#explicit-owner-decisions)). This replaces the 24 hours of 2026-11-27.
+
+The owner also confirmed four rules that follow from these decisions: the Entry mode setting ends with the chooser; the Default account setting stays and comes before the only account and the last one used; with no jobs, the work-time comparison uses the pay that the person enters; and the switch for names in system search is on iPhone and iPad.
+
+The audit named six written rules that cause problems for a person. Four of them change here: the chooser (1), the Saved state (3), the order of Planning (5), and the cover of the Mac book (7). The owner decided the other two later on the same date, in answer to two open questions: "По двум вопросам Mac тоже по рекомендациям."
+
+- The inspector of the Mac app closes when nothing is selected, and the window keeps its width. This replaces the open, empty inspector ([section 17](spec/17-mac.md#window)).
+- The three planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) become sections of one Planning page (section 17). Life tools leaves the first version by decision 6.
+
+The owner also set the limit of the reflection question on the same date: the detail of a cost shows it when the cost is more than one work day of 8 hours ([section 7](spec/07-reports-facts-and-ai-dialogue.md)). This replaces the limit of 24 hours.
+
+[Section 15](spec/15-remaining-implementation-decisions.md) lists the questions that stay open.
+
+The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The owner confirmed all the words on the same date, so they are an owner decision.

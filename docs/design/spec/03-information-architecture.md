@@ -4,18 +4,23 @@ This file holds section 3 of the [Veyrandi design](../../../DESIGN.md) router.
 
 | Destination | Primary job | Important content |
 | --- | --- | --- |
-| Overview / Обзор | Understand the current position and next action | Configurable dashboard, cash flow, accounts, upcoming commitments, contexts, insights |
+| Overview / Обзор | Understand the current position and next action | Configurable dashboard, cash flow, accounts, upcoming payments, contexts, insights |
 | Transactions / Операции | Inspect and correct recorded activity | History, search, filters, entry, details, source review |
-| Planning / Планирование | Understand future commitments and allocations | Budgets, subscriptions, recurring payments, goals, planned spending |
+| Planning / Планирование | Understand future payments and the money set aside | Budgets, subscriptions, recurring payments, goals, planned spending |
 | Capital / Капитал | Understand assets and liabilities | Accounts, investments, asset values, debts, net worth |
 | Analytics / Аналитика | Explain financial patterns | Reports, categories, cash flow, contexts, comparisons, optional AI dialogue |
 
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
 
-On Planning, show upcoming commitments first. If the agenda is empty, put
-goals, budgets and active plans before the week strip. Keep its day selection
-and the link to the calendar. Group the links to planning tools.
+**Owner decision (2026-12-16):** Planning first shows what needs attention: an
+overspent budget, then the next payment. This replaces the rule that upcoming
+payments come first.
+
+**Design defaults for Planning:** with no overspent budget, the next payment is first.
+The main budget, the other upcoming payments, the goals, and the active plans follow.
+If no payment is planned, put goals, budgets and active plans before the week strip.
+Keep its day selection and the link to the calendar. Group the links to planning tools.
 
 On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
 native sidebar at regular width, including the inner display of iPhone Duo.
@@ -156,6 +161,13 @@ The [widgets](../../features/experience/f-084-home-lock-widgets.md),
 [appearance](../../features/experience/f-080-appearance-options.md), and
 [private display](../../features/experience/f-077-private-display-lock.md) features
 own the scope. Each surface needs its own specification before implementation.
+
+**Owner decision (2026-12-16):** the system search of iPhone and iPad can find the names of
+accounts and goals. The switch is off by default, and a result never shows an amount.
+**Design defaults:** the app removes the names from the system index when the person
+turns the switch off, deletes the account or the goal, or deletes the book. The other
+names and texts of the book, such as payees, notes, and categories, do not go into the
+system index.
 
 **Owner decision (2026-10-05):** the app icon is designed monochrome-first for the
 default, dark, clear, and tinted appearances. The icon artwork does not use the

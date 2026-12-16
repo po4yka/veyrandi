@@ -2,53 +2,60 @@
 
 This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 
-The default Add flow opens an input-method chooser. Amount first, Full form, voice, receipt/image,
-and supported file routes lead to a clear entry or review surface. Availability
-and permissions determine which routes can run. A declined permission leaves
-other input routes available.
+**Owner decision (2026-12-16):** Add opens the entry form at the amount at once. The
+cursor is in the amount field. Each other way of entry is in the same form. This
+replaces the input-method chooser. The three default entry modes and the Entry mode
+setting end with the chooser.
 
-Settings expose three default entry modes:
+**Design default:** the other ways of entry are a receipt or a photo, voice, text, a
+file, a template, a draft, a recent record, the import of a bank file, and a purchase
+check.
 
-| Mode | Opening surface |
-| --- | --- |
-| Choose method | Input-method chooser |
-| Amount first | Focused amount entry with common fields |
-| Full form | Complete transaction form |
+Availability and permissions determine which ways of entry can run. A declined
+permission leaves the other ways and the typed input available. Use localized exact
+amount entry with currency. Category, date, context, and optional details remain
+editable. Income, expense, transfer, and planning records retain distinct semantics.
 
-A visible Choose method action remains available after selecting a different
-default. Show current space and account before saving. Use localized exact amount
-entry with currency. Category, date, context, and optional details remain editable.
-Income, expense, transfer, and planning records retain distinct semantics.
+**Owner decision (2026-12-16):** the form has a default account. It is the only
+account of the space, or the account that the person used last. The form shows the
+account before Save. The Default account setting stays: an account that the person set
+in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
+
+**Design defaults for the account:**
+
+- The form also shows the space, and both stay visible at each text size.
+- The order is: the account that the screen gives (a contextual Add), then the
+  account that the person set in Settings, then the
+  only account, then the account of the last record that the person saved in this
+  space.
+- The form selects the account together with its currency. The person can change it in
+  one tap. When the account set in Settings is not active, or when no rule gives an
+  account, the field asks for a choice.
 
 **Design defaults for entry:**
 
-- Add opens a native medium chooser on iPhone and iPad, with native expansion
-  and the grabber (owner decision, 2026-10-22). Entry forms use the large detent
-  within the same flow; accessibility text sizes open large. This supersedes the
-  full-screen candidate from 2026-10-19. Back and dismiss never discard typed
-  input without a Keep editing or Discard question. Settings uses the full-screen
-  host defined in section 3. Accepted-record Edit keeps its own native sheet
-  presentation.
+- The entry form is a native sheet with the large detent and the grabber on iPhone and
+  iPad. It replaces the medium chooser of 2026-10-22. Cancel and dismiss never
+  discard typed input without a Keep editing or Discard question. Settings uses the
+  full-screen host defined in section 3. Accepted-record Edit keeps its own native
+  sheet presentation.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
   trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.
 - The command that imports a file from a bank is "Import a bank file" (RU
-  "Импортировать файл банка") in every place: the More menu, Settings, the Add
-  chooser, and the sheet title.
-- The chooser names the save destination above two manual cards. Quick entry
-  starts with the amount. Full form starts with the type and account. Autofill groups receipt or
-  photo, voice, text and file by source. Each method opens in one tap. Method
-  labels need no icons. A short sample shows the amount field or the two first
-  rows of the form. It contains no data from the book. Omit samples at large
-  text sizes and in compact height. Pairs stack at large text sizes and the list scrolls
-  vertically. An unavailable source shows its state and opens its explanation.
-- Repeat recent follows Drafts and shows up to three distinct recent operations
-  of the space in Saves to. A tap opens an unsaved draft
+  "Импортировать файл банка") in every place: the More menu, Settings, the entry
+  form, and the sheet title.
+- The form names the save destination. It shows the common fields first; the other
+  fields of the record type open in the same form. The other ways of entry are one
+  group of the form, and each one opens in one tap. Their labels need no icons. An
+  unavailable source shows its state and opens its explanation. A way of entry that
+  returns values fills this form for review; it does not open a second form.
+- Repeat recent follows Drafts in this group and shows up to three distinct recent
+  operations of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
   Hidden mode offers Show amounts in place of the repeats. A filled, hidden amount
   has a mask and a spoken label. The confirmation title hides the direction.
-- Expense and Income forms in Amount first and the full form use one optional
-  category chip field. It shows six categories of the space and the record
+- Expense and Income forms use one optional category chip field. It shows six categories of the space and the record
   type when they fit, then All, which opens the native picker with search. **Owner decision
   (2026-11-22):** the order is by frequency: the categories that the person chose
   most often recently come first. The app computes the order from the records, so
@@ -65,14 +72,13 @@ Income, expense, transfer, and planning records retain distinct semantics.
   apply when editing ends. The figure stays on one line and steps down to the body
   size; it never truncates or wraps. Validation shows in the helper line, without a shake.
 
-**Owner decision (2026-10-05):** in Amount first, the Payee field sits directly under
-the amount, in caption style. The space and the account stay visible. The full form
-keeps its order.
+**Owner decision (2026-10-05):** the Payee field sits directly under the amount, in
+caption style. The space and the account stay visible. Since 2026-12-16 this applies
+to the one entry form.
 
-**Design default:** Quick entry names the save destination. The amount has a
-persistent label and starts with the cursor in the field. The currency button
+**Design default:** the amount has a persistent label. The currency button
 moves above long values. An outline marks the selected category without
-covering its name. At standard phone widths the quick form has a direct
+covering its name. At standard phone widths the form has a direct
 expense and income switch with the other types in More. Use the full type menu
 when space is limited or values are hidden. Keep typed digits still and show the
 formatted amount after focus leaves the field.
@@ -80,18 +86,28 @@ formatted amount after focus leaves the field.
 **Design default:** for income, the field reads Payer. The field wraps and never
 truncates, and it opens the payee or payer choice.
 
-**Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
-with Done and Add another. After Done, the new row enters the list at its place.
+**Owner decision (2026-12-16):** there is no "Saved" screen. After a confirmed save the
+form closes, and the new record shows in its place in the list, with Undo. This
+replaces the Saved state with Done and Add another of 2026-10-04.
 
-For a correction, Save changes updates the open record. The confirmation offers
-Done to return to that record. Cancel closes a clean form. A change, attachment,
-repeat or resumed draft needs a decision before dismissal. A category that does
+**Design defaults after Save:**
+
+- The glass undo banner of section 5 gives Undo. Undo of a new record moves it to Trash.
+- For a correction, Save changes updates the open record and closes the form. The
+  person is back on that record, with its new values and the same banner.
+- A save of more than one record closes its review in the same way. One Undo applies
+  to all the records of that save.
+- A failed save keeps the form open with the typed input and the reason.
+- What shows the new record on a page that does not list it is open (section 15).
+
+Cancel closes a clean form. A change, attachment, repeat or resumed draft needs a
+decision before dismissal. A category that does
 not apply to the new type stays visible until the person clears or replaces it,
 or switches back. Group the explanation, compatible shortcuts, Replace and Remove at the
 field. Hide category names and choices when amounts are hidden. The form cannot
 save the record or a template with an incompatible category.
 
-**Design default:** Full form groups tags with report inclusion and the note
+**Design default:** the form groups tags with report inclusion and the note
 with location. Show a summary when the group is closed. An edit shows previous
 values at the fields and offers Undo where the value can be restored on its own.
 In hidden mode, omit private summaries and comparisons. In capture review a
@@ -118,13 +134,12 @@ drag, the unit of its lengths, and the states that show no line. The
 [day line record](../lumen-elements-dayline.md#63-rules-of-the-built-mark-that-the-owner-did-not-confirm)
 owns them.
 
-The manual chooser also opens Amount first for one entry. It can open the
-default account setting. Keep field names visible after input. Show a validation
+The form can open the default account setting. Keep field names visible after input. Show a validation
 message next to an invalid amount. A visible receipt can name its account and
 single category.
 
 **Design defaults for records:** the Transactions list shows one summary row with
-Income, Expense, and Difference under the result line. It follows period, filters,
+Income, Spent, and Difference under the result line. It follows period, filters,
 and search, and it uses the labels and inclusion rules of the Cash flow block.
 Keep one Search action at rest. For a single day with one currency and a single
 nonzero side, show the record count and signed day total together. Keep the

@@ -53,7 +53,7 @@ extends life (2026-11-27).
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
 | Gradients | None in app surfaces, except the light of the Lumen foundation behind a screen and the Lumen marks that section 9 names (2026-11-16, 2026-11-22); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
-| Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
+| Transaction entry | Add opens the amount at once; each other way of entry is in the same form; no "Saved" screen ([section 6](docs/design/spec/06-entry-editing-and-review.md), 2026-12-16) |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
 | Conversation | AI dialogue is an additional analysis route |
 | Editing | Add and edit source data from both reports and AI dialogue |
@@ -63,11 +63,12 @@ extends life (2026-11-27).
 | Motion | Soft and spring-like |
 | Spaces | Personal and shared spaces with their own data and dashboards |
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
-| Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
+| Planning order | An overspent budget first, then the next payment ([section 3](docs/design/spec/03-information-architecture.md), 2026-12-16) |
+| Cash flow block | Income, Spent, and Difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
 Each section marks its owner decisions as **Owner decision (date)** and keeps them in
 force. The [decision log](docs/design/decision-log.md) lists by date what each round of
-decisions covered, from 2026-10-03 to 2026-12-14.
+decisions covered, from 2026-10-03 to 2026-12-16.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -179,6 +180,7 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | § | Section | File | Read when |
 | --- | --- | --- | --- |
 | 2 | Native foundation and identity | [spec/02-native-foundation-and-identity.md](docs/design/spec/02-native-foundation-and-identity.md) | a change touches native controls, navigation style, identity, or copy tone |
+| — | Word list: one English and one Russian word for each money idea | [word-list.md](docs/design/word-list.md) | a change adds or edits a visible word for money, a debt, a budget, or a goal |
 | 3 | Information architecture | [spec/03-information-architecture.md](docs/design/spec/03-information-architecture.md) | a change adds or moves a tab, a space, a system surface, or navigation |
 | 4 | Modular dashboard | [spec/04-modular-dashboard.md](docs/design/spec/04-modular-dashboard.md) | a change adds or edits a dashboard block, a card, or block content |
 | 5 | Cash flow and chart language | [spec/05-cash-flow-and-chart-language.md](docs/design/spec/05-cash-flow-and-chart-language.md) | a change adds or edits a chart or the cash flow view |

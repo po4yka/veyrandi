@@ -20,6 +20,9 @@ Each [MacLedgerWindow](../../Mac/MacLedgerWindow.swift) owns its navigation, acc
 period, and entry form. The sidebar opens Overview, Transactions, Planning, Capital,
 Analytics, and Review. The Settings window uses the same book. Hiding the book or switching
 to another app covers every book window and hides its financial accessibility values.
+The cover at a change to another app is the current code, not the rule: the
+[decision of 2026-12-16](../design/spec/17-mac.md#settings) removes it, and the
+[backlog](../backlog.md) holds the work.
 
 [MacBookStore](../../Mac/MacBookStore.swift) opens the selected book in the Mac sandbox.
 Joining an iPhone book with its recovery kit keeps the original Mac book in the registry.
@@ -74,8 +77,8 @@ A missing cover, map, or location permission leaves the financial page usable.
 
 ## Entry, navigation, and draft ownership
 
-A labeled Add command opens the configured input route. The default is an
-input-method chooser; amount-first and full-form alternatives remain available.
+A labeled Add command opens the entry form at the amount. Each other input route is
+in the same form ([DESIGN.md section 6](../design/spec/06-entry-editing-and-review.md)).
 Show the target space, account, and any prefilled context before Save. Unsupported
 capture routes leave the manual route available.
 

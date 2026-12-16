@@ -17,7 +17,7 @@ data must not become a fabricated financial result.
 
 | Block | Main result | Presentation | Follows the period control |
 | --- | --- | --- | --- |
-| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes | Yes: the selected period |
+| Cash flow | Income, Spent, and Difference for a selected period | Summary sentence and two chart modes | Yes: the selected period |
 | Accounts | Named balances with currencies | Compact rows: name, balance, currency | No: balances as of today |
 | Upcoming payments | What is due, when, and why | Compact event list | No: its own scope line, for example the next 14 days |
 | Categories | Where spending is concentrated | Share strip, ranked rows, and exact values | Yes: the selected period |
@@ -27,7 +27,7 @@ data must not become a fabricated financial result.
 | Plans | Budget or goal position | Optional progress and next action | No: the period of the budget or goal |
 | Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks | Yes: the last week of the selected period |
 | Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend | Yes: the same week as Week |
-| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns | Yes: the change in the selected month |
+| Net worth | This month's change, split into Difference and Valuation change | Compact tile: monthly change columns | Yes: the change in the selected month |
 | Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
 | Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
 | Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, the goal mark ([section 5](05-cash-flow-and-chart-language.md)) with what is left and the percent, and the next contribution | No: the goal has its own dates |
@@ -38,7 +38,7 @@ Week shows the expense of the week with today and compares it with the same days
 of last week. Top spending shows this week's spending as a ring of category
 segments; the month's categories stay in the summary sentence and the Categories
 block. Net worth shows the change by month and splits this month's change into
-cash flow and valuation. Liabilities shows what is owed as a trend line with its
+Difference (income minus spent) and Valuation change. Liabilities shows what is owed as a trend line with its
 direction in words, under the name that Capital uses. Assets shows a neutral share
 strip with its largest parts, and the first goal shows the goal mark. A tile
 header with a symbol, the title, and a chevron opens the detail. At larger text
@@ -162,7 +162,7 @@ see Surface below.
   appears on a trip or event page and in the detail of an insight. Other blocks on
   the same screen use a figure and a caption. Ledger rows,
   tables, forms, and chart labels stay numeric. On Overview, the Difference hero
-  sits above the sentence; the sentence gives Income, Expense, and the largest
+  sits above the sentence; the sentence gives Income, Spent, and the largest
   category.
 - Content: at most three amounts or counts and one chip. Amounts are exact and use
   tabular digits. A name or a date can also use the label color. The sentence
@@ -254,6 +254,15 @@ see Surface below.
   such as Incomplete or Estimate, crossfades the whole sentence. Hiding and showing
   amounts follow Hide or show amounts in section 10. No reveal, typing, or stagger on
   first view.
+
+### No budget
+
+**Owner decision (2026-12-16):** "Left" is the part of a budget limit that is not
+spent. With no budget, the place of "Left" offers to set a budget. The app does not
+calculate "Left" from an account balance. **Design default:** it also does not
+estimate "Left" from income or from earlier spending. The offer is the one action "Set a budget" (RU "Задать бюджет"),
+with no amount and no zero. In a space that the person cannot change, the place says
+that there is no budget and has no action.
 
 ### Block content
 

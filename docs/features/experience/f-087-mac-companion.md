@@ -9,6 +9,11 @@ destinations of the iPhone app and the conventions of macOS.
 `docs/specs/mac-interface.md` holds its requirements. The text below
 describes the part that is built.
 
+Four parts of this text change by owner decisions of 2026-12-16: Life tools leave the
+first version, the book stays open when another app is active, the inspector closes when
+nothing is selected, and the planning tools become sections of one Planning page. The
+[backlog](../../backlog.md#build-the-owner-decisions-of-2026-12-16) holds the work.
+
 ## Screen comparison
 
 The table maps each iPhone destination to its desktop controls. The [Mac interface spec](../../specs/mac-interface.md) gives the expected results for each workflow.
