@@ -3,7 +3,15 @@ import VeyrandiApplication
 public import VeyrandiCore
 import VeyrandiPresentation
 
+public struct NativeCaptureSavedRecord: Hashable, Sendable, Identifiable {
+    public let id: UUID
+    public let name: String
+    public let amount: Money
+}
+
 extension NativeCaptureSession {
+    public var savedRecordCount: Int { savedCount - savedPlanCount }
+
     public func save(today: FinancialDate, locale: Locale) async {
         guard !busy, phase == .review else { return }
         guard let unit else { failure = .noAccount; return }
@@ -35,6 +43,9 @@ extension NativeCaptureSession {
         await keepImage(for: draft)
         if await finishTripLink(draft) {
             await removeSavedDraft(draft)
+        }
+        if let amount = NativeCaptureReview.money(card, unit: unit) {
+            savedRecords.append(.init(id: card.id, name: card.item.name, amount: amount))
         }
         savedCount += 1; remove(card)
         return true

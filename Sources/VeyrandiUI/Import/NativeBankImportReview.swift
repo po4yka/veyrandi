@@ -15,6 +15,9 @@
             LumenForm {
                 if let preview = session.preview {
                     summary(preview)
+                    if session.needsAccount, session.submission == nil {
+                        Section { NativeBankImportTarget(session: session) }
+                    }
                     if !preview.repeats.isEmpty { repeatSection(preview) }
                     commitSection(preview)
                     Section {
@@ -29,7 +32,7 @@
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button {
                         Task { await session.backToMap() }
                     } label: {

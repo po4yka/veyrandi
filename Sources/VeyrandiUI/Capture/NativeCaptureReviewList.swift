@@ -116,6 +116,11 @@
                     .accessibilityIdentifier("native.capture.keepImage")
                 }
             } footer: {
+                if session.unit == nil, !session.cards.isEmpty {
+                    Text.shell("Choose an account to save these drafts.")
+                        .foregroundStyle(Color.primary)
+                        .accessibilityIdentifier("native.capture.account.needed")
+                }
                 if session.keepsImage {
                     Text.shell("The image stays on this device as an attachment of the saved record.")
                 }

@@ -30,10 +30,15 @@ public struct NativeCaptureSummary: Hashable, Sendable {
 
 public enum NativeCaptureReview {
     public static func cards(_ result: NativeCaptureResult, book: LedgerBook) -> [NativeCaptureCard] {
-        result.items.map { item in
+        let used = NativeCaptureCategoryHistory(book: book)
+        return result.items.map { item in
             var card = NativeCaptureCard(item: item)
             let hint = item.categoryHint?.lowercased()
-            if let category = categories(for: item.kind, in: book).first(where: { $0.name.lowercased() == hint }) {
+            let choices = categories(for: item.kind, in: book)
+            let last = used.category(named: item.name, isIncome: item.kind == .income)
+            if let category = choices.first(where: { $0.name.lowercased() == hint })
+                ?? choices.first(where: { $0.id == last })
+            {
                 card.category = .init(spaceID: book.spaceID, id: category.id)
                 card.categoryName = category.name
             }

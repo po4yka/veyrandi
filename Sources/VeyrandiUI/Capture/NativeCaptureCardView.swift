@@ -171,13 +171,19 @@
             } else if let money {
                 Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
             } else if let value = card.item.amount {
-                Text(
-                    verbatim: value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
-                        + (card.item.currencyCode.map { "\u{00A0}" + $0 } ?? "")
-                ).monospacedDigit()
+                Text(verbatim: unassigned(value)).monospacedDigit()
             } else {
                 Text.shell("No amount")
             }
+        }
+
+        private func unassigned(_ value: ExactDecimal) -> String {
+            if let currency = card.item.currencyCode.flatMap(Currency.init(isoCode:)) {
+                let money = Money(value, currency: currency)
+                if money.hasEntryPrecision { return Localizer(locale: locale).money(money) }
+            }
+            return value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
+                + (card.item.currencyCode.map { "\u{00A0}" + $0 } ?? "")
         }
 
         private var day: String {

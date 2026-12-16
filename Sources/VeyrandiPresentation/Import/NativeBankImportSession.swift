@@ -55,10 +55,10 @@ public final class NativeBankImportSession {
         do {
             let data = try await files.read(url, maximumBytes: NativeBankFileReader.maximumBytes)
             let opened = try await Self.read(data, name: url.lastPathComponent, encoding: nil)
+            let target = await defaultTarget()
             bytes = data
             file = opened
-            var suggested = NativeImportSettings.suggested(
-                for: opened, target: units.count == 1 ? units.first?.unit.id : nil)
+            var suggested = NativeImportSettings.suggested(for: opened, target: target)
             suggested.currency = units.first?.unit.currency
             settings = suggested
             evaluate()
@@ -66,6 +66,25 @@ public final class NativeBankImportSession {
             step = .map
         } catch {
             readFailure = error as? NativeBankFileError ?? .unreadable
+        }
+    }
+
+    public var needsAccount: Bool {
+        settings.target == nil
+            && preview?.rows.contains {
+                if case .failed(let issues) = $0.state { issues.contains(.account) } else { false }
+            } == true
+    }
+
+    private func defaultTarget() async -> EntityID<AccountUnit>? {
+        if units.count == 1 { return units.first?.unit.id }
+        do {
+            guard let book = ledger.book,
+                case .available(let unit) = try await ledger.entryDefaults().selection(in: book)
+            else { return nil }
+            return unit.id
+        } catch {
+            return nil
         }
     }
 

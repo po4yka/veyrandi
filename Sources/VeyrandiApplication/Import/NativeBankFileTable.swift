@@ -22,6 +22,7 @@ public enum NativeBankFileError: Error, Hashable, Sendable {
     case noTransactions
     case noRecords
     case empty
+    case notATable
 }
 
 public struct NativeBankFileSheet: Hashable, Sendable {

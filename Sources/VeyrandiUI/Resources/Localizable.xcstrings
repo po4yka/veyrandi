@@ -371,6 +371,23 @@
         }
       }
     },
+    "This file is not a table of records. Choose a file with a row for each record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a table of records. Choose a file with a row for each record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле нет таблицы с записями. Выберите файл, где каждая запись – отдельная строка."
+          }
+        }
+      }
+    },
     "This file has the records from before the restore. Upload now replaces it." : {
       "localizations" : {
         "en" : {
@@ -1165,6 +1182,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Укажите сумму комиссий или введите 0, если их нет."
+          }
+        }
+      }
+    },
+    "Enter it in the form" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter it in the form"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести в форме"
           }
         }
       }
@@ -8366,6 +8400,23 @@
         }
       }
     },
+    "A statement gives one draft per row. A CSV, a workbook, OFX, or QIF opens in bank import." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A statement gives one draft per row. A CSV, a workbook, OFX, or QIF opens in bank import."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая строка выписки становится черновиком. CSV, книга Excel, OFX и QIF открываются в импорте из банка."
+          }
+        }
+      }
+    },
     "A source that you turn on downloads public data." : {
       "localizations" : {
         "en" : {
@@ -8378,23 +8429,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включённый вами источник загружает открытые данные."
-          }
-        }
-      }
-    },
-    "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выписка даёт один черновик на строку. Для CSV, OFX или QIF используйте «Импортировать файл банка»."
           }
         }
       }
@@ -8618,22 +8652,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принятые записи"
-          }
-        }
-      }
-    },
-    "Accepted records and financial history" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accepted records and financial history"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранённые записи и финансовая история"
           }
         }
       }
@@ -11644,22 +11662,6 @@
         }
       }
     },
-    "Analysis history and personal settings" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analysis history and personal settings"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "История анализа и личные настройки"
-          }
-        }
-      }
-    },
     "Analysis history, pending changes and imported source history are removed." : {
       "localizations" : {
         "en" : {
@@ -11892,6 +11894,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Анализ"
+          }
+        }
+      }
+    },
+    "And %lld more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "And %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "And %lld more"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "И ещё %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "И ещё %lld"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "И ещё %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "И ещё %lld"
+                }
+              }
+            }
           }
         }
       }
@@ -17740,6 +17795,23 @@
         }
       }
     },
+    "Choose an account to save these drafts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an account to save these drafts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сохранить черновики, выберите счёт."
+          }
+        }
+      }
+    },
     "Choose an account for this row." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18079,6 +18151,40 @@
         }
       }
     },
+    "Choose the amount column in Columns." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the amount column in Columns."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите столбец с суммой в разделе «Столбцы»."
+          }
+        }
+      }
+    },
+    "Choose the account for these rows." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the account for these rows."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите счёт для этих строк."
+          }
+        }
+      }
+    },
     "Choose subscriptions to add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18109,6 +18215,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите валюту этого счёта."
+          }
+        }
+      }
+    },
+    "Choose the date column in Columns." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the date column in Columns."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите столбец с датой в разделе «Столбцы»."
           }
         }
       }
@@ -18364,6 +18487,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершено"
+          }
+        }
+      }
+    },
+    "Code copied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code copied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код скопирован"
           }
         }
       }
@@ -20179,23 +20319,6 @@
         }
       }
     },
-    "Credentials and cloud or provider delivery are excluded." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Credentials and cloud or provider delivery are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Учётные данные и передача в облако или провайдеру не включены."
-          }
-        }
-      }
-    },
     "Credit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20311,6 +20434,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CSV не восстанавливает черновики, настройки или финансовую историю."
+          }
+        }
+      }
+    },
+    "CSV file that anyone can read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV file that anyone can read"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл CSV, который может прочитать любой"
           }
         }
       }
@@ -21907,6 +22047,23 @@
         }
       }
     },
+    "Delete prepared file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete prepared file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить подготовленный файл"
+          }
+        }
+      }
+    },
     "Delete permanently" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21988,6 +22145,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить черновик?"
+          }
+        }
+      }
+    },
+    "Delete this prepared file?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this prepared file?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот подготовленный файл?"
           }
         }
       }
@@ -24634,22 +24808,6 @@
         }
       }
     },
-    "Entry and Planning drafts" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entry and Planning drafts"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Черновики операций и планов"
-          }
-        }
-      }
-    },
     "Entry and planning drafts are removed." : {
       "localizations" : {
         "en" : {
@@ -26547,6 +26705,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Папка"
+          }
+        }
+      }
+    },
+    "For one period or a filtered list, use Export these records in the Transactions menu." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For one period or a filtered list, use Export these records in the Transactions menu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы выгрузить один период или отобранный список, выберите «Экспортировать эти записи» в меню раздела «Операции»."
           }
         }
       }
@@ -41357,22 +41532,6 @@
         }
       }
     },
-    "Pending changes and cancelled actions" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending changes and cancelled actions"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменения на проверке и отменённые действия"
-          }
-        }
-      }
-    },
     "Pending command reviews" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -42627,23 +42786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "История подготовленных файлов сохраняет исходные сведения и байты результата."
-          }
-        }
-      }
-    },
-    "Prepared file history retains original facts, file sizes and checksums." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepared file history retains original facts, file sizes and checksums."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "История подготовленных файлов хранит исходные данные, размеры файлов и контрольные суммы."
           }
         }
       }
@@ -45233,6 +45375,23 @@
         }
       }
     },
+    "Records and their history, drafts, pending changes, analysis history, and settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records and their history, drafts, pending changes, analysis history, and settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи и их история, черновики, незавершённые изменения, история анализа и настройки"
+          }
+        }
+      }
+    },
     "Records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45437,19 +45596,19 @@
         }
       }
     },
-    "Recovery codes and delivery keys are excluded." : {
+    "Recovery codes, passwords, keys, and cloud delivery are not in this file." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery codes and delivery keys are excluded."
+            "value" : "Recovery codes, passwords, keys, and cloud delivery are not in this file."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коды восстановления и ключи доставки исключены."
+            "value" : "В этом файле нет кодов восстановления, паролей, ключей и данных об отправке в облако."
           }
         }
       }
@@ -49088,6 +49247,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка запроса"
+          }
+        }
+      }
+    },
+    "Review rows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review rows"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить строки"
           }
         }
       }
@@ -55468,6 +55644,23 @@
         }
       }
     },
+    "The copy stays on this device for 2 minutes. Spaces do not matter when you enter the code." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy stays on this device for 2 minutes. Spaces do not matter when you enter the code."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия хранится на этом устройстве 2 минуты. При вводе кода пробелы не важны."
+          }
+        }
+      }
+    },
     "The confirmed purchase is no longer recorded." : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -57223,6 +57416,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стоимость портфеля равна нулю, поэтому долей нет."
+          }
+        }
+      }
+    },
+    "The deletion did not finish. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deletion did not finish. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление не завершилось. Попробуйте ещё раз."
           }
         }
       }
@@ -60003,6 +60213,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это запись погашения в приложении. Поручение кредитору не отправляется."
+          }
+        }
+      }
+    },
+    "This recovery code does not open this backup. Check each character and the file. Nothing changed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery code does not open this backup. Check each character and the file. Nothing changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код восстановления не открывает эту резервную копию. Проверьте каждый символ и сам файл. Ничего не изменилось."
           }
         }
       }
@@ -64290,6 +64517,23 @@
         }
       }
     },
+    "What is in this file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is in this file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что в этом файле"
+          }
+        }
+      }
+    },
     "What if" : {
       "comment" : "Title of the what-if section and label of its outlined bar.",
       "extractionState" : "manual",
@@ -64422,6 +64666,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда вы добавляете место, Apple Maps получает ваше положение, чтобы назвать его."
+          }
+        }
+      }
+    },
+    "Which account is this file from?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which account is this file from?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К какому счёту относится этот файл?"
           }
         }
       }
@@ -65989,23 +66250,6 @@
         }
       }
     },
-    "Your records are stored in this space." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your records are stored in this space."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши операции сохранены в этом пространстве."
-          }
-        }
-      }
-    },
     "Your records could not be opened." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -66019,6 +66263,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть ваши записи."
+          }
+        }
+      }
+    },
+    "Your records stay. Keep the recovery code of a backup that you already saved: it is deleted here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records stay. Keep the recovery code of a backup that you already saved: it is deleted here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши записи останутся. Если вы уже сохранили этот файл как резервную копию, сберегите её код восстановления: здесь он будет удалён."
           }
         }
       }
@@ -69553,6 +69814,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить удаление"
+          }
+        }
+      }
+    },
+    "Copy code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать код"
           }
         }
       }

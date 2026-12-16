@@ -12,6 +12,7 @@
     struct NativeCaptureImageInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate
+        let openForm: (NativeEntryDraft, @escaping @MainActor () -> Void) -> Void
         @Environment(\.locale) private var locale
         @State private var item: PhotosPickerItem?
         @State private var photo: Photo?
@@ -32,6 +33,7 @@
                 } else {
                     sourceSection
                 }
+                NativeCaptureFormFallback(session: session, today: today, openForm: openForm)
                 NativeCaptureRoutePicker(session: session)
                 NativeCaptureProgress(session: session)
             }
@@ -62,7 +64,7 @@
                 }
                 .disabled(session.busy)
                 Button {
-                    photo = nil; item = nil
+                    photo = nil; item = nil; session.failure = nil
                 } label: {
                     Text.shell("Choose another image")
                 }
@@ -330,48 +332,6 @@
                 case .bottomLeading: CGPoint(x: rect.minX, y: rect.maxY)
                 case .bottomTrailing: CGPoint(x: rect.maxX, y: rect.maxY)
                 }
-            }
-        }
-    }
-
-    struct NativeDocumentCamera: UIViewControllerRepresentable {
-        let finish: @MainActor (VNDocumentCameraScan) -> Void
-        let cancel: @MainActor () -> Void
-        let fail: @MainActor () -> Void
-
-        func makeUIViewController(
-            context: UIViewControllerRepresentableContext<Self>
-        ) -> VNDocumentCameraViewController {
-            let controller = VNDocumentCameraViewController()
-            controller.delegate = context.coordinator
-            return controller
-        }
-
-        func updateUIViewController(
-            _ controller: VNDocumentCameraViewController, context: UIViewControllerRepresentableContext<Self>
-        ) {}
-
-        func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
-
-        @MainActor
-        final class Coordinator: NSObject, @MainActor VNDocumentCameraViewControllerDelegate {
-            let parent: NativeDocumentCamera
-            init(parent: NativeDocumentCamera) { self.parent = parent }
-
-            func documentCameraViewController(
-                _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
-            ) {
-                parent.finish(scan)
-            }
-
-            func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
-                parent.cancel()
-            }
-
-            func documentCameraViewController(
-                _ controller: VNDocumentCameraViewController, didFailWithError error: any Error
-            ) {
-                parent.fail()
             }
         }
     }

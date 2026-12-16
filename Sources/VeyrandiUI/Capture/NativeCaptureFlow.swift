@@ -10,6 +10,8 @@
         let openForm: (NativeEntryDraft, @escaping @MainActor () -> Void) -> Void
         let back: () -> Void
         let close: () -> Void
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var askLeave = false
 
         var body: some View {
@@ -86,8 +88,8 @@
                 switch session.source {
                 case .text: NativeCaptureTextInput(session: session, today: today)
                 case .voice: NativeCaptureVoiceInput(session: session, today: today)
-                case .receipt: NativeCaptureImageInput(session: session, today: today)
-                case .document: NativeCaptureFileInput(session: session, today: today)
+                case .receipt: NativeCaptureImageInput(session: session, today: today, openForm: openForm)
+                case .document: NativeCaptureFileInput(session: session, today: today, openForm: openForm)
                 }
             }
         }
@@ -115,6 +117,12 @@
             back()
         }
 
+        private func line(_ record: NativeCaptureSavedRecord) -> String {
+            let name = hidden ? NativeCaptureVoiceInput.masked(record.name) : record.name
+            let amount = hidden ? "" : Localizer(locale: locale).money(record.amount)
+            return [name, amount].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+
         private var saved: some View {
             ContentUnavailableView {
                 Label {
@@ -130,7 +138,12 @@
             } description: {
                 VStack(spacing: 6) {
                     if session.savedRecordCount > 0 {
-                        Text.shell("Your records are stored in this space.")
+                        ForEach(session.savedRecords.prefix(5)) { record in
+                            Text(verbatim: line(record))
+                        }
+                        if session.savedRecords.count > 5 {
+                            Text.shell("And \(session.savedRecords.count - 5) more")
+                        }
                         if session.savedPlanCount > 0 {
                             Text.shell("Saved \(session.savedPlanCount) planned payments")
                         }

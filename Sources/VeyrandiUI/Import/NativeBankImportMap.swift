@@ -19,6 +19,13 @@
             LumenForm {
                 if let file = session.file {
                     fileSection(file)
+                    if asksAccountFirst {
+                        Section {
+                            NativeBankImportTarget(session: session)
+                        } header: {
+                            Text.shell("Which account is this file from?")
+                        }
+                    }
                     columnsSection(file.table.sheets[min(session.settings.sheet, file.table.sheets.count - 1)])
                 }
                 formatSection
@@ -31,13 +38,29 @@
                         Button {
                             session.showReview()
                         } label: {
-                            Text.shell("Review \(preview.readyRows.count) records")
+                            if preview.readyRows.isEmpty {
+                                Text.shell("Review rows")
+                            } else {
+                                Text.shell("Review \(preview.readyRows.count) records")
+                            }
                         }
-                        .disabled(session.isEvaluating || (preview.readyRows.isEmpty && preview.failedCount == 0))
+                        .disabled(session.isEvaluating || (preview.readyRows.isEmpty && missing != nil))
                         .accessibilityIdentifier("native.import.next")
+                    } footer: {
+                        if let missing {
+                            Text.shell(missing).accessibilityIdentifier("native.import.missing")
+                        }
                     }
                 }
             }
+        }
+
+        private var asksAccountFirst: Bool { session.column(for: .account) == nil }
+
+        private var missing: LocalizedStringKey? {
+            if session.column(for: .date) == nil { return "Choose the date column in Columns." }
+            if session.column(for: .amount) == nil { return "Choose the amount column in Columns." }
+            return session.needsAccount ? "Choose the account for these rows." : nil
         }
 
         private func fileSection(_ file: NativeImportFile) -> some View {
@@ -138,15 +161,7 @@
 
         private var accountSection: some View {
             Section {
-                Picker(selection: $session.settings.target) {
-                    Text.shell("None").tag(EntityID<AccountUnit>?.none)
-                    ForEach(session.units, id: \.unit.id) { item in
-                        Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
-                    }
-                } label: {
-                    Text.shell("Account for rows without an account")
-                }
-                .accessibilityIdentifier("native.import.target")
+                if !asksAccountFirst { NativeBankImportTarget(session: session) }
                 Picker(selection: $session.settings.currency) {
                     Text.shell("None").tag(Currency?.none)
                     ForEach(Self.currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
@@ -158,6 +173,16 @@
             }
         }
 
+        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap(Currency.init(supportedCode:))
+
+        private func column(_ target: NativeImportTarget) -> Binding<String?> {
+            Binding(
+                get: { session.column(for: target) },
+                set: { session.selectColumn($0, for: target) })
+        }
+    }
+
+    extension NativeBankImportMap {
         @ViewBuilder private func ambiguitySection(_ groups: [NativeImportAmbiguousAccount]) -> some View {
             if !groups.isEmpty, let book = session.ledger.book {
                 Section {
@@ -196,13 +221,22 @@
             guard let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) else { return identity }
             return "\(identity) · \(localizer("Opening balance")) \(localizer.money(opening.amount))"
         }
+    }
 
-        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap(Currency.init(supportedCode:))
+    struct NativeBankImportTarget: View {
+        @Bindable var session: NativeBankImportSession
 
-        private func column(_ target: NativeImportTarget) -> Binding<String?> {
-            Binding(
-                get: { session.column(for: target) },
-                set: { session.selectColumn($0, for: target) })
+        var body: some View {
+            Picker(selection: $session.settings.target) {
+                Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
+                ForEach(session.units, id: \.unit.id) { item in
+                    Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
+                }
+            } label: {
+                Text.shell(
+                    session.column(for: .account) == nil ? "Account" : "Account for rows without an account")
+            }
+            .accessibilityIdentifier("native.import.target")
         }
     }
 #endif

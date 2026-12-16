@@ -6,6 +6,7 @@
     import VeyrandiPresentation
 
     struct NativeBankImportSheet: View {
+        var chosen: URL?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.dismiss) private var dismiss
@@ -26,18 +27,20 @@
                 .navigationTitle(Text.shell("Import a bank file"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            if session?.step == .done {
-                                dismiss()
-                            } else {
-                                Task { if await session?.reviewAgain() != false { dismiss() } }
+                    if session?.step != .review {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                if session?.step == .done {
+                                    dismiss()
+                                } else {
+                                    Task { if await session?.reviewAgain() != false { dismiss() } }
+                                }
+                            } label: {
+                                Text.shell(session?.step == .done ? "Done" : "Cancel")
                             }
-                        } label: {
-                            Text.shell(session?.step == .done ? "Done" : "Cancel")
+                            .disabled(session?.canClose == false)
+                            .accessibilityIdentifier("native.import.close")
                         }
-                        .disabled(session?.canClose == false)
-                        .accessibilityIdentifier("native.import.close")
                     }
                 }
             }
@@ -57,6 +60,7 @@
                     }
                 }
                 session = model
+                if let chosen { await model.open(chosen) }
             }
         }
 
@@ -117,6 +121,7 @@
             case .noTransactions: "The statement has no transactions."
             case .noRecords: "The history file has no records."
             case .empty: "The file has no rows."
+            case .notATable: "This file is not a table of records. Choose a file with a row for each record."
             }
         }
     }
