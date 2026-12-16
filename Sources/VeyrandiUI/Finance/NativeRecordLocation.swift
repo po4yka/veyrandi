@@ -17,25 +17,10 @@
 
         var body: some View {
             if NativeRecordPlace.canEdit(event), sharing?.access?.canWrite != false {
-                Button {
-                    open = true
-                } label: {
-                    HStack {
-                        LabeledContent {
-                            Group {
-                                if let name { Text(verbatim: name) } else { Text.shell("Add location") }
-                            }
-                            .foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text.shell("Location")
-                        }
-                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
-                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("native.transaction.location")
+                NativeRecordFieldRow(
+                    title: "Location", value: name, placeholder: "Add location",
+                    identifier: "native.transaction.location"
+                ) { open = true }
                 .sheet(isPresented: $open) { NativeRecordLocationSheet(event: event, currentName: name ?? "") }
             } else if let name {
                 LabeledContent {
