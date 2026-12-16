@@ -2,25 +2,6 @@ import Foundation
 public import VeyrandiCore
 
 extension NativeImportSettings {
-    static let headerWords: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
-        (
-            .note,
-            [
-                "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
-            ]
-        ),
-    ]
-
     public static func suggested(
         for file: NativeImportFile, sheet: Int = 0, target: EntityID<AccountUnit>? = nil
     ) -> Self {
@@ -45,7 +26,7 @@ extension NativeImportSettings {
         var result: [NativeImportTarget: String] = [:]
         var used: Set<String> = []
         for exact in [true, false] {
-            for (target, words) in headerWords where result[target] == nil {
+            for (target, words) in NativeTableHeaders.words where result[target] == nil {
                 let match = headers.first { header in
                     let key = NativeImportValues.key(header).trimmingCharacters(in: .whitespaces)
                     return !used.contains(header)
