@@ -19,7 +19,7 @@ extension NativeCaptureSession {
         start(.reading) { [services] in
             var texts: [String] = []
             var count = 0
-            var unread: [String] = []
+            var unread: [Int] = []
             var image: Data?
             for (index, page) in pages.enumerated() {
                 do {
@@ -28,7 +28,7 @@ extension NativeCaptureSession {
                     if texts.isEmpty { image = page }
                     texts.append(result.text); count += result.pageCount
                 } catch NativeCaptureFailure.unreadable {
-                    unread.append(String(localized: "Page \(index + 1) has no readable text.", bundle: .veyrandiUI))
+                    unread.append(index + 1)
                 }
             }
             guard !texts.isEmpty else { throw NativeCaptureFailure.unreadable }

@@ -188,7 +188,7 @@ struct NativeEntryCaptureLogicTests {
         session.readImages([Data(), Data([1])], today: today, locale: locale)
         await until { session.phase != .reading && session.phase != .analyzing }
         #expect(session.cards.count == 1)
-        #expect(session.unreadPages == ["Page 1 has no readable text."])
+        #expect(session.unreadPages == [1])
         #expect(session.image == Data([1]), "A page with no text is not the kept image")
         session.readImage(Data([1]), crop: .full, today: today, locale: locale)
         await until { session.phase != .reading && session.phase != .analyzing }

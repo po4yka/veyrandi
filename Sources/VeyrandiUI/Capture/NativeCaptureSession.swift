@@ -24,7 +24,7 @@ public final class NativeCaptureSession {
     public internal(set) var failure: Failure?
     public private(set) var cards: [NativeCaptureCard] = []
     public private(set) var notUnderstood: [String] = []
-    var unreadPages: [String] = []
+    var unreadPages: [Int] = []
     public internal(set) var savedCount = 0
     public internal(set) var savedPlanCount = 0
     public internal(set) var savedRecords: [NativeCaptureSavedRecord] = []

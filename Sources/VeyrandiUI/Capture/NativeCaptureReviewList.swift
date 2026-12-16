@@ -34,7 +34,7 @@
                 if !session.notUnderstood.isEmpty { notUnderstood }
                 if !session.unreadPages.isEmpty {
                     Section {
-                        ForEach(session.unreadPages, id: \.self) { Text(verbatim: $0) }
+                        ForEach(session.unreadPages, id: \.self) { Text.shell("Page \($0) has no readable text.") }
                     }
                     .accessibilityIdentifier("native.capture.unreadPages")
                 }
