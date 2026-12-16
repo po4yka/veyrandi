@@ -135,8 +135,8 @@
         private var codeSection: some View {
             Section {
                 if let shownCode {
-                    Text(verbatim: shownCode).font(.body.monospaced()).textSelection(.enabled)
-                        .accessibilityIdentifier("native.fileSync.code")
+                    NativeRecoveryCodeView(
+                        code: shownCode, identifier: "native.fileSync.code", now: session.now)
                 } else {
                     Button {
                         Task { shownCode = await session.code()?.displayText }

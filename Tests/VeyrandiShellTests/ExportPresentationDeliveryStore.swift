@@ -16,6 +16,10 @@ actor ExportPresentationDeliveryStore: NativeDeferredDataDeliveryStore {
         if failReads { throw ExportPresentationFailure.unavailable }
         return values[artifactID]
     }
+    func discard(artifactID: UUID) throws {
+        if failReads { throw ExportPresentationFailure.unavailable }
+        values[artifactID] = nil
+    }
     func pending() -> [NativeDeferredDataDelivery] { values.values.filter { $0.state != .completed } }
     func save(_ value: NativeDeferredDataDelivery, expectedRevision: Revision?) throws -> NativeDeferredDataDelivery {
         saves += 1

@@ -110,6 +110,40 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **WHEN** a person edits the name, amount, type or date of a candidate
 - **THEN** the review keeps the source quote, checks duplicates again and excludes the new duplicate until the person chooses to keep both
 
+#### Scenario: A receipt has no readable text
+- **WHEN** the app finds no text in an image or a document
+- **THEN** the page gives the reason and a button that opens the entry form
+- **AND** the reason goes away when the person chooses another image
+
+### Requirement: No statement row is lost in silence
+Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.
+
+#### Scenario: Expenses, a refund and a salary in one file
+- **WHEN** the person chooses a CSV file with two expenses and a refund or a salary in Add > File
+- **THEN** the bank import opens with all the rows
+
+#### Scenario: A statement row that capture cannot read
+- **WHEN** the text of a statement has a dated row whose amount capture cannot read
+- **THEN** the review makes drafts from the other rows and lists that row as not understood
+
+### Requirement: Draft review states what it needs
+The draft review SHALL use the only account of the book without a question, and otherwise the default account. When a draft has no account, the review SHALL say that an account is necessary before Save. A draft without a category SHALL get the category of the latest record with the same name and direction, and no category when there is no such record. The result SHALL list the saved records and their amounts, and SHALL hide the amounts in hidden mode.
+
+#### Scenario: A known payee
+- **WHEN** a draft has the name of an earlier expense that has one category
+- **THEN** the draft proposes that category, and the person can change it before Save
+
+#### Scenario: No account is chosen
+- **WHEN** the book has two accounts and no default account
+- **THEN** the review asks for an account and gives the reason next to the disabled Save
+
+### Requirement: Share accepts text and links only
+The share extension SHALL be available for plain text and for web links. It SHALL NOT be available for a CSV, JSON or backup file.
+
+#### Scenario: The export file of the app
+- **WHEN** the person shares an exported CSV file
+- **THEN** the system does not offer the share extension of the app
+
 ### Requirement: Durable capture from Shortcuts
 Entry actions SHALL import each request once into its book. The bank message action SHALL report success only for input that contains a payment amount.
 

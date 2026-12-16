@@ -24,6 +24,25 @@ struct NativeDataExportSessionTests {
         #expect(await reopened.finish(attempt, outcome: .complete))
         #expect(reopened.delivery?.state == .completed)
     }
+    @Test func aCancelledExportCanBeDiscardedAndDoesNotReturn() async throws {
+        let fixture = try ExportPresentationFixture()
+        let session = fixture.session()
+        await session.prepare(format: .json, spaceIDs: [fixture.book.spaceID])
+        let original = try #require(session.delivery?.prepared)
+        await session.approveJSON()
+        let attempt = try #require(await session.begin())
+        await session.discard(artifactID: original.id)
+        #expect(session.delivery?.state == .delivering, "A file that the system saves now is not deleted")
+        #expect(await session.finish(attempt, outcome: .cancelled))
+        await session.discard(artifactID: original.id)
+        #expect(session.delivery == nil && session.pending.isEmpty && !session.failed)
+        let reopened = fixture.session()
+        await reopened.load()
+        #expect(reopened.pending.isEmpty)
+        await reopened.prepare(format: .json, spaceIDs: [fixture.book.spaceID])
+        #expect(reopened.delivery?.state == .awaitingReview)
+    }
+
     @Test func lateCancelOfTheOriginalAttemptAfterARetainedCheckSettlesAsCancelled() async throws {
         let fixture = try ExportPresentationFixture()
         let session = fixture.session()

@@ -80,6 +80,9 @@
             if session.accepted != nil {
                 Text.shell(
                     "The backup was restored. Opening its local space could not be confirmed. Try opening it again.")
+            } else if session.codeFailed, !selection.failed {
+                Text.shell(
+                    "This recovery code does not open this backup. Enter it again or choose another file.")
             } else {
                 Text.shell("Restore could not be confirmed. Your original records and pending review are kept.")
             }
@@ -102,6 +105,7 @@
                 }
                 if session.failed || selection.failed {
                     failureMessage.fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.data.restore.failure")
                 }
             }
             .navigationTitle(Text.shell("Restore local backup")).toolbarTitleDisplayMode(.inline)

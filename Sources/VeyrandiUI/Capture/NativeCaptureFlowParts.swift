@@ -10,7 +10,7 @@
         var body: some View {
             if let failure {
                 Text.shell(message(failure))
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(.subheadline).foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.capture.failure")
             }
         }
@@ -57,6 +57,29 @@
                 .cloudLimitUnchecked:
                     "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent.",
             ]
+        }
+    }
+
+    struct NativeCaptureFormFallback: View {
+        let session: NativeCaptureSession
+        let today: FinancialDate
+        let openForm: (NativeEntryDraft, @escaping @MainActor () -> Void) -> Void
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            if session.failure == .capture(.unreadable), !session.busy {
+                Section {
+                    Button {
+                        var draft = NativeEntryDraft(
+                            spaceID: session.spaceID, date: today, inputLocaleIdentifier: locale.identifier)
+                        draft.source = session.unit.map { .init(spaceID: session.spaceID, id: $0.id) }
+                        openForm(draft) {}
+                    } label: {
+                        Text.shell("Enter it in the form")
+                    }
+                    .accessibilityIdentifier("native.capture.form")
+                }
+            }
         }
     }
 

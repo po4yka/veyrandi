@@ -364,6 +364,7 @@ private actor ExportBoundaryDeliveries: NativeDeferredDataDeliveryStore {
     func read(artifactID: UUID) async throws -> NativeDeferredDataDelivery? {
         try await base.read(artifactID: artifactID)
     }
+    func discard(artifactID: UUID) async throws { try await base.discard(artifactID: artifactID) }
     func pending() async throws -> [NativeDeferredDataDelivery] {
         if let action = beforePending { beforePending = nil; await action() }
         return await base.pending()

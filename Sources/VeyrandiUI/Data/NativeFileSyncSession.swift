@@ -36,7 +36,7 @@ public final class NativeFileSyncSession {
     private var loaded = false
     private let services: Services
     private let preferences: any NativeDevicePreferenceStore
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
     private static let folderKey = "native.fileSync.folder", stateKey = "native.fileSync.state"
     private static let failedKey = "native.fileSync.failed"
 

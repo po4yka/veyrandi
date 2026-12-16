@@ -33,6 +33,11 @@ struct NativeBankFileReaderTests {
             try NativeBankFileReader.read(Data("x".utf8), fileName: "notes.pdf")
         }
         #expect(throws: NativeBankFileError.empty) { try NativeBankFileReader.read(Data(), fileName: "a.csv") }
+        for prose in ["Dear customer\nThank you for your visit\n", "Hello, friend\nMilk, eggs, bread\nSee you\n"] {
+            #expect(throws: NativeBankFileError.notATable) {
+                try NativeBankFileReader.read(Data(prose.utf8), fileName: "notes.txt")
+            }
+        }
         #expect(throws: NativeBankFileError.noTransactions) {
             try NativeBankFileReader.read(Data("<OFX><BANKMSGSRSV1></BANKMSGSRSV1></OFX>".utf8), fileName: "s.qfx")
         }
@@ -207,5 +212,24 @@ struct NativeBankFileReaderTests {
             NativeWorkbookSamples.compoundFile(name: "Workbook", stream: [UInt8](repeating: 0, count: 4_200)))
         loop[68] = 0; loop[69] = 0; loop[70] = 0; loop[71] = 0
         #expect(throws: NativeBankFileError.self) { try NativeBankFileReader.read(Data(loop), fileName: "w.xls") }
+    }
+
+    @Test("A table with no header line keeps its first row")
+    func noHeader() throws {
+        let text = "2026-09-01,Coffee,-4.50,EUR\n2026-09-02,Refund,25.00,EUR\n"
+        let sheet = try #require(try NativeBankFileReader.read(Data(text.utf8), fileName: "Bank.csv").sheets.first)
+        #expect(sheet.rows.map { $0[1] } == ["Coffee", "Refund"])
+        #expect(sheet.headers == ["Column 1", "Column 2", "Column 3", "Column 4"])
+    }
+
+    @Test(
+        "A bank table with an unknown date form is still a table",
+        arguments: [
+            "Buchungstag;Text;Betrag\n01.09.26;Kaffee;-4,50\n",
+            "Type,Started Date,Amount\nCARD,2026-09-01 10:22:33,-4.50\n",
+        ])
+    func unknownDateForm(text: String) throws {
+        let sheet = try #require(try NativeBankFileReader.read(Data(text.utf8), fileName: "Bank.csv").sheets.first)
+        #expect(sheet.rows.count == 1)
     }
 }

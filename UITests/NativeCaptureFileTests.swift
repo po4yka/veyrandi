@@ -26,6 +26,26 @@ extension NativeEntryTests {
         XCTAssertTrue(app.staticTexts["Saved 3 records"].waitForExistence(timeout: shellTimeout))
     }
 
+    func testABankTableOpensTheImportAndKeepsEachRow() async {
+        let app = await openFile("mixed-bank")
+        let account = app.shellElement("native.import.target")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout), "The table opens in the bank import.")
+        account.tap()
+        let source = app.buttons["Entry source, EUR"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        source.tap()
+        capture(app, name: "Native File bank table account question EN")
+        let next = app.buttons["native.import.next"]
+        repeatAction(6, while: !next.isHittable) { app.swipeUp() }
+        XCTAssertTrue(next.label.contains("3"), "The expense, the refund and the salary are ready: \(next.label)")
+        next.tap()
+        let commit = app.buttons["native.import.commit"]
+        XCTAssertTrue(commit.waitForExistence(timeout: shellTimeout))
+        commit.tap()
+        XCTAssertTrue(app.shellElement("native.import.done").waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Native File bank table result EN")
+    }
+
     func testAnInvoiceFileSavesAsAPlannedPayment() async {
         let app = await openFile("invoice")
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))

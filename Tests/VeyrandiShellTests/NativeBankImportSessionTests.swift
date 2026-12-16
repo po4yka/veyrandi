@@ -52,7 +52,7 @@ struct NativeBankImportSessionTests {
     }
 
     private func harness(
-        _ accounts: [(String, String)] = [("Everyday", "EUR")], load: Bool = true
+        _ accounts: [(String, String)] = [("Everyday", "EUR")], load: Bool = true, defaultAccount: String? = nil
     ) async throws -> Harness {
         let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
         let day = try FinancialDate(year: 2026, month: 9, day: 24)
@@ -71,7 +71,9 @@ struct NativeBankImportSessionTests {
         let reviews = SwitchableReviewStore(base: base)
         let ledger = NativeLedgerSession(
             repository: repository, draftStore: EntryTestDraftStore(),
-            entryDefaultsStore: EntryTestDefaultsStore(try .init(defaultUnits: [])),
+            entryDefaultsStore: EntryTestDefaultsStore(
+                try .init(
+                    defaultUnits: defaultAccount.flatMap { units[$0] }.map { [.init(spaceID: space, id: $0)] } ?? [])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: base),
             spaceID: space, deviceID: UUID(), now: Date.init)
@@ -132,6 +134,29 @@ struct NativeBankImportSessionTests {
         #expect(session.settings.target == nil)
         #expect(session.settings.currency == .eur, "The first account in name order gives the currency")
         #expect(session.preview?.rows.map(\.state) == [.failed([.account]), .failed([.account])])
+    }
+
+    @Test(arguments: ["-12.00,EUR", "25.00,EUR", "2100.00,EUR"])
+    func oneAccountChoiceMakesEachRowReady(last: String) async throws {
+        let harness = try await harness([("Travel", "EUR"), ("Everyday", "EUR")])
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
+        let rows = "2026-10-01,Coffee,-4.50,EUR\n2026-10-02,Lunch,-9.00,EUR\n2026-10-03,Other,"
+        await session.open(try harness.file("Date,Description,Amount,Currency\n" + rows + last + "\n"))
+        #expect(session.needsAccount)
+        session.settings.target = harness.units["Everyday"]
+        await session.settle()
+        #expect(!session.needsAccount)
+        #expect(session.preview?.readyRows.count == 3)
+    }
+
+    @Test func theDefaultAccountAnswersTheAccountQuestion() async throws {
+        let harness = try await harness([("Travel", "EUR"), ("Everyday", "EUR")], defaultAccount: "Travel")
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger, files: NativeSelectedFiles())
+        await session.open(try harness.file())
+        #expect(session.settings.target == harness.units["Travel"])
+        #expect(!session.needsAccount)
     }
 
     @Test func unloadedLedgerOffersNoAccountsAndNoPreview() async throws {

@@ -93,7 +93,8 @@ struct NativeEntryCaptureLogicTests {
         session.enter(text)
         session.analyze(today: today, locale: locale)
         await until { session.phase != .analyzing }
-        #expect(session.unit == nil)
+        #expect(session.unitID == session.units.first?.id, "The only account needs no question")
+        session.unitID = nil
         let card = try #require(session.cards.first)
         let entry = NativeEntrySession(ledger: book.ledger)
         await entry.loadDrafts()

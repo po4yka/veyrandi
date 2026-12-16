@@ -49,11 +49,9 @@
                     item: export,
                     preview: SharePreview(Localizer(locale: locale)("Records"))
                 ) {
-                    Label {
-                        Text.shell("Export these records")
-                    } icon: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
+                    Image(systemName: "square.and.arrow.up")
+                    Text.shell("Export these records")
+                    Text.shell("CSV file that anyone can read")
                 }
                 .accessibilityIdentifier("native.transactions.export")
             }

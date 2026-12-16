@@ -186,4 +186,25 @@ struct NativeCaptureReviewTests {
         #expect(envelope.kept == [.audio, .accounts, .balances, .otherRecords, .location])
         #expect(abs(envelope.sentShare - 2.0 / 7.0) < 0.000_1)
     }
+
+    @Test func aKnownNameProposesTheCategoryOfItsLatestRecord() throws {
+        let fixture = try ReviewFixture()
+        var card = try #require(try fixture.cards("LIDL 12").first)
+        #expect(card.category == nil)
+        card.category = .init(spaceID: fixture.entry.space, id: fixture.eatingOut.id)
+        let (draft, amounts) = try NativeCaptureReview.draft(
+            card, unit: fixture.entry.sourceUnit, today: fixture.entry.day, locale: Locale(identifier: "en_US"))
+        let prepared = try NativeEntryPreparation.prepare(
+            draft, amounts: amounts, read: fixture.entry.read(fixture.book), deviceID: fixture.entry.device,
+            instant: fixture.entry.instant)
+        let saved = try fixture.book.applying(prepared.command, at: fixture.entry.instant).book
+        func proposed(_ text: String) throws -> NativeCaptureCard? {
+            let input = try NativeCaptureInput(
+                source: .text, text: text, today: fixture.entry.day, localeIdentifier: "en_US")
+            return NativeCaptureReview.cards(NativeCaptureParser.parse(input), book: saved).first
+        }
+        #expect(try proposed("lidl 30")?.category?.id == fixture.eatingOut.id)
+        #expect(try proposed("lidl 30")?.categoryName == "Eating out")
+        #expect(try proposed("bakery 30")?.category == nil)
+    }
 }

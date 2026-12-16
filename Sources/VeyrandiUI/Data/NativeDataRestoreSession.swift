@@ -27,7 +27,8 @@ public final class NativeDataRestoreSession {
     public private(set) var results: [NativeLocalRestoreLookup] = []
     public private(set) var accepted: NativeLocalRestoreAcceptance?
     public private(set) var isBusy = false
-    public private(set) var failed = false
+    public private(set) var failed = false { didSet { codeFailed = false } }
+    public private(set) var codeFailed = false
     public private(set) var unknown = false
     public var selectedBookFailed = false
     public var replacing: (spaceID: SpaceID, recoveryName: String)?
@@ -66,7 +67,7 @@ public final class NativeDataRestoreSession {
             if candidate == nil { candidate = try await prepareCandidate(url: url, name: name, code: code) }
             guard let candidate, mayDisclose() else { throw CancellationError() }
             try await prepareOriginal(candidate, code: code)
-        } catch { failed = true }
+        } catch { fail(error) }
     }
     public func canResume(operationID: UUID) -> Bool {
         !isBusy && review == nil && accepted == nil && mayDisclose()
@@ -93,7 +94,15 @@ public final class NativeDataRestoreSession {
             try await requireOriginalAccess(recovered.review)
             guard mayDisclose() else { throw CancellationError() }
             review = recovered.review; intent = recovered.intent; candidate = nil; failed = false; unknown = false
-        } catch { failed = true }
+        } catch { fail(error) }
+    }
+    private func fail(_ error: any Error) {
+        failed = true
+        switch error {
+        case NativeBackupProtectionError.invalidRecoveryCode, NativeBackupProtectionError.failedAuthentication:
+            codeFailed = true
+        default: break
+        }
     }
     public func accept() async -> Bool {
         guard !isBusy, accepted == nil, let review, let intent, mayDisclose() else { return false }

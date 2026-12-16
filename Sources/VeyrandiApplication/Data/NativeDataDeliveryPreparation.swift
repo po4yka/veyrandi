@@ -36,10 +36,12 @@ public struct NativePreparedDataDelivery: Hashable, Sendable {
         self.id = id; self.archive = archive; self.payload = payload
     }
     public var suggestedFilename: String {
-        switch payload {
-        case .json: "veyrandi-\(id.uuidString).json"
-        case .recordCSV: "veyrandi-\(id.uuidString).csv"
-        case .protectedBackup: "veyrandi-\(id.uuidString).backup"
+        let day = archive.capturedAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        let stem = "veyrandi-\(day)-\(id.uuidString.prefix(8))"
+        return switch payload {
+        case .json: stem + ".json"
+        case .recordCSV: stem + ".csv"
+        case .protectedBackup: stem + ".backup"
         }
     }
 }

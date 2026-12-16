@@ -29,6 +29,7 @@
         @State private var exportAttempt: NativeDataDeliveryAttempt?
         @State private var showsRecovery = false
         @State private var keptCode = false
+        @State private var discarding: NativePreparedDataDelivery?
 
         var body: some View {
             LumenList {
@@ -45,10 +46,12 @@
                         } else {
                             scope(delivery)
                             reviewAction(delivery)
+                            NativeDataExportContents(delivery: delivery)
                         }
                     } else {
                         scope(delivery)
                         result(delivery)
+                        NativeDataExportContents(delivery: delivery)
                     }
                 } else if session.retentionPending {
                     retentionRecovery
@@ -127,6 +130,8 @@
                 creationActions
             } header: {
                 Text.shell("Books to export")
+            } footer: {
+                Text.shell("For one period or a filtered list, use Export these records in the Transactions menu.")
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
@@ -171,12 +176,30 @@
                         }
                     }
                     .accessibilityIdentifier("native.data.export.resume.\(original.prepared.id.uuidString)")
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            discarding = original.prepared
+                        } label: {
+                            Label {
+                                Text.shell("Delete")
+                            } icon: {
+                                Image(systemName: "trash")
+                            }
+                        }
+                        .tint(Lumen.overspend)
+                    }
                 }
             } header: {
                 Text.shell("Unfinished local files")
                     .accessibilityIdentifier("native.data.export.pending")
             }
             .disabled(session.isBusy || !session.canDisclose)
+            .nativeExportDiscard(
+                isPresented: .init(get: { discarding != nil }, set: { if !$0 { discarding = nil } }),
+                hasCode: discarding?.payload.requiresReadableReview == false
+            ) { [discarding] in
+                if let discarding { await session.discard(artifactID: discarding.id) }
+            }
         }
         private var retentionRecovery: some View {
             Section {
@@ -240,43 +263,7 @@
                         Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account.name)
                     }
                 }
-                capturedFamilies(delivery)
             }
-        }
-        @ViewBuilder private func capturedFamilies(_ delivery: NativeDataDeliverySnapshot) -> some View {
-            if case .recordCSV = delivery.prepared.payload {
-                Text.shell(
-                    "CSV contains opening balances, account movements and category allocations."
-                )
-                Text.shell("CSV cannot restore drafts, settings or financial history.")
-                Text.shell("Attachment files are not in this file. Use an encrypted backup to keep them.")
-            } else {
-                Text.shell("Accepted records and financial history")
-                Text.shell("Entry and Planning drafts")
-                Text.shell("Pending changes and cancelled actions")
-                Text.shell("Analysis history and personal settings")
-                NativeDataExportAttachments(delivery: delivery)
-                LabeledContent {
-                    Text(delivery.prepared.archive.protectedRestores.count, format: .number).foregroundStyle(
-                        Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Pending restores")
-                }
-                NavigationLink {
-                    NativeDataDeliveryEvidence(
-                        records: delivery.prepared.archive.deliveryHistory
-                            + delivery.prepared.archive.books.flatMap {
-                                $0.importedSources.flatMap(\.deliveryHistory)
-                            })
-                } label: {
-                    Text.shell("Prepared file history")
-                }
-                .accessibilityIdentifier("native.data.export.evidence")
-                Text.shell("Prepared file history retains original facts, file sizes and checksums.")
-                Text.shell("Recovery codes and delivery keys are excluded.")
-                Text.shell("Credentials and cloud or provider delivery are excluded.")
-            }
-
         }
 
         private func reviewAction(_ delivery: NativeDataDeliverySnapshot) -> some View {
@@ -291,7 +278,7 @@
                     } label: {
                         Text.shell("Allow readable export")
                     }
-                    .buttonStyle(.actionCapsule)
+                    .lumenPrimaryAction()
                     .accessibilityIdentifier("native.data.json.confirm")
                 } else {
                     Button {
@@ -299,10 +286,11 @@
                     } label: {
                         Text.shell("Review recovery code")
                     }
-                    .buttonStyle(.actionCapsule)
+                    .lumenPrimaryAction()
                     .accessibilityIdentifier("native.data.backup.confirm")
                 }
                 keepReview
+                NativeDataExportDiscard(session: session, delivery: delivery)
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
@@ -350,12 +338,13 @@
                     } label: {
                         Text.shell(delivery.state == .ready ? "Save file" : "Retry original export")
                     }
-                    .buttonStyle(.actionCapsule)
+                    .lumenPrimaryAction()
                     .disabled(session.isBusy || !session.canDisclose)
                     .accessibilityIdentifier("native.data.export.save")
                     if delivery.state == .ready || delivery.state == .cancelled {
                         keepReview
                     }
+                    NativeDataExportDiscard(session: session, delivery: delivery)
                 }
             }
         }

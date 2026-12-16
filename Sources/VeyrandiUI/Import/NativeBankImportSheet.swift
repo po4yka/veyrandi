@@ -6,6 +6,7 @@
     import VeyrandiPresentation
 
     struct NativeBankImportSheet: View {
+        var chosen: URL?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeSelectedFiles) private var files
         @Environment(\.dismiss) private var dismiss
@@ -26,7 +27,7 @@
                 .navigationTitle(Text.shell("Import a bank file"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
+                    ToolbarItem(placement: session?.step == .review ? .topBarTrailing : .cancellationAction) {
                         Button {
                             if session?.step == .done {
                                 dismiss()
@@ -57,6 +58,7 @@
                     }
                 }
                 session = model
+                if let chosen { await model.open(chosen) }
             }
         }
 
@@ -117,6 +119,7 @@
             case .noTransactions: "The statement has no transactions."
             case .noRecords: "The history file has no records."
             case .empty: "The file has no rows."
+            case .notATable: "This file is not a table of records. Choose a file with a row for each record."
             }
         }
     }

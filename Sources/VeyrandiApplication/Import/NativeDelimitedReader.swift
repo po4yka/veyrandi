@@ -11,11 +11,26 @@ public enum NativeDelimitedReader {
         let records = split(text, delimiter: delimiter).filter { row in
             row.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
-        guard let header = records.first, records.count > 1 else { throw NativeBankFileError.empty }
-        let headers = NativeTableHeaders.names(header)
-        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: Array(records.dropFirst()))
+        guard let first = records.first else { throw NativeBankFileError.empty }
+        let headless = first.contains(where: isDate)
+        let rows = headless ? records : Array(records.dropFirst())
+        guard !rows.isEmpty else { throw NativeBankFileError.empty }
+        guard first.count > 1, NativeTableHeaders.nameDate(first) || looksLikeTable(rows, width: first.count)
+        else { throw NativeBankFileError.notATable }
+        let width = headless ? rows.map(\.count).max() ?? first.count : first.count
+        let headers = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
+        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: rows)
         return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }
+
+    private static func looksLikeTable(_ rows: [[String]], width: Int) -> Bool {
+        let sample = rows.prefix(50)
+        let cells = sample.joined()
+        return cells.contains(where: isDate)
+            || (sample.allSatisfy { $0.count == width } && cells.contains { $0.contains(where: \.isNumber) })
+    }
+
+    private static func isDate(_ cell: String) -> Bool { !NativeImportValues.dateFormats(for: [cell]).isEmpty }
 
     static func decode(
         _ data: Data, encoding: NativeTextEncoding? = nil
@@ -78,6 +93,13 @@ public enum NativeDelimitedReader {
 }
 
 enum NativeTableHeaders {
+    static func nameDate(_ cells: [String]) -> Bool {
+        NativeImportSettings.headerWords.contains { target, words in
+            target == .date
+                && cells.contains { words.contains(NativeImportValues.key($0).trimmingCharacters(in: .whitespaces)) }
+        }
+    }
+
     static func names(_ cells: [String]) -> [String] {
         var seen: Set<String> = []
         return cells.enumerated().map { index, cell in

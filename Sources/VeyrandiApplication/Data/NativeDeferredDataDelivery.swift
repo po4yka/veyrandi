@@ -40,6 +40,7 @@ public protocol NativeDeferredDataDeliveryStore: Sendable {
     func save(_ value: NativeDeferredDataDelivery, expectedRevision: Revision?) async throws
         -> NativeDeferredDataDelivery
     func pending() async throws -> [NativeDeferredDataDelivery]
+    func discard(artifactID: UUID) async throws
 }
 
 public enum NativeDataDeliveryKeyCleanup: Hashable, Sendable { case complete, deferred }

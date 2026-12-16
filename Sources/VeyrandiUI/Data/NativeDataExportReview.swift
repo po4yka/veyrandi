@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -12,10 +13,9 @@
             Section {
                 if case .protectedBackup(let backup) = delivery.prepared.payload {
                     Text.shell("Save the recovery code separately. The backup cannot be opened without it.")
-                    Text(verbatim: backup.recoveryCode.displayText)
-                        .font(.body.monospaced()).textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("native.data.backup.recoveryCode")
+                    NativeRecoveryCodeView(
+                        code: backup.recoveryCode.displayText, identifier: "native.data.backup.recoveryCode",
+                        now: session.now)
                     Toggle(isOn: $keptCode) { Text.shell("I have kept the recovery code") }
                         .accessibilityIdentifier("native.data.backup.codeKept")
                     Button {
@@ -34,11 +34,97 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
+                NativeDataExportDiscard(session: session, delivery: delivery)
             } header: {
                 Text.shell("Recovery code")
             }
         }
     }
+    struct NativeDataExportDiscard: View {
+        let session: NativeDataExportSession
+        let delivery: NativeDataDeliverySnapshot
+        @State private var asking = false
+
+        var body: some View {
+            Button(role: .destructive) {
+                asking = true
+            } label: {
+                Text.shell("Delete prepared file")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(session.isBusy || !session.canDisclose)
+            .accessibilityIdentifier("native.data.export.discard")
+            .nativeExportDiscard(
+                isPresented: $asking, hasCode: !delivery.prepared.payload.requiresReadableReview
+            ) { await session.discard(artifactID: delivery.prepared.id) }
+        }
+    }
+
+    extension View {
+        func nativeExportDiscard(
+            isPresented: Binding<Bool>, hasCode: Bool, discard: @escaping @MainActor () async -> Void
+        ) -> some View {
+            confirmationDialog(
+                Text.shell("Delete this prepared file?"), isPresented: isPresented, titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    Task { await discard() }
+                } label: {
+                    Text.shell("Delete prepared file")
+                }
+                .accessibilityIdentifier("native.data.export.discard.confirm")
+            } message: {
+                Text.shell(
+                    hasCode
+                        ? "Your records stay. If you saved this backup, keep its code: the code here is deleted."
+                        : "Your records stay."
+                )
+            }
+        }
+    }
+
+    struct NativeDataExportContents: View {
+        let delivery: NativeDataDeliverySnapshot
+
+        var body: some View {
+            Section {
+                families
+            } header: {
+                Text.shell("What is in this file")
+            }
+        }
+
+        @ViewBuilder private var families: some View {
+            if case .recordCSV = delivery.prepared.payload {
+                Text.shell(
+                    "CSV contains opening balances, account movements and category allocations."
+                )
+                Text.shell("CSV cannot restore drafts, settings or financial history.")
+                Text.shell("Attachment files are not in this file. Use an encrypted backup to keep them.")
+            } else {
+                Text.shell("Records and their history, drafts, pending changes, analysis history, and settings")
+                NativeDataExportAttachments(delivery: delivery)
+                LabeledContent {
+                    Text(delivery.prepared.archive.protectedRestores.count, format: .number).foregroundStyle(
+                        Lumen.secondaryInk)
+                } label: {
+                    Text.shell("Pending restores")
+                }
+                NavigationLink {
+                    NativeDataDeliveryEvidence(
+                        records: delivery.prepared.archive.deliveryHistory
+                            + delivery.prepared.archive.books.flatMap {
+                                $0.importedSources.flatMap(\.deliveryHistory)
+                            })
+                } label: {
+                    Text.shell("Prepared file history")
+                }
+                .accessibilityIdentifier("native.data.export.evidence")
+                Text.shell("Recovery codes, passwords, keys, and cloud delivery are not in this file.")
+            }
+        }
+    }
+
     struct NativeDataExportAttachments: View {
         let delivery: NativeDataDeliverySnapshot
         var body: some View {

@@ -5,7 +5,6 @@ extension NativeEntryTests {
     func chooseCaptureAccount(_ app: XCUIApplication) {
         let account = app.shellElement("native.capture.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.capture.save"].isEnabled)
         account.tap()
         let source = app.buttons["Entry source · EUR"].firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
@@ -27,7 +26,6 @@ extension NativeEntryTests {
         source.tap()
         let edit = app.buttons["native.capture.edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(edit.isEnabled)
         chooseCaptureAccount(app)
         XCTAssertTrue(edit.isEnabled)
         XCTAssertFalse(app.buttons["native.capture.save"].isEnabled)

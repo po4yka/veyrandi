@@ -26,7 +26,7 @@ public final class NativeCaptureSession {
     public private(set) var notUnderstood: [String] = []
     public internal(set) var savedCount = 0
     public internal(set) var savedPlanCount = 0
-    public var savedRecordCount: Int { savedCount - savedPlanCount }
+    public internal(set) var savedRecords: [NativeCaptureSavedRecord] = []
     public private(set) var envelope: NativeCaptureEnvelope?
     public internal(set) var documentName: String?
     public internal(set) var pageCount = 0
@@ -110,9 +110,12 @@ public final class NativeCaptureSession {
         guard unit == nil else { return }
         do {
             let defaults = try await ledger.entryDefaults()
-            guard unit == nil, let book = ledger.book, case .available(let account) = defaults.selection(in: book)
-            else { return }
-            unitID = account.id
+            guard unit == nil, let book = ledger.book else { return }
+            if case .available(let account) = defaults.selection(in: book) {
+                unitID = account.id
+            } else if units.count == 1 {
+                unitID = units.first?.id
+            }
         } catch {
             failure = .noAccount
         }
