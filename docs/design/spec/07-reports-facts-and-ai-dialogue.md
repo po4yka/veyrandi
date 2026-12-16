@@ -39,10 +39,10 @@ the page asks the person to choose a cost. Outside Personal, the comparison neve
 uses the Laptop plan fixture or any Personal plan. The comparison always uses the
 viewing person's own jobs and pay. A Viewer sees the read-only state of the inputs.
 
-**Design default (2026-12-16):** jobs are not in the first version (owner decision
-2026-12-16, [product decisions](../../product-decisions.md#explicit-owner-decisions)).
-The basis is the pay that the person enters: an hourly rate, or the net pay of a period
-with its paid hours. One line on the page and in its inputs says "Uses your own pay".
+**Owner decision (2026-12-16):** jobs are not in the first version
+([product decisions](../../product-decisions.md#explicit-owner-decisions)), so the basis
+is the pay that the person enters. **Design default:** that pay is an hourly rate, or the
+net pay of a period with its paid hours. One line on the page and in its inputs says "Uses your own pay".
 This replaces "Uses your own jobs and pay".
 
 **Owner decision (2026-11-27, life-time estimate):** the life-time estimate is a

@@ -428,8 +428,10 @@ The owner made nine decisions after a UX audit of the iPhone, iPad, and Mac apps
 5. Planning shows an overspent budget first, then the next payment ([section 3](spec/03-information-architecture.md)). This replaces the rule that upcoming payments come first.
 6. Life tools are not in the first version: lists, weekends, jobs, habits, and owned items ([product decisions](../product-decisions.md#explicit-owner-decisions)). This changes the scope of 2026-11-11.
 7. The Mac book stays open when another app is active. It closes by a command, at a screen lock, and after an idle time ([section 17](spec/17-mac.md#settings)). This replaces the cover at each change to another app.
-8. The system search of iPhone can find the names of accounts and goals. The switch is off by default, and no amount goes into the index ([section 3](spec/03-information-architecture.md#system-surfaces)).
+8. The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the index ([section 3](spec/03-information-architecture.md#system-surfaces)).
 9. A day in life time is a work day of 8 hours ([product decisions](../product-decisions.md#explicit-owner-decisions)). This replaces the 24 hours of 2026-11-27.
+
+The owner also confirmed four rules that follow from these decisions: the Entry mode setting ends with the chooser; the Default account setting stays and comes before the only account and the last one used; with no jobs, the work-time comparison uses the pay that the person enters; and the switch for names in system search is on iPhone and iPad.
 
 The audit named six written rules that cause problems for a person. Four of them change here: the chooser (1), the Saved state (3), the order of Planning (5), and the cover of the Mac book (7). Two of them stay, because the owner did not decide them: the inspector of the Mac app shows nothing when nothing is selected, and the planning menus of the Mac app (Spending plans, Purchase decisions, Life tools) do not become sections of one page. Life tools leaves the first version by decision 6; the other two menus stay. [Section 15](spec/15-remaining-implementation-decisions.md) lists both as open.
 

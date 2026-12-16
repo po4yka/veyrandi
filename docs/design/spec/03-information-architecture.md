@@ -162,10 +162,10 @@ The [widgets](../../features/experience/f-084-home-lock-widgets.md),
 [private display](../../features/experience/f-077-private-display-lock.md) features
 own the scope. Each surface needs its own specification before implementation.
 
-**Owner decision (2026-12-16):** the system search of iPhone can find the names of
+**Owner decision (2026-12-16):** the system search of iPhone and iPad can find the names of
 accounts and goals. The switch is off by default, and a result never shows an amount.
 **Design defaults:** the app removes the names from the system index when the person
-turns the switch off, deletes the account or the goal, or deletes the book. The iPad app has the same switch. The other
+turns the switch off, deletes the account or the goal, or deletes the book. The other
 names and texts of the book, such as payees, notes, and categories, do not go into the
 system index.
 

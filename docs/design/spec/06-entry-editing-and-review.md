@@ -4,11 +4,12 @@ This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 
 **Owner decision (2026-12-16):** Add opens the entry form at the amount at once. The
 cursor is in the amount field. Each other way of entry is in the same form. This
-replaces the input-method chooser.
+replaces the input-method chooser. The three default entry modes and the Entry mode
+setting end with the chooser.
 
 **Design default:** the other ways of entry are a receipt or a photo, voice, text, a
 file, a template, a draft, a recent record, the import of a bank file, and a purchase
-check. The three default entry modes and the Entry mode setting end with the chooser.
+check.
 
 Availability and permissions determine which ways of entry can run. A declined
 permission leaves the other ways and the typed input available. Use localized exact
@@ -17,13 +18,14 @@ editable. Income, expense, transfer, and planning records retain distinct semant
 
 **Owner decision (2026-12-16):** the form has a default account. It is the only
 account of the space, or the account that the person used last. The form shows the
-account before Save.
+account before Save. The Default account setting stays: an account that the person set
+in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
 
 **Design defaults for the account:**
 
 - The form also shows the space, and both stay visible at each text size.
 - The order is: the account that the screen gives (a contextual Add), then the
-  account that the person set in [Settings](12-setup-spaces-and-privacy.md), then the
+  account that the person set in Settings, then the
   only account, then the account of the last record that the person saved in this
   space.
 - The form selects the account together with its currency. The person can change it in
