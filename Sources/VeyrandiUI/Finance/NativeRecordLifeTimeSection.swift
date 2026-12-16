@@ -82,7 +82,7 @@
 
         private func amountRow(_ money: Money, signed: Bool) -> some View {
             LabeledContent {
-                Text(verbatim: Localizer(locale: locale).money(money, signed: signed)).monospacedDigit()
+                Text(verbatim: Localizer(locale: locale).money(money, signed: signed)).monospacedDigit().fittedFigure()
             } label: {
                 Text.shell("Amount")
             }

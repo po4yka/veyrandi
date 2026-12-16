@@ -133,14 +133,7 @@
         private var stacked: some View {
             VStack(alignment: .leading) {
                 identity
-                ViewThatFits(in: .horizontal) {
-                    amount.fixedSize(horizontal: true, vertical: true)
-                    ScrollView(.horizontal) {
-                        amount.fixedSize(horizontal: true, vertical: true)
-                    }
-                    .scrollIndicators(.hidden)
-                }
-                .accessibilityRepresentation { amount }
+                amount.fittedFigure()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

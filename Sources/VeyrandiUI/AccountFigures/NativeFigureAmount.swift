@@ -19,11 +19,15 @@
         }
 
         var body: some View {
-            if let time {
-                Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
-            } else {
-                Text(verbatim: Localizer(locale: locale).money(money, signed: signed)).monospacedDigit()
+            Group {
+                if let time {
+                    Text(verbatim: time.shown).accessibilityLabel(Text(verbatim: time.spoken))
+                } else {
+                    Text(verbatim: Localizer(locale: locale).money(money, signed: signed))
+                }
             }
+            .monospacedDigit()
+            .fittedFigure()
         }
     }
 #endif

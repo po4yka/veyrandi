@@ -67,10 +67,10 @@ public enum LumenFigureParts {
     }
 }
 
-private extension Text {
-    func fittedLumenFigure() -> some View {
+public extension View {
+    func fittedFigure() -> some View {
         lineLimit(1)
-            .minimumScaleFactor(0.3)
+            .minimumScaleFactor(0.1)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -107,7 +107,7 @@ public struct LumenMoneyText: View {
     public var body: some View {
         if let time = time, !hidden {
             Text(styled(timeParts(time.shown)))
-                .fittedLumenFigure()
+                .fittedFigure()
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .accessibilityLabel(Text(verbatim: time.spoken))
         } else if let currency = money?.currency ?? currency, money != nil || hidden {
@@ -115,7 +115,7 @@ public struct LumenMoneyText: View {
                 money, currency: currency, hidden: hidden, signed: signed, locale: locale)
             let parts = estimated && !hidden ? LumenFigureParts.estimate(figure) : figure
             Text(styled(parts))
-                .fittedLumenFigure()
+                .fittedFigure()
                 .contentTransition(roll)
                 .accessibilityLabel(accessibilityText(currency))
         } else {

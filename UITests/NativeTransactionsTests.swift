@@ -302,7 +302,7 @@ final class NativeTransactionsTests: XCTestCase {
 
 @MainActor
 extension NativeTransactionsTests {
-    func testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy() async throws {
+    func testLargestExactIncomeIsWholeWithoutChangingRetainedBalanceOrPrivacy() async throws {
         restoreShellPortrait(); addTeardownBlock { restoreShellPortrait() }
         let app = await launchAcceptedShell(ShellLaunch.english)
         let acceptedArguments = app.launchArguments
@@ -328,14 +328,12 @@ extension NativeTransactionsTests {
         hierarchy.name = "Original retained extreme income summary full AX"
         hierarchy.lifetime = .keepAlways; add(hierarchy)
         let originalCellFrame = cell.frame
-        let leading = try extremeIncomePixels(cell, checkpoint: "Leading currency and digits")
+        let lines = try extremeIncomeLines(cell)
         XCTAssertEqual(cell.frame, originalCellFrame)
-        let prefix = try XCTUnwrap(extremeIncomeFragment("€499,999", in: leading.lines))
-        XCTAssertNil(extremeIncomeFragment("999.99", in: leading.lines), "The exact value must need scrolling.")
-        _ = try NativeExactValuePixels.exactValue(prefix.text, in: leading.image)
-        let original = (cell: originalCellFrame, band: prefix.bounds)
-        try scrollExtremeIncome("999.99", left: true, original: original, in: app)
-        try scrollExtremeIncome("€499,999", left: false, original: original, in: app)
+        let digits = Self.extremeIncomeText.filter(\.isNumber)
+        XCTAssertTrue(
+            lines.contains { $0.contains("€") && $0.filter(\.isNumber) == digits },
+            "One line must show each digit and the currency: \(lines)")
         app.navigationBars["Record"].buttons.firstMatch.tap()
         let select = revealRootMoreItem("native.transactions.select", in: app)
         let selectReady = await waitForNativeAction(select, in: app)
@@ -377,20 +375,6 @@ extension NativeTransactionsTests {
 
     private static let extremeIncomeRaw = "499999999999999999999999999999999999.99"
     private static let extremeIncomeText = "€499,999,999,999,999,999,999,999,999,999,999,999.99"
-
-    func testExtremeIncomeLineBandRejectsSeparateLines() {
-        let original = CGRect(x: 0.1, y: 0.6, width: 0.5, height: 0.08)
-        XCTAssertTrue(extremeIncomeSharesLine(CGRect(x: 0.4, y: 0.61, width: 0.3, height: 0.06), original: original))
-        XCTAssertTrue(extremeIncomeSharesLine(CGRect(x: 0.4, y: 0.595, width: 0.3, height: 0.09), original: original))
-        for separate in [
-            CGRect(x: 0.4, y: 0.49, width: 0.3, height: 0.08),
-            CGRect(x: 0.4, y: 0.52, width: 0.3, height: 0.08),
-            CGRect(x: 0.4, y: 0.56, width: 0.3, height: 0.16),
-            CGRect.null, .infinite, .zero,
-        ] {
-            XCTAssertFalse(extremeIncomeSharesLine(separate, original: original), "Rejected line: \(separate)")
-        }
-    }
 
     private func createExtremeIncome(in app: XCUIApplication) async {
         app.shellElement("shell.toolbar.add").tap()
@@ -459,79 +443,18 @@ extension NativeTransactionsTests {
         return cell
     }
 
-    private func extremeIncomePixels(
-        _ cell: XCUIElement, checkpoint: String
-    ) throws -> (image: CGImage, lines: [ShellTextReading.Line]) {
+    private func extremeIncomeLines(_ cell: XCUIElement) throws -> [String] {
         let original = cell.screenshot()
         XCTAssertEqual(original.image.imageOrientation, .up)
         let pixels = XCTAttachment(screenshot: original)
-        pixels.name = "Original extreme income · " + checkpoint
+        pixels.name = "Original extreme income"
         pixels.lifetime = .keepAlways; add(pixels)
         let image = try XCTUnwrap(original.image.cgImage)
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
         try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
-        let lines = try (request.results ?? []).map { observation in
-            let candidate = try XCTUnwrap(observation.topCandidates(1).first)
-            return ShellTextReading.Line(text: candidate.string, bounds: observation.boundingBox)
-        }
-        let facts = XCTAttachment(
-            string: lines.map { "text: \($0.text); original line bounds: \($0.bounds)" }.joined(separator: "\n"))
-        facts.name = "Original extreme income one-line glyph observations · " + checkpoint
-        facts.lifetime = .keepAlways; add(facts)
-        return (image, lines)
-    }
-
-    private func extremeIncomeFragment(
-        _ fragment: String, in lines: [ShellTextReading.Line]
-    ) -> ShellTextReading.Line? {
-        let matches = lines.filter { !$0.text.contains(where: \.isNewline) && $0.text.contains(fragment) }
-        guard matches.count == 1, let line = matches.first, !line.bounds.isEmpty,
-            CGRect(x: 0, y: 0, width: 1, height: 1).contains(line.bounds)
-        else { return nil }
-        return line
-    }
-
-    private func scrollExtremeIncome(
-        _ fragment: String, left: Bool, original: (cell: CGRect, band: CGRect), in app: XCUIApplication
-    ) throws {
-        for step in 0...8 {
-            let cell = try extremeIncomeSummaryCell(in: app)
-            XCTAssertEqual(cell.frame, original.cell, "A horizontal pan must not change the original record geometry.")
-            guard cell.frame == original.cell else { return }
-            let reading = try extremeIncomePixels(cell, checkpoint: "\(left ? "Left" : "Right") gesture \(step)")
-            XCTAssertEqual(cell.frame, original.cell, "The original cell must also own the captured pixels.")
-            guard cell.frame == original.cell else { return }
-            if let observed = extremeIncomeFragment(fragment, in: reading.lines) {
-                let facts = XCTAttachment(
-                    string: "original line: \(original.band); observed line: \(observed.bounds)")
-                facts.name = "Original extreme income line-band binding · " + fragment
-                facts.lifetime = .keepAlways; add(facts)
-                XCTAssertTrue(
-                    extremeIncomeSharesLine(observed.bounds, original: original.band),
-                    "The exact endpoint glyphs must stay on the original amount line.")
-                guard extremeIncomeSharesLine(observed.bounds, original: original.band) else { return }
-                _ = try NativeExactValuePixels.exactValue(observed.text, in: reading.image)
-                return
-            }
-            guard step < 8 else { break }
-            let lineStart = original.band.minX + 0.05
-            let startX: CGFloat = left ? 0.85 : lineStart
-            let endX: CGFloat = left ? 0.15 : 0.95
-            let start = cell.coordinate(withNormalizedOffset: CGVector(dx: startX, dy: 1 - original.band.midY))
-            let end = cell.coordinate(withNormalizedOffset: CGVector(dx: endX, dy: 1 - original.band.midY))
-            start.press(forDuration: 0.1, thenDragTo: end)
-        }
-        XCTFail("The unchanged exact amount must expose \(fragment) within eight native horizontal gestures.")
-    }
-
-    private func extremeIncomeSharesLine(_ observed: CGRect, original: CGRect) -> Bool {
-        let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
-        guard [observed, original].allSatisfy({ !$0.isEmpty && unit.contains($0) }) else { return false }
-        return original.minY < observed.midY && observed.midY < original.maxY
-            && observed.minY < original.midY && original.midY < observed.maxY
-            && observed.height < original.height * 2 && original.height < observed.height * 2
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 
     private func setExtremeIncomePrivacy(_ hidden: Bool, in app: XCUIApplication) async {

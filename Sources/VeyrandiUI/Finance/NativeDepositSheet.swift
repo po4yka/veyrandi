@@ -54,7 +54,7 @@
                     Text(HeroFigure.parts(for: .hidden(money.currency), locale: locale))
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit().fittedFigure()
                 }
             } label: {
                 Text.shell(title)

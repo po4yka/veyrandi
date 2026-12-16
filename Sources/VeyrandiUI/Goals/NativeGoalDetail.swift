@@ -218,13 +218,7 @@
         {
             VStack(alignment: .leading, spacing: 8) {
                 Text.shell(title)
-                ViewThatFits(in: .horizontal) {
-                    moneyValue(value, rounded: rounded, time: time).fixedSize(horizontal: true, vertical: true)
-                    ScrollView(.horizontal) {
-                        moneyValue(value, rounded: rounded, time: time).fixedSize(horizontal: true, vertical: true)
-                    }
-                    .scrollIndicators(.hidden)
-                }
+                moneyValue(value, rounded: rounded, time: time).fittedFigure()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

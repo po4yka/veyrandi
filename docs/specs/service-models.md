@@ -1831,7 +1831,7 @@ input, saving or granting access to hidden saved values.
 
 - **WHEN** a Trip record picker or another shared transaction row displays accepted financial components at ordinary or accessibility text sizes
 - **THEN** the native row gives each purpose and its complete exact figure enough width, stacking when required without splitting a figure across lines
-- **AND** a figure that exceeds the complete row uses the existing native horizontal-scroll pattern, preserving all digits, currency, font and exact accessible value without rounding, abbreviating or truncating
+- **AND** a figure that exceeds the complete row shrinks as one unit to fit its line, preserving all digits, currency and exact accessible value without rounding, abbreviating, truncating or sideways scrolling
 - **AND** at accessibility sizes the Trip switch is below the full-width record; its original identifier, binding, complete label and selected state remain the sole accessible selection control
 - **AND** hidden mode keeps both visible and spoken projections masked, without a second exposed record label
 - **AND** the largest Trip regression requires the original complete-cell pixels to contain the literal expected amount in one recognized text observation; the semantic switch label alone does not pass this check

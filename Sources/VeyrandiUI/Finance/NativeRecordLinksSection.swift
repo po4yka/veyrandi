@@ -105,7 +105,7 @@
                     if !hidden, let net = NativePurchaseRefund.remainingIfAvailable(of: event, in: book) {
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(net.isNegative ? net.negated() : net))
-                                .monospacedDigit()
+                                .monospacedDigit().fittedFigure()
                                 .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell(net.isNegative ? "Over-refund" : "Net")

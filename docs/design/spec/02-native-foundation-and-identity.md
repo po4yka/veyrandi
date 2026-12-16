@@ -56,7 +56,9 @@ style or a weight only when a screen needs it, and record the reason.
 (U+202F) and none for the lari sign (₾). A test renders a hero figure and a percent
 in Russian and in GEL. It checks that the fallback font supplies both glyphs without
 a change of line height or a visible gap.
-**Design default:** emphasize a main amount with size and weight,
+**Design default:** emphasize a main amount with size and weight. The amount at the
+top of the record page is a Geist Semibold figure of 22 pt that scales with Title 2;
+it is not a hero figure. In all cases,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
 it does not judge the person's worth or present an estimate as certainty.

@@ -141,9 +141,9 @@
             let time = figures.showsTime && (day.isFuture || total != nil) && rowsFollow
             Section {
                 if !day.isFuture {
-                    HStack {
+                    NativePlannedAmountRow {
                         Text.shell("Day total")
-                        Spacer()
+                    } amount: {
                         OverviewAmount(
                             money: OverviewPresentation.money(day.spending), estimated: day.estimated,
                             time: time ? total : nil)

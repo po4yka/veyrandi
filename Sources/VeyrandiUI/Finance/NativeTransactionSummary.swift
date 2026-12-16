@@ -145,7 +145,7 @@
             let value = Text(verbatim: text).monospacedDigit()
             if stacked {
                 label
-                value.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                value.fittedFigure()
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     label
@@ -246,11 +246,11 @@
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: NativeTransactionDayText(locale: locale).label(day.date, today: today))
                     Spacer(minLength: 12)
-                    total
+                    total(alignment: .trailing)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: NativeTransactionDayText(locale: locale).label(day.date, today: today))
-                    total
+                    total(alignment: .leading)
                 }
             }
             .font(.footnote.weight(.semibold))
@@ -260,37 +260,45 @@
             .accessibilityIdentifier("native.transactions.day.\(day.date.year)-\(day.date.month)-\(day.date.day)")
         }
 
-        @ViewBuilder private var total: some View {
+        @ViewBuilder private func total(alignment: HorizontalAlignment) -> some View {
             if !hidden {
                 let localizer = Localizer(locale: locale)
                 if let life {
-                    HStack(spacing: 8) {
-                        if let income = life.income {
-                            Text(verbatim: income.shown).accessibilityLabel(Text(verbatim: income.spoken))
-                                .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
-                        }
-                        if let expense = life.expense {
-                            Text(verbatim: expense.shown).accessibilityLabel(Text(verbatim: expense.spoken))
-                        }
-                    }
-                    .monospacedDigit()
+                    amounts(income: life.income, expense: life.expense, alignment: alignment)
                 } else {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: alignment, spacing: 2) {
                         ForEach(day.totals.lines, id: \.self) { line in
-                            HStack(spacing: 8) {
-                                if !line.income.isZero {
-                                    Text(verbatim: localizer.money(line.income, signed: true))
-                                        .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
-                                }
-                                if !line.expense.isZero {
-                                    let spent = line.expense.negated()
-                                    Text(verbatim: localizer.money(spent, signed: true))
-                                }
-                            }
+                            let income = localizer.money(line.income, signed: true)
+                            let spent = localizer.money(line.expense.negated(), signed: true)
+                            amounts(
+                                income: line.income.isZero ? nil : (income, income),
+                                expense: line.expense.isZero ? nil : (spent, spent), alignment: alignment)
                         }
                     }
-                    .monospacedDigit()
                 }
+            }
+        }
+
+        private func amounts(
+            income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?,
+            alignment: HorizontalAlignment
+        ) -> some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { dayFigures(income: income, expense: expense) }
+                VStack(alignment: alignment, spacing: 4) { dayFigures(income: income, expense: expense) }
+            }
+            .monospacedDigit()
+        }
+
+        @ViewBuilder private func dayFigures(
+            income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?
+        ) -> some View {
+            if let income {
+                Text(verbatim: income.shown).fittedFigure().accessibilityLabel(Text(verbatim: income.spoken))
+                    .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
+            }
+            if let expense {
+                Text(verbatim: expense.shown).fittedFigure().accessibilityLabel(Text(verbatim: expense.spoken))
             }
         }
     }

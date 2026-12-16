@@ -2,6 +2,12 @@
 paths:
   - Sources/VeyrandiPresentation/VeyrandiTypography.swift
   - Sources/VeyrandiPresentation/Resources/Fonts
+  - Sources/VeyrandiPresentation/LumenMoneyText.swift
+  - Sources/VeyrandiUI/AccountFigures
+  - Sources/VeyrandiUI/Amounts
+  - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
+  - Sources/VeyrandiUI/Finance/NativeTransactionSummary.swift
+  - Sources/VeyrandiUI/Records
 ---
 # typography Specification
 
@@ -90,3 +96,29 @@ The native retained-command detail SHALL render its exact localized navigation t
 - **AND** the entire title's bounds fit in the visible navigation bar and window
 - **AND** pixel recognition reads the exact full phrase, with no truncated acceptance
 - **AND** the original reviewed command can be confirmed once through the existing save action
+
+### Requirement: An amount is whole at each text size
+
+An amount in a row, a section header, or a detail SHALL show each digit, its sign, and its currency on one line at each text size. An amount that is wider than its line SHALL shrink as one unit. It SHALL NOT truncate, wrap, or scroll sideways. Below the accessibility sizes, a record row SHALL keep the amount at the trailing edge, and a long title SHALL wrap beside it. When the title then has less than the minimum title width, and at each accessibility size, the amount SHALL go below the title.
+
+#### Scenario: Seven-digit balance at the largest text size
+
+- **WHEN** an account has a balance of 1,234,567.89 US dollars and the text size is the largest accessibility size, in English or in Russian
+- **THEN** the account row and the account page show each digit and the currency on one line
+- **AND** nothing in the row scrolls sideways
+
+#### Scenario: Seven-digit income at the largest text size
+
+- **WHEN** a day has an income of 1,234,567.89 euros at the largest accessibility size
+- **THEN** the record row and the day header each show the complete amount on one line
+- **AND** the income and the expense of the day use two lines when one line is too narrow
+
+#### Scenario: Largest exact income at the largest text size
+
+- **WHEN** a person opens the record of an income of 499,999,999,999,999,999,999,999,999,999,999,999.99 euros at the largest accessibility size
+- **THEN** the record page shows each digit and the currency on one line
+
+#### Scenario: Long note at an ordinary text size
+
+- **WHEN** a record has a note that is longer than one line
+- **THEN** the note wraps and the amount stays at the trailing edge, level with the first line
