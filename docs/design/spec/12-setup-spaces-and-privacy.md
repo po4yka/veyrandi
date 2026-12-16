@@ -44,6 +44,7 @@ spaces of this device and New space; a space other than Personal has Rename spac
 Hide amounts, This space (Members and sharing, Categories and tags, Payees and rules, Spending
 rules (Spending commitments until the [word list](../word-list.md) of 2026-12-16), Templates, Trash, Import and export), You in this space (Customize Overview, Default
 account), You across all spaces, and Help (What's new, Setup guides, Diagnostics, About Veyrandi).
+Setup guides shows Shared spaces only when Settings has Sync and backup and Members and sharing.
 Sync and backup is the first person-wide row. It holds the sync status, a conflict choice with
 both versions, the devices of this person with Remove, the records that wait, the nightly
 encrypted backup (off by default, kept on this device, the last 7), Back up now, restore, and

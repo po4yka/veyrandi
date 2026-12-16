@@ -1691,6 +1691,16 @@ The app SHALL conceal private names and notes in hidden widgets and account sele
 - **WHEN** a person reads a hidden surface, adjusts the journal, or returns from system settings
 - **THEN** private text stays hidden, the journal announces its selection only after interaction and notification status reflects current permission without changing the schedule
 
+### Requirement: A setup guide names only rows that exist
+
+Setup guides SHALL list the Shared spaces guide only when Settings has the rows that its steps name: Sync and backup, and Members and sharing.
+
+#### Scenario: Book without sync and sharing
+
+- **WHEN** the app has no sync service or no sharing service, and a person opens Help > Setup guides
+- **THEN** the list has no Shared spaces guide
+- **AND** the other guides stay
+
 ### Requirement: Populated chooser has a stable readable presentation
 
 The native Add chooser SHALL present its financial content over the system sheet

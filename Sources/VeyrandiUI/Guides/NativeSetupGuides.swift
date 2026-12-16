@@ -7,6 +7,10 @@
 
         var id: String { rawValue }
 
+        static func available(sync: Bool, sharing: Bool) -> [Self] {
+            allCases.filter { $0 != .sharing || (sync && sharing) }
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .widgets: "Home Screen widgets"
@@ -69,11 +73,18 @@
     }
 
     struct NativeSetupGuides: View {
+        @Environment(\.nativeSyncSession) private var sync
+        @Environment(\.nativeSharingSession) private var sharing
+
         static func page(_ guide: NativeSetupGuide) -> some View { NativeSetupGuidePage(guide: guide) }
+
+        private var guides: [NativeSetupGuide] {
+            NativeSetupGuide.available(sync: sync != nil, sharing: sharing != nil)
+        }
 
         var body: some View {
             LumenForm {
-                ForEach(NativeSetupGuide.allCases) { guide in
+                ForEach(guides) { guide in
                     NavigationLink {
                         NativeSetupGuidePage(guide: guide)
                     } label: {
