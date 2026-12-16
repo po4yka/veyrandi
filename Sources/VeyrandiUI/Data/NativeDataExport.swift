@@ -29,7 +29,7 @@
         @State private var exportAttempt: NativeDataDeliveryAttempt?
         @State private var showsRecovery = false
         @State private var keptCode = false
-        @State private var discarding: UUID?
+        @State private var discarding: NativePreparedDataDelivery?
 
         var body: some View {
             LumenList {
@@ -178,10 +178,15 @@
                     .accessibilityIdentifier("native.data.export.resume.\(original.prepared.id.uuidString)")
                     .swipeActions {
                         Button(role: .destructive) {
-                            discarding = original.prepared.id
+                            discarding = original.prepared
                         } label: {
-                            Text.shell("Delete prepared file")
+                            Label {
+                                Text.shell("Delete")
+                            } icon: {
+                                Image(systemName: "trash")
+                            }
                         }
+                        .tint(Lumen.overspend)
                     }
                 }
             } header: {
@@ -190,9 +195,10 @@
             }
             .disabled(session.isBusy || !session.canDisclose)
             .nativeExportDiscard(
-                isPresented: .init(get: { discarding != nil }, set: { if !$0 { discarding = nil } })
+                isPresented: .init(get: { discarding != nil }, set: { if !$0 { discarding = nil } }),
+                hasCode: discarding?.payload.requiresReadableReview == false
             ) { [discarding] in
-                if let discarding { await session.discard(artifactID: discarding) }
+                if let discarding { await session.discard(artifactID: discarding.id) }
             }
         }
         private var retentionRecovery: some View {
@@ -284,7 +290,7 @@
                     .accessibilityIdentifier("native.data.backup.confirm")
                 }
                 keepReview
-                NativeDataExportDiscard(session: session, artifactID: delivery.prepared.id)
+                NativeDataExportDiscard(session: session, delivery: delivery)
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
@@ -338,7 +344,7 @@
                     if delivery.state == .ready || delivery.state == .cancelled {
                         keepReview
                     }
-                    NativeDataExportDiscard(session: session, artifactID: delivery.prepared.id)
+                    NativeDataExportDiscard(session: session, delivery: delivery)
                 }
             }
         }

@@ -169,7 +169,7 @@
                     Text.shell("Currency of rows without a currency")
                 }
             } header: {
-                Text.shell("Accounts")
+                Text.shell(asksAccountFirst ? "Currency" : "Accounts")
             }
         }
 

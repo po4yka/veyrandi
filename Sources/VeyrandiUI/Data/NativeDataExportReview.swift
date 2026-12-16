@@ -34,7 +34,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
-                NativeDataExportDiscard(session: session, artifactID: delivery.prepared.id)
+                NativeDataExportDiscard(session: session, delivery: delivery)
             } header: {
                 Text.shell("Recovery code")
             }
@@ -42,7 +42,7 @@
     }
     struct NativeDataExportDiscard: View {
         let session: NativeDataExportSession
-        let artifactID: UUID
+        let delivery: NativeDataDeliverySnapshot
         @State private var asking = false
 
         var body: some View {
@@ -54,13 +54,15 @@
             .buttonStyle(.actionCapsule)
             .disabled(session.isBusy || !session.canDisclose)
             .accessibilityIdentifier("native.data.export.discard")
-            .nativeExportDiscard(isPresented: $asking) { await session.discard(artifactID: artifactID) }
+            .nativeExportDiscard(
+                isPresented: $asking, hasCode: !delivery.prepared.payload.requiresReadableReview
+            ) { await session.discard(artifactID: delivery.prepared.id) }
         }
     }
 
     extension View {
         func nativeExportDiscard(
-            isPresented: Binding<Bool>, discard: @escaping @MainActor () async -> Void
+            isPresented: Binding<Bool>, hasCode: Bool, discard: @escaping @MainActor () async -> Void
         ) -> some View {
             confirmationDialog(
                 Text.shell("Delete this prepared file?"), isPresented: isPresented, titleVisibility: .visible
@@ -73,7 +75,9 @@
                 .accessibilityIdentifier("native.data.export.discard.confirm")
             } message: {
                 Text.shell(
-                    "Your records stay. Keep the recovery code of a backup that you already saved: it is deleted here."
+                    hasCode
+                        ? "Your records stay. If you saved this backup, keep its code: the code here is deleted."
+                        : "Your records stay."
                 )
             }
         }

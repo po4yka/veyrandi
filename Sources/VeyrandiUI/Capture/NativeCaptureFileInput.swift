@@ -57,7 +57,7 @@
                     session.readFile(url, today: today, locale: locale)
                 }
             }
-            .sheet(item: $bankFile) { NativeBankImportSheet(chosen: $0.url) }
+            .fullScreenCover(item: $bankFile) { NativeBankImportSheet(chosen: $0.url) }
         }
     }
 #endif

@@ -383,7 +383,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом файле нет таблицы с записями. Выберите файл, где каждая запись – отдельная строка."
+            "value" : "В этом файле нет таблицы с записями. Выберите файл, где каждая запись — отдельная строка."
           }
         }
       }
@@ -55644,19 +55644,19 @@
         }
       }
     },
-    "The copy stays on this device for 2 minutes. Spaces do not matter when you enter the code." : {
+    "The copy stays on this device for 2 minutes." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The copy stays on this device for 2 minutes. Spaces do not matter when you enter the code."
+            "value" : "The copy stays on this device for 2 minutes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Копия хранится на этом устройстве 2 минуты. При вводе кода пробелы не важны."
+            "value" : "Копия хранится на этом устройстве 2 минуты."
           }
         }
       }
@@ -60217,19 +60217,19 @@
         }
       }
     },
-    "This recovery code does not open this backup. Check each character and the file. Nothing changed." : {
+    "This recovery code does not open this backup. Enter it again or choose another file." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This recovery code does not open this backup. Check each character and the file. Nothing changed."
+            "value" : "This recovery code does not open this backup. Enter it again or choose another file."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот код восстановления не открывает эту резервную копию. Проверьте каждый символ и сам файл. Ничего не изменилось."
+            "value" : "Этот код восстановления не открывает эту резервную копию. Введите его ещё раз или выберите другой файл."
           }
         }
       }
@@ -66267,19 +66267,36 @@
         }
       }
     },
-    "Your records stay. Keep the recovery code of a backup that you already saved: it is deleted here." : {
+    "Your records stay. If you saved this backup, keep its code: the code here is deleted." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your records stay. Keep the recovery code of a backup that you already saved: it is deleted here."
+            "value" : "Your records stay. If you saved this backup, keep its code: the code here is deleted."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши записи останутся. Если вы уже сохранили этот файл как резервную копию, сберегите её код восстановления: здесь он будет удалён."
+            "value" : "Ваши записи останутся. Если вы сохранили эту резервную копию, сохраните и её код восстановления: здесь он будет удалён."
+          }
+        }
+      }
+    },
+    "Your records stay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records stay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши записи останутся."
           }
         }
       }

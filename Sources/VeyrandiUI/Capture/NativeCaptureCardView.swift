@@ -182,7 +182,9 @@
                 let money = Money(value, currency: currency)
                 if money.hasEntryPrecision { return Localizer(locale: locale).money(money) }
             }
-            return value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...38)))
+            let number = value.decimalValue
+            let least = number.exponent < 0 ? 2 : 0
+            return number.formatted(.number.locale(locale).precision(.fractionLength(least...38)))
                 + (card.item.currencyCode.map { "\u{00A0}" + $0 } ?? "")
         }
 

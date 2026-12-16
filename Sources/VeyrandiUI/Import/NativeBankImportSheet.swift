@@ -27,20 +27,18 @@
                 .navigationTitle(Text.shell("Import a bank file"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    if session?.step != .review {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button {
-                                if session?.step == .done {
-                                    dismiss()
-                                } else {
-                                    Task { if await session?.reviewAgain() != false { dismiss() } }
-                                }
-                            } label: {
-                                Text.shell(session?.step == .done ? "Done" : "Cancel")
+                    ToolbarItem(placement: session?.step == .review ? .topBarTrailing : .cancellationAction) {
+                        Button {
+                            if session?.step == .done {
+                                dismiss()
+                            } else {
+                                Task { if await session?.reviewAgain() != false { dismiss() } }
                             }
-                            .disabled(session?.canClose == false)
-                            .accessibilityIdentifier("native.import.close")
+                        } label: {
+                            Text.shell(session?.step == .done ? "Done" : "Cancel")
                         }
+                        .disabled(session?.canClose == false)
+                        .accessibilityIdentifier("native.import.close")
                     }
                 }
             }

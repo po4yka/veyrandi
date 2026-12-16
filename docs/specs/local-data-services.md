@@ -377,7 +377,7 @@ mutation.
 #### Scenario: Tampered input or wrong recovery code
 - **WHEN** ciphertext, authenticated header or the recovery code is changed
 - **THEN** decryption or validation fails and the current registry, accepted book, settings and source files remain unchanged
-- **AND** the message names the recovery code and the file as the two things to check
+- **AND** the message names the recovery code and tells the person to enter it again or to choose another file
 
 ### Requirement: Checked local space registry and reviewed restore
 

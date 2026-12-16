@@ -82,7 +82,7 @@
                     "The backup was restored. Opening its local space could not be confirmed. Try opening it again.")
             } else if session.codeFailed, !selection.failed {
                 Text.shell(
-                    "This recovery code does not open this backup. Check each character and the file. Nothing changed.")
+                    "This recovery code does not open this backup. Enter it again or choose another file.")
             } else {
                 Text.shell("Restore could not be confirmed. Your original records and pending review are kept.")
             }

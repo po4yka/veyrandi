@@ -43,7 +43,11 @@
             }
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier(identifier + ".copy")
-            Text.shell("The copy stays on this device for 2 minutes. Spaces do not matter when you enter the code.")
+            .task(id: copied) {
+                guard copied, (try? await Task.sleep(for: .seconds(Self.lifetime))) != nil else { return }
+                copied = false
+            }
+            Text.shell("The copy stays on this device for 2 minutes.")
                 .font(.footnote).foregroundStyle(Lumen.secondaryInk)
         }
     }
