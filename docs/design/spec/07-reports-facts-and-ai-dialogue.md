@@ -37,8 +37,13 @@ in Analytics. The default cost comes from the plans of the same space: a shared
 space defaults to its first purchase plan that has a price, or has no default and
 the page asks the person to choose a cost. Outside Personal, the comparison never
 uses the Laptop plan fixture or any Personal plan. The comparison always uses the
-viewing person's own jobs and pay, and one line on the page and in its inputs says
-so ("Uses your own jobs and pay"). A Viewer sees the read-only state of the inputs.
+viewing person's own jobs and pay. A Viewer sees the read-only state of the inputs.
+
+**Design default (2026-12-16):** jobs are not in the first version (owner decision
+2026-12-16, [product decisions](../../product-decisions.md#explicit-owner-decisions)).
+The basis is the pay that the person enters: an hourly rate, or the net pay of a period
+with its paid hours. One line on the page and in its inputs says "Uses your own pay".
+This replaces "Uses your own jobs and pay".
 
 **Owner decision (2026-11-27, life-time estimate):** the life-time estimate is a
 group estimate for a person who opts in. It shows a median and a 10th to 90th
@@ -126,8 +131,10 @@ plan (F-104), and a trip summary (F-052).
   title, then the paragraphs in order; the cover artwork is decorative.
 - Sharing: no image sharing in the first release (owner decision of 2026-10-05).
 - Life time: when an earning basis is set, the month review has one paragraph after
-  the flow paragraph: "You spent 10 days of your life. Was it worth the time?". The
-  time is a data span. The paragraph shows in both display units and only when each
+  the flow paragraph: "You spent 30 work days of your life. Was it worth the time?".
+  A day is a work day of 8 hours, so the example is 240 hours of work (owner decision
+  2026-12-16, [product decisions](../../product-decisions.md#explicit-owner-decisions)).
+  The time is a data span. The paragraph shows in both display units and only when each
   cost of the month has a time equivalent (`add-life-time-reports`).
 
 The category report follows the display unit. In the life-time unit, each category

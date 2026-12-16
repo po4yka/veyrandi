@@ -112,7 +112,8 @@ choice. These are explanations of the brand idea, not new calculation rules.
 The phrase makes the time behind money visible. The owner decided on 2026-11-27
 that the application names the work time of a cost as life that the person
 spent: "6 hours of your life". The person lived those hours at work, so the
-wording is literal. One day of life is 24 hours of work time. The tone is a
+wording is literal. One day of life is a work day of 8 hours of
+work time. The tone is a
 direct challenge, for reflection on finite time
 ([product decisions](product-decisions.md#explicit-owner-decisions)).
 

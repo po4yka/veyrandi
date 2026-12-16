@@ -37,7 +37,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Container | Tabs, or a sidebar at regular width | A window with a sidebar, a content area, and an inspector |
 | Depth | A push in the stack of a destination | A selection in the sidebar or in the content area. The detail of the selection shows in the inspector |
 | Records | A list with a detail page or a detail pane | A table with columns, sorting, and a selection of more than one record |
-| Entry and editing | A sheet with the input-method chooser | A form in the inspector of the book window |
+| Entry and editing | A sheet with the entry form | A form in the inspector of the book window |
 | Commands | The toolbar, the More menu, and context menus | The menu bar holds each command. The toolbar and the context menus repeat the frequent ones |
 | Undo | A glass banner with Undo | Edit › Undo and Edit › Redo |
 | Settings | A full-screen cover | The Settings window of the app |
@@ -75,7 +75,7 @@ A page of blocks follows the column rules and the readable width that section 11
 
 ## Entry and editing
 
-Add opens the entry form in the active window, with the cursor in the amount field. **Owner decision (2026-12-15):** the form is in the inspector. The form is the full form of section 6 with its record types; the entry mode setting of iPhone does not apply on the Mac.
+Add opens the entry form in the active window, with the cursor in the amount field. **Owner decision (2026-12-15):** the form is in the inspector. The form has the fields, the record types, and the default account rule of section 6. It shows all fields of the record type.
 
 - Keyboard: Tab moves between the fields in their order. Return saves. Command-Return saves and starts the next record of the same type. Escape cancels, with the Keep editing or Discard question of section 6 when the form has typed input.
 - A change of the sidebar selection or of the table selection does not discard a draft.
@@ -112,7 +112,7 @@ The iPad command Back (⌘[) has no Mac equivalent, because a Mac window has no 
 
 Add on ⌘N replaces the current New Window on ⌘N and New expense on ⇧⌘N of the development app, so that one shortcut adds a record on iPad and on the Mac.
 
-**Design default:** Undo reverses the last change that the person made to records in this window. For an edit and for a move to Trash it is the reversal of the undo banner of iPhone. For an add, which iPhone does not undo, it moves the new record to Trash. A command for a selection is one step. When a record of the step changed after the step, in another window, through sync, or through an agent, Undo changes nothing and says so.
+**Design default:** Undo reverses the last change that the person made to records in this window. For an add, an edit, and a move to Trash it is the reversal of the undo banner of iPhone. Undo of an add moves the new record to Trash. A command for a selection is one step. When a record of the step changed after the step, in another window, through sync, or through an agent, Undo changes nothing and says so.
 
 ## Pointer and keyboard
 
@@ -138,13 +138,15 @@ The typefaces, the text roles, and the Lumen values of section 2 and of the Lume
 
 The Settings window has the scopes of section 12 in the same order and with the same row names. Sync and backup stays the first row of You across all spaces, and Agent access is a row of Connections. The toolbar of a book window shows the sync state and opens Sync and backup.
 
-A row of iPhone Settings that the Mac cannot apply does not show: the app icon choice, haptics, the tilt and touch effects switch, and the entry mode.
+A row of iPhone Settings that the Mac cannot apply does not show: the app icon choice, haptics, and the tilt and touch effects switch.
 
-Hide amounts and the cover of the book are two controls. Hide amounts masks the amounts in each window and starts as shown at each launch, as on iPhone. The cover of the book stays as F-087 defines it, with its owner check, and covers each window that shows data of the book.
+Hide amounts and the cover of the book are two controls. Hide amounts masks the amounts in each window and starts as shown at each launch, as on iPhone. The cover of the book covers each window that shows data of the book, and it opens with the owner check of F-087.
+
+**Owner decision (2026-12-16):** the book stays open when another app is active, so the person can compare it with a bank page or a receipt. The cover closes the book in three cases only: the person selects Hide book, the screen locks, or the Mac is idle for a set time. This replaces the cover at each change to another app. The length of the idle time is open ([section 15](15-remaining-implementation-decisions.md)). **Design default:** the inactive-scene cover of section 12 does not apply to the Mac.
 
 ## Stage boundary
 
-- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. Overview can also show a work comparison and the personal life-time range. The range has a median marker and a text equivalent. The optional menu bar summary uses the Overview figures and privacy controls. Desktop widgets use the system sizes of section 16 and the current book. The person turns them on in Settings. Shortcuts and Spotlight have separate switches. A shortcut opens a draft in the key book window. Spotlight lists only the five main sections. Bank import opens a review in the book window. Receipt images, documents and text open a review sheet with the source next to editable candidates. Ask AI in Analytics uses a split sheet for scope and conversation. The Spending plans and Life tools sheets each have a search field, a table and a detail pane. Life tools uses a segmented control for lists, weekends, jobs, habits and items. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, backup, export, restore and agent access.
+- **Built (F-087)**. The five destinations and Review share one book. Each window has a record inspector, a transaction table, a search field, and selection commands. Overview and Analytics show financial reports. Overview can also show a work comparison and the personal life-time range. The range has a median marker and a text equivalent. The optional menu bar summary uses the Overview figures and privacy controls. Desktop widgets use the system sizes of section 16 and the current book. The person turns them on in Settings. Shortcuts and Spotlight have separate switches. A shortcut opens a draft in the key book window. Spotlight lists only the five main sections. Bank import opens a review in the book window. Receipt images, documents and text open a review sheet with the source next to editable candidates. Ask AI in Analytics uses a split sheet for scope and conversation. The Spending plans and Life tools sheets each have a search field, a table and a detail pane. Life tools uses a segmented control for lists, weekends, jobs, habits and items. Life tools are not in the first version (owner decision 2026-12-16); the [backlog](../../backlog.md) holds their removal. Planning and Capital support the workflows in [F-087](../../features/experience/f-087-mac-companion.md). Settings includes currencies, the default account, spaces, sync, backup, export, restore and agent access.
 - **Prototype (Debug builds only):** the book window of step 1 with synthetic data, in `Mac/Prototype`. The launch argument `-show-book-window-prototype` opens it in place of the app. It is the reference for steps 3 and 4, and it reads and changes no book.
 - **Open work**. The [backlog](../../backlog.md) lists the remaining workflows and acceptance checks. A destination can have a page while some of its iPhone tools are still in development.
 - **Order of the work:**

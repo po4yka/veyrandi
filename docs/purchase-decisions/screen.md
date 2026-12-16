@@ -4,7 +4,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 
 ## Entry points
 
-- Add chooser, group "Plan ahead": "Check a purchase".
+- The entry form of Add, in the group of the other ways of entry: "Check a purchase".
 - Plans: the empty state and the menu offer "Check a purchase".
 - Share sheet: a shared product link opens the check with the name and link filled. It fetches no price ([F-018](../features/records/f-018-share-sheet-capture.md)).
 - Shortcuts and Siri: the "Check a purchase" App Intent (F-267). It opens the check sheet with the item, the price, and the category.
@@ -44,7 +44,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 ## Outcomes and the Not spent figure (F-262)
 
 - **Match card** on record detail and draft review: "Matches waiting item {name}" with Confirm and Not this. Variance shows after Confirm. Two candidates show as two cards; none is selected.
-- **Planning lead:** "Not spent {amount} · Moved to goals {amount}" as two labeled figures with the estimate qualifier. They are never added to each other or to Remaining.
+- **Planning lead:** "Not spent {amount} · Moved to goals {amount}" as two labeled figures with the estimate qualifier. They are never added to each other or to Left.
 
 ## Review sheet and return window (F-263)
 
@@ -61,7 +61,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 ## Commitments settings (F-265)
 
 - **Cap rows:** the amount left, "Over by {amount} (actual)", or "Forecast over by {amount}" when planned payments of the period cross the cap.
-- **Location:** Settings → This space → "Spending commitments", next to Payees and rules.
+- **Location:** Settings → This space → "Spending rules" (RU "Правила трат"), next to Payees and rules. A commitment is the term of the data and of these contracts; a screen says "spending rule" ([word list](../design/word-list.md)).
 - **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
 - **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
 - **Save:** a stricter edit saves at once. A less strict edit shows "Schedule change", and the result shows the effective time.

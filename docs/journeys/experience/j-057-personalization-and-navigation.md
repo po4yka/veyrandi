@@ -27,7 +27,7 @@ An unavailable photo or unsupported presentation uses a declared fallback. Inval
 
 ## Selected defaults and activation gates
 
-Use five native destinations and a labeled Add chooser by default, with amount-first/full-form alternatives. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
+Use five native destinations and a labeled Add that opens the amount at once, with each other way of entry in the same form. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
 
 Follow [F-081](../../features/experience/f-081-navigation-quick-actions.md) and the
 [product baseline](../../product-decisions.md). Synthetic steps are acceptance

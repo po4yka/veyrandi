@@ -12,7 +12,7 @@ Show what a possible purchase does to the user's budget, allowance, goals, and r
 - Show the envelope after, the daily allowance after, goal delay, work hours, similar purchases in 90 days, and annual cost when "Repeats" is set. Each line shows its basis.
 - Show a missing input as "Not available" with a reason and a fix action, never as 0.
 - Offer Buy now, Wait, and Skip with equal weight. Below the lowest wait tier, Wait is not offered.
-- Start from the Add chooser, Plans, a shared product link, or the App Intent ([F-267](f-267-purchase-check-shortcuts.md)).
+- Start from the entry form of Add, Plans, a shared product link, or the App Intent ([F-267](f-267-purchase-check-shortcuts.md)).
 - Do not store the check. Only Wait, Skip, or Buy now writes a record. Skip or Buy now from a check that has no wait creates a purchase-kind `PlannedSpending` with a `PurchaseDecision` (origin: check).
 - Buy now first shows the existing match candidates. It opens the filled Expense form only on "Add new", so it creates no duplicate actual.
 

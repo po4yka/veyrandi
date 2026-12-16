@@ -26,7 +26,7 @@ Open decisions that sections above mention in passing:
 | Even-pace basis of a budget | 5 | Closed: the planned-aware line of [product decisions](../../product-decisions.md) (Budget even pace, 2026-11-09) |
 | Undo of an approval | 5 | Closed on 2026-11-22: the glass undo banner; Undo deletes the created record and returns the occurrence to pending (section 5) |
 | Category order for the form chips | 6 | Closed on 2026-11-22: by frequency, computed from the records (section 6) |
-| Default account for a person in one space | 12 | Closed: one scoped account unit for the person in each space (section 12; [product decisions](../../product-decisions.md), Experience defaults) |
+| Default account for a person in one space | 6, 12 | Closed on 2026-12-16: the only account, or the account that the person used last, visible before Save (section 6). One scoped account unit that the person sets stays a setting (section 12) |
 | Ink lead surface | 9 | Closed on 2026-11-22: the three layers replaced the lead sheet, so no screen uses Paper or Ink |
 | Sign of a difference at the currency size | 16 | Closed on 2026-11-22: the sign stays with the digits, in widgets too (section 2) |
 
@@ -40,6 +40,18 @@ the answers, and each section holds its rule. No row of that review is open.
 | Effect of a sheet on the light | 9, 10 | Closed on 2026-11-23: the light of the page below stays visible and its loop stops while a sheet is open |
 | Reduce Motion form of the light in a transition | 10 | Closed on 2026-11-23: a cross-fade with no movement, in the reduced duration |
 | Period of "recently" for the category chips | 6 | Closed on 2026-11-23: the last 90 days; a tie is in order of the names |
+
+The owner decisions of 2026-12-16 ([decision log](../decision-log.md#2026-12-16)) leave
+these rows open. The rules in force stay until the owner answers.
+
+| Decision | Section | State |
+| --- | --- | --- |
+| What shows the new record after Save on a page that does not list it, or when a filter hides it | 6 | Open: a SwiftUI prototype decides; the undo banner shows on each page |
+| Idle time before the Mac app closes the book | 17 | Open: no length is selected |
+| Life time from which the reflection question shows | 7 | Open: the built rule is more than one day of life, which was 24 hours and is now a work day of 8 hours |
+| The empty inspector of the Mac app: close it when nothing is selected | 17 | Open: a proposal of the UX audit; the rule of section 17 stays |
+| The three planning menus of the Mac app (Spending plans, Purchase decisions, Life tools): sections of one Planning page in place of separate windows | 17 | Open: a proposal of the UX audit. Life tools leaves the first version by the decision of 2026-12-16; the other two stay as they are |
+| Words that the owner did not confirm | 2 | Open: the [word list](../word-list.md#words-to-confirm) names them |
 
 The light optics direction of 2026-11-28
 ([Lumen foundation](../overview-visual-foundation.md#light-optics)) has these

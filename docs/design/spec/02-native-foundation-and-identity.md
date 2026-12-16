@@ -61,8 +61,8 @@ use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
 it does not judge the person's worth or present an estimate as certainty.
 
-**Design default:** a hero figure is the Overview difference or the budget
-Remaining. It is also the figure at the top of an account, trip, or net worth page,
+**Design default:** a hero figure is the Overview difference or the amount
+Left of the budget. It is also the figure at the top of an account, trip, or net worth page,
 or a report total. It
 shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-12):**
 a compact Overview tile figure is not a hero figure. It uses the system font,
@@ -119,6 +119,10 @@ dash. Use a
 period, a colon, a comma, or a separator dot (·). For a range of dates, use the text
 of the date interval formatter. Russian text keeps the dash that its grammar needs.
 This rule is for app text; a label that the system supplies keeps its own case.
+
+**Money words.** The [word list](../word-list.md) gives one English and one Russian
+word for each money idea, with the words that it replaces. Use it for each visible
+string that names money.
 
 **Fixed English names.** These names keep their capital letter in running English
 text, so a test can check the rule. The list is the test source; add a name here when

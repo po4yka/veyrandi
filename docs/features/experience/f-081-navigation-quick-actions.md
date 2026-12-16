@@ -21,7 +21,7 @@ Reduce repeated navigation while retaining visible and recoverable actions.
 
 ## Dependencies, defaults and gates
 
-Use five native destinations and a labeled Add chooser by default, with amount-first/full-form alternatives. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
+Use five native destinations and a labeled Add that opens the amount at once, with each other way of entry in the same form. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

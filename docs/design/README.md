@@ -9,6 +9,7 @@ HTML, CSS, or JavaScript screen mockups.
 | --- | --- |
 | [Section files](spec/) | Sections 2 to 17 of DESIGN.md, one file per section. The section map in [DESIGN.md](../../DESIGN.md#section-map) lists the file and the trigger of each. |
 | [Decision log](decision-log.md) | The dated history of the owner decisions that DESIGN.md records. |
+| [Word list](word-list.md) | One English and one Russian word for each money idea, the words that it replaces, and the plain words for storage terms. |
 | [Chart recipes](chart-recipes.md) | Detailed chart recipes moved out of DESIGN.md section 5, with their dates. |
 | [Color tokens](color-tokens.json) | The one source of every color token value. `tools/color_tokens.py --write --target colorsets` writes the native color sets; `--check --gate` checks drift and the contrast floors. |
 | [Lumen foundation](overview-visual-foundation.md) | The visual foundation of each screen that shows the light (owner decisions 2026-11-16 and 2026-11-22): the light, the veil, the surface components, shaders, motion, and the Lumen values that are exceptions to sections 2, 9, and 10. Section 9 owns the stage boundary. |

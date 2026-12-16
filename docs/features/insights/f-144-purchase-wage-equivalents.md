@@ -9,8 +9,8 @@ Explain purchase or period cost as an earnings equivalent. The interface names i
 ## Scope
 
 - Select confirmed costs, linked refunds, currency, and earnings period; show source records.
-- Use a stated gross or net pay basis. Combine jobs through total earnings and eligible hours, not averaged rates.
-- Show work hours, working days with stated hours, and salary months or years with an observed period basis; label annualized estimates.
+- Use a stated gross or net pay basis. The first version uses the pay that the person enters and has no jobs (owner decision of 2026-12-16). A later version combines jobs through total earnings and eligible hours, not averaged rates.
+- Show work hours, work days of 8 hours (owner decision of 2026-12-16), and salary months or years with an observed period basis; label annualized estimates.
 - Keep purchase costs, loan principal, interest, and transfers distinct; do not count repayments as another purchase.
 - Recalculate after corrections and preserve cost and pay inputs.
 
@@ -21,7 +21,7 @@ Explain purchase or period cost as an earnings equivalent. The interface names i
 
 ## Dependencies, defaults and gates
 
-Support selected jobs and explicit paid/actual-hours bases, variable-pay observation periods, net/gross choices and named salary periods. Keep annualized figures labeled and rounding reproducible. Missing positive pay/time produces unavailable. Local calculation needs no AI.
+Support explicit paid/actual-hours bases and, in a later version, selected jobs, variable-pay observation periods, net/gross choices and named salary periods. Keep annualized figures labeled and rounding reproducible. Missing positive pay/time produces unavailable. Local calculation needs no AI.
 
 Use the [fact family](../../insights/README.md),
 [product baseline](../../product-decisions.md), and

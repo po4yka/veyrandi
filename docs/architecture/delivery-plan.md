@@ -43,7 +43,8 @@ to complete one slice.
 
 | Area | Architectural owner and entry condition |
 | --- | --- |
-| Work, shopping, habits, warranty, bill splitting | Core rules and relevant screens; define tax, estimate, settlement semantics per flow |
+| Work, shopping, habits, warranty | Not in the first version ([Life tools](../product-decisions.md#explicit-owner-decisions), 2026-12-16). The Core rules stay; define tax and estimate semantics per flow before a screen |
+| Bill splitting | Core rules and relevant screens; define settlement semantics per flow |
 | Appearance, navigation, accessibility, locales, setup | UI and App; follow current design and inspect changed states |
 | Backup, deletion, privacy | Persistence/application commands; verify coverage and consequences |
 | Search, widgets, automation, companions | Scoped commands/queries and chosen platform adapter; companions need separate scope |
