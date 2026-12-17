@@ -1,7 +1,9 @@
 ---
 paths:
+  - Sources/VeyrandiMCP
   - Sources/VeyrandiPersistence/Agent
   - Sources/VeyrandiApplication/Automation/NativeAgentWritePolicy.swift
+  - Sources/VeyrandiCLI/VeyrandiCLI.swift
   - Sources/VeyrandiCLI/VeyrandiCLIAgent.swift
   - Mac/MacAgentAccessView.swift
   - Mac/MacAgentConnect.swift
@@ -18,7 +20,7 @@ Let a local agent that the person starts on the Mac read the personal book and p
 
 ### Requirement: Local agent endpoint without a network listener
 
-The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes. Only a line feed SHALL end an input message.
+The Mac app SHALL serve the Model Context Protocol on the standard input and output of a process that the agent starts. The process SHALL open no network listener, SHALL write only protocol messages to standard output, one message for each line, and SHALL exit when its standard input closes. Only a line feed SHALL separate input messages. The host SHALL finish each request before it reads the next one.
 
 #### Scenario: Agent starts the server
 
@@ -36,6 +38,17 @@ The Mac app SHALL serve the Model Context Protocol on the standard input and out
 
 - **WHEN** a request holds U+2028, U+2029, or U+0085 in a text value
 - **THEN** the server reads the request as one message and replies to its identifier
+
+#### Scenario: Two requests arrive together
+
+- **WHEN** the host receives a write and then a read on the same input before it replies to the write
+- **THEN** it finishes the write and sends its reply before it authorizes and executes the read
+- **AND** the read sees the committed change
+
+#### Scenario: Invalid request fields
+
+- **WHEN** a request uses a Boolean identifier, a number for client capabilities, or an explicit null for tool arguments
+- **THEN** the host refuses the request and runs no tool
 
 #### Scenario: Input closes
 
@@ -94,6 +107,12 @@ The server SHALL authorize each request with a token from the process environmen
 - **WHEN** the person revokes a grant in the app and the agent then sends a request with its token
 - **THEN** the server rejects the request and names the revocation
 - **AND** the reply contains no account, record, or amount
+
+#### Scenario: Revocation after initialization
+
+- **WHEN** a client completes a handshake and the person revokes its grant
+- **THEN** the next tool request, resource request, or ping fails with the revocation reason
+- **AND** no tool runs and no book data or skill file is returned
 
 #### Scenario: Absent token
 

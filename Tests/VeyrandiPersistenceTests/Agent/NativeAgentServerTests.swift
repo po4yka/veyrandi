@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiMCP
 import VeyrandiPersistence
 
 struct NativeAgentServerTests {
@@ -69,6 +70,9 @@ struct NativeAgentServerTests {
         #expect(listed["result"]?["resultType"] == nil)
         let ping = try await Self.send(server, #"{"jsonrpc":"2.0","id":3,"method":"ping"}"#)
         #expect(ping["result"] == [:])
+        let repeated = try await Self.send(
+            server, #"{"jsonrpc":"2.0","id":4,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#)
+        #expect(repeated["result"]?["protocolVersion"] == "2025-06-18")
     }
 
     @Test func aHandshakeAnswersWithTheRequestedRevisionWhenTheServerHasIt() async throws {
@@ -138,6 +142,21 @@ struct NativeAgentServerTests {
         #expect(try await Self.send(server, unknown)["error"]?["code"] == .integer(-32601))
         let tool = #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"missing",\#(Self.modern)}}"#
         #expect(try await Self.send(server, tool)["error"]?["code"] == .integer(-32602))
+    }
+
+    @Test func invalidProtocolFieldsCannotCallATool() async throws {
+        let server = Self.server()
+        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"overview",\#(Self.modern)}}"#
+        let cases = [
+            (request.replacingOccurrences(of: #""id":1"#, with: #""id":true"#), -32600),
+            (request.replacingOccurrences(of: "{}", with: "42"), -32602),
+            (request.replacingOccurrences(of: #""name""#, with: #""arguments":null,"name""#), -32602),
+        ]
+        for (line, code) in cases {
+            let reply = try await Self.send(server, line)
+            #expect(reply["error"]?["code"] == .integer(code))
+            #expect(reply["result"] == nil)
+        }
     }
 
     @Test func aRefusedGrantGetsItsReasonAndNoData() async throws {

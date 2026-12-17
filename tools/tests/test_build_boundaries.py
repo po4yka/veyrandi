@@ -54,7 +54,7 @@ class BuildBoundaries(unittest.TestCase):
             cls.targets = json.loads(dump.read_text())["targets"]
         package = json.loads(subprocess.check_output(["swift", "package", "dump-package"], cwd=ROOT))
         cls.package = {t["name"]: t for t in package["targets"]}
-        cls.edges = {name: {d["byName"][0] for d in target["dependencies"]}
+        cls.edges = {name: {(d["byName"] if "byName" in d else d["product"])[0] for d in target["dependencies"]}
                      for name, target in cls.package.items()}
 
     def check_imports(self, name, sources, direct):
@@ -106,6 +106,17 @@ class BuildBoundaries(unittest.TestCase):
         for name, target in self.package.items():
             folder = "Tests" if target["type"] == "test" else "Sources"
             self.check_imports(name, [target.get("path") or f"{folder}/{name}"], self.edges[name])
+
+    def test_mcp_stays_out_of_the_mobile_app_and_extensions(self):
+        self.assertEqual({name for name, edges in self.edges.items() if "MCP" in edges}, {"VeyrandiMCP"})
+        for name, target in self.targets.items():
+            if target["type"] not in {"application", "app-extension"}:
+                continue
+            reachable = {dep.get("product") for dep in target.get("dependencies", [])}
+            for dependency in reversed(list(graphlib.TopologicalSorter(self.edges).static_order())):
+                if dependency in reachable:
+                    reachable.update(self.edges.get(dependency, set()))
+            self.assertEqual("MCP" in reachable, name == "VeyrandiMac", name)
 
     def test_project_imports_and_acyclic_graph(self):
         graph = {name: {d.get("product") or d.get("target") for d in t.get("dependencies", [])}

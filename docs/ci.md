@@ -78,7 +78,7 @@ To retry a failed group, use **Re-run failed jobs**. The finalizer reads the job
 
 The `xcode27.1-ios27.0` screenshot profile applies to the hosted runner. Its reviewed pixel comparisons must be confirmed in a real hosted run. Tests require iPhone 17, iPad Pro 11-inch (M5), and iOS 27.0; missing versions fail without a fallback. Duo acceptance uses its separate iOS 27.1 (`24A94425`) runtime, which supports only iPhone Duo. It does not replace the reference iPhone or iPad destinations.
 
-SwiftPM resolves test-only packages from the tracked Xcode workspace `Package.resolved`. Build and test scripts forbid automatic version changes. The app does not link SnapshotTesting or its test helpers. Network access is needed for tools and locked source packages on a fresh runner. CustomDump 1.7.3 and XCTestDynamicOverlay 1.13.1 are pinned at the graph root so compilers resolve the same transitive package identities. The strict resolution flags remain enabled.
+SwiftPM resolves the MCP SDK and test packages from the tracked Xcode workspace `Package.resolved`. Host builds use the root `Package.resolved`. Build and test scripts forbid automatic version changes. The app does not link SnapshotTesting or its test helpers. Network access is needed for tools and locked source packages on a fresh runner. CustomDump 1.7.3 and XCTestDynamicOverlay 1.13.1 are pinned at the graph root so compilers resolve the same transitive package identities. The strict resolution flags remain enabled.
 
 ## Validation and candidates
 

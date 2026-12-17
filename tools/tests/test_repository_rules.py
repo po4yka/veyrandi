@@ -232,18 +232,21 @@ def swiftlint_analyzer(root: Path) -> Finding:
 @rule("module-graph")
 def module_graph(root: Path) -> Finding:
     package = text(root, "Package.swift")
+    package = re.sub(r'\.product\(name: "(\w+)", package: "[^"]+"\)', r'"External\1"', package)
     targets = {}
     for name, rest in re.findall(r"\.(?:target|executableTarget)\(\s*name: \"(\w+)\"(.*?)\)\s*,\s*(?=\.|\])",
                                        package, re.DOTALL):
         deps = re.search(r"dependencies: \[([^\]]*)\]", rest)
-        targets[name] = set(re.findall(r"\"(\w+)\"", deps.group(1))) if deps else set()
+        targets[name] = set(re.findall(r'"(\w+)"', deps.group(1))) if deps else set()
     diagram = re.search(r"```mermaid\n(.*?)```", text(root, "docs/architecture/module-contracts.md"), re.DOTALL)
     edges: set[tuple[str, str]] = set()
     nodes: set[str] = set()
     for left, right in re.findall(r"(\w+)(?:\[[^\]]*\])?\s*-->\s*(\w+)", diagram.group(1) if diagram else ""):
         source, target = f"Veyrandi{left}", f"Veyrandi{right}"
         nodes.update(name for name in (source, target) if name in targets)
-        if source in targets and target in targets:
+        if source in targets and right.startswith("External"):
+            edges.add((source, right))
+        elif source in targets and target in targets:
             edges.add((source, target))
     expected = {(name, dep) for name, deps in targets.items() for dep in deps}
     findings = [f"docs/architecture/module-contracts.md: the diagram has no node for {name}. Add it with its "
