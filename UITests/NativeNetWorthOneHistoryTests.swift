@@ -48,6 +48,17 @@ final class NativeNetWorthOneHistoryTests: XCTestCase {
         attach(app, "Net worth snapshots", hierarchy: false)
     }
 
+    func testAHistoryWithNoComparableChangeShowsNoUnavailableChange() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        selectShellRoot(.capital, in: app)
+        assertNoEmptyChange(in: app, place: "Capital")
+        selectShellRoot(.overview, in: app)
+        let tile = app.buttons["native.overview.tile.netWorth"]
+        revealNativeOverview(tile, in: app)
+        tile.tap()
+        assertNoEmptyChange(in: app, place: "Net worth")
+    }
+
     func testAnOpenNetWorthPageFollowsAnEditOfTwoThousand() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         let tile = app.buttons["native.overview.tile.netWorth"]
@@ -65,6 +76,17 @@ final class NativeNetWorthOneHistoryTests: XCTestCase {
         let followed = pollUntil { figure.label.contains("9,881.50") }
         XCTAssertEqual(followed, .completed, "The open page follows the edit. Label: \(figure.label)")
         attach(app, "Net worth after an expense of 2,000", hierarchy: false)
+    }
+
+    private func assertNoEmptyChange(in app: XCUIApplication, place: String) {
+        let plot = app.shellElement("native.chart.netWorthHistory.plot")
+        XCTAssertTrue(plot.waitForExistence(timeout: shellTimeout), "\(place) draws the history.")
+        reveal(plot, in: app)
+        let readout = app.shellElement("native.chart.netWorthHistory.readout")
+        XCTAssertTrue(readout.exists, "\(place) keeps the dates of the history.")
+        XCTAssertFalse(readout.label.contains("Unavailable"), "\(place) shows no empty change: \(readout.label)")
+        XCTAssertFalse(readout.label.contains("Change"), "\(place) shows no change caption: \(readout.label)")
+        attach(app, "\(place) history with no change", hierarchy: false)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
