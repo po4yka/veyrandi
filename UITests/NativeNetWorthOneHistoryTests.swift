@@ -13,7 +13,10 @@ final class NativeNetWorthOneHistoryTests: XCTestCase {
         reveal(list, in: app)
         list.tap()
         let saved = app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd")
-        XCTAssertTrue(saved.firstMatch.waitForExistence(timeout: shellTimeout), "Show as list reaches the list.")
+        let reached = pollUntil { saved.firstMatch.exists && saved.firstMatch.isHittable }
+        XCTAssertEqual(reached, .completed, "Show as list brings the first snapshot onto the screen.")
+        let top = saved.firstMatch.label
+        XCTAssertTrue(top.contains("9,858.47"), "The newest snapshot is at the top of the list. Label: \(top)")
         XCTAssertTrue(shellTabButton(.capital, in: app).isSelected, "Show as list keeps the Capital tab.")
         var capitalLabels = Set(saved.allElementsBoundByIndex.map(\.label))
         for _ in 0..<4 {
