@@ -193,6 +193,7 @@ extension MacLedgerWindowTests {
         note.click()
         note.typeText("7219")
         window.buttons["saveEntry"].click()
+        window.staticTexts["Transactions"].firstMatch.click()
         let record = window.staticTexts["7219"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 8))
         record.click()

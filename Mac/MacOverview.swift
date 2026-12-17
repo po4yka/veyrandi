@@ -58,13 +58,17 @@ struct MacOverview: View {
         case .assets: return capital.assets.count > 1 && !empty
         case .liabilities: return !capital.liabilities.isEmpty && !empty
         case .goals: return snapshot.firstGoal != nil
-        case .insights: return !report.future
+        case .insights: return !report.future && (!empty || ledger.dashboard?.workInsight != nil)
         default: return true
         }
     }
 
     var body: some View {
         ScrollView {
+            ViewThatFits(in: .horizontal) {
+                pageTools.labelStyle(.titleAndIcon)
+                pageTools.labelStyle(.iconOnly)
+            }.padding([.horizontal, .top])
             MacOverviewBlocks(blocks: visible) { card($0) }.padding()
             if visible.isEmpty {
                 ContentUnavailableView("No visible blocks", systemImage: "rectangle.grid.2x2")
@@ -76,13 +80,6 @@ struct MacOverview: View {
             .task(id: report.request.today) {
                 guard ledger.isPersonalBook else { return }
                 await display.refresh(root: ledger.store?.root)
-            }
-            .toolbar {
-                Button("Trips", systemImage: "suitcase") { showingTrips = true }
-                    .disabled(hidden || ledger.dashboard == nil).accessibilityIdentifier("trips")
-                Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
-                    .disabled(!ledger.canSave || ledger.dashboard == nil)
-                    .accessibilityIdentifier("customizeOverview")
             }
             .focusedSceneValue(
                 \.macTrips, hidden || ledger.dashboard == nil || editing || showingTrips ? nil : $showingTrips
@@ -324,4 +321,17 @@ struct MacBlock<Content: View>: View {
 struct MacMoneyText: View {
     let money: Money
     var body: some View { LumenMoneyText(money: money, size: .row) }
+}
+
+extension MacOverview {
+    private var pageTools: some View {
+        HStack {
+            Spacer()
+            Button("Trips", systemImage: "suitcase") { showingTrips = true }
+                .help("Trips").disabled(hidden || ledger.dashboard == nil).accessibilityIdentifier("trips")
+            Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
+                .help("Customize Overview").disabled(!ledger.canSave || ledger.dashboard == nil)
+                .accessibilityIdentifier("customizeOverview")
+        }.fixedSize()
+    }
 }

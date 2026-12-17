@@ -20,6 +20,8 @@ struct MacWorkInsight: View {
             {
                 if let input = value.workInsight {
                     MacWorkResult(ledger: ledger, input: input, read: read, life: life, request: report.request)
+                } else {
+                    Text("No work hours set").foregroundStyle(.secondary)
                 }
                 Button(value.workInsight == nil ? "Set up" : "Edit") {
                     editing = true

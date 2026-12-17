@@ -102,3 +102,15 @@ struct MacTableCommands: ViewModifier {
             }
     }
 }
+
+extension MacTransaction {
+    static func formLimit(of event: LedgerEvent) -> LocalizedStringKey {
+        let capital: Set<ComponentPurpose> = [
+            .debtPrincipal, .interest, .assetPrincipal, .depositExposure, .depositReturn, .retainedDeposit,
+        ]
+        if event.components.contains(where: { capital.contains($0.purpose) }) {
+            return "Change this record in Capital, in the detail of its debt, investment or deposit."
+        }
+        return "This form cannot change a record with more than one part."
+    }
+}
