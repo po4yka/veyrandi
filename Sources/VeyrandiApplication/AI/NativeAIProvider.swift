@@ -20,6 +20,15 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
         }
     }
 
+    public var keyPage: URL? {
+        switch self {
+        case .openAI: URL(string: "https://platform.openai.com/api-keys")
+        case .anthropic: URL(string: "https://console.anthropic.com/settings/keys")
+        case .openRouter: URL(string: "https://openrouter.ai/settings/keys")
+        case .chatGPTPlan: nil
+        }
+    }
+
     public var countsTokens: Bool { self != .openRouter && self != .chatGPTPlan }
 
     public var name: String {

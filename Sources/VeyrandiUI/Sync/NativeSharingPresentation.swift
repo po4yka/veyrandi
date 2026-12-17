@@ -13,7 +13,7 @@
         var body: some View {
             if let session {
                 NavigationLink {
-                    NativeMembersSettings(session: session)
+                    NativeMembersSettings(session: session).settingsSheetClose()
                 } label: {
                     Text.shell("Members and sharing")
                 }

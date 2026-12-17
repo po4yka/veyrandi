@@ -19,7 +19,7 @@ enum NativeAnalysisFailureText {
         case .accessChanged: "Access to this book changed. Check again."
         case .staleReview, .invalidConsent: "Your records changed after the review. Review the question again."
         case .alreadyInProgress: "A question is already in progress. Wait for its answer."
-        case .unknownOutcome: "The result of the last question is not known. Open Analysis runs to see it."
+        case .unknownOutcome: "The result of the last question is not known. Open Analysis runs."
         default: "The question could not be answered. Try again."
         }
     }

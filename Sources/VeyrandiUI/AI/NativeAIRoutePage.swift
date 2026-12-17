@@ -106,6 +106,10 @@
             .autocorrectionDisabled()
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
+            if let page = provider.keyPage {
+                Link(destination: page) { Text.shell("Get a key from \(provider.name)") }
+                    .accessibilityIdentifier("native.ai.key.get")
+            }
             Text.shell("This key will be sent to \(provider.apiHost) for verification.")
                 .font(.footnote)
                 .accessibilityIdentifier("native.ai.key.destination")

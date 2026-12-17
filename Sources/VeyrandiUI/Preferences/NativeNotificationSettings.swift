@@ -16,6 +16,7 @@
                 if let session, let status = session.status {
                     controls(session, status: status)
                     Text.shell(LocalizedStringKey(status.authorization.labelKey))
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.settings.notificationAuthorization")
                     if let schedule = status.schedule.labelKey {
                         Text.shell(LocalizedStringKey(schedule))
@@ -53,21 +54,25 @@
             .onChange(of: session?.status?.preferences, initial: true) {
                 editor.receive(session?.status?.preferences)
             }
+            .onChange(of: editor.time) { applyEdit() }
+            .onChange(of: editor.zone) { applyEdit() }
         }
 
         @ViewBuilder private func actions(_ session: NativeNotificationSession, status: NativeNotificationStatus)
             -> some View
         {
             let request = status.authorization == .notDetermined
-            Button {
-                Task {
-                    if request { await session.requestPermission() } else { await session.load() }
+            if status.authorization != .denied {
+                Button {
+                    Task {
+                        if request { await session.requestPermission() } else { await session.load() }
+                    }
+                } label: {
+                    Text.shell(request ? "Allow notifications" : "Check permission")
                 }
-            } label: {
-                Text.shell(request ? "Allow notifications" : "Check permission")
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.settings.notificationPermission")
             }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.settings.notificationPermission")
             if status.schedule != .off {
                 Button {
                     Task { await session.reconcile() }
@@ -116,13 +121,11 @@
             .accessibilityIdentifier("native.settings.dailyLoggingTime")
             NativeTimeZoneLink(zone: $editor.zone)
                 .accessibilityIdentifier("native.settings.dailyLoggingZone")
-            Button {
-                apply(session, enabled: status.preferences.dailyLoggingEnabled)
-            } label: {
-                Text.shell("Save daily schedule")
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.settings.saveDailyLogging")
+        }
+
+        private func applyEdit() {
+            guard editor.initialized, editor.changed, let session, let status = session.status else { return }
+            apply(session, enabled: status.preferences.dailyLoggingEnabled)
         }
 
         private func pending(_ schedule: NativeDailyLoggingSchedule) -> some View {

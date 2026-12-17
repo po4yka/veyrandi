@@ -169,6 +169,23 @@
         }
       }
     },
+    "Example: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример: %@"
+          }
+        }
+      }
+    },
     "First income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -182,6 +199,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Get a key from %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key from %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить ключ у %@"
           }
         }
       }
@@ -386,6 +420,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ещё не использовано"
+          }
+        }
+      }
+    },
+    "Notifications are off in system settings, so these reminders cannot arrive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off in system settings, so these reminders cannot arrive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления выключены в настройках системы, поэтому эти напоминания не придут."
           }
         }
       }
@@ -610,6 +661,23 @@
         }
       }
     },
+    "Spaces on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
     "The answer did not match your records, so it is not shown. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -640,6 +708,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В ответе была сумма, которой нет в ваших записях, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The example book has no backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The example book has no backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У демонстрационной книги нет резервной копии."
           }
         }
       }
@@ -711,19 +796,19 @@
         }
       }
     },
-    "The result of the last question is not known. Open Analysis runs to see it." : {
+    "The result of the last question is not known. Open Analysis runs." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The result of the last question is not known. Open Analysis runs to see it."
+            "value" : "The result of the last question is not known. Open Analysis runs."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Результат последнего вопроса неизвестен. Откройте запуски анализа, чтобы его увидеть."
+            "value" : "Результат последнего вопроса неизвестен. Откройте «Запуски анализа»."
           }
         }
       }
@@ -25245,23 +25330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить параметры ввода. Выбранные значения сохранены в форме."
-          }
-        }
-      }
-    },
-    "Entry defaults saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entry defaults saved"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Параметры ввода сохранены"
           }
         }
       }
@@ -50388,23 +50456,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить сведения об активе"
-          }
-        }
-      }
-    },
-    "Save daily schedule" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save daily schedule"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранить ежедневное расписание"
           }
         }
       }

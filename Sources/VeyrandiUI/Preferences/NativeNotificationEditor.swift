@@ -19,4 +19,12 @@ public struct NativeNotificationEditor {
         acceptedZone = preferences.timeZoneID
         initialized = true
     }
+
+    public var changed: Bool { Self.clock(time) != Self.clock(acceptedTime) || zone != acceptedZone }
+
+    private static func clock(_ date: Date) -> DateComponents {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar.dateComponents([.hour, .minute], from: date)
+    }
 }

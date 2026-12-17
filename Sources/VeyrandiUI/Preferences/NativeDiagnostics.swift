@@ -14,7 +14,7 @@
         var body: some View {
             if let store {
                 NavigationLink {
-                    NativeDiagnosticsPage(store: store)
+                    NativeDiagnosticsPage(store: store).settingsSheetClose()
                 } label: {
                     LabeledContent {
                         Text.shell(enabled ? "On" : "Off").foregroundStyle(Lumen.secondaryInk)

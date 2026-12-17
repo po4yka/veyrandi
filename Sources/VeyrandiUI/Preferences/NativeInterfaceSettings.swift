@@ -33,8 +33,8 @@
                         .buttonStyle(.actionCapsule)
                         .disabled(session.isLoading || session.isSaving)
                     }
-                } header: {
-                    Text.shell("Language and region").foregroundStyle(Color.primary)
+                } footer: {
+                    Text.shell("Example: \(example)").accessibilityIdentifier("native.settings.interfaceExample")
                 }
             }
         }
@@ -123,6 +123,13 @@
                 Text(verbatim: regionName(code)).tag(Optional(code))
                     .accessibilityIdentifier("native.settings.region.\(code)")
             }
+        }
+
+        private var example: String {
+            let sample = Date(timeIntervalSinceReferenceDate: 820_411_200)
+            let style = Date.FormatStyle(date: .complete, time: .omitted, locale: locale, timeZone: .gmt)
+            let day = sample.formatted(style)
+            return day + " · " + 1234.5.formatted(.number.precision(.fractionLength(2)).locale(locale))
         }
 
         private func regionName(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }

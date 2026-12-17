@@ -301,11 +301,12 @@
     struct NativeSyncLink: View {
         @Environment(\.nativeSyncSession) private var session
         @Environment(\.nativeAutomaticBackupSession) private var backup
+        @Environment(\.nativeDataRestoreSession) private var restore
 
         var body: some View {
             if let session {
                 NavigationLink {
-                    NativeSyncSettings(session: session)
+                    NativeSyncSettings(session: session).settingsSheetClose()
                 } label: {
                     LabeledContent {
                         Text.shell(session.status.enabled ? "Turned on" : "Turned off").foregroundStyle(
@@ -315,10 +316,21 @@
                     }
                 }
                 .accessibilityIdentifier("native.settings.sync")
-            } else if let backup {
+            } else if backup != nil || restore != nil {
                 NavigationLink {
-                    List { NativeAutomaticBackupSection(session: backup) }
-                        .navigationTitle(Text.shell("Backup"))
+                    LumenForm {
+                        if let backup {
+                            NativeAutomaticBackupSection(session: backup)
+                        } else {
+                            Section {
+                                NativeDataRestoreLink()
+                            } footer: {
+                                Text.shell("The example book has no backup.")
+                            }
+                        }
+                    }
+                    .navigationTitle(Text.shell("Backup")).toolbarTitleDisplayMode(.inline)
+                    .settingsSheetClose()
                 } label: {
                     Text.shell("Backup")
                 }

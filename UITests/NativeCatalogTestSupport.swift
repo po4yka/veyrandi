@@ -26,6 +26,13 @@ extension XCTestCase {
         link.tap()
     }
 
+    func waitForAppliedSettingsChoice(_ identifier: String, in app: XCUIApplication) {
+        let control = app.shellElement(identifier)
+        let applied = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: control)
+        XCTAssertEqual(XCTWaiter.wait(for: [applied], timeout: shellTimeout), .completed, identifier)
+        XCTAssertFalse(app.activityIndicators.firstMatch.exists, "The choice is saved at once.")
+    }
+
     func returnToSettingsRoot(in app: XCUIApplication) {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))

@@ -365,15 +365,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(mode.isHittable)
         mode.tap(); app.buttons[value].tap()
-        let save = app.shellElement("native.settings.saveEntryDefaults")
-        for _ in 0..<4 {
-            if save.exists && save.isHittable { break }
-            app.swipeUp()
-        }
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
+        waitForAppliedSettingsChoice("native.settings.entryMode", in: app)
         app.buttons["shell.sheet.close"].tap()
     }
 
