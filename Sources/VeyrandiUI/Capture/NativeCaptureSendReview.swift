@@ -54,7 +54,7 @@
                 Text.shell("Not sent")
             }
             Section {
-                Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(envelope.payload) : envelope.payload)
+                Text(verbatim: hidden ? NativeRecordLine.masked(envelope.payload) : envelope.payload)
                     .font(.callout)
                     .textSelection(.enabled)
                     .accessibilityIdentifier("native.capture.send.payload")

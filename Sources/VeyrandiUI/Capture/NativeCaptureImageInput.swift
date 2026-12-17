@@ -64,7 +64,7 @@
                 }
                 .disabled(session.busy)
                 Button {
-                    photo = nil; item = nil; session.failure = nil
+                    photo = nil; item = nil; session.clearFailure()
                 } label: {
                     Text.shell("Choose another image")
                 }

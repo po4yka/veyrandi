@@ -118,7 +118,7 @@
         }
 
         private func line(_ record: NativeCaptureSavedRecord) -> String {
-            let name = hidden ? NativeCaptureVoiceInput.masked(record.name) : record.name
+            let name = hidden ? NativeRecordLine.masked(record.name) : record.name
             let amount = hidden ? "" : Localizer(locale: locale).money(record.amount)
             return [name, amount].filter { !$0.isEmpty }.joined(separator: " · ")
         }
@@ -138,11 +138,11 @@
             } description: {
                 VStack(spacing: 6) {
                     if session.savedRecordCount > 0 {
-                        ForEach(session.savedRecords.prefix(5)) { record in
+                        ForEach(session.firstSavedRecords(5)) { record in
                             Text(verbatim: line(record))
                         }
-                        if session.savedRecords.count > 5 {
-                            Text.shell("And \(session.savedRecords.count - 5) more")
+                        if session.savedRecordCount > 5 {
+                            Text.shell("And \(session.savedRecordCount - 5) more")
                         }
                         if session.savedPlanCount > 0 {
                             Text.shell("Saved \(session.savedPlanCount) planned payments")
