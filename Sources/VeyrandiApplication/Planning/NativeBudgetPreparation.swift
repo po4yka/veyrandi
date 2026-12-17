@@ -20,6 +20,17 @@ public struct NativeBudgetInput: Hashable, Sendable {
         cycle = .months(1); rollover = .none; envelopes = []
     }
 
+    public init(spaceID: SpaceID, monthOf today: FinancialDate) throws {
+        let last = today.year * 12 + today.month + 10
+        let year = last / 12, month = last % 12 + 1
+        guard
+            let end = (28...31).reversed().lazy.compactMap({ FinancialDate(checkedYear: year, month: month, day: $0) })
+                .first
+        else { throw DomainValidationError.outOfRange("budget month") }
+        self.init(
+            spaceID: spaceID, anchor: try FinancialDate(year: today.year, month: today.month, day: 1), horizonEnd: end)
+    }
+
     public var singleCycle: BudgetCycle { .days(max(1, anchor.days(to: horizonEnd) + 1)) }
 
     public var isSingleCycle: Bool { cycle == singleCycle }

@@ -7,13 +7,13 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
     func testEnglishBudgetDatesExposeLocalizedPurposeAndCompleteSelectedDate() async throws {
         try await assertDates(
             launching: ShellLaunch.english, locale: Locale(identifier: "en_US_POSIX"),
-            purposes: ["Anchor date", "Horizon end"])
+            purposes: ["Start date", "Repeat until"])
     }
 
     func testRussianBudgetDatesExposeLocalizedPurposeAndCompleteSelectedDate() async throws {
         try await assertDates(
             launching: ShellLaunch.russian, locale: Locale(identifier: "ru_RU"),
-            purposes: ["Дата начала отсчёта", "Конец периода планирования"])
+            purposes: ["Начало периода", "Повторять до"])
     }
 
     private func assertDates(launching arguments: [String], locale: Locale, purposes: [String]) async throws {
@@ -41,9 +41,11 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
         let anchor = try XCTUnwrap(dates.first), horizon = try XCTUnwrap(dates.last)
-        XCTAssertEqual(
-            calendar.dateComponents([.day], from: anchor, to: horizon).day, 365,
-            "Keep the original complete 365-day horizon without changing either selected date.")
+        XCTAssertEqual(calendar.component(.day, from: anchor), 1, "A new budget starts on the first day of the month.")
+        let end = try XCTUnwrap(
+            calendar.date(byAdding: DateComponents(month: 12, day: -1), to: anchor),
+            "The last day of the twelfth month must exist.")
+        XCTAssertEqual(horizon, end, "A new budget runs twelve whole months.")
         for (identifier, original) in zip(identifiers, originalValues) {
             let picker = app.shellElement(identifier)
             try reveal(picker, in: app)

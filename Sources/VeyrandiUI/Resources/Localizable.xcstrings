@@ -169,6 +169,23 @@
         }
       }
     },
+    "Money set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложено"
+          }
+        }
+      }
+    },
     "New repeating income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -288,6 +305,40 @@
         }
       }
     },
+    "No rate for %@. Add a rate to count this money." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rate for %@. Add a rate to count this money."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет курса для %@. Добавьте курс, чтобы учесть эти деньги."
+          }
+        }
+      }
+    },
+    "Not used yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не использовано"
+          }
+        }
+      }
+    },
     "Off by default and encrypted. The last 7 stay on this device. A File sync folder gets a copy." : {
       "localizations" : {
         "en" : {
@@ -351,6 +402,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланировано, не получено"
+          }
+        }
+      }
+    },
+    "Repeat until" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat until"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторять до"
           }
         }
       }
@@ -440,6 +508,40 @@
         }
       }
     },
+    "Set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить"
+          }
+        }
+      }
+    },
+    "Set aside %@, spent %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside %1$@, spent %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложено %1$@, потрачено %2$@"
+          }
+        }
+      }
+    },
     "Skip this income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -469,6 +571,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл в папке не обновлён. Откройте раздел «Синхронизация через файл»."
+          }
+        }
+      }
+    },
+    "The last period can end after this date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last period can end after this date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний период может закончиться после этой даты."
           }
         }
       }
@@ -18877,23 +18996,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сравнение с"
-          }
-        }
-      }
-    },
-    "Complete cycles may end after the selected horizon." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Complete cycles may end after the selected horizon."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Полные циклы могут заканчиваться после выбранного горизонта."
           }
         }
       }

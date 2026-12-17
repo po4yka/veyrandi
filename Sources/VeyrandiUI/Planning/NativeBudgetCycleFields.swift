@@ -18,29 +18,25 @@
             if repeats {
                 Picker(selection: $unit) {
                     ForEach(BudgetCycleUnit.allCases, id: \.self) { unit in
-                        Text.shell(LocalizedStringKey(unit.rawValue)).tag(unit)
+                        NativeBudgetCycleLabel(cycle: unit.cycle(interval)).tag(unit)
                     }
                 } label: {
-                    Text.shell("Cycle unit")
+                    Text.shell("Repeat every")
                 }
                 .accessibilityIdentifier("native.budget.cycle")
                 Stepper(value: $interval, in: 1...1000) {
-                    LabeledContent {
-                        Text(interval, format: .number).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Interval")
-                    }
+                    NativeBudgetCycleLabel(cycle: unit.cycle(interval)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityIdentifier("native.budget.interval")
             }
-            NativeBudgetDatePicker(title: repeats ? "Anchor date" : "Start date", selection: anchor, day: input.anchor)
+            NativeBudgetDatePicker(title: "Start date", selection: anchor, day: input.anchor)
                 .accessibilityIdentifier("native.budget.anchor")
             NativeBudgetDatePicker(
-                title: repeats ? "Horizon end" : "End date", selection: horizonEnd, day: input.horizonEnd
+                title: repeats ? "Repeat until" : "End date", selection: horizonEnd, day: input.horizonEnd
             )
             .accessibilityIdentifier("native.budget.horizon")
             if repeats {
-                Text.shell("Complete cycles may end after the selected horizon.")
+                Text.shell("The last period can end after this date.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }

@@ -85,8 +85,8 @@
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.budget.schedule")
-                date("Anchor date", plan.schedule.anchor)
-                date("Horizon end", plan.schedule.horizon.end)
+                date("Start date", plan.schedule.anchor)
+                date("Repeat until", plan.schedule.horizon.end)
                 Text.shell(rolloverTitle(plan.schedule.rollover.mode))
                 if plan.schedule.rollover.cap != nil {
                     amount("Rollover cap", plan.schedule.rollover.cap, valuedToday: true)

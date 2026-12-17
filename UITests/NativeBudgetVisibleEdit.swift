@@ -215,7 +215,7 @@ final class NativeBudgetVisibleEdit {
         let detail = app.collectionViews.matching(identifier: "native.budget.detail")
         guard detail.count == 1 else { return nil }
         var result: [String] = []
-        for label in ["Currency", "Limit", "Repeat every", "Anchor date", "Horizon end"] {
+        for label in ["Currency", "Limit", "Repeat every", "Start date", "Repeat until"] {
             let cells = detail.firstMatch.cells.containing(.staticText, identifier: label)
             guard cells.count == 1 else { return nil }
             let value = cells.firstMatch.staticTexts.allElementsBoundByIndex.map(\.label)
