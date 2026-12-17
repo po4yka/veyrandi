@@ -295,8 +295,8 @@
 
     extension NativeCaptureVoiceInput {
         private var live: AttributedString {
-            let finalPart = hidden ? Self.masked(recorder.finalText) : recorder.finalText
-            let volatilePart = hidden ? Self.masked(recorder.volatileText) : recorder.volatileText
+            let finalPart = hidden ? NativeRecordLine.masked(recorder.finalText) : recorder.finalText
+            let volatilePart = hidden ? NativeRecordLine.masked(recorder.volatileText) : recorder.volatileText
             var text = AttributedString(finalPart)
             var provisional = AttributedString(volatilePart)
             provisional.foregroundColor = Lumen.secondaryInk
@@ -311,10 +311,6 @@
                 text[start..<end].backgroundColor = Color(uiColor: .tertiarySystemFill)
             }
             return text
-        }
-
-        nonisolated static func masked(_ text: String) -> String {
-            String(text.map { $0.isNumber ? "•" : $0 })
         }
     }
 #endif
