@@ -45,7 +45,7 @@
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 NativeOverviewDateRange(period: trip.definition.dates).font(.subheadline)
-                    .foregroundStyle(framed ? AnyShapeStyle(.foreground) : AnyShapeStyle(Lumen.secondaryInk))
+                    .foregroundStyle(framed ? NativeContextCoverColor.pale.color(palette) : Lumen.secondaryInk)
                 Group {
                     switch phase {
                     case .upcoming(let days):

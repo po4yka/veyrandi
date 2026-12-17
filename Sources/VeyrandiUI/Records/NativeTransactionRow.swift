@@ -97,15 +97,20 @@
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }
 
+        private var amountFont: Font? {
+            markForm == .lead ? Lumen.figureFont(22, weight: .semibold, relativeTo: .title2) : nil
+        }
+
         @ViewBuilder private func amount(_ component: EventComponent) -> some View {
             if hidden {
-                Text(HeroFigure.parts(for: .hidden(component.amount.currency), locale: locale))
+                Text(HeroFigure.parts(for: .hidden(component.amount.currency), locale: locale)).font(amountFont)
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else {
                 let shown = signed(component)
                 let time = lifeText(component)
                 let money = Localizer(locale: locale).money(shown.value, signed: shown.signed)
                 Text(verbatim: time?.shown ?? money)
+                    .font(amountFont)
                     .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
                     .monospacedDigit()
                     .foregroundStyle(
@@ -206,6 +211,7 @@
 
     private struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
         @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .body) private var titleWidth = 110
 
         func makeBody(configuration: Configuration) -> some View {
             if textSize.isAccessibilitySize {
@@ -213,8 +219,9 @@
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        configuration.label.fixedSize(horizontal: true, vertical: true)
-                        Spacer(minLength: 8)
+                        configuration.label
+                            .frame(
+                                minWidth: titleWidth, idealWidth: titleWidth, maxWidth: .infinity, alignment: .leading)
                         configuration.content
                             .fixedSize(horizontal: true, vertical: true)
                     }
@@ -226,14 +233,7 @@
         private func stacked(_ configuration: Configuration) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 configuration.label
-                ViewThatFits(in: .horizontal) {
-                    configuration.content.fixedSize(horizontal: true, vertical: true)
-                    ScrollView(.horizontal) {
-                        configuration.content.fixedSize(horizontal: true, vertical: true)
-                    }
-                    .scrollIndicators(.visible)
-                    .accessibilityRepresentation { configuration.content }
-                }
+                configuration.content.fittedFigure()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -81,8 +81,6 @@
         var signed = false
         var estimated = false
         var time: (shown: String, spoken: String)?
-        @ScaledMetric(relativeTo: .body) private var bodyPointSize = 17
-        @ScaledMetric(relativeTo: .title) private var titlePointSize = 28
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -116,7 +114,7 @@
             .foregroundStyle(.primary)
             .monospacedDigit()
             .accessibilityLabel(Text(verbatim: spoken))
-            .lineLimit(1).minimumScaleFactor(prominent ? min(1, bodyPointSize / titlePointSize) : 1)
+            .fittedFigure()
         }
     }
 

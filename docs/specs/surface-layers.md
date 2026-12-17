@@ -9,6 +9,7 @@ paths:
   - Sources/VeyrandiUI/DesignSystem/LumenLight.swift
   - Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift
   - Sources/VeyrandiUI/DesignSystem/LumenOpticsRecipe.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenSheetGround.swift
 ---
 # surface-layers Specification
 
@@ -130,7 +131,7 @@ A pushed page SHALL show the neutral light behind its content, and its cards, fo
 
 ### Requirement: Sheet surfaces
 
-A sheet SHALL keep the system sheet background and SHALL show no light. Its form and list sections SHALL use the veil. A sheet SHALL have at most one Liquid Glass element: one primary action with the system glass button style, docked at the bottom. An edge bar in a sheet SHALL be that one action.
+A sheet SHALL keep the system sheet background and SHALL show no light. In dark appearance, a translucent layer of the page color MAY cover the ground of a sheet where its text needs the contrast. Its form and list sections SHALL use the veil. A sheet SHALL have at most one Liquid Glass element: one primary action with the system glass button style, docked at the bottom. An edge bar in a sheet SHALL be that one action.
 
 #### Scenario: Sheet with a form
 

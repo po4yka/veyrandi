@@ -146,25 +146,10 @@
             )
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
             if actions.category, writable {
-                Button {
-                    field = .category
-                } label: {
-                    HStack {
-                        LabeledContent {
-                            Group {
-                                if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
-                            }
-                            .foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text.shell("Category")
-                        }
-                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
-                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("native.transaction.category")
+                NativeRecordFieldRow(
+                    title: "Category", value: category, placeholder: "No category",
+                    identifier: "native.transaction.category"
+                ) { field = .category }
             } else if let category {
                 LabeledContent {
                     Text(verbatim: category).foregroundStyle(Lumen.secondaryInk)
@@ -234,25 +219,9 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.transaction.tags")
             } else if writable, tags != nil || catalogHasTags {
-                Button {
-                    field = .tags
-                } label: {
-                    HStack {
-                        LabeledContent {
-                            Group {
-                                if let tags { Text(verbatim: tags) } else { Text.shell("None") }
-                            }
-                            .foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text.shell("Tags")
-                        }
-                        Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
-                            .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("native.transaction.tags")
+                NativeRecordFieldRow(
+                    title: "Tags", value: tags, placeholder: "None", identifier: "native.transaction.tags"
+                ) { field = .tags }
             }
         }
     }

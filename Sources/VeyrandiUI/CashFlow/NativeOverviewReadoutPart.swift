@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeOverviewReadoutPart: View {
         let label: LocalizedStringKey
@@ -13,7 +14,6 @@
         @Environment(\.locale) var locale
         @Environment(\.nativePalette) var palette
         @Environment(\.dynamicTypeSize) var textSize
-        @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 24
 
         private var color: Color { positive ? OverviewColors(palette: palette).positive : .primary }
         var body: some View {
@@ -45,11 +45,7 @@
         var vertical: some View {
             VStack(alignment: .leading, spacing: 4) {
                 name
-                ViewThatFits(in: .horizontal) {
-                    value.fixedSize(horizontal: true, vertical: true)
-                    ScrollView(.horizontal) { value.fixedSize(horizontal: true, vertical: true) }
-                        .scrollIndicators(.hidden).frame(height: lineHeight)
-                }
+                value.fittedFigure()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

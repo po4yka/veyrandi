@@ -217,11 +217,7 @@
         private var tint: Color { Color(ShellTint.assetName(for: palette), bundle: .presentation) }
 
         private func figure(_ text: LumenMoneyText) -> some View {
-            ViewThatFits(in: .horizontal) {
-                text.fixedSize(horizontal: true, vertical: true)
-                ScrollView(.horizontal) { text.fixedSize(horizontal: true, vertical: true) }
-                    .scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
-            }
+            text.fittedFigure()
         }
 
         private var restingAverage: LumenMoneyText {

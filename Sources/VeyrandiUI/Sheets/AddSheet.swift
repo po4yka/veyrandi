@@ -174,6 +174,7 @@
             .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
+            .lumenSheetGround()
             .navigationTitle(Text.shell("Add"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {

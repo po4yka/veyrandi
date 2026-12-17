@@ -131,8 +131,8 @@
         private func checkSection(balance: Money, difference: Money) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: Localizer(locale: locale).money(balance)).monospacedDigit().foregroundStyle(
-                        Lumen.secondaryInk)
+                    Text(verbatim: Localizer(locale: locale).money(balance)).monospacedDigit()
+                        .fittedFigure().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Book balance")
                 }
@@ -140,7 +140,7 @@
                     BalanceComparison(matches: difference.isZero)
                     Text(verbatim: Localizer(locale: locale).money(difference, signed: !difference.isZero))
                         .font(Lumen.figureFont(26, weight: .semibold, relativeTo: .title2))
-                        .fixedSize(horizontal: false, vertical: true)
+                        .fittedFigure()
                         .accessibilityIdentifier("native.account.reconcile.difference")
                     Text.shell("Difference").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }

@@ -32,7 +32,7 @@
                 }
                 if !purchases.isEmpty, let remainder {
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(remainder))
+                        Text(verbatim: Localizer(locale: locale).money(remainder)).monospacedDigit().fittedFigure()
                     } label: {
                         Text.shell("For the original purchase")
                     }
