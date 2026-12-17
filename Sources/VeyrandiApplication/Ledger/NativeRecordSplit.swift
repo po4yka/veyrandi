@@ -85,8 +85,12 @@ public enum NativeRecordSplit {
                     $0.transfer?.id.rawValue.uuidString ?? "",
                 ]
             }
+        let refunds =
+            spending.count == parts.count
+            ? try NativeRefundResplit.events(after: corrected, before: event, in: book) : []
         return try NativeRecordCommand.correcting(
-            [corrected], intent: intent, book: book, deviceID: deviceID, operationID: operationID, at: instant)
+            [corrected] + refunds, intent: intent, book: book, deviceID: deviceID, operationID: operationID,
+            at: instant)
     }
 
     public static func undo(
@@ -108,8 +112,9 @@ public enum NativeRecordSplit {
             return true
         }
         let corrected = try NativeRecordCommand.event(event) { $0.with(classifications: original, tagLinks: links) }
+        let refunds = try NativeRefundResplit.events(after: corrected, before: event, in: book)
         return try NativeRecordCommand.correcting(
-            [corrected], intent: ["undo split", event.id.rawValue.uuidString], book: book, deviceID: deviceID,
+            [corrected] + refunds, intent: ["undo split", event.id.rawValue.uuidString], book: book, deviceID: deviceID,
             operationID: operationID, at: instant)
     }
 
