@@ -111,6 +111,11 @@ final class NativeCardSystemTests: XCTestCase {
         let rest = NSPredicate(format: "value BEGINSWITH %@", "Spent ")
         await fulfillment(of: [expectation(for: rest, evaluatedWith: reserve)], timeout: shellTimeout)
         XCTAssertEqual(figure.label, remaining)
+        let start = reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3))
+        let end = reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.3))
+        start.press(forDuration: 0.4, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(reserve.isHittable, "A scrub stays on the reserve.")
+        XCTAssertEqual(figure.label, remaining, "Release restores the current amount.")
     }
 
     func testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses() async throws {

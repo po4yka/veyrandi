@@ -60,47 +60,33 @@
 
     struct LumenHem: View {
         let snapshots: [LumenHemSnapshot?]
-        let first: Int
+        var first = 0
+        var recent = 0
         @Binding var selection: Int?
-        let hidden: Bool
-        let loops: Bool
-        @State private var range: (first: Int, from: Int?)
+        var hidden = false
+        var loops = true
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-        init(
-            snapshots: [LumenHemSnapshot?], first: Int = 0, selection: Binding<Int?>, hidden: Bool = false,
-            loops: Bool = true
-        ) {
-            self.snapshots = snapshots
-            self.first = first
-            _selection = selection
-            self.hidden = hidden
-            self.loops = loops
-            _range = State(initialValue: (first, nil))
-        }
-
         var body: some View {
-            KeyframeAnimator(initialValue: 1.0, trigger: range.first) { part in
-                LumenHemStage(
-                    snapshots: snapshots, first: range.first, from: range.from, part: reduceMotion ? 1 : part,
-                    selection: $selection, hidden: hidden, loops: loops)
-            } keyframes: { _ in
-                KeyframeTrack {
-                    MoveKeyframe(0)
-                    SpringKeyframe(
-                        1, duration: Motion.seconds(LumenHeroMotion.fill),
-                        spring: Motion.calmSpring(LumenHeroMotion.fill))
-                }
-            }
-            .onChange(of: first) { old, new in range = (new, old) }
+            LumenHemStage(
+                snapshots: snapshots, first: first, recent: recent, fraction: first == 0 ? 0 : 1,
+                selection: $selection, hidden: hidden, loops: loops
+            )
+            .animation(reduceMotion || hidden ? nil : Motion.settle(LumenHeroMotion.fill), value: first == 0)
         }
     }
 
-    private struct LumenHemStage: View {
+    private struct LumenHemStage: View, Animatable {
         let snapshots: [LumenHemSnapshot?]
         let first: Int
-        let from: Int?
-        let part: Double
+        let recent: Int
+        var fraction: Double
+
+        var animatableData: Double {
+            get { fraction }
+            set { fraction = newValue }
+        }
+
         @Binding var selection: Int?
         let hidden: Bool
         let loops: Bool
@@ -132,8 +118,9 @@
 
         var body: some View {
             let scene = LumenHemScene(
-                snapshots: snapshots, paint: paint, first: first, selection: shown, hidden: hidden, from: from,
-                part: part)
+                snapshots: snapshots, paint: paint, first: first, selection: shown, hidden: hidden,
+                from: first == 0 ? recent : 0,
+                part: reduceMotion || hidden ? 1 : (first == 0 ? 1 - fraction : fraction))
             let dim = contrast == .increased ? 0.6 : NativeChartStyle.dimOpacity + 0.1
             ZStack {
                 sheet(scene.resting).opacity(shown == nil ? 1 : dim)

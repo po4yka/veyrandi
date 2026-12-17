@@ -60,7 +60,14 @@
         let state: LumenSpectrumState
         let open: (Key) -> Void
         @State private var width = 350.0
-        @State private var focus: Int?
+        @State private var pressed: Key?
+        @GestureState private var scrubbed: Key?
+
+        private var focus: Int? {
+            guard state != .hidden, let key = scrubbed ?? pressed else { return nil }
+            return parts.firstIndex { $0.key == key }
+        }
+        @Environment(\.redactionReasons) private var redaction
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
@@ -70,8 +77,11 @@
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
         @ScaledMetric(relativeTo: .subheadline) private var row: CGFloat = 44
 
+        private var waiting: Bool { redaction.contains(.placeholder) }
+
         private var counts: [Int] {
-            switch state {
+            if waiting, state == .shares { return LumenSpectrumShares.hidden(groups: parts.count) }
+            return switch state {
             case .shares: LumenSpectrumShares.threads(parts.map(\.weight))
             case .hidden: textSize.isAccessibilitySize ? [] : LumenSpectrumShares.hidden(groups: parts.count)
             case .incomplete, .negative, .empty: []
@@ -106,19 +116,23 @@
                 width = $0
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.long), value: counts)
+            .animation(reduceMotion || waiting || state != .shares ? nil : Motion.settle(Motion.long), value: counts)
+            .id(state)
             .nativeScrubHaptic(focus)
-            .onChange(of: state) { focus = nil }
+            .onChange(of: state) { pressed = nil }
+            .onChange(of: parts.map(\.key)) { pressed = nil }
         }
 
         private func fan(_ layout: LumenSpectrumLayout) -> some View {
             let vector = LumenSpectrumFigure.vector(layout: layout)
             return ZStack(alignment: .topLeading) {
                 LumenSpectrumFan(
-                    vector: vector, rest: vector, layout: layout, colors: parts.map(\.color), kit: kit, state: state,
-                    focus: focus
+                    vector: vector, rest: vector, layout: layout, colors: parts.map(\.color), kit: kit,
+                    state: waiting ? .hidden : state, focus: waiting ? nil : focus
                 )
-                .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: vector)
+                .animation(
+                    reduceMotion || waiting || state != .shares ? nil : Motion.settle(Motion.long), value: vector
+                )
                 .environment(\.layoutDirection, .leftToRight)
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .accessibilityHidden(true)
@@ -142,14 +156,12 @@
         private func scrub(_ layout: LumenSpectrumLayout) -> some Gesture {
             LongPressGesture(minimumDuration: 0.25)
                 .sequenced(before: DragGesture(minimumDistance: 0))
-                .onChanged { value in
+                .updating($scrubbed) { value, key, _ in
                     guard state == .shares, !ranked, case .second(true, let drag?) = value,
-                        let group = layout.shown.first(where: { layout.band($0).contains(drag.location.y) }),
-                        group != focus
+                        let group = layout.shown.first(where: { layout.band($0).contains(drag.location.y) })
                     else { return }
-                    focus = group
+                    key = parts[group].key
                 }
-                .onEnded { _ in focus = nil }
         }
 
         private func labels(_ layout: LumenSpectrumLayout) -> some View {
@@ -191,7 +203,7 @@
             } label: {
                 label().contentShape(.rect)
             }
-            .buttonStyle(LumenSpectrumPress { focus = $0 ? index : nil })
+            .buttonStyle(LumenSpectrumPress { pressed = $0 ? part.key : nil })
             .accessibilityLabel(Text(verbatim: part.name))
             .accessibilityValue(Text(verbatim: part.spoken))
             .accessibilityIdentifier("lumen.spectrum.group.\(index)")

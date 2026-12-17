@@ -20,14 +20,18 @@
         func body(content: Content) -> some View {
             let large = textSize.isAccessibilitySize
             let moves = !reduceMotion && !large
-            content.scrollTransition(.interactive, axis: .vertical) { view, phase in
-                let leaving = phase == .topLeading ? -phase.value : 0
+            content.visualEffect { view, geometry in
+                let edge = geometry.bounds(of: .scrollView(axis: .vertical))?.minY ?? 0
+                let progress = edge / max(geometry.size.height, 1)
+                let leaving = Motion.phase(progress)
+                let fade = Motion.phase(progress, in: 0.12...1)
+                let soften = Motion.phase(progress, in: 0.35...1)
                 return
                     view
-                    .opacity(large ? 1 : 1 - LumenHeroMotion.handOffFade * leaving)
+                    .opacity(large ? 1 : 1 - LumenHeroMotion.handOffFade * fade)
                     .scaleEffect(moves ? 1 - LumenHeroMotion.handOffShrink * leaving : 1, anchor: .bottom)
                     .offset(y: moves ? LumenHeroMotion.handOff * leaving : 0)
-                    .blur(radius: moves ? LumenHeroMotion.handOffBlur * leaving : 0)
+                    .blur(radius: moves ? LumenHeroMotion.handOffBlur * soften : 0)
             }
         }
     }
@@ -49,6 +53,14 @@
     }
 
     extension View {
+        func lumenPending(_ waiting: Bool, mask: Bool = true) -> some View {
+            self
+                .redacted(reason: waiting && mask ? .placeholder : [])
+                .disabled(waiting)
+                .allowsHitTesting(!waiting)
+                .accessibilityHidden(waiting)
+        }
+
         func lumenHeroHandOff() -> some View {
             modifier(LumenHeroHandOff())
         }

@@ -175,6 +175,23 @@ struct LumenHemMathTests {
         }
     }
 
+    @Test("A reversal keeps the position and height of each snapshot")
+    func reverseRange() {
+        let whole = Self.layout(Self.growth)
+        var recent = whole
+        recent.first = 9
+        for fraction in [0.1, 0.3, 0.5, 0.9] {
+            var forward = recent
+            var reverse = whole
+            forward.held = whole.rest.mixed(with: recent.rest, by: fraction)
+            reverse.held = recent.rest.mixed(with: whole.rest, by: 1 - fraction)
+            for (index, item) in Self.growth.enumerated() {
+                #expect(Self.near(forward.place(index), reverse.place(index)))
+                #expect(Self.near(forward.level(item.net), reverse.level(item.net)))
+            }
+        }
+    }
+
     @Test("The light goes one time from the oldest snapshot to the newest and then rests")
     func light() {
         let turns = stride(from: 0.0, through: 20, by: 0.1).map(LumenHemLight.turn)

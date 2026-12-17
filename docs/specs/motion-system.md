@@ -1,6 +1,20 @@
 ---
 paths:
   - Sources/VeyrandiUI/Motion
+  - Sources/VeyrandiUI/DesignSystem/LumenHeroMotion.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenSurface.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenReserveMark.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift
+  - Sources/VeyrandiUI/CashFlow/NativeOverviewCashFlow.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetLeadCard.swift
+  - Sources/VeyrandiUI/Analytics/NativeAnalyticsLead.swift
+  - Sources/VeyrandiUI/ReportSummary/NativeAnalyticsSession.swift
+  - Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift
+  - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
+  - Sources/VeyrandiUI/Destinations/TransactionsRoot.swift
+  - Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift
+  - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
   - Sources/VeyrandiPresentation/LumenLight.metal
@@ -28,6 +42,52 @@ VeyrandiUI SHALL hold the DESIGN.md section 10 motion tokens in one namespace, a
 
 - **WHEN** the Overview daily chart reveals its columns, the Cash flow block changes mode, or the Difference card shows amounts after hidden mode
 - **THEN** the animation reads a duration and a curve from the namespace and no view holds its own literal duration
+
+### Requirement: Continuous input and local updates
+
+A custom scroll effect SHALL use the current position in its own viewport. A change to one plot SHALL keep its controls in place. The interface SHALL keep financial state independent of the animation.
+
+#### Scenario: Reverse a scroll
+
+- **WHEN** a person scrolls a lead out of view and returns to the same offset
+- **THEN** the lead has the same position, scale, opacity and blur as before at that offset
+- **AND** a card stops its entrance as soon as the scroll stops
+- **AND** Reduce Motion removes displacement, scale and blur from both effects
+
+#### Scenario: Change the Overview mode
+
+- **WHEN** the person changes between Over time and Flow
+- **THEN** the chart crossfades and the frame settles without a new entrance of the picker or the summary
+
+#### Scenario: Filter the record list or save an edit
+
+- **WHEN** a filter or a local save changes the records in the same book
+- **THEN** compatible rows keep their identity while the new result loads and placeholders accept no actions
+- **AND** a day filter keeps its old position and dated rows of the same revision until the filter and rows change together, with the summary masked and actions disabled while waiting
+- **AND** no message about an empty result appears until the current query returns
+- **AND** only the current result is available for export
+- **AND** a change to another book or to hidden amounts discards the previous layout
+
+#### Scenario: Return from a record moved to Trash
+
+- **WHEN** the person confirms the move and the save succeeds
+- **THEN** the departing page keeps the same record during dismissal with all actions disabled
+- **AND** the list reflects the save and a subsequent undo
+- **AND** opening an unavailable record still shows the unavailable state
+
+#### Scenario: Move across the reserve
+
+- **WHEN** a person holds the budget mark and drags across days
+- **THEN** the cut, dot and readout follow each day directly
+- **AND** release or cancellation clears the temporary selection without opening detail
+- **AND** the budget name still opens the budget
+
+#### Scenario: Change the Analytics period twice
+
+- **WHEN** a new period needs a calculation with the same book, day, currency, rates and history choice
+- **THEN** the lead keeps a disabled placeholder with neutral threads of equal weight and the previous report is unavailable for actions
+- **AND** the latest valid result updates the spectrum and a late result cannot replace it
+- **AND** on failure the error replaces the placeholder
 
 ### Requirement: Native shader effects
 The native app SHALL use a frost reveal when amounts are shown or the app unlocks, an ink bleed when a budget goes over, a scrub lens under the finger on charts, and a scan sweep while a document is read. With Reduce Motion, frost, ink, and lens SHALL NOT play and the sweep SHALL be still. An effect SHALL NOT change layout.

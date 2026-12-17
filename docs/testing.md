@@ -403,6 +403,10 @@ axe settings set --udid "$VEYRANDI_SIMULATOR_ID" --text-size accessibility-large
 axe screenshot --udid "$VEYRANDI_SIMULATOR_ID" --output .local-output/axe/state.png
 ```
 
+For custom motion, follow the [frame review](../.agents/skills/ios-motion-review/references/review-method.md#frame-review)
+on both Simulator sizes at each iteration. Keep videos and frame sheets in
+`.local-output/`. Use synthetic books only.
+
 Use only the dedicated Simulator, and do not run `axe agent`, which sends the
 screen to external model services. Run `axe remote` only on the user's explicit
 request: it streams the Simulator to the user's device and can use an external

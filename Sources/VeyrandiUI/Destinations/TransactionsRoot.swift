@@ -18,6 +18,7 @@
         var besideRecordPane = false
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var filtersPresented = false
         @State private var importPresented = false
         @State var reviewingSelection = false
@@ -28,16 +29,6 @@
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
         @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?
-
-        struct ResultsKey: Equatable, Sendable {
-            let query: NativeTransactionQuery
-            let spaceID: SpaceID
-            let generation: Revision
-            let locale: Locale
-            let hidden: Bool
-            let today: FinancialDate
-            let lifeTime: NativeLifeTime?
-        }
 
         struct DraftsKey: Hashable {
             let spaceID: SpaceID
@@ -70,6 +61,8 @@
 
         private var records: some View {
             @Bindable var shell = shell
+            let previous = previousDayQuery
+            let tokens = previous.map { Binding.constant($0) } ?? $shell.transactions.query
             return List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(
                     isSearchPresented: isSearchPresented,
@@ -86,12 +79,14 @@
                         if isSearchPresented {
                             searchFilters
                         }
-                        if query != NativeTransactionQuery(), let book = ledger.book {
+                        if tokens.wrappedValue != NativeTransactionQuery(), let book = ledger.book {
                             NativeTransactionFilterTokens(
-                                query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
+                                query: tokens, book: book, openFilters: { filtersPresented = true },
                                 openCalendar: {
                                     shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
-                                }, today: ledger.financialDay(referenceDate))
+                                }, today: ledger.financialDay(referenceDate)
+                            )
+                            .lumenPending(previous != nil, mask: false)
                         }
                     }
                     if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }
@@ -151,7 +146,9 @@
                     shell.transactions.firstRecord = nil
                     return
                 }
-                shell.transactions.firstRecord = nil
+                if pendingResults == nil || memo?.key.generation != key.generation {
+                    shell.transactions.firstRecord = nil
+                }
                 if !key.query.text.isEmpty {
                     try? await Task.sleep(for: .milliseconds(150))
                 }
@@ -159,7 +156,10 @@
                     book: book, locale: key.locale, hidden: key.hidden, today: key.today,
                     lifeTime: key.lifeTime.map { .init(time: $0, refunds: ledger.lifeTimeRefunds) })
                 guard !Task.isCancelled, resultsKey == key else { return }
-                memo = (key, results)
+                let continues = memo?.key.canBridge(to: key, saved: ledger.justSaved) == true
+                withAnimation(continues && !reduceMotion ? Motion.settle(Motion.short) : nil) {
+                    memo = (key, results)
+                }
                 shell.transactions.firstRecord = key.query.firstRecord(in: results)
             }
             .task(id: dayLineKey) { await loadDayLine() }
@@ -206,6 +206,41 @@
                     guard !selecting, let id else { return }
                     shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
                 })
+        }
+
+    }
+
+    extension TransactionsRoot {
+        struct ResultsKey: Equatable, Sendable {
+            let query: NativeTransactionQuery
+            let spaceID: SpaceID
+            let generation: Revision
+            let locale: Locale
+            let hidden: Bool
+            let today: FinancialDate
+            let lifeTime: NativeLifeTime?
+
+            func canBridge(to next: Self, saved: Bool) -> Bool {
+                guard spaceID == next.spaceID, locale == next.locale, hidden == next.hidden,
+                    today == next.today, lifeTime == next.lifeTime, query.state == next.query.state,
+                    query.text.isEmpty, next.query.text.isEmpty
+                else { return false }
+                return generation == next.generation || (saved && query == next.query)
+            }
+        }
+
+        var previousDayQuery: NativeTransactionQuery? {
+            guard let prior = memo?.key, prior.query.day != query.day, pendingResults != nil else { return nil }
+            var previous = query
+            previous.day = prior.query.day
+            return previous.scoped(to: month, searching: isSearchPresented) == prior.query ? previous : nil
+        }
+
+        var pendingResults: NativeTransactionResults? {
+            guard let memo, let key = resultsKey, memo.key != key,
+                memo.key.canBridge(to: key, saved: ledger.justSaved)
+            else { return nil }
+            return memo.results
         }
 
         var shownResults: NativeTransactionResults? {

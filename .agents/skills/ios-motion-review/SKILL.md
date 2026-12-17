@@ -16,6 +16,15 @@ motion, use its subtract section. Use the shared
 [vocabulary](../ios-motion-design/references/vocabulary.md) when a motion term
 needs a precise meaning.
 
+## Check each iteration on both sizes
+
+Use the [frame review](references/review-method.md#frame-review) for every
+change to custom motion. Record an iPhone and an iPad Simulator. Include the
+forward and return paths, an interruption and the reduced path. Record the
+revision, device, route, input, and frame numbers that support each observation.
+A missed tap or a recording that stops before the last frame leaves a gap.
+Repeat that path after a correction and keep the earlier evidence separate.
+
 ## Assess the transition
 
 Identify the trigger, native behavior, state owner, animated properties, final
