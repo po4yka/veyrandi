@@ -136,6 +136,38 @@ struct FundingAcceptanceOtherCurrencyTests {
         }
     }
 
+    @Test func aProposalCountsOnlyTheBudgetCurrencyWhenAnotherHasNoRate() throws {
+        var book = try Book(purpose: .envelope)
+        book.records.targets.append(
+            try FundingTarget(
+                metadata: RecordMetadata(spaceID: book.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                name: "Second", definition: FundingDefinition(purpose: .envelope)))
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        let first = try book.request("50")
+        let second = try book.request("250", second: true)
+        let plan = try FundingEngine.propose(run: run, requests: [first, second], currentReadBasis: book.basis)
+        let firstProposal = try #require(plan.proposals.first { $0.request == first })
+        let secondProposal = try #require(plan.proposals.first { $0.request == second })
+        #expect(firstProposal.suggested == (try Money("50", currency: .eur)))
+        #expect(secondProposal.suggested == (try Money("0", currency: .eur)))
+        #expect(secondProposal.shortage == (try Money("50", currency: .eur)))
+    }
+
+    @Test func aProposalStillNeedsTheRateOfItsOwnCurrencyAndNoDebtWithoutARate() throws {
+        var book = try Book(purpose: .envelope)
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.propose(run: run, requests: [book.request("10", .usd)], currentReadBasis: book.basis)
+        }
+        let dollars = try #require(book.records.units.last)
+        book.records.balances[ScopedReference(spaceID: book.basis.spaceID, id: dollars.id)] = .anchored(
+            try Money("-300", currency: .usd))
+        let owing = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.propose(run: owing, requests: [book.request("50")], currentReadBasis: book.basis)
+        }
+    }
+
     private struct Book {
         let basis: CalculationReadBasis
         var records: FundingRecords
@@ -157,6 +189,13 @@ struct FundingAcceptanceOtherCurrencyTests {
             records.units.append(unit)
             records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
                 try Money("1000", currency: .usd))
+        }
+
+        func request(_ amount: String, _ currency: Currency = .eur, second: Bool = false) throws -> FundingRequest {
+            let target = try #require(second ? records.targets.last : records.targets.first)
+            return try FundingRequest(
+                target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+                money: Money(amount, currency: currency))
         }
 
         func setAside(_ amount: String, _ currency: Currency) throws -> FundingMutation {
