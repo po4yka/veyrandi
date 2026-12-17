@@ -16,12 +16,17 @@ Tell a person on iPhone and iPad how much is left in each budget, or by how much
 ## Requirements
 
 ### Requirement: A new budget starts with the calendar month
-A new budget SHALL start on the first day of the current month, repeat each month and end on the last day of the eleventh month after it. Its spent figure SHALL then count the same records as the month on Overview. The form SHALL use the words Start date, Repeat every and Repeat until.
+A new budget, from Planning or from Overview, SHALL start on the first day of the current month, repeat each month and end on the last day of the eleventh month after it. Its spent figure SHALL then count the same records as the month on Overview. The form SHALL use the words Start date, Repeat every and Repeat until.
 
 #### Scenario: New budget in the middle of a month
 - **WHEN** a person makes a new budget on 17 December 2026
 - **THEN** it starts on 1 December 2026, repeats every month and repeats until 30 November 2027
 - Test: `NativeBudgetNewMonthTests.aNewBudgetStartsOnTheFirstDayOfTheMonthAndRunsTwelveWholeMonths`
+
+#### Scenario: New budget from Overview
+- **WHEN** a person makes a budget with New budget in the budget block of Overview
+- **THEN** its start date is the first day of the month and it repeats until the last day of the twelfth month
+- Test: `NativeBudgetDateAccessibilityTests.testBudgetFromOverviewStartsWithTheMonth`
 
 #### Scenario: Spent equals the expense of the month
 - **WHEN** a monthly budget has expenses of 40.10 and 55.90 in September and others in August and October
