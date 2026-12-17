@@ -138,7 +138,7 @@
                     ) {
                         let value = position { $0.noncashID == item.id }
                         NativePositionRow(
-                            name: hidden ? Localizer(locale: locale)("Account") : item.definition.name,
+                            name: NativeNameMask.name(item.definition.name, hidden: hidden),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
                             showsShare: direction == .asset, percent: value?.compactPercent,
                             caption: item.archivedOn == nil ? nil : Localizer(locale: locale)("Archived"))
@@ -164,7 +164,7 @@
                     ) {
                         let value = position { $0.debtID == plan.debt.id }
                         NativePositionRow(
-                            name: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name,
+                            name: NativeNameMask.name(plan.debt.definition.name, hidden: hidden),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
                             caption: debtTimelines[plan.debt.id].flatMap(nextPayment),
                             time: value?.amount.flatMap {

@@ -3,9 +3,10 @@ import XCTest
 
 @MainActor
 final class ShellSheetTests: XCTestCase {
-    private static let englishFooter = "Hides amounts across the app. The setting resets when the app restarts."
+    private static let englishFooter =
+        "Hides amounts and the digits in names. The setting stays after the app restarts."
     private static let russianFooter =
-        "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
+        "Скрывает суммы и цифры в названиях. Настройка сохраняется после перезапуска приложения."
 
     func testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)

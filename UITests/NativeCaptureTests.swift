@@ -54,7 +54,7 @@ extension NativeEntryTests {
         let account = app.shellElement("native.capture.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
-        app.buttons["Account 1 · EUR"].tap()
+        app.buttons["Entry source · EUR"].tap()
         XCTAssertEqual(app.buttons["native.capture.save"].value as? String, "Selected 2 of 2")
         let card = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.capture.card."))
             .firstMatch
@@ -99,7 +99,7 @@ extension NativeEntryTests {
         capture(app, name: "Native Capture saved EN")
     }
 
-    func testHiddenCaptureUsesTheChosenOrdinalAndKeepsTheUnrecognizedPassage() async {
+    func testHiddenCaptureUsesTheChosenAccountAndKeepsTheUnrecognizedPassage() async {
         let book = NativeTestBook.entrySource.account("Salary EUR900 more", opening: "100")
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString], book: book)
         let hide = openShellMoreMenu(root: .overview, in: app)
@@ -116,15 +116,14 @@ extension NativeEntryTests {
         let account = app.shellElement("native.capture.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
-        let second = app.buttons["Account 2 · EUR"]
+        let second = app.buttons["Salary EUR••• more · EUR"]
         XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["Account 1 · EUR"].exists)
-        XCTAssertFalse(app.buttons["Entry source · EUR"].exists)
+        XCTAssertTrue(app.buttons["Entry source · EUR"].exists)
         XCTAssertFalse(app.buttons["Salary EUR900 more · EUR"].exists)
         second.tap()
         let choice = account.label + " " + (account.value as? String ?? "")
-        XCTAssertTrue(choice.contains("Account 2 · EUR"))
-        XCTAssertFalse(choice.contains("Salary"))
+        XCTAssertTrue(choice.contains("Salary EUR••• more · EUR"))
+        XCTAssertFalse(choice.contains("900"))
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.shellElement("native.capture.saved.partial").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["the parking thing"].exists)

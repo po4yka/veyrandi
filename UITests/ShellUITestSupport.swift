@@ -368,7 +368,9 @@ extension XCTestCase {
         ShellLazyRows.lastAbove = [:]
         let bundleIdentifier = "dev.po4yka.veyrandi"
         let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
-        app.launchArguments = arguments + ["-native-test-no-animation"]
+        let shown: [String] = ["-dev.po4yka.veyrandi.privacy.amountsHidden", "NO"]
+        let shared: [String] = arguments.contains("-native-test-store") ? [] : shown
+        app.launchArguments = arguments + ["-native-test-no-animation"] + shared
         app.launch()
         addTeardownBlock { app.terminate() }
         waitForFullScreenWindow(of: app)

@@ -202,7 +202,7 @@
                 Toggle(isOn: hidden) { Text.shell("Hide amounts") }
                     .accessibilityIdentifier("shell.settings.amounts")
             } footer: {
-                Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
+                Text.shell("Hides amounts and the digits in names. The setting stays after the app restarts.")
                     .foregroundStyle(Lumen.secondaryInk)
             }
         }

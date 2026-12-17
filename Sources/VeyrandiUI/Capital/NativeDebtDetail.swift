@@ -159,7 +159,7 @@
 
         private func summary(_ source: DebtPlan) -> some View {
             Section {
-                Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : source.debt.definition.name)
+                Text(verbatim: NativeNameMask.name(source.debt.definition.name, hidden: hidden))
                 NativeDebtAmountRow(
                     "Remaining principal", exact: position?.principal, id: "native.debt.remaining", on: today)
                 optional("Accrued interest", position?.interest, id: "native.debt.interest", as: .cost)

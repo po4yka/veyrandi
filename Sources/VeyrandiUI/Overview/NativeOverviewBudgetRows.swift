@@ -10,7 +10,6 @@
         let today: FinancialDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
         @State private var bars: NativeBudgetBars = [:]
 
         var body: some View {
@@ -28,7 +27,7 @@
         }
 
         @ViewBuilder private func label(_ budget: NativeOverviewBudget) -> some View {
-            let name = hidden ? Localizer(locale: locale)("Budget") : budget.name
+            let name = NativeNameMask.name(budget.name, hidden: hidden)
             if let shares = bars[budget.id] {
                 NativeBudgetRowLabel(name: name, shares: shares)
             } else {

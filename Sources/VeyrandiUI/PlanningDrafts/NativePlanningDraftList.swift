@@ -17,7 +17,7 @@
                     Button {
                         onOpen(value)
                     } label: {
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Planning draft") : name(value))
+                        Text(verbatim: NativeNameMask.name(name(value), hidden: hidden))
                     }
                     .accessibilityIdentifier("native.planning.draft.\(value.id.uuidString)")
                 }

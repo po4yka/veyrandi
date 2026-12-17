@@ -37,8 +37,10 @@
         private var linkedAccountName: String {
             let text = Localizer(locale: locale)
             guard let linked = source.position.account else { return text("Not linked to an account") }
-            if hidden { return text("Account") }
-            return ledger.book?.accounts.first { $0.id == linked.id }?.name ?? text("Unavailable")
+            guard let name = ledger.book?.accounts.first(where: { $0.id == linked.id })?.name else {
+                return text("Unavailable")
+            }
+            return NativeNameMask.name(name, hidden: hidden)
         }
 
         private func save(_ included: Bool) async {

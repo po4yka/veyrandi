@@ -680,7 +680,7 @@ private extension ShellAccessibilityTests {
         let headers = form.cells.containing(.staticText, identifier: "native.settings.scope.space")
         let rows = form.buttons.matching(identifier: "native.settings.payees")
         let toggles = form.switches.matching(identifier: "shell.settings.amounts")
-        let footer = "Hides amounts across the app. The setting resets when the app restarts."
+        let footer = "Hides amounts and the digits in names. The setting stays after the app restarts."
         let footers = form.staticTexts.matching(identifier: footer)
         let application = String(app.debugDescription.prefix { $0 != "\n" })
         guard forms.count == 1, bars.count == 1, closes.count == 1, windows.count == 1,

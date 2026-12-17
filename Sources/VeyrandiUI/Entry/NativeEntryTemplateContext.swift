@@ -17,7 +17,7 @@
             if let currency {
                 Section {
                     if let template = entry.draft?.namedTemplate {
-                        if hidden { Text.shell("Template") } else { Text(verbatim: template.name) }
+                        Text(verbatim: NativeNameMask.name(template.name, hidden: hidden))
                     }
                     LabeledContent {
                         Text(verbatim: currency.code).foregroundStyle(Color.primary)

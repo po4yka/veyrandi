@@ -27,10 +27,10 @@ public struct NativeAcceptedSpaceLabel: Hashable, Sendable {
     public func name(hidden: Bool, locale: Locale) -> String {
         let localizer = Localizer(locale: locale)
         if isPersonal { return localizer("Personal") }
-        return hidden ? localizer("Local space \(ordinal)") : originalName
+        return NativeNameMask.name(originalName, hidden: hidden)
     }
 
     public func monogram(hidden: Bool, locale: Locale) -> String {
-        hidden && !isPersonal ? String(ordinal) : String(name(hidden: hidden, locale: locale).prefix(1))
+        String(name(hidden: hidden, locale: locale).prefix(1))
     }
 }

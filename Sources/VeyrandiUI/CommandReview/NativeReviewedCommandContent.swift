@@ -22,7 +22,7 @@
 
         func debt(_ value: DebtPlan) -> some View {
             Group {
-                Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : value.debt.definition.name)
+                Text(verbatim: NativeNameMask.name(value.debt.definition.name, hidden: hidden))
                 money(value.debt.definition.principal)
             }
         }
