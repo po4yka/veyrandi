@@ -64,7 +64,8 @@ enum NativeOverviewCapitalSources {
                 route: .debt(plan.debt.id), signed: signed,
                 assumedLiability: liability, signKnown: sourceSigned != nil,
                 isConverted: plan.debt.definition.principal.currency != query.reportingCurrency,
-                gap: sourceSigned != nil && signed == nil ? .rate : nil), signed
+                gap: sourceSigned != nil && signed == nil ? .rate : nil,
+                currency: plan.debt.definition.principal.currency), signed
         )
     }
 
@@ -97,7 +98,7 @@ enum NativeOverviewCapitalSources {
                     id: "unit:\(unit.id.rawValue)", name: account.name, route: .account(unit.id),
                     signed: signed, assumedLiability: liability, signKnown: signKnown,
                     isConverted: unit.currency != context.reportingCurrency,
-                    gap: signed == nil ? (signKnown ? .rate : .notOpened) : nil)
+                    gap: signed == nil ? (signKnown ? .rate : .notOpened) : nil, currency: unit.currency)
             }
     }
 
@@ -125,9 +126,9 @@ enum NativeOverviewCapitalSources {
                     units: read.ledger.units),
                 context: context, currentBasis: read.basis)
             var value: ExactQuantity?
-            var converted = false
             var name = asset.asset.definition.name
             var gap: NativeOverviewPosition.Gap?
+            var currency: Currency?
             if let position = holding.value {
                 let asset = position.pricedAsset(source: asset, assets: read.ledger.capital.assets)
                 name = asset.asset.definition.name
@@ -144,14 +145,14 @@ enum NativeOverviewCapitalSources {
                     context: context, currentBasis: read.basis)
                 value = valuation.value?.reportingValue
                 if value == nil { gap = valuation.value == nil ? .price : .rate }
-                if let result = valuation.value, case .money(let originalCurrency) = result.originalValue.unit {
-                    converted = originalCurrency != context.reportingCurrency
-                }
+                currency = valuation.value?.originalValue.unit.moneyCurrency
             }
             rows.append(
                 .init(
                     id: "holding:\(plan.position.id.rawValue)", name: name,
-                    route: .holding(plan.position.id), signed: value, isConverted: converted, gap: gap))
+                    route: .holding(plan.position.id), signed: value,
+                    isConverted: currency.map { $0 != context.reportingCurrency } ?? false, gap: gap,
+                    currency: currency))
         }
         return (rows, quantities)
     }
@@ -184,7 +185,8 @@ enum NativeOverviewCapitalSources {
                     id: identity, name: definition.name, route: .noncash(position.id), signed: value,
                     assumedLiability: liability,
                     isConverted: position.valuation(asOf: context.cutoff)?.value.currency != context.reportingCurrency,
-                    gap: converted == nil ? .rate : nil))
+                    gap: converted == nil ? .rate : nil,
+                    currency: position.valuation(asOf: context.cutoff)?.value.currency))
         }
         return values
     }
@@ -202,5 +204,12 @@ enum NativeOverviewCapitalSources {
             throw DomainValidationError.invalidValue("overview cutoff instant")
         }
         return min(query.valuationInstant, end)
+    }
+}
+
+extension NumericUnit {
+    fileprivate var moneyCurrency: Currency? {
+        if case .money(let currency) = self { return currency }
+        return nil
     }
 }

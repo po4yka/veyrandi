@@ -8,8 +8,36 @@
         let spaceID: UUID
         let route: OverviewRoute
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        private struct Freshness: Hashable {
+            let read: CalculationReadBasis?
+            let shown: CalculationReadBasis?
+        }
 
         var body: some View {
+            page.task(id: Freshness(read: ledger.financialRead?.basis, shown: snapshots?.snapshot?.basis)) {
+                await refresh()
+            }
+        }
+
+        private func refresh() async {
+            guard let shown = snapshots?.snapshot, let read = ledger.financialRead, read.basis != shown.basis else {
+                return
+            }
+            do {
+                let result = try await offMainActor {
+                    try NativeOverviewProjection.calculate(read: read, query: shown.query)
+                }
+                try Task.checkCancellation()
+                guard ledger.financialRead?.basis == result.basis else { return }
+                snapshots?.publish(result)
+            } catch {
+                NativeFailureLog.record("overview page refresh", error)
+            }
+        }
+
+        @ViewBuilder private var page: some View {
             switch route {
             case .trips: NativeOverviewTripsList()
             case let .trip(tripID): NativeOverviewTripDetail(tripID: tripID)
@@ -109,30 +137,24 @@
         }
 
         @ViewBuilder private var listContent: some View {
-            if !snapshot.report.gaps.isEmpty {
+            if !snapshot.reportGaps.isEmpty {
                 Section {
                     Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .cashFlowDetail)) {
                         Text.shell("Cash flow")
                     }
+                    Button {
+                        reviewRates = true
+                    } label: {
+                        Text.shell("Currency and rates")
+                    }
                 }
             }
-            if !snapshot.capital.gaps.isEmpty {
+            if !snapshot.capital.missing.isEmpty {
                 Section {
-                    Text.shell("Review capital sources and dated values.")
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .capitalHistory)) {
-                        Text.shell("Net worth")
-                    }
-                    NavigationLink(
-                        value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: false))
-                    ) {
-                        Text.shell("Assets")
-                    }
-                    NavigationLink(
-                        value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: true))
-                    ) {
-                        Text.shell("Liabilities")
-                    }
+                    NativeCapitalMissingValues(capital: snapshot.capital, root: routeRoot).padding(.vertical, 4)
+                } header: {
+                    Text.shell("Net worth").foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
@@ -146,12 +168,6 @@
                     }
                 }
             }
-            Button {
-                reviewRates = true
-            } label: {
-                Text.shell("Currency and rates")
-            }
-
         }
     }
 #endif

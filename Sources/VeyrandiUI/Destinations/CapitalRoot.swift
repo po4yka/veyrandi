@@ -53,15 +53,21 @@
         }
 
         var body: some View {
-            NativeAccountList(root: .capital, onRoot: true) {
-                NativeCapitalLead(snapshot: snapshot, failed: failed)
-            } supplementary: {
-                investmentSection
-                noncashSection(.asset)
-                debtSection
-                noncashSection(.liability)
-                NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
-                Section { NativeLifeToolsLink(root: .capital) }
+            ScrollViewReader { proxy in
+                NativeAccountList(root: .capital, onRoot: true) {
+                    NativeCapitalLead(
+                        snapshot: snapshot, failed: failed,
+                        showList: NativeCapitalSnapshots.saved(in: ledger.book).first.map { first in
+                            { proxy.scrollTo(first.id, anchor: .top) }
+                        })
+                } supplementary: {
+                    investmentSection
+                    noncashSection(.asset)
+                    debtSection
+                    noncashSection(.liability)
+                    NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
+                    Section { NativeLifeToolsLink(root: .capital) }
+                }
             }
             .modifier(
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)

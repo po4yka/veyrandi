@@ -31,7 +31,9 @@ enum NativeOverviewCapitalProjection {
             assetTotal: current.assets.map(NativeOverviewCapitalRead.money),
             liabilityTotal: current.liabilities.map(NativeOverviewCapitalRead.money),
             liabilityChange: NativeOverviewLiabilityProjection.change(read: read, query: query, current: current),
-            netWorth: current.netWorth.map(NativeOverviewCapitalRead.money), monthly: history(read: read, query: query),
+            netWorth: current.netWorth.map(NativeOverviewCapitalRead.money),
+            partial: current.partial(currency: query.reportingCurrency), missing: current.missing,
+            monthly: history(read: read, query: query),
             monthChange: change.map(NativeOverviewCapitalRead.money),
             cashFlow: cash.map(NativeOverviewCapitalRead.money),
             valuationChange: valuation.map(NativeOverviewCapitalRead.money), gaps: Array(Set(gaps)).sorted(),
@@ -112,22 +114,41 @@ enum NativeOverviewCapitalProjection {
             }
             let cutoff = min(end, query.today)
             let captured = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: cutoff)
+            let kept = captured.netWorth == nil && cutoff == end ? saved(read: read, query: query, date: end) : nil
             if month >= firstShown {
-                let change = try difference(captured.netWorth, previous)
-                let estimated = try NativeOverviewCapitalRead.estimated(
-                    change, converted: captured.netWorthEstimated || previousEstimated)
-                result.append(
-                    try .init(
-                        date: cutoff, assets: captured.assets.map(NativeOverviewCapitalRead.money),
-                        liabilities: captured.liabilities.map(NativeOverviewCapitalRead.money),
-                        netWorth: captured.netWorth.map(NativeOverviewCapitalRead.money),
-                        exactNetWorth: captured.netWorth,
-                        change: change.map(NativeOverviewCapitalRead.money),
-                        estimates: captured.estimates, changeEstimated: estimated))
+                if let kept {
+                    result.append(
+                        .init(
+                            date: cutoff, assets: kept.assets, liabilities: kept.liabilities, netWorth: kept.netWorth,
+                            exactNetWorth: nil, change: nil, estimates: kept.estimates, changeEstimated: false,
+                            isSaved: true))
+                } else {
+                    let change = try difference(captured.netWorth, previous)
+                    let estimated = try NativeOverviewCapitalRead.estimated(
+                        change, converted: captured.netWorthEstimated || previousEstimated)
+                    result.append(
+                        try .init(
+                            date: cutoff, assets: captured.assets.map(NativeOverviewCapitalRead.money),
+                            liabilities: captured.liabilities.map(NativeOverviewCapitalRead.money),
+                            netWorth: captured.netWorth.map(NativeOverviewCapitalRead.money),
+                            exactNetWorth: captured.netWorth,
+                            change: change.map(NativeOverviewCapitalRead.money),
+                            estimates: captured.estimates, changeEstimated: estimated))
+                }
             }
             previous = captured.netWorth
             previousEstimated = try captured.netWorthEstimated
         }
         return result
+    }
+
+    private static func saved(read: FinancialEngineRead, query: NativeOverviewQuery, date: FinancialDate)
+        -> CapitalSnapshot?
+    {
+        read.ledger.capital.snapshots.filter {
+            $0.metadata.state.hasFinancialEffect && $0.date == date && $0.currency == query.reportingCurrency
+                && $0.netWorth != nil
+        }
+        .max { $0.metadata.createdAt < $1.metadata.createdAt }
     }
 }

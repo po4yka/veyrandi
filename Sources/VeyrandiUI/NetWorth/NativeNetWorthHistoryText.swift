@@ -25,8 +25,10 @@
             NativeFinancialDay.display(day)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
         }
 
-        static func status(isCurrent: Bool, locale: Locale) -> String {
-            Localizer(locale: locale)(isCurrent ? "Current period" : "Completed month end")
+        static func status(isCurrent: Bool, isSaved: Bool = false, locale: Locale) -> String {
+            let key: String.LocalizationValue =
+                isCurrent ? "Current period" : isSaved ? "Saved month end" : "Completed month end"
+            return Localizer(locale: locale)(key)
         }
 
         static func period(from first: FinancialDate, to last: FinancialDate, locale: Locale) -> String {
