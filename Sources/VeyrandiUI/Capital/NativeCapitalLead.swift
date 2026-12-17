@@ -8,20 +8,17 @@
     struct NativeCapitalLead: View {
         let snapshot: NativeOverviewSnapshot?
         let failed: Bool
+        let showList: (() -> Void)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
-        @State private var addingRate = false
 
         var body: some View {
             if let snapshot {
                 Section { content(snapshot) }
-                    .sheet(isPresented: $addingRate) {
-                        NativeOverviewCurrencySheet(addRate: true, sources: rateSources(snapshot.capital))
-                    }
             } else if failed {
                 Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
             } else {
@@ -36,7 +33,7 @@
                 state(capital)
                 hero(capital, currency: snapshot.query.reportingCurrency)
                 NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
-                if capital.netWorth == nil { completion(capital) }
+                if capital.netWorth == nil { NativeCapitalMissingValues(capital: capital, root: .capital) }
                 if !hidden && !capital.liabilities.isEmpty {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 24) {
@@ -51,23 +48,24 @@
             if history.form == .line || history.comparison.count > 1 {
                 NativeNetWorthHistoryChart(
                     history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
-                    showList: { shell.open(ledger.spaceID.overviewRoute(.capitalHistory)) },
+                    showList: showList,
                     showSnapshot: { shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot($0))) }
                 )
                 .lumenHeroHandOff()
-            } else {
-                Button {
-                    shell.open(ledger.spaceID.overviewRoute(.capitalHistory))
-                } label: {
-                    Text.shell("Net worth history").frame(minHeight: 44)
-                }
-                .accessibilityIdentifier("native.chart.netWorthHistory.list")
             }
         }
 
         @ViewBuilder private func totals(_ capital: NativeOverviewCapital) -> some View {
-            figure("Assets", capital.assetTotal, estimated: capital.estimates.assets)
-            figure("Liabilities", capital.liabilityTotal, estimated: capital.estimates.liabilities)
+            figure(
+                "Assets", capital.assetTotal ?? capital.partial?.assets,
+                estimated: capital.assetTotal == nil
+                    ? capital.partial?.estimates.assets == true : capital.estimates.assets,
+                incomplete: capital.assetTotal == nil && capital.partial != nil)
+            figure(
+                "Liabilities", capital.liabilityTotal ?? capital.partial?.liabilities,
+                estimated: capital.liabilityTotal == nil
+                    ? capital.partial?.estimates.liabilities == true : capital.estimates.liabilities,
+                incomplete: capital.liabilityTotal == nil && capital.partial != nil)
         }
 
         @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
@@ -77,6 +75,13 @@
             } else if let worth = capital.netWorth {
                 LumenMoneyText(money: worth, size: .hero, estimated: capital.estimates.netWorth)
                     .accessibilityIdentifier("native.capital.netWorth")
+            } else if let partial = capital.partial {
+                VStack(alignment: .leading, spacing: 4) {
+                    LumenMoneyText(money: partial.netWorth, size: .hero, estimated: partial.estimates.netWorth)
+                        .accessibilityIdentifier("native.capital.netWorth")
+                    Text.shell("Known amounts only").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        .accessibilityIdentifier("native.capital.partial")
+                }
             } else {
                 Text(verbatim: "—").font(.largeTitle.bold()).accessibilityLabel(Text.shell("Unavailable"))
                     .accessibilityIdentifier("native.capital.netWorth")
@@ -108,8 +113,10 @@
                             .accessibilityLabel(Text.shell("Valuation basis"))
                     }
                     .buttonStyle(.plain)
-                    .nativePopoverSheet(isPresented: $basisPresented) {
-                        if let snapshot { NativeCapitalBasisSheet(snapshot: snapshot) }
+                    .sheet(isPresented: $basisPresented) {
+                        if let snapshot {
+                            NativeCapitalBasisSheet(snapshot: snapshot).presentationDetents([.medium, .large])
+                        }
                     }
                     .accessibilityIdentifier("native.capital.basis")
                 }
@@ -120,36 +127,15 @@
             }
         }
 
-        private func rateSources(_ capital: NativeOverviewCapital) -> [String] {
-            let missing = (capital.assets + capital.liabilities).filter { $0.gap == .rate }
-            let units = Set(missing.compactMap(\.accountUnitID))
-            guard units.count == missing.count, let book = ledger.book else { return [] }
-            return Set(book.units.filter { units.contains($0.id) }.map(\.currency.code)).sorted()
-        }
-
-        @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {
-            if let holding = (capital.assets + capital.liabilities).first(where: { $0.gap == .price })?.holdingID {
-                Button {
-                    shell.open(
-                        .investment(root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.rawValue))
-                } label: {
-                    Text.shell("Add price")
-                }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addPrice").nativeWriteControl()
-            } else if (capital.assets + capital.liabilities).contains(where: { $0.gap == .rate }) {
-                Button {
-                    addingRate = true
-                } label: {
-                    Text.shell("Add rate")
-                }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addRate").nativeWriteControl()
-            }
-        }
-
-        private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
+        private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool, incomplete: Bool)
+            -> some View
+        {
             VStack(alignment: .leading, spacing: 2) {
                 Text.shell(key).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: money, estimated: estimated)
+                if incomplete {
+                    Text.shell("Incomplete").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
             .accessibilityElement(children: .combine)
         }

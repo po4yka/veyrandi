@@ -152,6 +152,23 @@
         }
       }
     },
+    "Known amounts only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Known amounts only"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только известные суммы"
+          }
+        }
+      }
+    },
     "Money set aside" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -216,6 +233,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следующий доход"
+          }
+        }
+      }
+    },
+    "No amount: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No amount: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет суммы: %@"
+          }
+        }
+      }
+    },
+    "No opening balance: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No opening balance: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет начального остатка: %@"
+          }
+        }
+      }
+    },
+    "No price: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No price: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет цены: %@"
+          }
+        }
+      }
+    },
+    "No rate: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rate: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет курса: %@"
           }
         }
       }
@@ -385,6 +470,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вернуть этот доход"
+          }
+        }
+      }
+    },
+    "Saved month end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved month end"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённый конец месяца"
           }
         }
       }

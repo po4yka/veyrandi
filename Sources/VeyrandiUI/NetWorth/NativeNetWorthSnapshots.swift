@@ -13,7 +13,7 @@
         var body: some View {
             if !history.rows.isEmpty {
                 Section {
-                    ForEach(Array(history.rows.enumerated()), id: \.element.id) { index, row in
+                    ForEach(Array(history.rows.reversed().enumerated()), id: \.element.id) { index, row in
                         NativeNetWorthSnapshotRow(row: row, isSelected: row.date == selection) {
                             if row.isComplete { selection = row.date }
                             open(row.date)
@@ -63,8 +63,11 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale))
                         .font(isSelected ? .body.bold() : .body).foregroundStyle(Color.primary)
-                    Text(verbatim: NativeNetWorthHistoryText.status(isCurrent: row.isCurrent, locale: locale))
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(
+                        verbatim: NativeNetWorthHistoryText.status(
+                            isCurrent: row.isCurrent, isSaved: row.isSaved, locale: locale)
+                    )
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                 OverviewAmount(money: row.netWorth, estimated: row.estimates.netWorth)
