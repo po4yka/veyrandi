@@ -23,6 +23,35 @@ public enum NativeEntryRate {
             pair: pair, rate: value, provenance: .init(source: "Manual entry", date: draft.date, manualOverride: true))
     }
 
+    public static func transferBasis(
+        for draft: NativeEntryDraft, sent: Money, received: Money, locale: Locale
+    ) throws -> ExchangeRateBasis {
+        guard draft.rateText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return try basis(
+                for: draft, source: sent.currency, destination: received.currency, rates: [], locale: locale)
+        }
+        guard
+            let rate = try NativeDerivedRate.basis(
+                from: sent, to: received, on: draft.date, source: "Transfer amounts")
+        else {
+            throw DomainValidationError.invalidValue("transfer amounts")
+        }
+        return rate
+    }
+
+    public static func shortRate(
+        _ rate: ExactDecimal, sent: Money, received: Money
+    ) -> (rate: ExactDecimal, exact: Bool) {
+        do {
+            let value = ExactRational(rate)
+            let short = try value.quantized(using: .init(scale: 6))
+            let product = try value.multiplied(by: ExactRational(sent.amount))
+            let exact = try product.compared(to: ExactRational(received.amount)) == .orderedSame
+            guard short.value.isPositive else { return (rate, exact) }
+            return (short.value, exact && !short.wasRounded)
+        } catch { return (rate, false) }
+    }
+
     public static func savedRate(
         pair: CurrencyPair, on date: FinancialDate, rates: [ExchangeRateBasis]
     ) throws -> ExchangeRateBasis? {
@@ -37,5 +66,16 @@ public enum NativeEntryRate {
             provenance: .init(
                 source: found.sources.joined(separator: ", "), date: found.rateDate ?? date,
                 manualOverride: found.isManual))
+    }
+}
+
+extension NativeEntryDraft {
+    public mutating func dropCapturedRate(changedFrom previous: Self) {
+        guard kind == .transfer, rateText == previous.rateText,
+            amountText != previous.amountText || receivedText != previous.receivedText,
+            let value = NativeEntryRateInput.value(rateText, locale: Locale(identifier: inputLocaleIdentifier)),
+            (original ?? repeatedEvent)?.content.conversionRates.contains(where: { $0.rate == value }) == true
+        else { return }
+        rateText = ""
     }
 }

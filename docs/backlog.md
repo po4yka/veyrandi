@@ -712,7 +712,7 @@ After Add or Settings closes, the shell returns accessibility focus to the contr
 
 ## Complete manual numeric entry on iPad
 
-Manual entry on iPad could leave a numeric popover above the keyboard that blocked the Done action. The code now uses the numbers-and-punctuation keyboard and one Done action; the original journey is not yet recorded as passing.
+Manual entry on iPad could leave a numeric popover above the keyboard that blocked the Done action. In a regular width the code now uses the numbers-and-punctuation keyboard and one Done action; the original journey is not yet recorded as passing.
 
 ### Open tasks
 - Run the journey that types the raw amount `12.`, activates Done once, keeps editing, and discards explicitly, on iPad and phone, and pass the phone and iPad save, draft, correction and privacy regressions plus the repository and compiler checks.

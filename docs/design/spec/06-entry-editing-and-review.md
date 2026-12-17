@@ -67,10 +67,18 @@ in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The period that
   "recently" covers is open (section 15).
-- The amount uses a native field with the numbers-and-punctuation keyboard.
+- In a compact width, each amount uses a native field with the decimal keypad, in
+  quick entry, the full form and Edit. The numbers-and-punctuation keyboard replaces it when the
+  person selects the calculator keypad or permits sums in the amount. In a regular
+  width, each amount uses the numbers-and-punctuation keyboard: the decimal keypad of
+  iPad is a popover, and the first tap on Save only closes it.
   Parsing and locale validation retain the exact entered amount. Group separators
   apply when editing ends. The figure stays on one line and steps down to the body
   size; it never truncates or wraps. Validation shows in the helper line, without a shake.
+- A transfer shows From account and To account, then the sent amount, the received amount
+  of a second currency, the rate that the two amounts give, and the fee. The rate is text,
+  not a field; a rounded rate has the ≈ sign. It has no payee row. The same account on both
+  sides shows "Choose two different accounts."
 
 **Owner decision (2026-10-05):** the Payee field sits directly under the amount, in
 caption style. The space and the account stay visible. Since 2026-12-16 this applies

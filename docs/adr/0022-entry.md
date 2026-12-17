@@ -46,8 +46,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Exchange rates
 
-- A typed rate wins. An empty rate uses the newest saved rate known on the record date. The record retains the rate that this returns. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
+- A typed rate wins. For income and expense, an empty rate uses the newest saved rate known on the record date. The record retains the rate that this returns. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
 - An inverse or a cross rate has no exact decimal. The record retains a rate quantized to derivedScale as its accepted rate. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
+- A transfer with an empty rate takes the rate from its two amounts. The scale starts at 12 and grows to at most 30 until the rate gives the received amount again; with no such scale, the entry is refused. A refund in a second currency uses the same derivation. (`Sources/VeyrandiApplication/Exchange/NativeDerivedRate.swift`)
+- A correction of a transfer amount drops the accepted rate that the form loaded. A rate that the person typed stays. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
 - Core refuses a rate dated after the record. A date edit turns the same value into a manual rate. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
 - savedRate never assumes a rate of one. It returns nil when no rate is known. (`Sources/VeyrandiApplication/Entry/NativeEntryRate.swift`)
 
@@ -152,7 +154,9 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Keypad
 
-- The decimal pad has no sign keys. Arithmetic and the calculator keypad therefore use the full keyboard. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
+- The decimal pad has no sign keys. Arithmetic and the calculator keypad therefore use the full keyboard. (`Sources/VeyrandiUI/Entry/NativeEntryFormNotes.swift`)
+- A regular width also uses the full keyboard. The decimal pad of iPad is a popover, and the first tap on Save only closes it. (`Sources/VeyrandiUI/Entry/NativeEntryFormNotes.swift`)
+- A choice page closes the keypad before it opens. If the system returns the keypad with the page, the save bar stays under it. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
 
 ### VeyrandiUI: Overview links
 

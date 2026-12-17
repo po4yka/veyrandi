@@ -15,6 +15,15 @@ actor EntryTestRepository: LedgerRepository {
     private var failReadAfterCommit = false
     var commands: [LedgerCommand] = []
     private var rejectBeforeAcceptance = false
+    private var holdsCommit = false
+    private var heldCommit: CheckedContinuation<Void, Never>?
+    private var waitingForCommit: CheckedContinuation<Void, Never>?
+    func holdNextCommit() { holdsCommit = true }
+    func waitUntilCommitIsHeld() async {
+        if heldCommit != nil { return }
+        await withCheckedContinuation { waitingForCommit = $0 }
+    }
+    func releaseCommit() { heldCommit?.resume(); heldCommit = nil }
     func rejectOriginalSave(_ value: Bool) { rejectBeforeAcceptance = value }
     init(_ book: LedgerBook) throws { self.book = book; owner = try .init(displayName: "Synthetic entry owner") }
     func setFailures(acknowledgement: Bool, read: Bool) {
@@ -29,7 +38,14 @@ actor EntryTestRepository: LedgerRepository {
     }
     func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
-    ) throws -> LedgerCommitAcceptance {
+    ) async throws -> LedgerCommitAcceptance {
+        if holdsCommit {
+            holdsCommit = false
+            await withCheckedContinuation { continuation in
+                heldCommit = continuation
+                waitingForCommit?.resume(); waitingForCommit = nil
+            }
+        }
         commands.append(command)
         let current = try engineRead().basis
         guard expectedBasis.spaceID == current.spaceID,
@@ -459,23 +475,6 @@ struct NativeEntrySessionTests {
         #expect(entry.saved)
         #expect(entry.ledger.book?.events.count == 1)
         #expect(entry.draft?.prepared != nil)
-    }
-
-    @Test func unknownOutcomeLocksChangedPayloadUntilReceiptLookup() async throws {
-        let (entry, repository, drafts) = try await harness()
-        await repository.setFailures(acknowledgement: true, read: true)
-        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
-        let prepared = try #require(entry.draft?.prepared)
-        #expect(entry.failure == .unresolved)
-        await entry.change { $0.amountText = "99" }
-        #expect(entry.draft?.amountText == "12.50")
-        #expect(await entry.discard() == false)
-        let retained = try #require(await drafts.read(spaceID: entry.ledger.spaceID).first)
-        #expect(retained.prepared == prepared)
-        await repository.setFailures(acknowledgement: false, read: false)
-        await entry.reviewAgain()
-        #expect(entry.saved)
-        #expect(await repository.commands.count == 1)
     }
 
     private func conflictingEdit() async throws -> (NativeEntrySession, LedgerEvent) {

@@ -1598,6 +1598,10 @@ Add SHALL prioritize entry methods and identify the payer for income. Quick entr
 - **WHEN** a person opens Edit
 - **THEN** a clean form can close immediately, a changed form protects unsaved input, and a successful edit offers no creation action
 
+#### Scenario: Return to the form from a choice
+- **WHEN** a person types an amount, opens the payee, category, currency or rate choice and goes back
+- **THEN** the keypad is closed, the amount is unchanged, and Save, the date and the other details can be reached
+
 #### Scenario: Wide keyboard layout
 - **WHEN** a person enters an amount on iPad
 - **THEN** the keyboard leaves the type and account visible and the save bar follows the form width
@@ -1623,7 +1627,23 @@ Add SHALL separate manual entry from automatic field entry and identify the save
 - **THEN** the sheet offers the reason and other input methods without starting a recording
 
 ### Requirement: Currency-bound transfer entry
-The editor SHALL invalidate the received amount and quote when the destination currency changes. A saved transfer SHALL disclose the debit, credit and fee with their currencies and respect hidden amounts.
+The editor SHALL invalidate the received amount and quote when the destination currency changes. A saved transfer SHALL disclose the debit, credit and fee with their currencies and respect hidden amounts. The form SHALL show the source and the destination account together, before the amounts, and SHALL refuse the same account on both sides. On iPhone and iPad a transfer between two currencies SHALL need only the sent and the received amount; the app SHALL derive the rate under `docs/numerical-contracts.md` and show it.
+
+#### Scenario: Two amounts are sufficient
+- **WHEN** a person moves EUR 35 to a GEL account and enters GEL 107.77 as received
+- **THEN** Save is available with no rate field, and the record holds both exact amounts
+
+#### Scenario: Received amount that gives no rate
+- **WHEN** the received amount on iPhone or iPad cannot be read, is zero, or gives no rate with the sent amount
+- **THEN** Save is not available and the form shows the reason under the received amount, unless amounts are hidden
+
+#### Scenario: Correct an amount of a transfer
+- **WHEN** a person edits a transfer and changes one of its amounts
+- **THEN** the app derives a new rate, and an edit that keeps both amounts keeps the accepted rate
+
+#### Scenario: Same account on both sides
+- **WHEN** the source and the destination are the same account
+- **THEN** the form asks for two different accounts and Save is not available
 
 #### Scenario: Replace a destination
 - **WHEN** a person changes USD 100 to EUR 90 at 0.90 to a GEL destination
@@ -1656,6 +1676,22 @@ A receipt SHALL establish success only for a review in the same store and for th
 
 ### Requirement: Resume a prepared entry and keep recent entries current
 The ledger SHALL distinguish an accepted operation from a missing review and keep recent entries in financial order across changes.
+
+#### Scenario: Save in progress
+- **WHEN** a person saves a record and the first answer of the store is pending
+- **THEN** the form shows no retry, no outcome notice and no edit conflict and no duplicate hint for the record itself, and its category chips keep their order
+
+#### Scenario: Unknown outcome
+- **WHEN** the store gives no outcome for a save, or a draft resumes with a prepared command that is not accepted
+- **THEN** the form shows the outcome notice with the retry until the outcome is known
+
+#### Scenario: Finished edit
+- **WHEN** an edit is accepted while Transactions is visible next to the record
+- **THEN** Transactions shows no draft for that edit
+
+#### Scenario: Two parts of a split
+- **WHEN** a person splits a record in two parts on iPhone or iPad, types the amount of one part and closes the keypad
+- **THEN** an empty second part gets the amount that is left, and a part that already has an amount does not change
 
 #### Scenario: Interrupted preparation
 - **WHEN** a draft was stored before its review and the book changed

@@ -42,7 +42,7 @@
 
     struct NativeEntryCategoryPicker: View {
         let entry: NativeEntrySession
-        let replace: () -> Void
+        let choose: () -> Void
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         var body: some View {
@@ -78,9 +78,7 @@
                 }
             } else {
                 NativeEntryCategoryChipRow(entry: entry)
-                NavigationLink {
-                    NativeEntryCategoryChoices(entry: entry)
-                } label: {
+                NativeEntryPageRow(open: choose) {
                     LabeledContent {
                         selectionLabel.foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -118,7 +116,7 @@
 
         @ViewBuilder private var repairActions: some View {
             if !hidden {
-                Button(action: replace) {
+                Button(action: choose) {
                     Text.shell("Replace").fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityLabel(Text.shell("Replace category"))

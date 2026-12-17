@@ -10,8 +10,8 @@
         var finishPlanned: () -> Void = {}
         @Environment(\.horizontalSizeClass) var widthClass
         @Environment(\.dynamicTypeSize) var textSize
-        @State var choosingCurrency = false
-        @State private var replacingCategory = false
+        @State private var page: NativeEntryPage?
+        @State private var opened = false
         @Environment(\.nativePalette) var palette
         @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.locale) var locale
@@ -43,6 +43,7 @@
                     NativeEntryStatusSections(entry: entry)
                 }
                 .contentMargins(.top, entry.inputMode == .amountFirst ? 0 : nil, for: .scrollContent)
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
                 .safeAreaBar(edge: .bottom) {
@@ -73,14 +74,7 @@
                 }
             }
             .navigationTitle(Text.shell(formTitle))
-            .navigationDestination(isPresented: $choosingCurrency) {
-                if let account = unit(entry.draft?.source) {
-                    NativeEntryCurrencyLevel(entry: entry, account: account.currency)
-                }
-            }
-            .navigationDestination(isPresented: $replacingCategory) {
-                NativeEntryCategoryChoices(entry: entry)
-            }
+            .navigationDestination(item: $page) { destination($0) }
             .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
             .sheet(
                 isPresented: $planning, onDismiss: { if planSaved { finishPlanned() } },
@@ -88,9 +82,10 @@
             )
             .task { if currencySession?.hasLoaded == false { await currencySession?.load() } }
             .onAppear {
-                if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
+                if !opened, entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
                 }
+                opened = true
             }
             .onDisappear {
                 if entry.inputMode == .amountFirst { focusedField = nil }
@@ -107,6 +102,26 @@
             .nativeAttachmentRemovalQuestion($attachmentRemoval)
             .onChange(of: hidden) { _, _ in
                 focusedField = nil; typedFields.removeAll()
+            }
+        }
+
+        func open(_ value: NativeEntryPage) {
+            focusedField = nil
+            page = value
+        }
+
+        @ViewBuilder private func destination(_ value: NativeEntryPage) -> some View {
+            switch value {
+            case .payee: NativeEntryPartyList(entry: entry, income: entry.draft?.kind == .income)
+            case .category: NativeEntryCategoryChoices(entry: entry)
+            case .currency:
+                if let account = unit(entry.draft?.source) {
+                    NativeEntryCurrencyLevel(entry: entry, account: account.currency)
+                }
+            case .rate:
+                if let account = unit(entry.draft?.source), let foreign = entry.draft?.foreignCurrency {
+                    NativeEntryRateLevel(entry: entry, foreign: foreign, account: account.currency, rates: rates)
+                }
             }
         }
 
@@ -129,9 +144,10 @@
                 if entry.inputMode == .amountFirst {
                     if widthClass == .regular { typeAndAccount }
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields)
+                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) { open(.payee) }
                     if widthClass != .regular { typeAndAccount }
                     conversion
+                    transferAmounts
                     commonFields
                     NativeEntryDuplicateHint(entry: entry)
                     DisclosureGroup(isExpanded: $moreDetails) {
@@ -146,6 +162,7 @@
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                     previousAmount
                     conversion
+                    transferAmounts
                     commonFields
                     NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
                     NativeEntryDuplicateHint(entry: entry)
@@ -201,18 +218,22 @@
             if entry.draft?.planPayment == nil, !compactHeading {
                 NativeEntryKindPicker(entry: entry, planned: $planning)
             }
-            accountPicker("Account", selection: \.source, identifier: "native.entry.account")
-                .listRowInsets(quickInsets)
+            accountPicker(
+                entry.draft?.kind == .transfer ? "From account" : "Account", selection: \.source,
+                identifier: "native.entry.account"
+            )
+            .listRowInsets(quickInsets)
             previousAccount()
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
+            transferDestination
         }
 
         @ViewBuilder private var conversion: some View {
             if entry.draft?.planPayment == nil {
-                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale) { open(.rate) }
             }
         }
 
@@ -223,11 +244,12 @@
 
         @ViewBuilder private var commonFields: some View {
             if showsCategory {
-                NativeEntryCategoryPicker(entry: entry) { replacingCategory = true }
+                NativeEntryCategoryPicker(entry: entry) { open(.category) }
                 previousCategory
             }
-            if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
-            transferTerms
+            if entry.inputMode != .amountFirst {
+                NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) { open(.payee) }
+            }
             dateRow
             previousDate
         }
@@ -247,7 +269,7 @@
         }
 
         private var templatableDraft: NativeEntryDraft? {
-            guard let draft = entry.draft, draft.original == nil, draft.prepared == nil else { return nil }
+            guard let draft = entry.draft, draft.original == nil, !entry.outcomeUnresolved else { return nil }
             return draft.purpose == .expense || draft.purpose == .income ? draft : nil
         }
 
@@ -257,29 +279,6 @@
                     from: draft, amount: parsedInputAmount, in: book, at: entry.instant(nil))
             else { return }
             templateEditor = .init(prefill: seed, locale: inputLocale)
-        }
-
-        @ViewBuilder private var transferTerms: some View {
-            if entry.draft?.kind == .transfer {
-                if !hidden, let source = unit(entry.draft?.source), let destination = unit(entry.draft?.destination) {
-                    NativeEntryTransferThread(from: accountUnitLabel(source), to: accountUnitLabel(destination))
-                }
-                accountPicker(
-                    "Destination account", selection: \.destination, identifier: "native.entry.destination")
-                previousAccount(destination: true)
-                if crossCurrency {
-                    amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
-                    TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
-                        Text.shell("Destination per source").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(.numbersAndPunctuation).accessibilityIdentifier("native.entry.rate")
-                    .focused($focusedField, equals: "native.entry.rate").id("native.entry.rate")
-                    Text.shell("The exact rate and both original amounts are retained with this transfer.")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                }
-                amountField("Fee", keyPath: \.feeText, identifier: "native.entry.fee")
-                previousFee
-            }
         }
 
     }
@@ -305,7 +304,7 @@
         private var inputActions: NativeEntryInputActions {
             NativeEntryInputActions(
                 focused: focusedField != nil, editing: entry.draft?.original != nil,
-                retrying: entry.draft?.prepared != nil,
+                retrying: entry.outcomeUnresolved,
                 saveUnavailable: entry.busy
                     || (entry.draft?.prepared == nil && (parsedAmounts == nil || entry.categoryNeedsReview)),
                 done: { focusedField = nil }, save: save)

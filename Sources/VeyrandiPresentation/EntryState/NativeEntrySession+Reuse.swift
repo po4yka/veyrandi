@@ -28,7 +28,7 @@ extension NativeEntrySession {
     }
 
     public var editConflict: LedgerEvent? {
-        guard !saved, let original = draft?.original,
+        guard !saved, !submitting, let original = draft?.original,
             let current = ledger.book?.event(id: original.id), current != original
         else { return nil }
         return current

@@ -2,6 +2,8 @@ import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
+public enum NativeEntryReceivedIssue: Sendable { case unreadable, notPositive, noRate }
+
 extension NativeEntrySession {
 
     private func unit(_ reference: ScopedReference<AccountUnit>?) -> AccountUnit? {
@@ -27,6 +29,24 @@ extension NativeEntrySession {
         }
         return amount
     }
+    public var receivedIssue: NativeEntryReceivedIssue? {
+        guard let draft, draft.kind == .transfer, !draft.receivedText.isEmpty,
+            let source = unit(draft.source), let destination = unit(draft.destination),
+            source.currency != destination.currency
+        else { return nil }
+        let locale = Locale(identifier: draft.inputLocaleIdentifier)
+        let received: Money
+        do {
+            received = try LocalizedMoneyInput.parse(draft.receivedText, currency: destination.currency, locale: locale)
+        } catch { return .unreadable }
+        guard received.isPositive else { return .notPositive }
+        guard let sent = parsedInputAmount else { return nil }
+        do {
+            _ = try NativeEntryRate.transferBasis(for: draft, sent: sent, received: received, locale: locale)
+            return nil
+        } catch { return .noRate }
+    }
+
     public func parsedAmounts(rates: [ExchangeRateBasis] = []) -> NativeEntryAmounts? {
         guard let draft = draft, let source = unit(draft.source), let amount = parsedInputAmount else {
             return nil
@@ -41,7 +61,7 @@ extension NativeEntrySession {
                         for: draft, source: amount.currency, destination: source.currency, rates: rates,
                         locale: inputLocale))
             }
-            guard let destination = unit(draft.destination) else { return nil }
+            guard let destination = unit(draft.destination), destination.id != source.id else { return nil }
             let crossCurrency = source.currency != destination.currency
             let received =
                 crossCurrency
@@ -51,11 +71,9 @@ extension NativeEntrySession {
             let fee =
                 draft.feeText.isEmpty
                 ? nil : try LocalizedMoneyInput.parse(draft.feeText, currency: source.currency, locale: inputLocale)
-            let rate =
-                crossCurrency
-                ? try NativeEntryRate.basis(
-                    for: draft, source: source.currency, destination: destination.currency, rates: [],
-                    locale: inputLocale) : nil
+            let rate = try received.map {
+                try NativeEntryRate.transferBasis(for: draft, sent: amount, received: $0, locale: inputLocale)
+            }
             return .init(amount: amount, received: received, fee: fee, rate: rate)
         } catch { return nil }
     }
