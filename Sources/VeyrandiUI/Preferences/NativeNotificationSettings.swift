@@ -52,7 +52,10 @@
                 if let session, !session.failed { await session.load() }
             }
             .onChange(of: session?.status?.preferences, initial: true) {
-                editor.receive(session?.status?.preferences)
+                editor.receive(session?.status?.preferences, following: session?.busy != true)
+            }
+            .onChange(of: session?.busy) {
+                editor.receive(session?.status?.preferences, following: session?.busy != true)
             }
             .onChange(of: editor.time) { applyEdit() }
             .onChange(of: editor.zone) { applyEdit() }
@@ -93,7 +96,7 @@
         private func controls(_ session: NativeNotificationSession, status: NativeNotificationStatus) -> some View {
             Group {
                 Toggle(
-                    isOn: .init(get: { status.preferences.dailyLoggingEnabled }, set: { apply(session, enabled: $0) })
+                    isOn: .init(get: { enabled(session, status) }, set: { apply(session, enabled: $0) })
                 ) {
                     Text.shell("Daily logging")
                 }
@@ -124,8 +127,15 @@
         }
 
         private func applyEdit() {
-            guard editor.initialized, editor.changed, let session, let status = session.status else { return }
-            apply(session, enabled: status.preferences.dailyLoggingEnabled)
+            guard editor.initialized, editor.changed, let session, session.status != nil else { return }
+            let time = editor.timeChanged ? reminderTime() : nil
+            let zone = editor.zoneChanged ? editor.zone : nil
+            editor.markSent()
+            Task { await session.apply(time: time, zone: zone, language: language) }
+        }
+
+        private func enabled(_ session: NativeNotificationSession, _ status: NativeNotificationStatus) -> Bool {
+            session.requestedEnabled ?? status.preferences.dailyLoggingEnabled
         }
 
         private func pending(_ schedule: NativeDailyLoggingSchedule) -> some View {
@@ -152,18 +162,19 @@
         }
 
         private func apply(_ session: NativeNotificationSession, enabled: Bool) {
+            Task { await session.apply(enabled: enabled, language: language) }
+        }
+
+        private var language: AppLanguage {
+            locale.language.languageCode?.identifier == "ru" ? .russian : .english
+        }
+
+        private func reminderTime() -> ReminderTimeOfDay? {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .gmt
             let fields = calendar.dateComponents([.hour, .minute], from: editor.time)
-            guard let hour = fields.hour, let minute = fields.minute else { return }
-            let value: ReminderTimeOfDay
-            do {
-                value = try ReminderTimeOfDay(hour: hour, minute: minute)
-            } catch {
-                return
-            }
-            let language: AppLanguage = locale.language.languageCode?.identifier == "ru" ? .russian : .english
-            Task { await session.apply(enabled: enabled, time: value, zone: editor.zone, language: language) }
+            guard let hour = fields.hour, let minute = fields.minute else { return nil }
+            do { return try ReminderTimeOfDay(hour: hour, minute: minute) } catch { return nil }
         }
     }
 
