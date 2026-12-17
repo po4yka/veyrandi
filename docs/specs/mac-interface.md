@@ -360,6 +360,12 @@ Hide amounts SHALL mask each amount and total in each window of the app and SHAL
 - **WHEN** the screen locks, the user session changes, or the Mac has no input for 15 minutes
 - **THEN** the book is hidden as with Hide book, and it opens again only after the owner check
 
+#### Scenario: Time asleep counts as idle time
+
+- **WHEN** the Mac wakes from sleep, and the time with no input before the sleep plus the time asleep is 15 minutes or more
+- **THEN** the book is hidden as with Hide book, also when a key press wakes the Mac
+- **AND** a shorter sleep does not hide the book
+
 #### Scenario: Hidden book with Settings open
 
 - **WHEN** a person hides the book while the Settings window shows the devices of the book

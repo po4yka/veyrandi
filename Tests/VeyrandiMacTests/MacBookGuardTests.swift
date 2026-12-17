@@ -40,6 +40,38 @@ struct MacBookGuardTests {
         #expect(count.closes == 1)
     }
 
+    @Test func timeAsleepCountsAsIdleTime() {
+        let count = Count()
+        let session = NotificationCenter()
+        var now = Date(timeIntervalSinceReferenceDate: 0)
+        var idle: TimeInterval = 60
+        let bookGuard = MacBookGuard(idleTime: { idle }, now: { now }, close: { count.closes += 1 })
+        bookGuard.watch(lock: NotificationCenter(), session: session)
+        session.post(name: NSWorkspace.willSleepNotification, object: nil)
+        now += 60 * 60
+        idle = 0
+        session.post(name: NSWorkspace.didWakeNotification, object: nil)
+        #expect(count.closes == 1)
+    }
+
+    @Test func aShortSleepDoesNotCloseTheBook() {
+        let count = Count()
+        let session = NotificationCenter()
+        var now = Date(timeIntervalSinceReferenceDate: 0)
+        var idle: TimeInterval = 5 * 60
+        let bookGuard = MacBookGuard(idleTime: { idle }, now: { now }, close: { count.closes += 1 })
+        bookGuard.watch(lock: NotificationCenter(), session: session)
+        session.post(name: NSWorkspace.willSleepNotification, object: nil)
+        now += 9 * 60 + 59
+        idle = 0
+        session.post(name: NSWorkspace.didWakeNotification, object: nil)
+        #expect(count.closes == 0)
+        session.post(name: NSWorkspace.willSleepNotification, object: nil)
+        now += 15 * 60 - 1
+        session.post(name: NSWorkspace.didWakeNotification, object: nil)
+        #expect(count.closes == 0)
+    }
+
     @Test func anotherActiveAppDoesNotCloseTheBook() {
         let count = Count()
         let center = NotificationCenter()
