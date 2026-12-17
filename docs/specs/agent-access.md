@@ -50,6 +50,18 @@ The Mac app SHALL serve the Model Context Protocol on the standard input and out
 - **WHEN** a request uses a Boolean identifier, a number for client capabilities, or an explicit null for tool arguments
 - **THEN** the host refuses the request and runs no tool
 
+#### Scenario: Invalid capabilities after a handshake
+
+- **WHEN** a client on either 2025 revision calls a write tool with a non-object client capabilities field in its request metadata
+- **THEN** the server returns error `-32602` and leaves the book and the proposal queue unchanged
+- **AND** a valid retry with the same operation identifier can still commit or propose the write
+
+#### Scenario: Conflicting request and response fields
+
+- **WHEN** a message has a method and a result or error field, even if the field is null
+- **THEN** the server returns error `-32600` with the valid request identifier and runs no tool
+- **AND** a client response without a method still gets no reply
+
 #### Scenario: Input closes
 
 - **WHEN** the agent closes the standard input of the process
@@ -73,6 +85,12 @@ The server SHALL accept revision 2026-07-28, where each request carries its prot
 
 - **WHEN** a client sends an initialize request for revision 2025-06-18
 - **THEN** the reply names revision 2025-06-18 and the server serves the tools
+
+#### Scenario: Failed initialization
+
+- **WHEN** an initialize request fails
+- **THEN** the server keeps the last successful handshake, if any
+- **AND** a failed first handshake gives no access to methods that require initialization
 
 #### Scenario: Unsupported revision
 

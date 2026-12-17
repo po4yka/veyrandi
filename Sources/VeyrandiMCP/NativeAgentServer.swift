@@ -7,12 +7,12 @@ public actor NativeAgentServer {
     public static let cacheMilliseconds = 300_000
     private static let revisions = [Version.v2026_07_28, Version.v2025_11_25, Version.v2025_06_18]
 
-    private let server: Server
+    private let version: String
+    private let instructions: String
     private let skills: [NativeAgentSkill]
     private let tools: [NativeAgentTool]
     private let authorize: @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
-    private var client: InMemoryTransport?
-    private var initialized = false
+    private var connection: NativeAgentConnection?
     private var handling = false
     private var level: NativeAgentLevel?
 
@@ -20,20 +20,11 @@ public actor NativeAgentServer {
         version: String, instructions: String, skills: [NativeAgentSkill] = [], tools: [NativeAgentTool],
         authorize: @escaping @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
     ) {
-        server = Server(
-            name: "veyrandi", version: version, instructions: instructions,
-            configuration: .init(
-                isStrict: true, protocolVersions: Self.revisions,
-                defaultCacheHint: .init(timeToLive: .milliseconds(Self.cacheMilliseconds), scope: .private),
-                maximumSubscriptionStreams: 0))
+        self.version = version
+        self.instructions = instructions
         self.skills = skills
         self.tools = tools
         self.authorize = authorize
-    }
-
-    deinit {
-        let server = server
-        Task { await server.stop() }
     }
 
     public func serve() async throws {
@@ -63,17 +54,19 @@ public actor NativeAgentServer {
             return Self.failure(nil, .parseError(nil))
         }
         guard var fields = message.objectValue else { return Self.failure(nil, .invalidRequest(nil)) }
-        if fields["result"] != nil || fields["error"] != nil { return nil }
-        guard let method = fields["method"]?.stringValue, fields["jsonrpc"] == "2.0" else {
-            return Self.failure(nil, .invalidRequest(nil))
-        }
-        let id: ID
+        let hasResponse = fields["result"] != nil || fields["error"] != nil
+        if fields["method"] == nil && hasResponse { return nil }
+        let id: ID?
         switch fields["id"] {
-        case .none, .null: return nil
+        case .none, .null: id = nil
         case .string(let value): id = .string(value)
         case .int(let value): id = .number(value)
         default: return Self.failure(nil, .invalidRequest(nil))
         }
+        guard !hasResponse, let method = fields["method"]?.stringValue, fields["jsonrpc"] == "2.0" else {
+            return Self.failure(id, .invalidRequest(nil))
+        }
+        guard let id else { return nil }
         if method == Initialize.name && fields["params"] == nil { fields["params"] = [:] }
         return await dispatch(id: id, method: method, fields: fields)
     }
@@ -94,47 +87,49 @@ public actor NativeAgentServer {
         }
         do {
             try check(method, params: fields["params"])
-            if method == Initialize.name && initialized {
-                await server.stop()
-                client = nil
-                initialized = false
+            let current: NativeAgentConnection
+            if let connection, method != Initialize.name {
+                current = connection
+            } else {
+                current = try await connect(handshake: method == Initialize.name)
             }
-            let transport = try await connection()
-            try await transport.send(JSONEncoder().encode(fields))
-            for try await reply in await transport.receive() {
-                return try response(reply, method: method)
-            }
+            let reply = try await current.send(JSONEncoder().encode(fields))
+            if method != Initialize.name { connection = current }
+            return try response(reply, method: method, from: current)
         } catch let error as MCPError {
             return Self.failure(id, error)
         } catch {
             return Self.failure(id, .internalError(nil))
         }
-        return Self.failure(id, .internalError(nil))
     }
 
-    private func response(_ reply: Data, method: String) throws -> Data {
+    private func response(_ reply: Data, method: String, from current: NativeAgentConnection) throws -> Data {
         guard method == Initialize.name || method == CallTool.name else { return reply }
         guard var message = try JSONDecoder().decode(Value.self, from: reply).objectValue,
             var result = message["result"]?.objectValue
         else { return reply }
         if method == Initialize.name {
-            initialized = true
             result["capabilities"] = skills.isEmpty ? ["tools": [:]] : ["tools": [:], "resources": [:]]
         } else if result["isError"] == nil {
             result["isError"] = false
         }
         message["result"] = .object(result)
-        return try JSONEncoder().encode(message)
+        let data = try JSONEncoder().encode(message)
+        if method == Initialize.name { connection = current }
+        return data
     }
 
     private func check(_ method: String, params: Value?) throws {
         let meta = params?.objectValue?["_meta"]?.objectValue
         let version = meta?[MetaKey.protocolVersion]
-        if method != Initialize.name && version == nil && !initialized {
+        if method != Initialize.name && version == nil && connection?.handshake != true {
             throw MCPError.invalidParams("Missing protocol version")
         }
         if let version, version != .string(Version.v2026_07_28) {
             throw MCPError.unsupportedProtocolVersion(supported: Self.revisions, requested: version.stringValue)
+        }
+        if let capabilities = meta?[MetaKey.clientCapabilities], capabilities.objectValue == nil {
+            throw MCPError.invalidParams("Expected an object for client capabilities")
         }
         if method == CallTool.name, params?.objectValue?["arguments"] == .null {
             throw MCPError.invalidParams("Expected an object for arguments")
@@ -156,8 +151,13 @@ public actor NativeAgentServer {
         throw MCPError.methodNotFound(nil)
     }
 
-    private func connection() async throws -> InMemoryTransport {
-        if let client { return client }
+    private func connect(handshake: Bool) async throws -> NativeAgentConnection {
+        let server = Server(
+            name: "veyrandi", version: version, instructions: instructions,
+            configuration: .init(
+                isStrict: true, protocolVersions: Self.revisions,
+                defaultCacheHint: .init(timeToLive: .milliseconds(Self.cacheMilliseconds), scope: .private),
+                maximumSubscriptionStreams: 0))
         let definitions = try tools.map(Tool.init)
         await server.setHandler(for: ListTools.self) { [weak self] _, _ in
             guard let self, let level = await self.level else { throw MCPError.invalidRequest(nil) }
@@ -174,11 +174,7 @@ public actor NativeAgentServer {
             try await server.serveSkills(from: NativeAgentCatalog(skills))
             await server.setHandler(for: ListResourceTemplates.self) { _, _ in .init(templates: []) }
         }
-        let pair = InMemoryTransport.makePair()
-        try await server.start(transport: pair.server)
-        try await pair.client.connect()
-        client = pair.client
-        return pair.client
+        return try await NativeAgentConnection(server: server, handshake: handshake)
     }
 
     private static func call(_ tool: NativeAgentTool, arguments: [String: Value], level: NativeAgentLevel) async throws
@@ -206,5 +202,31 @@ public actor NativeAgentServer {
         } catch {
             return Data(#"{"error":{"code":-32603,"message":"Internal error"},"id":null,"jsonrpc":"2.0"}"#.utf8)
         }
+    }
+}
+
+private final class NativeAgentConnection: Sendable {
+    let handshake: Bool
+    private let server: Server
+    private let client: InMemoryTransport
+
+    init(server: Server, handshake: Bool) async throws {
+        let pair = InMemoryTransport.makePair()
+        self.server = server
+        self.client = pair.client
+        self.handshake = handshake
+        try await server.start(transport: pair.server)
+        try await client.connect()
+    }
+
+    deinit {
+        let server = server
+        Task { await server.stop() }
+    }
+
+    func send(_ data: Data) async throws -> Data {
+        try await client.send(data)
+        for try await reply in await client.receive() { return reply }
+        throw MCPError.internalError(nil)
     }
 }
