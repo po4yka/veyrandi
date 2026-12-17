@@ -23,6 +23,7 @@
             case let .analytics(.overview(spaceID, overview)): OverviewRouteView(spaceID: spaceID, route: overview)
             case let .analytics(report): NativeAnalyticsRouteView(route: report)
             case .calendar: NativeCalendarPage()
+            case let .upcoming(_, day): NativeUpcomingPage(initialDay: day)
             case let .accountUnit(_, spaceID, unitID):
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
             case let .transactionEvent(_, spaceID, eventID):

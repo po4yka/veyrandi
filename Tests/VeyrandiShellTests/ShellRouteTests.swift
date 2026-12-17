@@ -15,6 +15,7 @@ enum ShellRouteFixtures {
             (.analytics(.historyRun(runID: entity)), .analytics),
             (.analytics(.monthStory(year: 2026, month: 9)), .analytics),
             (.calendar(root: .transactions, spaceID: space), .transactions),
+            (.upcoming(spaceID: space, day: try FinancialDate(year: 2026, month: 12, day: 17)), .planning),
             (.accountUnit(root: .capital, spaceID: space, unitID: entity), .capital),
             (.transactionEvent(root: .transactions, spaceID: space, eventID: entity), .transactions),
             (.trash(root: .transactions, spaceID: space), .transactions),
