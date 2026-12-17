@@ -3,6 +3,7 @@ import notify
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
+import VeyrandiMCP
 import VeyrandiPersistence
 
 enum MacAgentSignal {
@@ -105,11 +106,7 @@ enum MacAgentMode {
             server = refusing("book-store")
         }
         do {
-            for try await line in NativeAgentLines(FileHandle.standardInput.bytes) where !line.isEmpty {
-                if let reply = await server.handle(line) {
-                    do { try FileHandle.standardOutput.write(contentsOf: reply + Data("\n".utf8)) } catch { return }
-                }
-            }
+            try await server.serve()
         } catch {
             do {
                 try FileHandle.standardError.write(contentsOf: Data("veyrandi agent: input failed\n".utf8))

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiMCP
 import VeyrandiPersistence
 
 struct NativeAgentExampleTests {

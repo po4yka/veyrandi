@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiMCP
 import VeyrandiPersistence
 
 struct NativeAgentAccessTests {
@@ -106,6 +107,41 @@ struct NativeAgentAccessTests {
         _ = try NativeAgentAccess(store: store, token: issued.token) { moment }.level(serving: Self.book)
         #expect(store.lastUse(issued.grant.id) == moment)
         #expect(try Data(contentsOf: folder.appending(path: "api-grants.json")) == grants)
+    }
+
+    @Test(arguments: ["2025-06-18", "2025-11-25"])
+    func aRevokedHandshakeCannotUseToolsOrBuiltInMethods(revision: String) async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let issued = try fixture.grants.issue(
+            name: "Revocation", scope: .read, lifetime: .days(1), book: fixture.space.rawValue, at: Self.now)
+        let access = NativeAgentAccess(store: fixture.grants, token: issued.token) { Self.now }
+        let server = NativeAgentServer(
+            version: "test", instructions: "", skills: [NativeAgentGuidance.bookkeeping],
+            tools: NativeAgentReadTools.tools(fixture.book)
+        ) { () throws(NativeAgentRefusal) in try access.level(serving: fixture.space.rawValue) }
+
+        func send(_ method: String, _ params: NativeAgentJSON = [:]) async throws -> NativeAgentJSON {
+            let request: NativeAgentJSON = [
+                "jsonrpc": "2.0", "id": 1, "method": .string(method), "params": params,
+            ]
+            let data = try #require(await server.handle(try request.encoded()))
+            return try JSONDecoder().decode(NativeAgentJSON.self, from: data)
+        }
+        #expect(try await send("initialize", ["protocolVersion": .string(revision)])["result"] != nil)
+        let requests: [(String, NativeAgentJSON)] = [
+            ("tools/list", [:]), ("tools/call", ["name": "overview"]), ("ping", [:]),
+            ("resources/list", [:]), ("resources/read", ["uri": .string(NativeAgentGuidance.bookkeeping.uri)]),
+        ]
+        for (method, params) in requests {
+            #expect(try await send(method, params)["result"] != nil)
+        }
+        try fixture.grants.revoke(issued.grant.id, at: Self.now)
+        for (method, params) in requests {
+            let reply = try await send(method, params)
+            #expect(reply["error"]?["data"]?["reason"] == "token-revoked")
+            #expect(reply["result"] == nil)
+        }
     }
 
     @Test func aRevocationDuringAgentRequestsStays() async throws {

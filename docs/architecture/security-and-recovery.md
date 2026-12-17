@@ -482,12 +482,18 @@ action returns the same rows as an export, so it also needs the export right of
 the book. There is no network endpoint; a shortcut that sends the result
 elsewhere is the person's choice.
 
-Agent access (2026-11-27, in work): a grant that the Mac page makes also holds
-one book and one level: read, propose, or edit. A local agent starts the Mac app
-executable in agent mode and uses its standard streams; there is still no
-network endpoint. The token comes from the environment of that process, and each
-request checks it again, so a revocation ends the access at the next request.
-The connection command starts a bundled script. The script reads the token with terminal echo off and passes it to the selected client. Shell history holds only the script path and client name.
+Agent access: each grant on the Mac names one book and one level (read,
+propose, or edit). A local agent starts the app executable in agent mode.
+The connection command passes the token on standard input to the app for
+registration in the device Keychain. The client stores only the grant ID.
+The host can also read a token from its environment.
+
+`VeyrandiMCP` uses the official Swift SDK on standard input and output.
+It opens no network listener. The host checks access before it sends each
+request to the SDK, including built-in methods and requests after
+`initialize`. The SDK admission check alone does not cover an open session.
+The host waits for the reply before it submits the next request. Only the
+current request can use its grant level. The SDK uses its silent logger.
 The time of the last request of a grant is a separate device file, so the agent
 process never writes the grant file. What an agent reads leaves the device for
 the model provider of that agent. This is an authorized disclosure outside the

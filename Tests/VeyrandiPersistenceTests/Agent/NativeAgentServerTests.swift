@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiMCP
 import VeyrandiPersistence
 
 struct NativeAgentServerTests {
@@ -69,6 +70,9 @@ struct NativeAgentServerTests {
         #expect(listed["result"]?["resultType"] == nil)
         let ping = try await Self.send(server, #"{"jsonrpc":"2.0","id":3,"method":"ping"}"#)
         #expect(ping["result"] == [:])
+        let repeated = try await Self.send(
+            server, #"{"jsonrpc":"2.0","id":4,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#)
+        #expect(repeated["result"]?["protocolVersion"] == "2025-06-18")
     }
 
     @Test func aHandshakeAnswersWithTheRequestedRevisionWhenTheServerHasIt() async throws {
@@ -138,6 +142,80 @@ struct NativeAgentServerTests {
         #expect(try await Self.send(server, unknown)["error"]?["code"] == .integer(-32601))
         let tool = #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"missing",\#(Self.modern)}}"#
         #expect(try await Self.send(server, tool)["error"]?["code"] == .integer(-32602))
+    }
+
+    @Test func invalidProtocolFieldsCannotCallATool() async throws {
+        let server = Self.server()
+        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"overview",\#(Self.modern)}}"#
+        let cases = [
+            (request.replacingOccurrences(of: #""id":1"#, with: #""id":true"#), -32600),
+            (request.replacingOccurrences(of: "{}", with: "42"), -32602),
+            (request.replacingOccurrences(of: #""name""#, with: #""arguments":null,"name""#), -32602),
+        ]
+        for (line, code) in cases {
+            let reply = try await Self.send(server, line)
+            #expect(reply["error"]?["code"] == .integer(code))
+            #expect(reply["result"] == nil)
+        }
+    }
+
+    @Test(arguments: ["2025-06-18", "2025-11-25"], [NativeAgentLevel.propose, .edit])
+    func malformedCapabilitiesCannotCommitOrPropose(revision: String, level: NativeAgentLevel) async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let server = fixture.writer(level: level)
+        let start = #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"\#(revision)"}}"#
+        #expect(try await Self.send(server, start)["result"]?["protocolVersion"] == .string(revision))
+        let arguments = NativeAgentFixture.add(NativeAgentFixture.row("10", account: unit))
+        let request =
+            #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add_records","#
+            + #""arguments":\#(arguments),"_meta":{"io.modelcontextprotocol/clientCapabilities":42}}}"#
+        let reply = try await Self.send(server, request)
+        #expect(reply["error"]?["code"] == .integer(-32602))
+        #expect(reply["result"] == nil)
+        #expect(try await fixture.records(server).isEmpty)
+        #expect(try await fixture.proposals.all(at: NativeAgentFixture.instant).isEmpty)
+        let retry =
+            #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add_records","#
+            + #""arguments":\#(arguments)}}"#
+        let valid = try await Self.send(server, retry)
+        let status: NativeAgentJSON = level == .edit ? "committed" : "proposed"
+        #expect(valid["result"]?["structuredContent"]?["status"] == status)
+    }
+
+    @Test func invalidRequestsKeepTheirIdentifierAndClientRepliesStaySilent() async throws {
+        let server = Self.server()
+        for field in [#""error":null"#, #""result":{}"#] {
+            let line = #"{"jsonrpc":"2.0","id":"abc","method":"tools/list",\#(field),"params":{\#(Self.modern)}}"#
+            let invalid = try await Self.send(server, line)
+            #expect(invalid["id"] == "abc")
+            #expect(invalid["error"]?["code"] == .integer(-32600))
+            let response = #"{"jsonrpc":"2.0","id":"abc",\#(field)}"#
+            #expect(await server.handle(Data(response.utf8)) == nil)
+        }
+        for line in [
+            #"{"jsonrpc":"2.0","id":12}"#, #"{"jsonrpc":"2.0","id":12,"method":1}"#,
+            #"{"jsonrpc":"1.0","id":12,"method":"ping"}"#,
+        ] {
+            let invalid = try await Self.send(server, line)
+            #expect(invalid["id"] == 12)
+            #expect(invalid["error"]?["code"] == .integer(-32600))
+        }
+    }
+
+    @Test(arguments: ["2025-06-18", "2025-11-25"])
+    func aFailedHandshakeLeavesThePreviousSessionActive(revision: String) async throws {
+        let server = Self.server()
+        let start = #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"\#(revision)"}}"#
+        let invalid = #"{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"capabilities":42}}"#
+        let list = #"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#
+        #expect(try await Self.send(server, invalid)["error"]?["code"] == .integer(-32602))
+        #expect(try await Self.send(server, list)["error"]?["code"] == .integer(-32602))
+        #expect(try await Self.send(server, start)["result"]?["protocolVersion"] == .string(revision))
+        #expect(try await Self.send(server, invalid)["error"]?["code"] == .integer(-32602))
+        #expect(try await Self.send(server, list)["result"]?["tools"]?.items?.count == 3)
+        #expect(try await Self.send(server, #"{"jsonrpc":"2.0","id":4,"method":"ping"}"#)["result"] == [:])
     }
 
     @Test func aRefusedGrantGetsItsReasonAndNoData() async throws {

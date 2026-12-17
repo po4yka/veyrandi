@@ -1113,6 +1113,11 @@ CI SHALL select the Mac build for each shared Mac source.
 - **WHEN** only a shared app, widget, App Intent, presentation, life-time session, Overview layout, refund input, purchase session, export, restore, capture or analysis source or a shared Shortcuts string catalog changes
 - **THEN** both platform builds are selected
 
+#### Scenario: Mac package dependency
+
+- **WHEN** only a source of a direct or transitive local Swift package dependency of the Mac app changes, including `Sources/VeyrandiMCP`
+- **THEN** CI selects the Mac build and the store isolation check
+
 #### Scenario: Mac profile composition
 
 - **WHEN** the local Mac life-time composition changes
