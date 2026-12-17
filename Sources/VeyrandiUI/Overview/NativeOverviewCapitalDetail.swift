@@ -115,11 +115,27 @@
 
         private var totals: some View {
             let capital = snapshot.capital
+            let partial = capital.partial
             return Section {
-                figure("Assets", capital.assetTotal, estimated: capital.estimates.assets)
-                figure("Liabilities", capital.liabilityTotal, estimated: capital.estimates.liabilities)
-                figure("Net worth", capital.netWorth, estimated: capital.estimates.netWorth).accessibilityIdentifier(
-                    "native.chart.balanceBar")
+                figure(
+                    "Assets", capital.assetTotal ?? partial?.assets,
+                    estimated: capital.assetTotal == nil ? partial?.estimates.assets == true : capital.estimates.assets,
+                    incomplete: capital.assetTotal == nil && partial != nil)
+                figure(
+                    "Liabilities", capital.liabilityTotal ?? partial?.liabilities,
+                    estimated: capital.liabilityTotal == nil
+                        ? partial?.estimates.liabilities == true : capital.estimates.liabilities,
+                    incomplete: capital.liabilityTotal == nil && partial != nil)
+                figure(
+                    "Net worth", capital.netWorth ?? partial?.netWorth,
+                    estimated: capital.netWorth == nil
+                        ? partial?.estimates.netWorth == true : capital.estimates.netWorth,
+                    incomplete: capital.netWorth == nil && partial != nil
+                )
+                .accessibilityIdentifier("native.chart.balanceBar")
+                if capital.netWorth == nil && !capital.missing.isEmpty {
+                    NativeCapitalMissingValues(capital: capital, root: .overview).padding(.vertical, 4)
+                }
                 NativeCapitalBalanceBar(
                     shares: NativeCapitalBalanceShares(
                         assets: capital.assetTotal, liabilities: capital.liabilityTotal, netWorth: capital.netWorth),
@@ -133,11 +149,16 @@
             }
         }
 
-        private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool, signed: Bool = false)
-            -> some View
-        {
+        private func figure(
+            _ key: LocalizedStringKey, _ money: Money?, estimated: Bool, signed: Bool = false, incomplete: Bool = false
+        ) -> some View {
             LabeledContent {
-                OverviewAmount(money: money, signed: signed, estimated: estimated)
+                VStack(alignment: .trailing, spacing: 4) {
+                    OverviewAmount(money: money, signed: signed, estimated: estimated)
+                    if incomplete {
+                        Text.shell("Known amounts only").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    }
+                }
             } label: {
                 Text.shell(key)
             }

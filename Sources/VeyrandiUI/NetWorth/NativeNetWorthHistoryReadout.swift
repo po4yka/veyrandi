@@ -39,7 +39,8 @@
             NativeChartReadout(
                 label: Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale)), money: row.netWorth,
                 estimated: row.estimates.netWorth,
-                caption: NativeNetWorthHistoryText.status(isCurrent: row.isCurrent, locale: locale) + " · "
+                caption: NativeNetWorthHistoryText.status(
+                    isCurrent: row.isCurrent, isSaved: row.isSaved, locale: locale) + " · "
                     + currency.code
             ) {
                 changeLine(row)

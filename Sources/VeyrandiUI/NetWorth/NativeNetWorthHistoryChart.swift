@@ -9,14 +9,14 @@
         let history: NativeNetWorthHistory
         let currency: Currency
         @Binding var selection: FinancialDate?
-        let showList: () -> Void
+        let showList: (() -> Void)?
         let showSnapshot: (FinancialDate) -> Void
         @State private var range: NativeNetWorthHistory.Range
         @Environment(\.amountsHidden) private var hidden
 
         init(
             history: NativeNetWorthHistory, currency: Currency, selection: Binding<FinancialDate?>,
-            initialRange: NativeNetWorthHistory.Range = .all, showList: @escaping () -> Void,
+            initialRange: NativeNetWorthHistory.Range = .all, showList: (() -> Void)?,
             showSnapshot: @escaping (FinancialDate) -> Void
         ) {
             self.history = history
@@ -40,7 +40,7 @@
                 case .line: line
                 case .comparison: NativeNetWorthComparison(history: history)
                 }
-                if !history.rows.isEmpty { actions }
+                if !history.rows.isEmpty && (showList != nil || selectedRow != nil) { actions }
             }
             .onChange(of: hidden) { _, isHidden in
                 if isHidden { selection = nil }
@@ -78,12 +78,14 @@
                     }
                     .buttonStyle(.actionCapsule).accessibilityIdentifier("native.chart.netWorthHistory.clear")
                 }
-                Button {
-                    showList()
-                } label: {
-                    Text.shell("Show as list")
+                if let showList {
+                    Button {
+                        showList()
+                    } label: {
+                        Text.shell("Show as list")
+                    }
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.chart.netWorthHistory.list")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.chart.netWorthHistory.list")
             }
         }
 

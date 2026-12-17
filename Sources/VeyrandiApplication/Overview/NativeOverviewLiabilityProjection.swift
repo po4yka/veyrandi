@@ -21,7 +21,7 @@ enum NativeOverviewLiabilityProjection {
             case .holding: return nil
             }
         }
-        guard dates.count == owners.count, let basisDate = dates.max(), basisDate <= query.today,
+        guard dates.count == owners.count, let basisDate = dates.max(), basisDate < query.today,
             let currentValue = current.liabilities
         else { return nil }
         let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
