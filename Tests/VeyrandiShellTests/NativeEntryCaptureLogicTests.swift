@@ -24,8 +24,9 @@ private final class RecognitionGate {
 
 private struct HeldRecognizer: NativeCaptureTextRecognizer {
     let gate: RecognitionGate?
-    func recognize(imageData: Data, crop: NativeCaptureCrop) async -> NativeCaptureDocumentText {
+    func recognize(imageData: Data, crop: NativeCaptureCrop) async throws -> NativeCaptureDocumentText {
         await gate?.hold()
+        if imageData.isEmpty { throw NativeCaptureFailure.unreadable }
         return .init(text: "Cafe Lumen\nTotal 16.50", pageCount: 1)
     }
     func read(fileAt url: URL) -> NativeCaptureDocumentText { .init(text: "", pageCount: 1) }
@@ -179,6 +180,19 @@ struct NativeEntryCaptureLogicTests {
         #expect(session.pageCount == 2)
         #expect(session.text == "Cafe Lumen\nTotal 16.50\nCafe Lumen\nTotal 16.50")
         #expect(session.image == Data([1]))
+    }
+
+    @Test("A scanned page with no text is named")
+    func aPageWithNoTextIsNamed() async throws {
+        let session = await capture(try await book(), source: .receipt)
+        session.readImages([Data(), Data([1])], today: today, locale: locale)
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.cards.count == 1)
+        #expect(session.unreadPages == [1])
+        #expect(session.image == Data([1]), "A page with no text is not the kept image")
+        session.readImage(Data([1]), crop: .full, today: today, locale: locale)
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.unreadPages.isEmpty)
     }
 
     @Test("A card whose save was refused can be saved after the book changed")

@@ -8,27 +8,32 @@ extension NativeCaptureSession {
             let result = try await services.recognizer.recognize(imageData: data, crop: crop)
             try Task.checkCancellation()
             self.image = data; self.imageCrop = crop
+            self.unreadPages = []
             self.accept(result, name: nil)
             self.analyze(today: today, locale: locale)
         }
     }
 
     public func readImages(_ pages: [Data], today: FinancialDate, locale: Locale) {
-        guard let first = pages.first else { return }
+        guard !pages.isEmpty else { return }
         start(.reading) { [services] in
             var texts: [String] = []
             var count = 0
-            for page in pages {
+            var unread: [Int] = []
+            var image: Data?
+            for (index, page) in pages.enumerated() {
                 do {
                     let result = try await services.recognizer.recognize(imageData: page, crop: .full)
                     try Task.checkCancellation()
+                    if texts.isEmpty { image = page }
                     texts.append(result.text); count += result.pageCount
                 } catch NativeCaptureFailure.unreadable {
-                    continue
+                    unread.append(index + 1)
                 }
             }
             guard !texts.isEmpty else { throw NativeCaptureFailure.unreadable }
-            self.image = first; self.imageCrop = .full
+            self.image = image; self.imageCrop = .full
+            self.unreadPages = unread
             self.accept(.init(text: texts.joined(separator: "\n"), pageCount: count), name: nil)
             self.analyze(today: today, locale: locale)
         }

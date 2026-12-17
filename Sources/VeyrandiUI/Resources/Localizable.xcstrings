@@ -40371,6 +40371,23 @@
         }
       }
     },
+    "Page %lld has no readable text." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld has no readable text."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На странице %lld нет текста, который можно прочитать."
+          }
+        }
+      }
+    },
     "Ownership percent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56374,19 +56391,19 @@
         }
       }
     },
-    "The image stays on this device as an attachment of the saved record." : {
+    "The image stays on this device. Each saved record gets it as an attachment." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The image stays on this device as an attachment of the saved record."
+            "value" : "The image stays on this device. Each saved record gets it as an attachment."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изображение хранится на этом устройстве как вложение сохранённой операции."
+            "value" : "Изображение останется на этом устройстве. Оно станет вложением каждой сохранённой операции."
           }
         }
       }

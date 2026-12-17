@@ -116,7 +116,7 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **AND** the reason goes away when the person chooses another image
 
 ### Requirement: No statement row is lost in silence
-Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.
+Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.
 
 #### Scenario: Expenses, a refund and a salary in one file
 - **WHEN** the person chooses a CSV file with two expenses and a refund or a salary in Add > File
@@ -125,6 +125,15 @@ Capture of a statement SHALL make a draft from each row that it understands and 
 #### Scenario: A statement row that capture cannot read
 - **WHEN** the text of a statement has a dated row whose amount capture cannot read
 - **THEN** the review makes drafts from the other rows and lists that row as not understood
+
+#### Scenario: A photo of a statement
+- **WHEN** the person takes or chooses a photo with two or more dated rows that have amounts, and no total or a word of a statement
+- **THEN** the review makes a draft from each row and lists each row that it did not understand
+
+#### Scenario: A photo of a bill with dated lines
+- **WHEN** a photo has dated rows and a total, and no word of a statement
+- **THEN** the review makes one draft with the total
+- **AND** it lists the rows when they do not add up to the total
 
 ### Requirement: Draft review states what it needs
 The draft review SHALL use the only account of the book without a question, and otherwise the default account. When a draft has no account, the review SHALL say that an account is necessary before Save. A draft without a category SHALL get the category of the latest record with the same name and direction, and no category when there is no such record. The result SHALL list the saved records and their amounts, and SHALL hide the amounts in hidden mode.
