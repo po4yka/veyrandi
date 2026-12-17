@@ -1,0 +1,105 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+struct FundingAcceptanceOtherCurrencyTests {
+    @Test(arguments: [FundingPurpose.envelope, .goal])
+    func anAmountInAnotherCurrencyWithNoRateDoesNotBlockASetAside(purpose: FundingPurpose) throws {
+        let book = try Book(purpose: purpose)
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(run.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
+        #expect(run.unassigned == (try Money("200", currency: .eur)))
+
+        let read = try FundingEngine.accept(
+            run: run, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+        let after = try FundingEngine.evaluate(read: read, currentReadBasis: read.basis)
+        #expect(after.gaps == run.gaps)
+        #expect(after.assigned == (try Money("350", currency: .eur)))
+        #expect(after.unassigned == (try Money("150", currency: .eur)))
+        #expect(after.shortage.isZero)
+    }
+
+    @Test func theUncountedAmountNeverRaisesWhatIsAvailable() throws {
+        let book = try Book(purpose: .envelope)
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.outOfRange("funding shortage")) {
+            try FundingEngine.accept(run: run, mutation: book.setAside("250", .eur), currentReadBasis: book.basis)
+        }
+    }
+
+    @Test func aSetAsideInTheCurrencyWithNoRateIsStillRefused() throws {
+        let book = try Book(purpose: .envelope)
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: run, mutation: book.setAside("10", .usd), currentReadBasis: book.basis)
+        }
+    }
+
+    @Test func aMissingBalanceStillRefusesASetAside() throws {
+        var book = try Book(purpose: .envelope)
+        let metadata = try RecordMetadata(spaceID: book.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let idle = try Account(metadata: metadata, name: "Idle", type: .bank)
+        book.records.accounts.append(idle)
+        book.records.units.append(
+            try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: book.basis.spaceID, id: idle.id),
+                currency: .eur))
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(run.gaps.count == 2)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: run, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+        }
+    }
+
+    @Test func aMoveOfMoneyStillNeedsEveryRate() throws {
+        let book = try Book(purpose: .envelope)
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        let stored = try #require(book.records.allocations.first)
+        var release = FundingMutation()
+        release.uses = [
+            try FundingUse(
+                metadata: RecordMetadata(spaceID: book.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                allocation: ScopedReference(spaceID: book.basis.spaceID, id: stored.id),
+                money: Money("10", currency: .eur), kind: .released(confirmedProtectedRelease: false))
+        ]
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: run, mutation: release, currentReadBasis: book.basis)
+        }
+    }
+
+    private struct Book {
+        let basis: CalculationReadBasis
+        var records: FundingRecords
+
+        init(purpose: FundingPurpose) throws {
+            basis = try executionBasis()
+            records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+            let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+            let target = try #require(records.targets.first)
+            records.targets = [
+                try FundingTarget(
+                    id: target.id, metadata: target.metadata, name: target.name,
+                    definition: FundingDefinition(purpose: purpose))
+            ]
+            let dollars = try Account(metadata: metadata, name: "Dollars", type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: dollars.id), currency: .usd)
+            records.accounts.append(dollars)
+            records.units.append(unit)
+            records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+                try Money("1000", currency: .usd))
+        }
+
+        func setAside(_ amount: String, _ currency: Currency) throws -> FundingMutation {
+            let target = try #require(records.targets.first)
+            var mutation = FundingMutation()
+            mutation.allocations = [
+                try FundingAllocation(
+                    metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+                    target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+                    assignment: FundingAssignment(money: Money(amount, currency: currency)))
+            ]
+            return mutation
+        }
+    }
+}

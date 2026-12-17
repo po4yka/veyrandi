@@ -47,7 +47,7 @@ The Core SHALL merge accepted future movements, remaining obligations and scenar
 - **AND** repeated input identities are rejected and input order does not change the result
 
 ### Requirement: Received cash funding execution
-The Core SHALL net signed eligible received balances before separating available cash and deficit. Credit and investment accounts MUST NOT supply backing. Account assignments and pool assignments SHALL share backing. Outstanding allocations SHALL subtract effective uses once and retain original assigned denomination. Missing backing SHALL block dependent proposals. Protected release and reassignment SHALL require confirmation. Deterministic proposals SHALL apply priority, explicit order and stable identity, respect minimum reserves, report shortages and support fixed, top-up, recurring and amount-by-date contribution inputs. Daily allowance SHALL include today and expose deficit separately.
+The Core SHALL net signed eligible received balances before separating available cash and deficit. Credit and investment accounts MUST NOT supply backing. Account assignments and pool assignments SHALL share backing. Outstanding allocations SHALL subtract effective uses once and retain original assigned denomination. Missing backing SHALL block dependent proposals. Protected release and reassignment SHALL require confirmation. Deterministic proposals SHALL apply priority, explicit order and stable identity, respect minimum reserves, report shortages and support fixed, top-up, recurring and amount-by-date contribution inputs. Daily allowance SHALL include today and expose deficit separately. A new assignment SHALL be accepted when the only gaps are missing rates of currencies other than the assignment currency; money that has no rate MUST NOT add to the available cash. Every other gap, a move or release of assigned money, and an assignment in the currency with no rate SHALL still be refused.
 
 #### Scenario: Shared backing and shortage
 - **WHEN** eligible units hold 100 and -30 and one shared target has an outstanding assignment 50
@@ -58,6 +58,11 @@ The Core SHALL net signed eligible received balances before separating available
 - **WHEN** a target needs 100 over three remaining contribution slots
 - **THEN** suggestions total 100 using deterministic residual minor-unit allocation
 - **AND** zero remaining days makes the allowance unavailable
+
+#### Scenario: Set aside while another currency has no rate
+- **WHEN** an envelope or goal in EUR has 500 EUR cash, 300 EUR assigned, and an account of 1000 USD with no USD rate
+- **THEN** setting aside 50 EUR is accepted and leaves 150 EUR unassigned
+- **AND** setting aside 250 EUR fails as a shortage, and setting aside 10 USD, a release, or a missing balance still fails as incomplete
 
 ### Requirement: Cross-engine read validation
 The Core SHALL bind ledger generation, planning inputs, forecasts and funding to one common read identity. Linked coverage MUST reference retained actual components and effective obligations. An active link to a trashed actual SHALL require reviewed replacement before a proposed read is accepted. Derived backing MUST use ledger balances rather than a caller's replacement amount. Validation SHALL expose funding shortage without prohibiting legitimate negative account balances.
