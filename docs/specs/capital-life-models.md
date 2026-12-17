@@ -86,6 +86,32 @@ When the evaluation of one debt fails with a validation error, the Overview capi
 - **WHEN** one debt was opened more than 36600 days before the cutoff and another debt owes 50
 - **THEN** the read returns both rows, the first without a value, and net worth is unavailable
 
+### Requirement: Partial net worth with its causes
+When a price, a rate, an opening balance, or the value of one position is missing, the Overview capital SHALL keep net worth and the side totals unavailable, and SHALL give a separate partial total: the sum of the known positions for assets, liabilities and net worth. The partial total SHALL never take the place of a complete total in a change, a snapshot, a goal or a mood. The capital SHALL list each missing value once, with its cause: the price of a holding, the rate of a currency, the opening balance of an account, or the amount of a named position. A complete total SHALL have no partial total and no missing value. The Overview SHALL offer "Review unavailable values" only when a value is missing; a gap of the month baseline alone is not a missing value.
+
+#### Scenario: A missing price and a missing rate
+- **WHEN** a book has 1,000 EUR, 100 USD with no rate, and a fund with no price
+- **THEN** net worth is unavailable, the partial net worth is 1,000 EUR, and the missing values are the price of the fund and the rate of USD
+
+#### Scenario: A new book with one account at zero
+- **WHEN** a new book has one account opened at 0.00 today
+- **THEN** net worth is 0.00 and the Overview has no missing value
+
+### Requirement: One net worth history
+A month end of the Overview history SHALL use the net worth that the records give. When the records cannot give it, the month end SHALL use the saved Capital snapshot of that date in the reporting currency, the newest one first, and SHALL mark the point as saved. A saved point SHALL have no change, and no change SHALL be derived across it, so the history and the month change follow one rule. A saved snapshot in another currency SHALL be ignored. The current period SHALL use the records only.
+
+#### Scenario: A saved month end before the first opening
+- **WHEN** a book opens in August and has a saved month end of 30 June with net worth 6,950 EUR
+- **THEN** the 30 June point shows 6,950 EUR marked as saved, 31 July stays unavailable, and 31 August shows the value of the records
+- **AND** the 30 June point has no change, and a saved USD snapshot of 31 July is ignored
+
+### Requirement: Liability change needs an earlier basis
+The Overview liability change SHALL compare today with the date on which the last owner of a liability was opened. When that date is today, the capital SHALL give no liability change, so that no tile says "Unchanged since" today.
+
+#### Scenario: A credit account opened today
+- **WHEN** the only credit account opens today at −500 EUR
+- **THEN** the liabilities are 500 EUR and there is no liability change
+
 ### Requirement: Card reserve calculation
 Core SHALL separate signed card balance, debt and positive credit. Reviewed funded purchases reassign category backing to repayment reserve; repayment consumes reserve without new expense. Refunds, credits, fees, old debt and shortage remain distinct. Atomic acceptance uses common read freshness.
 

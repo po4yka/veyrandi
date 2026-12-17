@@ -107,14 +107,23 @@ first and current dates and the amount gridlines in the reporting currency.
 
 Selecting a snapshot mark SHALL show its date, its value, and its change since
 the previous snapshot, and SHALL offer its detail. A Snapshots list SHALL be the
-list equivalent and SHALL open the same detail. An incomplete snapshot SHALL
-break the line and SHALL show as unavailable in the list.
+list equivalent and SHALL open the same detail. The list SHALL show the newest
+snapshot first. An incomplete snapshot SHALL break the line and SHALL show as
+unavailable in the list. "Show as list" SHALL move to the list on the same page
+and SHALL not change the tab; a page with no list SHALL not offer it. On Capital
+the list is the Snapshots section of Capital.
 
 #### Scenario: Select a snapshot
 
 - **WHEN** a person selects a snapshot mark or its row in the Snapshots list
 - **THEN** its date, its value and its change since the previous snapshot show, and the same detail opens
 - **AND** an incomplete snapshot breaks the line and shows as unavailable in the list
+
+#### Scenario: Show as list on Capital
+
+- **WHEN** a person taps "Show as list" under the Capital chart
+- **THEN** Capital stays the selected tab and scrolls to its Snapshots section
+- **AND** the Net worth page and Capital list their snapshots newest first
 
 ### Requirement: Capital balance bar
 

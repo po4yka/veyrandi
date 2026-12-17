@@ -109,7 +109,7 @@
             if let snapshot = current {
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
-                if !snapshot.gaps.isEmpty {
+                if snapshot.hasMissingValues {
                     NavigationLink(value: ledger.spaceID.overviewRoute(.unavailableValues)) {
                         Label {
                             Text.shell("Review unavailable values")

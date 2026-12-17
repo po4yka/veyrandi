@@ -96,3 +96,13 @@ public struct NativeOverviewSnapshot: Hashable, Sendable {
     public let budgets: [NativeOverviewBudget]
     public let gaps: [String]
 }
+
+extension NativeOverviewSnapshot {
+    public var hasMissingValues: Bool {
+        !capital.missing.isEmpty || !reportGaps.isEmpty || firstGoal?.progress.gaps.isEmpty == false
+    }
+
+    public var reportGaps: [String] {
+        report.gaps.filter { $0 != "report-future-period" }
+    }
+}

@@ -10,8 +10,10 @@
         let failed: Bool
         @Environment(NativeLedgerSession.self) private var ledger
 
-        private var saved: [CapitalSnapshot] {
-            guard let book = ledger.book else { return [] }
+        private var saved: [CapitalSnapshot] { Self.saved(in: ledger.book) }
+
+        static func saved(in book: LedgerBook?) -> [CapitalSnapshot] {
+            guard let book else { return [] }
             let capital = book.capital
             let accountsOnly = capital.debts.isEmpty && capital.holdings.isEmpty && capital.noncash.isEmpty
             let firstOpening = book.openings.filter { $0.metadata.state.hasFinancialEffect }.map(\.date).min()

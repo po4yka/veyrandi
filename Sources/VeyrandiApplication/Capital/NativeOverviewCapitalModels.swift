@@ -31,6 +31,21 @@ public struct NativeOverviewCapitalPoint: Hashable, Sendable {
     public let change: Money?
     public let estimates: CapitalSnapshot.Estimates
     public let changeEstimated: Bool
+    public var isSaved = false
+}
+
+public struct NativeCapitalPartial: Hashable, Sendable {
+    public let assets: Money
+    public let liabilities: Money
+    public let netWorth: Money
+    public let estimates: CapitalSnapshot.Estimates
+}
+
+public enum NativeCapitalMissing: Hashable, Sendable {
+    case price(holding: EntityID<AssetPosition>, name: String)
+    case rate(Currency)
+    case opening(unit: EntityID<AccountUnit>, name: String)
+    case value(id: String, name: String)
 }
 
 public struct NativeOverviewLiabilityChange: Hashable, Sendable {
@@ -67,6 +82,8 @@ public struct NativeOverviewCapital: Hashable, Sendable {
     public let liabilityTotal: Money?
     public let liabilityChange: NativeOverviewLiabilityChange?
     public let netWorth: Money?
+    public let partial: NativeCapitalPartial?
+    public let missing: [NativeCapitalMissing]
     public let monthly: [NativeOverviewCapitalPoint]
     public let monthChange: Money?
     public let cashFlow: Money?

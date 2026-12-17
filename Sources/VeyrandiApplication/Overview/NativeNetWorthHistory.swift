@@ -11,6 +11,7 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         public let estimates: CapitalSnapshot.Estimates
         public let changeEstimated: Bool
         public let isCurrent: Bool
+        public var isSaved = false
         public var id: FinancialDate { date }
 
         public init(
@@ -58,11 +59,13 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
             rows: ordered.indices.map { index in
                 let point = ordered[index]
                 let previousIsComplete = index > 0 && ordered[index - 1].netWorth != nil
-                return Row(
+                var row = Row(
                     date: point.date, assets: point.assets, liabilities: point.liabilities, netWorth: point.netWorth,
                     exactNetWorth: point.exactNetWorth,
                     change: point.netWorth != nil && previousIsComplete ? point.change : nil,
                     estimates: point.estimates, changeEstimated: point.changeEstimated, isCurrent: point.date == today)
+                row.isSaved = point.isSaved
+                return row
             })
     }
 
