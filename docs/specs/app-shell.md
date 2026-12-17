@@ -1641,8 +1641,12 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 
 #### Scenario: Scroll and return
 
-- **WHEN** a person scrolls up in a populated agenda on a portrait phone
+- **WHEN** a person scrolls up in a populated agenda on an iPhone or iPad with room for the week
 - **THEN** the lead shrinks, blurs, and fades as the veil closes from the center to both edges before the week shrinks
+- **AND** the week starts to shrink about 55% through the collapse, even when the lead wraps
+- **AND** the side openings scale with the column width and meet later on the return than they separate on the way up
+- **AND** the edges stay rounded as the side openings close and reopen
+- **AND** the page light follows the vertical payment list when the week can scroll horizontally
 - **AND** the native navigation bar, book control, and Planning day tiles stay visible
 - **AND** the payment rows use category rings and the lead uses the card figure for a known amount
 - **AND** the first row remains available and a reverse scroll restores the lead

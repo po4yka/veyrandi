@@ -13,6 +13,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var occurrence: NativeOccurrenceRoute?
+        @State private var listScroll = LumenScroll()
 
         var body: some View {
             Group {
@@ -20,7 +21,7 @@
                     let agenda = NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
                 {
                     NativeUpcomingAgenda(
-                        agenda: agenda, initialDay: initialDay,
+                        agenda: agenda, initialDay: initialDay, listScroll: listScroll,
                         text: NativePlannedText(
                             locale: locale, hidden: hidden, figures: figures, today: today,
                             numbers: NativePlanNumbers(hidden ? book.planning : nil)), open: open
@@ -30,7 +31,7 @@
                     Text.shell("The report could not be calculated. Check its source and period.").padding()
                 }
             }
-            .lumenPage()
+            .lumenPage(scroll: listScroll)
             .navigationTitle(Text.shell("Upcoming"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -52,6 +53,7 @@
     private struct NativeUpcomingAgenda: View {
         let agenda: NativePlannedAgenda
         let initialDay: FinancialDate?
+        let listScroll: LumenScroll
         let text: NativePlannedText
         let open: (NativePlannedItem) -> Void
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -94,6 +96,7 @@
                             }
                             .padding(.bottom, 20)
                         }
+                        .lumenScrollSource(listScroll)
                     } else {
                         scrollingAgenda(reader: reader, viewport: bounds.size)
                     }
@@ -107,7 +110,7 @@
         }
 
         private func scrollingAgenda(reader: ScrollViewProxy, viewport: CGSize) -> some View {
-            let travel = height + LumenAgendaFold.weekTravel
+            let travel = fold.travel
             let visible = viewport.height - LumenAgendaFold.compactHeight
             return ScrollView {
                 rows
@@ -119,6 +122,7 @@
                     .padding(.top, travel)
                     .frame(minHeight: visible + travel, alignment: .top)
             }
+            .lumenScrollSource(listScroll)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, value in

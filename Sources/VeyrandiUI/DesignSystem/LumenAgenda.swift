@@ -5,16 +5,36 @@
     struct LumenAgendaFold {
         static let weekHeight: CGFloat = 112
         static let compactHeight: CGFloat = 88
-        static let weekTravel = weekHeight - compactHeight
+        private static let referenceTravel: CGFloat = 206
+        private static let referenceLead: CGFloat = 112
 
         let offset: CGFloat
         let height: CGFloat
         let returning: CGFloat
 
-        var closed: CGFloat { min(1, max(0, offset / height)) }
+        var travel: CGFloat { height + Self.weekHeight - Self.compactHeight }
+        var distance: CGFloat { min(1, max(0, offset / travel)) * Self.referenceTravel }
+        var closed: CGFloat { min(1, distance / Self.referenceLead) }
+        var gap: CGFloat { height * (1 - closed) - min(0, offset) }
+
         var compact: CGFloat {
-            let progress = min(1, max(0, (offset - height) / Self.weekTravel))
+            let progress = max(0, distance - Self.referenceLead) / (Self.referenceTravel - Self.referenceLead)
             return progress * (1.5 - 0.5 * progress)
+        }
+
+        var split: CGFloat { 68 - returning * 14 }
+
+        var sideFraction: CGFloat {
+            guard distance > split else { return 1 }
+            guard distance < 110 else { return 0 }
+            if distance >= 93 {
+                let remaining = (110 - distance) / 17
+                return 0.15 * (1 - sqrt(1 - remaining * remaining)) + 0.025 * remaining
+            }
+            let progress = (distance - split) / (93 - split)
+            let arc = acos(2 * progress - 1) / .pi
+            let bend = 0.55 - arc + returning * (0.19 - 0.47 * arc)
+            return 0.175 + 0.825 * arc + arc * (1 - arc) * bend
         }
 
         var blur: CGFloat { closed * 10 }
@@ -27,19 +47,18 @@
         let top: CGFloat
 
         func path(in rect: CGRect) -> Path {
-            let distance = fold.closed * 112
+            let distance = fold.distance
             guard distance < 110 else { return Path() }
-            let split = 68 - fold.returning * 14
-            let gap = (fold.height - fold.offset) / 2
+            let split = fold.split
+            let waist = fold.gap / 2
             let corner = Lumen.cardRadius
-            let waist = gap * sqrt(unit((93 - distance) / 6))
             let edge = waist + corner
             var path = Path()
             path.move(to: CGPoint(x: 0, y: -edge))
             if distance < split {
                 let onset = 25 * (1 - fold.returning)
                 let pinch = unit((distance - onset) / (split - onset))
-                let center = gap * sqrt(1 - pinch * pinch)
+                let center = waist * sqrt(1 - pinch * pinch)
                 let inset = (rect.midX - corner) * 0.48
                 for side: CGFloat in [1, -1] {
                     func point(_ across: CGFloat, _ rise: CGFloat) -> CGPoint {
@@ -60,43 +79,37 @@
                         control2: point(rect.width, waist + corner * 0.3))
                 }
             } else {
-                let progress = (distance - split) / (93 - split)
-                let fraction = acos(2 * unit(progress) - 1) / .pi
-                let width = (rect.midX - corner) * pow(fraction, 1 + fold.returning * 0.18)
-                let part = wing(corner: corner, waist: waist, width: width, distance: distance)
+                let tip = rect.midX * fold.sideFraction
+                guard tip > 0 else { return Path() }
+                let part = wing(edge: edge, gap: waist, tip: tip)
                 path.addPath(part)
                 path.addPath(part, transform: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: rect.width, ty: 0))
             }
             path.closeSubpath()
-            return path.offsetBy(dx: 0, dy: top + gap)
+            return path.offsetBy(dx: 0, dy: top + waist)
         }
 
-        private func wing(corner: CGFloat, waist: CGFloat, width: CGFloat, distance: CGFloat) -> Path {
-            let edge = waist + corner
+        private func wing(edge: CGFloat, gap: CGFloat, tip: CGFloat) -> Path {
+            let shoulder = min(Lumen.cardRadius, tip / 2)
+            let waist = gap + (edge * 0.44 - gap) * unit((fold.distance - 93) / 7)
+            let reach = (tip - shoulder) * 0.62
+            let rise = waist * 0.54 * unit((fold.distance - 87) / 6)
+            let innerRise = rise * (shoulder * 0.7 / reach)
+            let outerRise = waist + (edge - waist) * 0.3
             var path = Path()
             path.move(to: CGPoint(x: 0, y: -edge))
-            if distance >= 93 {
-                let fraction = (110 - distance) / 17
-                let reach = (30 * (1 - sqrt(1 - fraction * fraction)) + 5 * fraction) * 4 / 3
-                path.addCurve(
-                    to: CGPoint(x: 0, y: edge), control1: CGPoint(x: reach, y: -edge * 0.16),
-                    control2: CGPoint(x: reach, y: edge * 0.16))
-            } else {
-                let tip = corner + width
-                let control = corner + width * 0.62
-                path.addCurve(
-                    to: CGPoint(x: corner, y: -waist), control1: CGPoint(x: 0, y: -waist - corner * 0.3),
-                    control2: CGPoint(x: corner * 0.3, y: -waist))
-                path.addCurve(
-                    to: CGPoint(x: tip, y: 0), control1: CGPoint(x: control, y: -waist),
-                    control2: CGPoint(x: tip, y: -waist * 0.54))
-                path.addCurve(
-                    to: CGPoint(x: corner, y: waist), control1: CGPoint(x: tip, y: waist * 0.54),
-                    control2: CGPoint(x: control, y: waist))
-                path.addCurve(
-                    to: CGPoint(x: 0, y: edge), control1: CGPoint(x: corner * 0.3, y: waist),
-                    control2: CGPoint(x: 0, y: waist + corner * 0.3))
-            }
+            path.addCurve(
+                to: CGPoint(x: shoulder, y: -waist), control1: CGPoint(x: 0, y: -outerRise),
+                control2: CGPoint(x: shoulder * 0.3, y: -waist - innerRise))
+            path.addCurve(
+                to: CGPoint(x: tip, y: 0), control1: CGPoint(x: shoulder + reach, y: -waist + rise),
+                control2: CGPoint(x: tip, y: -(waist - rise) * 0.54))
+            path.addCurve(
+                to: CGPoint(x: shoulder, y: waist), control1: CGPoint(x: tip, y: (waist - rise) * 0.54),
+                control2: CGPoint(x: shoulder + reach, y: waist - rise))
+            path.addCurve(
+                to: CGPoint(x: 0, y: edge), control1: CGPoint(x: shoulder * 0.3, y: waist + innerRise),
+                control2: CGPoint(x: 0, y: outerRise))
             path.closeSubpath()
             return path
         }
