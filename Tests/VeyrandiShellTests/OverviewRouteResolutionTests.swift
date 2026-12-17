@@ -77,18 +77,22 @@ struct OverviewRouteResolutionTests {
         #expect(!august.isCurrent)
     }
 
-    @Test("A snapshot after an incomplete one has no change, and an incomplete snapshot is still found")
-    func capitalSnapshotAcrossAGap() async throws {
+    @Test("A saved month end fills a day that records cannot calculate, with no change on it or across it")
+    func capitalSnapshotAcrossASavedMonthEnd() async throws {
         let snapshot = try await SeededOverview.snapshot()
-        let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
-        let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
-        #expect(august.change == nil, "The 31 July snapshot is incomplete, so no change is inferred across it.")
-
-        let incompleteDay = try FinancialDate(year: 2026, month: 7, day: 31)
-        let july = try #require(OverviewRouteResolution.capitalSnapshot(incompleteDay, in: snapshot))
-        #expect(july.point.netWorth == nil)
+        let savedDay = try FinancialDate(year: 2026, month: 7, day: 31)
+        let july = try #require(OverviewRouteResolution.capitalSnapshot(savedDay, in: snapshot))
+        #expect(july.point.isSaved)
+        #expect(july.point.assets == (try Money("11555.25", currency: .eur)))
+        #expect(july.point.liabilities == (try Money("1920", currency: .eur)))
+        #expect(july.point.netWorth == (try Money("9635.25", currency: .eur)))
         #expect(july.change == nil)
         #expect(!july.isCurrent)
+
+        let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
+        let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
+        #expect(!august.point.isSaved)
+        #expect(august.change == nil, "No change is derived across the saved 31 July month end.")
     }
 
     @Test("A day that is not a snapshot of the history resolves to nothing")
