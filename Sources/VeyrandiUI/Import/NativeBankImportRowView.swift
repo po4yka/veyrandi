@@ -64,7 +64,7 @@
 
         private func possibleDuplicate(_ match: NativeRecordMatch) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                let record = NativeCaptureDuplicateText.record(
+                let record = NativeRecordLine.text(
                     match.name, match.date, match.amount, hidden: hidden, locale: locale)
                 Text.shell("Possible duplicate: \(record)")
                 if let keepBoth {

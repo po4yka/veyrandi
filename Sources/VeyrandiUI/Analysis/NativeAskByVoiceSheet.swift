@@ -222,8 +222,8 @@
         }
 
         private var live: AttributedString {
-            let finalPart = hidden ? NativeCaptureVoiceInput.masked(recorder.finalText) : recorder.finalText
-            let volatilePart = hidden ? NativeCaptureVoiceInput.masked(recorder.volatileText) : recorder.volatileText
+            let finalPart = hidden ? NativeRecordLine.masked(recorder.finalText) : recorder.finalText
+            let volatilePart = hidden ? NativeRecordLine.masked(recorder.volatileText) : recorder.volatileText
             var text = AttributedString(finalPart)
             var provisional = AttributedString(volatilePart)
             provisional.foregroundColor = Lumen.secondaryInk
