@@ -27,6 +27,38 @@ struct FundingAcceptanceOtherCurrencyTests {
         }
     }
 
+    @Test func aNegativeBalanceWithNoRateStillRefusesASetAside() throws {
+        var book = try Book(purpose: .envelope)
+        let dollars = try #require(book.records.units.last)
+        book.records.balances[ScopedReference(spaceID: book.basis.spaceID, id: dollars.id)] = .anchored(
+            try Money("-300", currency: .usd))
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: run, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+        }
+    }
+
+    @Test func moneySetAsideInTheCurrencyWithNoRateMustBeCoveredByThatCurrency() throws {
+        var book = try Book(purpose: .envelope)
+        let metadata = try RecordMetadata(spaceID: book.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let target = try #require(book.records.targets.first)
+        let held = try FundingAllocation(
+            metadata: metadata, target: ScopedReference(spaceID: book.basis.spaceID, id: target.id),
+            assignment: FundingAssignment(money: Money("1000", currency: .usd)))
+        book.records.allocations.append(held)
+        let covered = try fundingRun(basis: book.basis, records: book.records)
+        _ = try FundingEngine.accept(
+            run: covered, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+
+        let dollars = try #require(book.records.units.last)
+        book.records.balances[ScopedReference(spaceID: book.basis.spaceID, id: dollars.id)] = .anchored(
+            try Money("0", currency: .usd))
+        let spent = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: spent, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+        }
+    }
+
     @Test func aSetAsideInTheCurrencyWithNoRateIsStillRefused() throws {
         let book = try Book(purpose: .envelope)
         let run = try fundingRun(basis: book.basis, records: book.records)

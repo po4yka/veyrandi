@@ -13,6 +13,7 @@ struct FundingBackingState {
     var sources: [ScopedReference<AccountUnit>: ExactRational] = [:]
     var outstanding: [EntityID<FundingAllocation>: Money] = [:]
     var actualCoverage: [FundingActualCoverage] = []
+    var uncountedCover: [Currency: ExactRational] = [:]
     private var factors: [Currency: ExactRational?] = [:]
 
     init(read: FundingRead) {
@@ -38,6 +39,8 @@ struct FundingBackingState {
             try balance.require(currency: unit.currency)
             guard let converted = try reportingValue(balance) else {
                 gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
+                uncountedCover[unit.currency] = try (uncountedCover[unit.currency] ?? .zero).adding(
+                    ExactRational(balance.amount))
                 continue
             }
             net = try net.adding(converted)
@@ -105,6 +108,8 @@ struct FundingBackingState {
     private mutating func reserveGroup(_ remaining: Money, source: FundingSource) throws -> ReserveGroup? {
         guard try reportingFactor(remaining.currency) != nil else {
             gaps.insert(.conversion(CurrencyPair(source: remaining.currency, destination: read.reportingCurrency)))
+            uncountedCover[remaining.currency] = try (uncountedCover[remaining.currency] ?? .zero).subtracting(
+                ExactRational(remaining.amount))
             return nil
         }
         if case .accountUnit(let reference) = source {

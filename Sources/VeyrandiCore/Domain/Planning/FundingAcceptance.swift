@@ -28,10 +28,12 @@ public struct FundingMutation: Hashable, Sendable {
             }
     }
 
-    func onlyLacksRatesOfOtherCurrencies(_ gaps: Set<FundingGap>) -> Bool {
-        guard !allocations.isEmpty, uses.isEmpty, reassignments.isEmpty else { return false }
+    func onlyLacksRatesOfOtherCurrencies(_ run: FundingRun) -> Bool {
+        guard !allocations.isEmpty, uses.isEmpty, reassignments.isEmpty,
+            run.uncountedCover.values.allSatisfy({ !$0.isNegative })
+        else { return false }
         let currencies = Set(allocations.map(\.assignment.money.currency))
-        return gaps.allSatisfy {
+        return run.gaps.allSatisfy {
             guard case .conversion(let pair) = $0 else { return false }
             return !currencies.contains(pair.source)
         }
@@ -43,7 +45,7 @@ extension FundingEngine {
         run: FundingRun, mutation: FundingMutation, currentReadBasis: CalculationReadBasis
     ) throws -> FundingRead {
         try run.requireCurrent(currentReadBasis)
-        guard run.isComplete || mutation.isConfirmedRelease || mutation.onlyLacksRatesOfOtherCurrencies(run.gaps) else {
+        guard run.isComplete || mutation.isConfirmedRelease || mutation.onlyLacksRatesOfOtherCurrencies(run) else {
             throw DomainValidationError.invalidState("incomplete funding backing")
         }
         let newUses = Set(mutation.uses.map(\.id))
@@ -72,7 +74,7 @@ extension FundingEngine {
         try FundingAcceptanceValidation.countedConsumption(candidate: candidate, mutation: mutation)
         let releaseWithoutNewGaps = mutation.isConfirmedRelease && candidate.gaps.isSubset(of: run.gaps)
         let assignmentWithoutNewGaps =
-            mutation.onlyLacksRatesOfOtherCurrencies(candidate.gaps) && candidate.gaps.isSubset(of: run.gaps)
+            mutation.onlyLacksRatesOfOtherCurrencies(candidate) && candidate.gaps.isSubset(of: run.gaps)
         guard candidate.isComplete || releaseWithoutNewGaps || assignmentWithoutNewGaps else {
             throw DomainValidationError.invalidState("incomplete funding backing")
         }

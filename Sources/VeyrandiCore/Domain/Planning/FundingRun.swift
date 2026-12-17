@@ -27,6 +27,7 @@ public struct FundingRun: Hashable, Sendable {
     public let exactShortage: ExactQuantity
     let exactUnassigned: ExactRational
     let sourceRemaining: [ScopedReference<AccountUnit>: ExactRational]
+    let uncountedCover: [Currency: ExactRational]
 
     public var isComplete: Bool { gaps.isEmpty }
 
@@ -57,6 +58,7 @@ public enum FundingEngine {
                 FundingArithmetic.positive(unassigned), currency: read.reportingCurrency, rounding: .floor),
             shortage: FundingArithmetic.money(shortage, currency: read.reportingCurrency, rounding: .ceiling),
             exactShortage: ExactQuantity(value: shortage, unit: .money(read.reportingCurrency)),
-            exactUnassigned: FundingArithmetic.positive(unassigned), sourceRemaining: state.sources)
+            exactUnassigned: FundingArithmetic.positive(unassigned), sourceRemaining: state.sources,
+            uncountedCover: state.uncountedCover)
     }
 }
