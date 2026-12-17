@@ -31,7 +31,7 @@
             if !saved.isEmpty || failed {
                 Section {
                     ForEach(saved, id: \.id) { value in
-                        NativeCapitalSnapshotRow(snapshot: value, stale: stale(value))
+                        NativeCapitalSnapshotRow(snapshot: value, stale: stale(value)).lumenRowID(value.id)
                     }
                     if failed {
                         Text.shell("Changes were not saved").accessibilityIdentifier("native.capital.snapshot.failure")

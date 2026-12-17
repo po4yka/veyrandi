@@ -9,12 +9,18 @@ final class MacBookGuard {
     static let screenLocked = Notification.Name("com.apple.screenIsLocked")
 
     private let idleTime: () -> TimeInterval
+    private let now: () -> Date
     private let close: () -> Void
     private var observers: [(NotificationCenter, any NSObjectProtocol)] = []
     private var timer: Timer?
+    private var lastActive: Date?
 
-    init(idleTime: @escaping () -> TimeInterval = MacBookGuard.systemIdleTime, close: @escaping () -> Void) {
+    init(
+        idleTime: @escaping () -> TimeInterval = MacBookGuard.systemIdleTime,
+        now: @escaping () -> Date = Date.init, close: @escaping () -> Void
+    ) {
         self.idleTime = idleTime
+        self.now = now
         self.close = close
     }
 
@@ -30,16 +36,28 @@ final class MacBookGuard {
     }
 
     func watch(lock: NotificationCenter, session: NotificationCenter) {
-        let sources: [(NotificationCenter, Notification.Name)] = [
-            (lock, Self.screenLocked),
-            (session, NSWorkspace.sessionDidResignActiveNotification),
+        let sources: [(NotificationCenter, Notification.Name, @MainActor @Sendable (MacBookGuard) -> Void)] = [
+            (lock, Self.screenLocked, { $0.close() }),
+            (session, NSWorkspace.sessionDidResignActiveNotification, { $0.close() }),
+            (session, NSWorkspace.willSleepNotification, { $0.sleep() }),
+            (session, NSWorkspace.didWakeNotification, { $0.wake() }),
         ]
-        for (center, name) in sources {
+        for (center, name, action) in sources {
             let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.close() }
+                MainActor.assumeIsolated { if let self { action(self) } }
             }
             observers.append((center, token))
         }
+    }
+
+    func sleep() {
+        lastActive = now().addingTimeInterval(-idleTime())
+    }
+
+    func wake() {
+        guard let lastActive else { return }
+        self.lastActive = nil
+        if now().timeIntervalSince(lastActive) >= Self.idleLimit { close() }
     }
 
     func check() {
