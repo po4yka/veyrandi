@@ -31,6 +31,11 @@ Native Settings SHALL expose a person-owned daily logging opt-in, local wall-clo
 - **WHEN** the person changes the daily logging time or time zone
 - **THEN** the change is saved with no Save button
 
+#### Scenario: The last change wins
+- **WHEN** the person changes the time again while the first change is still saving, and the first save fails
+- **THEN** the last time is saved after the first save ends, and the page shows the last time when it opens again
+- **AND** a failed last save shows its message once and is not tried again by itself
+
 #### Scenario: A reminder switch with denied permission
 - **WHEN** the person turns on a reminder switch and notification permission is denied
 - **THEN** the switch returns to off

@@ -300,6 +300,7 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 - **WHEN** the user chooses a default account, an entry mode, or a daily logging time
 - **THEN** the choice is saved with no Save button
+- **AND** a choice made while an earlier one is still saving is saved after it, so the last choice wins
 
 #### Scenario: Close on every page
 
