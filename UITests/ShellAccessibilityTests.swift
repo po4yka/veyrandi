@@ -34,6 +34,20 @@ final class ShellAccessibilityTests: XCTestCase {
         try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
 
+    func testUpcomingWeekAndPaymentRowsPassTheAudit() throws {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let upcoming = app.buttons["native.planning.agenda.open"]
+        XCTAssertTrue(upcoming.waitForExistence(timeout: shellTimeout))
+        upcoming.tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.upcoming.row."))
+            .firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.isHittable)
+        try auditPresentedSurface(in: app)
+    }
+
     func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }

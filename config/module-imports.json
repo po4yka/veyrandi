@@ -20,7 +20,8 @@
     "VeyrandiPresentation": [
       "CoreText", "Foundation", "Observation", "SwiftUI", "Synchronization", "VeyrandiApplication", "VeyrandiCore"
     ],
-    "VeyrandiCLI": ["Foundation", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPersistence"]
+    "VeyrandiMCP": ["Foundation", "MCP", "VeyrandiApplication", "VeyrandiPersistence"],
+    "VeyrandiCLI": ["Foundation", "VeyrandiApplication", "VeyrandiCore", "VeyrandiMCP", "VeyrandiPersistence"]
   },
   "files": {
     "Sources/VeyrandiApplication/Access/NativeAccessSession.swift": ["Observation"],

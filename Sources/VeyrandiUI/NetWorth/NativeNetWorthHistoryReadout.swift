@@ -26,13 +26,17 @@
             .accessibilityIdentifier("native.chart.netWorthHistory.readout")
         }
 
-        private var restReadout: some View {
+        @ViewBuilder private var restReadout: some View {
             let summary = history.summary(in: range)
             let dates = summary.map { NativeNetWorthHistoryText.period(from: $0.first, to: $0.last, locale: locale) }
-            return NativeChartReadout(
-                label: dates.map { Text(verbatim: $0) } ?? Text.shell("Change"), money: summary?.change,
-                estimated: summary?.isEstimated ?? false,
-                signed: true, caption: Localizer(locale: locale)("Change") + " · " + currency.code)
+            if let change = summary?.change {
+                NativeChartReadout(
+                    label: dates.map { Text(verbatim: $0) } ?? Text.shell("Change"), money: change,
+                    estimated: summary?.isEstimated ?? false,
+                    signed: true, caption: Localizer(locale: locale)("Change") + " · " + currency.code)
+            } else if let dates {
+                Text(verbatim: dates).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+            }
         }
 
         private func selectedReadout(_ row: NativeNetWorthHistory.Row) -> some View {

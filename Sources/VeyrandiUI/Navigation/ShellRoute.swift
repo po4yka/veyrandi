@@ -34,6 +34,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case transactionEvent(root: RootDestination, spaceID: UUID, eventID: UUID)
 
     case calendar(root: RootDestination, spaceID: UUID)
+    case upcoming(spaceID: UUID, day: FinancialDate?)
     case trash(root: RootDestination, spaceID: UUID)
     case trashedRecord(root: RootDestination, spaceID: UUID, groupID: UUID)
 
@@ -66,7 +67,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         switch self {
         case .analytics: .analytics
         case .overview: .overview
-        case .planningOverview: .planning
+        case .planningOverview, .upcoming: .planning
         case let .accountUnit(root, _, _): root
         case let .transactionEvent(root, _, _): root
         case let .calendar(root, _): root

@@ -2,16 +2,6 @@ public import VeyrandiApplication
 
 public enum NativeAgentEffect: Hashable, Sendable {
     case read, additive, destructive
-
-    var annotations: NativeAgentJSON {
-        switch self {
-        case .read: ["readOnlyHint": true, "openWorldHint": false]
-        case .additive:
-            ["readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false]
-        case .destructive:
-            ["readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false]
-        }
-    }
 }
 
 public struct NativeAgentRefusal: Error, Hashable, Sendable {
@@ -53,7 +43,7 @@ public struct NativeAgentToolError: Error, Hashable, Sendable {
         self.items = items
     }
 
-    var json: NativeAgentJSON {
+    package var json: NativeAgentJSON {
         ["code": .string(code.rawValue), "message": .string(message), "items": .array(items)]
     }
 }
@@ -69,7 +59,7 @@ public struct NativeAgentTool: Sendable {
     public let effect: NativeAgentEffect
     public let input: NativeAgentJSON
     public let output: NativeAgentJSON
-    let call: Call
+    private let call: Call
 
     public init(
         name: String, title: String, summary: String, level: NativeAgentLevel, effect: NativeAgentEffect,
@@ -79,10 +69,13 @@ public struct NativeAgentTool: Sendable {
         self.input = input; self.output = output; self.call = call
     }
 
-    var definition: NativeAgentJSON {
-        [
-            "name": .string(name), "title": .string(title), "description": .string(summary), "inputSchema": input,
-            "outputSchema": output, "annotations": effect.annotations,
-        ]
+    package func execute(_ arguments: NativeAgentJSON, level: NativeAgentLevel)
+        async throws(NativeAgentToolError) -> NativeAgentJSON
+    {
+        guard self.level <= level else {
+            throw NativeAgentToolError(.forbidden, "The grant does not permit this tool.")
+        }
+        try arguments.requireInputShape(input)
+        return try await call(arguments, level)
     }
 }

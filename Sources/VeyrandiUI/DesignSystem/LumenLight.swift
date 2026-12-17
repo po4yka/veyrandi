@@ -246,8 +246,8 @@
     }
 
     extension View {
-        func lumenPage() -> some View {
-            modifier(LumenPageBackdrop(mood: .neutral, fadesIn: true))
+        func lumenPage(scroll: LumenScroll? = nil) -> some View {
+            modifier(LumenPageBackdrop(mood: .neutral, fadesIn: true, splitScroll: scroll))
         }
 
         func lumenSplitPage(scroll: LumenScroll) -> some View {

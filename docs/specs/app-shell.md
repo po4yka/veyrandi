@@ -5,6 +5,10 @@ paths:
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
+  - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
+  - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
+  - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
   - App/NativeAppView.swift
   - App/NativeAppView+Open.swift
   - App/NativeAppViewProtection.swift
@@ -1630,6 +1634,42 @@ The journal SHALL prioritize records and preserve search and day selection. Plan
 
 - **WHEN** a person views a short journal and a plan with a goal and no upcoming events
 - **THEN** records and the active goal are easy to find and search and the calendar remain available
+
+### Requirement: Planning agenda detail
+
+The Upcoming heading in Planning SHALL open the current book's 14-day agenda on the Planning stack. The week SHALL use the calendar preference. The first item in date order SHALL supply the lead. Each row SHALL open its payment occurrence or subscription. Expand on the root SHALL still open the month.
+
+#### Scenario: Scroll and return
+
+- **WHEN** a person scrolls up in a populated agenda on an iPhone or iPad with room for the week
+- **THEN** the lead shrinks, blurs, and fades as the veil closes from the center to both edges before the week shrinks
+- **AND** the week starts to shrink about 55% through the collapse, even when the lead wraps
+- **AND** the side openings scale with the column width and meet later on the return than they separate on the way up
+- **AND** the edges stay rounded as the side openings close and reopen
+- **AND** the page light follows the vertical payment list when the week can scroll horizontally
+- **AND** the native navigation bar, book control, and Planning day tiles stay visible
+- **AND** the payment rows use category rings and the lead uses the card figure for a known amount
+- **AND** the first row remains available and a reverse scroll restores the lead
+- **AND** with Reduce Motion the lead scrolls with the content without blur or deformation
+
+#### Scenario: Large text in the lead
+
+- **WHEN** the next amount needs a separate line
+- **THEN** the opening grows to show the name, date, and amount above the pending caption
+- **AND** the caption precedes the payment rows
+
+#### Scenario: Empty day
+
+- **WHEN** the person selects a day with no items
+- **THEN** the date stays selected and the page shows the empty-day message
+- **AND** an empty agenda has no next payment
+- **AND** dates outside the agenda window have no action and announce only the date
+
+#### Scenario: Open a payment and hide amounts
+
+- **WHEN** the person opens a payment, returns to Upcoming, and hides amounts
+- **THEN** the lead and rows replace names with numbered labels and omit amounts and direction
+- **AND** Back returns to the Planning root
 
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.

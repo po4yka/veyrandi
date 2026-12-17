@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiMCP
 import VeyrandiPersistence
 
 @main
@@ -30,10 +31,14 @@ struct VeyrandiCLI {
             var arguments = Array(CommandLine.arguments.dropFirst())
             let book = try folder(&arguments)
             if arguments == ["mcp"] {
-                return try await serve(
-                    book: book, token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable],
-                    lines: NativeAgentLines(FileHandle.standardInput.bytes),
-                    write: { try FileHandle.standardOutput.write(contentsOf: $0) })
+                let agent = try await server(
+                    book: book, token: ProcessInfo.processInfo.environment[NativeAgentAccess.tokenVariable])
+                do {
+                    try await agent.serve()
+                } catch {
+                    throw Failure(description: "Agent transport failed.")
+                }
+                return
             }
             let output = try await run(arguments, book: book) {
                 try FileHandle.standardInput.readToEnd() ?? Data()

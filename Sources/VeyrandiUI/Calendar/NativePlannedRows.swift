@@ -164,15 +164,18 @@
         let today: FinancialDate
         let isSelected: Bool
         var stacked = false
+        var compact: CGFloat = 0
+        var inWindow = true
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
 
         private var isToday: Bool { day.date == today }
-        private var isDisabled: Bool { day.date < today && day.items.isEmpty }
+        private var isDisabled: Bool { !inWindow || (day.date < today && day.items.isEmpty) }
 
         var body: some View {
+            let text = NativePlannedText(locale: locale, hidden: hidden, figures: figures, today: today)
             Button(action: select) {
                 if stacked {
                     stackedLabel
@@ -182,11 +185,7 @@
             }
             .buttonStyle(NativeCalendarDayTileStyle())
             .disabled(isDisabled)
-            .accessibilityLabel(
-                Text(
-                    verbatim: NativePlannedText(locale: locale, hidden: hidden, figures: figures, today: today)
-                        .tileLabel(day, today: today))
-            )
+            .accessibilityLabel(Text(verbatim: inWindow ? text.tileLabel(day, today: today) : text.date(day.date)))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.tile.\(NativeSubscriptionPlan.dayKey(day.date))")
         }
@@ -240,6 +239,7 @@
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 56)
+            .scaleEffect(1 - compact * 0.10, anchor: .top)
             .contentShape(.rect)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
