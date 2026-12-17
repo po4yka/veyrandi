@@ -1,0 +1,54 @@
+---
+paths:
+  - Sources/VeyrandiUI/Destinations/PlanningRoot.swift
+  - Sources/VeyrandiUI/CashBudgets
+  - Sources/VeyrandiUI/Planning/NativeBudgetCycleFields.swift
+  - Sources/VeyrandiUI/Planning/NativeCashBudgetStandingSection.swift
+  - Sources/VeyrandiApplication/Planning/NativeBudgetPreparation.swift
+  - Sources/VeyrandiApplication/Planning/NativeBudgetBarShares.swift
+  - Sources/VeyrandiApplication/Planning/NativeCashBudgetStanding.swift
+---
+# native-budgets Specification
+
+## Purpose
+Tell a person on iPhone and iPad how much is left in each budget, or by how much it is over, for the same period that the rest of the app counts.
+
+## Requirements
+
+### Requirement: A new budget starts with the calendar month
+A new budget SHALL start on the first day of the current month, repeat each month and end on the last day of the eleventh month after it. Its spent figure SHALL then count the same records as the month on Overview. The form SHALL use the words Start date, Repeat every and Repeat until.
+
+#### Scenario: New budget in the middle of a month
+- **WHEN** a person makes a new budget on 17 December 2026
+- **THEN** it starts on 1 December 2026, repeats every month and repeats until 30 November 2027
+- Test: `NativeBudgetNewMonthTests.aNewBudgetStartsOnTheFirstDayOfTheMonthAndRunsTwelveWholeMonths`
+
+#### Scenario: Spent equals the expense of the month
+- **WHEN** a monthly budget has expenses of 40.10 and 55.90 in September and others in August and October
+- **THEN** its spent figure for September is 96.00, the same as the expense total of September
+- Test: `NativeBudgetNewMonthTests.spentInAMonthlyBudgetEqualsTheExpenseOfTheSameMonth`
+
+### Requirement: Planning shows every budget without a contradiction
+The Budgets group of Planning SHALL list each active budget, an expense budget and a cash budget alike, with its left or over figure. It MUST NOT say that there is no budget while it lists one.
+
+#### Scenario: Only a cash budget
+- **WHEN** the book holds one cash budget and no expense budget
+- **THEN** Planning lists the cash budget with its figure and shows no "No budget yet" text
+
+### Requirement: A cash budget says what is left or how much it is over
+For the current period, a cash budget SHALL count left as the money set aside less the money spent in its category. A negative result SHALL show as over, by the difference. The money set aside but not yet marked as used MUST NOT be shown as left. The page SHALL show this answer first. When a rate is missing, the page SHALL name the currency and offer to add a rate. A figure that uses a converted or rounded amount SHALL show the ≈ mark.
+
+#### Scenario: Spent above the money set aside
+- **WHEN** 20.00 is set aside in a weekly cash budget and 30.80 and 9.00 are spent in its category
+- **THEN** the page and the Planning row say 19.80 over
+- Test: `NativeCashBudgetStandingTests.spendingAboveTheMoneySetAsideIsOverByTheDifference`
+
+#### Scenario: Spent below the money set aside
+- **WHEN** 20.00 is set aside and 15.50 is spent
+- **THEN** the page and the Planning row say 4.50 left
+- Test: `NativeCashBudgetStandingTests.spendingBelowTheMoneySetAsideLeavesTheDifference`
+
+#### Scenario: All of it spent
+- **WHEN** 20.00 is set aside and 20.00 is spent
+- **THEN** the page says 0.00 left
+- Test: `NativeCashBudgetStandingTests.spendingExactlyTheMoneySetAsideLeavesZero`

@@ -199,10 +199,13 @@
 
     extension NativePurchaseCheckForm {
         fileprivate func newBudget() -> NativeBudgetInputItem? {
-            guard let day = ledger.financialDay(referenceDate), let end = day.addingDaysIfInRange(365) else {
+            guard let day = ledger.financialDay(referenceDate) else { return nil }
+            do {
+                return .init(value: try NativeBudgetInput(spaceID: ledger.spaceID, monthOf: day))
+            } catch {
+                NativeFailureLog.record("new budget month", error)
                 return nil
             }
-            return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
         }
 
         private var planID: UUID { plan?.id ?? newPlan }

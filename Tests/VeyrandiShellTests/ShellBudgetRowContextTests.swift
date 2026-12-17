@@ -11,7 +11,7 @@ struct ShellBudgetRowContextTests {
     private static var expected: [[String]] {
         [
             ["Expense limit"], ["Currency", "EUR"], ["Limit", "€150.00"], ["Repeat every", "1 month"],
-            ["Anchor date", "Oct 20, 2026"], ["Horizon end", "Oct 20, 2027"], ["No rollover"],
+            ["Start date", "Oct 20, 2026"], ["Repeat until", "Oct 20, 2027"], ["No rollover"],
         ] + headers.flatMap { [[$0], ["Spending", "€0.00"], ["Outgoing carry", "€0.00"], ["Remaining", "€150.00"]] }
     }
 

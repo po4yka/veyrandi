@@ -26,7 +26,10 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         let category = singleCategory(of: plan.rules)
         let color = category.flatMap { reference in catalog.categories.first { $0.id == reference.id }?.color }
         guard let calculation else { return .state(.unavailable, category: category, color: color) }
-        guard calculation.isComplete, let capacity = calculation.capacity, let remaining = calculation.remaining else {
+        guard calculation.isComplete, let capacity = calculation.capacity,
+            let remaining = plan.budget.definition.mode == .cashAssignment
+                ? NativeCashBudgetStanding.left(capacity, spent: calculation.spending) : calculation.remaining
+        else {
             return .state(.incomplete, category: category, color: color)
         }
         do {
@@ -42,7 +45,8 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
             return NativeBudgetBarShares(
                 status: over ? .over : .within, fill: try fillShare(ratio, over: over, positive: positive),
                 overflow: try overflowShare(ratio, over: over, positive: positive),
-                spent: calculation.spentFigure, remaining: over ? nil : calculation.remainingFigure,
+                spent: calculation.spentFigure,
+                remaining: over ? nil : NativeBudgetFigure(remaining, converted: converted),
                 overBy: overBy, category: category, color: color, time: shown)
         } catch {
             return .state(.unavailable, category: category, color: color)
@@ -55,7 +59,7 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     ) -> [EntityID<Budget>: NativeBudgetBarShares] {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
-        where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
+        where plan.budget.metadata.state.isActive {
             var calculations: [BudgetPeriodCalculation]?
             do {
                 calculations = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates)
@@ -66,7 +70,7 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             let calculation = calculations?.first { $0.period == period?.id }
             let time: NativeBudgetTime? = calculation.flatMap { current in
-                guard let lifeTime else { return nil }
+                guard let lifeTime, plan.budget.definition.mode == .expenseLimit else { return nil }
                 return NativeBudgetTime.periods(
                     in: lifeTime, plan: plan, calculations: [current], at: (read, today, rates))[
                         current.period]
