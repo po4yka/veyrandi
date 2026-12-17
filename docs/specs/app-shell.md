@@ -962,15 +962,17 @@ The native macOS app SHALL support a local account with a chosen currency and op
 
 ### Requirement: Mac window ownership and privacy
 
-Mac windows SHALL share accepted book changes, keep independent navigation, and cover financial information when the app is inactive or the user hides it.
+Mac windows SHALL share accepted book changes, keep independent navigation, and cover financial information when the user hides the book, the screen locks, or the Mac is idle for 15 minutes. The [mac-interface](mac-interface.md) spec owns these cases.
 
 #### Scenario: Work in two windows
 - **WHEN** the user keeps the overview in one window and saves an expense in another
 - **THEN** the overview reflects the new balance and each window keeps its own navigation
 
 #### Scenario: Cover financial data
-- **WHEN** the user hides the book or switches to another app
+- **WHEN** the user hides the book
 - **THEN** all book windows hide financial content and its accessibility values, including data in an open form
+- **WHEN** the user switches to another app
+- **THEN** the book windows stay visible
 
 ### Requirement: Bounded month caption work
 

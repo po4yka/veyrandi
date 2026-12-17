@@ -12,6 +12,7 @@ struct MacCapital: View {
     @Binding var selectedUnit: EntityID<AccountUnit>?
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
+    @Environment(\.macInspectorReserve) private var reserve
     @State private var sort = [KeyPathComparator(\MacReport.Balance.name)]
     @State private var compact = false
     @State private var restoreFailed = false
@@ -55,7 +56,7 @@ struct MacCapital: View {
                 ForEach(MacCapitalSelection.Kind.allCases, id: \.self) { kind in Text(kind.title).tag(kind) }
             }.labelsHidden()
             ViewThatFits(in: .horizontal) {
-                kinds.pickerStyle(.segmented).fixedSize()
+                kinds.pickerStyle(.segmented).fixedSize().padding(.trailing, reserve)
                 kinds.pickerStyle(.menu)
             }
             if selection.kind == .accounts {
@@ -77,10 +78,10 @@ struct MacCapital: View {
             } else {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
-        }.onGeometryChange(for: Bool.self) {
-            $0.size.width < 560
+        }.onGeometryChange(for: CGFloat.self) {
+            $0.size.width
         } action: {
-            compact = $0
+            compact = $0 - reserve < 560
         }
         .padding().navigationTitle(String(localized: LocalizedStringResource("Capital", locale: locale)))
     }

@@ -13,7 +13,7 @@ struct MacPurchaseSettings: View {
     @State private var withdrawal = ""
     @State private var real = ""
     @State private var currency: Currency?
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var saved = false
 
     var body: some View {
@@ -34,7 +34,7 @@ struct MacPurchaseSettings: View {
                         Button("Remove scenario", role: .destructive) { Task { await remove() } }
                     }
                 }
-                if failed { Text("Check the fields and the latest changes to this book.") }
+                if let issue { issue }
                 if saved { Text("Saved") }
             }
             MacWaitTiers(context: context)
@@ -77,27 +77,42 @@ struct MacPurchaseSettings: View {
     }
 
     private func save() async {
-        failed = true
         saved = false
-        guard context.valid, let currency,
-            let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
-            let savedYear = LocalizedMoneyInput.money(saving, currency: currency, locale: locale),
-            let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale),
+        guard context.valid else { issue = Text("The book changed. Reopen the editor."); return }
+        guard let currency else { issue = Text("Choose a currency in Currency."); return }
+        let checks: [(String, Text, Bool)] = [
+            (spending, Text("Yearly spending"), true), (saving, Text("Yearly saving"), true),
+            (savings, Text("Current savings"), true),
+        ]
+        if let problem = checks.lazy.compactMap({ text, label, zero in
+            MacFormIssue.amount(text, in: label, currency: currency, locale: locale, allowsZero: zero)
+        }).first {
+            issue = problem
+            return
+        }
+        guard
             let rate = NativeLocalizedDecimalInput.value(
-                withdrawal, maximumFractionDigits: 4, localeIdentifier: locale.identifier),
+                withdrawal, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
+        else { issue = Text("Enter a number in Withdrawal rate (%)."); return }
+        guard
             let growth = NativeLocalizedDecimalInput.value(
                 real, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
-        else { return }
+        else { issue = Text("Enter a number in Real return (%)."); return }
+        guard let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
+            let savedYear = LocalizedMoneyInput.money(saving, currency: currency, locale: locale),
+            let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale)
+        else { issue = Text("The change could not be saved."); return }
         saved = await context.session.update {
             $0.settings.independence = try NativeIndependenceInputs(
                 spending: spent, saving: savedYear, savings: held, withdrawalPercent: rate, realReturnPercent: growth)
         }
-        failed = !saved
+        issue = saved ? nil : Text("The change could not be saved.")
     }
 
     private func remove() async {
-        guard context.valid, await context.session.update({ $0.settings.independence = nil }) else {
-            failed = true
+        guard context.valid else { issue = Text("The book changed. Reopen the editor."); return }
+        guard await context.session.update({ $0.settings.independence = nil }) else {
+            issue = Text("The change could not be saved.")
             return
         }
         spending = ""
@@ -105,7 +120,7 @@ struct MacPurchaseSettings: View {
         savings = ""
         withdrawal = ""
         real = ""
-        failed = false
+        issue = nil
         saved = false
     }
 }

@@ -25,6 +25,18 @@ struct MacGoalTerms {
         }
     }
 
+    func issue(currency: Currency, locale: Locale) -> Text? {
+        if policy == .monthly,
+            let found = MacFormIssue.amount(
+                monthly, in: Text("Monthly contribution"), currency: currency, locale: locale)
+        {
+            return found
+        }
+        guard !reserve.isEmpty else { return nil }
+        return MacFormIssue.amount(
+            reserve, in: Text("Minimum reserve"), currency: currency, locale: locale, allowsZero: true)
+    }
+
     func apply(to input: inout NativeGoalInput, currency: Currency, end: FinancialDate, locale: Locale) throws {
         input.account = linked
         input.deadline = policy == .deadline ? end : nil

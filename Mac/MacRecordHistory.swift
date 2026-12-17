@@ -18,11 +18,13 @@ final class MacRecordHistory {
         let store: UUID
         let prior: [LedgerEvent]
         var expected: [LedgerEvent]
+        let name: LocalizedStringResource
 
-        init(store: UUID, prior: [LedgerEvent], expected: [LedgerEvent]) {
+        init(store: UUID, prior: [LedgerEvent], expected: [LedgerEvent], name: LocalizedStringResource) {
             self.store = store
             self.prior = prior
             self.expected = expected
+            self.name = name
         }
 
         func reversal(_ read: FinancialEngineRead, device: UUID) throws -> Action {
@@ -65,6 +67,7 @@ final class MacRecordHistory {
     @ObservationIgnored private let steps = NSHashTable<Step>.weakObjects()
     private var applying = false
     var failed = false
+    var locale = Locale(identifier: "en")
 
     func register(_ draft: NativeEntryDraft, ledger: MacLedger, manager: UndoManager?) {
         guard let read = ledger.read, let saved = read.ledger.event(id: draft.eventID),
@@ -73,7 +76,9 @@ final class MacRecordHistory {
             read.basis.storeGeneration.rawValue > prepared.basis.storeGeneration.rawValue,
             read.basis.storeGeneration.rawValue - prepared.basis.storeGeneration.rawValue == 1
         else { return }
-        let step = Step(store: read.basis.storeID, prior: [draft.original].compactMap { $0 }, expected: [saved])
+        let step = Step(
+            store: read.basis.storeID, prior: [draft.original].compactMap { $0 }, expected: [saved],
+            name: draft.original == nil ? "Add record" : "Edit record")
         register(step, ledger: ledger, manager: manager)
     }
 
@@ -82,6 +87,21 @@ final class MacRecordHistory {
         manager?.registerUndo(withTarget: self) { [weak manager, weak ledger] history in
             guard let ledger, let manager else { return }
             history.reverse(step, ledger: ledger, manager: manager)
+        }
+        manager?.setActionName(actionName(step.name))
+    }
+
+    func actionName(_ name: LocalizedStringResource) -> String {
+        var resource = name
+        resource.locale = locale
+        return String(localized: resource)
+    }
+
+    static func name(of command: LedgerCommand) -> LocalizedStringResource {
+        switch command.operations.first {
+        case .trashEvents?: "Move to Trash"
+        case .restore?: "Restore"
+        default: "Change records"
         }
     }
 
@@ -92,7 +112,7 @@ final class MacRecordHistory {
         }
         do {
             let action = try step.reversal(read, device: session.deviceID)
-            let inverse = Step(store: step.store, prior: step.expected, expected: [])
+            let inverse = Step(store: step.store, prior: step.expected, expected: [], name: step.name)
             register(inverse, ledger: ledger, manager: manager)
             applying = true
             Task {
@@ -126,7 +146,7 @@ final class MacRecordHistory {
         }
         let step = Step(
             store: action.basis.storeID, prior: action.ids.compactMap { book.event(id: $0) },
-            expected: action.ids.compactMap { accepted.event(id: $0) })
+            expected: action.ids.compactMap { accepted.event(id: $0) }, name: Self.name(of: action.command))
         register(step, ledger: ledger, manager: manager)
         return true
     }

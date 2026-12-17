@@ -148,7 +148,7 @@ private struct MacAttachmentPreview: View {
     let item: NativeAttachment
     @Environment(\.dismiss) private var dismiss
     @Environment(\.amountsHidden) private var hidden
-    @Environment(\.scenePhase) private var phase
+    @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
     @State private var photo: CGImage?
     @State private var document: PDFDocument?
     @State private var failed = false
@@ -156,7 +156,7 @@ private struct MacAttachmentPreview: View {
     var body: some View {
         VStack {
             Group {
-                if hidden || phase != .active {
+                if hidden || locked {
                     Text("Amounts hidden")
                 } else if failed {
                     Text("This attachment could not be read.")

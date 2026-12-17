@@ -90,7 +90,7 @@ private struct MacGoalFunding: View {
     @State private var confirmed = false
     @State private var review: LedgerCommand?
     @State private var loaded = false
-    @State private var failed = false
+    @State private var issue: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -108,7 +108,7 @@ private struct MacGoalFunding: View {
                     sources
                 }
             }.disabled(review != nil)
-            if failed { Text("Check the fields and try again.") }
+            if let issue { issue }
             if let review {
                 MacPlanConfirmation(
                     ledger: ledger, read: read, command: review,
@@ -162,7 +162,12 @@ private struct MacGoalFunding: View {
     }
 
     private func prepare() {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis else { failed = true; return }
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        if let found = MacFormIssue.amount(amount, in: Text("Amount"), currency: currency, locale: locale) {
+            issue = found; return
+        }
         do {
             let money = try LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
             let now = Date()
@@ -187,8 +192,13 @@ private struct MacGoalFunding: View {
                     input, amount: money, read: read, deviceID: session.deviceID, at: now
                 ).command
             }
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch DomainValidationError.outOfRange {
+            issue =
+                release == nil
+                ? Text("There isn’t enough available cash for this amount.")
+                : Text("Enter an amount that is not more than the money left.")
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
 

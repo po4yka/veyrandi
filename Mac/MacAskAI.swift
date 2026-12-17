@@ -10,7 +10,7 @@ struct MacAskAI: View {
     let request: MacReport.Request
     @Environment(\.dismiss) private var dismiss
     @Environment(\.amountsHidden) private var hidden
-    @Environment(\.scenePhase) private var phase
+    @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
     @Environment(\.locale) private var locale
     @State private var session: NativeAnalysisSession?
     @State private var failed = false
@@ -25,7 +25,7 @@ struct MacAskAI: View {
             }.padding()
             Divider()
             Group {
-                if hidden || phase != .active {
+                if hidden || locked {
                     Text("Amounts hidden")
                 } else if let read = ledger.read, !ledger.bookReadFailed,
                     read.basis == request.basis, ledger.currencies == request.preferences

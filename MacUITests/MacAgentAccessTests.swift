@@ -153,10 +153,10 @@ final class MacAgentAccessTests: XCTestCase {
         window.buttons["Show book"].click()
         XCTAssertTrue(last.waitForExistence(timeout: 5))
         XCUIApplication(bundleIdentifier: "com.apple.finder").activate()
-        XCTAssertTrue(last.waitForNonExistence(timeout: 5))
-        XCTAssertFalse(approvals.firstMatch.exists)
+        XCTAssertFalse(last.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(approvals.firstMatch.exists)
         app.activate()
-        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        XCTAssertTrue(last.exists)
         saveExpense(in: window, note: "78")
         window.staticTexts["Review"].click()
         XCTAssertTrue(last.waitForExistence(timeout: 5))
@@ -190,6 +190,7 @@ extension MacAgentAccessTests {
         field.click()
         field.typeText(note)
         window.buttons["saveEntry"].click()
+        window.staticTexts["Transactions"].firstMatch.click()
         XCTAssertTrue(window.staticTexts[note].waitForExistence(timeout: 6))
     }
 

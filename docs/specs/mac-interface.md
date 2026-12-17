@@ -57,7 +57,7 @@ The Mac app and the iPhone and iPad app SHALL take the color tokens, the Geist f
 
 ### Requirement: Book window structure
 
-A book window SHALL have a sidebar, a content area, and an inspector. The sidebar SHALL list each destination that has a Mac page, in the iPhone order and with the iPhone names and symbols, and Review in a separate group. A destination with no Mac page SHALL NOT show. The app SHALL open on Overview.
+A book window SHALL have a sidebar, a content area, and an inspector. The inspector SHALL be closed when nothing is selected, and its opening or closing SHALL NOT change the size of the window. The toolbar SHALL keep one set of items in one order on each page: Record actions, Add, Drafts, Inspector, iCloud sync, Agent access, Hide amounts, Hide book, and the search field. An item that cannot run is dimmed and stays in its place, and each frequent item shows its name. The sidebar SHALL list each destination that has a Mac page, in the iPhone order and with the iPhone names and symbols, and Review in a separate group. A destination with no Mac page SHALL NOT show. The app SHALL open on Overview.
 
 #### Scenario: English launch
 
@@ -81,6 +81,23 @@ A book window SHALL have a sidebar, a content area, and an inspector. The sideba
 - **THEN** the sidebar collapses before the editor hides the amount, date, or actions
 - **AND** the window restores the previous sidebar setting when there is space
 
+#### Scenario: No selection
+
+- **WHEN** the selection becomes empty, for example after Undo of an add or after a move to Trash
+- **THEN** the inspector closes, the window keeps its width and the Inspector command is dimmed
+- **AND** the next selection opens the inspector again, unless the person closed it with the Inspector command
+- **AND** a plan that the person opens from the calendar opens the inspector even after the Inspector command closed it
+
+#### Scenario: Stable page layout
+
+- **WHEN** the person selects a row in Transactions, Planning, or Capital and the inspector opens
+- **THEN** the section picker, the filters and the table columns keep their form, and the inspector keeps one width
+
+#### Scenario: Toolbar on each page
+
+- **WHEN** the person moves between the pages or opens a form
+- **THEN** each toolbar item stays in its place, and Trips, Customize Overview, Import history and the Planning tools show in their pages
+
 #### Scenario: Review count
 
 - **WHEN** agent proposals wait for the person
@@ -99,6 +116,7 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 
 - **WHEN** the amount is not positive, is not a number, or has too many decimal places
 - **THEN** the form identifies the error and gives the currency limit for excess decimal places
+- **AND** each other form of the Mac app names the field and the reason of an error, or says that the book changed or that the change could not be saved, and no form shows a message without its field
 - **AND** a date before the account opened has a separate notice about its effect on the balance
 
 #### Scenario: Save an income
@@ -132,6 +150,13 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **WHEN** a person types an amount and presses Escape
 - **THEN** the app asks Keep editing or Discard, and Keep editing returns to the form with the amount
 
+#### Scenario: Keep the place after a save
+
+- **WHEN** a person edits a record that a search found and saves it
+- **THEN** the search text, the filters, the period, the page and the selection stay
+- **WHEN** a person adds a record from Overview or another page
+- **THEN** the window stays on that page, and on Transactions the new record is selected
+
 #### Scenario: Selection changes during entry
 
 - **WHEN** a person types an amount and then selects another sidebar item
@@ -139,12 +164,17 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 
 ### Requirement: Inspector shows and edits the selection
 
-The inspector SHALL show the detail of the one selected record. Edit SHALL change that detail into a form in the same place. With no selection or with more than one selected record, the inspector SHALL show no record detail.
+The inspector SHALL show the detail of the one selected record. Edit SHALL change that detail into a form in the same place. With no selection or with more than one selected record, the inspector SHALL be closed. When the form cannot edit a record, the inspector SHALL say why next to the dimmed Edit and Duplicate.
 
 #### Scenario: Select a record
 
 - **WHEN** a person selects one record in the table
 - **THEN** the inspector shows its amount, type, account, category, date, and note
+
+#### Scenario: A record that the form cannot edit
+
+- **WHEN** a person selects a debt payment or another record with more than one part
+- **THEN** Edit and Duplicate are dimmed and the inspector says where to change the record
 
 #### Scenario: Edit a record
 
@@ -191,6 +221,21 @@ Transactions SHALL show records in a table with at least a date, a payee or note
 
 - **WHEN** a person reverses the sort by date
 - **THEN** the order of the days reverses and each record stays in its day
+
+#### Scenario: Filter by category
+
+- **WHEN** amounts are shown and a person selects a category in the Category filter
+- **THEN** the table shows only the records of that category, and Hide amounts removes the filter
+
+#### Scenario: Sort by category
+
+- **WHEN** a person turns on Sort by category
+- **THEN** the button shows that it is on, its name and its accessibility label are Sort by category, and turning it off brings back the sort by date
+
+#### Scenario: Turn off All dates
+
+- **WHEN** a person turns off All dates
+- **THEN** the month control shows in a place that was kept for it, and the checkbox and the filters do not move
 
 #### Scenario: Sort by another column
 
@@ -240,7 +285,7 @@ A selection of more than one record SHALL offer the batch commands of iPhone Tra
 
 ### Requirement: Undo and Redo for record changes
 
-Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person made to records in the window, and Edit › Redo SHALL apply it again. Undo of an add SHALL move the record to Trash. A command for a selection SHALL be one step. When a record of the step changed after the step, Undo SHALL change nothing and say so.
+Edit › Undo SHALL reverse the last add, edit, or move to Trash that the person made to records in the window, and Edit › Redo SHALL apply it again. Each step SHALL name its action in the Undo and Redo commands, such as Undo Add record or Undo Move to Trash. Undo of an add SHALL move the record to Trash. A command for a selection SHALL be one step. When a record of the step changed after the step, Undo SHALL change nothing and say so.
 
 #### Scenario: Undo a move to Trash
 
@@ -288,7 +333,7 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 
 ### Requirement: Hide amounts and the cover of the book
 
-Hide amounts SHALL mask each amount and total in each window of the app and SHALL start as shown at each launch. In hidden mode the table SHALL NOT offer a sort by amount. The cover of the book SHALL stay a separate control with its owner check and SHALL cover each window that shows data of the book, the Settings window included.
+Hide amounts SHALL mask each amount and total in each window of the app and SHALL start as shown at each launch. In hidden mode the table SHALL NOT offer a sort by amount. The cover of the book SHALL stay a separate control with its owner check and SHALL cover each window and sheet that shows data of the book, the Settings window and the menu bar summary included. The cover SHALL close the book in three cases only: the person selects Hide book, the screen locks or the user session changes, and the Mac has no keyboard or pointer input for 15 minutes. The book SHALL stay visible when another app is active.
 
 #### Scenario: Two windows in hidden mode
 
@@ -304,6 +349,16 @@ Hide amounts SHALL mask each amount and total in each window of the app and SHAL
 
 - **WHEN** a person turns on Hide amounts and starts the app again
 - **THEN** amounts show, and a book that the person hid with Hide book stays hidden
+
+#### Scenario: Another app is active
+
+- **WHEN** a person moves to another app while a book window shows records
+- **THEN** the window, its sheets and the Settings window keep the data of the book visible
+
+#### Scenario: Screen lock and idle time
+
+- **WHEN** the screen locks, the user session changes, or the Mac has no input for 15 minutes
+- **THEN** the book is hidden as with Hide book, and it opens again only after the owner check
 
 #### Scenario: Hidden book with Settings open
 
@@ -503,7 +558,7 @@ The Mac app SHALL accept receipt images, PDF and text documents in the book wind
 
 ### Requirement: Attachments in the record inspector
 
-The inspector SHALL use the attachment store of the selected book for active records. A person can select a photo or PDF in the file panel. The stored item SHALL meet the 10 MB limit. The preview SHALL stay inside the app and hide its content when the app is inactive or amounts are hidden.
+The inspector SHALL use the attachment store of the selected book for active records. A person can select a photo or PDF in the file panel. The stored item SHALL meet the 10 MB limit. The preview SHALL stay inside the app and hide its content when the book is hidden or amounts are hidden.
 
 #### Scenario: Remove an attachment from a saved record
 
@@ -583,7 +638,7 @@ A person SHALL be able to enable or remove the menu bar summary in Settings. The
 
 #### Scenario: Covered book
 
-- **WHEN** the app is inactive or the book is locked
+- **WHEN** the book is hidden
 - **THEN** the menu bar summary shows no book name or amount
 
 ### Requirement: Save a record PDF or an account statement
@@ -708,7 +763,7 @@ The Mac sheet SHALL show model readiness and the scope of the question. Send or 
 
 #### Scenario: Protect the answer
 
-- **WHEN** the sheet becomes inactive, amounts are hidden or the source book changes
+- **WHEN** the sheet closes, amounts are hidden, the book is hidden or the source book changes
 - **THEN** the sheet stops the current request and hides the question and answer
 
 #### Scenario: Read a saved answer
@@ -812,7 +867,7 @@ The calendar SHALL use the book, month, rates and currency of its window. The fi
 
 ### Requirement: Analytics in a book window
 
-Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A result for an earlier period, filter, or book SHALL NOT replace a newer result.
+Analytics SHALL use the same period limits, reporting currency, exchange rates, and financial report as the iOS app. Each window SHALL keep its filters and report selection until the book changes. A list of rows SHALL be no wider than its readable width, so that a name and its amount stay near in a wide window. A result for an earlier period, filter, or book SHALL NOT replace a newer result.
 
 #### Scenario: Inspect a period
 
@@ -944,7 +999,7 @@ The Mac SHALL keep both settings off by default. Shortcuts SHALL read the curren
 
 ### Requirement: Time in the Overview
 
-The Mac SHALL use the book's work comparison and the personal jobs to show the earning time of a purchase. Only the personal space can show a life-time estimate. Its profile SHALL stay in local protected storage outside each book. Only the view that presents the estimate can read the profile.
+The Mac SHALL use the book's work comparison and the personal jobs to show the earning time of a purchase. A book with no record SHALL NOT show the work block until the person sets it up, and the block that is not set up SHALL say that no work hours are set. Only the personal space can show a life-time estimate. Its profile SHALL stay in local protected storage outside each book. Only the view that presents the estimate can read the profile.
 
 #### Scenario: A price in work hours
 
@@ -1060,7 +1115,7 @@ Planning SHALL open a searchable table of shopping lists, weekend windows, jobs,
 
 ### Requirement: Transfer data from Settings
 
-Sync and backup SHALL offer an encrypted backup, readable JSON and record CSV independently of iCloud. The app SHALL use the same capture, export access, retained original and restoration services as iPhone. The sheet SHALL hide data when the book is locked, amounts are hidden or the app becomes inactive.
+Sync and backup SHALL offer an encrypted backup, readable JSON and record CSV independently of iCloud. The app SHALL use the same capture, export access, retained original and restoration services as iPhone. The sheet SHALL hide data when the book is locked or amounts are hidden.
 
 #### Scenario: A local build without iCloud
 

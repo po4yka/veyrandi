@@ -169,6 +169,7 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - Tests/VeyrandiMacTests
+      - Mac/MacBookGuard.swift
       - Mac/MacEntryInput.swift
       - Mac/MacFinancialDateText.swift
       - Mac/MacJournalNames.swift

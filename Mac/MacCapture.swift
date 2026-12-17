@@ -23,7 +23,7 @@ struct MacCapture: View {
     let account: EntityID<AccountUnit>?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
-    @Environment(\.scenePhase) private var phase
+    @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
     @Environment(\.amountsHidden) private var hidden
     @State private var session: NativeCaptureSession?
     @State private var file: URL?
@@ -37,7 +37,7 @@ struct MacCapture: View {
     @State private var working = false
     @State private var discarding = false
 
-    private var safe: Bool { !hidden && phase == .active && ledger.session === source && !ledger.bookReadFailed }
+    private var safe: Bool { !hidden && !locked && ledger.session === source && !ledger.bookReadFailed }
     private var busy: Bool { loading || working || session?.busy == true }
     private var unsaved: Bool { session?.phase == .review && session?.cards.isEmpty == false }
     private var today: FinancialDate? { MacFinancialDateText.localDay(source.now()) }

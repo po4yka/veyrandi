@@ -18,6 +18,33 @@ struct MacBudgetRule {
         due = value.dueDate?.macDate ?? due
     }
 
+    private struct Field {
+        let text: String
+        let label: Text
+        var required = false
+        var allowsZero = false
+    }
+
+    func issue(currency: Currency, locale: Locale) -> Text? {
+        if category == nil, let issue = MacFormIssue.name(name) { return issue }
+        let needsTarget = value.kind == .refill || value.kind == .byDate
+        let needsContribution = value.kind == .fixed || value.kind == .recurring
+        var fields: [Field] = [Field(text: value.targetText, label: Text("Target"), required: needsTarget)]
+        if needsContribution {
+            fields.append(Field(text: value.contributionText, label: Text("Contribution"), required: true))
+        }
+        fields.append(Field(text: value.minimumText, label: Text("Minimum reserve"), allowsZero: true))
+        for field in fields where field.required || !field.text.isEmpty {
+            let (text, label, allowsZero) = (field.text, field.label, field.allowsZero)
+            if let issue = MacFormIssue.amount(
+                text, in: label, currency: currency, locale: locale, allowsZero: allowsZero)
+            {
+                return issue
+            }
+        }
+        return nil
+    }
+
     func apply(to input: inout NativeCashBudgetInput, book: LedgerBook, locale: Locale) throws {
         guard let currency = input.currency else { throw DomainValidationError.conflict }
         if let category {

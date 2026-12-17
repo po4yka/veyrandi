@@ -173,6 +173,7 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertEqual(restored.textFields["amount"].value as? String, "42")
         XCTAssertEqual(restored.textFields["expenseNote"].value as? String, "7941603582")
         restored.buttons["saveEntry"].click()
+        restored.staticTexts["Transactions"].firstMatch.click()
         XCTAssertTrue(restored.staticTexts["7941603582"].waitForExistence(timeout: 6))
         restored.staticTexts["Overview"].click()
         let balance = restored.staticTexts["accountBalance"]
@@ -197,6 +198,7 @@ final class MacLedgerWindowTests: XCTestCase {
         note.click()
         note.typeText("739")
         window.buttons["saveEntry"].click()
+        window.staticTexts["Transactions"].firstMatch.click()
         let record = window.staticTexts["739"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 6))
         record.click()
@@ -247,6 +249,7 @@ final class MacLedgerWindowTests: XCTestCase {
         amount.click()
         amount.typeText("20")
         window.buttons["saveEntry"].click()
+        window.staticTexts["Transactions"].firstMatch.click()
         XCTAssertTrue(window.staticTexts["202"].firstMatch.waitForExistence(timeout: 6))
         window.buttons["Add"].click()
         let type = window.popUpButtons["recordKind"]

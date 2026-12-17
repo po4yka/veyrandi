@@ -130,6 +130,7 @@ struct MacPlanning: View {
     let editing: Bool
     let resuming: Bool
     @State private var compact = false
+    @Environment(\.macInspectorReserve) private var reserve
     let create: () -> Void
     @State private var sort = [KeyPathComparator(\MacPlanRow.dateKey)]
 
@@ -148,10 +149,36 @@ struct MacPlanning: View {
         }.labelsHidden().accessibilityIdentifier("planKind")
     }
 
+    private var tools: some View {
+        ViewThatFits(in: .horizontal) {
+            toolRow.labelStyle(.titleAndIcon)
+            toolRow.labelStyle(.iconOnly)
+        }
+    }
+
+    private var toolRow: some View {
+        HStack {
+            Spacer()
+            Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
+                .help("Spending plans").disabled(hidden).accessibilityIdentifier("spendingPlans")
+            Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
+                .help("Purchase decisions").disabled(hidden).accessibilityIdentifier("purchaseDecisions")
+            Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
+                .help("Life tools").disabled(hidden).accessibilityIdentifier("lifeTools")
+        }.fixedSize()
+    }
+
     private var controls: some View {
+        VStack(spacing: 12) {
+            tools
+            sectionRow
+        }
+    }
+
+    private var sectionRow: some View {
         HStack {
             ViewThatFits(in: .horizontal) {
-                sections.pickerStyle(.segmented).fixedSize()
+                sections.pickerStyle(.segmented).fixedSize().padding(.trailing, reserve)
                 sections.pickerStyle(.menu)
             }
             Spacer(minLength: 0)
@@ -208,20 +235,12 @@ struct MacPlanning: View {
                     ContentUnavailableView("No plans", systemImage: "calendar.badge.clock")
                 }
             }
-        }.onGeometryChange(for: Bool.self) {
-            $0.size.width < 530
+        }.onGeometryChange(for: CGFloat.self) {
+            $0.size.width
         } action: {
-            compact = $0
+            compact = $0 - reserve < 530
         }
         .padding().navigationTitle(String(localized: LocalizedStringResource("Planning", locale: locale)))
-        .toolbar {
-            Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
-                .disabled(hidden).accessibilityIdentifier("lifeTools")
-            Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
-                .disabled(hidden).accessibilityIdentifier("purchaseDecisions")
-            Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
-                .disabled(hidden).accessibilityIdentifier("spendingPlans")
-        }
         .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
 
     }

@@ -46,7 +46,7 @@ struct MacLifeEditor: View {
     @State private var weekdays: Set<Int> = [1]
     @State private var monthDay = 1
     @State private var saving = false
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var loaded = false
     private var input: MacLifeInput { .init(locale: locale) }
 
@@ -76,7 +76,7 @@ struct MacLifeEditor: View {
                     dates
                 }
             }.formStyle(.grouped)
-            if failed { Text("Check the fields and the latest changes to this book.") }
+            if let issue { issue }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -175,14 +175,48 @@ struct MacLifeEditor: View {
         }
     }
 
+    private var fieldIssue: Text? {
+        if DomainText.label(name, maximumLength: 80) == nil { return Text("Enter a name up to 80 characters.") }
+        guard let currency else { return Text("Choose a currency in Currency.") }
+        let ranged = edit.kind == .weekends || (edit.kind == .habits && limited)
+        if ranged, starts > ends { return Text("The end date is before the start date.") }
+        switch edit.kind {
+        case .shopping:
+            if edit.life.book.shoppingLists.first(where: { $0.id == edit.row?.id })?.pendingCheckout != nil {
+                return Text("Finish the checkout before you edit this list.")
+            }
+        case .items:
+            do { _ = try input.number(quantity) } catch {
+                return Text("Enter a number of zero or more in Quantity.")
+            }
+        case .weekends, .habits:
+            let label = edit.kind == .weekends ? Text("Budget") : Text("Usual cost")
+            if !amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                let found = MacFormIssue.amount(
+                    amount, in: label, currency: currency, locale: locale, allowsZero: true)
+            {
+                return found
+            }
+            if edit.kind == .habits, frequency == 1, weekdays.isEmpty { return Text("Choose at least one weekday.") }
+        case .jobs: break
+        }
+        return nil
+    }
+
     private func save() async {
+        if let fieldIssue { issue = fieldIssue; return }
         saving = true
         defer { saving = false }
         let id = edit.row?.id ?? UUID()
         let accepted = await ledger.updateLife(edit.life) { book in
             try change(&book, id: id)
         }
-        if accepted { saved(id); dismiss() } else { failed = true }
+        if accepted {
+            saved(id)
+            dismiss()
+        } else {
+            issue = Text("The change could not be saved.")
+        }
     }
 
 }

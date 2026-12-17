@@ -12,7 +12,7 @@ struct MacDebtPayoff: View {
     @State private var horizon = "120"
     @State private var strategy = RetainedDebtPayoffStrategy.avalanche
     @State private var preview: NativeDebtPayoffPrepared?
-    @State private var problem: LocalizedStringKey?
+    @State private var problem: Text?
     @State private var initialized = false
 
     var body: some View {
@@ -25,14 +25,14 @@ struct MacDebtPayoff: View {
                 Text(verbatim: plan.debt.definition.name)
                 LabeledContent("Currency", value: plan.debt.definition.principal.currency.code)
                 TextField("Monthly repayment budget", text: $budget).accessibilityIdentifier("payoffBudget")
-                TextField("Horizon · months", text: $horizon)
+                TextField("Months ahead", text: $horizon)
                 DatePicker("First payment date", selection: $start, displayedComponents: .date)
                 Picker("Payment strategy", selection: $strategy) {
                     Text("Highest interest first").tag(RetainedDebtPayoffStrategy.avalanche)
                     Text("Smallest balance first").tag(RetainedDebtPayoffStrategy.snowball)
                     Text("Explicit priority").tag(RetainedDebtPayoffStrategy.priority)
                 }
-                if let problem { Text(problem).foregroundStyle(Lumen.overspend) }
+                if let problem { problem.foregroundStyle(Lumen.overspend) }
                 Button("Review changes") { prepare() }
                     .disabled(review.stale || budget.isEmpty)
                     .accessibilityIdentifier("reviewPayoff")
@@ -58,11 +58,21 @@ struct MacDebtPayoff: View {
         let now = Date()
         problem = nil
         let currency = plan.debt.definition.principal.currency
-        guard let amount = LocalizedMoneyInput.money(budget, currency: currency, locale: locale),
-            let months = Int(horizon.trimmingCharacters(in: .whitespaces)),
-            (1...NativeDebtPayoffDates.maximumMonths).contains(months),
-            let first = MacFinancialDateText.localDay(start)
-        else { problem = "Check the fields and try again."; return }
+        if let found = MacFormIssue.amount(
+            budget, in: Text("Monthly repayment budget"), currency: currency, locale: locale)
+        {
+            problem = found; return
+        }
+        guard let amount = LocalizedMoneyInput.money(budget, currency: currency, locale: locale) else { return }
+        guard let months = Int(horizon.trimmingCharacters(in: .whitespaces)),
+            (1...NativeDebtPayoffDates.maximumMonths).contains(months)
+        else {
+            problem = Text("Enter a whole number from 1 to \(NativeDebtPayoffDates.maximumMonths) in Months ahead.")
+            return
+        }
+        guard let first = MacFinancialDateText.localDay(start) else {
+            problem = Text("Choose a date in First payment date."); return
+        }
         do {
             let result = try NativeDebtPayoffPreparation.prepare(
                 .init(
@@ -73,11 +83,11 @@ struct MacDebtPayoff: View {
             review.prepare(at: now) { _, _ in result.command }
         } catch {
             switch error as? NativeDebtPayoffRefusal {
-            case .nothingToPlan: problem = "There is no open debt to simulate."
-            case .startNotAfterToday: problem = "Choose a later date."
-            case .budgetBelowMinimums: problem = "The budget is below the minimum payment."
-            case .balanceDoesNotDecrease: problem = "These payments do not reduce the balance."
-            case .unavailable, nil: problem = "Check the fields and try again."
+            case .nothingToPlan: problem = Text("There is no open debt to simulate.")
+            case .startNotAfterToday: problem = Text("Choose a later date in First payment date.")
+            case .budgetBelowMinimums: problem = Text("The budget is below the minimum payment.")
+            case .balanceDoesNotDecrease: problem = Text("These payments do not reduce the balance.")
+            case .unavailable, nil: problem = MacFormIssue.failure(error)
             }
         }
     }

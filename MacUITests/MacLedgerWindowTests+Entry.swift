@@ -66,14 +66,15 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(window.checkBoxes["allDates"].waitForExistence(timeout: 6))
 
         checkAmountColumn(in: window, "first drawing")
-        window.buttons["sortByCategory"].click()
+        let sort = window.descendants(matching: .any)["sortByCategory"].firstMatch
+        XCTAssertTrue(sort.label.contains("Sort by category"), sort.label)
+        sort.click()
         checkAmountColumn(in: window, "sort by category")
         capture(window, named: "Mac Transactions after a sort")
         app.menuBars.menuBarItems["View"].click()
-        app.menuItems["Inspector"].firstMatch.click()
-        app.menuBars.menuBarItems["View"].click()
-        app.menuItems["Inspector"].firstMatch.click()
-        checkAmountColumn(in: window, "closed inspector")
+        XCTAssertFalse(app.menuItems["Inspector"].firstMatch.isEnabled)
+        app.typeKey(.escape, modifierFlags: [])
+        checkAmountColumn(in: window, "no selection and no inspector")
     }
 
     func testReserveCashNamesTheCurrencyThatBlocksIt() {
@@ -128,6 +129,7 @@ extension MacLedgerWindowTests {
         amount.click()
         amount.typeText("20")
         window.buttons["saveEntry"].click()
+        window.staticTexts["Transactions"].firstMatch.click()
         XCTAssertTrue(window.staticTexts["202"].firstMatch.waitForExistence(timeout: 6))
     }
 
