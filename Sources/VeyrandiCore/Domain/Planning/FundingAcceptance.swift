@@ -29,9 +29,9 @@ public struct FundingMutation: Hashable, Sendable {
     }
 
     func onlyLacksRatesOfOtherCurrencies(_ run: FundingRun) -> Bool {
-        guard !allocations.isEmpty, uses.isEmpty, reassignments.isEmpty,
-            run.uncountedCover.values.allSatisfy({ !$0.isNegative })
-        else { return false }
+        guard !allocations.isEmpty, uses.isEmpty, reassignments.isEmpty, !run.uncountedCoverIsShort else {
+            return false
+        }
         let currencies = Set(allocations.map(\.assignment.money.currency))
         return run.gaps.allSatisfy {
             guard case .conversion(let pair) = $0 else { return false }

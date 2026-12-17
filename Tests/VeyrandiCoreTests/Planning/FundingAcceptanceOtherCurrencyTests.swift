@@ -59,6 +59,29 @@ struct FundingAcceptanceOtherCurrencyTests {
         }
     }
 
+    @Test(arguments: [(AccountType.credit, "1000"), (.bank, "100")])
+    func moneySetAsideFromOneAccountWithNoRateMustBeCoveredByThatAccount(type: AccountType, cash: String) throws {
+        var book = try Book(purpose: .envelope)
+        let metadata = try RecordMetadata(spaceID: book.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let account = try Account(metadata: metadata, name: "Second", type: type)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: book.basis.spaceID, id: account.id), currency: .usd)
+        let reference = ScopedReference(spaceID: book.basis.spaceID, id: unit.id)
+        let target = try #require(book.records.targets.first)
+        book.records.accounts.append(account)
+        book.records.units.append(unit)
+        book.records.balances[reference] = .anchored(try Money(cash, currency: .usd))
+        book.records.allocations.append(
+            try FundingAllocation(
+                metadata: metadata, target: ScopedReference(spaceID: book.basis.spaceID, id: target.id),
+                assignment: FundingAssignment(
+                    money: Money("500", currency: .usd), source: .accountUnit(reference))))
+        let run = try fundingRun(basis: book.basis, records: book.records)
+        #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
+            try FundingEngine.accept(run: run, mutation: book.setAside("50", .eur), currentReadBasis: book.basis)
+        }
+    }
+
     @Test func aSetAsideInTheCurrencyWithNoRateIsStillRefused() throws {
         let book = try Book(purpose: .envelope)
         let run = try fundingRun(basis: book.basis, records: book.records)
