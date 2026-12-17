@@ -811,6 +811,21 @@ The complete source-check Python runner SHALL execute every discovered test ID w
 - **THEN** the runner exits nonzero with an explicit diagnostic
 - **AND** it does not report a successful complete Source check
 
+### Requirement: Swift package locks and host cache
+
+Host package tests SHALL use only the committed package versions. Each host pin SHALL match the identity, source, version and revision in the Xcode workspace lock. The cache prefix SHALL include all resolved host pins.
+
+#### Scenario: The locks differ
+
+- **WHEN** a host dependency is missing from the workspace lock or has a different source, version or revision
+- **THEN** the host check fails before package tests and CI cannot reuse cached products
+
+#### Scenario: A dependency changes
+
+- **WHEN** a transitive revision changes in both locks
+- **THEN** neither a full nor a partial cache restore can reuse the previous build
+- **AND** an ordinary source edit with the same package graph and pins keeps the incremental restore prefix
+
 ### Requirement: Concurrent independent source checks
 
 The local check command SHALL first check the pinned tool versions. It SHALL then start every independent source check at the same time and wait for all of them to finish. It SHALL keep the output of each check apart from the output of the other checks. When one or more checks fail, it SHALL print the name and the complete output of each failed check to standard error, exit nonzero, and not start the package tests. When all checks pass, it SHALL run the package tests and the coverage floor in the same order and with the same arguments as before. It SHALL run every source check that it ran before, and it SHALL NOT retry a failed check or report a pass for a check that stopped without an exit status.

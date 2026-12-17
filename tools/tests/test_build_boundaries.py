@@ -107,15 +107,19 @@ class BuildBoundaries(unittest.TestCase):
             folder = "Tests" if target["type"] == "test" else "Sources"
             self.check_imports(name, [target.get("path") or f"{folder}/{name}"], self.edges[name])
 
+    def package_dependencies(self, target):
+        reachable = {dep.get("product") for dep in target.get("dependencies", [])}
+        for dependency in reversed(list(graphlib.TopologicalSorter(self.edges).static_order())):
+            if dependency in reachable:
+                reachable.update(self.edges.get(dependency, set()))
+        return reachable
+
     def test_mcp_stays_out_of_the_mobile_app_and_extensions(self):
         self.assertEqual({name for name, edges in self.edges.items() if "MCP" in edges}, {"VeyrandiMCP"})
         for name, target in self.targets.items():
             if target["type"] not in {"application", "app-extension"}:
                 continue
-            reachable = {dep.get("product") for dep in target.get("dependencies", [])}
-            for dependency in reversed(list(graphlib.TopologicalSorter(self.edges).static_order())):
-                if dependency in reachable:
-                    reachable.update(self.edges.get(dependency, set()))
+            reachable = self.package_dependencies(target)
             self.assertEqual("MCP" in reachable, name == "VeyrandiMac", name)
 
     def test_project_imports_and_acyclic_graph(self):
@@ -135,6 +139,9 @@ class BuildBoundaries(unittest.TestCase):
             if not mac and target["type"] not in {"application", "app-extension"}:
                 continue
             inputs = routes["MAC_BUILD_INPUTS" if mac else "IOS_BUILD_INPUTS"]
+            for dependency in self.package_dependencies(target) & self.package.keys():
+                path = Path(self.package[dependency].get("path") or f"Sources/{dependency}")
+                self.assertTrue(any(path.is_relative_to(root) for root in inputs), f"{name} misses {path}")
             for source in target["sources"]:
                 path = source_path(source)
                 self.assertTrue(any(Path(path).is_relative_to(root) for root in inputs), f"{name} misses {path}")

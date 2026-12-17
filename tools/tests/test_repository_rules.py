@@ -232,7 +232,7 @@ def swiftlint_analyzer(root: Path) -> Finding:
 @rule("module-graph")
 def module_graph(root: Path) -> Finding:
     package = text(root, "Package.swift")
-    package = re.sub(r'\.product\(name: "(\w+)", package: "[^"]+"\)', r'"External\1"', package)
+    package = re.sub(r'\.product\(\s*name:\s*"(\w+)"\s*,\s*package:\s*"[^"]+"\s*\)', r'"External\1"', package)
     targets = {}
     for name, rest in re.findall(r"\.(?:target|executableTarget)\(\s*name: \"(\w+)\"(.*?)\)\s*,\s*(?=\.|\])",
                                        package, re.DOTALL):
@@ -719,6 +719,15 @@ class RuleSampleTests(unittest.TestCase):
         for name, change in BAD.items():
             with self.subTest(rule=name):
                 self.assertTrue(RULES[name](tree({**GOOD, **change}, GOOD_LINKS)), name)
+
+    def test_module_graph_tracks_multiline_package_products(self):
+        product = '.product(\n    name: "MCP",\n    package: "swift-sdk"\n)'
+        package = GOOD_PACKAGE.replace('dependencies: ["VeyrandiCore"]', f'dependencies: ["VeyrandiCore", {product}]')
+        diagram = "docs/architecture/module-contracts.md"
+        files = {**GOOD, "Package.swift": package}
+        self.assertIn("Application --> ExternalMCP", str(module_graph(tree(files))))
+        files[diagram] = GOOD[diagram].replace("flowchart TD", "flowchart TD\n    Application --> ExternalMCP[Swift SDK]")
+        self.assertEqual(module_graph(tree(files)), [])
 
     def test_a_missing_test_lint_link_fires(self):
         self.assertTrue(test_lint_config(tree(GOOD)))
