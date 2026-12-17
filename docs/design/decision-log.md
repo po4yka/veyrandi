@@ -443,3 +443,7 @@ The owner also set the limit of the reflection question on the same date: the de
 [Section 15](spec/15-remaining-implementation-decisions.md) lists the questions that stay open.
 
 The [word list](word-list.md) starts on the same date. The need for one word for each money idea comes from the audit. The owner confirmed all the words on the same date, so they are an owner decision.
+
+## 2026-12-17
+
+The owner selected the timetable reference for Planning → Upcoming with the payments and dates of the book. [Section 5](spec/05-cash-flow-and-chart-language.md) describes the detail page.

@@ -293,6 +293,18 @@ records and indicate missing or stale valuation/rate inputs.
   unchanged. A past day with no item has no tile fill and no action; its number
   keeps the secondary ink. In the agenda, show a day total only for multiple payments. Keep
   the total in the month grid list.
+- **Owner decision (2026-12-17):** Use the motion and layout of
+  [the timetable reference](https://appllama.io/r/e9ta8z) for the detail page
+  of Upcoming in Planning. Keep the book, its dates, and its amounts. The page
+  keeps Back, the title, and the book control above the week. A red tab marks
+  the selected day. The next item's name appears on a yellow label in a dark
+  band between the week and the rows.
+  As the rows move up, the text blurs and fades. The band closes from the center
+  to the edges. Then the week takes less space. Reverse the sequence on the way
+  back. With Reduce Motion, scroll the content without the effect.
+  On this page only, the two plain surfaces meet, a category line replaces the
+  ring, and the pending caption follows the rows. These exceptions to the list,
+  surface, and scroll rules apply only to this detail page.
 - **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
   runway: fourteen day tiles from today under the weekday initials, above its
   rows. A tile uses the month grid tile language. The runway is one accessibility

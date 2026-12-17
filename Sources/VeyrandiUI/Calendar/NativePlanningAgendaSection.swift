@@ -66,7 +66,20 @@
                         Text.shell("No upcoming payments").accessibilityIdentifier("native.planning.agenda.empty")
                     }
                 } header: {
-                    Text.shell("Upcoming").foregroundStyle(Lumen.secondaryInk)
+                    Button {
+                        let start = week.days.first { $0 >= today }
+                        shell.open(.upcoming(spaceID: ledger.spaceID.rawValue, day: selected ?? start))
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text.shell("Upcoming")
+                            Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("native.planning.agenda.open")
                 }
                 let groups = Self.groups(agenda.groups, adding: chosen)
                 if !groups.isEmpty {

@@ -2,6 +2,43 @@ import XCTest
 
 @MainActor
 final class NativePlannedCalendarTests: XCTestCase {
+    func testUpcomingKeepsTheWeekAndOpensTheOriginalPayment() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
+        selectShellRoot(.planning, in: app)
+        createRule(in: app)
+        let heading = app.buttons["native.planning.agenda.open"]
+        XCTAssertTrue(revealLazyRow(heading, in: app))
+        heading.tap()
+        let lead = app.shellElement("native.upcoming.lead")
+        XCTAssertTrue(lead.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lead.label.contains("Rent 900"), lead.label)
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.upcoming.row.payment/")
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Rent 900"), row.label)
+        let expanded = row.frame.minY
+        app.swipeUp()
+        XCTAssertLessThan(row.frame.minY, expanded - 100)
+        XCTAssertTrue(row.isHittable)
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.occurrence.sheet").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.occurrence.close"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        app.swipeDown()
+        XCTAssertTrue(lead.waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.hasPrefix("Repeating payment 1, "), row.label)
+        XCTAssertFalse(lead.label.contains("Rent 900"))
+        XCTAssertFalse(lead.label.contains("100"))
+        app.buttons["native.upcoming.back"].tap()
+        XCTAssertTrue(heading.waitForExistence(timeout: shellTimeout))
+    }
+
     func testAgendaAndPlannedViewOpenTheirSourcesAndHideAmounts() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
@@ -83,6 +120,15 @@ final class NativePlannedCalendarTests: XCTestCase {
         enabled.tap()
         XCTAssertTrue(app.shellElement("native.planning.agenda.dayEmpty").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
+        app.buttons["native.planning.agenda.open"].tap()
+        XCTAssertTrue(app.staticTexts["No upcoming payments"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.upcoming.lead").exists)
+        let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.upcoming.day."))
+        let day = days.matching(NSPredicate(format: "isEnabled == true")).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: shellTimeout))
+        day.tap()
+        XCTAssertTrue(app.shellElement("native.upcoming.dayEmpty").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(day.isSelected)
     }
 
     func testStoredWeekStartMovesTheWeekStrip() {
