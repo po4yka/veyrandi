@@ -2,6 +2,8 @@
 paths:
   - Sources/VeyrandiCore/Domain/Ledger
   - Sources/VeyrandiCore/Domain/Records
+  - Sources/VeyrandiApplication/Ledger/NativeRecordSplit.swift
+  - Sources/VeyrandiApplication/Ledger/NativeRefundResplit.swift
 ---
 # ledger-models Specification
 
@@ -1709,3 +1711,26 @@ Clients SHALL reuse the operation identity until the outcome is known and displa
 
 - **WHEN** a save succeeds but its acknowledgement fails and the client retries
 - **THEN** the book holds one operation and its balances include its effect once
+
+### Requirement: A refund follows the split of its record
+When a person splits an expense, or undoes its split, each active refund that is linked only to that expense SHALL take the new category shares of the expense in the same command. Refunds SHALL take their shares in date order, from the amount linked to the expense, as the refund form does. A refund that has its own category, on an expense that has none, SHALL keep it. The order of a refund and a split MUST NOT change any category total or budget.
+
+#### Scenario: Refund before the split
+- **WHEN** an expense of 130.80 in Food is refunded in full and then split into 100.00 Food and 30.80 Home
+- **THEN** Food and Home each total 0.00, the same as when the split comes before the refund
+- Test: `NativeRefundSplitOrderTests.aRefundBeforeASplitGivesTheSameCategoryTotalsAsASplitBeforeARefund`
+
+#### Scenario: Undo of the split
+- **WHEN** that split is undone
+- **THEN** the refund returns to Food alone and Food totals 0.00
+- Test: `NativeRefundSplitOrderTests.undoingTheSplitReturnsTheRefundToTheOneCategoryOfTheRecord`
+
+#### Scenario: Two small refunds
+- **WHEN** an expense of 1.00 in Food gets two refunds of 0.01 and is then split into 0.50 Food and 0.50 Home
+- **THEN** Home totals 0.49 and Food totals 0.49, the same as when the split comes first
+- Test: `NativeRefundSplitOrderTests.twoSmallRefundsBeforeASplitShareTheCentsAsTheyDoAfterIt`
+
+#### Scenario: A refund with its own category
+- **WHEN** an expense with no category has a refund of 20.00 in Food and is then split into two parts with no category
+- **THEN** the refund stays in Food
+- Test: `NativeRefundSplitOrderTests.aRefundKeepsItsOwnCategoryWhenTheRecordHasNone`

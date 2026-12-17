@@ -138,8 +138,7 @@
                     notice?.clear()
                     guard let day = ledger.financialDay(referenceDate) else { return }
                     do {
-                        editor = .init(
-                            input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 365)))
+                        editor = .init(input: try .init(spaceID: ledger.spaceID, monthOf: day))
                     } catch {
                         editor = nil
                     }
@@ -211,8 +210,6 @@
                     NativePlanningLeadBlock(lead: lead, plan: plan)
                 } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
-                } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
-                    NativePlanningNoBudget()
                 }
                 ForEach(budgets.filter { $0.budget.id != lead?.budgetID }, id: \.budget.id) { plan in
                     NavigationLink(

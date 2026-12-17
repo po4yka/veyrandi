@@ -27,6 +27,17 @@ public struct FundingMutation: Hashable, Sendable {
                 return false
             }
     }
+
+    func onlyLacksRatesOfOtherCurrencies(_ run: FundingRun) -> Bool {
+        guard !allocations.isEmpty, uses.isEmpty, reassignments.isEmpty, !run.uncountedCoverIsShort else {
+            return false
+        }
+        let currencies = Set(allocations.map(\.assignment.money.currency))
+        return run.gaps.allSatisfy {
+            guard case .conversion(let pair) = $0 else { return false }
+            return !currencies.contains(pair.source)
+        }
+    }
 }
 
 extension FundingEngine {
@@ -34,7 +45,7 @@ extension FundingEngine {
         run: FundingRun, mutation: FundingMutation, currentReadBasis: CalculationReadBasis
     ) throws -> FundingRead {
         try run.requireCurrent(currentReadBasis)
-        guard run.isComplete || mutation.isConfirmedRelease else {
+        guard run.isComplete || mutation.isConfirmedRelease || mutation.onlyLacksRatesOfOtherCurrencies(run) else {
             throw DomainValidationError.invalidState("incomplete funding backing")
         }
         let newUses = Set(mutation.uses.map(\.id))
@@ -62,7 +73,9 @@ extension FundingEngine {
         let candidate = try evaluate(read: read, currentReadBasis: next)
         try FundingAcceptanceValidation.countedConsumption(candidate: candidate, mutation: mutation)
         let releaseWithoutNewGaps = mutation.isConfirmedRelease && candidate.gaps.isSubset(of: run.gaps)
-        guard candidate.isComplete || releaseWithoutNewGaps else {
+        let assignmentWithoutNewGaps =
+            mutation.onlyLacksRatesOfOtherCurrencies(candidate) && candidate.gaps.isSubset(of: run.gaps)
+        guard candidate.isComplete || releaseWithoutNewGaps || assignmentWithoutNewGaps else {
             throw DomainValidationError.invalidState("incomplete funding backing")
         }
         guard try FundingAcceptanceValidation.backing(before: run, after: candidate, mutation: mutation) else {

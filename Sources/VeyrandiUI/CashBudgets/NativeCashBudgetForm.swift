@@ -195,9 +195,9 @@
                         Text.shell("Repeat every"); Text(interval, format: .number)
                     }
                 }.accessibilityIdentifier("native.budget.cash.interval")
-                DatePicker(selection: $anchorDate, displayedComponents: .date) { Text.shell("Anchor date") }
+                DatePicker(selection: $anchorDate, displayedComponents: .date) { Text.shell("Start date") }
                     .accessibilityIdentifier("native.budget.cash.anchor")
-                DatePicker(selection: $horizonDate, displayedComponents: .date) { Text.shell("Horizon end") }
+                DatePicker(selection: $horizonDate, displayedComponents: .date) { Text.shell("Repeat until") }
                     .accessibilityIdentifier("native.budget.cash.horizon")
                 Text.shell("Assignments reserve received cash without moving it.").font(.footnote).foregroundStyle(
                     Lumen.secondaryInk)

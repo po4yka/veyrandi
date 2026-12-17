@@ -286,7 +286,7 @@ extension NativePlanningContrastTests {
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
         XCTAssertTrue(form.exists && viewport.height > 0)
         var dates: [Date] = []
-        let purposes = [("native.budget.anchor", "Anchor date"), ("native.budget.horizon", "Horizon end")]
+        let purposes = [("native.budget.anchor", "Start date"), ("native.budget.horizon", "Repeat until")]
         for (identifier, purpose) in purposes {
             let picker = app.shellElement(identifier)
             for _ in 0..<8 {
@@ -390,7 +390,7 @@ extension NativePlanningContrastTests {
             XCTAssertEqual(labels.first, label)
             return try XCTUnwrap(labels.count == 2 ? labels.last : nil)
         }
-        let detailAnchor = try acceptedDate("Anchor date"), detailHorizon = try acceptedDate("Horizon end")
+        let detailAnchor = try acceptedDate("Start date"), detailHorizon = try acceptedDate("Repeat until")
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
         let format = DateFormatter()
@@ -403,7 +403,7 @@ extension NativePlanningContrastTests {
         XCTAssertEqual(calendar.dateComponents([.day], from: start, to: end).day, 365)
         var rows = [
             ["Expense limit"], ["Currency", "EUR"], ["Limit", "€150.00"], ["Repeat every", "1 month"],
-            ["Anchor date", anchor], ["Horizon end", horizon], ["No rollover"],
+            ["Start date", anchor], ["Repeat until", horizon], ["No rollover"],
         ]
         var completedHorizon = false
         for index in 0..<24 {

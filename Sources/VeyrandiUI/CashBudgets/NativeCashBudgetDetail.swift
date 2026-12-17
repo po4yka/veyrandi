@@ -42,6 +42,7 @@
             let captured = evaluation
             LumenList {
                 if let source {
+                    NativeCashBudgetStandingSection(plan: source.plan, evaluation: captured)
                     terms(source)
                     fundingSummary(captured?.funding)
                     periods(source.plan, results: captured?.calculation.value, funding: captured?.funding)
@@ -97,8 +98,8 @@
                     Text.shell("Repeat every")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.cycle")
-                date("Anchor date", source.plan.schedule.anchor)
-                date("Horizon end", source.plan.schedule.horizon.end)
+                date("Start date", source.plan.schedule.anchor)
+                date("Repeat until", source.plan.schedule.horizon.end)
             }
         }
         @ViewBuilder private func fundingSummary(_ funding: FundingRun?) -> some View {
@@ -107,7 +108,7 @@
                     money("Unassigned pool", funding.unassigned, identifier: "native.budget.cash.pool")
                     money("Funding shortage", funding.shortage, identifier: "native.budget.cash.shortage")
                     fundAction
-                } else {
+                } else if !(funding?.gaps.contains { if case .conversion = $0 { true } else { false } } ?? false) {
                     Text.shell("Budget source inputs are incomplete.")
                 }
             }
@@ -124,10 +125,10 @@
                 let result = results?.first { $0.period == period.id }
                 Section {
                     if let result, result.isComplete {
-                        quantity("Assigned", result.capacity, identifier: "native.budget.cash.period.assigned.\(index)")
-                        quantity("Spending", result.spending)
-                        quantity(
-                            "Outstanding", result.remaining, identifier: "native.budget.cash.period.remaining.\(index)")
+                        let id = "native.budget.cash.period."
+                        quantity("Money set aside", result.capacity, identifier: id + "assigned.\(index)")
+                        quantity("Spent", result.spending)
+                        quantity("Not used yet", result.remaining, identifier: id + "remaining.\(index)")
                     } else {
                         Text.shell("Budget source inputs are incomplete.")
                     }
@@ -144,7 +145,7 @@
                                     budget: source, period: period, cutoff: day,
                                     timeZoneIdentifier: TimeZone.current.identifier))
                         } label: {
-                            Text.shell("Assign cash")
+                            Text.shell("Set aside")
                         }
                         .disabled(!period.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.budget.cash.assign." + period.id.rawValue.uuidString)
