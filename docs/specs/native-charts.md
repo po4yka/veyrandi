@@ -87,6 +87,10 @@ today. With three or more complete snapshots it SHALL show the trend line with a
 range control that offers only covered ranges and All, and with fewer it SHALL
 show the dated figures as a two-point comparison. The chart SHALL label its
 first and current dates and the amount gridlines in the reporting currency.
+At rest the readout SHALL show the dates of the shown range and its change. When
+the range has no comparable change, the readout SHALL show only the dates: no
+value, no "Unavailable", no change caption, and nothing for assistive technology
+to read about a change.
 
 #### Scenario: Seven points with a range control
 
@@ -97,6 +101,12 @@ first and current dates and the amount gridlines in the reporting currency.
 
 - **WHEN** the history has only two complete snapshots
 - **THEN** no line draws, both dated values show as figures, and the caption says that the chart starts at the third snapshot
+
+#### Scenario: No comparable change
+
+- **WHEN** the first point of the shown range is a saved month end, so the range has no change
+- **THEN** the readout shows the dates of the range above the line, with no value and no change caption
+- **AND** a range with a change shows the change and its caption as before
 
 #### Scenario: Range control hides uncovered ranges
 

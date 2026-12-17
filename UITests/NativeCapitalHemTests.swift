@@ -12,6 +12,16 @@ final class NativeCapitalHemTests: XCTestCase {
             .debt("Car loan", principal: "1200")
     }
 
+    func testTheHistoryShowsItsChangeWhenOneExists() {
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        selectShellRoot(.capital, in: app)
+        let readout = app.shellElement("native.chart.netWorthHistory.readout")
+        lifeReveal(readout, in: app)
+        XCTAssertTrue(readout.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(readout.label.contains("Change"), "A history with a change shows it: \(readout.label)")
+        XCTAssertFalse(readout.label.contains("Unavailable"), "The change has a value: \(readout.label)")
+    }
+
     func testASwipeThatStartsOnTheHemScrollsThePage() {
         let app = launchPreparedShell(book, ShellLaunch.english)
         selectShellRoot(.capital, in: app)
