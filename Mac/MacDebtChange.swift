@@ -128,7 +128,9 @@ struct MacDebtChange: View {
                 case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last settlement."
                 case .some(.invalidValue("debt date")): "The date precedes the opening."
                 case .some(.invalidValue("debt waiver review")): "Use an open debt date on or before today."
-                default: "Check the fields and try again."
+                case .some(.conflict), .some(.expired): "The book changed. Reopen the editor."
+                case .some(.precisionLoss): "Use fewer decimal places in the amounts."
+                default: "The change could not be prepared. Reopen the editor and try again."
                 }
         }
     }

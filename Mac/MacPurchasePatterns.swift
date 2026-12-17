@@ -9,7 +9,7 @@ struct MacPurchasePatterns: View {
     @Environment(\.locale) private var locale
     @State private var threshold = ""
     @State private var currency: Currency?
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var categories = Set<EntityID<VeyrandiCore.Category>>()
 
     var body: some View {
@@ -33,7 +33,7 @@ struct MacPurchasePatterns: View {
                     }
                 }
                 Button("Save preferences") { Task { await save() } }
-                if failed { Text("Check the fields and the latest changes to this book.") }
+                if let issue { issue }
             }
             Section("Purchase patterns") {
                 if groups.isEmpty { Text("No purchase reviews") }
@@ -109,13 +109,19 @@ struct MacPurchasePatterns: View {
     }
 
     private func save() async {
-        guard context.valid, let currency else { failed = true; return }
+        guard context.valid else { issue = Text("The book changed. Reopen the editor."); return }
+        guard let currency else { issue = Text("Choose a currency in Currency."); return }
+        if !threshold.isEmpty,
+            let problem = MacFormIssue.amount(threshold, in: Text("Threshold"), currency: currency, locale: locale)
+        {
+            issue = problem
+            return
+        }
         let amount = LocalizedMoneyInput.money(threshold, currency: currency, locale: locale)
-        guard threshold.isEmpty || amount?.isPositive == true else { failed = true; return }
-        failed =
-            !(await context.session.update {
-                $0.settings.smallPurchaseThreshold = amount
-                $0.settings.reviewCategories = categories
-            })
+        let saved = await context.session.update {
+            $0.settings.smallPurchaseThreshold = amount
+            $0.settings.reviewCategories = categories
+        }
+        issue = saved ? nil : Text("The change could not be saved.")
     }
 }

@@ -31,6 +31,31 @@ struct MacBudgetLimits {
         return Money.totalIfRepresentable(amounts, currency: currency)
     }
 
+    func issue(currency: Currency, locale: Locale, book: LedgerBook) -> Text? {
+        if envelopes.isEmpty {
+            if let issue = MacFormIssue.amount(amount, in: Text("Amount"), currency: currency, locale: locale) {
+                return issue
+            }
+        } else {
+            for row in envelopes {
+                let name =
+                    row.input.newCategoryName ?? book.catalog.categories.first { $0.id == row.input.categoryID }?.name
+                    ?? ""
+                if let issue = MacFormIssue.amount(
+                    row.amount, in: name.isEmpty ? Text("Amount") : Text(verbatim: name), currency: currency,
+                    locale: locale)
+                {
+                    return issue
+                }
+            }
+        }
+        if rollover != .none, !cap.isEmpty {
+            return MacFormIssue.amount(
+                cap, in: Text("Rollover limit"), currency: currency, locale: locale, allowsZero: true)
+        }
+        return nil
+    }
+
     func apply(to input: inout NativeBudgetInput, locale: Locale) throws -> NativeBudgetAmounts {
         guard let currency = input.currency else { throw DomainValidationError.conflict }
         input.rollover = rollover

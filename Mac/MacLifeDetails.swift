@@ -209,7 +209,7 @@ struct MacWarrantyEditor: View {
     @State private var end = Date()
     @State private var limited = false
     @State private var conditions = ""
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var removing = false
 
     var body: some View {
@@ -220,7 +220,7 @@ struct MacWarrantyEditor: View {
                 if limited { DatePicker("Ends", selection: $end, displayedComponents: .date) }
                 TextField("Conditions", text: $conditions, axis: .vertical).lineLimit(2...6)
             }.formStyle(.grouped)
-            if failed { Text("Check the fields and the latest changes to this book.") }
+            if let issue { issue }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 if draft.item.warranty != nil {
@@ -243,7 +243,14 @@ struct MacWarrantyEditor: View {
     }
 
     private func save(remove: Bool) {
-        guard let day = MacFinancialDateText.localDay(start) else { return }
+        guard let day = MacFinancialDateText.localDay(start) else {
+            issue = Text("Choose a date in Starts."); return
+        }
+        if limited, let last = MacFinancialDateText.localDay(end),
+            let found = MacFormIssue.dates(start: day, end: last)
+        {
+            issue = found; return
+        }
         let previous = draft.item.warranty
         let warranty = NativeWarranty(
             id: previous?.id ?? .init(), starts: day,
@@ -256,7 +263,7 @@ struct MacWarrantyEditor: View {
                 }
                 book.ownedItems[index].warranty = remove ? nil : warranty
             }
-            if saved { dismiss() } else { failed = true }
+            if saved { dismiss() } else { issue = Text("The change could not be saved.") }
         }
     }
 }

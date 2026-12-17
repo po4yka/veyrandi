@@ -15,7 +15,7 @@ struct MacSeriesDetail: View {
     @State private var end = Date()
     @State private var bounded = false
     @State private var review: NativeOccurrencePrepared?
-    @State private var failed = false
+    @State private var issue: Text?
 
     private enum Action: String { case pause = "Pause schedule", resume = "Resume", end = "End schedule" }
 
@@ -56,7 +56,7 @@ struct MacSeriesDetail: View {
     }
 
     private func begin(_ choice: Action) {
-        failed = false
+        issue = nil
         action = choice
         start = Date()
         bounded = false
@@ -78,7 +78,7 @@ struct MacSeriesDetail: View {
                 MacPlanConfirmation(
                     ledger: ledger, read: read, command: review.command, back: { self.review = nil }, finish: close)
             } else {
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 HStack {
                     Button("Cancel") { action = nil }
                     Button("Review changes") { prepare(choice) }.disabled(!ledger.canSave)
@@ -90,9 +90,15 @@ struct MacSeriesDetail: View {
     }
 
     private func prepare(_ choice: Action) {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis,
-            let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end)
-        else { failed = true; return }
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        guard let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end) else {
+            issue = Text("Choose a valid date in Date."); return
+        }
+        if choice == .pause, bounded, let found = MacFormIssue.dates(start: first, end: last) {
+            issue = found; return
+        }
         let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: session.deviceID, instant: Date())
         do {
             switch choice {
@@ -104,8 +110,8 @@ struct MacSeriesDetail: View {
             case .end:
                 review = try NativeOccurrenceCommands.end(rule.id, after: first, read: read, stamp: stamp)
             }
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
 

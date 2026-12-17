@@ -14,7 +14,7 @@ struct MacPlanForm: View {
     @Bindable var draft: MacPlanDraft
     @State private var review: LedgerCommand?
     @State private var preview: [NativeSchedulePoint] = []
-    @State private var failed = false
+    @State private var issue: Text?
     @FocusState private var focus: Bool
 
     struct Fields {
@@ -80,7 +80,7 @@ struct MacPlanForm: View {
                         }
                     }
                 }
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 if ledger.read?.basis != read.basis { Text("The book changed. Check the latest version.") }
             }
         }
@@ -156,7 +156,7 @@ struct MacPlanForm: View {
         switch original.item {
         case .series(let row):
             guard let input = NativeOccurrenceCommands.editInputIfAvailable(row.id, in: read.ledger) else {
-                failed = true; return
+                issue = Text("This payment series is unavailable."); return
             }
             draft.plan.payment.load(input)
             draft.plan.unit = input.account.id
@@ -183,13 +183,32 @@ struct MacPlanForm: View {
 }
 
 extension MacPlanForm {
+    private var fieldIssue: Text? {
+        if let found = MacFormIssue.name(draft.plan.name) { return found }
+        let currency: Currency?
+        if isPayment {
+            guard let unit = units.first(where: { $0.id == draft.plan.unit }) else {
+                return Text("Choose an account in Account.")
+            }
+            currency = unit.currency
+        } else {
+            currency = Currency(isoCode: draft.plan.currency)
+        }
+        guard let currency else { return Text("Choose a currency in Currency.") }
+        if let found = MacFormIssue.amount(draft.plan.amount, in: Text("Amount"), currency: currency, locale: locale) {
+            return found
+        }
+        return isPayment ? nil : draft.plan.goalTerms.issue(currency: currency, locale: locale)
+    }
+
     private func save() {
+        if let fieldIssue { issue = fieldIssue; return }
         guard let money, let first = MacFinancialDateText.localDay(draft.plan.start),
             let last = MacFinancialDateText.localDay(draft.plan.end)
-        else { failed = true; return }
+        else { issue = Text("Choose a valid date in Date."); return }
         if isPayment, draft.plan.payment.frequency != .once {
             guard let session = ledger.session, session.financialRead?.basis == read.basis else {
-                failed = true; return
+                issue = Text("The book changed. Reopen the editor."); return
             }
             do {
                 let input = try paymentInput(money, first: first)
@@ -198,16 +217,16 @@ extension MacPlanForm {
                     input, editing: original != nil, in: read.ledger,
                     today: MacFinancialDateText.localDay(now) ?? first, at: now)
                 review = try prepare(money, first: first, last: last, device: session.deviceID, now: now)
-                failed = false
-            } catch { failed = true }
+                issue = nil
+            } catch { issue = MacFormIssue.failure(error) }
             return
         }
         Task {
-            failed =
-                !(await ledger.apply(in: read) { device, now in
-                    try prepare(money, first: first, last: last, device: device, now: now)
-                })
-            if !failed { finish(true) }
+            let saved = await ledger.apply(in: read) { device, now in
+                try prepare(money, first: first, last: last, device: device, now: now)
+            }
+            issue = saved ? nil : Text("The change could not be saved.")
+            if saved { finish(true) }
         }
     }
 

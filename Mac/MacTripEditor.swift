@@ -25,7 +25,7 @@ struct MacTripEditor: View {
     @State private var links: Set<UUID> = []
     @State private var search = ""
     @State private var tab = 0
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var saving = false
     @State private var loaded = false
     private var book: LedgerBook { edit.read.ledger }
@@ -44,7 +44,7 @@ struct MacTripEditor: View {
             case 3: people
             default: details
             }
-            if failed { Text("Check the fields and the latest changes to this book.") }
+            if let issue { issue }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -129,20 +129,6 @@ struct MacTripEditor: View {
         }.padding(.horizontal)
     }
 
-    private func payer(_ key: UUID) -> Binding<Int> {
-        Binding(
-            get: { sharing.payers[key] ?? 0 },
-            set: { index in
-                var payers = sharing.payers
-                payers[key] = index
-                if let next = NativeTripSharing.ifValid(
-                    members: sharing.members, payers: payers, settlements: sharing.settlements)
-                {
-                    sharing = next
-                }
-            })
-    }
-
     private var people: some View {
         Form {
             ForEach(sharing.members.indices, id: \.self) { index in
@@ -153,7 +139,7 @@ struct MacTripEditor: View {
                         if let next = sharing.removingMembersIfAvailable(at: IndexSet(integer: index)) {
                             sharing = next
                         } else {
-                            failed = true
+                            issue = Text("This person has records. Remove the payer from them first.")
                         }
                     }
                 }
@@ -164,7 +150,7 @@ struct MacTripEditor: View {
                     let next = NativeTripSharing.ifValid(
                         members: sharing.members + [member],
                         payers: sharing.payers, settlements: sharing.settlements)
-                else { failed = true; return }
+                else { issue = Text("Enter a different name in Name."); return }
                 member = ""
                 sharing = next
             }.disabled(member.isEmpty)
@@ -197,7 +183,13 @@ struct MacTripEditor: View {
                 guard let category, let currency,
                     let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
                     let item = NativeTripCategoryBudget.ifValid(category: category, planned: money)
-                else { failed = true; return }
+                else {
+                    issue =
+                        currency.map {
+                            MacFormIssue.amount(amount, in: Text("Amount"), currency: $0, locale: locale)
+                        } ?? Text("Choose a currency in Currency.")
+                    return
+                }
                 plan.removeAll { $0.category == category }
                 plan.append(item)
                 amount = ""
@@ -208,10 +200,30 @@ struct MacTripEditor: View {
 }
 
 extension MacTripEditor {
+    private func payer(_ key: UUID) -> Binding<Int> {
+        Binding(
+            get: { sharing.payers[key] ?? 0 },
+            set: { index in
+                var payers = sharing.payers
+                payers[key] = index
+                if let next = NativeTripSharing.ifValid(
+                    members: sharing.members, payers: payers, settlements: sharing.settlements)
+                {
+                    sharing = next
+                }
+            })
+    }
+
     fileprivate func save() async {
-        guard let currency, let first = MacFinancialDateText.localDay(start),
-            let last = MacFinancialDateText.localDay(end)
-        else { failed = true; return }
+        guard let currency else { issue = Text("Choose a currency in Currency."); return }
+        guard let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end) else {
+            issue = Text("Choose a start date and an end date."); return
+        }
+        if let found = MacFormIssue.name(name) ?? MacFormIssue.dates(start: first, end: last)
+            ?? MacFormIssue.amount(budget, in: Text("Budget"), currency: currency, locale: locale, allowsZero: true)
+        {
+            issue = found; return
+        }
         saving = true
         defer { saving = false }
         do {
@@ -225,9 +237,11 @@ extension MacTripEditor {
             let value = try NativeOverviewTrip(
                 id: edit.trip?.id ?? UUID(), definition: definition,
                 linkedEventIDs: links, extras: .init(travelCurrency: travel, sharing: next, categoryPlan: plan))
-            guard await ledger.saveTrip(value, replacing: edit) else { failed = true; return }
+            guard await ledger.saveTrip(value, replacing: edit) else {
+                issue = Text("The change could not be saved."); return
+            }
             saved(value.id)
             dismiss()
-        } catch { failed = true }
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
