@@ -84,6 +84,7 @@ elif [ "$mode" != specs ]; then
   start python-tests python3 tools/run-python-tests.py "--$mode"
 fi
 if [ "$mode" = all ] || [ "$mode" = host ]; then
+  start package-pins python3 tools/ci-source.py package-pins
   start project python3 tools/verify-project.py
   start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
   start lint ./tools/lint.sh
@@ -105,7 +106,7 @@ test "$failed" = 0 || exit 1
 case "$mode" in specs|portable) exit 0 ;; esac
 
 # Concurrent cases must not lose increments in shared profile counters.
-set -- swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
+set -- swift test --force-resolved-versions --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
     -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors
 if [ "$mode" = host ] && [ "${GITHUB_ACTIONS:-}" = true ] && [ "${VEYRANDI_PACKAGE_CACHE_HIT:-}" = true ]; then
   # The exact-key cache holds only this toolchain's package products. Each test run owns its counters.
@@ -119,7 +120,7 @@ else
 fi
 # SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
 # survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
-report="$(swift test --show-codecov-path)"
+report="$(swift test --force-resolved-versions --show-codecov-path)"
 codecov="$(dirname "$report")"
 objects=()
 for bundle in "$(dirname "$codecov")"/*.xctest; do

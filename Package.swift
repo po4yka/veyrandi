@@ -21,7 +21,11 @@ let package = Package(
         .library(name: "VeyrandiApplication", targets: ["VeyrandiApplication"]),
         .library(name: "VeyrandiIntegrations", targets: ["VeyrandiIntegrations"]),
         .library(name: "VeyrandiPersistence", targets: ["VeyrandiPersistence"]),
+        .library(name: "VeyrandiMCP", targets: ["VeyrandiMCP"]),
         .executable(name: "veyrandi", targets: ["VeyrandiCLI"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", exact: "1.0.0")
     ],
     targets: [
         .target(name: "VeyrandiCore", swiftSettings: swiftSettings),
@@ -53,15 +57,24 @@ let package = Package(
             resources: [.process("Resources")],
             swiftSettings: swiftSettings
         ),
+        .target(
+            name: "VeyrandiMCP",
+            dependencies: [
+                "VeyrandiApplication", "VeyrandiPersistence", .product(name: "MCP", package: "swift-sdk"),
+            ],
+            swiftSettings: swiftSettings
+        ),
         .executableTarget(
             name: "VeyrandiCLI",
-            dependencies: ["VeyrandiCore", "VeyrandiApplication", "VeyrandiPersistence"],
+            dependencies: ["VeyrandiCore", "VeyrandiApplication", "VeyrandiMCP", "VeyrandiPersistence"],
             swiftSettings: swiftSettings
         ),
         .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"], swiftSettings: swiftSettings),
         .testTarget(
             name: "VeyrandiCLITests",
-            dependencies: ["VeyrandiCLI", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPersistence"],
+            dependencies: [
+                "VeyrandiCLI", "VeyrandiApplication", "VeyrandiCore", "VeyrandiMCP", "VeyrandiPersistence",
+            ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
@@ -90,14 +103,14 @@ let package = Package(
         .testTarget(
             name: "VeyrandiIntegrationsTests",
             dependencies: [
-                "VeyrandiCore", "VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiPersistence",
+                "VeyrandiCore", "VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiMCP", "VeyrandiPersistence",
                 "VeyrandiPresentation", "VeyrandiUI",
             ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "VeyrandiPersistenceTests",
-            dependencies: ["VeyrandiPersistence", "VeyrandiApplication", "VeyrandiCore"],
+            dependencies: ["VeyrandiMCP", "VeyrandiPersistence", "VeyrandiApplication", "VeyrandiCore"],
             swiftSettings: swiftSettings
         ),
     ],

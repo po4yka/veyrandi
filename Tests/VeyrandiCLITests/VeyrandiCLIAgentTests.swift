@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiCore
+import VeyrandiMCP
 import VeyrandiPersistence
 
 @testable import VeyrandiCLI
@@ -49,17 +50,15 @@ struct VeyrandiCLIAgentTests {
     }
 
     private static func replies(_ folder: URL, token: String?, _ lines: [String]) async throws -> [NativeAgentJSON] {
-        var output: [Data] = []
-        let stream = AsyncThrowingStream<Data, any Error> { continuation in
-            for line in lines { continuation.yield(Data(line.utf8)) }
-            continuation.finish()
+        let server = try await VeyrandiCLI.server(book: folder, token: token)
+        var output: [NativeAgentJSON] = []
+        for line in lines where !line.isEmpty {
+            if let reply = await server.handle(Data(line.utf8)) {
+                #expect(!reply.contains(UInt8(ascii: "\n")))
+                output.append(try JSONDecoder().decode(NativeAgentJSON.self, from: reply))
+            }
         }
-        try await VeyrandiCLI.serve(book: folder, token: token, lines: stream) { output.append($0) }
-        return try output.map { bytes in
-            #expect(bytes.last == UInt8(ascii: "\n"))
-            #expect(bytes.dropLast().contains(UInt8(ascii: "\n")) == false)
-            return try JSONDecoder().decode(NativeAgentJSON.self, from: bytes)
-        }
+        return output
     }
 
     @Test func anAgentWithAnEditGrantAddsARecordThroughTheHost() async throws {
@@ -166,6 +165,8 @@ struct VeyrandiCLIAgentTests {
                 String(bytes: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
             process.waitUntilExit()
             #expect(process.terminationStatus == 0)
+            #expect(written.last == UInt8(ascii: "\n"))
+            #expect(written.filter { $0 == UInt8(ascii: "\n") }.count == lines.count)
             let replies = try #require(String(bytes: written, encoding: .utf8)).split(separator: "\n")
             #expect(replies.count == 4)
             for reply in replies {
@@ -175,6 +176,11 @@ struct VeyrandiCLIAgentTests {
             let first = try JSONDecoder().decode(NativeAgentJSON.self, from: Data(try #require(replies.first).utf8))
             #expect(first["id"] == 1)
             #expect(first["result"]?["structuredContent"]?["status"] == "committed")
+            let last = try JSONDecoder().decode(NativeAgentJSON.self, from: Data(try #require(replies.last).utf8))
+            #expect(last["id"] == 3)
+            let rows = try #require(last["result"]?["structuredContent"]?["records"]?.items)
+            #expect(rows.count == 1)
+            #expect(rows.first?["note"] == "Synthetic secret\u{2028}\u{2029}\u{85}note")
             for secret in [token, "77.25", "Synthetic secret", "Synthetic cash", "12,5O"] {
                 #expect(!diagnostics.contains(secret))
             }

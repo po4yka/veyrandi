@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | npm manifest and lock | Dependabot | Monday, 08:00 |
 | Action commit refs | Dependabot | Monday, 08:00 |
+| Swift SDK in `Package.swift` | Renovate Swift | Monday, 05:00–08:59 |
 | Swift test packages in `project.yml` | Renovate XcodeGen | Monday, 05:00–08:59 |
 | Tools in `.mise.toml` | Renovate mise | Same Renovate window |
 | mise binary versions in workflows | Renovate regex | Same Renovate window |
@@ -16,11 +17,18 @@ Dependabot groups minor and patch version updates; major updates require separat
 review. Each bot has a five-PR version limit. Renovate disables automatic merge;
 no workflow merges Dependabot PRs.
 
-Renovate enables only `xcodegen`, `mise`, and the scoped mise-input regex manager.
+Renovate enables only `swift`, `xcodegen`, `mise`, and the scoped mise-input regex manager.
 It does not duplicate Dependabot's npm or Action-ref updates. Renovate creates
 draft PRs because these sources need related file changes and maintainer review.
-No Swift Dependabot job is configured: the root `Package.swift` has only local
-targets. External test packages are owned by `project.yml`.
+Renovate owns the Swift SDK pin in `Package.swift` and the test packages in
+`project.yml`. Keep the root and workspace `Package.resolved` files in sync
+for all shared dependencies. The [MCP Swift SDK](https://github.com/modelcontextprotocol/swift-sdk/tree/1.0.0)
+runs in the Mac app and CLI. Its [license](https://github.com/modelcontextprotocol/swift-sdk/blob/1.0.0/LICENSE)
+covers Apache-2.0 and MIT contributions. Swift System, Swift Log and Swift
+Crypto use Apache-2.0. Yams uses MIT. Check the notices for the shipped
+components before distribution.
+The MCP target uses standard streams and the built-in silent logger. It uses
+no HTTP transport, OAuth store or new protected resource.
 [XcodeGen support](https://docs.renovatebot.com/modules/manager/xcodegen/),
 [mise support](https://docs.renovatebot.com/modules/manager/mise/), and
 [Dependabot options](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference).

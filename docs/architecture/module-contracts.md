@@ -23,6 +23,10 @@ flowchart TD
     Mac[VeyrandiMac] --> Core
     Mac --> Application
     Mac --> Persistence
+    Mac --> MCP
+    MCP --> Application
+    MCP --> Persistence
+    MCP --> ExternalMCP[Swift SDK]
     Mac --> Integrations
     Mac --> Presentation[Presentation]
     App[Veyrandi for iPhone and iPad] --> UI[UI]
@@ -42,6 +46,7 @@ flowchart TD
     Application --> Core
     CLI[CLI] --> Application
     CLI --> Persistence
+    CLI --> MCP
     CLI --> Core
 ```
 
@@ -98,6 +103,7 @@ declarations alone do not prove another app exists.
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
 | UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls, `UserDefaults` and `@AppStorage` |
+| MCP | Local stdio, protocol negotiation, per-request access and tool dispatch | Network listeners, stored tokens and financial rules |
 | CLI | The `veyrandi` command: JSON commands over a local book folder | Views, network, provider calls |
 | App targets | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
 
