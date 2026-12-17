@@ -45,7 +45,7 @@ struct FundingBackingState {
                 gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
                 uncountedCover[unit.currency] = try (uncountedCover[unit.currency] ?? .zero).adding(
                     ExactRational(balance.amount))
-                uncountedSources[reference] = ExactRational(balance.amount)
+                uncountedSources[reference] = FundingArithmetic.positive(ExactRational(balance.amount))
                 continue
             }
             net = try net.adding(converted)
