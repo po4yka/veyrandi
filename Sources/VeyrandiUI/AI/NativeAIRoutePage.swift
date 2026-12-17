@@ -106,10 +106,6 @@
             .autocorrectionDisabled()
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
-            if let page = provider.keyPage {
-                Link(destination: page) { Text.shell("Get a key from \(provider.name)") }
-                    .accessibilityIdentifier("native.ai.key.get")
-            }
             Text.shell("This key will be sent to \(provider.apiHost) for verification.")
                 .font(.footnote)
                 .accessibilityIdentifier("native.ai.key.destination")
@@ -129,6 +125,7 @@
                     Text.shell("Keep the current key")
                 }
             }
+            if let page = provider.keyPage { NativeAIKeyPageLink(page: page, provider: provider) }
             if provider == .openRouter { signIn }
         }
 
@@ -222,6 +219,22 @@
             } catch {
                 session.failOpenRouterSignIn()
             }
+        }
+    }
+
+    struct NativeAIKeyPageLink: View {
+        let page: URL
+        let provider: NativeAIProvider
+
+        var body: some View {
+            Link(destination: page) {
+                Label {
+                    Text.shell("Get a key from \(provider.name)")
+                } icon: {
+                    Image(systemName: "arrow.up.forward")
+                }
+            }
+            .accessibilityIdentifier("native.ai.key.get")
         }
     }
 #endif
