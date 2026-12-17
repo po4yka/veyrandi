@@ -7,7 +7,7 @@ struct MacCaptureReview: View {
     @Bindable var session: NativeCaptureSession
     @State private var editing: NativeCaptureCard?
     @Environment(\.amountsHidden) private var hidden
-    @Environment(\.scenePhase) private var phase
+    @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
 
     var body: some View {
         Form {
@@ -41,7 +41,7 @@ struct MacCaptureReview: View {
         }
         .formStyle(.grouped)
         .sheet(item: $editing) { card in
-            if phase == .active, !hidden, let unit = session.unit {
+            if !locked, !hidden, let unit = session.unit {
                 MacCaptureEdit(session: session, unit: unit, card: card)
             } else {
                 Text("Content hidden").padding()

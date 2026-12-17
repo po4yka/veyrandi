@@ -8,13 +8,12 @@ struct MacMenuSummary: View {
     let locked: Bool
     @Environment(\.openWindow) private var openWindow
     @Environment(\.locale) private var locale
-    @State private var active = false
     @State private var report: MacReport?
     @State private var failed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if active && !locked {
+            if !locked {
                 summary
             } else {
                 Label("Veyrandi", systemImage: "eye.slash")
@@ -27,16 +26,7 @@ struct MacMenuSummary: View {
         }
         .padding().frame(width: 320)
         .background { MacLight() }
-        .onAppear { active = NSApp.isActive }
-        .onDisappear {
-            active = false; report = nil
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            active = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-            active = false
-        }
+        .onDisappear { report = nil }
         .task { await ledger.open() }
     }
 
