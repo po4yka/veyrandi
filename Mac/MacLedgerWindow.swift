@@ -28,6 +28,7 @@ struct MacLedgerWindow: View {
     @State var history = MacRecordHistory()
     @State var visibleRecords = MacRecordHistory.IDs()
     @State var inspector = false
+    @State var inspectorClosed = false
     @State var query = NativeTransactionQuery()
     @State var recordScope = MacRecordScope()
     @State var selection: Set<EntityID<LedgerEvent>> = []
@@ -87,6 +88,7 @@ struct MacLedgerWindow: View {
                 }
             }
             .onChange(of: widgetTarget, initial: true) { _, _ in followWidgetLink() }
+            .onChange(of: locale, initial: true) { _, value in history.locale = value }
             .onAppear {
                 active = NSApp.isActive
                 ledger.monitoring.openWindow(windowID, ledger: ledger)
@@ -136,7 +138,12 @@ struct MacLedgerWindow: View {
 extension MacLedgerWindow {
     private var ledgerSurface: some View {
         surface
-            .toolbar { ToolbarItemGroup { tools } }
+            .toolbar { ToolbarItemGroup { tools.labelStyle(.titleAndIcon) } }
+            .searchable(text: covered ? .constant("") : $query.text, placement: .toolbar)
+            .searchFocused($searching)
+            .onChange(of: query.text) { _, text in
+                if !text.isEmpty && page != .transactions && acceptsNavigation { page = .transactions }
+            }
             .dropDestination(for: URL.self, isEnabled: acceptsFile) { urls, _ in
                 guard acceptsFile, urls.count == 1, let url = urls.first, url.isFileURL else { return }
                 if MacCaptureStart.supports(url) {
@@ -163,7 +170,7 @@ extension MacLedgerWindow {
             .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
             .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
-            .focusedSceneValue(\.macInspector, covered || showingPanel ? nil : $inspector)
+            .focusedSceneValue(\.macInspector, inspectorSwitch)
             .focusedSceneValue(\.macEdit, editCommand)
             .focusedSceneValue(\.macSearch, searchCommand)
     }
@@ -237,38 +244,36 @@ extension MacLedgerWindow {
 extension MacLedgerWindow {
     @ViewBuilder private var tools: some View {
         if !covered {
-            if !entryUnits.isEmpty || hasDraft {
-                Button(
-                    hasDraft ? LocalizedStringKey("Resume record") : "Add", systemImage: hasDraft ? "pencil" : "plus"
-                ) {
-                    begin()
-                }
-                .disabled(!canEnter)
-                if !ledger.entries.retained.isEmpty && editor == nil {
-                    draftMenu
-                }
+            Button(
+                hasDraft ? LocalizedStringKey("Resume record") : "Add", systemImage: hasDraft ? "pencil" : "plus"
+            ) {
+                begin()
             }
-            if !showingPanel && (page == .transactions || page == .capital || page == .planning) {
-                Button("Inspector", systemImage: "sidebar.right") { inspector.toggle() }
+            .disabled(!canEnter)
+            draftMenu.labelStyle(.iconOnly).help("Drafts")
+            Button("Inspector", systemImage: "sidebar.right") { inspectorSwitch?.wrappedValue.toggle() }
+                .disabled(inspectorSwitch == nil)
+            Button("iCloud sync", systemImage: ledger.syncIcon) {
+                ledger.syncPanel = windowID
+                openSettings()
             }
-            if ledger.read != nil && !showingPanel && !entering {
-                Button("iCloud sync", systemImage: ledger.syncIcon) {
-                    ledger.syncPanel = windowID
-                    openSettings()
-                }
-                .accessibilityIdentifier("mac.sync.open")
-                Button("Agent access", systemImage: "terminal") { showingAgents = true }
-                if page == .review {
-                    Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
-                        .accessibilityIdentifier("historyEntry")
-                }
-            }
+            .disabled(ledger.read == nil || showingPanel || entering)
+            .accessibilityIdentifier("mac.sync.open")
+            Button("Agent access", systemImage: "terminal") { showingAgents = true }
+                .disabled(ledger.read == nil || showingPanel || entering)
+                .labelStyle(.iconOnly).help("Agent access")
             Button(
                 amountsHidden ? LocalizedStringKey("Show amounts") : "Hide amounts",
                 systemImage: amountsHidden ? "eye" : "eye.slash"
             ) { mask.toggle() }
             Button("Hide book", systemImage: "lock") { hidden = true }
         }
+    }
+
+    var historyEntry: some View {
+        Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
+            .disabled(ledger.read == nil || showingPanel || entering)
+            .accessibilityIdentifier("historyEntry")
     }
     private var syncSchedule: NativeSyncSchedule.Foreground {
         .init(active: active, enabled: ledger.status.enabled, lowPower: lowPower)
@@ -282,6 +287,16 @@ extension MacLedgerWindow {
 }
 
 extension MacLedgerWindow {
+    var inspectorSwitch: Binding<Bool>? {
+        guard !covered, !showingPanel, hasInspectorContent else { return nil }
+        return Binding(
+            get: { showsInspector },
+            set: { shown in
+                inspector = shown
+                inspectorClosed = !shown
+            })
+    }
+
     private var showingPanel: Bool {
         showingAgents || showingHistory || importing || catalog || converter || capitalSelection.edit != nil
             || capitalSelection.insight != nil
@@ -303,7 +318,7 @@ extension MacLedgerWindow {
             .disabled(covered)
     }
 
-    private var covered: Bool { hidden || !active }
+    private var covered: Bool { hidden }
 
     @ViewBuilder private var content: some View {
         if let read = ledger.read {
@@ -314,14 +329,16 @@ extension MacLedgerWindow {
                 } detail: {
                     HSplitView {
                         ledgerPage(read).frame(minWidth: 320)
-                        if inspector {
+                            .environment(\.macInspectorReserve, showsInspector ? 0 : MacSidebarLayout.inspectorWidth)
+                        if showsInspector {
                             details(book)
-                                .frame(minWidth: 308, idealWidth: 350, maxWidth: 440, maxHeight: .infinity)
+                                .frame(width: MacSidebarLayout.inspectorWidth)
+                                .frame(maxHeight: .infinity)
                                 .background { MacLight().ignoresSafeArea() }
                         }
                     }
                 }
-                .modifier(MacSidebarLayout(inspector: inspector, columns: $columns)))
+                .modifier(MacSidebarLayout(inspector: showsInspector, columns: $columns)))
         } else if ledger.openFailed {
             ContentUnavailableView {
                 Label("Could not open the book", systemImage: "exclamationmark.triangle")

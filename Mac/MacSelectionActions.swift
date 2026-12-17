@@ -33,7 +33,7 @@ struct MacSelectionActions: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar {
-                if available && !covered {
+                if !covered {
                     ToolbarItem {
                         Menu("Record actions", systemImage: "ellipsis.circle") {
                             Group {
@@ -44,7 +44,7 @@ struct MacSelectionActions: ViewModifier {
                                 .disabled(exportAction == nil)
                             Button("Save PDF…") { pdfAction?.wrappedValue = true }.disabled(pdfAction == nil)
                             trash
-                        }
+                        }.labelStyle(.iconOnly).help("Record actions")
                     }
                 }
             }

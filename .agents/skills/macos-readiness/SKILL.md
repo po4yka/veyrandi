@@ -45,8 +45,10 @@ compile pass proves the code builds; it does not prove Mac behavior.
 
 - `Mac/VeyrandiMacApp.swift` creates a `WindowGroup`. **⌥⌘N** opens a window.
   **⌘N** starts or resumes a record in the inspector of the focused window.
-- `Mac/MacLedgerWindow.swift` covers all book windows when the app loses focus or
-  the person hides the book. The cover also hides financial accessibility values.
+- `Mac/MacLedgerWindow.swift` covers all book windows when the person hides the book.
+  `Mac/MacBookGuard.swift` hides it at screen lock and after 15 minutes with no input.
+  The book stays visible when another app is active. The cover also hides financial
+  accessibility values.
 - Run the desktop UI tests for changes to windows, input or the local sync panel.
   For changes to encrypted delivery, the two-store test checks replay and balances.
   Live iCloud acceptance requires a provisioned Mac and iPhone on the same test account.

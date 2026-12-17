@@ -11,7 +11,7 @@ struct MacCapitalSheet: View {
     let active: Bool
     @Binding var locked: Bool
     @Binding var mask: Bool
-    private var covered: Bool { !active || locked }
+    private var covered: Bool { locked }
     @Environment(\.amountsHidden) private var hidden
 
     var body: some View {
@@ -54,6 +54,7 @@ final class MacCapitalReview {
     private(set) var submission: NativeCorrectionSubmission?
     private(set) var working = false
     var invalid = false
+    var issue: Text?
     var ready: Bool { submission != nil }
     var stale: Bool { ledger.read?.basis != edit.source.basis || session !== ledger.session }
 
@@ -65,6 +66,7 @@ final class MacCapitalReview {
 
     func prepare(at now: Date = Date(), _ make: (UUID, Date) throws -> LedgerCommand) {
         guard !working, !ready, !stale, ledger.canSave else { return }
+        issue = nil
         do {
             let command = try make(session.deviceID, now)
             let model = NativeCorrectionSubmission(ledger: session)
@@ -73,13 +75,22 @@ final class MacCapitalReview {
             submission = model
             Task {
                 defer { working = false }
-                guard !stale, ledger.canSave else { submission = nil; invalid = true; return }
+                guard !stale, ledger.canSave else {
+                    submission = nil
+                    invalid = true
+                    issue =
+                        stale ? Text("The book changed. Reopen the editor.") : Text("The change could not be saved.")
+                    return
+                }
                 await ledger.changeRecords {
                     _ = await model.prepare(command, source: edit.source, at: now)
                     return false
                 }
             }
-        } catch { invalid = true }
+        } catch {
+            invalid = true
+            issue = MacFormIssue.failure(error)
+        }
     }
 
     func save(_ finish: @escaping (Bool) -> Void) {
@@ -144,7 +155,7 @@ private struct MacCapitalEditor: View {
             } else if review.submission?.failure != nil {
                 Text("Could not save. Check the book and try again.")
             } else if review.invalid {
-                Text("Check the fields and try again.")
+                review.issue ?? Text("The values could not be prepared. Reopen the editor and try again.")
             }
             HStack {
                 Button("Cancel") { review.abandon(close: true, finish: finish) }

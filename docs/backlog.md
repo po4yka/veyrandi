@@ -1495,44 +1495,6 @@ The apps SHALL show no entry to Life tools: shopping lists, weekends, jobs, habi
 - **WHEN** the person sets an earning basis
 - **THEN** the form asks for the pay and its hours and offers no job
 
-### Requirement: The Mac book stays open beside another app
-
-Target spec: mac-interface
-
-The Mac app SHALL keep the book open when another app is active. It SHALL cover the book when the person selects Hide book, when the screen locks, and after 15 minutes with no input on the Mac. This also changes the part of app-shell that covers the Mac book at a change to another app.
-
-#### Scenario: Compare with a bank page
-
-- **WHEN** the person changes from the Mac app to a browser and back
-- **THEN** the book windows stay open and no owner check shows
-
-#### Scenario: The screen locks
-
-- **WHEN** the screen of the Mac locks while a book is open
-- **THEN** the book is covered and the owner check opens it again
-
-#### Scenario: The Mac is idle
-
-- **WHEN** a book is open and the Mac has no input for 15 minutes
-- **THEN** the book is covered and the owner check opens it again
-
-### Requirement: The Mac inspector closes with no selection
-
-Target spec: mac-interface
-
-The inspector SHALL close when nothing is selected, and the window SHALL keep its width. The inspector SHALL stay open while it holds an entry form. This changes the requirement "Inspector shows and edits the selection".
-
-#### Scenario: Clear the selection
-
-- **WHEN** the inspector shows a record and the person clears the selection
-- **THEN** the inspector closes and the width of the window does not change
-- **AND** the content area takes the free width
-
-#### Scenario: Add with no selection
-
-- **WHEN** nothing is selected and the person selects Add
-- **THEN** the inspector opens with the entry form and stays open until the form closes
-
 ### Requirement: One Planning page in the Mac app
 
 Target spec: mac-interface

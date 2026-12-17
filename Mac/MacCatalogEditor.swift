@@ -11,7 +11,7 @@ struct MacCatalogEditor: View {
     @State private var input: NativeCatalogEditorValues?
     @State private var rule: NativeRuleEditorValues
     @State private var command: LedgerCommand?
-    @State private var failed = false
+    @State private var issue: Text?
     private var book: LedgerBook { source.ledger }
 
     init(ledger: MacLedger, source: FinancialEngineRead, item: MacCatalog.Item, close: @escaping () -> Void) {
@@ -34,14 +34,14 @@ struct MacCatalogEditor: View {
                     }
                 }.disabled(command != nil)
                 if source.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
             }.formStyle(.grouped)
             HStack {
                 Button("Cancel", action: close).keyboardShortcut(.cancelAction)
                 Spacer()
                 if let command {
                     Button("Edit") {
-                        self.command = nil; failed = false
+                        self.command = nil; issue = nil
                     }
                     Button("Save") { save(command) }
                         .disabled(!ledger.canSave || source.basis != ledger.read?.basis)
@@ -143,8 +143,40 @@ struct MacCatalogEditor: View {
         }
     }
 
+    private var fieldIssue: Text? {
+        if let route = item.route, let input {
+            if let found = MacFormIssue.name(input.name) { return found }
+            guard route.kind == .template else { return nil }
+            let template = input.template
+            guard let currency = template.currency else { return Text("Choose a currency in Currency.") }
+            let amount = template.amount.trimmingCharacters(in: .whitespacesAndNewlines)
+            if amount.isEmpty { return nil }
+            return MacFormIssue.amount(
+                template.amount, in: Text("Amount"), currency: currency, locale: template.inputLocale)
+        }
+        if Int(rule.rank.trimmingCharacters(in: .whitespacesAndNewlines)) == nil {
+            return Text("Enter a whole number in Priority.")
+        }
+        for condition in rule.conditions {
+            switch condition.kind {
+            case .payee where condition.payee == nil: return Text("Choose a payee in Payee.")
+            case .account where condition.account == nil: return Text("Choose an account in Account.")
+            case .payeeContains where condition.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty:
+                return Text("Enter text in Payee name contains.")
+            default: continue
+            }
+        }
+        if !rule.canReview {
+            return Text("Choose a category, an account, a tag, or Exclude from reports in Apply.")
+        }
+        return nil
+    }
+
     private func prepare() {
-        guard let device = ledger.session?.deviceID, ledger.read?.basis == source.basis else { failed = true; return }
+        guard let device = ledger.session?.deviceID, ledger.read?.basis == source.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        if let fieldIssue { issue = fieldIssue; return }
         let instant = Date()
         do {
             if let route = item.route, let input {
@@ -155,14 +187,17 @@ struct MacCatalogEditor: View {
                 command = try NativeRulePreparation.prepare(
                     value, read: source, deviceID: device, at: instant, operationID: UUID())
             }
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch DomainValidationError.duplicateIdentity {
+            issue = Text("This name is already in use. Enter a different name.")
+        } catch { issue = MacFormIssue.failure(error) }
     }
 
     private func save(_ command: LedgerCommand) {
         Task {
-            failed = !(await ledger.apply(in: source) { _, _ in command })
-            if !failed { close() }
+            let saved = await ledger.apply(in: source) { _, _ in command }
+            issue = saved ? nil : Text("The change could not be saved.")
+            if saved { close() }
         }
     }
 }

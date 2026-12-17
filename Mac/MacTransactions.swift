@@ -20,6 +20,7 @@ struct MacTransactions: View {
     @Binding var visible: MacRecordHistory.IDs
     let searching: Bool
     @State private var compact = false
+    @Environment(\.macInspectorReserve) private var reserve
     @State private var failed = false
 
     private struct Request: Hashable {
@@ -58,16 +59,17 @@ struct MacTransactions: View {
             if hidden {
                 sort = [KeyPathComparator(\MacTransaction.date, order: .reverse)]
                 query.remove(.amount)
+                query.remove(.category)
                 if query.isAmountLookup { query.text = "" }
             }
         }
         .onChange(of: query.day) { _, _ in
             updateSelection(results)
         }
-        .onGeometryChange(for: Bool.self) {
-            $0.size.width < 530
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
         } action: {
-            compact = $0
+            compact = $0 - reserve < 530
         }
         .navigationTitle(String(localized: LocalizedStringResource("Transactions", locale: locale)))
     }
@@ -194,9 +196,10 @@ extension MacTransactions {
                     })
             )
             .accessibilityIdentifier("allDates")
-            if monthKey != 0 {
-                MacMonthPicker(month: month, key: $monthKey, day: $query.day)
-            }
+            MacMonthPicker(month: month, key: $monthKey, day: $query.day)
+                .disabled(monthKey == 0)
+                .opacity(monthKey == 0 ? 0 : 1)
+                .accessibilityHidden(monthKey == 0)
         }.fixedSize()
     }
 
@@ -218,11 +221,8 @@ extension MacTransactions {
                 }
             }.frame(maxWidth: 230)
             if !hidden {
-                Button("Category", systemImage: "arrow.up.arrow.down") {
-                    let reverse = sort.first?.keyPath == \MacTransaction.category && sort.first?.order == .forward
-                    sort = [KeyPathComparator(\MacTransaction.category, order: reverse ? .reverse : .forward)]
-                }
-                .labelStyle(.iconOnly).help("Sort by category").accessibilityIdentifier("sortByCategory")
+                MacCategoryFilter(book: read.ledger, category: $query.category, labeled: labeled)
+                MacCategorySort(sort: $sort, labeled: labeled)
             }
         }
     }

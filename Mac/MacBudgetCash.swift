@@ -18,7 +18,7 @@ struct MacBudgetCash: View {
     @State private var destination: EntityID<BudgetPeriod>?
     @State private var expense: EntityID<EventComponent>?
     @State private var confirmed = false
-    @State private var issue: LocalizedStringKey?
+    @State private var issue: Text?
     @State private var review: LedgerCommand?
     @State private var preview: NativeCashBudgetMovePreview?
 
@@ -145,7 +145,7 @@ struct MacBudgetCash: View {
                     self.review = nil; preview = nil
                 }, finish: { action = nil })
         } else {
-            if let issue { Text(issue) }
+            if let issue { issue }
             HStack {
                 Button("Cancel") { action = nil }
                 Button("Review changes") { prepare(choice) }
@@ -236,11 +236,16 @@ extension MacBudgetCash {
 
     private func prepare(_ choice: Action) {
         guard let session = ledger.session, session.financialRead?.basis == read.basis else {
-            issue = "The book changed. Reopen the editor."; return
+            issue = Text("The book changed. Reopen the editor."); return
         }
-        guard let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale), money.isPositive else {
-            issue = "Enter a positive amount with valid currency precision."; return
+        if let found = MacFormIssue.amount(amount, in: Text("Amount"), currency: currency, locale: locale) {
+            issue = found; return
         }
+        guard let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale) else {
+            issue = Text("Enter an amount greater than zero in \(Text("Amount"))."); return
+        }
+        if choice == .move, destination == nil { issue = Text("Choose a period in Destination."); return }
+        if choice == .consume, expense == nil { issue = Text("Choose a record in Expense."); return }
         prepare(choice, money: money, device: session.deviceID)
     }
 
@@ -286,11 +291,18 @@ extension MacBudgetCash {
                 ).command
             }
             issue = nil
-        } catch DomainValidationError.outOfRange where choice == .reserve {
-            issue =
-                run.shortage.isPositive
+        } catch { issue = Text(failure(error, choice: choice)) }
+    }
+
+    private func failure(_ error: any Error, choice: Action) -> LocalizedStringKey {
+        switch error as? DomainValidationError {
+        case .outOfRange? where choice == .reserve:
+            run.shortage.isPositive
                 ? "Reserved cash is already more than your accounts hold."
                 : "There isn’t enough available cash for this amount."
-        } catch { issue = "Check the fields and try again." }
+        case .precisionLoss?: "Use fewer decimal places in Amount."
+        case .conflict?: "The book changed. Reopen the editor."
+        default: "The change could not be prepared. Reopen the editor and try again."
+        }
     }
 }

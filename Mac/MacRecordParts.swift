@@ -122,7 +122,7 @@ private struct MacSplitEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var parts = [Part]()
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var busy = false
     private var undo: Bool { NativeRecordSplit.isSplit(event) }
     private var book: LedgerBook { read.ledger }
@@ -171,8 +171,10 @@ private struct MacSplitEditor: View {
                     LabeledContent("Remaining") { LumenMoneyText(money: remaining, size: .row) }.fixedSize()
                 }
             }
-            if failed || ledger.read?.basis != read.basis {
-                Text("Check the fields and the latest changes to this book.")
+            if ledger.read?.basis != read.basis {
+                Text("The book changed. Reopen the editor.")
+            } else if let issue {
+                issue
             }
             HStack {
                 Spacer()
@@ -250,7 +252,49 @@ private struct MacSplitEditor: View {
                     event, parts: values, book: book, deviceID: device, operationID: UUID(), at: now)
             }
             let action = MacRecordHistory.Action(command: command, basis: read.basis, instant: now, ids: [event.id])
-            if await history.apply(action, ledger: ledger, manager: manager) { dismiss() } else { failed = true }
-        } catch { failed = true }
+            if await history.apply(action, ledger: ledger, manager: manager) {
+                dismiss()
+            } else {
+                issue = Text("The change could not be saved.")
+            }
+        } catch { issue = MacFormIssue.failure(error) }
+    }
+}
+
+enum MacFormIssue {
+    static func name(_ text: String) -> Text? {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Text("Enter a name.") : nil
+    }
+
+    static func dates(start: FinancialDate, end: FinancialDate) -> Text? {
+        end < start ? Text("The end date is before the start date.") : nil
+    }
+
+    static func amount(
+        _ text: String, in field: Text, currency: Currency, locale: Locale, allowsZero: Bool = false
+    ) -> Text? {
+        if let money = LocalizedMoneyInput.money(text, currency: currency, locale: locale) {
+            if money.isPositive { return nil }
+            if allowsZero { return money.isZero ? nil : Text("Enter an amount of zero or more in \(field).") }
+            return Text("Enter an amount greater than zero in \(field).")
+        }
+        let separator = locale.decimalSeparator ?? "."
+        let parts = text.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: separator)
+        if parts.count == 2, parts[1].count > currency.minorUnits, parts[1].allSatisfy(\.isNumber) {
+            if currency.minorUnits == 0 { return Text("Enter an amount without decimals in \(field).") }
+            return Text("Use up to \(currency.minorUnits) decimal places in \(field).")
+        }
+        return Text("Enter an amount in \(field).")
+    }
+
+    static func failure(_ error: any Error) -> Text {
+        switch error as? DomainValidationError {
+        case .precisionLoss: Text("Use fewer decimal places in the amounts.")
+        case .currencyMismatch: Text("Use one currency for all amounts.")
+        case .invalidValue, .outOfRange: Text("A value is out of range. Reopen the editor and try again.")
+        case .conflict, .expired, .invalidState, .scopeMismatch, .missingReference, .duplicateIdentity:
+            Text("The book changed. Reopen the editor.")
+        case nil: Text("The change could not be prepared. Reopen the editor and try again.")
+        }
     }
 }

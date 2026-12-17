@@ -40,7 +40,7 @@ private struct MacChallengeEditor: View {
     @State private var categories = Set<EntityID<VeyrandiCore.Category>>()
     @State private var payees = Set<EntityID<Counterparty>>()
     @State private var tags = Set<EntityID<Tag>>()
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var removing = false
 
     var body: some View {
@@ -60,7 +60,7 @@ private struct MacChallengeEditor: View {
                         Button("Remove", role: .destructive) { Task { await remove(original) } }
                     }
             }
-            if failed { Text("Check the fields and the latest changes to this book.") }
+            if let issue { issue }
         }
         .formStyle(.grouped)
         .onAppear { fill() }
@@ -112,29 +112,51 @@ private struct MacChallengeEditor: View {
     }
 
     private func remove(_ value: NativeSpendingChallenge) async {
-        guard context.valid else { failed = true; return }
-        failed = !(await context.session.update { $0.challenges.removeAll { $0.id == value.id } })
-        if !failed { select(nil) }
+        guard context.valid else { issue = Text("The book changed. Reopen the editor."); return }
+        if await context.session.update({ $0.challenges.removeAll { $0.id == value.id } }) {
+            issue = nil
+            select(nil)
+        } else {
+            issue = Text("The change could not be saved.")
+        }
+    }
+
+    private var fieldIssue: Text? {
+        if let found = MacFormIssue.name(name) { return found }
+        guard let currency else { return Text("Choose a currency in Currency.") }
+        if let found = MacFormIssue.amount(amount, in: Text("Allowance"), currency: currency, locale: locale) {
+            return found
+        }
+        if end < start { return Text("The end date is before the start date.") }
+        if tags.isEmpty && payees.isEmpty && categories.isEmpty {
+            return Text("Choose at least one category, payee or tag.")
+        }
+        return nil
     }
 
     private func save() async {
-        guard context.valid, let currency,
-            let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
+        guard context.valid else { issue = Text("The book changed. Reopen the editor."); return }
+        if let fieldIssue { issue = fieldIssue; return }
+        guard let currency, let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
             let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end)
-        else { failed = true; return }
+        else { issue = Text("Choose a start date and an end date."); return }
         let id = original?.id ?? UUID()
-        failed =
-            !(await context.session.update { book in
-                let value = try NativeSpendingChallenge(
-                    id: id, name: name, period: .init(start: first, end: last), categories: categories,
-                    payees: payees, tags: tags, allowance: money)
-                if let index = book.challenges.firstIndex(where: { $0.id == id }) {
-                    book.challenges[index] = value
-                } else {
-                    book.challenges.append(value)
-                }
-            })
-        if !failed { select(id) }
+        let saved = await context.session.update { book in
+            let value = try NativeSpendingChallenge(
+                id: id, name: name, period: .init(start: first, end: last), categories: categories,
+                payees: payees, tags: tags, allowance: money)
+            if let index = book.challenges.firstIndex(where: { $0.id == id }) {
+                book.challenges[index] = value
+            } else {
+                book.challenges.append(value)
+            }
+        }
+        if saved {
+            issue = nil
+            select(id)
+        } else {
+            issue = Text("The change could not be saved.")
+        }
     }
 }
 

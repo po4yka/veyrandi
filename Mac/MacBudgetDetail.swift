@@ -30,14 +30,17 @@ struct MacBudgetDetail: View {
 
     var body: some View {
         if let period = current {
-            Picker("Period", selection: Binding(get: { period.id }, set: { selected = $0 })) {
-                ForEach(periods, id: \.id) { item in
-                    HStack {
-                        MacFinancialDateText(day: item.definition.dates.start)
-                        Text(verbatim: "–")
-                        MacFinancialDateText(day: item.definition.dates.end)
-                    }.tag(item.id)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Period").foregroundStyle(.secondary).accessibilityHidden(true)
+                Picker("Period", selection: Binding(get: { period.id }, set: { selected = $0 })) {
+                    ForEach(periods, id: \.id) { item in
+                        HStack {
+                            MacFinancialDateText(day: item.definition.dates.start)
+                            Text(verbatim: "–")
+                            MacFinancialDateText(day: item.definition.dates.end)
+                        }.tag(item.id)
+                    }
+                }.labelsHidden().fixedSize()
             }
             figures(period)
             if !hidden, removal == nil {
@@ -121,7 +124,7 @@ private struct MacBudgetEnvelopes: View {
     @State private var source: EntityID<BudgetRule>?
     @State private var amount = ""
     @State private var review: NativeBudgetCoverPrepared?
-    @State private var failed = false
+    @State private var issue: Text?
 
     var body: some View {
         if let figures = NativeBudgetEnvelopeAnalysis.envelopesIfAvailable(
@@ -151,7 +154,7 @@ private struct MacBudgetEnvelopes: View {
                                     NativeBudgetCoverPreparation.suggestedAmount(item).map {
                                         LocalizedMoneyInput.text($0, locale: locale)
                                     } ?? ""
-                                failed = false
+                                issue = nil
                             }.disabled(!ledger.canSave)
                         }
                     }
@@ -189,7 +192,7 @@ private struct MacBudgetEnvelopes: View {
                     }
                 }
                 TextField("Amount", text: $amount)
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 HStack {
                     Button("Cancel") { destination = nil }
                     Button("Review changes") { prepare(item) }.disabled(!ledger.canSave)
@@ -199,8 +202,14 @@ private struct MacBudgetEnvelopes: View {
     }
 
     private func prepare(_ item: NativeBudgetEnvelopeFigures) {
-        guard let source, let session = ledger.session, session.financialRead?.basis == read.basis else {
-            failed = true; return
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        guard let source else { issue = Text("Choose a source in Source."); return }
+        if let found = MacFormIssue.amount(
+            amount, in: Text("Amount"), currency: plan.budget.definition.currency, locale: locale)
+        {
+            issue = found; return
         }
         do {
             let money = try LocalizedMoneyInput.parse(amount, currency: plan.budget.definition.currency, locale: locale)
@@ -208,7 +217,9 @@ private struct MacBudgetEnvelopes: View {
                 .init(plan: plan, period: period, destination: item.ruleID),
                 source: source, amount: money, read: read, deviceID: session.deviceID, at: Date(), cutoff: today,
                 rates: ledger.currencies?.activeRates ?? [])
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch DomainValidationError.outOfRange {
+            issue = Text("Enter an amount that is not more than the limit left in Amount.")
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }

@@ -20,10 +20,10 @@ struct MacAnalyticsBreakdown: View {
             case .periods:
                 MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
                 periods
-            case .categories: categories
-            case .accounts: accounts
-            case .weeks: weeks
-            case .places: places
+            case .categories: readable { categories }
+            case .accounts: readable { accounts }
+            case .weeks: readable { weeks }
+            case .places: readable { places }
             }
         }.macVeil()
     }
@@ -176,6 +176,11 @@ struct MacAnalyticsBreakdown: View {
                 }.contentShape(.rect)
             }.buttonStyle(.plain)
         }
+    }
+
+    private func readable(@ViewBuilder _ rows: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) { rows() }
+            .frame(maxWidth: 640, alignment: .leading)
     }
 
     private var empty: some View {

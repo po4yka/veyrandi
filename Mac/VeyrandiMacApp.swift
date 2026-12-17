@@ -27,6 +27,11 @@ struct VeyrandiMacApp: App {
     @State private var ledger = MacLedger()
     @State private var timeDisplay = MacTimeDisplay()
     @AppStorage(Self.setting("macBookHidden")) private var hidden = false
+    private static let bookGuard = MacBookGuard.hidingBook(key: setting("macBookHidden"))
+
+    init() {
+        _ = Self.bookGuard
+    }
 
     @AppStorage(Self.setting("macMenuSummary")) private var menuSummary = false
 

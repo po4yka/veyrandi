@@ -28,6 +28,12 @@ extension MacLedgerWindow {
             }
             Button("Edit") { begin(.edit(selected)) }.disabled(!canEdit)
             Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
+            if selected.metadata.state.isActive && !selected.isEditableInEntryForm {
+                Text(MacTransaction.formLimit(of: selected))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("editUnavailableReason")
+            }
             if selected.metadata.state.isActive {
                 if let read = ledger.read {
                     MacRecordParts(event: selected, read: read, ledger: ledger, history: history)
@@ -62,15 +68,13 @@ extension MacLedgerWindow {
 
     func finish(_ saved: Bool, next: NativeEntryKind?) {
         Task {
-            if saved, let draft = editor?.draft { history.register(draft, ledger: ledger, manager: undoManager) }
+            let draft = saved ? editor?.draft : nil
+            if let draft { history.register(draft, ledger: ledger, manager: undoManager) }
             await ledger.entries.close(windowID)
             entering = false
-            inspector = false
-            if saved {
-                query = .init()
-                transactionsMonth = 0
-                selection = []
-                page = .transactions
+            inspector = !inspectorClosed
+            if let draft, draft.original == nil, page == .transactions {
+                selection = [draft.eventID]
             }
             if let next { begin(.new(next, entryUnits.first { $0.id == selectedUnit } ?? entryUnits.first)) }
         }
@@ -99,6 +103,10 @@ extension MacLedgerWindow {
             if let pending = ledger.pendingEntry {
                 MacEntryRecovery(ledger: ledger, entry: pending)
             } else if page == .review {
+                HStack {
+                    Spacer()
+                    historyEntry
+                }.padding([.horizontal, .top])
                 MacAgentReviewView(ledger: ledger).id(book.spaceID)
             } else if page == .transactions {
                 MacTransactions(
@@ -107,8 +115,6 @@ extension MacLedgerWindow {
                     monthKey: $transactionsMonth, visible: $visibleRecords, searching: searching
                 )
                 .id(read.basis.storeID)
-                .searchable(text: $query.text, placement: .toolbar)
-                .searchFocused($searching)
             } else {
                 reportPage(read)
             }
@@ -118,7 +124,12 @@ extension MacLedgerWindow {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var macInspectorReserve: CGFloat = 0
+}
+
 struct MacSidebarLayout: ViewModifier {
+    static let inspectorWidth: CGFloat = 340
     let inspector: Bool
     @Binding var columns: NavigationSplitViewVisibility
     @State private var compact = false

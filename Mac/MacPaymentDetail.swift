@@ -15,7 +15,7 @@ struct MacPaymentDetail: View {
     @State private var amount = ""
     @State private var record: EntityID<LedgerEvent>?
     @State private var review: NativeOccurrencePrepared?
-    @State private var failed = false
+    @State private var issue: Text?
 
     private enum Action: String {
         case approve = "Record payment", record = "Record amount", change = "Change this payment"
@@ -93,7 +93,7 @@ struct MacPaymentDetail: View {
         if choice == .postpone { date = occurrence.dueDate.addingDaysIfInRange(1)?.macDate ?? date }
         amount = LocalizedMoneyInput.text(occurrence.unlinked, locale: locale)
         record = nil
-        failed = false
+        issue = nil
         action = choice
     }
 
@@ -118,7 +118,7 @@ struct MacPaymentDetail: View {
                 MacPlanConfirmation(
                     ledger: ledger, read: read, command: review.command, back: { self.review = nil }, finish: close)
             } else {
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 HStack {
                     Button("Cancel") { action = nil }
                     Button("Review changes") { prepare(choice) }
@@ -154,32 +154,59 @@ struct MacPaymentDetail: View {
     }
 
     private func prepare(_ choice: Action) {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis,
-            let day = MacFinancialDateText.localDay(date)
-        else { failed = true; return }
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        guard let day = MacFinancialDateText.localDay(date) else { issue = Text("Choose a date in Date."); return }
+        if let found = fieldIssue(choice, day: day) { issue = found; return }
         let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: session.deviceID, instant: Date())
         do {
             let money = try LocalizedMoneyInput.parse(amount, currency: occurrence.amount.currency, locale: locale)
-            switch choice {
-            case .approve: review = try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp)
-            case .skip: review = try NativeOccurrenceCommands.skip(occurrence, read: read, stamp: stamp)
-            case .postpone:
-                review = try NativeOccurrenceCommands.postpone(occurrence, to: day, read: read, stamp: stamp)
-            case .change:
-                review = try NativeOccurrenceCommands.change(
-                    occurrence, amount: money, dueDate: day, read: read, stamp: stamp)
-            case .record:
-                review = try NativeOccurrenceCommands.record(
-                    occurrence, amount: money, on: day, read: read, stamp: stamp)
-            case .link:
-                guard let record else { throw DomainValidationError.conflict }
-                review = try NativeOccurrenceCommands.link(
-                    occurrence, record: record, amount: money, read: read, stamp: stamp)
-            case .unlink:
-                review = try NativeOccurrenceCommands.unlink(linkedPayment(), of: occurrence, read: read, stamp: stamp)
+            review = try prepared(choice, money: money, day: day, stamp: stamp)
+            issue = nil
+        } catch { issue = MacFormIssue.failure(error) }
+    }
+
+    private func fieldIssue(_ choice: Action, day: FinancialDate) -> Text? {
+        if choice == .record || choice == .change || choice == .link {
+            let currency = occurrence.amount.currency
+            if let found = MacFormIssue.amount(amount, in: Text("Amount"), currency: currency, locale: locale) {
+                return found
             }
-            failed = false
-        } catch { failed = true }
+            if choice != .change, let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
+                money.amount > occurrence.unlinked.amount
+            {
+                return Text("Enter an amount that is not more than the unpaid part in Amount.")
+            }
+        }
+        if choice == .change, day < occurrence.slot {
+            return Text("Choose the planned date or a later one in Date.")
+        }
+        if choice == .postpone, day <= occurrence.dueDate {
+            return Text("Choose a date after the due date in Date.")
+        }
+        return nil
+    }
+
+    private func prepared(
+        _ choice: Action, money: Money, day: FinancialDate, stamp: NativeOccurrenceStamp
+    ) throws -> NativeOccurrencePrepared {
+        switch choice {
+        case .approve: return try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp)
+        case .skip: return try NativeOccurrenceCommands.skip(occurrence, read: read, stamp: stamp)
+        case .postpone: return try NativeOccurrenceCommands.postpone(occurrence, to: day, read: read, stamp: stamp)
+        case .change:
+            return try NativeOccurrenceCommands.change(
+                occurrence, amount: money, dueDate: day, read: read, stamp: stamp)
+        case .record:
+            return try NativeOccurrenceCommands.record(occurrence, amount: money, on: day, read: read, stamp: stamp)
+        case .link:
+            guard let record else { throw DomainValidationError.conflict }
+            return try NativeOccurrenceCommands.link(
+                occurrence, record: record, amount: money, read: read, stamp: stamp)
+        case .unlink:
+            return try NativeOccurrenceCommands.unlink(linkedPayment(), of: occurrence, read: read, stamp: stamp)
+        }
     }
 }
 

@@ -31,7 +31,7 @@ struct MacSubscriptionDetail: View {
     @State private var start = Date()
     @State private var end = Date()
     @State private var review: NativeSubscriptionPrepared?
-    @State private var failed = false
+    @State private var issue: Text?
 
     private enum Action: String, Identifiable {
         case pause = "Pause local renewals", resume = "Resume local renewals"
@@ -91,7 +91,7 @@ struct MacSubscriptionDetail: View {
 
     private func option(_ choice: Action) -> some View {
         Button(LocalizedStringKey(choice.rawValue), role: choice == .delete ? .destructive : nil) {
-            failed = false
+            issue = nil
             start = max(plan.horizon.start, today).macDate ?? Date()
             let next = NativeSubscriptionStatus.nextChargeIfAvailable(plan, after: today)
             end = next.flatMap { $0.addingDaysIfInRange(-1) }.map { max($0, plan.horizon.start) }?.macDate ?? start
@@ -124,7 +124,7 @@ struct MacSubscriptionDetail: View {
                     ledger: ledger, read: read, command: review.command,
                     back: { self.review = nil }, finish: close)
             } else {
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 HStack {
                     Button("Cancel") { action = nil }
                     Button("Review changes") { prepare(choice) }.disabled(!ledger.canSave)
@@ -148,7 +148,15 @@ struct MacSubscriptionDetail: View {
     }
 
     private func prepare(_ choice: Action) {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis else { failed = true; return }
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        if choice == .pause || choice == .cancel,
+            let first = MacFinancialDateText.localDay(start), let last = MacFinancialDateText.localDay(end),
+            let found = MacFormIssue.dates(start: choice == .pause ? first : last, end: last)
+        {
+            issue = found; return
+        }
         do {
             let now = Date()
             let change = try NativeSubscriptionEditing.lifecycle(plan, action: operation(choice), at: now)
@@ -156,8 +164,8 @@ struct MacSubscriptionDetail: View {
                 .init(
                     proposed: change, original: plan, operationID: UUID(), cutoff: today,
                     timeZoneIdentifier: TimeZone.current.identifier), read: read, deviceID: session.deviceID, at: now)
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
 

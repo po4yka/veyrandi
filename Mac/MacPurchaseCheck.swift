@@ -15,7 +15,7 @@ struct MacPurchaseCheck: View {
     @State private var category: EntityID<VeyrandiCore.Category>?
     @State private var repeats: NativeRepeat?
     @State private var result: NativePurchaseCheck?
-    @State private var failed = false
+    @State private var issue: Text?
     @State private var busy = false
     @State private var pending: NativePurchaseWait?
     @State private var installments = MacInstallments()
@@ -62,7 +62,7 @@ struct MacPurchaseCheck: View {
                 Button("Check a purchase") { Task { await check() } }
                     .disabled(input == nil).keyboardShortcut(.defaultAction).accessibilityIdentifier("purchaseCheck")
                     .id(context.read.basis)
-                if failed { Text("Check the fields and the latest changes to this book.") }
+                if let issue { issue }
             }.formStyle(.grouped).frame(minWidth: 310)
             resultPanel
         }
@@ -116,7 +116,7 @@ struct MacPurchaseCheck: View {
         plan = nil
         result = nil
         pending = nil
-        failed = false
+        issue = nil
     }
 
     private func check() async {
@@ -127,7 +127,7 @@ struct MacPurchaseCheck: View {
         let value = await Self.evaluate(input, read: context.read, book: context.session.book, request: context.request)
         guard context.valid, revision == context.session.book.revision, self.input == input else { return }
         result = value
-        failed = value == nil
+        issue = value == nil ? Text("The purchase check is unavailable.") : nil
     }
 
     @concurrent private static func evaluate(
@@ -146,7 +146,12 @@ struct MacPurchaseCheck: View {
             naming = true
             return
         }
-        guard context.valid, installment == (plan != nil) || pending == nil else { failed = true; return }
+        guard DomainText.label(name, maximumLength: 120) != nil else {
+            issue = Text("Enter a name up to 120 characters."); return
+        }
+        guard context.valid, installment == (plan != nil) || pending == nil else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
         busy = true
         defer { busy = false }
         do {
@@ -172,9 +177,9 @@ struct MacPurchaseCheck: View {
             if await context.save(wait, installment: plan) {
                 if installment { planSaved = true } else { showWaits() }
             } else {
-                failed = true
+                issue = Text("The change could not be saved.")
             }
-        } catch { failed = true }
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
 

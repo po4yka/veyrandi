@@ -723,6 +723,496 @@
         }
       }
     },
+    "A value is out of range. Reopen the editor and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значение вне допустимых пределов. Откройте редактор заново и повторите."
+          }
+        }
+      }
+    },
+    "Change this record in Capital, in the detail of its debt, investment or deposit.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Измените эту операцию в Капитале, в карточке её долга, вложения или депозита."
+          }
+        }
+      }
+    },
+    "Choose a category, an account, a tag, or Exclude from reports in Apply.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Применить» выберите категорию, счёт, метку или «Исключить из отчётов»."
+          }
+        }
+      }
+    },
+    "Choose a currency in Currency.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите валюту в поле «Валюта»."
+          }
+        }
+      }
+    },
+    "Choose a date after the due date in Date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Дата» выберите дату позже срока платежа."
+          }
+        }
+      }
+    },
+    "Choose a date in Date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите дату в поле «Дата»."
+          }
+        }
+      }
+    },
+    "Choose a date in First payment date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите дату в поле «Дата первого платежа»."
+          }
+        }
+      }
+    },
+    "Choose a date in Starts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите дату в поле «Начало»."
+          }
+        }
+      }
+    },
+    "Choose a later date in First payment date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Дата первого платежа» выберите более позднюю дату."
+          }
+        }
+      }
+    },
+    "Choose a payee in Payee.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите получателя в поле «Получатель»."
+          }
+        }
+      }
+    },
+    "Choose a period in Destination.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите период в поле «Куда»."
+          }
+        }
+      }
+    },
+    "Choose a record in Expense.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите операцию в поле «Расход»."
+          }
+        }
+      }
+    },
+    "Choose a source in Source.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите источник в поле «Источник»."
+          }
+        }
+      }
+    },
+    "Choose a start date and an end date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите дату начала и дату окончания."
+          }
+        }
+      }
+    },
+    "Choose a valid date in Date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите правильную дату в поле «Дата»."
+          }
+        }
+      }
+    },
+    "Choose an account in Account.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт в поле «Счёт»."
+          }
+        }
+      }
+    },
+    "Choose at least one category, payee or tag.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите хотя бы одну категорию, получателя или метку."
+          }
+        }
+      }
+    },
+    "Enter a different name in Name.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите другое название в поле «Название»."
+          }
+        }
+      }
+    },
+    "Enter a name up to 120 characters.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите название не длиннее 120 символов."
+          }
+        }
+      }
+    },
+    "Enter a name up to 80 characters.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите название не длиннее 80 символов."
+          }
+        }
+      }
+    },
+    "Enter a number in Real return (%).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите число в поле «Реальная доходность (%)»."
+          }
+        }
+      }
+    },
+    "Enter a number in Withdrawal rate (%).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите число в поле «Доля снятия (%)»."
+          }
+        }
+      }
+    },
+    "Enter a number of zero or more in Quantity.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите в поле «Количество» число не меньше нуля."
+          }
+        }
+      }
+    },
+    "Enter a whole number from 1 to %lld in Months ahead.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Месяцев вперёд» введите целое число от 1 до %lld."
+          }
+        }
+      }
+    },
+    "Enter a whole number in Priority.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите целое число в поле «Приоритет»."
+          }
+        }
+      }
+    },
+    "Enter an amount greater than zero in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «%@» введите число больше нуля."
+          }
+        }
+      }
+    },
+    "Enter an amount in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «%@» введите число."
+          }
+        }
+      }
+    },
+    "Enter an amount of zero or more in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «%@» введите число не меньше нуля."
+          }
+        }
+      }
+    },
+    "Enter an amount that is not more than the limit left in Amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Сумма» введите сумму не больше остатка лимита."
+          }
+        }
+      }
+    },
+    "Enter an amount that is not more than the money left.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите сумму не больше оставшихся денег."
+          }
+        }
+      }
+    },
+    "Enter an amount without decimals in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «%@» введите число без дробной части."
+          }
+        }
+      }
+    },
+    "Enter text in Payee name contains.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите текст в поле «Имя получателя содержит»."
+          }
+        }
+      }
+    },
+    "Finish the checkout before you edit this list.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершите покупку, прежде чем менять этот список."
+          }
+        }
+      }
+    },
+    "No work hours set": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рабочие часы не заданы"
+          }
+        }
+      }
+    },
+    "The change could not be prepared. Reopen the editor and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подготовить изменение. Откройте редактор заново и повторите."
+          }
+        }
+      }
+    },
+    "The end date is before the start date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата окончания раньше даты начала."
+          }
+        }
+      }
+    },
+    "The purchase check is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка покупки недоступна."
+          }
+        }
+      }
+    },
+    "The values could not be prepared. Reopen the editor and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подготовить значения. Откройте редактор заново и повторите."
+          }
+        }
+      }
+    },
+    "This form cannot change a record with more than one part.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта форма не может изменить операцию из нескольких частей."
+          }
+        }
+      }
+    },
+    "This name is already in use. Enter a different name.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это название уже занято. Введите другое."
+          }
+        }
+      }
+    },
+    "This payment series is unavailable.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта серия платежей недоступна."
+          }
+        }
+      }
+    },
+    "This person has records. Remove the payer from them first.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот человек — плательщик в операциях. Сначала уберите его из плательщиков в них."
+          }
+        }
+      }
+    },
+    "Use fewer decimal places in Amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите меньше знаков после запятой в поле «Сумма»."
+          }
+        }
+      }
+    },
+    "Use fewer decimal places in the amounts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите меньше знаков после запятой в суммах."
+          }
+        }
+      }
+    },
+    "Use one currency for all amounts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте одну валюту для всех сумм."
+          }
+        }
+      }
+    },
+    "Use up to %lld decimal places in %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «%2$@» укажите не больше %1$lld зн. после запятой."
+          }
+        }
+      }
+    },
+    "Enter an amount that is not more than the unpaid part in Amount.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Сумма» введите сумму не больше неоплаченной части."
+          }
+        }
+      }
+    },
+    "Choose the planned date or a later one in Date.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В поле «Дата» выберите плановую дату или более позднюю."
+          }
+        }
+      }
+    },
+    "Months ahead": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месяцев вперёд"
+          }
+        }
+      }
+    },
     "Enter a valid opening balance.": {
       "localizations": {
         "ru": {
@@ -5201,16 +5691,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Книга изменилась. Откройте редактор заново."
-          }
-        }
-      }
-    },
-    "Check the fields and try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте поля и повторите попытку."
           }
         }
       }
@@ -10699,16 +11179,6 @@
         }
       }
     },
-    "Check the fields and the latest changes to this book.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте поля и последние изменения в книге."
-          }
-        }
-      }
-    },
     "Check the quantity, price, discount and tax.": {
       "localizations": {
         "ru": {
@@ -13735,16 +14205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сначала самая высокая ставка"
-          }
-        }
-      }
-    },
-    "Horizon · months": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Горизонт · месяцы"
           }
         }
       }

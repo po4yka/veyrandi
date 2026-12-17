@@ -12,7 +12,7 @@ struct MacSettings: View {
     @State private var page = Page.home
 
     private enum Page { case home, sync, agents, rates, catalog, timeEstimate, display, notifications }
-    private var covered: Bool { !active || hidden }
+    private var covered: Bool { hidden }
 
     var body: some View {
         ZStack {

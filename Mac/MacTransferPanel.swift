@@ -14,7 +14,6 @@ struct MacTransferPanel: View {
     let ledger: MacLedger
     @Environment(\.dismiss) private var dismiss
     @Environment(\.amountsHidden) private var masked
-    @Environment(\.scenePhase) private var phase
     @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
     @State private var access = MacTransferAccess()
     @State private var export: NativeDataExportSession?
@@ -24,7 +23,7 @@ struct MacTransferPanel: View {
     @State private var restoring = false
     @State private var opening = false
     @State private var saving = false
-    private var visible: Bool { !masked && !locked && phase == .active && !ledger.bookReadFailed }
+    private var visible: Bool { !masked && !locked && !ledger.bookReadFailed }
     private var busy: Bool { export?.isBusy == true || restore?.isBusy == true || opening || saving }
 
     var body: some View {

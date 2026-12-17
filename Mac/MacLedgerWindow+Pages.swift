@@ -66,10 +66,24 @@ extension MacLedgerWindow {
             planDrafts[draft.key] = nil
             guard planEdit === draft else { return }
             planEdit = nil
-            inspector = false
+            inspector = !inspectorClosed
             if saved { planID = nil }
         }.id(ObjectIdentifier(draft))
     }
+
+    var hasInspectorContent: Bool {
+        if entering && editor != nil { return true }
+        switch page {
+        case .planning: return planEdit != nil || selectedPlan != nil
+        case .capital:
+            if addingAccount { return true }
+            if capitalSelection.kind != .accounts { return capitalSelection.position != nil }
+            return entryUnits.contains { $0.id == selectedUnit }
+        default: return selected != nil
+        }
+    }
+
+    var showsInspector: Bool { inspector && hasInspectorContent }
 
     private var selectedPlan: MacPlanRow? {
         report?.plans.first { $0.id == planID && $0.kind == planKind }
@@ -111,7 +125,7 @@ extension MacLedgerWindow {
         return MacEntryForm(ledger: ledger, input: input, first: first) {
             drafts.finish(in: store)
             addingAccount = false
-            inspector = false
+            inspector = !inspectorClosed
         }.id(store)
     }
 
@@ -196,6 +210,7 @@ extension MacLedgerWindow {
     private func openCalendarPlan(_ source: NativePlannedItem.Source) {
         guard let row = report?.plans.first(where: { $0.matches(source) }) else { return }
         planKind = row.kind
+        inspectorClosed = false
         planID = row.id
         inspector = true
     }
@@ -311,7 +326,7 @@ extension MacLedgerWindow {
                 }
             }
         }
-        .disabled(!canEnter)
+        .disabled(!canEnter || ledger.entries.retained.isEmpty || editor != nil)
     }
 }
 
@@ -327,20 +342,12 @@ extension MacLedgerWindow {
                 inspector = false
             }
             .onChange(of: capitalSelection.position) { _, id in
-                if page == .capital && id != nil && !entering { addingAccount = false; inspector = true }
+                if page == .capital && id != nil && !entering { addingAccount = false; inspector = !inspectorClosed }
             }
-            .onChange(of: page) { _, destination in
+            .onChange(of: page) { _, _ in
                 visibleRecords = []
                 entering = false
-                switch destination {
-                case .capital:
-                    inspector =
-                        capitalSelection.kind == .accounts ? selectedUnit != nil : capitalSelection.position != nil
-                case .transactions:
-                    inspector = selected != nil
-                default:
-                    inspector = false
-                }
+                inspector = !inspectorClosed
                 addingAccount = false
                 planEdit = nil
                 planID = nil
@@ -349,14 +356,14 @@ extension MacLedgerWindow {
                 if !shown { entering = false; addingAccount = false; planEdit = nil }
             }
             .onChange(of: planKind) { _, _ in
-                if selectedPlan == nil { planID = nil; planEdit = nil; inspector = false }
+                if selectedPlan == nil { planID = nil; planEdit = nil }
             }
             .onChange(of: planID) { _, id in
-                if id != nil && !entering { planEdit = nil; inspector = true }
+                if id != nil && !entering { planEdit = nil; inspector = !inspectorClosed }
             }
             .onChange(of: selectedUnit) { _, id in
-                if page == .capital && id != nil && !entering { addingAccount = false; inspector = true }
+                if page == .capital && id != nil && !entering { addingAccount = false; inspector = !inspectorClosed }
             }
-            .onChange(of: selection) { _, ids in if ids.count == 1 { inspector = true } }
+            .onChange(of: selection) { _, ids in if ids.count == 1 && !entering { inspector = !inspectorClosed } }
     }
 }

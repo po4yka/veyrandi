@@ -12,7 +12,7 @@ struct MacBudgetForm: View {
     @Environment(\.amountsHidden) private var hidden
     @Bindable var draft: MacPlanDraft
     @State private var review: LedgerCommand?
-    @State private var failed = false
+    @State private var issue: Text?
 
     struct Fields {
         var name = ""
@@ -65,7 +65,7 @@ struct MacBudgetForm: View {
                         MacLimitFields(read: read, currency: draft.budget.currency, limits: $draft.budget.limits)
                     }
                 }.disabled(review != nil)
-                if failed { Text("Check the fields and try again.") }
+                if let issue { issue }
                 if read.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
             }
         }
@@ -160,10 +160,22 @@ struct MacBudgetForm: View {
     }
 
     private func prepare() {
-        guard let session = ledger.session, session.financialRead?.basis == read.basis,
-            let first = MacFinancialDateText.localDay(draft.budget.start),
+        guard let session = ledger.session, session.financialRead?.basis == read.basis else {
+            issue = Text("The book changed. Reopen the editor."); return
+        }
+        guard let first = MacFinancialDateText.localDay(draft.budget.start),
             let last = MacFinancialDateText.localDay(draft.budget.end)
-        else { failed = true; return }
+        else {
+            issue = Text("Choose a start date and an end date."); return
+        }
+        let currency = draft.budget.currency
+        if let found = MacFormIssue.name(draft.budget.name) ?? MacFormIssue.dates(start: first, end: last)
+            ?? (draft.budget.cash
+                ? draft.budget.reservation.issue(currency: currency, locale: locale)
+                : draft.budget.limits.issue(currency: currency, locale: locale, book: read.ledger))
+        {
+            issue = found; return
+        }
         do {
             if draft.budget.cash {
                 var input = NativeCashBudgetInput(spaceID: read.ledger.spaceID, anchor: first, horizonEnd: last)
@@ -190,7 +202,7 @@ struct MacBudgetForm: View {
                     input, amounts: amounts, read: read, deviceID: session.deviceID, at: Date()
                 ).command
             }
-            failed = false
-        } catch { failed = true }
+            issue = nil
+        } catch { issue = MacFormIssue.failure(error) }
     }
 }
