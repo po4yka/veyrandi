@@ -1,8 +1,11 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct LumenAgendaFold {
-        static let weekTravel: CGFloat = 94
+        static let weekHeight: CGFloat = 112
+        static let compactHeight: CGFloat = 88
+        static let weekTravel = weekHeight - compactHeight
 
         let offset: CGFloat
         let height: CGFloat
@@ -21,13 +24,14 @@
 
     private struct LumenAgendaOpening: Shape {
         let fold: LumenAgendaFold
+        let top: CGFloat
 
         func path(in rect: CGRect) -> Path {
             let distance = fold.closed * 112
             guard distance < 110 else { return Path() }
             let split = 68 - fold.returning * 14
             let gap = (fold.height - fold.offset) / 2
-            let corner = 54 - 24 * unit((distance - 52) / 46)
+            let corner = Lumen.cardRadius
             let waist = gap * sqrt(unit((93 - distance) / 6))
             let edge = waist + corner
             var path = Path()
@@ -64,7 +68,7 @@
                 path.addPath(part, transform: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: rect.width, ty: 0))
             }
             path.closeSubpath()
-            return path.offsetBy(dx: 0, dy: 56 + gap)
+            return path.offsetBy(dx: 0, dy: top + gap)
         }
 
         private func wing(corner: CGFloat, waist: CGFloat, width: CGFloat, distance: CGFloat) -> Path {
@@ -100,53 +104,38 @@
         private func unit(_ value: CGFloat) -> CGFloat { min(1, max(0, value)) }
     }
 
-    struct LumenAgendaBand<Content: View>: View {
+    struct LumenAgendaSurface: View {
         let fold: LumenAgendaFold
-        @ViewBuilder let content: () -> Content
+        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.colorScheme) private var scheme
 
         var body: some View {
-            content()
-                .foregroundStyle(.white)
-                .scaleEffect(fold.scale)
-                .blur(radius: fold.blur)
-                .opacity(fold.opacity)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 20)
-                .frame(minHeight: 112)
-                .fixedSize(horizontal: false, vertical: true)
-                .background(alignment: .top) {
-                    Color.black.mix(with: .white, by: scheme == .dark ? 0.15 : 0.095, in: .device)
-                        .frame(height: fold.height + 112 + max(0, -fold.offset))
-                        .offset(y: -56)
-                }
-                .mask(alignment: .top) {
-                    LumenAgendaOpening(fold: fold)
-                        .frame(height: fold.height + 112 + max(0, -fold.offset))
-                        .offset(y: -56)
-                }
+            let opening = LumenAgendaOpening(fold: fold, top: LumenAgendaFold.weekHeight)
+            let increased = contrast == .increased
+            let ink = increased ? 0.3 : (scheme == .light ? 0.10 : 0.20)
+            LumenVeilFill()
+                .overlay { LumenVeilEdge() }
+                .overlay { opening.stroke(Color.primary.opacity(ink), lineWidth: increased ? 3 : 2) }
+                .overlay { opening.blendMode(.destinationOut) }
+                .compositingGroup()
+                .clipped()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
-    struct LumenAgendaDay: ViewModifier {
-        static var paper: Color { Color(uiColor: .systemBackground) }
-        let selected: Bool
-        @Environment(\.colorSchemeContrast) private var contrast
+    struct LumenAgendaBand<Content: View>: View {
+        let fold: LumenAgendaFold
+        @ViewBuilder let content: () -> Content
 
-        func body(content: Content) -> some View {
-            content.background {
-                if selected {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.background)
-                        .shadow(color: .black.opacity(0.15), radius: 2, y: 2)
-                        .overlay {
-                            if contrast == .increased {
-                                RoundedRectangle(cornerRadius: 12).strokeBorder(.primary)
-                            }
-                        }
-                }
-            }
+        var body: some View {
+            content()
+                .scaleEffect(fold.scale)
+                .blur(radius: fold.blur)
+                .opacity(fold.opacity)
+                .mask { LumenAgendaOpening(fold: fold, top: 0) }
+                .allowsHitTesting(false)
+                .accessibilityHidden(fold.closed > 0.4)
         }
     }
 #endif

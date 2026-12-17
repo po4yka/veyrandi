@@ -1642,16 +1642,24 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 #### Scenario: Scroll and return
 
 - **WHEN** a person scrolls up in a populated agenda on a portrait phone
-- **THEN** the lead recedes from the center to both edges before the week shrinks
-- **AND** Back, the title, the book control, and the weekday labels stay visible
+- **THEN** the lead shrinks, blurs, and fades as the veil closes from the center to both edges before the week shrinks
+- **AND** the native navigation bar, book control, and Planning day tiles stay visible
+- **AND** the payment rows use category rings and the lead uses the card figure for a known amount
 - **AND** the first row remains available and a reverse scroll restores the lead
 - **AND** with Reduce Motion the lead scrolls with the content without blur or deformation
+
+#### Scenario: Large text in the lead
+
+- **WHEN** the next amount needs a separate line
+- **THEN** the opening grows to show the name, date, and amount above the pending caption
+- **AND** the caption precedes the payment rows
 
 #### Scenario: Empty day
 
 - **WHEN** the person selects a day with no items
 - **THEN** the date stays selected and the page shows the empty-day message
 - **AND** an empty agenda has no next payment
+- **AND** dates outside the agenda window have no action and announce only the date
 
 #### Scenario: Open a payment and hide amounts
 

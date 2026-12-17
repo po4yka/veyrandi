@@ -72,7 +72,7 @@
                     } label: {
                         HStack(spacing: 4) {
                             Text.shell("Upcoming")
-                            Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                            Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
                                 .accessibilityHidden(true)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

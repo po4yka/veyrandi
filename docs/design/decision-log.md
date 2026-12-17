@@ -446,4 +446,4 @@ The [word list](word-list.md) starts on the same date. The need for one word for
 
 ## 2026-12-17
 
-The owner selected the timetable reference for Planning → Upcoming with the payments and dates of the book. [Section 5](spec/05-cash-flow-and-chart-language.md) describes the detail page.
+The owner selected the timetable reference for Planning → Upcoming with the payments and dates of the book. The follow-up keeps the collapse and its motion and restores the app's design system. [Section 5](spec/05-cash-flow-and-chart-language.md) describes the detail page.

@@ -4,50 +4,18 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
-    struct NativeUpcomingBar: View {
-        let compact: CGFloat
-        @Environment(\.dismiss) private var dismiss
-
-        var body: some View {
-            HStack(spacing: 12) {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                        .lumenFloating(in: .circle)
-                        .scaleEffect(1 - 0.14 * compact)
-                        .contentShape(.circle)
-                }
-                .accessibilityLabel(Text.shell("Back"))
-                .accessibilityIdentifier("native.upcoming.back")
-                Text.shell("Upcoming")
-                    .font(.headline)
-                    .scaleEffect(1 - 0.05 * compact)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityAddTraits(.isHeader)
-                SpaceAvatarButton(destination: .planning)
-                    .frame(width: 44, height: 44)
-                    .lumenFloating(in: .circle)
-                    .scaleEffect(1 - 0.14 * compact)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .padding(.horizontal, 16)
-            .offset(y: 3 - 9 * compact)
-        }
-    }
-
     struct NativeUpcomingWeek: View {
+        static let minimumWidth: CGFloat = 7 * 44 + 16
         let agenda: NativePlannedAgenda
         let selection: FinancialDate
+        let width: CGFloat
         let compact: CGFloat
         let text: NativePlannedText
         let select: (FinancialDate) -> Void
         @Environment(\.dynamicTypeSize) private var size
-        @Environment(\.colorSchemeContrast) private var contrast
         @State private var position = ScrollPosition(idType: Int.self)
+
+        private var stacked: Bool { size.isAccessibilitySize || width < Self.minimumWidth }
 
         private var weeks: [NativeCalendarWeek] {
             let firstWeekday = NativeCalendarWeekStart.firstWeekday(text.locale)
@@ -58,37 +26,40 @@
 
         var body: some View {
             let pages = weeks
-            if size.isAccessibilitySize {
+            if stacked {
                 VStack(spacing: 4) {
                     ForEach(pages.flatMap(\.days).filter(agenda.window.contains), id: \.self) { day in
-                        if let tile = tile(day) {
-                            NativeCalendarDayTile(
-                                day: tile, today: agenda.window.start, isSelected: day == selection, stacked: true
-                            ) { select(day) }
-                        }
+                        dayButton(day)
                     }
                 }
                 .padding(.horizontal, 20)
             } else {
+                let margin: CGFloat = width >= Self.minimumWidth + 32 ? 12 : 8
+                let gap = min(4, (width - margin * 2 - 7 * 44) / 6)
                 ScrollView(.horizontal) {
                     HStack(spacing: 0) {
                         ForEach(pages.indices, id: \.self) { index in
-                            HStack(spacing: 0) {
-                                ForEach(pages[index].days, id: \.self) { day in
-                                    dayButton(day)
+                            VStack(spacing: 4) {
+                                HStack(spacing: gap) {
+                                    NativeWeekdayHeader(firstWeekday: NativeCalendarWeekStart.firstWeekday(text.locale))
                                 }
+                                HStack(spacing: gap) {
+                                    ForEach(pages[index].days, id: \.self) { day in
+                                        dayButton(day)
+                                    }
+                                }
+                                .frame(height: 56)
                             }
-                            .padding(.horizontal, 16)
+                            .padding(.horizontal, margin)
                             .containerRelativeFrame(.horizontal)
                         }
                     }
                     .scrollTargetLayout()
                 }
                 .scrollIndicators(.hidden)
-                .scrollClipDisabled()
                 .scrollTargetBehavior(.paging)
                 .scrollPosition($position)
-                .frame(height: 58)
+                .frame(height: 80)
                 .onAppear {
                     if let index = pages.firstIndex(where: { $0.days.contains(selection) }) {
                         position.scrollTo(id: index, anchor: .leading)
@@ -97,55 +68,16 @@
             }
         }
 
-        private func tile(_ day: FinancialDate) -> NativePlannedDay? {
-            agenda.groups.first(where: { $0.date == day }) ?? NativePlannedDay.ifValid(date: day, items: [])
-        }
-
         @ViewBuilder private func dayButton(_ day: FinancialDate) -> some View {
-            if let date = NativeFinancialDay.display(day), let tile = tile(day) {
-                let selected = day == selection
-                let red = Color(uiColor: .systemRed).mix(
-                    with: .black, by: contrast == .increased ? 0.4 : 0.18, in: .device)
-                Button {
-                    select(day)
-                } label: {
-                    VStack(spacing: 0) {
-                        Text(date, format: .dateTime.weekday(.abbreviated).locale(text.locale))
-                            .textCase(.uppercase)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(selected ? Color.white : Lumen.secondaryInk)
-                            .frame(maxWidth: .infinity, minHeight: 22)
-                            .background(selected ? red : Color.clear)
-                        Text(verbatim: String(day.day))
-                            .font(.title3.weight(.bold))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(maxWidth: 48)
-                    .frame(height: 58)
-                    .clipShape(.rect(cornerRadius: 12))
-                    .modifier(LumenAgendaDay(selected: selected))
-                    .scaleEffect(1 - compact * 0.17, anchor: .top)
-                    .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(NativeUpcomingDayStyle())
-                .disabled(!agenda.window.contains(day))
-                .foregroundStyle(Color.primary.opacity(0.83))
-                .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityLabel(
-                    Text(
-                        verbatim: agenda.window.contains(day)
-                            ? text.tileLabel(tile, today: agenda.window.start) : text.date(day))
-                )
+            if let tile = agenda.groups.first(where: { $0.date == day })
+                ?? NativePlannedDay.ifValid(date: day, items: [])
+            {
+                NativeCalendarDayTile(
+                    day: tile, today: agenda.window.start, isSelected: day == selection,
+                    stacked: stacked, compact: compact, inWindow: agenda.window.contains(day)
+                ) { select(day) }
                 .accessibilityIdentifier("native.upcoming.day.\(NativeSubscriptionPlan.dayKey(day))")
             }
-        }
-    }
-
-    private struct NativeUpcomingDayStyle: ButtonStyle {
-        func makeBody(configuration: Configuration) -> some View {
-            configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
         }
     }
 
@@ -155,32 +87,50 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell(text.hidden ? "Upcoming" : item.isIncome ? "Next income" : "Next payment")
-                    .font(.title2.weight(.semibold))
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { chips }.fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 8) { chips }
+                if !text.hidden {
+                    Text.shell(item.isIncome ? "Next income" : "Next payment")
+                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }
-                .font(.headline)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        identity.fixedSize()
+                        Spacer(minLength: 0)
+                        amount.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        identity
+                        amount
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Lumen.cardPadding)
+            .padding(.vertical, 20)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.upcoming.lead")
         }
 
-        @ViewBuilder private var chips: some View {
-            chip(text.name(item), highlighted: true)
-            chip(text.shortDate(item.date))
-            if !text.hidden { chip(text.amount(item)) }
+        private var identity: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: text.name(item)).font(.body.weight(.medium))
+                Text(verbatim: text.date(item.date))
+                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
-        private func chip(_ value: String, highlighted: Bool = false) -> some View {
-            Text(verbatim: value)
-                .foregroundStyle(highlighted ? Color.black.opacity(0.85) : Color.white)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 34)
-                .background(
-                    highlighted ? Color(uiColor: .systemYellow) : .white.opacity(0.11), in: .rect(cornerRadius: 9))
+        @ViewBuilder private var amount: some View {
+            if !text.hidden {
+                if let money = item.amount {
+                    let time = text.figures?.text(
+                        money, on: text.today.map { min(item.date, $0) },
+                        as: item.isIncome ? .income : .cost, estimated: item.isEstimate)
+                    LumenMoneyText(
+                        money: money, size: .card, signed: item.isIncome, estimated: item.isEstimate, time: time)
+                } else {
+                    Text(verbatim: text.amount(item)).font(.body)
+                }
+            }
         }
     }
 
@@ -188,15 +138,13 @@
         let item: NativePlannedItem
         let today: FinancialDate
         let text: NativePlannedText
+        let showsDivider: Bool
         let open: () -> Void
 
         var body: some View {
             Button(action: open) {
-                HStack(spacing: 8) {
-                    Capsule()
-                        .fill(NativeEntityStyle(text.hidden ? .uncategorized : item.identity).disc)
-                        .frame(width: 3)
-                        .accessibilityHidden(true)
+                HStack(spacing: 12) {
+                    NativeEntityMark(identity: item.identity, form: .ring)
                     ViewThatFits(in: .horizontal) {
                         HStack {
                             name.fixedSize()
@@ -208,10 +156,14 @@
                             value(.leading)
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 41, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12)
+                    .overlay(alignment: .top) {
+                        if showsDivider { Divider() }
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 68)
+                .frame(minHeight: 44)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
@@ -225,21 +177,20 @@
         }
 
         private var name: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: text.name(item)).font(.body.weight(.semibold))
-                    .foregroundStyle(Color.primary.opacity(0.83))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: text.name(item)).font(.subheadline)
                 if let detail = text.detail(item, today: today) {
-                    Text(verbatim: detail).font(.caption.weight(.medium)).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
 
         private func value(_ alignment: HorizontalAlignment) -> some View {
-            VStack(alignment: alignment, spacing: 2) {
-                if !text.hidden { Text(verbatim: text.amount(item)).monospacedDigit() }
+            VStack(alignment: alignment, spacing: 4) {
+                if !text.hidden { Text(verbatim: text.amount(item)).font(.subheadline.weight(.medium)) }
                 Text(verbatim: text.shortDate(item.date)).foregroundStyle(Lumen.secondaryInk)
             }
-            .font(.footnote.weight(.semibold))
+            .font(.footnote).monospacedDigit()
         }
     }
 #endif

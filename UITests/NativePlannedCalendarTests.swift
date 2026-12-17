@@ -33,10 +33,30 @@ final class NativePlannedCalendarTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.hasPrefix("Repeating payment 1, "), row.label)
+        XCTAssertGreaterThanOrEqual(row.frame.height, 44)
         XCTAssertFalse(lead.label.contains("Rent 900"))
         XCTAssertFalse(lead.label.contains("100"))
-        app.buttons["native.upcoming.back"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(heading.waitForExistence(timeout: shellTimeout))
+    }
+
+    func testWrappedUpcomingLeadFitsAboveThePendingCaption() {
+        let app = launchShell(
+            ShellLaunch.russian
+                + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"]
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let upcoming = app.buttons["native.planning.agenda.open"]
+        XCTAssertTrue(upcoming.waitForExistence(timeout: shellTimeout))
+        upcoming.tap()
+        let lead = app.shellElement("native.upcoming.lead")
+        let caption = app.staticTexts["Запланированные платежи ещё не оплачены"]
+        XCTAssertTrue(lead.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lead.label.contains("45,00"), lead.label)
+        XCTAssertLessThanOrEqual(lead.frame.maxY, caption.frame.minY)
+        attach(app, "Upcoming with a wrapped lead")
     }
 
     func testAgendaAndPlannedViewOpenTheirSourcesAndHideAmounts() async {
