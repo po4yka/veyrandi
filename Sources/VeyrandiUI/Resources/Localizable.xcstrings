@@ -322,19 +322,74 @@
         }
       }
     },
-    "Not used yet" : {
+    "%@ counted as %@" : {
+      "comment" : "Cash budget page: money in another currency and its value in the budget currency at the saved rate.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not used yet"
+            "value" : "%1$@ counted as %2$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ещё не использовано"
+            "value" : "%1$@ посчитано как %2$@"
+          }
+        }
+      }
+    },
+    "%@ not counted" : {
+      "comment" : "Cash budget page: money in another currency with no rate; it does not count toward the budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ not counted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не посчитано"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "comment" : "Cash budget period row: the money set aside less the money spent. Not the left edge of an image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        }
+      }
+    },
+    "Not set aside" : {
+      "comment" : "Money in the accounts that is not set aside for a budget, a goal, or a plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отложено"
           }
         }
       }
@@ -13394,19 +13449,38 @@
         }
       }
     },
-    "Assign cash" : {
+    "Money is set aside" : {
+      "comment" : "Confirmation after money is set aside for a budget or a goal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assign cash"
+            "value" : "Money is set aside"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделить деньги"
+            "value" : "Деньги отложены"
+          }
+        }
+      }
+    },
+    "Pause draft" : {
+      "comment" : "Toolbar button of a planning form: it closes the form and keeps the draft to finish later. Not a payment or a subscription pause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В черновик"
           }
         }
       }
@@ -15796,23 +15870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Деньги после сделки"
-          }
-        }
-      }
-    },
-    "Cash assigned" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash assigned"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Деньги выделены"
           }
         }
       }
@@ -62100,23 +62157,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введённая ставка"
-          }
-        }
-      }
-    },
-    "Unassigned pool" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unassigned pool"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нераспределённые средства"
           }
         }
       }

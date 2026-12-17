@@ -35,6 +35,9 @@
                 } else if standing.missingRates.isEmpty {
                     Text.shell("Budget source inputs are incomplete.")
                 }
+                if !hidden {
+                    ForEach(standing.otherCurrencies, id: \.money.currency) { otherCurrency($0) }
+                }
                 if !standing.missingRates.isEmpty {
                     rateNotice
                 }
@@ -62,6 +65,28 @@
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: text?.spoken ?? Localizer(locale: locale)("Unavailable")))
             .accessibilityIdentifier(over ? "native.budget.cash.standing.over" : "native.budget.cash.standing.left")
+        }
+
+        private func otherCurrency(_ row: NativeCashBudgetStanding.OtherCurrency) -> some View {
+            let money = Localizer(locale: locale).money(row.money)
+            return VStack(alignment: .leading, spacing: 2) {
+                if let counted = row.counted.flatMap(NativeMoneyDisplay.displayAmountIfAvailable)
+                    .map({ "≈\u{00A0}" + Localizer(locale: locale).money($0.money) })
+                {
+                    Text.shell("\(money) counted as \(counted)")
+                    if let rate = row.rate {
+                        let number = rate.rate.canonicalString.replacingOccurrences(
+                            of: ".", with: locale.decimalSeparator ?? ".")
+                        Text(verbatim: "1 \(rate.pair.source.code) = \(number) \(rate.pair.destination.code)")
+                            .foregroundStyle(Lumen.secondaryInk)
+                    }
+                } else {
+                    Text.shell("\(money) not counted")
+                }
+            }
+            .font(.subheadline).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.budget.cash.standing.other.\(row.money.currency.code)")
         }
 
         private var rateNotice: some View {

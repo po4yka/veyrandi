@@ -41,7 +41,7 @@ The Budgets group of Planning SHALL list each active budget, an expense budget a
 - **THEN** Planning lists the cash budget with its figure and shows no "No budget yet" text
 
 ### Requirement: A cash budget says what is left or how much it is over
-For the current period, a cash budget SHALL count left as the money set aside less the money spent in its category. A negative result SHALL show as over, by the difference. The money set aside but not yet marked as used MUST NOT be shown as left. The page SHALL show this answer first. When a rate is missing, the page SHALL name the currency and offer to add a rate. A figure that uses a converted or rounded amount SHALL show the ≈ mark.
+For the current period, a cash budget SHALL count left as the money set aside less the money spent in its category. A negative result SHALL show as over, by the difference. The money set aside but not yet marked as used MUST NOT be shown as left. The page SHALL show this answer first. Each period row SHALL use the same rule and the words Left or Over. When a rate is missing, the page SHALL name the currency and offer to add a rate. A figure that uses a converted or rounded amount SHALL show the ≈ mark.
 
 #### Scenario: Spent above the money set aside
 - **WHEN** 20.00 is set aside in a weekly cash budget and 30.80 and 9.00 are spent in its category
@@ -57,3 +57,11 @@ For the current period, a cash budget SHALL count left as the money set aside le
 - **WHEN** 20.00 is set aside and 20.00 is spent
 - **THEN** the page says 0.00 left
 - Test: `NativeCashBudgetStandingTests.spendingExactlyTheMoneySetAsideLeavesZero`
+
+### Requirement: A cash budget shows money in other currencies
+The cash budget page SHALL show, for each other currency in the accounts that fund it, the amount in that currency. When a rate exists, the page SHALL show the value in the budget currency with the ≈ mark and the saved rate that was used, because that value adds to the money that is available. When no rate exists, the page SHALL say that the amount is not counted and offer to add a rate; it MUST NOT show such money as counted, even at zero. The money that is not set aside SHALL use the words Not set aside.
+
+#### Scenario: One currency with a rate, one with none
+- **WHEN** an EUR budget is funded by accounts that hold 500 EUR, 1000 USD at a rate of 0.92, 40, 60 and 0 GEL with no rate, and 0 RUB with no rate
+- **THEN** the page shows 1000 USD counted as ≈ 920 EUR with the rate 1 USD = 0.92 EUR, one row of 100 GEL not counted, and no RUB row
+- Test: `NativeCashBudgetStandingTests.moneyInOtherCurrenciesShowsItsValueAndRateOrThatItIsNotCounted`
