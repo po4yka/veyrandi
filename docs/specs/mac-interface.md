@@ -866,7 +866,9 @@ The calendar SHALL use the book, month, rates and currency of its window. The fi
 #### Scenario: Inspect a planned month
 
 - **WHEN** the person opens Calendar in Planning
-- **THEN** the grid includes open occurrences and subscription charges and keeps totals by currency
+- **THEN** the day number sits below the payment mark and any extra payment count
+- **AND** the tint pill for today remains visible when the person selects another date
+- **AND** the grid includes open occurrences and subscription charges and keeps totals by currency
 - **AND** selecting an item opens the matching occurrence or subscription in the inspector
 - **AND** the forecast shows its own date range, the monthly charge totals, missing prices and other currencies
 - **AND** hover previews a month and a click keeps the selection

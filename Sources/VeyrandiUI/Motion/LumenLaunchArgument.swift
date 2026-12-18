@@ -4,6 +4,13 @@
     enum LumenLaunchArgument {
         static let stopped = Set(string("overview-probe-stop")?.split(separator: ",").map(String.init) ?? [])
 
+        #if targetEnvironment(simulator)
+            static let traceMotion =
+                string("native-test-store").flatMap(UUID.init(uuidString:)) != nil
+                && ProcessInfo.processInfo.arguments.contains("-native-test-demo")
+                && ProcessInfo.processInfo.arguments.contains("-native-test-motion")
+        #endif
+
         static let tiltPeriod = double("overview-probe-tilt-period")
 
         static func double(_ name: String) -> Double? {

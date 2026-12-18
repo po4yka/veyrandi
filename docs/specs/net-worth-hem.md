@@ -61,6 +61,12 @@ The range control SHALL select the snapshots of the hem. The scale SHALL use onl
 - **WHEN** the person changes the range from All to 3 months
 - **THEN** the three newest rays move to the full width and the scale changes to their values
 
+#### Scenario: Reverse a range change
+
+- **WHEN** the person selects All before the move to 3 months ends
+- **THEN** each ray continues from its displayed position and height
+- **AND** the readout switches to All at once
+
 ### Requirement: Selection on the hem
 
 A tap or a drag after a press SHALL select the nearest complete snapshot. The selection SHALL show the glass marker on the net worth line, the lit part of that ray as a dotted guide, and a readout with the date, the net worth, the assets, and the liabilities. A tap on the selected snapshot SHALL clear the selection. Hidden amounts SHALL allow no selection.

@@ -93,14 +93,15 @@
         private var scales: Bool { !reduceMotion && !textSize.isAccessibilitySize }
 
         func body(content: Content) -> some View {
-            let configuration = ScrollTransitionConfiguration.animated(Motion.settle()).threshold(.visible(0.15))
-            return content.scrollTransition(configuration, axis: .vertical) { [scales] view, phase in
-                let entering = phase == .bottomTrailing
+            content.visualEffect { [scales] view, geometry in
+                let span = max(geometry.size.height * 0.15, 1)
+                let visible = geometry.bounds(of: .scrollView(axis: .vertical))?.maxY ?? span
+                let entering = 1 - Motion.phase(visible / span)
                 return
                     view
-                    .opacity(entering ? 0.3 : 1)
-                    .scaleEffect(entering && scales ? 0.94 : 1, anchor: .top)
-                    .offset(y: entering && scales ? 18 : 0)
+                    .opacity(1 - 0.7 * entering)
+                    .scaleEffect(scales ? 1 - 0.06 * entering : 1, anchor: .top)
+                    .offset(y: scales ? 18 * entering : 0)
             }
         }
     }

@@ -31,6 +31,26 @@ struct NativeTransactionDayLineDataTests {
         return try NativeTransactionDayLine(key, read: FinancialEngineRead(ledger: book, basis: basis))
     }
 
+    @Test("Only a local save can keep a disabled day line across revisions in the same book")
+    func bridge() throws {
+        let space = SpaceID()
+        let period = try FinancialDateRange(start: Self.day(9, 1), end: Self.day(9, 30))
+        func key(_ space: SpaceID, generation: Revision = .initial, hidden: Bool = false)
+            -> NativeTransactionDayLine.Key
+        {
+            .init(
+                query: .init(), period: period, spaceID: space, generation: generation,
+                locale: Locale(identifier: "en_US"), hidden: hidden, today: period.end, currency: .eur,
+                rates: [], firstWeekday: 1)
+        }
+        let initial = key(space)
+        let updated = key(space, generation: Revision(1))
+        #expect(initial.canBridge(to: updated, saved: true))
+        #expect(!initial.canBridge(to: updated, saved: false))
+        #expect(!initial.canBridge(to: key(SpaceID()), saved: true))
+        #expect(!initial.canBridge(to: key(space, hidden: true), saved: true))
+    }
+
     @Test("A day has its expense less its refunds, its income, and each record of the list")
     func dayTotals() throws {
         let fixture = try TransactionQueryFixture()

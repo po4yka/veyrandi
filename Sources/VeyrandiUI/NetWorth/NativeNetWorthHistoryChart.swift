@@ -27,6 +27,23 @@
             self.showSnapshot = showSnapshot
         }
 
+        #if DEBUG && targetEnvironment(simulator)
+            @State private var trace: [LumenHemSample] = []
+
+            private func sample(_ frame: LumenHemSample) {
+                if frame.all {
+                    if trace.count < 2 {
+                        trace = [frame]
+                    } else if trace.last?.fraction != 0 {
+                        trace.append(frame)
+                    }
+                } else if trace.count == 1, frame.fraction >= 0.3 {
+                    trace.append(frame)
+                    range = .all
+                }
+            }
+        #endif
+
         private var shownRows: [NativeNetWorthHistory.Row] { history.chartRows(in: range) }
         private var selectedRow: NativeNetWorthHistory.Row? {
             guard !hidden, let selection else { return nil }
@@ -42,6 +59,20 @@
                 }
                 if !history.rows.isEmpty && (showList != nil || selectedRow != nil) { actions }
             }
+            #if DEBUG && targetEnvironment(simulator)
+                .backgroundPreferenceValue(LumenHemSample.self) { frame in
+                    if let frame {
+                        Color.clear.onChange(of: frame, initial: true) { sample(frame) }
+                    }
+                }
+                .background {
+                    if LumenLaunchArgument.traceMotion, trace.count > 2, trace.last?.fraction == 0, !hidden {
+                        Color.clear.accessibilityElement()
+                        .accessibilityIdentifier("native.test.hem")
+                        .accessibilityValue(Text(verbatim: trace.map(\.coordinates).joined(separator: "|")))
+                    }
+                }
+            #endif
             .onChange(of: hidden) { _, isHidden in
                 if isHidden { selection = nil }
             }
@@ -55,7 +86,8 @@
             }
             NativeNetWorthHistoryReadout(history: history, range: range, selected: selectedRow, currency: currency)
             NativeNetWorthHistoryPlot(
-                rows: history.rows, first: history.firstShown(in: range), selection: $selection)
+                rows: history.rows, first: history.firstShown(in: range), recent: history.firstShown(in: .recent),
+                selection: $selection)
             if history.hasGap(in: range) {
                 Text.shell("A missing snapshot breaks the line. No change is inferred across it.")
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -98,6 +130,7 @@
     struct NativeNetWorthHistoryPlot: View {
         let rows: [NativeNetWorthHistory.Row]
         let first: Int
+        let recent: Int
         @Binding var selection: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -121,7 +154,8 @@
 
         var body: some View {
             LumenHem(
-                snapshots: rows.map(LumenHemSnapshot.init), first: first, selection: index, hidden: hidden
+                snapshots: rows.map(LumenHemSnapshot.init), first: first, recent: recent,
+                selection: index, hidden: hidden
             )
             .accessibilityElement()
             .accessibilityLabel(Text.shell("Net worth history"))

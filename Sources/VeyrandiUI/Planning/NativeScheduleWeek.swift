@@ -8,7 +8,7 @@
         @Binding var selection: Date
         let earliest: FinancialDate?
         @Environment(\.locale) private var locale
-        @Environment(\.nativePalette) private var palette
+        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.dynamicTypeSize) private var size
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.amountsHidden) private var hidden
@@ -27,33 +27,42 @@
         }
 
         private func strip(_ days: [FinancialDate], selected: FinancialDate) -> some View {
-            HStack(spacing: 0) {
+            let names = NativeWeekdayHeader.names(firstWeekday: 1, locale: locale, abbreviated: true)
+            return HStack(spacing: 4) {
                 ForEach(days, id: \.self) { day in
                     if let date = NativeFinancialDay.display(day) {
                         Button {
                             selection = date
                         } label: {
                             VStack(spacing: 4) {
-                                Text(date, format: .dateTime.weekday(.narrow)).foregroundStyle(Lumen.secondaryInk)
-                                Text(day.day, format: .number).fontWeight(day == selected ? .semibold : .regular)
+                                Text(verbatim: names[NativeStoryMonth.weekday(of: day) - 1]).foregroundStyle(
+                                    Lumen.secondaryInk)
+                                Text(day.day, format: .number).monospacedDigit().fontWeight(
+                                    day == selected ? .medium : .regular)
                             }
                             .font(.footnote)
                             .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
                             .background {
                                 if day == selected {
-                                    Capsule().strokeBorder(Lumen.tint(palette), lineWidth: 2)
-                                        .matchedGeometryEffect(id: "date", in: indicator)
+                                    let outline = LumenCalendarTileMetrics.shape
+                                        .strokeBorder(.primary, lineWidth: contrast == .increased ? 2 : 1.5)
+                                    if reduceMotion {
+                                        outline
+                                    } else {
+                                        outline.matchedGeometryEffect(id: "date", in: indicator)
+                                    }
                                 }
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(LumenCalendarPress())
                         .disabled(earliest.map { day < $0 } ?? false)
                         .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).year().month().day()))
                         .accessibilityAddTraits(day == selected ? .isSelected : [])
                     }
                 }
             }
+            .frame(maxWidth: LumenCalendarTileMetrics.maximumWidth)
             .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: selected)
         }
     }

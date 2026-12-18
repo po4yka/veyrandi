@@ -7,9 +7,11 @@
 
     struct NativeCalendarGrid: View {
         let model: NativeCalendarMonth
-        @Binding var selected: FinancialDate?
+        let selected: FinancialDate?
         let firstWeekday: Int
+        let today: FinancialDate?
         let now: Date
+        let select: (FinancialDate, Bool) -> Void
         @Figures private var figures
 
         static func times(
@@ -20,17 +22,16 @@
             return Dictionary(uniqueKeysWithValues: zip(shown.map(\.date), times.map(\.text)))
         }
 
-        private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 4), count: 7) }
-
         var body: some View {
-            LazyVGrid(columns: columns, spacing: 4) {
-                NativeWeekdayHeader(firstWeekday: firstWeekday)
-                ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
-                let times = Self.times(model, figures: figures)
-                ForEach(model.days, id: \.date) { day in
-                    NativeCalendarCell(day: day, time: times[day.date], isSelected: day.date == selected, now: now) {
-                        selected = day.date
-                    }
+            let times = Self.times(model, figures: figures)
+            NativeCalendarColumns(
+                days: model.days, firstWeekday: firstWeekday, selected: selected, blanks: model.leadingBlanks
+            ) { day, stacked, indicator in
+                NativeCalendarCell(
+                    day: day, time: times[day.date], isSelected: day.date == selected, isToday: day.date == today,
+                    stacked: stacked, indicator: indicator, now: now
+                ) {
+                    select(day.date, stacked)
                 }
             }
             .accessibilityElement(children: .contain)
@@ -42,6 +43,9 @@
         let day: NativeCalendarDay
         let time: (shown: String, spoken: String)?
         let isSelected: Bool
+        let isToday: Bool
+        let stacked: Bool
+        let indicator: Namespace.ID
         let now: Date
         let select: () -> Void
         @Environment(\.locale) private var locale
@@ -54,31 +58,46 @@
 
         var body: some View {
             Button(action: select) {
-                VStack(spacing: 2) {
-                    Text(verbatim: String(day.date.day)).font(.body.monospacedDigit())
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    ViewThatFits(in: .horizontal) {
-                        if !hidden, money != nil {
-                            Text(verbatim: amountText).font(.caption).fixedSize().foregroundStyle(Color.primary)
-                                .padding(.horizontal, 4)
+                if stacked {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(
+                                NativeFinancialDay.display(day.date) ?? now,
+                                format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)
+                            )
+                            .font(.subheadline.weight(isSelected || isToday ? .medium : .regular))
+                            Spacer(minLength: 0)
+                            if isSelected { Image(systemName: "checkmark") }
                         }
-                        Circle().fill(Color.primary).frame(width: 5, height: 5)
-                            .opacity(day.eventIDs.isEmpty ? 0 : 1)
+                        if isToday { Text.shell("Today").font(.footnote).foregroundStyle(.tint) }
+                        if !hidden, money != nil {
+                            Text(verbatim: amountText).font(.footnote.monospacedDigit()).fittedFigure()
+                        } else if !day.eventIDs.isEmpty {
+                            Text.shell("\(day.eventIDs.count) records").font(.footnote)
+                        }
                     }
-                    .frame(minHeight: 16)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+                } else {
+                    LumenCalendarTile(
+                        date: day.date, today: isToday, selected: isSelected, indicator: indicator
+                    ) { _ in
+                        ViewThatFits(in: .horizontal) {
+                            if !hidden, money != nil {
+                                Text(verbatim: amountText).font(.caption.monospacedDigit()).fixedSize()
+                            }
+                            Circle().fill(Color.primary).frame(width: 5, height: 5)
+                                .opacity(day.eventIDs.isEmpty ? 0 : 1)
+                        }
+                    }
                 }
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(
-                    isSelected ? Color.accentColor.opacity(0.18) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                )
-                .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LumenCalendarPress(stacked: stacked))
             .foregroundStyle(day.isFuture ? Lumen.secondaryInk : Color.primary)
             .accessibilityLabel(label)
             .accessibilityValue(
-                day.eventIDs.isEmpty || (!hidden && money != nil)
+                day.eventIDs.isEmpty
                     ? Text(verbatim: "") : Text.shell("\(day.eventIDs.count) records")
             )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -92,7 +111,8 @@
 
         private var label: Text {
             let date = NativeFinancialDay.display(day.date) ?? now
-            let name = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
+            let fullDate = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
+            let name = isToday ? Text("\(fullDate), \(Text.shell("Today"))") : fullDate
             guard !hidden, let money else { return name }
             let amount = time?.spoken ?? OverviewPresentation.spoken(money, estimated: day.estimated, locale: locale)
             return Text("\(name), \(Text(verbatim: amount))")
@@ -102,6 +122,7 @@
     struct NativeCalendarDaySection: View {
         let day: NativeCalendarDay
         let book: LedgerBook?
+        var focus: AccessibilityFocusState<FinancialDate?>.Binding
         var leave: (@escaping () -> Void) -> Void = { $0() }
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
@@ -139,6 +160,7 @@
 
         var body: some View {
             let time = figures.showsTime && (day.isFuture || total != nil) && rowsFollow
+            let records = events
             Section {
                 if !day.isFuture {
                     NativePlannedAmountRow {
@@ -151,10 +173,12 @@
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")
                 }
-                if events.isEmpty {
+                if records.isEmpty {
                     Text.shell("No records on this day")
+                        .accessibilityFocused(focus, equals: day.date)
+                        .id(day.date)
                 }
-                ForEach(events, id: \.id) { event in
+                ForEach(records, id: \.id) { event in
                     Button {
                         leave {
                             shell.open(
@@ -172,7 +196,12 @@
                 actions
             } header: {
                 if let date = NativeFinancialDay.display(day.date) {
-                    Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
+                    let title = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
+                    if records.isEmpty {
+                        title
+                    } else {
+                        title.accessibilityFocused(focus, equals: day.date).id(day.date)
+                    }
                 }
             }
         }

@@ -13,6 +13,7 @@
         @State var editing = false
         @State var templateEditor: NativeCatalogEditorRoute?
         @State private var removing = false
+        @State private var departingID: UUID?
         @State var metadataEditing = false
         @State var duplicating = false
         @State var field: NativeRecordFieldSheet.Field?
@@ -30,10 +31,15 @@
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeDevicePreferences) private var devicePreferences
 
+        private var departingEvent: LedgerEvent? {
+            guard departingID == eventID, ledger.spaceID.rawValue == spaceID else { return nil }
+            return ledger.book?.event(id: .init(eventID))
+        }
+
         var body: some View {
             Group {
-                if let event {
-                    content(event)
+                if let row = event ?? departingEvent {
+                    content(row).lumenPending(!row.metadata.state.isActive, mask: false)
                 } else {
                     ContentUnavailableView {
                         Label {
@@ -82,6 +88,7 @@
             }
             .sheet(isPresented: $removing) {
                 NativeRecordReviewSheet(action: .trash([.init(spaceID: .init(spaceID), id: .init(eventID))])) {
+                    departingID = eventID
                     removing = false
                     dismiss()
                 }

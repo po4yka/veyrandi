@@ -28,11 +28,13 @@
                 let current = active(days)
                 let text = NativePlannedText(locale: locale, hidden: hidden)
                 let weights = NativeRunwayWeights(days: days, hidden: hidden)
+                let names = NativeWeekdayHeader.names(firstWeekday: 1, locale: locale, abbreviated: width >= 14 * 32)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 2) {
                         ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                             NativeRunwayColumn(
-                                day: day, initial: initial(day.date), isToday: index == 0,
+                                day: day, initial: names[NativeStoryMonth.weekday(of: day.date) - 1],
+                                isToday: index == 0,
                                 isSelected: day.date == current, isDimmed: current != nil && day.date != current,
                                 weight: weights.day[index], parts: weights.parts[index], filled: filled, order: index
                             )
@@ -150,12 +152,6 @@
             }
         }
 
-        private func initial(_ date: FinancialDate) -> String {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.locale = locale
-            return calendar.veryShortStandaloneWeekdaySymbols[NativeStoryMonth.weekday(of: date) - 1]
-        }
-
         private func label(
             _ days: [NativePlannedDay], first: NativePlannedDay, last: NativePlannedDay, text: NativePlannedText
         ) -> String {
@@ -212,12 +208,13 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorSchemeContrast) private var contrast
         @ScaledMetric(relativeTo: .caption2) private var barHeight: CGFloat = 64
+        @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .caption2) private var numberSide: CGFloat = 22
 
         var body: some View {
             VStack(spacing: 6) {
                 Text(verbatim: initial)
-                    .font(.caption2.weight(isToday ? .bold : .medium))
+                    .font(.footnote.weight(isToday ? .medium : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(isToday ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
                 bar
                 number
@@ -272,15 +269,15 @@
 
         private var number: some View {
             Text(verbatim: String(day.date.day))
-                .font(.caption2.weight(isToday || isSelected ? .bold : .medium).monospacedDigit())
+                .font(.footnote.weight(isToday || isSelected ? .medium : .regular).monospacedDigit())
                 .foregroundStyle(
                     isToday
-                        ? AnyShapeStyle(Lumen.card)
+                        ? AnyShapeStyle(ShellTint.ink(for: palette))
                         : AnyShapeStyle(isSelected ? Color.primary : Lumen.secondaryInk)
                 )
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .frame(maxWidth: numberSide).frame(height: numberSide)
-                .background { if isToday { Circle().fill(.primary) } }
+                .background { if isToday { Capsule().fill(.tint) } }
         }
     }
 

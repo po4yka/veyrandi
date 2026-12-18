@@ -188,7 +188,10 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   other. Reduce Motion shows the final current at once. The outgoing month stays on screen for
   at most 300 ms (`LumenHeroMotion.hold`), so the hero changes in place and
   the blocks stay mounted; a slower calculation shows the loading state.
-- The hero falls back as it leaves the top of the screen: to 0.94 scale,
+- Measure the part of the hero above the local viewport. The offset and
+  scale follow the full distance. The fade starts at 12 % and the blur at
+  35 %. All three intervals end at 100 %. Each uses `Motion.phase` and
+  follows the same path on return. The hero falls back to 0.94 scale,
   45 % opacity, a 6 pt blur, and a 28 pt offset under the first card
   (`lumenHeroHandOff()`; `LumenHeroMotion` has the four values). Reduce
   Motion: opacity only. An
@@ -196,7 +199,8 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   screen.
 - Cards enter the viewport with a scroll transition: from 0.94 scale, an
   18 pt offset, and 30 % opacity at the bottom edge to rest when 15 % of the
-  card shows. Reduce Motion and accessibility text sizes: opacity only.
+  card shows. Use the visible fraction on each frame, including on return.
+  Reduce Motion and accessibility text sizes: opacity only.
 - Press: every card that opens a detail scales to 0.97 with no overshoot.
 - The aurora is a loop. It moves at 30 frames each second only while
   its root is on screen, the scene is active, Reduce Motion is off, Low

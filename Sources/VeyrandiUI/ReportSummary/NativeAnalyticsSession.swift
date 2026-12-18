@@ -9,6 +9,8 @@ final class NativeAnalyticsSession {
     private(set) var anchor: FinancialDate?
     private(set) var filter = NativeAnalyticsFilter()
     private var result: NativeAnalyticsResult?
+    private var pendingLead: NativeAnalyticsResult?
+    var lead: NativeAnalyticsResult? { result ?? pendingLead }
     private var filtered: NativeAnalyticsReport?
     private var filteredBy: NativeAnalyticsFilter?
     private(set) var failed = false
@@ -47,18 +49,35 @@ final class NativeAnalyticsSession {
         filter.isEmpty ? report : (filteredBy == filter ? filtered : nil)
     }
 
+    private func previousLead(for next: NativeAnalyticsInput?) -> NativeAnalyticsResult? {
+        guard let lead, let next else { return nil }
+        let previous = lead.input
+        guard previous.read.basis == next.read.basis, previous.today == next.today,
+            previous.reportingCurrency == next.reportingCurrency, previous.rates == next.rates,
+            previous.filter == next.filter, previous.includesImported == next.includesImported
+        else { return nil }
+        return lead
+    }
+
+    private func begin(_ selection: NativeAnalyticsInput?) -> UUID {
+        let id = UUID()
+        request = id
+        failed = false
+        if selection != input {
+            pendingLead = previousLead(for: selection)
+            result = nil
+            snapshots.publish(nil)
+        }
+        return id
+    }
+
     func reload(
         _ selection: NativeAnalyticsInput?,
         calculate: @Sendable (NativeAnalyticsInput) async throws -> NativeAnalyticsResult
     ) async {
         guard !Task.isCancelled else { return }
-        let id = UUID()
-        request = id
-        failed = false
-        if selection != input {
-            result = nil
-            snapshots.publish(nil)
-        }
+        let id = begin(selection)
+        defer { if request == id { pendingLead = nil } }
         filtered = nil
         filteredBy = nil
         guard let selection else { return }

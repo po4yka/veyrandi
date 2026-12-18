@@ -123,7 +123,8 @@ package struct LumenSpectrumPaint: Sendable {
     private var lead: Double { lit ? (kit.dark ? 0.56 : 0.35) : kit.dim }
 
     private func strength(_ group: Int) -> Double {
-        focus == nil || focus == group ? 1 : (kit.plain ? 0.45 : 0.3)
+        let emphasis = focus == nil || focus == group ? 1 : (kit.plain ? 0.45 : 0.3)
+        return emphasis * layout.visibility(group)
     }
 
     private func shading(_ group: Int, _ range: (start: Double, end: Double)) -> GraphicsContext.Shading {
@@ -153,10 +154,10 @@ package struct LumenSpectrumPaint: Sendable {
         guard !figure.lines.isEmpty else { return }
         for group in layout.shown {
             guard lit else {
+                let ink = kit.ink.opacity(kit.dim * layout.visibility(group))
                 for edge in [true, false] {
                     context.stroke(
-                        figure.threads(group, edge: edge), with: .color(kit.ink.opacity(kit.dim)),
-                        style: kit.style())
+                        figure.threads(group, edge: edge), with: .color(ink), style: kit.style())
                 }
                 continue
             }
@@ -191,7 +192,7 @@ package struct LumenSpectrumPaint: Sendable {
         if kit.plain {
             context.fill(figure.body(group), with: .color(color))
             context.stroke(figure.threads(group, edge: true), with: .color(color), style: kit.style())
-            if focus == group {
+            if focus == group, strength(group) == 1 {
                 context.stroke(figure.body(group), with: .color(kit.ink), lineWidth: 1)
                 context.stroke(head, with: .color(kit.ink), lineWidth: 1)
             }

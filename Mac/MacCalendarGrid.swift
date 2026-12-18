@@ -73,20 +73,35 @@ struct MacCalendarGrid: View {
             selected = date
         } label: {
             VStack(spacing: 4) {
-                Text(date.day, format: .number).fontWeight(date == request.today ? .bold : .regular)
-                switch month {
-                case .recorded(let value):
-                    let item = value.days[date.day - 1]
-                    if !item.isFuture && !item.eventIDs.isEmpty {
-                        money(item.spending, estimated: item.estimated)
-                    }
-                case .planned(let value, _, _):
-                    let item = value.days[date.day - 1]
-                    if !item.items.isEmpty {
-                        Label(item.items.count.formatted(), systemImage: "calendar")
+                ZStack {
+                    switch month {
+                    case .recorded(let value):
+                        let item = value.days[date.day - 1]
+                        if !item.isFuture && !item.eventIDs.isEmpty {
+                            money(item.spending, estimated: item.estimated)
+                        }
+                    case .planned(let value, _, _):
+                        let item = value.days[date.day - 1]
+                        if !item.items.isEmpty {
+                            LumenCalendarPayments(day: item, diameter: 24)
+                                .accessibilityElement()
+                                .accessibilityLabel(Text("Planned payments"))
+                                .accessibilityValue(Text(item.items.count, format: .number))
+                        }
                     }
                 }
-            }.lineLimit(1).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
+                .frame(maxWidth: .infinity, minHeight: 24)
+                LumenCalendarNumber(
+                    date, today: date == request.today, selected: date == day,
+                    onTint: Color(nsColor: .alternateSelectedControlTextColor)
+                )
+                .tint(Color.accentColor)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .lineLimit(1)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(.rect)
         }
         .buttonStyle(.bordered)
         .tint(date == day ? .accentColor : .secondary)
