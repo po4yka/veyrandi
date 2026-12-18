@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiCore
 
     extension EnvironmentValues {
         @Entry var nativeRecordUndoBannerHeight: CGFloat = 0
