@@ -30,7 +30,7 @@
                     } label: {
                         HStack {
                             VStack(alignment: .leading) {
-                                if hidden { Text.shell("Payee") } else { Text(verbatim: value.name) }
+                                Text(verbatim: NativeNameMask.name(value.name, hidden: hidden))
                                 if !value.metadata.state.isActive { Text.shell("Archived") }
                             }
                             Spacer()

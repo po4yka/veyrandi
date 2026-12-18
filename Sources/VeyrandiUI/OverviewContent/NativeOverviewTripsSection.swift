@@ -65,7 +65,7 @@
                 ForEach(content?.value?.trips ?? []) { trip in
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
                         VStack(alignment: .leading) {
-                            if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
+                            Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
                             NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(
                                 OverviewColors.secondaryLabel)
                             if trip.isClosed { Text.shell("Closed").font(.caption) }

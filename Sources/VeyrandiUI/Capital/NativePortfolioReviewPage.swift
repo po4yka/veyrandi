@@ -91,7 +91,7 @@
         private func row(_ line: NativePortfolioReview.Line, estimated: Bool) -> some View {
             VStack(alignment: .leading, spacing: 6) {
                 NativePositionRow(
-                    name: hidden ? Localizer(locale: locale)("Investment holding") : line.name, amount: line.value,
+                    name: NativeNameMask.name(line.name, hidden: hidden), amount: line.value,
                     isEstimated: estimated)
                 if !hidden {
                     weight("Current", line.currentWeight.map { NativePortfolioText.percent($0, locale: locale) })

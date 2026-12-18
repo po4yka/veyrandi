@@ -25,7 +25,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         app.buttons["native.debt.repay"].tap()
-        app.shellElement("native.debt.payment.account").tap(); app.buttons["Account 1 · EUR"].firstMatch.tap()
+        app.shellElement("native.debt.payment.account").tap(); app.buttons["Debt source · EUR"].firstMatch.tap()
         let amount = app.textFields["native.debt.payment.principal"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); amount.typeText(principal)
@@ -63,7 +63,8 @@ final class NativeDebtPrivacyTests: XCTestCase {
         shellTabButton(.overview, in: app).tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(hidden.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
+        XCTAssertEqual(hidden.value as? String, "1", "Hidden amounts stay hidden after a relaunch.")
+        setShellSwitch(hidden, to: "0"); app.buttons["shell.sheet.close"].tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(account, in: app)

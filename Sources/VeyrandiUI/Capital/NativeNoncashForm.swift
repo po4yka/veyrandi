@@ -165,7 +165,7 @@
                 Picker(selection: $input.economicIdentity) {
                     Text.shell("None").tag(Optional<String>.none)
                     ForEach(economicChoices, id: \.id) { choice in
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Account") : choice.name)
+                        Text(verbatim: NativeNameMask.name(choice.name, hidden: hidden))
                             .tag(Optional(choice.id))
                     }
                 } label: {

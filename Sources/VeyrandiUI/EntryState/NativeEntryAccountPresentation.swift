@@ -3,7 +3,7 @@ public import VeyrandiCore
 
 public enum NativeEntryAccountPresentation {
     public static func label(name: String, currency: Currency, hidden: Bool, locale: Locale) -> String {
-        let projected = hidden ? Localizer(locale: locale)("Account") : name
+        let projected = NativeNameMask.name(name, hidden: hidden)
         return "\(projected) · \(currency.code)"
     }
 }

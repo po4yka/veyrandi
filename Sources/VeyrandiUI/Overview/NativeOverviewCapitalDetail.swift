@@ -53,7 +53,7 @@
 
         private func positionRow(_ position: NativeOverviewPosition) -> some View {
             NativePositionRow(
-                name: hidden ? Localizer(locale: locale)("Account") : position.name,
+                name: NativeNameMask.name(position.name, hidden: hidden),
                 amount: position.amount, isEstimated: position.isEstimated, showsShare: !hidden && !liabilities,
                 percent: position.compactPercent)
         }
@@ -269,7 +269,7 @@
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
                             Text(
-                                verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
+                                verbatim: NativeNameMask.name(plan.subscription.name, hidden: hidden)
                             )
                         }
                     }
@@ -285,7 +285,7 @@
                             value: ShellRoute.debt(
                                 root: .overview, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
                         ) {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
+                            Text(verbatim: NativeNameMask.name(plan.debt.definition.name, hidden: hidden))
                         }
                     }
                 }

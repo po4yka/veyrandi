@@ -7,7 +7,7 @@ private let shellKeys = [
     "Overview", "Transactions", "Planning", "Capital", "Analytics",
     "Add", "More", "Search", "Ask AI", "Settings",
     "Personal", "Settings · %@", "Space: %@",
-    "Privacy", "Hides amounts across the app. The setting resets when the app restarts.",
+    "Privacy", "Hides amounts and the digits in names. The setting stays after the app restarts.",
 ]
 
 private let existingKeys = ["Hide amounts", "Show amounts"]

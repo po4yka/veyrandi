@@ -190,7 +190,7 @@ extension ShellAccessibilityTests {
 @MainActor
 private struct SettingsVoiceOverBaseline {
     static let labels = [
-        "Hides amounts across the app. The setting resets when the app restarts.", "This space", "Personal",
+        "Hides amounts and the digits in names. The setting stays after the app restarts.", "This space", "Personal",
     ]
     let pid: Int32
     let frames: [CGRect]

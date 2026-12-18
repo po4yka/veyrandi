@@ -18,18 +18,18 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
-        XCTAssertTrue(app.buttons["Account 1 · EUR"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["Account 2 · EUR"].exists)
+        XCTAssertTrue(app.buttons["Salary EUR••• more · EUR"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Refund EUR••• less · EUR"].exists)
         XCTAssertFalse(app.buttons["Salary EUR900 more · EUR"].exists)
         XCTAssertFalse(app.buttons["Refund EUR100 less · EUR"].exists)
         let choices = XCTAttachment(screenshot: app.screenshot())
         choices.name = "Hidden two accepted EUR account choices retain distinct full-book ordinals"
         choices.lifetime = .keepAlways
         add(choices)
-        app.buttons["Account 2 · EUR"].tap()
+        app.buttons["Refund EUR••• less · EUR"].tap()
         let selected = account.label + " " + (account.value as? String ?? "")
-        XCTAssertTrue(selected.contains("Account 2 · EUR"))
-        XCTAssertFalse(selected.contains("Refund"))
+        XCTAssertTrue(selected.contains("Refund EUR••• less · EUR"))
+        XCTAssertFalse(selected.contains("100"))
         let kind = app.shellElement("native.entry.kind")
         let form = app.collectionViews["native.entry.form"]
         let save = app.buttons["native.entry.save"]
@@ -53,9 +53,10 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         let destination = app.shellElement("native.entry.destination")
         reveal(destination, in: app)
         destination.tap()
-        XCTAssertTrue(app.buttons["Account 1 · EUR"].waitForExistence(timeout: shellTimeout))
-        app.buttons["Account 1 · EUR"].tap()
-        XCTAssertTrue((destination.label + " " + (destination.value as? String ?? "")).contains("Account 1 · EUR"))
+        XCTAssertTrue(app.buttons["Salary EUR••• more · EUR"].waitForExistence(timeout: shellTimeout))
+        app.buttons["Salary EUR••• more · EUR"].tap()
+        let chosen = destination.label + " " + (destination.value as? String ?? "")
+        XCTAssertTrue(chosen.contains("Salary EUR••• more · EUR"))
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Hidden transfer retains explicit source2 destination1 without names or values"
         capture.lifetime = .keepAlways

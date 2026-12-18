@@ -142,7 +142,7 @@ The Settings window has the scopes of section 12 in the same order and with the 
 
 A row of iPhone Settings that the Mac cannot apply does not show: the app icon choice, haptics, and the tilt and touch effects switch.
 
-Hide amounts and the cover of the book are two controls. Hide amounts masks the amounts in each window and starts as shown at each launch, as on iPhone. The cover of the book covers each window that shows data of the book, and it opens with the owner check of F-087.
+Hide amounts and the cover of the book are two controls. Hide amounts masks the amounts in each window and starts as shown at each launch. iPhone and iPad keep the flag after a relaunch (owner decision 2026-12-17, section 12); the Mac app does not follow that rule yet. The cover of the book covers each window that shows data of the book, and it opens with the owner check of F-087.
 
 **Owner decision (2026-12-16):** the book stays open when another app is active, so the person can compare it with a bank page or a receipt. The cover closes the book in three cases only: the person selects Hide book, the screen locks, or the Mac is idle for 15 minutes. This replaces the cover at each change to another app. **Design default:** the inactive-scene cover of section 12 does not apply to the Mac.
 

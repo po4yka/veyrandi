@@ -25,7 +25,7 @@
                     Text.shell("Unavailable").lumenOpenRows()
                 }
             }
-            .navigationTitle(Text(verbatim: hidden ? "" : position?.definition.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(position?.definition.name ?? "", hidden: hidden)))
             .toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.noncash.detail")
             .sheet(item: $route) { route in NativeNoncashForm(route: route, locale: locale) }

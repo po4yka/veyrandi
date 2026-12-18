@@ -158,7 +158,7 @@ justifies it. Keep privacy and financial failure checks at the affected boundary
 UI tests check screen contracts. E2e tests check the real application shell
 across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
-after a resume, and a relaunch starts on Overview with amounts shown. The UI target also contains native financial, recovery and analysis journey fixtures.
+after a resume, and a relaunch starts on Overview with amounts still hidden. The UI target also contains native financial, recovery and analysis journey fixtures.
 A recorded result proves its named cases, not the whole native inventory. Live financial
 providers, configured cloud services and eligible on-device models need their own
 positive evidence. The `ipad` lane drives a dedicated iPad. Its sixteen cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.

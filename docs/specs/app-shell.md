@@ -10,6 +10,7 @@ paths:
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
   - App/NativeAppView.swift
+  - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
   - App/NativeAppViewProtection.swift
 ---
@@ -384,7 +385,7 @@ The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page 
 
 ### Requirement: App-wide Hide amounts
 
-One Hide amounts state SHALL apply to every destination and every sheet. It SHALL start as shown at every launch. A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
+One Hide amounts state SHALL apply to every destination and every sheet. It SHALL keep its value after a relaunch until the person shows amounts. The value SHALL belong to the device: every personal book on the device SHALL share it, and the example book and each test store SHALL keep their own value, so that one UI test SHALL NOT change the next. The app SHALL read the stored value before the first frame (owner decision 2026-12-17). A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
 
 #### Scenario: Change in the toolbar
 
@@ -410,7 +411,7 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 
 ### Requirement: Shell state stays in memory
 
-While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks and amounts shown.
+While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.
 
 #### Scenario: Resume
 
@@ -419,9 +420,14 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 #### Scenario: Relaunch
 
-- **WHEN** the app is terminated and launched again
+- **WHEN** amounts are hidden and the app is terminated and launched again
 - **THEN** Overview is selected and no page is open
-- **AND** amounts are shown
+- **AND** amounts are still hidden in the first frame
+
+#### Scenario: Another test store
+
+- **WHEN** amounts are hidden in one test store and the app is launched with a new test store
+- **THEN** amounts are shown in the new store
 
 ### Requirement: Privacy cover trigger
 

@@ -139,10 +139,11 @@ final class NativeBackupTests: XCTestCase {
         add(screenshot)
     }
 
-    func testHiddenRestoredSpaceUsesAcceptedOrdinalAcrossChromeAndEntry() async {
+    func testHiddenRestoredSpaceHidesNameDigitsAcrossChromeAndEntry() async {
         let store = UUID().uuidString, arguments = ShellLaunch.english + ["-native-test-store", store]
         let app = launchPreparedShell(.backupSource(), store: store, ShellLaunch.english)
         let savedName = "€500 household private"
+        let maskedName = "•••• household private"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]
         for _ in 0..<8 { guard !restore.isHittable else { break }; app.swipeDown() }
@@ -165,10 +166,10 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "1")
         XCTAssertEqual(hide.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(avatar.label, "Space: Local space 2")
+        XCTAssertEqual(avatar.label, "Space: " + maskedName)
         XCTAssertFalse(app.staticTexts[savedName].exists)
         let root = XCTAttachment(screenshot: app.screenshot())
-        root.name = "Hidden actual restored-space root and neutral ordinal avatar"
+        root.name = "Hidden actual restored-space root and masked avatar"
         root.lifetime = .keepAlways; add(root)
         app.buttons["shell.toolbar.add"].tap()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))

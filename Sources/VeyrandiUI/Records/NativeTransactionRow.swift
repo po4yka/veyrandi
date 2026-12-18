@@ -61,9 +61,7 @@
 
         @ViewBuilder private var rowContent: some View {
             if ledger?.isWaitingToSync(event.id) == true { NativeSyncMarker() }
-            let names =
-                hidden
-                ? NativeTransactionRowNames() : NativeTransactionRowNames(event: event, book: ledger?.book)
+            let names = NativeTransactionRowNames(event: event, book: ledger?.book, hidden: hidden)
             if event.components.count == 1, let component = event.components.first {
                 LabeledContent {
                     amount(component)
@@ -168,12 +166,10 @@
         private(set) var account: String?
         private(set) var details: [String] = []
 
-        init() {}
-
-        init(event: LedgerEvent, book: LedgerBook?) {
+        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool) {
             guard let book else { return }
             let catalog = book.catalog
-            let note = event.content.note?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let note = hidden ? nil : event.content.note?.trimmingCharacters(in: .whitespacesAndNewlines)
             let payee = event.components.lazy.compactMap(\.counterparty).compactMap { reference in
                 catalog.counterparties.first { $0.id == reference.id }?.name
             }.first
@@ -189,9 +185,12 @@
                     }
                 }
             ).joined(separator: ", ")
-            title = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
-            self.account = account.isEmpty ? nil : account
-            details = [category, account].filter { !$0.isEmpty && $0 != title }
+            let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
+            title = shown.map { NativeNameMask.name($0, hidden: hidden) }
+            self.account = account.isEmpty ? nil : NativeNameMask.name(account, hidden: hidden)
+            details = [category, account].filter { !$0.isEmpty && $0 != shown }.map {
+                NativeNameMask.name($0, hidden: hidden)
+            }
         }
 
         private static func distinct(_ values: [String]) -> [String] {
