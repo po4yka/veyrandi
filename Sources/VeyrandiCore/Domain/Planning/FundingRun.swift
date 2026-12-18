@@ -31,6 +31,14 @@ public struct FundingRun: Hashable, Sendable {
 
     public var isComplete: Bool { gaps.isEmpty }
 
+    public func lacksOnlyRates(outside currencies: Set<Currency>) -> Bool {
+        !uncountedCoverIsShort
+            && gaps.allSatisfy {
+                guard case .conversion(let pair) = $0 else { return false }
+                return !currencies.contains(pair.source)
+            }
+    }
+
     public func requireCurrent(_ basis: CalculationReadBasis) throws {
         guard read.basis == basis else { throw DomainValidationError.conflict }
     }

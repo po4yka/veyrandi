@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativePurchasePlanFlowTests: XCTestCase {
-    func testBuyNowFromAddOpensTheFilledFormAndTheRecordConfirmsThePlan() async {
+    func testBuyNowFromAddOpensTheFilledFormAndTheSavedRecordBuysThePlan() async {
         let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
         let app = launchPreparedShell(book, ShellLaunch.english)
 
@@ -28,29 +28,21 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         save.tap()
         lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
 
-        let candidate = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "€30.00")).firstMatch
-        XCTAssertTrue(candidate.waitForExistence(timeout: shellTimeout), "The new record is a candidate.")
-        lifeRetain("Decide with the new record", in: app)
-        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(
+            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
+            "Saving the new record decides the wait as bought.")
         let close = app.buttons["shell.sheet.close"]
-        XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
-        close.tap()
+        if close.waitForExistence(timeout: 2) { close.tap() }
 
         selectShellRoot(.transactions, in: app)
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.transaction.", "Desk")
         ).firstMatch
         lifeTap(row, in: app)
-        let confirm = app.buttons["native.transaction.match.confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout), "The record page asks about the match.")
-        XCTAssertTrue(app.staticTexts["Matches waiting item Desk"].exists)
-        lifeRetain("Record with a match card", in: app)
-        confirm.tap()
         XCTAssertTrue(
-            app.shellElement("native.transaction.match.confirmed").waitForExistence(timeout: shellTimeout),
-            "Confirm links the record.")
-        XCTAssertFalse(confirm.exists, "A confirmed record asks nothing more.")
-        XCTAssertTrue(app.buttons["native.transaction.worthIt"].exists, "A linked purchase offers Worth it?.")
+            app.buttons["native.transaction.worthIt"].waitForExistence(timeout: shellTimeout),
+            "The saved record is already linked to the purchase.")
+        XCTAssertFalse(app.buttons["native.transaction.match.confirm"].exists, "A linked record asks nothing more.")
 
         selectShellRoot(.planning, in: app)
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
@@ -61,6 +53,33 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeWaitLabel(status, contains: "Bought", "The plan shows the decision.")
         XCTAssertFalse(app.buttons["native.plan.wishlist.bought"].exists, "The decision owns the bought state.")
         lifeRetain("Plan with a purchase decision", in: app)
+    }
+
+    func testAWaitingPurchaseIsADraftThatThePlansTotalNamesButDoesNotCount() async {
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let chooser = app.collectionViews["native.entry.chooser"]
+        let check = app.buttons["native.entry.checkPurchase"]
+        for _ in 0..<6 { guard !check.isHittable else { break }; chooser.swipeUp() }
+        lifeTap(check, in: app, inSheet: true)
+        await fillCheck(name: "Laptop", price: "1200", in: app)
+        let wait = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wait ")).firstMatch
+        nudge(to: wait, in: app)
+        lifeTap(wait, in: app, inSheet: true)
+        let close = app.buttons["shell.sheet.close"]
+        if close.waitForExistence(timeout: 2) { close.tap() }
+
+        selectShellRoot(.planning, in: app)
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let laptop = lifeRow("native.plans.row.", containing: "Laptop", in: app)
+        XCTAssertTrue(laptop.waitForExistence(timeout: shellTimeout))
+        let summary = app.shellElement("native.plans.summary")
+        lifeWaitLabel(summary, contains: "1 draft not counted", "The summary names the draft that it leaves out.")
+        XCTAssertTrue(summary.label.contains("€1,200.00"), "The summary gives the amount of the draft.")
+        XCTAssertFalse(summary.label.contains("Estimated total"), "With drafts only, no zero total is shown.")
+        lifeRetain("Plans with one waiting draft", in: app)
     }
 
     func testSavedPartsBecomePlanPaymentsAndRecordPaymentOpensTheFirst() async {

@@ -223,14 +223,21 @@
             .accessibilityIdentifier("native.overview.new." + kind.overviewID)
         }
 
+        private func newBudget(_ day: FinancialDate) -> NativeBudgetInput? {
+            do {
+                return try NativeBudgetInput(spaceID: ledger.spaceID, monthOf: day)
+            } catch {
+                NativeFailureLog.record("overview new budget", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private var creationEditor: some View {
             let day = snapshot.query.today
             switch kind {
             case .budget:
-                if let end = day.addingDaysIfInRange(365) {
-                    NativeBudgetForm(
-                        input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end),
-                        locale: locale, draft: nil)
+                if let input = newBudget(day) {
+                    NativeBudgetForm(input: input, locale: locale, draft: nil)
                 }
             case .subscriptions:
                 NativeSubscriptionForm(original: nil, spaceID: ledger.spaceID, day: day, locale: locale)

@@ -424,19 +424,74 @@
         }
       }
     },
-    "Not used yet" : {
+    "%@ counted as %@" : {
+      "comment" : "Cash budget page: money in another currency and its value in the budget currency at the saved rate.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not used yet"
+            "value" : "%1$@ counted as %2$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ещё не использовано"
+            "value" : "%1$@ посчитано как %2$@"
+          }
+        }
+      }
+    },
+    "%@ not counted" : {
+      "comment" : "Cash budget page: money in another currency with no rate; it does not count toward the budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ not counted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не посчитано"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "comment" : "Cash budget period row: the money set aside less the money spent. Not the left edge of an image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        }
+      }
+    },
+    "Not set aside" : {
+      "comment" : "Money in the accounts that is not set aside for a budget, a goal, or a plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отложено"
           }
         }
       }
@@ -6541,6 +6596,60 @@
         }
       }
     },
+    "%lld drafts not counted" : {
+      "comment" : "Plans summary line: the count of draft plans in the list that the totals leave out; the amount, when known, stands beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld draft not counted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drafts not counted"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u044b %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u043e\u0432"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0451\u043d %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7138,7 +7247,7 @@
       }
     },
     "%lld plans" : {
-      "comment" : "Plans summary caption: the count of active and on-hold plans.",
+      "comment" : "Plans summary caption: the count of active and on-hold plans that the totals count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -13666,19 +13775,38 @@
         }
       }
     },
-    "Assign cash" : {
+    "Money is set aside" : {
+      "comment" : "Confirmation after money is set aside for a budget or a goal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assign cash"
+            "value" : "Money is set aside"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделить деньги"
+            "value" : "Деньги отложены"
+          }
+        }
+      }
+    },
+    "Pause draft" : {
+      "comment" : "Toolbar button of a planning form: it closes the form and keeps the draft to finish later. Not a payment or a subscription pause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В черновик"
           }
         }
       }
@@ -16072,23 +16200,6 @@
         }
       }
     },
-    "Cash assigned" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash assigned"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Деньги выделены"
-          }
-        }
-      }
-    },
     "Cash before trade" : {
       "localizations" : {
         "en" : {
@@ -17019,6 +17130,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Списание: около %@"
+          }
+        }
+      }
+    },
+    "Charges are planned until %@." : {
+      "comment" : "Caption when the planned charges of every subscription stop inside the 12 months and not every subscription is cancelled; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges are planned until %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0421\u043f\u0438\u0441\u0430\u043d\u0438\u044f \u0437\u0430\u043f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u0434\u043e %@."
           }
         }
       }
@@ -24714,7 +24843,7 @@
       }
     },
     "Ends on %@" : {
-      "comment" : "Row subtitle of a subscription that ends inside the 12 months; the argument is a full date.",
+      "comment" : "Row subtitle of a cancelled subscription that ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -42788,6 +42917,24 @@
         }
       }
     },
+    "Planned until %@" : {
+      "comment" : "Row subtitle of a subscription whose planned charges stop inside the 12 months without a cancellation; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0412 \u043f\u043b\u0430\u043d\u0435 \u0434\u043e %@"
+          }
+        }
+      }
+    },
     "Planned, not paid" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57670,7 +57817,7 @@
       }
     },
     "The plan ends on %@." : {
-      "comment" : "Caption when every subscription ends inside the 12 months; the argument is a full date.",
+      "comment" : "Caption when every subscription is cancelled and ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -62304,23 +62451,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введённая ставка"
-          }
-        }
-      }
-    },
-    "Unassigned pool" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unassigned pool"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нераспределённые средства"
           }
         }
       }

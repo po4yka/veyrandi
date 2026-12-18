@@ -231,31 +231,14 @@
         }
 
         @ViewBuilder private func summary(_ summary: NativePlanPortfolio) -> some View {
+            let counts = summary.count != .zero || summary.drafts == .zero
             VStack(alignment: .leading, spacing: 4) {
                 if hidden {
-                    Text.shell("You have \(summary.count) plans.")
+                    if counts { Text.shell("You have \(summary.count) plans.") }
+                    if summary.drafts > 0 { Text.shell("\(summary.drafts) drafts not counted") }
                 } else {
-                    LabeledContent {
-                        NativePlanAmount(
-                            value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
-                    } label: {
-                        Text.shell("Estimated total")
-                    }
-                    if !summary.paid.amount.isZero { summaryFigure("Paid", summary.paid) }
-                    if !summary.assigned.amount.isZero { summaryFigure("Assigned", summary.assigned) }
-                    if !summary.stillToPay.amount.isZero { summaryFigure("Still to pay", summary.stillToPay) }
-                    if !summary.shortage.amount.isZero { summaryFigure("Shortage", summary.shortage) }
-                    if let exposure = summary.exposure, !exposure.amount.isZero {
-                        summaryFigure("Refundable exposure", exposure)
-                    }
-                    Group {
-                        if summary.partial {
-                            Text.shell("\(summary.count) plans · Partial")
-                        } else {
-                            Text.shell("\(summary.count) plans")
-                        }
-                    }
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    if counts { figures(summary) }
+                    if summary.drafts > 0 { drafts(summary) }
                 }
             }
             .accessibilityElement(children: .combine)
@@ -264,6 +247,43 @@
                 label
             }
             .accessibilityIdentifier("native.plans.summary")
+        }
+
+        @ViewBuilder private func figures(_ summary: NativePlanPortfolio) -> some View {
+            LabeledContent {
+                NativePlanAmount(value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
+            } label: {
+                Text.shell("Estimated total")
+            }
+            if !summary.paid.amount.isZero { summaryFigure("Paid", summary.paid) }
+            if !summary.assigned.amount.isZero { summaryFigure("Assigned", summary.assigned) }
+            if !summary.stillToPay.amount.isZero { summaryFigure("Still to pay", summary.stillToPay) }
+            if !summary.shortage.amount.isZero { summaryFigure("Shortage", summary.shortage) }
+            if let exposure = summary.exposure, !exposure.amount.isZero {
+                summaryFigure("Refundable exposure", exposure)
+            }
+            Group {
+                if summary.partial {
+                    Text.shell("\(summary.count) plans · Partial")
+                } else {
+                    Text.shell("\(summary.count) plans")
+                }
+            }
+            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+        }
+
+        @ViewBuilder private func drafts(_ summary: NativePlanPortfolio) -> some View {
+            if let amount = summary.draftsEstimated {
+                LabeledContent {
+                    NativePlanAmount(value: amount, meaning: .cost, today: ledger.financialDay(referenceDate))
+                } label: {
+                    Text.shell("\(summary.drafts) drafts not counted")
+                }
+                .accessibilityIdentifier("native.plans.summary.drafts")
+            } else {
+                Text.shell("\(summary.drafts) drafts not counted")
+                    .accessibilityIdentifier("native.plans.summary.drafts")
+            }
         }
 
         private func summaryFigure(_ title: LocalizedStringKey, _ value: Money) -> some View {

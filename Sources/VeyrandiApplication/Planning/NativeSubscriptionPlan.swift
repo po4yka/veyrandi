@@ -51,6 +51,7 @@ public struct NativeSubscriptionPlanRow: Hashable, Sendable, Identifiable {
     public let priceChanges: [NativeSubscriptionPriceChange]
     public let endsOn: FinancialDate?
     public let hasGap: Bool
+    public var cancelled = false
 
     public var id: EntityID<Subscription> { subscriptionID }
 }
@@ -88,6 +89,7 @@ public struct NativeSubscriptionPlan: Hashable, Sendable {
     public let averageMonth: ExactQuantity?
     public let peak: NativeSubscriptionMonthPeak?
     public let radial: NativeSubscriptionRadialAvailability
+    public var cancelled = false
 
     public var isComplete: Bool { gaps.isEmpty }
     public var hasPlottedCharges: Bool { chargeCount > 0 }

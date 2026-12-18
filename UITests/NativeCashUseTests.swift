@@ -25,7 +25,7 @@ final class NativeCashUseTests: XCTestCase {
         guard assign.exists else { return }
         assign.tap()
         app.shellElement("native.budget.cash.assignment.source").tap()
-        app.buttons["Unassigned pool"].firstMatch.tap()
+        app.buttons["Not set aside"].firstMatch.tap()
         let amount = app.textFields["native.budget.cash.assignment.amount"]
         lifeType("100", into: amount, in: app)
         let confirm = app.buttons["native.budget.cash.assignment.confirm"]
@@ -67,9 +67,9 @@ final class NativeCashUseTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
-        let remaining = app.shellElement("native.budget.cash.period.remaining.0")
-        XCTAssertTrue(revealLazyRow(remaining, in: app))
-        XCTAssertTrue(remaining.label.contains("70.00"))
+        let left = app.shellElement("native.budget.cash.period.left.0")
+        XCTAssertTrue(revealLazyRow(left, in: app))
+        XCTAssertTrue(left.label.contains("70.00"))
         XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
         shellTabButton(.overview, in: app).tap()
         let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))

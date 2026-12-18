@@ -102,19 +102,17 @@
                 date("Repeat until", source.plan.schedule.horizon.end)
             }
         }
-        @ViewBuilder private func fundingSummary(_ funding: FundingRun?) -> some View {
+        @ViewBuilder private func fundingSummary(_ run: FundingRun?) -> some View {
             Section {
-                if let funding, funding.isComplete {
-                    money("Unassigned pool", funding.unassigned, identifier: "native.budget.cash.pool")
-                    money("Funding shortage", funding.shortage, identifier: "native.budget.cash.shortage")
+                if let run, run.isComplete || run.lacksOnlyRates(outside: [run.read.reportingCurrency]) {
+                    money("Not set aside", run.unassigned, identifier: "native.budget.cash.pool")
+                    money("Funding shortage", run.shortage, identifier: "native.budget.cash.shortage")
                     fundAction
-                } else if !(funding?.gaps.contains { if case .conversion = $0 { true } else { false } } ?? false) {
+                } else if !(run?.gaps.contains { if case .conversion = $0 { true } else { false } } ?? false) {
                     Text.shell("Budget source inputs are incomplete.")
                 }
             }
-            if let funding, let book = ledger.book,
-                let pool = NativeCashBudgetPool.makeIfAvailable(run: funding, book: book)
-            {
+            if let run, let book = ledger.book, let pool = NativeCashBudgetPool.makeIfAvailable(run: run, book: book) {
                 poolSources(pool)
             }
         }
@@ -128,7 +126,7 @@
                         let id = "native.budget.cash.period."
                         quantity("Money set aside", result.capacity, identifier: id + "assigned.\(index)")
                         quantity("Spent", result.spending)
-                        quantity("Not used yet", result.remaining, identifier: id + "remaining.\(index)")
+                        leftOrOver(result, index: index)
                     } else {
                         Text.shell("Budget source inputs are incomplete.")
                     }
@@ -272,6 +270,13 @@
                 }
             } label: {
                 Text.shell(title)
+            }
+        }
+        @ViewBuilder private func leftOrOver(_ result: BudgetPeriodCalculation, index: Int) -> some View {
+            switch result.capacity.flatMap({ NativeCashBudgetStanding.figure(setAside: $0, spent: result.spending) }) {
+            case .left(let left): quantity("Left", left, identifier: "native.budget.cash.period.left.\(index)")
+            case .over(let over): quantity("Over", over, identifier: "native.budget.cash.period.over.\(index)")
+            case nil: EmptyView()
             }
         }
         private func quantity(

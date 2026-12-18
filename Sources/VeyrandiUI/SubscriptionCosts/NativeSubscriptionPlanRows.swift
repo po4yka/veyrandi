@@ -75,7 +75,12 @@
 
         private var subtitle: String {
             var parts = [period == .month ? text.localized("Average a month") : text.charges(row.chargeCount)]
-            if let end = row.endsOn { parts.append(text.localized("Ends on \(text.fullDay(end))")) }
+            if let end = row.endsOn {
+                parts.append(
+                    row.cancelled
+                        ? text.localized("Ends on \(text.fullDay(end))")
+                        : text.localized("Planned until \(text.fullDay(end))"))
+            }
             return parts.joined(separator: " · ")
         }
 
