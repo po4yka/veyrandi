@@ -313,10 +313,11 @@
         private var saveReason: LocalizedStringKey? {
             guard !entry.busy, let draft = entry.draft, draft.prepared == nil else { return nil }
             if draft.source == nil { return "Choose an account to save." }
-            if draft.kind == .transfer, draft.destination == nil { return "Choose where the money goes to save." }
+            if draft.kind == .transfer, draft.destination == nil { return "Choose the To account to save." }
             if entry.categoryNeedsReview { return "Check the category to save." }
-            if parsedAmounts == nil, draft.amountText.isEmpty { return "Enter an amount to save." }
-            return nil
+            guard parsedAmounts == nil else { return nil }
+            if draft.amountText.isEmpty { return "Enter an amount to save." }
+            return amountInvalid ? nil : "Check the amounts to save."
         }
 
         private func save() {

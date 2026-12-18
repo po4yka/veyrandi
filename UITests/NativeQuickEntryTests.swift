@@ -26,7 +26,7 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         app.buttons["native.record.undo"].tap()
         XCTAssertTrue(
-            app.shellElement("native.record.notice").label.contains("Record removed")
-                || app.staticTexts["Record removed"].waitForExistence(timeout: shellTimeout))
+            app.shellElement("native.record.notice").label.contains("Moved to Trash")
+                || app.staticTexts["Moved to Trash"].waitForExistence(timeout: shellTimeout))
     }
 }

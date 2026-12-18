@@ -21,7 +21,7 @@ public final class NativeRecordUndoNotice {
             case .incomeApproved: "Income approved"
             case .paymentChanged: "The payment changed. Nothing was undone."
             case .recordSaved: "Saved"
-            case .saveUndone: "Record removed"
+            case .saveUndone: "Moved to Trash"
             }
         }
     }

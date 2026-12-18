@@ -1941,10 +1941,15 @@ save with more captured records to review, SHALL keep the Saved page.
 - **WHEN** the amount field has text that is not a valid amount
 - **THEN** the amount field shows its own error, and Save shows no second reason
 
+#### Scenario: An amount that is not complete
+
+- **WHEN** the amount is valid but another amount of the record, such as the received amount, is missing
+- **THEN** Save says to check the amounts
+
 #### Scenario: Undo a new record
 
 - **WHEN** the person saves an expense and taps Undo in the notice
-- **THEN** the record is moved to Trash and the notice says that the record is removed
+- **THEN** the record is moved to Trash and the notice says that the record is moved to Trash
 
 #### Scenario: The saved record on another page
 

@@ -152,19 +152,19 @@
         }
       }
     },
-    "Choose where the money goes to save." : {
+    "Choose the To account to save." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose where the money goes to save."
+            "value" : "Choose the To account to save."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите, куда идут деньги, чтобы сохранить."
+            "value" : "Выберите «На счёт», чтобы сохранить."
           }
         }
       }
@@ -648,19 +648,19 @@
         }
       }
     },
-    "Record removed" : {
+    "Check the amounts to save." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record removed"
+            "value" : "Check the amounts to save."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Операция удалена"
+            "value" : "Проверьте суммы, чтобы сохранить."
           }
         }
       }

@@ -233,7 +233,7 @@
             if keyPath == \.amountText { amountError }
         }
 
-        private var amountInvalid: Bool {
+        var amountInvalid: Bool {
             guard !hidden, let draft = entry.draft, !draft.amountText.isEmpty, unit(draft.source) != nil
             else { return false }
             return parsedInputAmount == nil
