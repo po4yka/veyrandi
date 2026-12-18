@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativePurchasePlanFlowTests: XCTestCase {
-    func testBuyNowFromAddOpensTheFilledFormAndTheRecordConfirmsThePlan() async {
+    func testBuyNowFromAddOpensTheFilledFormAndTheSavedRecordBuysThePlan() async {
         let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
         let app = launchPreparedShell(book, ShellLaunch.english)
 
@@ -28,29 +28,21 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         save.tap()
         lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
 
-        let candidate = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "€30.00")).firstMatch
-        XCTAssertTrue(candidate.waitForExistence(timeout: shellTimeout), "The new record is a candidate.")
-        lifeRetain("Decide with the new record", in: app)
-        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(
+            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
+            "Saving the new record decides the wait as bought.")
         let close = app.buttons["shell.sheet.close"]
-        XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
-        close.tap()
+        if close.waitForExistence(timeout: 2) { close.tap() }
 
         selectShellRoot(.transactions, in: app)
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.transaction.", "Desk")
         ).firstMatch
         lifeTap(row, in: app)
-        let confirm = app.buttons["native.transaction.match.confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout), "The record page asks about the match.")
-        XCTAssertTrue(app.staticTexts["Matches waiting item Desk"].exists)
-        lifeRetain("Record with a match card", in: app)
-        confirm.tap()
         XCTAssertTrue(
-            app.shellElement("native.transaction.match.confirmed").waitForExistence(timeout: shellTimeout),
-            "Confirm links the record.")
-        XCTAssertFalse(confirm.exists, "A confirmed record asks nothing more.")
-        XCTAssertTrue(app.buttons["native.transaction.worthIt"].exists, "A linked purchase offers Worth it?.")
+            app.buttons["native.transaction.worthIt"].waitForExistence(timeout: shellTimeout),
+            "The saved record is already linked to the purchase.")
+        XCTAssertFalse(app.buttons["native.transaction.match.confirm"].exists, "A linked record asks nothing more.")
 
         selectShellRoot(.planning, in: app)
         openPlanningLink("native.plans.open", page: "native.plans", in: app)

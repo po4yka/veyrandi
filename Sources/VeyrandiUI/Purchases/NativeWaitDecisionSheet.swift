@@ -15,6 +15,7 @@
         @State private var desire = 0
         @State private var reasons: Set<NativeWaitReason> = []
         @State private var adding = false
+        @State private var before: Set<EntityID<LedgerEvent>>?
         @State private var failed = false
 
         var body: some View {
@@ -39,7 +40,10 @@
                         }
                     }
                 }
-                .nativeAddSheet(isPresented: $adding, initial: .purchase(seed))
+                .nativeAddSheet(isPresented: $adding, initial: .purchase(seed), onDismiss: buyAdded)
+                .onChange(of: ledger.book?.events.count) { _, _ in
+                    if !adding { buyAdded() }
+                }
             }
         }
 
@@ -157,6 +161,7 @@
                     }
                 }
                 Button {
+                    before = Set(ledger.book?.events.map(\.id) ?? [])
                     adding = true
                 } label: {
                     Text.shell("Add new")
@@ -207,6 +212,19 @@
                 failed = !saved
                 if saved, outcome != .skipped { dismiss() }
             }
+        }
+    }
+
+    extension NativeWaitDecisionSheet {
+        fileprivate func buyAdded() {
+            guard let before, let events = ledger.book?.events else { return }
+            let added = events.filter { event in
+                !before.contains(event.id) && event.metadata.state.isActive
+                    && event.components.contains { $0.purpose == .expense && $0.amount.isPositive }
+            }
+            guard added.count == 1, let event = added.first else { return }
+            self.before = nil
+            decide(.bought(event: event.id))
         }
     }
 
