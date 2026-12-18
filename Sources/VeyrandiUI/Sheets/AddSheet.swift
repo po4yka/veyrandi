@@ -30,6 +30,7 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeCaptureServices) var captureServices
         @Environment(\.nativeAttachmentStore) var attachmentStore
+        @Environment(NativeRecordUndoNotice.self) private var recordNotice: NativeRecordUndoNotice?
         @State var entry: NativeEntrySession?
         @State var capture: NativeCaptureSession?
         @State var parkedCapture: NativeCaptureSession?
@@ -37,6 +38,7 @@
         @State private var askClose = false
         @State var returningToChooser = false
         @State var appliedOpeningDefault = false
+        @State var opening = true
         @State var contextLinkFailed = false
         @State var explained: NativeCaptureExplainedMethod?
 
@@ -99,10 +101,11 @@
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger, attachments: attachmentStore) }
                 await entry?.loadDrafts()
-                if await openReviewDraft() { return }
+                if await openReviewDraft() { opening = false; return }
                 if let initial, entry?.draft == nil {
                     await initial.begin(in: entry, today: today, locale: locale)
                     if entry?.draft != nil { openForm() }
+                    opening = false
                 } else {
                     await applyOpeningDefault()
                 }
@@ -111,7 +114,7 @@
 
         private var presentationOptions: NativeAddSheetOptions {
             NativeAddSheetOptions(
-                largeOnly: dynamicTypeSize.isAccessibilitySize || form || capture != nil
+                largeOnly: dynamicTypeSize.isAccessibilitySize || form || opening || capture != nil
                     || (initial != nil && entry?.draft == nil),
                 preventsDismiss: (form && entry?.saved != true) || (capture != nil && capture?.phase != .saved)
                     || parkedCapture != nil
@@ -171,6 +174,7 @@
                     .accessibilityIdentifier("native.entry.defaultAccount")
                 }
             }
+            .opacity(opening ? 0 : 1)
             .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
@@ -213,6 +217,7 @@
                 }
             }
             .nativeResultHaptic(.success, when: entry.saved)
+            .onChange(of: entry.saved) { _, saved in if saved { finishSaved(entry) } }
             .navigationBarBackButtonHidden()
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -220,6 +225,18 @@
                     requestClose(entry, returning: returning)
                 }
             }
+        }
+
+        private func finishSaved(_ entry: NativeEntrySession) {
+            guard let draft = entry.draft, draft.overviewTripID == nil, draft.planPayment == nil,
+                parkedCapture == nil, let recordNotice
+            else { return }
+            if let prior = draft.original {
+                recordNotice.postEdit(prior: prior, ledger: ledger)
+            } else {
+                recordNotice.postSave(draft.eventID, ledger: ledger)
+            }
+            close()
         }
 
         private func requestClose(_ entry: NativeEntrySession, returning: Bool) {

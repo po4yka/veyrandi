@@ -117,6 +117,7 @@ final class NativeCashReleaseTests: XCTestCase {
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout)); guard add.exists else { return false }
         add.tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         let accountPicker = app.shellElement("native.entry.account")
@@ -127,8 +128,7 @@ final class NativeCashReleaseTests: XCTestCase {
         let expenseReady = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(expenseReady); guard expenseReady else { return false }
         app.buttons["native.entry.save"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         return true
     }
     private func createOwner() async -> (XCUIApplication, [String]) {

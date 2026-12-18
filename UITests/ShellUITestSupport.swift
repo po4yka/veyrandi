@@ -272,6 +272,13 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    func openEntryMethods() {
+        let methods = buttons["native.entry.method"]
+        guard methods.waitForExistence(timeout: shellTimeout) else { return }
+        methods.tap()
+        _ = shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout)
+    }
+
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
     }

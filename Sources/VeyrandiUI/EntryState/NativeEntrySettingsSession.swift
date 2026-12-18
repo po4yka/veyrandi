@@ -21,11 +21,6 @@ public final class NativeEntrySettingsSession {
     }
 
     @discardableResult
-    public func applyMode(_ mode: NativeEntryMode) async -> Bool {
-        await save { try $0.with(mode: mode) }
-    }
-
-    @discardableResult
     public func apply(_ change: @escaping Proposal) async -> Bool {
         await save(change)
     }

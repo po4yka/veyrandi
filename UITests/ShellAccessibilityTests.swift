@@ -92,6 +92,7 @@ final class ShellAccessibilityTests: XCTestCase {
                 "Groceries, Everyday · EUR, Sep 24, −€30.80", "Subscriptions, Everyday · EUR, Sep 24, −€12.47",
                 "Eating out, Everyday · EUR, Sep 23, −€16.42",
             ]), "Keep the original complete account descriptions and exact amounts accessible.")
+        chooser.openEntryMethods()
         for row in recent.allElementsBoundByIndex + [chooser.buttons["native.entry.manual"]] {
             XCTAssertTrue(
                 row.exists && row.isHittable && viewport.contains(row.frame),

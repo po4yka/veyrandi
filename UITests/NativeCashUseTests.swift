@@ -95,6 +95,7 @@ final class NativeCashUseTests: XCTestCase {
         let addReady = await waitForNativeAction(add, in: app)
         XCTAssertTrue(addReady); guard addReady else { return false }
         add.tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         let accountPicker = app.shellElement("native.entry.account")
@@ -112,8 +113,7 @@ final class NativeCashUseTests: XCTestCase {
         let entryReady = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(entryReady); guard entryReady else { return false }
         app.buttons["native.entry.save"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
         let owner = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch

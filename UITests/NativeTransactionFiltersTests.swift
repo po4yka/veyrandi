@@ -105,6 +105,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
     func testDraftsBlockResumesAndCalendarDayAndPlannedRowsFilter() async {
         let app = launchPreparedShell(.filterSource.expense("12.50", note: "Lunch note"), ShellLaunch.english)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(in: app)
         let amount = app.textFields["native.entry.amount"]

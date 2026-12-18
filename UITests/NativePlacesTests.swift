@@ -124,6 +124,7 @@ final class NativePlacesTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         app.shellElement("native.entry.account").tap()
         app.buttons["Everyday · EUR"].tap()
@@ -153,8 +154,7 @@ final class NativePlacesTests: XCTestCase {
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
 
         openFirstRecord(app)

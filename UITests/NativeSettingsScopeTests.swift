@@ -30,10 +30,6 @@ extension NativeBackupTests {
         openSettingsPage("interface", in: app)
         scopeChoose("Sunday", in: "native.settings.weekStart", app: app)
         returnToSettingsRoot(in: app)
-        openSettingsPage("entryMode", in: app)
-        scopeChoose("Amount first", in: "native.settings.entryMode", app: app)
-        waitForAppliedSettingsChoice("native.settings.entryMode", in: app)
-        returnToSettingsRoot(in: app)
         openSettingsPage("account", in: app)
         scopeChoose("Backup source · EUR", in: "native.settings.defaultAccount", app: app)
         waitForAppliedSettingsChoice("native.settings.defaultAccount", in: app)
@@ -58,7 +54,6 @@ extension NativeBackupTests {
         let checks = [
             ("appearance", "native.settings.palette", "Sage"),
             ("interface", "native.settings.weekStart", "Sunday"),
-            ("entryMode", "native.settings.entryMode", "Amount first"),
             ("account", "native.settings.defaultAccount", "No default account"),
         ]
         for (page, control, value) in checks {

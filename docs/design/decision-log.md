@@ -447,3 +447,12 @@ The [word list](word-list.md) starts on the same date. The need for one word for
 ## 2026-12-17
 
 The owner selected the timetable reference for Planning → Upcoming with the payments and dates of the book. The follow-up keeps the collapse and its motion and restores the app's design system. [Section 5](spec/05-cash-flow-and-chart-language.md) describes the detail page.
+
+## 2026-12-18
+
+The owner compared three SwiftUI variants of what shows a new record after Save
+on a page that does not list it: a row above the tabs, a jump to the record, and
+a short notice. The owner selected the row above the tabs
+([section 6](spec/06-entry-editing-and-review.md)). The owner also decided that
+the first account of a book brings starter categories for expenses and for
+income ([section 12](spec/12-setup-spaces-and-privacy.md)).

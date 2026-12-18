@@ -169,6 +169,7 @@ final class NativeCardSystemTests: XCTestCase {
         let openReady = await waitForNativeAction(open, in: app)
         XCTAssertTrue(openReady)
         open.tap()
+        app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
         manual.tap()
@@ -192,8 +193,7 @@ final class NativeCardSystemTests: XCTestCase {
         let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(ready)
         app.buttons["native.entry.save"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
     }
 
     private func createBudget(in app: XCUIApplication) async {

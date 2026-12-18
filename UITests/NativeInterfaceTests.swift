@@ -8,6 +8,7 @@ final class NativeInterfaceTests: XCTestCase {
             ShellLaunch.english + ["-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         app.shellElement("native.entry.account").tap()

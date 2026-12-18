@@ -171,7 +171,9 @@ struct NativeCaptureFixture {
     ) {
         let entry = try SwiftDataEntryDefaultsStore(storeURL: disk.directory.appending(path: "entry.sqlite"))
         _ = try await entry.save(
-            .init(mode: .fullForm, defaultUnits: [.init(spaceID: source.basis.spaceID, id: source.ledger.units[0].id)]),
+            .init(
+                defaultUnits: [.init(spaceID: source.basis.spaceID, id: source.ledger.units[0].id)],
+                dateMode: .lastUsed),
             expectedRevision: .initial)
         let currency = try SwiftDataCurrencyStore(storeURL: disk.directory.appending(path: "currency.sqlite"))
         _ = try await currency.chooseReportingCurrency(.usd, expectedRevision: .initial)

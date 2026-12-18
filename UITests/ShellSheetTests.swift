@@ -72,6 +72,7 @@ final class ShellSheetTests: XCTestCase {
             selectShellRoot(root, in: app)
             openShellSheet(from: "shell.toolbar.add", in: app)
 
+            app.openEntryMethods()
             let message = app.buttons["native.entry.manual"]
             XCTAssertTrue(
                 message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show on \(root).")
@@ -118,6 +119,7 @@ final class ShellSheetTests: XCTestCase {
         selectShellRoot(.overview, in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
         XCTAssertEqual(manual.label, "Полная форма")
@@ -239,6 +241,7 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add root \(appearance) \(landscape ? "landscape" : "portrait")")
                 openShellSheet(from: "shell.toolbar.add", in: app)
+                app.openEntryMethods()
                 let window = app.windows.firstMatch.frame
                 let chooser = app.shellElement("native.entry.chooser")
                 let methods = chooser.buttons.matching(identifier: "native.entry.manual")

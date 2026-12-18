@@ -84,7 +84,7 @@ extension NativeEntrySession {
             guard await loadDefaults(), let book = ledger.book else { return }
             let value = try NativeTemplateUse.draft(template, in: book, date: date, locale: locale, defaults: defaults)
             defaultSelection = defaults?.selection(in: book) ?? .unassigned
-            inputMode = defaults?.mode == .amountFirst ? .amountFirst : .fullForm
+            inputMode = .amountFirst
             draft = value; saved = false
             await persist(value)
         } catch { failure = .changedSource }

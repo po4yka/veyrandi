@@ -235,7 +235,7 @@ actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
     func save(_ value: NativeEntryDefaults, expectedRevision: Revision) throws -> NativeEntryDefaults {
         guard self.value.revision == expectedRevision else { throw DomainValidationError.conflict }
         self.value = try .init(
-            mode: value.mode, defaultUnits: value.defaultUnits, revision: expectedRevision.advanced())
+            defaultUnits: value.defaultUnits, revision: expectedRevision.advanced())
         return self.value
     }
 }
@@ -549,15 +549,15 @@ struct NativeEntrySessionTests {
 }
 
 extension NativeEntrySessionTests {
-    @Test func unassignedPreferenceDoesNotSelectFirstAccount() async throws {
+    @Test func unassignedPreferenceSelectsTheOnlyAccount() async throws {
         let (entry, _, _) = try await harness()
         let store = entry.ledger.entryDefaultsStore
         let current = try await store.read()
-        _ = try await store.save(.init(mode: .fullForm, revision: current.revision), expectedRevision: current.revision)
+        _ = try await store.save(.init(revision: current.revision), expectedRevision: current.revision)
         let date = try #require(entry.draft?.date)
         #expect(await entry.discard())
         await entry.start(date: date, locale: .init(identifier: "en_US"))
-        #expect(entry.draft?.source == nil)
+        #expect(entry.draft?.source?.id == entry.ledger.book?.units.first?.id)
     }
 }
 
@@ -601,7 +601,7 @@ extension NativeEntrySessionTests {
         #expect(await entry.discard())
         await entry.start(date: original.date, locale: .init(identifier: "en_US"))
         #expect(entry.draft != nil)
-        #expect(entry.draft?.source == nil)
+        #expect(entry.draft?.source?.id == entry.ledger.book?.units.first?.id)
         #expect(entry.draft?.amountText.isEmpty == true)
     }
 
@@ -778,7 +778,7 @@ private actor EntryReadFailureStore: NativeEntryDraftStore {
 }
 
 extension NativeEntrySessionTests {
-    @Test(arguments: [NativeEntryMode.chooseMethod, .amountFirst, .fullForm])
+    @Test(arguments: [NativeEntryMode.amountFirst, .fullForm])
     func failedDraftReadBlocksEveryNewEntryModeUntilSuccessfulRetry(mode: NativeEntryMode) async throws {
         let (entry, repository, drafts) = try await harness(useReadFailureStore: true)
         let date = try #require(entry.draft?.date)

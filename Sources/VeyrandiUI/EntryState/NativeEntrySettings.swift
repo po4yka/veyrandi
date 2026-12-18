@@ -5,20 +5,18 @@
     import VeyrandiPresentation
 
     struct NativeEntrySettings: View {
-        enum Page { case mode, account(SpaceID) }
+        enum Page { case account(SpaceID) }
         let page: Page
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var session: NativeEntrySettingsSession?
-        @State private var mode = NativeEntryMode.chooseMethod
         @State private var selected: ScopedReference<AccountUnit>?
         @State private var initialized = false
 
         var body: some View {
             Section {
                 switch page {
-                case .mode: modePicker
                 case .account: accountPicker
                 }
                 if case .account = page, hidden {
@@ -31,19 +29,6 @@
             }
             .disabled(session?.busy == true)
             .task { await load() }
-        }
-
-        private var modePicker: some View {
-            Picker(selection: modeBinding) {
-                Text.shell("Choose method").tag(NativeEntryMode.chooseMethod)
-                Text.shell("Amount first").tag(NativeEntryMode.amountFirst)
-                Text.shell("Full form").tag(NativeEntryMode.fullForm)
-            } label: {
-                Text.shell("Entry mode")
-            }
-            .pickerStyle(.menu)
-            .disabled(!initialized)
-            .accessibilityIdentifier("native.settings.entryMode")
         }
 
         private var accountPicker: some View {
@@ -95,14 +80,13 @@
             guard initialized, let session else { return }
             Task {
                 switch page {
-                case .mode: _ = await session.applyMode(mode)
                 case .account(let space):
                     guard !selectedUnavailable, let book = ledger.book, book.spaceID == space else { return }
                     _ = await session.selectAccount(selected, in: book)
                 }
             }
         }
-        private var pageTitle: LocalizedStringKey { accountPage ? "Default account" : "Entry mode" }
+        private var pageTitle: LocalizedStringKey { "Default account" }
 
         private var activeUnits: [AccountUnit] {
             ledger.book?.units.filter { unit in
@@ -116,14 +100,6 @@
         private var selectedUnavailable: Bool {
             guard let selected else { return false }
             return !activeUnits.contains { $0.id == selected.id && $0.metadata.spaceID == selected.spaceID }
-        }
-
-        private var modeBinding: Binding<NativeEntryMode> {
-            Binding(
-                get: { mode },
-                set: {
-                    mode = $0; apply()
-                })
         }
 
         private var accountBinding: Binding<ScopedReference<AccountUnit>?> {
@@ -145,7 +121,6 @@
             guard let session else { return }
             await session.load()
             guard !initialized, let value = session.value else { return }
-            mode = value.mode
             if case .account(let space) = page {
                 selected = value.defaultUnits.first { $0.spaceID == space }
             }

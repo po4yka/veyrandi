@@ -14,9 +14,17 @@
         var body: some View {
             if let notice, let ledger, let message = notice.message {
                 HStack(spacing: 12) {
-                    Text.shell(LocalizedStringKey(message.key))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("native.record.notice")
+                    Group {
+                        if let book = ledger.book, let id = notice.savedRecord,
+                            let event = book.eventRows.first(where: { $0.id == id && $0.metadata.state.isActive })
+                        {
+                            NativeRecordSavedRow(event: event, book: book)
+                        } else {
+                            Text.shell(LocalizedStringKey(message.key))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("native.record.notice")
                     if notice.canUndo || notice.canRetry {
                         Button {
                             Task { await notice.runUndo(ledger: ledger) }

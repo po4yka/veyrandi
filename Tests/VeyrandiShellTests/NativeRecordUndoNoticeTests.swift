@@ -23,6 +23,16 @@ struct NativeRecordUndoNoticeTests {
         #expect(await ledger.commit(command, expectedBasis: read.basis, at: Date()))
     }
 
+    @Test func undoAfterSaveRemovesTheSavedRecord() async throws {
+        let (entry, repository, event) = try await savedRecord()
+        let notice = NativeRecordUndoNotice()
+        notice.postSave(event.id, ledger: entry.ledger)
+        #expect(notice.message == .recordSaved && notice.canUndo && notice.savedRecord == event.id)
+        await notice.runUndo(ledger: entry.ledger)
+        #expect(notice.message == .saveUndone && !notice.canUndo && notice.savedRecord == nil)
+        #expect(await repository.book.events.first { $0.id == event.id }?.metadata.state.isActive == false)
+    }
+
     @Test func undoAfterTrashRestoresTheRecordOnce() async throws {
         let (entry, repository, event) = try await savedRecord()
         try await trash(event, entry.ledger)

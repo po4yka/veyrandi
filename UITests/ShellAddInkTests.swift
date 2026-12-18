@@ -78,6 +78,7 @@ final class ShellAddInkTests: XCTestCase {
 
     private func assertInputMethodInk(in app: XCUIApplication, dark: Bool) {
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
         let method = app.buttons["native.entry.method"].firstMatch

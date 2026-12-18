@@ -24,7 +24,7 @@ struct NativeEntryDefaultsTests {
     @Test func archivedDefaultRemainsUnavailableWithoutPickingAnother() throws {
         let fixture = try NativeEntryFixture()
         let ref = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
-        let defaults = try NativeEntryDefaults(mode: .fullForm, defaultUnits: [ref])
+        let defaults = try NativeEntryDefaults(defaultUnits: [ref], dateMode: .lastUsed)
         let archived = try Account(
             id: fixture.source.id,
             metadata: RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant, state: .archived),
@@ -43,12 +43,12 @@ struct NativeEntryDefaultsTests {
         let book = try LedgerBook(spaceID: first.space).applying(first.setup(), at: first.instant).book
         let foreign = ScopedReference<AccountUnit>(spaceID: second.space, id: second.sourceUnit.id)
         let selected = ScopedReference<AccountUnit>(spaceID: first.space, id: first.destinationUnit.id)
-        let before = try NativeEntryDefaults(mode: .amountFirst, defaultUnits: [foreign])
+        let before = try NativeEntryDefaults(defaultUnits: [foreign], dateMode: .today)
         let after = try before.selecting(selected, in: book)
         #expect(after.defaultUnits == [foreign, selected])
         let cleared = try after.selecting(nil, in: book)
         #expect(cleared.defaultUnits == [foreign])
-        #expect(cleared.mode == .amountFirst)
+        #expect(cleared.dateMode == .today)
         #expect(throws: DomainValidationError.duplicateIdentity) {
             try NativeEntryDefaults(defaultUnits: [selected, selected])
         }

@@ -70,6 +70,7 @@ final class ShellIPadTests: XCTestCase {
         }
         selectShellRoot(.planning, in: app)
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let message = app.buttons["native.entry.manual"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(message.label, "Полная форма")

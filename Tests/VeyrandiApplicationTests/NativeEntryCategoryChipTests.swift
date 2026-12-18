@@ -58,18 +58,40 @@ struct NativeEntryCategoryChipTests {
         try NativeEntryCategoryChips.chips(for: kind, in: book(categories, events), today: today).map(\.name)
     }
 
-    @Test func theMostUsedCategoryIsFirst() throws {
+    @Test func theMostUsedCategoriesAreInOrderOfTheNames() throws {
         let (groceries, transport, health) = try (category("Groceries"), category("Transport"), category("Health"))
         let events = try records(9, of: groceries) + records(4, of: transport, daysAgo: 30) + records(1, of: health)
         #expect(
             try chips(categories: [health, transport, groceries], events: events)
-                == ["Groceries", "Transport", "Health"])
+                == ["Groceries", "Health", "Transport"])
+    }
+
+    @Test func aSaveMovesNoChip() throws {
+        let (groceries, eating) = try (category("Groceries"), category("Eating out"))
+        let before = try records(3, of: groceries) + records(2, of: eating)
+        let after = try before + records(2, of: eating)
+        #expect(try chips(categories: [groceries, eating], events: before) == ["Eating out", "Groceries"])
+        #expect(try chips(categories: [groceries, eating], events: after) == ["Eating out", "Groceries"])
+    }
+
+    @Test func theCategoryWithTheFewestRecordsIsLeftOut() throws {
+        let names = ["Bus", "Cafe", "Food", "Gym", "Pets", "Rent", "Zoo"]
+        let categories = try names.map { try category($0) }
+        let events = try categories.enumerated().flatMap { index, value in
+            try records(value.name == "Bus" ? 1 : index + 2, of: value)
+        }
+        #expect(try chips(categories: categories, events: events) == ["Cafe", "Food", "Gym", "Pets", "Rent", "Zoo"])
     }
 
     @Test func aRecordBeforeThePeriodDoesNotCount() throws {
         let (rent, cafes) = try (category("Rent"), category("Cafes"))
-        let events = try records(30, of: rent, daysAgo: 120) + records(2, of: cafes, daysAgo: 10)
-        #expect(try chips(categories: [rent, cafes], events: events) == ["Cafes", "Rent"])
+        let others = try ["Bus", "Food", "Gym", "Pets", "Tea", "Zoo"].map { try category($0) }
+        let events =
+            try records(30, of: rent, daysAgo: 120) + records(2, of: cafes, daysAgo: 10)
+            + others.flatMap { try records(1, of: $0) }
+        let shown = try chips(categories: [rent, cafes] + others, events: events)
+        #expect(shown.contains("Cafes"))
+        #expect(!shown.contains("Rent"))
     }
 
     @Test func thePeriodIsNinetyCalendarDaysThatEndToday() throws {
@@ -78,13 +100,13 @@ struct NativeEntryCategoryChipTests {
         let events =
             try records(1, of: edge, daysAgo: 89) + records(1, of: edge, daysAgo: 90)
             + records(2, of: twice) + records(1, of: once)
-        #expect(try chips(categories: [edge, twice, once], events: events) == ["Twice", "Edge", "Once"])
+        #expect(try chips(categories: [edge, twice, once], events: events) == ["Edge", "Once", "Twice"])
     }
 
     @Test func aRecordAfterTodayDoesNotCount() throws {
         let (later, now) = try (category("Later"), category("Now"))
         let events = try records(3, of: later, daysAgo: -1) + records(1, of: now)
-        #expect(try chips(categories: [later, now], events: events) == ["Now", "Later"])
+        #expect(try chips(categories: [later, now], events: events) == ["Later", "Now"])
     }
 
     @Test func equalCountsAreInOrderOfTheNames() throws {
@@ -103,7 +125,7 @@ struct NativeEntryCategoryChipTests {
     @Test func anArchivedCategoryIsNotAChip() throws {
         let (old, food, bus) = try (category("Old", state: .archived), category("Food"), category("Bus"))
         let events = try records(5, of: old) + records(2, of: food) + records(1, of: bus)
-        #expect(try chips(categories: [old, food, bus], events: events) == ["Food", "Bus"])
+        #expect(try chips(categories: [old, food, bus], events: events) == ["Bus", "Food"])
     }
 
     @Test func withNoRecordInThePeriodTheFirstSixAreInOrderOfTheNames() throws {
@@ -115,11 +137,12 @@ struct NativeEntryCategoryChipTests {
     }
 
     @Test func aRemovedRecordDoesNotCount() throws {
-        let (cafes, books) = try (category("Cafes"), category("Books"))
-        let extra = try records(1, of: cafes)[0]
-        let saved = try book([cafes, books], records(2, of: cafes) + records(2, of: books) + [extra])
-        #expect(
-            NativeEntryCategoryChips.chips(for: .expense, in: saved, today: today).map(\.name) == ["Cafes", "Books"])
+        let six = try ["Bus", "Cafe", "Food", "Gym", "Pets", "Rent"].map { try category($0) }
+        let zoo = try category("Zoo")
+        let extra = try records(1, of: zoo)[0]
+        let events = try six.flatMap { try records($0.name == "Rent" ? 2 : 3, of: $0) } + records(2, of: zoo)
+        let saved = try book(six + [zoo], events + [extra])
+        #expect(NativeEntryCategoryChips.chips(for: .expense, in: saved, today: today).map(\.name).contains("Zoo"))
         let removed = try saved.applying(
             NativeRecordActions.trash(
                 [.init(spaceID: fixture.space, id: extra.id)], book: saved, deviceID: fixture.device,
@@ -127,7 +150,8 @@ struct NativeEntryCategoryChipTests {
             at: fixture.instant
         ).book
         #expect(
-            NativeEntryCategoryChips.chips(for: .expense, in: removed, today: today).map(\.name) == ["Books", "Cafes"])
+            NativeEntryCategoryChips.chips(for: .expense, in: removed, today: today).map(\.name)
+                == ["Bus", "Cafe", "Food", "Gym", "Pets", "Rent"])
     }
 
     @Test func theRecordInTheFormDoesNotChangeTheOrder() throws {

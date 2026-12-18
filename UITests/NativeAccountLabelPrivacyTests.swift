@@ -13,6 +13,7 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         XCTAssertTrue(waitForShell(hide, property: "value", equals: "1"))
         app.buttons["shell.sheet.close"].tap()
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         let account = app.shellElement("native.entry.account")
