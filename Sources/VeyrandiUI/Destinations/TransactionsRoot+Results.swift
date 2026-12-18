@@ -6,7 +6,7 @@
     extension TransactionsRoot {
         @ViewBuilder func results(_ book: LedgerBook) -> some View {
             if let results = shownResults ?? pendingResults {
-                let waiting = memo?.key != resultsKey
+                let waiting = memo?.key != resultsKey && !refreshing
                 switch query.state {
                 case .planned:
                     if results.plans.isEmpty {
@@ -39,7 +39,8 @@
                 count: results.count, totals: results.totals, days: results.days, countOnly: compact
             )
             .redacted(reason: waiting ? .placeholder : [])
-            if !results.days.isEmpty, !compact {
+            let trailing = isSearchPresented && !compact
+            if !results.days.isEmpty, !compact, !trailing {
                 summary
                     .lumenUnitPhase()
                     .lumenOpenRows()
@@ -59,6 +60,11 @@
                     .lumenUnitPhase()
                 }
                 .modifier(NativeTransactionDayBlock(day: day))
+            }
+            if !results.days.isEmpty, trailing {
+                summary
+                    .lumenUnitPhase()
+                    .lumenOpenRows()
             }
         }
 
@@ -187,31 +193,6 @@
                     }
                 }
             }
-        }
-
-        var selectionEdit: some View {
-            Button {
-                batchEditing = true
-            } label: {
-                Text.shell("Edit")
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(selected.isEmpty)
-            .accessibilityLabel(Text.shell("Edit selected records"))
-            .accessibilityIdentifier("native.transactions.editSelection")
-        }
-
-        var selectionTrash: some View {
-            Button(role: .destructive) {
-                reviewingSelection = true
-            } label: {
-                Text.shell("Move to Trash")
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(selected.isEmpty)
-            .accessibilityLabel(Text.shell("Move selected records to Trash"))
-            .accessibilityInputLabels([Text.shell("Move to Trash")])
-            .accessibilityIdentifier("native.transactions.trashSelection")
         }
     }
 #endif

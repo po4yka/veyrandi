@@ -204,6 +204,7 @@
                 .id(content.motionIdentity)
                 .transition(.opacity)
                 .frostOnShow(hidden: hidden)
+                .transaction(value: snapshot.query.period) { $0.animation = nil }
                 .animation(reduceMotion ? nil : Motion.settle(), value: content.hero)
                 .lumenHeroFigureRoll(trigger: snapshot.query.period)
         }

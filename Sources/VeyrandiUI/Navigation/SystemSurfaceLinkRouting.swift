@@ -94,7 +94,7 @@ extension ShellState {
         case .overviewMonth(let month):
             selection = .overview
             setPath([], for: .overview)
-            if Self.canShow(month, book: book, at: instant), let date = Self.date(of: month) { overviewMonth = date }
+            if Self.canShow(month, book: book, at: instant), let date = Self.date(of: month) { selectMonth(date) }
         case .route(let route):
             if let book, !Self.exists(link, in: book) {
                 selection = Self.root(of: route)

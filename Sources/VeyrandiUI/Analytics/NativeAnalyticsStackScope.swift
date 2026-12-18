@@ -37,11 +37,36 @@
             let filter: NativeAnalyticsFilter
         }
 
+        private var shellMonth: NativeStoryMonth? {
+            guard let shell else { return nil }
+            let day = NativeFinancialDay.from(shell.month(reference: referenceDate))
+            return day.map(NativeStoryMonth.init(containing:))
+        }
+
+        private func followShellMonth() {
+            guard session.range == .month, let shellMonth, let today,
+                NativeStoryMonth(containing: session.anchor ?? today) != shellMonth
+            else { return }
+            let first = FinancialDate(checkedYear: shellMonth.year, month: shellMonth.month, day: 1)
+            session.select(anchor: first ?? today)
+        }
+
+        private func publishMonth() {
+            guard session.range == .month, let shell, let anchor = session.anchor,
+                NativeStoryMonth(containing: anchor) != shellMonth,
+                let date = NativeStoryMonth(containing: anchor).displayDate(in: .current)
+            else { return }
+            shell.selectMonth(date)
+        }
+
         var body: some View {
             content
                 .environment(\.nativeAnalytics, session)
                 .environment(\.nativeOverviewRouteRoot, .analytics)
                 .nativeOverviewSnapshots(session.snapshots)
+                .onChange(of: shell?.selectedMonth, initial: true) { followShellMonth() }
+                .onChange(of: session.range) { followShellMonth() }
+                .onChange(of: session.anchor) { publishMonth() }
                 .task(id: Key(input: input, filter: session.filter)) {
                     let now = ledger?.now
                     await session.reload(now == nil ? nil : input) { value in

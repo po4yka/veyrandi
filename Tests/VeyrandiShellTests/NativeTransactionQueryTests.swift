@@ -73,7 +73,7 @@ struct NativeTransactionQueryTests {
         presentation.query.end = day
         presentation.query.currency = .eur
         presentation.query.text = "Coffee"
-        presentation.selectMonth(Date(timeIntervalSince1970: 0))
+        presentation.clearDays()
         var expected = NativeTransactionQuery()
         expected.currency = .eur
         expected.text = "Coffee"

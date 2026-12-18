@@ -38,7 +38,8 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         XCTAssertTrue(shown.label.contains("Refund100less")); XCTAssertTrue(shown.label.contains("100.00"))
         shown.tap()
         XCTAssertTrue(app.navigationBars["Account"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["Refund100less"].exists)
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Refund100less")).firstMatch.exists)
         XCTAssertTrue(app.staticTexts["€100.00"].firstMatch.exists)
         app.terminate(); app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))

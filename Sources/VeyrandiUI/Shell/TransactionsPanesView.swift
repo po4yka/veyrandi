@@ -49,7 +49,7 @@
         @ViewBuilder private var pane: some View {
             switch shell.recordPane(spaceID: ledger.spaceID.rawValue) {
             case let .record(spaceID, eventID):
-                let month = shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now)
+                let month = shell.month(reference: referenceDate)
                 let waiting =
                     shell.openRecordID == nil
                     && shell.transactions.waitsForFirstRecord(in: OverviewPresentation.month(containing: month))
