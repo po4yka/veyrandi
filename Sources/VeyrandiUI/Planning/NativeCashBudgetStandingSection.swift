@@ -69,7 +69,7 @@
 
         private func otherCurrency(_ row: NativeCashBudgetStanding.OtherCurrency) -> some View {
             let money = Localizer(locale: locale).money(row.money)
-            return VStack(alignment: .leading, spacing: 2) {
+            return VStack(alignment: .leading, spacing: 4) {
                 if let counted = row.counted.flatMap(NativeMoneyDisplay.displayAmountIfAvailable)
                     .map({ "≈\u{00A0}" + Localizer(locale: locale).money($0.money) })
                 {
