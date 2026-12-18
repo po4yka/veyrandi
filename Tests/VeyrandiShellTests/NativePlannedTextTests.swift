@@ -146,16 +146,16 @@
             #expect(monday == 2)
             #expect(sunday == 1)
             #expect(
-                NativeWeekdayHeader.names(firstWeekday: 2, locale: locale, abbreviated: true) == [
+                LumenWeekday.names(firstWeekday: 2, locale: locale, abbreviated: true) == [
                     "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su",
                 ])
             #expect(
-                NativeWeekdayHeader.names(firstWeekday: 1, locale: Locale(identifier: "ru_RU"), abbreviated: true) == [
+                LumenWeekday.names(firstWeekday: 1, locale: Locale(identifier: "ru_RU"), abbreviated: true) == [
                     "Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб",
                 ])
-            #expect(NativeWeekdayHeader.names(firstWeekday: 2, locale: locale).first == "M")
-            #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).first == "S")
-            #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).last == "S")
+            #expect(LumenWeekday.names(firstWeekday: 2, locale: locale).first == "M")
+            #expect(LumenWeekday.names(firstWeekday: 1, locale: locale).first == "S")
+            #expect(LumenWeekday.names(firstWeekday: 1, locale: locale).last == "S")
         }
 
         @Test func theStoredWeekStartOverridesTheRegionAndMovesNoDate() throws {

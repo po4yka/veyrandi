@@ -27,7 +27,7 @@
         }
 
         private func strip(_ days: [FinancialDate], selected: FinancialDate) -> some View {
-            let names = NativeWeekdayHeader.names(firstWeekday: 1, locale: locale, abbreviated: true)
+            let names = LumenWeekday.names(firstWeekday: 1, locale: locale, abbreviated: true)
             return HStack(spacing: 4) {
                 ForEach(days, id: \.self) { day in
                     if let date = NativeFinancialDay.display(day) {
