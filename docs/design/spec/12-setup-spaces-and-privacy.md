@@ -11,6 +11,12 @@ a docked primary button with the reason when it is off. The create action turns 
 at the first tap, so a second tap cannot create a second account. Completion shows
 only after the durable save; a failure shows that setup was not saved.
 
+**Owner decision (2026-12-18):** the first account of a book brings starter
+categories in the language of the app: six for expenses (Groceries, Eating out,
+Transport, Housing, Health, Subscriptions) and Salary for income. The same save
+creates them, so the first record can take a category at once. A later account
+adds none, and a book that already has a category gets none.
+
 **Owner decision (2026-10-05):** setup stays short and has no feature tour. A What's
 New sheet shows after an update with visible changes, starting with the first update
 after the first release. It never shows at first launch, over unsaved entry, or over
