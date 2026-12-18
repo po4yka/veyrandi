@@ -9,13 +9,12 @@
         @Binding var input: NativeInvestmentInput
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
 
         var body: some View {
             Picker(selection: linkedAccount) {
                 Text.shell("Not linked to an account").tag(Optional<String>.none)
                 ForEach(accounts, id: \.id) { account in
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account.name)
+                    Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                         .tag(Optional(account.id.rawValue.uuidString))
                 }
             } label: {

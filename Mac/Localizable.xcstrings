@@ -15728,6 +15728,66 @@
           }
         }
       }
+    },
+    "Add from any app": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить из любого приложения"
+          }
+        }
+      }
+    },
+    "Type a shortcut": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите сочетание клавиш"
+          }
+        }
+      }
+    },
+    "Press this shortcut in any app to add a record in Veyrandi.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите это сочетание в любом приложении, чтобы добавить запись в Veyrandi."
+          }
+        }
+      }
+    },
+    "Use Control with Option or Command.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте Control вместе с Option или Command."
+          }
+        }
+      }
+    },
+    "macOS uses this shortcut. Choose another one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это сочетание уже использует macOS. Выберите другое."
+          }
+        }
+      }
+    },
+    "Another app uses this shortcut. Choose another one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это сочетание уже использует другое приложение. Выберите другое."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

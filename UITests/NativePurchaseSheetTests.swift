@@ -102,7 +102,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["Wallet payment"].exists)
         account.tap()
-        XCTAssertTrue(app.buttons["Account 1 · EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Entry source · EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["Entry source"].exists)
     }
 

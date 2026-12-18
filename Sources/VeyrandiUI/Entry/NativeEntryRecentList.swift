@@ -70,7 +70,8 @@
 
         private func kind(_ operation: NativeEntryRecentOperation) -> some View {
             Group {
-                if let title = NativeTransactionRowNames(event: operation.event, book: entry.book).title {
+                let names = NativeTransactionRowNames(event: operation.event, book: entry.book, hidden: hidden)
+                if let title = names.title {
                     Text(verbatim: title)
                 } else {
                     Text.shell(LocalizedStringKey(operation.kind.rawValue.capitalized))

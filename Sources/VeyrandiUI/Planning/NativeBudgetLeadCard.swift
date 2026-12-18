@@ -37,6 +37,7 @@
         let name: String
         var lead: NativePlanningLead?
         @ViewBuilder let action: Action
+        @Environment(ShellState.self) private var shell: ShellState?
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -45,10 +46,11 @@
         var body: some View {
             HStack(alignment: .center, spacing: 8) {
                 if let lead, let ledger {
-                    NavigationLink(
-                        value: ShellRoute.budget(
-                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
-                    ) {
+                    Button {
+                        shell?.open(
+                            .budget(
+                                root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue))
+                    } label: {
                         HStack(spacing: 8) {
                             title
                             Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
@@ -57,7 +59,6 @@
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .navigationLinkIndicatorVisibility(.hidden)
                     .accessibilityLabel(Text(verbatim: label(lead)))
                     .accessibilityIdentifier("native.budget.row." + lead.budgetID.rawValue.uuidString)
                 } else {

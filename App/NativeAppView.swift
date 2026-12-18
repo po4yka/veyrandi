@@ -19,9 +19,13 @@ struct NativeAppView: View {
     ) {
         configurationOverride = configuration; self.demoAction = demoAction; self.resetExample = resetExample
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
+        _shell = State(
+            initialValue: ShellState(
+                space: .personal(locale: .current), now: Date(),
+                amountsHidden: NativeAmountsHiddenPreference.stored(namespace: configuration?.isolatedNamespace)))
     }
 
-    @State var shell = ShellState(space: .personal(locale: .current), now: Date())
+    @State var shell: ShellState
     @State var ledger: NativeLedgerSession?
     @State var appearance: NativeAppearanceSession?
     @State var interface: NativeInterfaceSession?
@@ -163,6 +167,9 @@ struct NativeAppView: View {
         }
         .onChange(of: lock.preference) {
             NativeLockComposition.persist(lock.preference, namespace: configurationOverride?.isolatedNamespace)
+        }
+        .onChange(of: shell.amountsHidden) { _, hidden in
+            NativeAmountsHiddenPreference.persist(hidden, namespace: configurationOverride?.isolatedNamespace)
         }
         .onChange(of: lock.hidesInAppSwitcher) {
             NativeLockComposition.persist(

@@ -33,7 +33,7 @@ final class ShellPrivacyTests: XCTestCase {
 
     func testHideAmountsFooterMeetsNativeLightContrastFloor() async throws {
         try await assertSettingsCaptionContrast(
-            "Hides amounts across the app. The setting resets when the app restarts.",
+            "Hides amounts and the digits in names. The setting stays after the app restarts.",
             name: "Settings Hide amounts footer")
     }
 

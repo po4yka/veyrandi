@@ -239,7 +239,7 @@
 
         private func row(_ position: NativeOverviewPosition) -> some View {
             NativePositionRow(
-                name: hidden ? Localizer(locale: locale)("Account") : position.name, amount: position.amount,
+                name: NativeNameMask.name(position.name, hidden: hidden), amount: position.amount,
                 isEstimated: position.isEstimated, caption: reason(position)
             )
             .accessibilityIdentifier("native.capital.basis.position.\(position.id)")

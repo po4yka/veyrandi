@@ -10,11 +10,46 @@ follows directly from code. Clearly identify that evidence and the trigger.
 For behavior that depends on rendering or input, run the relevant flow when the
 authorized environment supports it. Use synthetic data and record the runtime,
 device or Simulator, input, accessibility settings, and result. Keep captures in
-ignored local output. Review changes in motion with a recording or an interactive
-run; still images support layout and contrast inspection only. To read a
-recording, run `swift .agents/skills/ios-motion-design/scripts/motion_frames.swift <video> .local-output/motion/<name>`
-and read `sheet.png`. Compare each effect with the entry of its row in the
-[native crosswalk](../../ios-motion-design/references/native-crosswalk.md).
+ignored local output. Use the [AXe skill](../../axe/SKILL.md)
+to operate each dedicated Simulator. Restore changed settings.
+
+## Frame review
+
+1. Capture the current interaction in both directions. Repeat the same action
+   on the same data after each change. Include a slow drag, release, immediate
+   reversal, or rapid second tap as applicable. Capture Reduce Motion separately.
+   Include the first stable view and the settled result. Use a new output folder
+   for each run. Use a local Python environment with Pillow and the `ffmpeg`
+   and `ffprobe` commands for the full sequence.
+
+   ```sh
+   python3 .agents/skills/ios-motion-review/scripts/review_frames.py \
+     .local-output/motion/phone.mov .local-output/motion/phone-01
+   python3 .agents/skills/ios-motion-review/scripts/review_frames.py \
+     .local-output/motion/pad.mov .local-output/motion/pad-01
+   ```
+
+2. Read `frames.csv` and the numbered sheets in order. Each cell shows the
+   decoded frame index and its presentation time. `interval_ms` is the time
+   since the previous frame. The delta is the mean absolute RGB difference
+   between adjacent thumbnails. It helps locate a change. It cannot grade the
+   transition. Check the source at full size for a seam, clipping, a skipped
+   state or an exposed amount. Use `--crop X Y WIDTH HEIGHT --width 260` with
+   encoded pixel coordinates for small details. The older `motion_frames.swift`
+   samples the timeline and only gives a quick overview.
+3. Track one anchor in the local viewport. Divide its travel by the total
+   distance between the two endpoints. Compare forward and reverse frames at
+   equal progress. Check for a jump at the turn, empty frames, duplicated
+   labels, and an unwanted second settle. Keep differences that the contract
+   requires, such as the return shape of Upcoming. For a timed response,
+   compare presentation times from the input. Keep the two device results
+   separate. Identify any missing interval. Simulator video cannot prove
+   physical frame pacing, haptics, or VoiceOver speech.
+4. Check the latest data, selection, actions and accessibility values after
+   interruption. Repeat with hidden amounts for financial content. Report the
+   exact recording path, frame interval, and observed outcome for each fix.
+
+## Evidence classes
 
 Classify evidence separately:
 

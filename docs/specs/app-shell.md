@@ -6,10 +6,18 @@ paths:
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
   - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift
+  - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
+  - Sources/VeyrandiUI/Planning/NativeScheduleWeek.swift
+  - Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenCalendarTile.swift
+  - Sources/VeyrandiPresentation/LumenCalendarDay.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
   - App/NativeAppView.swift
+  - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
   - App/NativeAppViewProtection.swift
 ---
@@ -384,7 +392,7 @@ The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page 
 
 ### Requirement: App-wide Hide amounts
 
-One Hide amounts state SHALL apply to every destination and every sheet. It SHALL start as shown at every launch. A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
+One Hide amounts state SHALL apply to every destination and every sheet. It SHALL keep its value after a relaunch until the person shows amounts. The value SHALL belong to the device: every personal book on the device SHALL share it, and the example book and each test store SHALL keep their own value, so that one UI test SHALL NOT change the next. The app SHALL read the stored value before the first frame (owner decision 2026-12-17). A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
 
 #### Scenario: Change in the toolbar
 
@@ -410,7 +418,7 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 
 ### Requirement: Shell state stays in memory
 
-While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks and amounts shown.
+While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.
 
 #### Scenario: Resume
 
@@ -419,9 +427,14 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 #### Scenario: Relaunch
 
-- **WHEN** the app is terminated and launched again
+- **WHEN** amounts are hidden and the app is terminated and launched again
 - **THEN** Overview is selected and no page is open
-- **AND** amounts are shown
+- **AND** amounts are still hidden in the first frame
+
+#### Scenario: Another test store
+
+- **WHEN** amounts are hidden in one test store and the app is launched with a new test store
+- **THEN** amounts are shown in the new store
 
 ### Requirement: Privacy cover trigger
 
@@ -1651,6 +1664,29 @@ The journal SHALL prioritize records and preserve search and day selection. Plan
 - **WHEN** a person views a short journal and a plan with a goal and no upcoming events
 - **THEN** records and the active goal are easy to find and search and the calendar remain available
 
+### Requirement: Calendar days
+
+Planning, Upcoming and both month views SHALL keep the day number separate from the payment mark or recorded value. Each day button SHALL have a target of at least 44 by 44 pt. Today and the selected day SHALL remain distinct, including when the person selects today.
+
+#### Scenario: Read and select a day
+
+- **WHEN** the person moves the selection from an empty day to a day with payments
+- **THEN** the outline moves to the new day and all date columns stay in place
+- **AND** a day with several payments shows one mark and the number of other payments
+- **AND** a recorded amount that cannot fit leaves an activity dot and the accessible value stays available
+- **AND** hidden amounts remove the category colors and amounts
+- **AND** with Reduce Motion the selection changes in place
+
+#### Scenario: Change the available width or text size
+
+- **WHEN** the seven columns cannot fit the minimum targets and gaps, or the person uses an accessibility text size
+- **THEN** the week and month grids show dates as rows
+- **AND** the date editor keeps its native date control
+- **AND** selecting a date in the month rows scrolls to its details or empty message and moves accessibility focus there
+- **AND** the recorded day announces today, the record count and any visible spending amount
+- **AND** an initial selection of today leaves the grid in place
+- **AND** at accessibility text sizes the planned payments for the month precede the annual subscription forecast
+
 ### Requirement: Planning agenda detail
 
 The Upcoming heading in Planning SHALL open the current book's 14-day agenda on the Planning stack. The week SHALL use the calendar preference. The first item in date order SHALL supply the lead. Each row SHALL open its payment occurrence or subscription. Expand on the root SHALL still open the month.
@@ -1660,6 +1696,7 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 - **WHEN** a person scrolls up in a populated agenda on an iPhone or iPad with room for the week
 - **THEN** the lead shrinks, blurs, and fades as the veil closes from the center to both edges before the week shrinks
 - **AND** the week starts to shrink about 55% through the collapse, even when the lead wraps
+- **AND** payment marks shrink with the tiles while the day numbers keep their type size and stay clear of the marks
 - **AND** the side openings scale with the column width and meet later on the return than they separate on the way up
 - **AND** the edges stay rounded as the side openings close and reopen
 - **AND** the page light follows the vertical payment list when the week can scroll horizontally
@@ -1678,6 +1715,8 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 
 - **WHEN** the person selects a day with no items
 - **THEN** the date stays selected and the page shows the empty-day message
+- **AND** opening Upcoming from an explicitly selected empty day in Planning shows the same message immediately
+- **AND** opening a week without selecting a day positions the week without adding an empty-day message
 - **AND** an empty agenda has no next payment
 - **AND** dates outside the agenda window have no action and announce only the date
 

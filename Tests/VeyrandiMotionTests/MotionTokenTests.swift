@@ -15,6 +15,21 @@ struct MotionTokenTests {
         #expect(Motion.menuFrom == 0.92)
     }
 
+    @Test("A motion phase follows travel in either direction and stops at its ends")
+    func phase() {
+        let forward = (0...100).map { Motion.phase(Double($0) / 100, in: 0.25...0.75) }
+        #expect(forward == forward.sorted())
+        #expect(forward[25] == 0)
+        #expect(forward[50] == 0.5)
+        #expect(forward[75] == 1)
+        #expect(Motion.phase(-1) == 0)
+        #expect(Motion.phase(2) == 1)
+        #expect(Motion.phase(0.5, in: 0.5...0.5) == 1)
+        for step in [10, 30, 50, 90] {
+            #expect(abs(forward[step] + forward[100 - step] - 1) < 1e-8)
+        }
+    }
+
     @Test("The settle time for a progress is the inverse of the settle curve")
     func settleTime() {
         #expect(Motion.settleTime(reaching: 0) < 0.001)

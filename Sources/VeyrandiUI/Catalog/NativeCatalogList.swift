@@ -37,7 +37,7 @@
                     Button {
                         editor = .init(category: value, locale: locale)
                     } label: {
-                        row(value.name, archived: value.metadata.state == .archived, generic: "Category")
+                        row(value.name, archived: value.metadata.state == .archived)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.catalog.category.\(value.id.rawValue.uuidString)")
@@ -67,7 +67,7 @@
                     Button {
                         editor = .init(tag: value, locale: locale)
                     } label: {
-                        row(value.name, archived: value.metadata.state == .archived, generic: "Tag")
+                        row(value.name, archived: value.metadata.state == .archived)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.catalog.tag.\(value.id.rawValue.uuidString)")
@@ -84,16 +84,16 @@
             }
         }
 
-        private func row(_ name: String, archived: Bool, generic: LocalizedStringKey) -> some View {
+        private func row(_ name: String, archived: Bool) -> some View {
             HStack {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading) {
-                        label(name, generic: generic)
+                        label(name)
                         if archived { Text.shell("Archived") }
                     }
                     Spacer()
                 } else {
-                    label(name, generic: generic)
+                    label(name)
                     Spacer()
                     if archived { Text.shell("Archived") }
                 }
@@ -102,8 +102,8 @@
             .frame(minHeight: 44).contentShape(Rectangle())
         }
 
-        @ViewBuilder private func label(_ name: String, generic: LocalizedStringKey) -> some View {
-            if hidden { Text.shell(generic) } else { Text(verbatim: name) }
+        @ViewBuilder private func label(_ name: String) -> some View {
+            Text(verbatim: NativeNameMask.name(name, hidden: hidden))
         }
     }
 

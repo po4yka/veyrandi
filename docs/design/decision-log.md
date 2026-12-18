@@ -447,3 +447,7 @@ The [word list](word-list.md) starts on the same date. The need for one word for
 ## 2026-12-17
 
 The owner selected the timetable reference for Planning → Upcoming with the payments and dates of the book. The follow-up keeps the collapse and its motion and restores the app's design system. [Section 5](spec/05-cash-flow-and-chart-language.md) describes the detail page.
+
+The owner extended the approach of Planning → Upcoming to the five iOS
+roots and their shared elements. [Section 10](spec/10-motion-and-feedback.md#continuous-motion)
+defines the interaction and the frame review on iPhone and iPad for each iteration.

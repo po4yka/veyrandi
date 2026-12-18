@@ -36,7 +36,7 @@
                 Picker(selection: account) {
                     Text.shell("Not linked to an account").tag(Optional<String>.none)
                     ForEach(accounts, id: \.id) { account in
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account.name)
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                             .tag(Optional(account.id.rawValue.uuidString))
                     }
                 } label: {

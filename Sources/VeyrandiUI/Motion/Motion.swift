@@ -46,6 +46,13 @@ enum Motion {
         startControlPoint: UnitPoint(x: settleCurve.firstX, y: settleCurve.firstY),
         endControlPoint: UnitPoint(x: settleCurve.secondX, y: settleCurve.secondY))
 
+    static func phase(_ progress: Double, in window: ClosedRange<Double> = 0...1) -> Double {
+        let width = window.upperBound - window.lowerBound
+        guard width > 0 else { return progress >= window.upperBound ? 1 : 0 }
+        let part = min(max((progress - window.lowerBound) / width, 0), 1)
+        return part * part * (3 - 2 * part)
+    }
+
     static func settleTime(reaching progress: Double) -> Double {
         unitCurve.inverse.value(at: min(max(progress, 0), 1))
     }

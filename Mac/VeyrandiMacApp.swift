@@ -31,6 +31,7 @@ struct VeyrandiMacApp: App {
 
     init() {
         _ = Self.bookGuard
+        MacQuickEntry.shared.start()
     }
 
     @AppStorage(Self.setting("macMenuSummary")) private var menuSummary = false

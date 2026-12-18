@@ -39,7 +39,7 @@
                 cover {
                     Text.shell("Repayment plan")
                 } caption: {
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : source.debt.definition.name)
+                    Text(verbatim: NativeNameMask.name(source.debt.definition.name, hidden: hidden))
                 }
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             }

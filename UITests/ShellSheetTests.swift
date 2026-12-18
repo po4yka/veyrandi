@@ -3,9 +3,10 @@ import XCTest
 
 @MainActor
 final class ShellSheetTests: XCTestCase {
-    private static let englishFooter = "Hides amounts across the app. The setting resets when the app restarts."
+    private static let englishFooter =
+        "Hides amounts and the digits in names. The setting stays after the app restarts."
     private static let russianFooter =
-        "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
+        "Скрывает суммы и цифры в названиях. Настройка сохраняется после перезапуска приложения."
 
     func testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
@@ -98,7 +99,16 @@ final class ShellSheetTests: XCTestCase {
     }
 
     func testAvatarOpensSettingsOnEveryRoot() {
-        assertAvatarSettings(in: launchShell(ShellLaunch.english))
+        let app = launchShell(ShellLaunch.english)
+        let skip = app.buttons["native.longevity.offer.skip"]
+        let avatar = app.buttons["shell.toolbar.avatar"]
+        let ready = pollUntil(holding: 3) { skip.exists || (avatar.exists && avatar.isHittable) }
+        XCTAssertEqual(ready, .completed)
+        if skip.exists {
+            skip.tap()
+            XCTAssertTrue(skip.waitForNonExistence(timeout: shellTimeout))
+        }
+        assertAvatarSettings(in: app)
     }
 
     func testAvatarOpensSettingsAfterFreshSetupOnEveryRoot() async {

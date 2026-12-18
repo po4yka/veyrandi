@@ -60,7 +60,7 @@ extends life (2026-11-27).
 | AI changes | Preview and explicit confirmation of the selected changes |
 | Events | Dedicated pages for trips and other life contexts |
 | First launch | Short currency, account, and opening-balance setup before dashboard |
-| Motion | Soft and spring-like |
+| Motion | Keep the object in view. Follow the gesture and let the person reverse it. See [Continuous motion](docs/design/spec/10-motion-and-feedback.md#continuous-motion). |
 | Spaces | Personal and shared spaces with their own data and dashboards |
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
 | Planning order | An overspent budget first, then the next payment ([section 3](docs/design/spec/03-information-architecture.md), 2026-12-16) |
@@ -189,7 +189,7 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 8 | Trips and other contexts | [spec/08-trips-and-other-contexts.md](docs/design/spec/08-trips-and-other-contexts.md) | a change touches a trip or another context |
 | 9 | Visual system | [spec/09-visual-system.md](docs/design/spec/09-visual-system.md) | a change touches color, type, icon, cover, sticker, or any visual token |
 | — | Lumen foundation: the light, the veil, the surface components, and the Lumen values that replace values of sections 2, 9, and 10 | [overview-visual-foundation.md](docs/design/overview-visual-foundation.md) | a change touches a screen that shows the light, a card, a list surface, the aurora, or the hero; a shader, Metal, or device motion change of the light or the veil (also read the [light optics research](docs/design/light-optics-research.md)) |
-| 10 | Motion and feedback | [spec/10-motion-and-feedback.md](docs/design/spec/10-motion-and-feedback.md) | a change adds or edits motion, haptics, or feedback |
+| 10 | Motion and feedback | [spec/10-motion-and-feedback.md](docs/design/spec/10-motion-and-feedback.md) | a change affects motion, a gesture, a loading state, haptics, or feedback. Check each motion iteration on both iPhone and iPad |
 | 11 | iPhone, iPad, accessibility, and localization | [spec/11-iphone-ipad-accessibility-and-localization.md](docs/design/spec/11-iphone-ipad-accessibility-and-localization.md) | a change touches layout size, iPad, accessibility, or localization |
 | 12 | Setup, spaces, and privacy | [spec/12-setup-spaces-and-privacy.md](docs/design/spec/12-setup-spaces-and-privacy.md) | a change touches setup, spaces, sharing, or private display |
 | 13 | State and recovery design | [spec/13-state-and-recovery-design.md](docs/design/spec/13-state-and-recovery-design.md) | a change touches an empty, error, locked, or recovery state |

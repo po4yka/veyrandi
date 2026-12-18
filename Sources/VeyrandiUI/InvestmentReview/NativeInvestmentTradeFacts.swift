@@ -58,7 +58,7 @@
                     Text.shell("Trade side")
                 }
                 LabeledContent {
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.account.name).foregroundStyle(
+                    Text(verbatim: NativeNameMask.name(value.account.name, hidden: hidden)).foregroundStyle(
                         Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account")

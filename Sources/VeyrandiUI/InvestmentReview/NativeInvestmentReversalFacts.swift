@@ -32,7 +32,7 @@
                     LabeledContent {
                         balance(unit)
                     } label: {
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account(unit)?.name ?? "")
+                        Text(verbatim: NativeNameMask.name(account(unit)?.name ?? "", hidden: hidden))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.investment.reversal.review.balance." + unit.id.rawValue.uuidString)

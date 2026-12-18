@@ -702,16 +702,16 @@ The shared retained-name projection SHALL reject an initial empty hidden-field u
 - **AND** visible edits continue to accept exact replacement and empty input without granting later hidden disclosure
 
 ### Requirement: Hidden account routes retain distinct scoped identity
-Hidden native account rows and destination context SHALL use a neutral full-book ordinal and ISO currency resolved by exact scoped account-unit identity. They SHALL hide saved names and preserve exact route, accepted money, visible original names and current amount presentation.
+Hidden native account rows and destination context SHALL show the saved account name with each digit as "•" (owner decision 2026-12-17) and the ISO currency, resolved by exact scoped account-unit identity. They SHALL preserve exact route, accepted money, visible original names and current amount presentation.
 
 #### Scenario: Two same-currency accepted accounts remain distinguishable
-- **WHEN** EUR500 and EUR100 accounts are hidden and the person opens Account2
-- **THEN** its row and detail context identify Account2 without saved name or amount disclosure
+- **WHEN** EUR500 and EUR100 accounts named Cash and Card 2 are hidden and the person opens Card 2
+- **THEN** its row and detail context show "Card •" without a digit or amount
 - **AND** showing details restores its original name and100EUR while Account1 remains500EUR
 
 #### Scenario: Retained records and invalid references do not change identity
 - **WHEN** another unit is inactive or a display reference is missing or foreign
-- **THEN** ordinals still derive from all accepted units and invalid references cannot select another account
+- **THEN** each row keeps its own account and invalid references cannot select another account
 - **AND** currency is not duplicated by the hidden row caption
 
 ### Requirement: Correction editors preserve their exact retained intent
@@ -738,7 +738,7 @@ The native Settings boundary SHALL preserve accepted identities and local input 
 
 #### Scenario: Hidden saved name does not disclose financial text
 - **WHEN** amounts are hidden and the saved default account name contains an amount or direction
-- **THEN** the picker shows and speaks a neutral localized account label and the original currency
+- **THEN** the picker shows and speaks the account name with each digit as "•" and the original currency
 - **AND** the stored reference and unsaved entry-default fields do not change
 
 #### Scenario: Account selection requires deliberate reveal
@@ -786,16 +786,16 @@ After a nonaccepted save failure the native Discard draft action SHALL remain av
 - **AND** no replacement operation or second financial dispatch occurs
 
 ### Requirement: Accepted space presentation protects saved names
-The shell SHALL validate accepted space presentation against the exact selected registry space, store and principal. Hidden presentation SHALL replace saved restored-space names and monograms with a neutral localized ordinal from the full accepted registry order. Stored original names and financial authority SHALL remain unchanged.
+The shell SHALL validate accepted space presentation against the exact selected registry space, store and principal. Hidden presentation SHALL show saved restored-space names and monograms with each digit as "•" (owner decision 2026-12-17). Stored original names and financial authority SHALL remain unchanged.
 
 #### Scenario: Hidden restored book keeps exact ordinal through reopening
 - **WHEN** a real accepted registry contains two restored books with identical financial names and the second is selected
-- **THEN** hidden chrome, Add and form scope labels use its full-registry ordinal and disclose no saved name
+- **THEN** hidden chrome, Add and form scope labels show its name with no digit
 - **AND** reopening or showing details preserves the exact selected identity and original name
 
 #### Scenario: Invalid presentation identity is rejected
 - **WHEN** the selected descriptor is missing, foreign, duplicated or differs from the financial store or principal
-- **THEN** presentation construction rejects the input rather than guessing a name or ordinal
+- **THEN** presentation construction rejects the input rather than guessing a name
 
 #### Scenario: Personal and locale refresh preserve context
 - **WHEN** the built-in Personal space is hidden or the interface locale changes
@@ -821,22 +821,22 @@ The annotations of a ledger event SHALL carry an optional place reference. Witho
 - **THEN** event creation fails with `scopeMismatch` and no event is created
 
 ### Requirement: Native account-unit labels mask names without losing scoped identity
-The native UI SHALL project visible and spoken account-unit labels from the exact scoped unit in the complete accepted book. Hidden labels SHALL use a localized neutral Account ordinal and the original ISO currency. Visible labels SHALL preserve the original saved account name. A missing, foreign or duplicate context SHALL be rejected rather than matched by name or currency.
+The native UI SHALL project visible and spoken account-unit labels from the exact scoped unit in the complete accepted book. Hidden labels SHALL show the saved account name with each digit as "•" and the original ISO currency. Visible labels SHALL preserve the original saved account name. A missing, foreign or duplicate context SHALL be rejected rather than matched by name or currency.
 
 #### Scenario: Same-currency accounts remain distinct when hidden
 - **WHEN** two EUR account commands are accepted after a USD unit in the same book
-- **THEN** their hidden labels identify full-book positions two and three in both supported languages
-- **AND** filtering selectable units to EUR does not renumber either label
+- **THEN** their hidden labels show each saved name with no digit in both supported languages
+- **AND** filtering selectable units to EUR does not change either label
 - **AND** original amounts, names and selected typed references remain unchanged
 
 #### Scenario: Invalid display reference does not disclose another account
 - **WHEN** a unit reference is missing, belongs to a different space or has duplicate context
-- **THEN** the UI exposes Unavailable without a guessed account name or ordinal
+- **THEN** the UI exposes Unavailable without a guessed account name
 - **AND** no financial command is executed by display projection
 
 #### Scenario: Hidden entry and funding review retain the chosen account
 - **WHEN** the person enters an Expense or Transfer, or reviews an existing cash reservation in hidden mode
-- **THEN** the same exact account ordinal and currency remain visible and accessible in choices and reviewed source captions
+- **THEN** the same masked account name and currency remain visible and accessible in choices and reviewed source captions
 - **AND** revealing amounts restores the original user-entered names without changing selection
 
 ### Requirement: Native record search states are explained accessibly

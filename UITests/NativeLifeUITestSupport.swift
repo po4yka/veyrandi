@@ -70,6 +70,19 @@ extension XCTestCase {
         XCTFail("The control is not reachable inside the form: \(element)")
     }
 
+    func centerChart(_ plot: XCUIElement, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let screen = window.frame
+        let gutter = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: screen.height / 2))
+        for _ in 0..<6 {
+            let excess = plot.frame.midY - screen.minY - screen.height * 0.45
+            guard abs(excess) > 24 else { break }
+            gutter.press(
+                forDuration: 0.1, thenDragTo: gutter.withOffset(CGVector(dx: 0, dy: -max(min(excess, 300), -300))),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+    }
+
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         var barDrag = inSheet
         for step in 0..<16 {

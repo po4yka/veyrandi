@@ -39,7 +39,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: framed ? 10 : 4) {
                 Group {
-                    if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
+                    Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
                 }
                 .font(framed ? .title2.weight(.semibold) : .title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)

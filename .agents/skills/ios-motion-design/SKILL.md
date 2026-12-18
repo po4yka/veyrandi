@@ -11,6 +11,20 @@ table. Keep owner decisions separate from design defaults and new proposals.
 The result is a bounded motion plan. Implementation follows the authorized
 spec update; this skill does not turn a design request into code changes.
 
+## Plan continuous motion
+
+Use [section 10](../../../docs/design/spec/10-motion-and-feedback.md#continuous-motion)
+for every changed interaction. Identify the object that stays visible, its stable
+key, the exact data source, and the input that moves it. For a drag, map distance
+to the intervals of each property. For a tap, identify the current presentation
+and the new target. Sketch the result of a reversal at 10, 30, 50 and 90 percent.
+Keep identity and data ownership separate. Never run a second animation to catch
+up with the finger.
+
+Before implementation, choose an ordinary and an interrupted path on iPhone and
+iPad. After each iteration, use [motion review](../ios-motion-review/SKILL.md)
+on both recordings. Check the affected path again after each correction.
+
 ## Select the motion
 
 Read the [native crosswalk](references/native-crosswalk.md) before you select a
@@ -55,11 +69,13 @@ For each selected effect, specify:
 - Reduce Motion behavior and the meaning available without movement or haptics.
 - An observable acceptance scenario and the evidence needed to assess it.
 
-Scope animation to the affected state. Use native defaults as the starting
-point. Follow the DESIGN.md section 10 owner decision (2026-10-04): a soft spring with no overshoot for figures, chart marks, layout, and sheets; only selection indicators and the goal-reached moment use a small bounce of about 0.1. On a screen that shows the light, the press and tile motion of the [Lumen foundation](../../../docs/design/overview-visual-foundation.md) is the rule (owner decision 2026-11-22). Each page has its own light, and the light moves with the page in a transition; the aurora loop also runs on a pushed page and stops while a sheet is open above it; with Reduce Motion the lights cross-fade with no movement (owner decisions 2026-11-23, section 10). The code does not do this yet. Tune springs, timing, and layout behavior from inspected scenarios;
-durations and curves are proposals until validated. There is no universal timing
-limit or transform-only rule. A fade can be appropriate, including for reduced
-motion. Choose the mechanism for the meaning and measured cost.
+Scope animation to the affected state. Use the settle curve for a change of
+position or size. Keep the small bounce for a selection indicator and the
+confirmed goal finish. Keep the native transition of a sheet. For press,
+scroll, and light behavior, follow the
+[Lumen foundation](../../../docs/design/overview-visual-foundation.md#motion).
+Test the visible geometry during reversal. A different duration alone cannot
+correct a missing frame or a change of view identity.
 
 ## Signature moment
 
@@ -102,10 +118,9 @@ Keep chart scope, period, units, selection, and source relationships clear while
 data changes. AI preview motion can highlight a proposal; saved feedback follows
 actual success. Preserve readable before/after values and unresolved states.
 
-Follow the DESIGN motion table for reduced motion. A screen has no gradient and no
-decorative loop; do not propose them. The one exception is the aurora of the
-[Lumen foundation](../../../docs/design/overview-visual-foundation.md), which only the
-design system draws and moves. Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
+Follow the DESIGN motion table for reduced motion. Use the existing Lumen
+gates for light and chart loops. Add no decorative loop to a screen.
+Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
 and dismissed tasks without stale callbacks or repeated success feedback.
 
 ## Load only the affected references

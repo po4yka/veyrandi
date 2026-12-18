@@ -66,8 +66,8 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         let hidden = app.shellElement("shell.settings.amounts")
         showCoreControl(hidden, in: app, searchUpward: true); setShellSwitch(hidden, to: "1")
         openSettingsPage("catalog", in: app)
-        XCTAssertFalse(app.staticTexts["Groceries exact"].exists)
-        XCTAssertFalse(app.staticTexts["Work exact"].exists)
+        XCTAssertTrue(app.staticTexts["Groceries exact"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Work exact"].exists)
     }
 
     private func openCatalog(_ app: XCUIApplication) {

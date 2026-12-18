@@ -17,7 +17,7 @@
         }
 
         var body: some View {
-            Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.definition.name)
+            Text(verbatim: NativeNameMask.name(value.definition.name, hidden: hidden))
             Text.shell(value.definition.direction == .asset ? "Asset" : "Liability")
             LabeledContent {
                 Text(verbatim: NativePortfolioText.percent(value.definition.ownership, locale: locale))

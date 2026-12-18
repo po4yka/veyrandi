@@ -1530,17 +1530,17 @@ The Budget editor SHALL keep its complete active field and its visible label bel
 - **AND** before/after movement receipts and the existing complete-window, complete-viewport, hittability, raw-input, Done, Save and OCR requirements remain unchanged
 
 ### Requirement: Hidden planning owner names
-Native budget and goal surfaces SHALL replace user-entered owner names with the localized generic Budget or Goal label before visible and accessibility output when amounts are hidden. This SHALL apply to root rows, detail titles and assignment, recorded-spending matching and release review headers. The stored and entered original names SHALL remain exact and become available again when amounts are shown.
+Native budget and goal surfaces SHALL show user-entered owner names with each digit, each separator inside a number and each adjacent sign as "•" before visible and accessibility output when amounts are hidden (owner decision 2026-12-17). This SHALL apply to root rows, detail titles and assignment, recorded-spending matching and release review headers. The stored and entered original names SHALL remain exact and become available again when amounts are shown.
 
 #### Scenario: A planning name contains a financial value
 - **GIVEN** an accepted budget or goal name contains an amount or financial direction
 - **WHEN** the person hides amounts and opens its detail or funding review
-- **THEN** neither visible nor spoken owner labels include the original name, while the route remains available with a generic localized label
+- **THEN** neither visible nor spoken owner labels include a digit of the original name, while its words stay
 - **AND** showing amounts again restores the original name without editing the accepted owner or its financial effects
 
-#### Scenario: Hidden planning owner labels are localized
+#### Scenario: Hidden planning owner labels mask digits of each script
 - **WHEN** English or Russian hidden mode displays a budget or goal name in a financial route
-- **THEN** it uses the corresponding localized generic label, independent of the content or script of the original name
+- **THEN** each digit of any script shows as "•", independent of the interface language
 
 ### Requirement: Retained owner names remain private until deliberate replacement
 Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact accepted or retained raw name while showing no original saved name in hidden mode. Only a newly typed replacement in the currently focused name field SHALL be displayed. Focus alone SHALL NOT reveal, erase or append to the original. Blur, hiding, review and a changed source value SHALL remask the field without losing raw input or changing financial identity.

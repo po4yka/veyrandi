@@ -5,22 +5,22 @@ import VeyrandiCore
 import VeyrandiUI
 
 struct NativeAccountUnitLabelTests {
-    @Test("Accepted same-currency account names hide behind full-book ordinals in English and Russian")
+    @Test("Hidden account names keep their words and show each digit as a dot in English and Russian")
     func acceptedAccounts() throws {
         let fixture = try AccountLabelFixture()
         #expect(fixture.book.units.count == 3)
         #expect(fixture.book.journal.count == 3)
-        #expect(try label(fixture.first, fixture.book, hidden: true, language: "en_US") == "Account 2 · EUR")
-        #expect(try label(fixture.second, fixture.book, hidden: true, language: "en_US") == "Account 3 · EUR")
-        #expect(try label(fixture.first, fixture.book, hidden: true, language: "ru_RU") == "Счёт 2 · EUR")
-        #expect(try label(fixture.second, fixture.book, hidden: true, language: "ru_RU") == "Счёт 3 · EUR")
+        #expect(try label(fixture.first, fixture.book, hidden: true, language: "en_US") == "Salary EUR••• more · EUR")
+        #expect(try label(fixture.second, fixture.book, hidden: true, language: "en_US") == "Salary EUR••• more · EUR")
+        #expect(try label(fixture.first, fixture.book, hidden: true, language: "ru_RU") == "Salary EUR••• more · EUR")
+        #expect(try label(fixture.second, fixture.book, hidden: true, language: "ru_RU") == "Salary EUR••• more · EUR")
         #expect(try label(fixture.first, fixture.book, hidden: false, language: "en_US") == "Salary EUR900 more · EUR")
         #expect(try label(fixture.second, fixture.book, hidden: false, language: "ru_RU") == "Salary EUR900 more · EUR")
         let eurChoices = fixture.book.units.filter { $0.currency == .eur }
         #expect(eurChoices.map(\.id) == [fixture.first.id, fixture.second.id])
         #expect(
             try label(.init(spaceID: fixture.book.spaceID, id: eurChoices[1].id), fixture.book, hidden: true)
-                == "Account 3 · EUR")
+                == "Salary EUR••• more · EUR")
         let fiveHundred = try Money("500", currency: .eur)
         let hundred = try Money("100", currency: .eur)
         #expect(try fixture.book.balance(for: fixture.first, asOf: fixture.day).basis == .anchored(fiveHundred))
@@ -94,8 +94,8 @@ struct NativeAccountUnitLabelTests {
         let accepted = try fixture.book.applying(command, at: account.metadata.createdAt).book
         #expect(!accepted.units[0].metadata.state.isActive)
         #expect(accepted.units.count == 3)
-        #expect(try label(fixture.first, accepted, hidden: true) == "Account 2 · EUR")
-        #expect(try label(fixture.second, accepted, hidden: true) == "Account 3 · EUR")
+        #expect(try label(fixture.first, accepted, hidden: true) == "Salary EUR••• more · EUR")
+        #expect(try label(fixture.second, accepted, hidden: true) == "Salary EUR••• more · EUR")
         #expect(accepted.events.isEmpty)
     }
 

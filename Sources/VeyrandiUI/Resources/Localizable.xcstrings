@@ -220,6 +220,23 @@
         }
       }
     },
+    "Hides amounts and the digits in names. The setting stays after the app restarts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides amounts and the digits in names. The setting stays after the app restarts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрывает суммы и цифры в названиях. Настройка сохраняется после перезапуска приложения."
+          }
+        }
+      }
+    },
     "Income approved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9305,23 +9322,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счёт"
-          }
-        }
-      }
-    },
-    "Account %lld · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account %lld · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Счёт %lld · %@"
           }
         }
       }
@@ -28696,23 +28696,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрывать в переключателе приложений"
-          }
-        }
-      }
-    },
-    "Hides amounts across the app. The setting resets when the app restarts." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hides amounts across the app. The setting resets when the app restarts."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
           }
         }
       }

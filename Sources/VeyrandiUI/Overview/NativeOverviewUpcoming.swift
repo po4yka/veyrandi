@@ -178,7 +178,7 @@
         private var descriptiveText: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(
-                    verbatim: hidden ? Localizer(locale: locale)(item.isScheduledIncome ? "Income" : "Payment") : title
+                    verbatim: NativeNameMask.name(title, hidden: hidden)
                 )
                 .font(.body.weight(.medium)).foregroundStyle(.primary)
                 .lineLimit(textSize.isAccessibilitySize ? nil : 2)
