@@ -151,6 +151,7 @@
                 }
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 44)
+                .contentShape(.rect)
             }
             .buttonStyle(.borderless)
             .accessibilityIdentifier("native.planning.agenda.expand")
@@ -174,16 +175,15 @@
         }
 
         private func strip(_ tiles: [NativePlannedDay], today: FinancialDate) -> some View {
-            let stacked = textSize.isAccessibilitySize
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: stacked ? 1 : 7)
-            return LazyVGrid(columns: columns, spacing: 4) {
-                if !stacked { NativeWeekdayHeader(firstWeekday: firstWeekday) }
-                ForEach(tiles) { day in
-                    NativeCalendarDayTile(day: day, today: today, isSelected: day.date == selected, stacked: stacked) {
-                        selected = day.date
-                        routes.scrollTarget = day.date
-                        focusedDay = day.items.isEmpty ? nil : day.date
-                    }
+            NativeCalendarColumns(
+                days: tiles, firstWeekday: firstWeekday, selected: selected
+            ) { day, stacked, indicator in
+                NativeCalendarDayTile(
+                    day: day, today: today, isSelected: day.date == selected, indicator: indicator, stacked: stacked
+                ) {
+                    selected = day.date
+                    routes.scrollTarget = day.date
+                    focusedDay = day.items.isEmpty ? nil : day.date
                 }
             }
             .matchedTransitionSource(id: NativePlanningCalendarTransition.sourceID, in: calendarSource)

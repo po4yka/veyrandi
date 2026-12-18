@@ -290,7 +290,8 @@ records and indicate missing or stale valuation/rate inputs.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
   the month grid. At accessibility sizes, show the seven dates as rows below the
   week controls. Selecting a day scrolls the list. Scrolling leaves the selection
-  unchanged. A past day with no item has no tile fill and no action; its number
+  unchanged. Use two letters for weekday headings. Keep the locale and
+  week start of the book. A past day with no item has no tile fill and no action. Its number
   keeps the secondary ink. In the agenda, show a day total only for multiple payments. Keep
   the total in the month grid list.
 - **Owner decision (2026-12-17):** Upcoming in Planning keeps the collapse in
@@ -300,10 +301,11 @@ records and indicate missing or stale valuation/rate inputs.
   figure sit on the open page between the week and the payment rows. As the
   rows move up, the lead shrinks, blurs, and fades. The two parts of the veil
   meet at the center, then at the edges. The week then takes less space.
-  Reverse the sequence on the way back. With Reduce Motion, scroll the content
+  The tile height changes from 60 to 50 pt. The mark changes from 24 to 18 pt.
+  Keep the date at the same text size. Reverse the sequence on the way back. With Reduce Motion, scroll the content
   without the effect.
 - **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
-  runway: fourteen day tiles from today under the weekday initials, above its
+  runway: fourteen day tiles from today under weekday initials (two letters where space permits), above its
   rows. A tile uses the month grid tile language. The runway is one accessibility
   element that names the range and each day with an item, its count, and its total.
   The rows stay the exact equivalent. Hidden mode drops the totals from the label;
@@ -315,18 +317,25 @@ records and indicate missing or stale valuation/rate inputs.
   total of the current view), one caption, two figures, and the grid. The
   day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
-  is the default. The grid uses square tiles with
-  16 pt corners. A tile with an item takes the tile color of the item and holds
+  is the default. The month and week use the same tiles with continuous
+  16 pt corners. Keep at least 44 pt per column. Use 4 pt between columns,
+  3 pt where space is tight and 6 pt on wide layouts. Limit the grid to 484 pt. Use rows at accessibility
+  text sizes or when seven targets do not fit.
+  A tile with an item takes the tile color of the item and holds
   one round disc with an ordinary rim: a thin line in the tint or the neutral
   color, and no glass (owner decision 2026-11-22; glass is not a content surface,
-  section 9). A busy day adds a "+N" count. The day number sits
-  small in the bottom-right corner. **Owner decision (2026-11-08):** no merchant
+  section 9). A busy day pairs a smaller disc with a "+N" count. Keep the
+  mark or recorded value above the date, with a gap of 4 pt. If the value
+  does not fit, use an activity dot and keep the full accessible value.
+  Put the date in a separate row, 8 pt from the trailing edge. Use footnote
+  with digits of equal width. **Owner decision (2026-11-08):** no merchant
   logos in the first release; this replaces the logo disc of the decision of
   2026-10-07. Every item shows the category glyph in the on-identity color on a
   disc in the category color (section 9). The ring of a planned occurrence stays in
   the list rows. Today shows its number in the on-tint color on the tint pill. Days
   outside the month stay muted and empty. The selected day has a keyline in the
-  label color. The sheet's one action is a
+  label color, 1.5 pt wide (2 pt with Increase Contrast). Move this line when
+  selection changes. With Reduce Motion, update the selection in place. The sheet's one action is a
   glass capsule at the bottom (the one glass action of a sheet, section 9). Each tile is one accessible element with the day,
   the count, and the sum.
 - **Owner decision (2026-10-15):** the Add subscription picker shows a tracked

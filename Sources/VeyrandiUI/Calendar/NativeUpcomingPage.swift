@@ -168,8 +168,12 @@
             }
         }
 
+        private struct AgendaRow: Hashable {
+            let date: FinancialDate
+        }
+
         private func reveal(_ date: FinancialDate, reader: ScrollViewProxy) {
-            withAnimation(reduceMotion ? nil : Motion.settle()) { reader.scrollTo(date, anchor: .top) }
+            withAnimation(reduceMotion ? nil : Motion.settle()) { reader.scrollTo(AgendaRow(date: date), anchor: .top) }
             focused = date
         }
 
@@ -180,7 +184,7 @@
                         .padding(.vertical, 12)
                         .accessibilityFocused($focused, equals: selection)
                         .accessibilityIdentifier("native.upcoming.dayEmpty")
-                        .id(selection)
+                        .id(AgendaRow(date: selection))
                 } else if agenda.groups.isEmpty {
                     Text.shell("No upcoming payments").padding(.vertical, 12)
                 }
@@ -208,7 +212,7 @@
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityFocused($focused, equals: group.date)
-                    .id(group.date)
+                    .id(AgendaRow(date: group.date))
                 }
             }
             .padding(.horizontal, 20)

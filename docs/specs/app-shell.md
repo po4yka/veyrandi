@@ -6,6 +6,13 @@ paths:
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
   - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift
+  - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
+  - Sources/VeyrandiUI/Planning/NativeScheduleWeek.swift
+  - Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenCalendarTile.swift
+  - Sources/VeyrandiPresentation/LumenCalendarDay.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
@@ -1635,6 +1642,29 @@ The journal SHALL prioritize records and preserve search and day selection. Plan
 - **WHEN** a person views a short journal and a plan with a goal and no upcoming events
 - **THEN** records and the active goal are easy to find and search and the calendar remain available
 
+### Requirement: Calendar days
+
+Planning, Upcoming and both month views SHALL keep the day number separate from the payment mark or recorded value. Each day button SHALL have a target of at least 44 by 44 pt. Today and the selected day SHALL remain distinct, including when the person selects today.
+
+#### Scenario: Read and select a day
+
+- **WHEN** the person moves the selection from an empty day to a day with payments
+- **THEN** the outline moves to the new day and all date columns stay in place
+- **AND** a day with several payments shows one mark and the number of other payments
+- **AND** a recorded amount that cannot fit leaves an activity dot and the accessible value stays available
+- **AND** hidden amounts remove the category colors and amounts
+- **AND** with Reduce Motion the selection changes in place
+
+#### Scenario: Change the available width or text size
+
+- **WHEN** the seven columns cannot fit the minimum targets and gaps, or the person uses an accessibility text size
+- **THEN** the week and month grids show dates as rows
+- **AND** the date editor keeps its native date control
+- **AND** selecting a date in the month rows scrolls to its details or empty message and moves accessibility focus there
+- **AND** the recorded day announces today, the record count and any visible spending amount
+- **AND** an initial selection of today leaves the grid in place
+- **AND** at accessibility text sizes the planned payments for the month precede the annual subscription forecast
+
 ### Requirement: Planning agenda detail
 
 The Upcoming heading in Planning SHALL open the current book's 14-day agenda on the Planning stack. The week SHALL use the calendar preference. The first item in date order SHALL supply the lead. Each row SHALL open its payment occurrence or subscription. Expand on the root SHALL still open the month.
@@ -1644,6 +1674,7 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 - **WHEN** a person scrolls up in a populated agenda on an iPhone or iPad with room for the week
 - **THEN** the lead shrinks, blurs, and fades as the veil closes from the center to both edges before the week shrinks
 - **AND** the week starts to shrink about 55% through the collapse, even when the lead wraps
+- **AND** payment marks shrink with the tiles while the day numbers keep their type size and stay clear of the marks
 - **AND** the side openings scale with the column width and meet later on the return than they separate on the way up
 - **AND** the edges stay rounded as the side openings close and reopen
 - **AND** the page light follows the vertical payment list when the week can scroll horizontally
