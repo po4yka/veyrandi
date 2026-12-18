@@ -21,7 +21,7 @@ final class NativePendingReviewTests: XCTestCase {
         let ready = await waitForNativeAction(app.buttons["native.goal.save"], in: app)
         XCTAssertTrue(ready); guard ready else { return }
         app.buttons["native.goal.save"].tap()
-        XCTAssertTrue(app.shellElement("native.goal.failure").waitForExistence(timeout: shellTimeout))
+        assertGoalFailureInView(in: app)
         app.terminate(); app.launchArguments = base; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
