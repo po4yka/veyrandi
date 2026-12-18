@@ -121,7 +121,7 @@
 
         @ViewBuilder private var formContent: some View {
             Section {
-                money("Unassigned pool", run?.unassigned, identifier: "native.budget.cash.proposal.pool")
+                money("Not set aside", run?.unassigned, identifier: "native.budget.cash.proposal.pool")
                 if !hidden, let shortage = run?.shortage, shortage.isPositive {
                     money("Funding shortage", shortage, identifier: "native.budget.cash.proposal.shortage")
                 }

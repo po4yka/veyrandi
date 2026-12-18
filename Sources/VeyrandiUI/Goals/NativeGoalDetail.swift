@@ -42,7 +42,7 @@
                                 Button {
                                     open(source)
                                 } label: {
-                                    Text.shell("Assign cash")
+                                    Text.shell("Set aside")
                                 }
                                 .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
                             }
@@ -141,7 +141,7 @@
                     quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded", times: times)
                     let pool = evaluation?.funding.unassigned
                     money(
-                        "Unassigned pool", pool, identifier: "native.goal.unassigned",
+                        "Not set aside", pool, identifier: "native.goal.unassigned",
                         rounded: evaluation?.poolIsEstimated == true,
                         time: pool.flatMap {
                             figures.text($0, on: cutoff, as: .level, estimated: evaluation?.poolIsEstimated == true)

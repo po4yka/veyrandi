@@ -16,6 +16,26 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
             purposes: ["Начало периода", "Повторять до"])
     }
 
+    func testBudgetFromOverviewStartsWithTheMonth() async throws {
+        let store = ["-native-test-store", UUID().uuidString]
+        let app = launchShell(ShellLaunch.english + store + NativeTestBook.entrySource.launchArguments)
+        let more = app.buttons["shell.toolbar.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout)); more.tap()
+        app.buttons["native.overview.customize"].tap()
+        let add = app.buttons["native.overview.add.budget"]
+        lifeReveal(add, in: app, inSheet: true)
+        XCTAssertTrue(add.waitForExistence(timeout: shellTimeout)); add.tap()
+        app.buttons["native.overview.customize.done"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+        let create = app.buttons["native.overview.new.budget"]
+        XCTAssertTrue(revealLazyRow(create, in: app))
+        let ready = await waitForNativeAction(create, in: app)
+        _ = try XCTUnwrap(ready ? create : nil, "The Overview New budget action must be ready.")
+        create.tap()
+        try await assertDates(
+            in: app, locale: Locale(identifier: "en_US_POSIX"), purposes: ["Start date", "Repeat until"])
+    }
+
     private func assertDates(launching arguments: [String], locale: Locale, purposes: [String]) async throws {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
@@ -24,6 +44,10 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
         let ready = await waitForNativeAction(create, in: app)
         _ = try XCTUnwrap(ready ? create : nil, "The actual native New budget action must be ready.")
         create.tap()
+        try await assertDates(in: app, locale: locale, purposes: purposes)
+    }
+
+    private func assertDates(in app: XCUIApplication, locale: Locale, purposes: [String]) async throws {
         XCTAssertTrue(app.collectionViews["native.budget.form"].waitForExistence(timeout: shellTimeout))
         var dates: [Date] = []
         var originalValues: [String] = []

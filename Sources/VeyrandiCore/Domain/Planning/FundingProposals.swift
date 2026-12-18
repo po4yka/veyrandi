@@ -39,7 +39,8 @@ extension FundingEngine {
         minimumPoolReserve: Money? = nil
     ) throws -> FundingPlan {
         try run.requireCurrent(currentReadBasis)
-        guard run.isComplete else { throw DomainValidationError.invalidState("incomplete funding backing") }
+        guard run.isComplete || (!requests.isEmpty && run.lacksOnlyRates(outside: Set(requests.map(\.money.currency))))
+        else { throw DomainValidationError.invalidState("incomplete funding backing") }
         try DomainValidation.unique(requests.map(\.target))
         var state = try FundingProposalState(run: run, reserve: minimumPoolReserve)
         let ordered = try state.ordered(requests)

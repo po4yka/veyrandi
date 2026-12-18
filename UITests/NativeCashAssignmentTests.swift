@@ -25,7 +25,7 @@ final class NativeCashAssignmentTests: XCTestCase {
         guard assign.exists else { return }
         assign.tap()
         app.shellElement("native.budget.cash.assignment.source").tap()
-        app.buttons["Unassigned pool"].firstMatch.tap()
+        app.buttons["Not set aside"].firstMatch.tap()
         let amount = app.textFields["native.budget.cash.assignment.amount"]
         lifeType("100", into: amount, in: app)
         let confirm = app.buttons["native.budget.cash.assignment.confirm"]

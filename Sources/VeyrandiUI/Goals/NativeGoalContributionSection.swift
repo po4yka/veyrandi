@@ -150,7 +150,7 @@
 
         private func sourceName(_ source: FundingSource, book: LedgerBook) -> String {
             switch source {
-            case .pool: return String(localized: "Unassigned pool", locale: locale)
+            case .pool: return String(localized: "Not set aside", locale: locale)
             case .accountUnit(let unit):
                 return (NativeAccountUnitLabel.textIfInBook(for: unit, in: book, hidden: hidden, locale: locale))
                     ?? String(localized: "Unavailable", locale: locale)

@@ -1013,7 +1013,7 @@ No test covers the trigger of the moment, its one play for each funding, its for
 for Reduce Motion, Dim Flashing Lights, Increase Contrast, and Low Power Mode, or
 its absence with hidden amounts. Inspect the moment on a Simulator with the example
 book (`-native-test-store <new UUID> -native-test-demo`): open Planning, the goal
-"Emergency fund" (60 percent), Assign cash, the source "Unassigned pool", the
+"Emergency fund" (60 percent), Set aside, the source "Not set aside", the
 amount 2000, Save, and Done. The page scrolls to the mark and plays the moment one
 time. The frame rate and the cost of the film pass need the device.
 

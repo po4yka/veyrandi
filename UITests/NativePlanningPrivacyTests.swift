@@ -82,7 +82,8 @@ final class NativePlanningPrivacyTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         lifeReveal(row, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(row.label, original)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(row.label, "\(original), 0.00 euros left")
         shellTabButton(.overview, in: app).tap()
         assertCash500(in: app)
     }

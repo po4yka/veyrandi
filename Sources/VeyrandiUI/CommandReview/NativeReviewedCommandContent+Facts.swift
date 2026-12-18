@@ -82,7 +82,7 @@
 
         @ViewBuilder func source(_ value: FundingSource) -> some View {
             switch value {
-            case .pool: Text.shell("Unassigned pool")
+            case .pool: Text.shell("Not set aside")
             case .accountUnit(let reference):
                 if let account = account(reference) { name(account.name) }
                 if let unit = ledger.book?.units.first(where: { $0.id == reference.id }) {

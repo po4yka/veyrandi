@@ -66,7 +66,7 @@ final class NativeCashReleaseTests: XCTestCase {
     }
 
     private func period(_ index: Int, assigned: String, outstanding: String, in app: XCUIApplication) {
-        for (name, value) in [("assigned", assigned), ("remaining", outstanding)] {
+        for (name, value) in [("assigned", assigned), ("left", outstanding)] {
             let element = app.shellElement("native.budget.cash.period.\(name).\(index)")
             XCTAssertTrue(revealLazyRow(element, in: app))
             waitLabel(
@@ -162,7 +162,7 @@ final class NativeCashReleaseTests: XCTestCase {
         XCTAssertTrue(actionReady); guard actionReady else { return false }
         button.tap()
         app.shellElement("native.budget.cash.assignment.source").tap()
-        app.buttons["Unassigned pool"].firstMatch.tap()
+        app.buttons["Not set aside"].firstMatch.tap()
         let amount = app.textFields["native.budget.cash.assignment.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("100")
         let confirm = app.buttons["native.budget.cash.assignment.confirm"]

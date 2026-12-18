@@ -52,7 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Assign cash"))
+                .navigationTitle(Text.shell("Set aside"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
@@ -117,7 +117,7 @@
         private var sourcePicker: some View {
             Picker(selection: $sourceKey) {
                 Text.shell("Choose funding source").tag(Optional<String>.none)
-                Text.shell("Unassigned pool").tag(Optional("pool"))
+                Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.goal.assignment.source.pool")
                 ForEach(eligibleUnits, id: \.id) { unit in
                     Text(verbatim: accountName(unit))
@@ -254,7 +254,7 @@
 
         private var completion: some View {
             LumenForm {
-                Section { Text.shell("Cash assigned").accessibilityIdentifier("native.goal.assignment.saved") }
+                Section { Text.shell("Money is set aside").accessibilityIdentifier("native.goal.assignment.saved") }
                 Section {
                     Button {
                         dismiss()
