@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
     import VeyrandiPresentation
 
@@ -69,7 +70,7 @@
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
                 if route.isCategory, input.color == nil { input.color = source?.ledger.catalog.nextCategoryColor }
                 if route.kind == .template, input.template.currency == nil, let book = source?.ledger,
-                    let unit = book.units.first(where: { $0.metadata.state.isActive })
+                    let unit = NativeEntryStartAccount.unit(in: book)
                 {
                     input.template.selectCurrency(unit.currency)
                 }

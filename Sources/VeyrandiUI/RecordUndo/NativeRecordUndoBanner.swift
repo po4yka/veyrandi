@@ -15,10 +15,12 @@
             if let notice, let ledger, let message = notice.message {
                 HStack(spacing: 12) {
                     Group {
-                        if let book = ledger.book, let id = notice.savedRecord,
-                            let event = book.eventRows.first(where: { $0.id == id && $0.metadata.state.isActive })
+                        if let id = notice.savedRecord,
+                            let event = ledger.book?.eventRows.first(where: {
+                                $0.id == id && $0.metadata.state.isActive
+                            })
                         {
-                            NativeRecordSavedRow(event: event, book: book)
+                            NativeRecordSavedRow(event: event)
                         } else {
                             Text.shell(LocalizedStringKey(message.key))
                         }
