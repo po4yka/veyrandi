@@ -6,6 +6,7 @@
     struct TransactionsPanesView: View {
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var bannerHeight: CGFloat = 0
         @State private var listScroll = LumenScroll()
 
@@ -48,9 +49,15 @@
         @ViewBuilder private var pane: some View {
             switch shell.recordPane(spaceID: ledger.spaceID.rawValue) {
             case let .record(spaceID, eventID):
+                let month = shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now)
+                let waiting =
+                    shell.openRecordID == nil
+                    && shell.transactions.waitsForFirstRecord(in: OverviewPresentation.month(containing: month))
                 NativeTransactionDetail(spaceID: spaceID, eventID: eventID)
                     .id(eventID)
                     .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
+                    .transformEnvironment(\.nativeBookWritable) { if waiting { $0 = false } }
+                    .lumenPending(waiting)
             case .amountsHidden:
                 message("Amounts are hidden", symbol: "eye.slash", identifier: "native.transactions.pane.hidden")
             case .noRecord:

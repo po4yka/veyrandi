@@ -15,25 +15,39 @@
         var spoken: String { percent.map { "\(amount.spoken), \($0)" } ?? amount.spoken }
     }
 
-    private struct LumenSpectrumFan: View, Animatable {
-        var vector: LumenSpectrumVector
-        let rest: LumenSpectrumVector
+    private struct LumenSpectrumOpening<Content: View>: View, Animatable {
+        var layout: LumenSpectrumLayout
+        let content: (LumenSpectrumLayout) -> Content
+
+        var animatableData: AnimatablePair<Double, Double> {
+            get { AnimatablePair(layout.opening, layout.viewportHeight ?? layout.height) }
+            set {
+                layout.opening = newValue.first
+                layout.viewportHeight = newValue.second
+            }
+        }
+
+        var body: some View {
+            content(layout)
+                .frame(height: layout.height)
+                .frame(height: layout.viewportHeight ?? layout.height)
+                .clipShape(Rectangle().inset(by: -LumenSpectrumLayout.margin))
+                .contentShape(.rect)
+        }
+    }
+
+    private struct LumenSpectrumFan: View {
         let layout: LumenSpectrumLayout
         let colors: [Color]
         let kit: LumenThreadPaint
         let state: LumenSpectrumState
         let focus: Int?
 
-        var animatableData: LumenSpectrumVector {
-            get { vector }
-            set { vector = newValue }
-        }
-
         var body: some View {
+            let vector = LumenSpectrumFigure.vector(layout: layout)
             let paint = LumenSpectrumPaint(
                 figure: LumenSpectrumFigure(layout: layout, vector: vector, colors: colors), kit: kit, state: state,
-                focus: focus,
-                settled: vector == rest)
+                focus: focus, settled: layout.opening == 1)
             ZStack {
                 Canvas { context, _ in paint.drawGlow(in: &context) }
                 Canvas { context, _ in paint.drawThreads(in: &context) }
@@ -80,8 +94,7 @@
         private var waiting: Bool { redaction.contains(.placeholder) }
 
         private var counts: [Int] {
-            if waiting, state == .shares { return LumenSpectrumShares.hidden(groups: parts.count) }
-            return switch state {
+            switch state {
             case .shares: LumenSpectrumShares.threads(parts.map(\.weight))
             case .hidden: textSize.isAccessibilitySize ? [] : LumenSpectrumShares.hidden(groups: parts.count)
             case .incomplete, .negative, .empty: []
@@ -106,7 +119,9 @@
         var body: some View {
             let layout = layout
             VStack(alignment: .leading, spacing: 12) {
-                if !(ranked && state == .shares) { fan(layout) }
+                if !(ranked && state == .shares) {
+                    fan(waiting && state == .shares ? layout.neutral : layout)
+                }
                 if ranked { list }
             }
             .frame(maxWidth: LumenSpectrumLayout.limit, alignment: .leading)
@@ -116,7 +131,6 @@
                 width = $0
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .animation(reduceMotion || waiting || state != .shares ? nil : Motion.settle(Motion.long), value: counts)
             .id(state)
             .nativeScrubHaptic(focus)
             .onChange(of: state) { pressed = nil }
@@ -124,23 +138,28 @@
         }
 
         private func fan(_ layout: LumenSpectrumLayout) -> some View {
-            let vector = LumenSpectrumFigure.vector(layout: layout)
-            return ZStack(alignment: .topLeading) {
-                LumenSpectrumFan(
-                    vector: vector, rest: vector, layout: layout, colors: parts.map(\.color), kit: kit,
-                    state: waiting ? .hidden : state, focus: waiting ? nil : focus
-                )
-                .animation(
-                    reduceMotion || waiting || state != .shares ? nil : Motion.settle(Motion.long), value: vector
-                )
-                .environment(\.layoutDirection, .leftToRight)
-                .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
-                .accessibilityHidden(true)
-                .contentShape(.rect)
-                .gesture(tap(layout).exclusively(before: scrub(layout)))
-                if !ranked { labels(layout) }
+            var start = layout
+            start.opening = waiting && !reduceMotion ? 0 : 1
+            return LumenSpectrumOpening(layout: start) { current in
+                ZStack(alignment: .topLeading) {
+                    LumenSpectrumFan(
+                        layout: current, colors: parts.map(\.color), kit: kit,
+                        state: waiting ? .hidden : state, focus: waiting ? nil : focus
+                    )
+                    .opacity(waiting ? 0.55 : 1)
+                    .animation(reduceMotion && !waiting ? Motion.fade : nil, value: waiting)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+                    .accessibilityHidden(true)
+                    .contentShape(.rect)
+                    .gesture(tap(current).exclusively(before: scrub(current)))
+                    if !ranked {
+                        labels(current).transaction { $0.animation = nil }
+                    }
+                }
             }
-            .frame(height: layout.height)
+            .animation(reduceMotion || waiting ? nil : Motion.settle(Motion.long), value: waiting)
+            .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: layout.height)
         }
 
         private func tap(_ layout: LumenSpectrumLayout) -> some Gesture {
@@ -158,7 +177,8 @@
                 .sequenced(before: DragGesture(minimumDistance: 0))
                 .updating($scrubbed) { value, key, _ in
                     guard state == .shares, !ranked, case .second(true, let drag?) = value,
-                        let group = layout.shown.first(where: { layout.band($0).contains(drag.location.y) })
+                        let group = layout.shown.first(where: { layout.band($0).contains(drag.location.y) }),
+                        layout.visibility(group) == 1
                     else { return }
                     key = parts[group].key
                 }
@@ -169,8 +189,12 @@
             return VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(parts.enumerated()), id: \.element.key) { index, part in
                     if index < heights.count, heights[index] > 0 {
+                        let visibility = layout.visibility(index)
                         label(part, index: index)
                             .frame(width: layout.text, height: heights[index], alignment: .leading)
+                            .opacity(visibility)
+                            .allowsHitTesting(visibility == 1)
+                            .accessibilityHidden(visibility < 1)
                     }
                 }
             }
@@ -187,7 +211,7 @@
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: part.name).font(.subheadline).lineLimit(1)
                         Text(verbatim: part.detail)
-                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk).lineLimit(1)
+                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk).fittedFigure()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .opacity(focus == nil || focus == index ? 1 : (contrast == .increased ? 0.45 : 0.4))
@@ -219,7 +243,12 @@
                             Text(verbatim: part.detail)
                                 .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             if state == .shares, total > 0 {
-                                LumenCategoryBar(fraction: part.weight / total, color: part.color)
+                                if waiting {
+                                    Capsule().fill(Lumen.secondaryInk.opacity(0.3))
+                                        .frame(height: LumenCategoryBar.height)
+                                } else {
+                                    LumenCategoryBar(fraction: part.weight / total, color: part.color)
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

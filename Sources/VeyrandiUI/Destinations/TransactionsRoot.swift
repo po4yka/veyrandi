@@ -143,11 +143,15 @@
             .task(id: resultsKey) {
                 guard let key = resultsKey, let book = ledger.book else {
                     memo = nil
-                    shell.transactions.firstRecord = nil
+                    shell.transactions.publishFirstRecord(nil)
+                    return
+                }
+                if let memo, memo.key == key {
+                    shell.transactions.publishFirstRecord(key.query.firstRecord(in: memo.results), for: key.query)
                     return
                 }
                 if pendingResults == nil || memo?.key.generation != key.generation {
-                    shell.transactions.firstRecord = nil
+                    shell.transactions.publishFirstRecord(nil)
                 }
                 if !key.query.text.isEmpty {
                     try? await Task.sleep(for: .milliseconds(150))
@@ -156,11 +160,13 @@
                     book: book, locale: key.locale, hidden: key.hidden, today: key.today,
                     lifeTime: key.lifeTime.map { .init(time: $0, refunds: ledger.lifeTimeRefunds) })
                 guard !Task.isCancelled, resultsKey == key else { return }
-                let continues = memo?.key.canBridge(to: key, saved: ledger.justSaved) == true
-                withAnimation(continues && !reduceMotion ? Motion.settle(Motion.short) : nil) {
+                let saved =
+                    ledger.justSaved && results?.days.isEmpty == false && memo?.key.query == key.query
+                    && memo?.key.canBridge(to: key, saved: true) == true
+                withAnimation(saved && !reduceMotion ? Motion.settle(Motion.short) : nil) {
                     memo = (key, results)
+                    shell.transactions.publishFirstRecord(key.query.firstRecord(in: results), for: key.query)
                 }
-                shell.transactions.firstRecord = key.query.firstRecord(in: results)
             }
             .task(id: dayLineKey) { await loadDayLine() }
             .onChange(of: ledger.book?.generation) { _, _ in

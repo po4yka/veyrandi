@@ -27,6 +27,27 @@ struct ShellIPadWorkspaceStateTests {
         #expect(state.path(for: .transactions).isEmpty)
     }
 
+    @Test("An automatic record waits for the effective query and returns immediately if a filter is undone")
+    func pendingRecord() throws {
+        let state = state()
+        let month = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
+        let scope = state.transactions.query.scoped(to: month, searching: false)
+        state.transactions.publishFirstRecord(.init(newest), for: scope)
+        #expect(!state.transactions.waitsForFirstRecord(in: month))
+        state.transactions.query.day = month.start
+        #expect(state.transactions.waitsForFirstRecord(in: month))
+        state.transactions.query.day = nil
+        #expect(!state.transactions.waitsForFirstRecord(in: month))
+        state.transactions.isSearchPresented = true
+        #expect(state.transactions.waitsForFirstRecord(in: month))
+        state.transactions.publishFirstRecord(.init(chosen), for: state.transactions.query)
+        #expect(!state.transactions.waitsForFirstRecord(in: month))
+        #expect(state.shownRecordID == chosen)
+        state.transactions.publishFirstRecord(nil)
+        #expect(state.recordPane(spaceID: space) == .noRecord)
+    }
+
     @Test("A list with no record, and Select mode, ask for a record")
     func noRecord() {
         let state = state()

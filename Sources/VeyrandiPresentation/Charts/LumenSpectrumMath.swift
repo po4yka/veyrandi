@@ -110,7 +110,7 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
     static let head = 3.6
     static let depth = 12.0
     static let lean = 0.268
-    static let margin = 8.0
+    package static let margin = 8.0
     static let peel = 8.0
     static let shoulder = 0.3
     static let gap = 14.0
@@ -119,6 +119,8 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
     static let cycle = 6.4
     static let travel = 0.8
 
+    package var opening = 1.0
+    package var viewportHeight: Double?
     let counts: [Int]
     public let width: Double
     let row: Double
@@ -127,6 +129,10 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
         self.counts = counts
         self.width = width
         self.row = row
+    }
+
+    package var neutral: Self {
+        Self(counts: LumenSpectrumShares.hidden(groups: counts.count), width: width, row: row)
     }
 
     var bundle: Double { Double(LumenSpectrumShares.count) * Self.pitch }
@@ -181,6 +187,14 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
         return start...(start + heights[group])
     }
 
+    package func visibility(_ group: Int) -> Double {
+        guard let viewportHeight, viewportHeight < height else { return 1 }
+        let band = band(group)
+        let inset = (height - viewportHeight) / 2
+        let clearance = min(band.lowerBound, height - band.upperBound) - inset
+        return Self.ramp(1 + clearance / Self.margin)
+    }
+
     func target(_ group: Int) -> Double {
         let band = band(group)
         return (band.lowerBound + band.upperBound) / 2
@@ -195,7 +209,10 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
     func start(_ group: Int) -> Double {
         let rise = rise(group)
         let rank = shown.filter { (self.rise($0) < 0) == (rise < 0) && abs(self.rise($0)) > abs(rise) }.count
-        return entry + reach + 2 + Self.peel * Double(rank)
+        let rest = entry + reach + 2 + Self.peel * Double(rank)
+        let spare = finish - Self.head / 2 - rest - abs(rise) * Self.slope(0.5)
+        let travel = min(2 * Self.peel, max(0, spare) / 2)
+        return rest + (1 - opening) * travel
     }
 
     func lean(_ group: Int, at part: Double) -> Double {
@@ -208,6 +225,7 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
         let lean = lean(group, at: part)
         let norm = (1 + lean * lean).squareRoot()
         let offset = (Double(thread - first(group)) - Double(counts[group] - 1) / 2) * Self.pitch
+        if part == 1 { return CGPoint(x: finish - Self.head / 2, y: target(group) + offset) }
         return CGPoint(
             x: start + (finish - Self.head / 2 - start) * part - offset * lean / norm,
             y: center(group) + rise(group) * Self.ease(part) + offset / norm)
@@ -227,10 +245,10 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
     public func group(at point: CGPoint) -> Int? {
         let shown = shown
         if point.x >= finish - Self.head {
-            return shown.first { band($0).contains(point.y) }
+            return shown.first { band($0).contains(point.y) && visibility($0) == 1 }
         }
         guard let near = shown.min(by: { away($0, from: point) < away($1, from: point) }),
-            away(near, from: point) <= Self.touch
+            visibility(near) == 1, away(near, from: point) <= Self.touch
         else { return nil }
         return near
     }

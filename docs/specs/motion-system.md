@@ -5,6 +5,8 @@ paths:
   - Sources/VeyrandiUI/DesignSystem/LumenSurface.swift
   - Sources/VeyrandiUI/DesignSystem/LumenReserveMark.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift
+  - Sources/VeyrandiPresentation/Charts/LumenSpectrumMath.swift
+  - Sources/VeyrandiPresentation/Charts/LumenSpectrumPaint.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewCashFlow.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetLeadCard.swift
@@ -13,6 +15,8 @@ paths:
   - Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot.swift
+  - Sources/VeyrandiUI/Navigation/TransactionsPresentation.swift
+  - Sources/VeyrandiUI/Shell/TransactionsPanesView.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
   - Sources/VeyrandiUI/Shaders
@@ -65,6 +69,9 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** compatible rows keep their identity while the new result loads and placeholders accept no actions
 - **AND** a day filter keeps its old position and dated rows of the same revision until the filter and rows change together, with the summary masked and actions disabled while waiting
 - **AND** no message about an empty result appears until the current query returns
+- **AND** when the result arrives, rows from another query cannot reappear as the placeholders disappear
+- **AND** an automatic detail in the iPad pane hides its values and accepts no actions until its query matches the list
+- **AND** returning to the previous query restores the matching detail and an explicit record choice stays open
 - **AND** only the current result is available for export
 - **AND** a change to another book or to hidden amounts discards the previous layout
 
@@ -86,7 +93,13 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 
 - **WHEN** a new period needs a calculation with the same book, day, currency, rates and history choice
 - **THEN** the lead keeps a disabled placeholder with neutral threads of equal weight and the previous report is unavailable for actions
+- **AND** the ranked list shows neutral bars of equal length while it waits
 - **AND** the latest valid result updates the spectrum and a late result cannot replace it
+- **AND** the fan and its tap targets use the same geometry in each frame and each thread ends inside its label row
+- **AND** a change in the number of groups moves the fan and the content below it continuously unless Reduce Motion is on
+- **AND** a new edge row reveals its threads, name and amount together before it accepts taps or gains accessibility focus
+- **AND** in each fan label the amount and percentage fit on the same line without truncation
+- **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
 
 ### Requirement: Native shader effects
