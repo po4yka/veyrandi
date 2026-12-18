@@ -941,6 +941,7 @@ The chosen month and the Transactions query, filters, search presentation, and r
 ### Requirement: One chosen month
 
 Overview, Transactions, and Analytics SHALL show one chosen month. A month that the person chooses in the period row of one of these roots, a month from a system surface link, and the month of a day opened from the calendar SHALL be the month of the other two. A week or a year range in Analytics SHALL keep its own period; when Analytics returns to the month range, it SHALL show the chosen month. With no choice, the chosen month SHALL be the month of today, or of the example reference day in example mode. When the clock passes into a new month while the roots show the month of the earlier clock, the roots SHALL follow the clock.
+Planning and Capital SHALL not take the chosen month: they SHALL keep today and show no month.
 
 #### Scenario: Choose November on Overview
 
@@ -951,6 +952,11 @@ Overview, Transactions, and Analytics SHALL show one chosen month. A month that 
 
 - **WHEN** the person chooses October in the period row of Analytics and opens Overview
 - **THEN** Overview shows October
+
+#### Scenario: Planning and Capital keep today
+
+- **WHEN** the person chooses November on Overview and opens Planning and Capital
+- **THEN** Planning and Capital show today and no month
 
 ### Requirement: Transactions month
 
