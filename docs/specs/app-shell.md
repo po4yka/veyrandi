@@ -1936,6 +1936,11 @@ save with more captured records to review, SHALL keep the Saved page.
 - **WHEN** a book has several accounts and no record
 - **THEN** the form asks for the account, and Save says why it is not available
 
+#### Scenario: An amount that is not valid
+
+- **WHEN** the amount field has text that is not a valid amount
+- **THEN** the amount field shows its own error, and Save shows no second reason
+
 #### Scenario: Undo a new record
 
 - **WHEN** the person saves an expense and taps Undo in the notice

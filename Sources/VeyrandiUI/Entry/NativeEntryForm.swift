@@ -315,7 +315,7 @@
             if draft.source == nil { return "Choose an account to save." }
             if draft.kind == .transfer, draft.destination == nil { return "Choose where the money goes to save." }
             if entry.categoryNeedsReview { return "Check the category to save." }
-            if parsedAmounts == nil { return "Enter an amount to save." }
+            if parsedAmounts == nil, draft.amountText.isEmpty { return "Enter an amount to save." }
             return nil
         }
 
