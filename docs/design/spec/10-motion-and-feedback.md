@@ -175,6 +175,42 @@ once and tunes them on the device.
 | Select curve | spring, bounce 0.1 over Medium | A selection indicator only; the small bounce above |
 | Menu start scale | 0.92 | The scale a menu grows from |
 
+## Continuous motion
+
+Use this rule in all five roots and their shared components. Keep system navigation,
+sheets and controls. Give each custom transition one cause and one visible anchor.
+For example, the list moves under the week in Planning → Upcoming. The opening
+closes before the week contracts. The first payment stays in the list throughout.
+
+1. **Follow the input.** Derive one progress value from the current distance in
+   the local viewport. Give each property its own interval. Use `Motion.phase`
+   for a smooth start and stop. Keep the measured curve of a specific shape
+   where it exists. During a drag, do no work on a timer and add no spring.
+2. **Keep the object.** Preserve the identity of a row, chart or figure. Move
+   the existing shape and change its scale before detail fades. A tap can
+   start a settle. A second tap changes the destination from the visible
+   position. Scope the animation to the object that changed.
+3. **Keep the data true.** Update the readout and its accessible value together.
+   During a new calculation, use a disabled placeholder for the previous
+   layout only in a compatible scope. Do not expose old values to actions,
+   export or VoiceOver. Discard a late response. A change of book or amount
+   visibility takes effect at once. A visual completion never commits a payment.
+4. **Check the return.** Test both directions, a reversal during travel,
+   cancellation and Reduce Motion. Check each iteration frame by frame on
+   a dedicated iPhone Simulator and a dedicated iPad Simulator. Compare the
+   same distance in each direction, including the first and last frame.
+   [Motion review](../../../.agents/skills/ios-motion-review/references/review-method.md)
+   defines the evidence. Keep the [Lumen values](../overview-visual-foundation.md#motion)
+   in the foundation.
+
+| Screen | What stays in place | What changes |
+| --- | --- | --- |
+| Overview | Period, figure and mode picker | The plot crossfades while its frame settles. Cards enter with the scroll. |
+| Transactions | Day line, record identities and the open pane | Apply the new list in one update after a filter, a save or an undo. |
+| Planning | Week and dated payments, budget track, goal target | Follow the scroll or the selected day. Play the goal finish only for a confirmed crossing. |
+| Capital | Identity of each snapshot and the current readout | Interpolate the range and the scale together. Keep the zero of the chart meaningful. |
+| Analytics | Report layout and category identities | Reshape the spectrum for the new period. Clear a press when it ends or the category leaves. |
+
 ## Checks
 
 [Rules and their checks](../../rules.md) maps the rules of this document to these checks:

@@ -12,6 +12,51 @@ final class NativeCapitalHemTests: XCTestCase {
             .debt("Car loan", principal: "1200")
     }
 
+    func testHistoryReversesFromTheDisplayedFrame() throws {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-motion"])
+        selectShellRoot(.capital, in: app)
+        let range = app.segmentedControls["native.chart.netWorthHistory.range"]
+        lifeReveal(range, in: app)
+        XCTAssertTrue(range.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(range.buttons["All"].isSelected)
+        let readout = app.shellElement("native.chart.netWorthHistory.readout")
+        let initial = readout.label
+        range.buttons["3 months"].tap()
+        let trace = app.shellElement("native.test.hem")
+        XCTAssertTrue(trace.waitForExistence(timeout: shellTimeout))
+        let frames = try XCTUnwrap(trace.value as? String).split(separator: "|").map { sample in
+            sample.split(separator: ",").compactMap { Double($0) }
+        }
+        guard frames.count >= 4, frames.allSatisfy({ $0.count == 3 }) else {
+            return XCTFail("Incomplete range trace: \(frames)")
+        }
+        let start = frames[0], turn = frames[1]
+        XCTAssertEqual(start[0], 0)
+        XCTAssertGreaterThan(turn[0], 0)
+        XCTAssertLessThan(turn[0], 1)
+        XCTAssertLessThan(turn[1], start[1])
+        XCTAssertEqual(frames[2][0], turn[0], accuracy: 0.000001)
+        XCTAssertTrue(frames.dropFirst(2).contains { $0[0] > 0 && $0[0] < turn[0] })
+        XCTAssertEqual(frames.last?.first, 0)
+        var previous = turn[0]
+        var returning = false
+        for frame in frames.dropFirst(2) {
+            if frame[0] < previous { returning = true }
+            if returning { XCTAssertLessThanOrEqual(frame[0], previous) }
+            XCTAssertGreaterThanOrEqual(frame[0], 0)
+            XCTAssertLessThan(frame[0], 1)
+            for axis in 1...2 {
+                let expected = start[axis] + (turn[axis] - start[axis]) * frame[0] / turn[0]
+                XCTAssertEqual(frame[axis], expected, accuracy: 0.5)
+            }
+            previous = frame[0]
+        }
+        XCTAssertTrue(returning)
+        XCTAssertEqual(readout.label, initial)
+        XCTAssertTrue(range.buttons["All"].isSelected)
+    }
+
     func testTheHistoryShowsItsChangeWhenOneExists() {
         let app = launchPreparedShell(book, ShellLaunch.english)
         selectShellRoot(.capital, in: app)
@@ -37,16 +82,8 @@ final class NativeCapitalHemTests: XCTestCase {
         let plot = app.shellElement("native.chart.netWorthHistory.plot")
         lifeReveal(plot, in: app)
         XCTAssertTrue(plot.waitForExistence(timeout: shellTimeout), "The hem shows on \(place).")
-        let window = app.windows.firstMatch
-        let screen = window.frame
-        let gutter = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: screen.height / 2))
-        for _ in 0..<6 {
-            let excess = plot.frame.midY - screen.minY - screen.height * 0.45
-            guard abs(excess) > 24 else { break }
-            gutter.press(
-                forDuration: 0.1, thenDragTo: gutter.withOffset(CGVector(dx: 0, dy: -max(min(excess, 300), -300))),
-                withVelocity: .slow, thenHoldForDuration: 0.1)
-        }
+        centerChart(plot, in: app)
+        let screen = app.windows.firstMatch.frame
         let before = plot.frame
         XCTAssertTrue(
             (screen.height * 0.3...screen.height * 0.6).contains(before.midY - screen.minY),

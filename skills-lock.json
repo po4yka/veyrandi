@@ -32,8 +32,8 @@
     },
     "ios-motion-design": {
       "files_sha256": {
-        "SKILL.md": "eb953633b926b39e5ac94b30af6382b8ba32d05da9985afc0bd67ba4bf64e906",
-        "references/native-crosswalk.md": "407189b4416e766aee2cd2642dcf9248a42bd54b9354712da21445f2007502d2",
+        "SKILL.md": "13a0d8c00bf09d2a8a28919f235f0123ed18da61f8664a580ffc0da9bb467f8d",
+        "references/native-crosswalk.md": "8979154467c212a8f669dd7dd4db8ceea8c1bc3e284daafb2668d8049bd2f495",
         "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f",
         "scripts/motion_frames.swift": "4e77d9d034fc8295a6d3e03c49d0f2b7e3881c9d09fbfea2293bc7ccf6212201"
       },
@@ -42,19 +42,20 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "3bff7556ee33bb94e11c331e12e3062c1d5512c73c41796550578f85fd94909a"
+      "tree_sha256": "a0677038dbb09604e29790aec08f66a6811659401ed1dc949876d9a04d85d93c"
     },
     "ios-motion-review": {
       "files_sha256": {
-        "SKILL.md": "2a0f324ad1a3817b3157d9de27595106fe9303bb959d9629d9cd54fe581a2faa",
-        "references/review-method.md": "79feb9515346486f9ab81949e463996d4d6665f7f5b9fc6e7f6e5e3142b25123"
+        "SKILL.md": "db249a6418911bf3beca2927bdd3c842c02fe815c164b44c0ee4f84e86bd2cc7",
+        "references/review-method.md": "597fba824a0610ca33db3f56b7aa4757c09a1c61fc47e00f274590d41883b743",
+        "scripts/review_frames.py": "997b7da0294c57262b032e0fa2a3e5f81dbd6b4d7118952573404eb40347bdb7"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "2a34d7a40123b9846d91629aaa5c1b714bd42ff3cf2305b4fa89dcb4696c656d"
+      "tree_sha256": "f562325ba21f9e051465f8f253b1bef8f775fa74aca3316730b88239fefa2247"
     },
     "ios-privacy": {
       "files_sha256": {

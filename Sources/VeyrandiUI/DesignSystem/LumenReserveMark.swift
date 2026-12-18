@@ -36,6 +36,7 @@
         @Environment(\.layoutDirection) private var direction
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenReserveStill) private var still
         @State private var covered = false
         @State private var held = false
@@ -86,7 +87,10 @@
                 if !Task.isCancelled { held = false }
             }
             .mask { LumenReserveCut(cut: cut, days: look.reserve.days, plain: look.paint.plain) }
-            .overlay { LumenReserveDot(look: look, cut: cut) }
+            .overlay {
+                LumenReserveDot(look: look, cut: cut)
+                    .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: cut == nil)
+            }
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
         }
     }

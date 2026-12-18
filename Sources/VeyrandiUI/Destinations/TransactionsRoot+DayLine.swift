@@ -19,8 +19,12 @@
 
         @ViewBuilder var dayLineRow: some View {
             @Bindable var shell = shell
-            if let dayLine, dayLine.key == dayLineKey, let line = dayLine.line, let book = ledger.book {
+            if let dayLine, let key = dayLineKey, dayLine.key.canBridge(to: key, saved: ledger.justSaved),
+                let line = dayLine.line, let book = ledger.book
+            {
                 NativeTransactionDayLineRow(data: line, query: $shell.transactions.query, book: book, today: today)
+                    .environment(\.amountsHidden, hidden || dayLine.key != key)
+                    .lumenPending(dayLine.key != key)
                     .lumenOpenRows()
             }
         }

@@ -85,7 +85,7 @@ struct MacCapture: View {
             Button("Discard", role: .destructive) { close() }
             Button("Keep editing", role: .cancel) {}
         }
-        .task { if let url = start.file { await open(url) } }
+        .task { if let url = start.file { await openDropped(url) } }
         .onDisappear { session?.cancel() }
         .onChange(of: safe) { if !safe { session?.cancel() } }
     }
@@ -227,6 +227,11 @@ struct MacCapture: View {
 }
 
 extension MacCapture {
+    private func openDropped(_ url: URL) async {
+        await open(url)
+        if file != nil, failure == nil { analyze() }
+    }
+
     static func message(_ error: NativeCaptureSession.Failure) -> LocalizedStringKey {
         switch error {
         case .documentTooLong, .capture(.tooLong): "The document is too long. Choose a shorter one."
