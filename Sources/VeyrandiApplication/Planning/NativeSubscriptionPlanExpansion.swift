@@ -8,6 +8,7 @@ struct NativeSubscriptionExpansion {
     let gaps: [NativeSubscriptionPlanGap]
     let priceChanges: [NativeSubscriptionPriceChange]
     let end: FinancialDate
+    let cancelled: Bool
 
     init(plan: SubscriptionPlan, window: FinancialDateRange) throws {
         let prices = plan.terms.filter { $0.metadata.state.hasFinancialEffect }
@@ -22,6 +23,7 @@ struct NativeSubscriptionExpansion {
         gaps = resolved.gaps
         priceChanges = Self.changes(prices, within: scope)
         self.end = end
+        cancelled = plan.subscription.profile.cancellation != nil
     }
 
     func total(in currency: Currency) throws -> Money {

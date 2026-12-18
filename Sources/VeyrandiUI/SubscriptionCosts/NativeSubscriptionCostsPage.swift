@@ -238,7 +238,7 @@
                     .accessibilityIdentifier("native.chart.subscriptionPlan.total")
                     Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     if let end = plan.endsOn {
-                        Text(verbatim: text.planEnds(end))
+                        Text(verbatim: text.planEnds(end, cancelled: plan.cancelled))
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
