@@ -82,6 +82,9 @@ struct SwiftDataLifeBookStoreTests {
                 .init(name: "Lamp", kind: .purchase, wishlist: .postponed, createdAt: instant, updatedAt: instant),
                 .init(name: "Chair", kind: .purchase, wishlist: .removed, createdAt: instant, updatedAt: instant),
                 .init(
+                    name: "Desk", kind: .purchase, status: .active, wishlist: .boughtWithoutRecord, createdAt: instant,
+                    updatedAt: instant),
+                .init(
                     name: "Move", kind: .relocation, status: .cancelled, archived: true, createdAt: instant,
                     updatedAt: instant),
             ],

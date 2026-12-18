@@ -50,7 +50,7 @@ public enum NativePurchasePlans {
                 let others = book.plans.filter { $0.id != plan.id }
                 (plan, command) = try confirm(event, plan: plan, others: others, read: read, context: context)
             } else {
-                plan.wishlist = .wanted
+                plan.wishlist = .boughtWithoutRecord
             }
         }
         try NativePlanRules.validate(plan)
