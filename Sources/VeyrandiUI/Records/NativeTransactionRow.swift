@@ -89,6 +89,9 @@
 
         private func detail(_ names: NativeTransactionRowNames) -> String? {
             var parts = showsAccount ? names.details : names.details.filter { $0 != names.account }
+            if names.title != nil, event.components.contains(where: { $0.purpose == .refund }) {
+                parts.insert(Localizer(locale: locale)("Refund"), at: 0)
+            }
             if showsDate, let date = NativeFinancialDay.display(event.dates.financialDate) {
                 parts.append(date.formatted(.dateTime.year().month().day().locale(locale)))
             }
@@ -177,18 +180,23 @@
                 event.content.classifications.compactMap { split in
                     split.category.flatMap { reference in catalog.categories.first { $0.id == reference.id }?.name }
                 }
-            ).joined(separator: ", ")
+            ).joined(separator: " + ")
+            let outgoing =
+                event.movements.contains { $0.amount.isNegative }
+                && event.movements.contains { !$0.amount.isNegative && !$0.amount.isZero }
+            let ordered =
+                outgoing ? event.movements.sorted { $0.amount.isNegative && !$1.amount.isNegative } : event.movements
             let account = Self.distinct(
-                event.movements.compactMap { movement in
+                ordered.compactMap { movement in
                     book.units.first { $0.id == movement.accountUnit.id }.flatMap { unit in
                         book.accounts.first { $0.id == unit.account.id }?.name
                     }
                 }
-            ).joined(separator: ", ")
+            ).joined(separator: outgoing ? " → " : ", ")
             let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
             title = shown.map { NativeNameMask.name($0, hidden: hidden) }
             self.account = account.isEmpty ? nil : NativeNameMask.name(account, hidden: hidden)
-            details = [category, account].filter { !$0.isEmpty && $0 != shown }.map {
+            details = [payee ?? "", category, account].filter { !$0.isEmpty && $0 != shown }.map {
                 NativeNameMask.name($0, hidden: hidden)
             }
         }

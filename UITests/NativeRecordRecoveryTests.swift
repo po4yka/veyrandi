@@ -16,9 +16,6 @@ final class NativeRecordRecoveryTests: XCTestCase {
         XCTAssertTrue(trash.waitForExistence(timeout: shellTimeout))
         guard trash.exists else { return }
         trash.tap()
-        let confirmTrash = app.buttons["native.records.confirm"]
-        XCTAssertTrue(confirmTrash.waitForExistence(timeout: shellTimeout))
-        confirmTrash.tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(row.exists)
         app.terminate()

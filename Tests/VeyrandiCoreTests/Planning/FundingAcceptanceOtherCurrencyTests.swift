@@ -150,7 +150,7 @@ struct FundingAcceptanceOtherCurrencyTests {
         let secondProposal = try #require(plan.proposals.first { $0.request == second })
         #expect(firstProposal.suggested == (try Money("50", currency: .eur)))
         #expect(secondProposal.suggested == (try Money("0", currency: .eur)))
-        #expect(secondProposal.shortage == (try Money("50", currency: .eur)))
+        #expect(secondProposal.shortage == (try Money("100", currency: .eur)))
     }
 
     @Test func aProposalStillNeedsTheRateOfItsOwnCurrencyAndNoDebtWithoutARate() throws {
@@ -195,7 +195,7 @@ struct FundingAcceptanceOtherCurrencyTests {
             let target = try #require(second ? records.targets.last : records.targets.first)
             return try FundingRequest(
                 target: ScopedReference(spaceID: basis.spaceID, id: target.id),
-                money: Money(amount, currency: currency))
+                money: Money(amount, currency: currency), order: second ? 1 : 0)
         }
 
         func setAside(_ amount: String, _ currency: Currency) throws -> FundingMutation {

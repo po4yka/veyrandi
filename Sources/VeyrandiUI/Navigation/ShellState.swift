@@ -1,6 +1,7 @@
 public import CoreGraphics
 public import Foundation
 public import Observation
+import VeyrandiApplication
 public import VeyrandiCore
 
 public enum ShellSheet: String, Identifiable, Hashable, Sendable {
@@ -45,11 +46,24 @@ public final class ShellState {
     public private(set) var now: Date
 
     public func setClock(_ date: Date) {
-        let followed = Calendar.current.isDate(overviewMonth, equalTo: now, toGranularity: .month)
+        if let selectedMonth, Calendar.current.isDate(selectedMonth, equalTo: now, toGranularity: .month) {
+            self.selectedMonth = nil
+        }
         now = date
-        if followed { overviewMonth = date }
     }
-    public var overviewMonth: Date
+    public private(set) var selectedMonth: Date?
+
+    public func month(reference: Date?) -> Date { selectedMonth ?? reference ?? now }
+
+    public func selectMonth(_ date: Date) {
+        selectedMonth = date
+        transactions.clearDays()
+    }
+
+    public func followCurrentMonth() {
+        selectedMonth = nil
+        transactions.clearDays()
+    }
     public var transactions: TransactionsPresentation
     public private(set) var amountsHidden: Bool
     public var lifeTimeUnit = false {
@@ -106,7 +120,6 @@ public final class ShellState {
         self.amountsHidden = amountsHidden
         self.originalSpace = space
         self.now = now
-        self.overviewMonth = now
         self.transactions = TransactionsPresentation()
     }
 
@@ -135,6 +148,7 @@ public final class ShellState {
     }
 
     public func showRecords(on day: FinancialDate) {
+        selectedMonth = NativeStoryMonth(containing: day).displayDate(in: .current)
         transactions.selectDay(day)
         selection = .transactions
         setPath([], for: .transactions)

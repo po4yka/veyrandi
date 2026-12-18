@@ -179,7 +179,9 @@
 
         func date(_ day: FinancialDate) -> String {
             guard let date = NativeFinancialDay.display(day) else { return localizer("Unavailable") }
-            return date.formatted(.dateTime.locale(locale).weekday(.wide).day().month(.wide))
+            return date.formatted(
+                Date.FormatStyle(locale: locale, capitalizationContext: .beginningOfSentence).weekday(.wide).day()
+                    .month(.wide))
         }
 
         func shortDate(_ day: FinancialDate) -> String {

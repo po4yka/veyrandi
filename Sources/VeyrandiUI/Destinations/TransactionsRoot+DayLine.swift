@@ -19,7 +19,7 @@
 
         @ViewBuilder var dayLineRow: some View {
             @Bindable var shell = shell
-            if let dayLine, let key = dayLineKey, dayLine.key.canBridge(to: key, saved: ledger.justSaved),
+            if let dayLine, let key = dayLineKey, dayLine.key.canBridge(to: key),
                 let line = dayLine.line, let book = ledger.book
             {
                 NativeTransactionDayLineRow(data: line, query: $shell.transactions.query, book: book, today: today)

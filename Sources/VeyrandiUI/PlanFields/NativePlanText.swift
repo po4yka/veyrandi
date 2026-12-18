@@ -85,6 +85,7 @@
             case .postponed: "Postponed"
             case .removed: "Removed"
             case .bought: "Bought"
+            case .boughtWithoutRecord: "Bought, no record yet"
             }
         }
 

@@ -10,6 +10,7 @@ public enum NativeWishlistState: Hashable, Sendable {
     case postponed
     case removed
     case bought(event: EntityID<LedgerEvent>)
+    case boughtWithoutRecord
 }
 
 public struct NativePlan: Hashable, Sendable, Identifiable {

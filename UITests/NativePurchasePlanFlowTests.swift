@@ -55,6 +55,49 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeRetain("Plan with a purchase decision", in: app)
     }
 
+    func testBoughtWithoutARecordShowsOnTheRowAndARecordAddedLaterLinksIt() async {
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let chooser = app.collectionViews["native.entry.chooser"]
+        let check = app.buttons["native.entry.checkPurchase"]
+        for _ in 0..<6 { guard !check.isHittable else { break }; chooser.swipeUp() }
+        lifeTap(check, in: app, inSheet: true)
+        await fillCheck(name: "Desk", price: "30", in: app)
+        let buy = app.buttons["Buy now"]
+        nudge(to: buy, in: app)
+        lifeTap(buy, in: app, inSheet: true)
+        let decide = app.navigationBars["Decide"]
+        XCTAssertTrue(decide.waitForExistence(timeout: shellTimeout))
+        lifeTap(decide.buttons["Done"], in: app, inSheet: true)
+        XCTAssertTrue(decide.waitForNonExistence(timeout: shellTimeout))
+        let close = app.buttons["shell.sheet.close"]
+        if close.waitForExistence(timeout: 2) { close.tap() }
+
+        selectShellRoot(.planning, in: app)
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let row = lifeRow("native.plans.row.", containing: "Desk", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Bought, no record yet"), "The row says that the record is not added.")
+        lifeRetain("Plans with a purchase bought without a record", in: app)
+        lifeTap(row, in: app)
+        let add = app.buttons["native.plan.decision.addRecord"]
+        lifeReveal(add, in: app)
+        lifeTap(add, in: app)
+        XCTAssertTrue(app.navigationBars["Decide"].waitForExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.purchases.decide.addNew"], in: app, inSheet: true)
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
+        XCTAssertTrue(
+            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
+            "Saving the record links it to the purchase.")
+        XCTAssertFalse(add.waitForExistence(timeout: 2), "A linked purchase asks for no record.")
+    }
+
     func testAWaitingPurchaseIsADraftThatThePlansTotalNamesButDoesNotCount() async {
         let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
         let app = launchPreparedShell(book, ShellLaunch.english)

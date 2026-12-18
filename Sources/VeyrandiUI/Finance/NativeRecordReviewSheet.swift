@@ -8,6 +8,37 @@
         case restore(ScopedReference<TrashGroup>)
     }
 
+    @MainActor enum NativeRecordTrash {
+        static func atOnce(
+            _ record: ScopedReference<LedgerEvent>, at instant: Date, ledger: NativeLedgerSession,
+            undo: NativeRecordUndoNotice?
+        ) async -> Bool {
+            guard !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead else { return false }
+            let command: LedgerCommand
+            do {
+                command = try NativeRecordActions.trash(
+                    [record], book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
+            } catch {
+                return false
+            }
+            guard trashed(by: command) == [record.id] else { return false }
+            guard await ledger.commit(command, expectedBasis: read.basis, at: instant) else {
+                if ledger.failure != .unknownOutcome {
+                    await ledger.releaseUnsaved(command, expectedBasis: read.basis)
+                }
+                return false
+            }
+            undo?.postTrash([record.id], ledger: ledger)
+            return true
+        }
+
+        static func trashed(by command: LedgerCommand) -> Set<EntityID<LedgerEvent>> {
+            command.operations.reduce(into: Set<EntityID<LedgerEvent>>()) { result, operation in
+                if case .trashEvents(let values, _) = operation { result.formUnion(values) }
+            }
+        }
+    }
+
     struct NativeRecordReviewSheet: View {
         let action: NativeRecordReviewAction
         let onAccepted: () -> Void
@@ -30,6 +61,11 @@
             let snapshots: [CapitalSnapshot]
         }
 
+        private var single: Bool {
+            if case .trash(let records) = action { return records.count == 1 }
+            return false
+        }
+
         private var restoring: Bool {
             if case .restore = action {
                 return true
@@ -41,10 +77,13 @@
             NavigationStack {
                 LumenList {
                     Section {
-                        Text.shell(
-                            restoring
-                                ? "Restore every record and its linked movements in this group."
-                                : "Move the selected records and all their linked movements to Trash.")
+                        if restoring {
+                            Text.shell("Restore every record and its linked movements in this group.")
+                        } else if single {
+                            Text.shell("Move this record and all its linked movements to Trash.")
+                        } else {
+                            Text.shell("Move the selected records and all their linked movements to Trash.")
+                        }
                     }
                     reviewedRecords
                     if linkRefused {
@@ -151,9 +190,7 @@
                 let snapshots: [CapitalSnapshot]
                 switch action {
                 case .trash:
-                    let ids = command.operations.reduce(into: Set<EntityID<LedgerEvent>>()) { result, operation in
-                        if case .trashEvents(let values, _) = operation { result.formUnion(values) }
-                    }
+                    let ids = NativeRecordTrash.trashed(by: command)
                     snapshots = []
                     records = book.events.filter { ids.contains($0.id) }
                 case .restore(let group):
