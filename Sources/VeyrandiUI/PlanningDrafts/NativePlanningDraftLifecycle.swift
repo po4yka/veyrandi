@@ -39,7 +39,7 @@
                         if await recovery?.pause() == true { paused() }
                     }
                 } label: {
-                    Text.shell("Pause")
+                    Text.shell("Pause draft")
                 }
                 .disabled(busy || recovery?.draft == nil)
                 .accessibilityIdentifier("native.planning.pause")

@@ -13,7 +13,7 @@
         }
 
         nonisolated static func masked(_ text: String) -> String {
-            String(text.map { $0.isNumber ? "•" : $0 })
+            NativeNameMask.masked(text)
         }
     }
 #endif

@@ -157,7 +157,6 @@
                     }
                     .accessibilityIdentifier("native.books.transfer")
                 }
-                NativeDataRestoreLink()
                 NativeDataDeletionPendingCopies()
                 if let value = session.value {
                     let labels = NativeLocalBookLabels(validating: value.books)
@@ -182,7 +181,7 @@
                 if session.failed { Text.shell("Local spaces could not be opened. Your records are kept.") }
                 if let review = session.review { selection(review) }
             }
-            .navigationTitle(Text.shell("On this device"))
+            .navigationTitle(Text.shell("Spaces on this device"))
             .task { await session.load() }
             .task { await deletion?.load() }
         }

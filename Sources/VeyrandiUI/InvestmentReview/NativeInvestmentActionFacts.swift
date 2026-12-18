@@ -55,7 +55,7 @@
                         LabeledContent {
                             amount(balance(movement.accountUnit.id))
                         } label: {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account(movement) ?? "")
+                            Text(verbatim: NativeNameMask.name(account(movement) ?? "", hidden: hidden))
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("native.investment.action.review.balance")

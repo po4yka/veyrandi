@@ -11,7 +11,7 @@
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func name(_ value: String) -> String {
-            hidden ? localizer("Repeating payment") : value
+            NativeNameMask.name(value, hidden: hidden)
         }
 
         func date(_ day: FinancialDate) -> String {

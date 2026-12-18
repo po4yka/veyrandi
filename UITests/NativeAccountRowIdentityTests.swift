@@ -14,8 +14,8 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         XCTAssertEqual(rows.count, 2)
         let secondIdentity = originalSecond.identifier
         await setHidden(true, in: app)
-        let first = rows.matching(NSPredicate(format: "label CONTAINS %@", "Account 1 · EUR")).firstMatch
-        let second = rows.matching(NSPredicate(format: "label CONTAINS %@", "Account 2 · EUR")).firstMatch
+        let first = rows.matching(NSPredicate(format: "label CONTAINS %@", "Salary•••more · EUR")).firstMatch
+        let second = rows.matching(NSPredicate(format: "label CONTAINS %@", "Refund•••less · EUR")).firstMatch
         revealNativeOverview(first, in: app)
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
         revealNativeOverview(second, in: app)
@@ -24,7 +24,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         XCTAssertFalse(first.label.contains("Salary500more")); XCTAssertFalse(second.label.contains("Refund100less"))
         revealNativeOverview(second, in: app)
         XCTAssertTrue(second.isHittable); guard second.isHittable else { return }; second.tap()
-        let title = app.navigationBars["Account 2 · EUR"]
+        let title = app.navigationBars["Refund•••less · EUR"]
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.account.detail").exists)
         XCTAssertFalse(app.staticTexts["Refund100less"].exists)

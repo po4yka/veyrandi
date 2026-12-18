@@ -81,4 +81,41 @@ struct NativeCashBudgetStandingTests {
         }
         #expect(money(left) == (try Money("0", currency: .eur)))
     }
+
+    @Test func moneyInOtherCurrenciesShowsItsValueAndRateOrThatItIsNotCounted() throws {
+        let space = fixture.space
+        let basis = try CalculationReadBasis(
+            spaceID: space, principal: EntityID(), storeID: UUID(), storeGeneration: .initial,
+            accessRevision: AccessRevision(spaceID: space, generation: .initial))
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
+        var records = FundingRecords()
+        let balances: [(Currency, String)] = [
+            (.eur, "500"), (.usd, "1000"), (.gel, "40"), (.gel, "60"), (.gel, "0"), (.rub, "0"),
+        ]
+        for (currency, amount) in balances {
+            let account = try Account(metadata: metadata, name: currency.code + amount, type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: space, id: account.id), currency: currency)
+            records.accounts.append(account)
+            records.units.append(unit)
+            records.balances[ScopedReference(spaceID: space, id: unit.id)] = .anchored(
+                try Money(amount, currency: currency))
+        }
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: RateProvenance(source: "Synthetic", date: fixture.day))
+        records.rates = [rate]
+        let run = try FundingEngine.evaluate(
+            read: FundingRead(basis: basis, cutoff: fixture.day, reportingCurrency: .eur, records: records),
+            currentReadBasis: basis)
+
+        let rows = NativeCashBudgetStanding.otherCurrencies(in: run)
+
+        #expect(rows.map(\.money) == [try Money("100", currency: .gel), try Money("1000", currency: .usd)])
+        #expect(rows.first?.counted == nil)
+        #expect(rows.first?.rate == nil)
+        #expect(money(rows.last?.counted) == (try Money("920", currency: .eur)))
+        #expect(rows.last?.rate == rate)
+        #expect(run.available == (try Money("1420", currency: .eur)))
+    }
 }

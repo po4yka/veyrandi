@@ -1443,6 +1443,17 @@ A missing rate for any counted payment SHALL make the paid total, remaining amou
 - **WHEN** a plan of 100 USD has payments of 25 EUR and 10 USD and no EUR rate
 - **THEN** the plan shows no payment total, amount still to pay or shortage and makes no payment suggestion
 
+### Requirement: Plans summary leaves drafts out and names them
+The totals of the Plans summary (estimated total, paid, assigned, still to pay, shortage and refundable exposure) SHALL count only the active and on-hold plans of the list. When the list holds draft plans, the summary SHALL say how many drafts it does not count and their estimated amount in the reporting currency. A draft without a price or without a rate SHALL make the drafts amount unavailable; the summary SHALL then give only the count. When the list holds only drafts, the summary SHALL show only the drafts line and no zero totals. Hidden mode SHALL hide the drafts amount.
+
+#### Scenario: Wait 30 days
+- **WHEN** a person checks a purchase of 1,200 EUR and chooses Wait 30 days, and no other plan exists
+- **THEN** Plans lists the draft and its summary says 1 draft not counted with 1,200 EUR, and shows no estimated total of 0
+
+#### Scenario: Draft without a rate
+- **WHEN** the list holds drafts of 5 EUR and 5 USD, the reporting currency is EUR, and no USD rate exists
+- **THEN** the summary says 2 drafts not counted with no amount
+
 ### Requirement: Save plan payments and releases with their reserve use
 The local stores SHALL commit a plan payment and its reserve use together. The same rule SHALL apply to cancellation with a release. A stale plan revision SHALL block the reserve change.
 

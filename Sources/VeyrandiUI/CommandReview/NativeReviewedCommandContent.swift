@@ -22,7 +22,7 @@
 
         func debt(_ value: DebtPlan) -> some View {
             Group {
-                Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : value.debt.definition.name)
+                Text(verbatim: NativeNameMask.name(value.debt.definition.name, hidden: hidden))
                 money(value.debt.definition.principal)
             }
         }
@@ -106,14 +106,14 @@
         @ViewBuilder func fundingContent(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
             case .receivedCashAssignment(let value):
-                Text.shell("Assign cash")
+                Text.shell("Set aside")
                 money(value.allocation.assignment.money)
                 if let range = value.allocation.period { date(range.start); date(range.end) }
                 source(value.allocation.assignment.source)
             case .reviewedFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
             case .reviewedPlanFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
             case .reviewedFundingProposal(let value):
-                Text.shell("Assign cash")
+                Text.shell("Set aside")
                 ForEach(value.allocations, id: \.id) { allocation in
                     money(allocation.assignment.money)
                 }

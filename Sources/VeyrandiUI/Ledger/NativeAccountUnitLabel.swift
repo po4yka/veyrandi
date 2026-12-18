@@ -19,8 +19,7 @@ public enum NativeAccountUnitLabel {
             throw DomainValidationError.missingReference("display account")
         }
         try account.metadata.require(spaceID: book.spaceID)
-        if hidden { return Localizer(locale: locale)("Account \(index + 1) · \(unit.currency.code)") }
-        return account.name + " · " + unit.currency.code
+        return NativeNameMask.name(account.name, hidden: hidden) + " · " + unit.currency.code
     }
 
     public static func textIfInBook(
@@ -36,7 +35,6 @@ public enum NativeAccountUnitLabel {
             let account = book.accounts.first(where: { $0.id == unit.account.id }),
             account.metadata.spaceID == book.spaceID
         else { return nil }
-        if hidden { return Localizer(locale: locale)("Account \(index + 1) · \(unit.currency.code)") }
-        return account.name + " · " + unit.currency.code
+        return NativeNameMask.name(account.name, hidden: hidden) + " · " + unit.currency.code
     }
 }

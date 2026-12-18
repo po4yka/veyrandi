@@ -28,6 +28,50 @@ struct NativeNotificationEditorTests {
         #expect(!accepted.dailyLoggingEnabled)
     }
 
+    @Test("A result that arrives while a newer change waits does not replace the newer change")
+    func resultDuringQueuedChangeKeepsTheNewerValue() throws {
+        var editor = NativeNotificationEditor()
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 20, minute: 0), timeZoneID: "UTC"))
+        #expect(!editor.changed)
+        let eightPM = editor.time
+        editor.time = Date(timeIntervalSinceReferenceDate: 75_600)
+        #expect(editor.timeChanged && !editor.zoneChanged)
+        editor.markSent()
+        editor.time = eightPM
+        #expect(editor.timeChanged)
+        editor.markSent()
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 21, minute: 0), timeZoneID: "UTC"),
+            following: false)
+        #expect(editor.time == eightPM)
+        #expect(!editor.changed)
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 21, minute: 0), timeZoneID: "UTC"))
+        #expect(editor.time == Date(timeIntervalSinceReferenceDate: 75_600))
+        #expect(!editor.changed)
+    }
+
+    @Test("A change that the save has not seen yet stays when the save ends")
+    func unsentChangeStaysWhenTheSaveEnds() throws {
+        var editor = NativeNotificationEditor()
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 20, minute: 0), timeZoneID: "UTC"))
+        let eightPM = editor.time
+        editor.time = Date(timeIntervalSinceReferenceDate: 75_600)
+        editor.markSent()
+        editor.time = eightPM
+        editor.receive(
+            try NativeNotificationPreferences(
+                dailyLoggingEnabled: true, time: .init(hour: 21, minute: 0), timeZoneID: "UTC"))
+        #expect(editor.time == eightPM)
+        #expect(editor.timeChanged)
+    }
+
     @Test("A field without a local edit follows the accepted settings, so a followed device zone is not undone")
     func uneditedFieldFollowsAcceptedSettings() throws {
         var editor = NativeNotificationEditor()

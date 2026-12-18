@@ -100,6 +100,7 @@ with it.
 | Overview tiles | The column tracks and the threads of the goal mark stay, with no light; no figure, share, direction, or category name (section 4) |
 | Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
 | Ledger rows and totals | No amount sign and no color (section 6) |
+| Names of records, accounts, categories, tags, payees, budgets, goals, debts, trips, templates, and spaces | The name stays, and each digit shows as "•"; so do the separators inside a number and a sign or currency mark next to it (owner decision 2026-12-17). A note is not a name and hides. Analysis, Places, export, and restore keep their own stricter rules |
 | Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
 | Search | Amount matching is off, and a caption says so (section 6) |
 | Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |
@@ -111,13 +112,18 @@ with it.
 | Motion | Hide replaces values at once; show fades them in (section 10) |
 
 **Owner decision (2026-10-08):** while amounts are hidden and the scene is not
-active, an opaque cover shows the app name only. The hidden flag lives in memory
-and resets at relaunch. The cover uses the timing of the App lock row in
+active, an opaque cover shows the app name only. The cover uses the timing of the App lock row in
 section 10: it appears at once and fades out over 0.2 s. The first stage
 covers only while amounts are hidden. The lock stage widens the trigger, and so
 does the Hide in the app switcher switch, which is off by default. Turning that
 switch off asks for device-owner authentication. This cover is for iPhone and iPad;
 [section 17](17-mac.md#settings) owns the cover of the Mac book.
+
+**Owner decision (2026-12-17):** the hidden flag stays after a relaunch, until
+the person shows amounts. It replaces the reset at relaunch of the decision of
+2026-10-08. The example book keeps its own flag. The app reads it before the first
+frame, so the first frame and the app switcher image never show an amount. The
+Mac app still starts with amounts shown ([section 17](17-mac.md#settings)).
 
 The lock timing choices are Immediately, After 1 minute, After 5 minutes, and After
 15 minutes. Each change asks for device-owner authentication. A delayed lock still

@@ -10,7 +10,7 @@
         @Environment(\.locale) private var locale
         var body: some View {
             switch source {
-            case .pool: Text.shell("Unassigned pool")
+            case .pool: Text.shell("Not set aside")
             case .accountUnit(let reference):
                 if let name = accountName(reference) { Text(verbatim: name) } else { Text.shell("Unavailable") }
             }

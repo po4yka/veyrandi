@@ -30,4 +30,31 @@ struct SubscriptionPortfolioOrderTests {
             #expect(line.yearly == (try Money("120", currency: .usd)))
         }
     }
+
+    @Test func costLineHasThePriceWhenTheScheduleStartsAfterToday() throws {
+        let fixture = try RemainingSubscriptionFixture()
+        let today = try FinancialDate(year: 2026, month: 9, day: 24)
+        let first = try FinancialDate(year: 2026, month: 9, day: 28)
+        let schedule = try RecurrenceTerms(
+            metadata: fixture.finance.metadata, effective: .init(start: first, end: fixture.period.end),
+            settings: .init(schedule: .monthly(every: 1, day: 28), clock: .init(timeZoneIdentifier: "UTC")))
+        let space = fixture.finance.metadata.spaceID
+        let rule = try RecurrenceRule(
+            metadata: fixture.finance.metadata, name: "Monthly", terms: [.init(spaceID: space, id: schedule.id)])
+        let subscription = try Subscription(
+            metadata: fixture.finance.metadata, name: "Service", recurrence: .init(spaceID: space, id: rule.id))
+        let money = try Money("9.99", currency: .usd)
+        let price = try SubscriptionTerms(
+            metadata: fixture.finance.metadata, subscription: .init(spaceID: space, id: subscription.id),
+            effective: .init(start: today, end: fixture.period.end), currency: .usd,
+            charge: .init(low: money, target: money, high: money))
+        let plan = try SubscriptionPlan(
+            subscription: subscription, rule: rule, recurrences: [.init(terms: schedule, anchor: first)],
+            terms: [price], access: [], reportingCurrency: .usd, horizon: fixture.period)
+        let line = try #require(try SubscriptionPortfolio.lines([plan], today: today).first)
+        #expect(line.monthly == (try Money("9.99", currency: .usd)))
+        let exposure = try #require(try SubscriptionPortfolio.exposure([plan], accounts: [], today: today).first)
+        #expect(exposure.unpriced == 0)
+        #expect(exposure.monthlyTotals == [try Money("9.99", currency: .usd)])
+    }
 }

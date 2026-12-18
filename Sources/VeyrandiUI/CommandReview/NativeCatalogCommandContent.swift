@@ -63,7 +63,7 @@
 
         private func item(_ name: String, metadata: RecordMetadata) -> some View {
             VStack(alignment: .leading) {
-                if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: name) }
+                Text(verbatim: NativeNameMask.name(name, hidden: hidden))
                 Text.shell(metadata.state == .archived ? "Archived" : "Active")
             }
         }

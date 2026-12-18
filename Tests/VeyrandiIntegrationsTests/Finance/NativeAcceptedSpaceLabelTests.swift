@@ -8,7 +8,7 @@ import VeyrandiUI
 @MainActor
 @Suite("Accepted shell space privacy")
 struct NativeAcceptedSpaceLabelTests {
-    @Test("Real restored registry names stay private with exact full-registry ordinals")
+    @Test("Real restored registry names keep their words and hide their digits")
     func restoredNamesKeepIdentityAndMoney() async throws {
         let fixture = try await AcceptedSpaceFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.root) }
@@ -31,13 +31,13 @@ struct NativeAcceptedSpaceLabelTests {
         let space = try ShellSpace.accepted(registry: second.registry, source: read, locale: .init(identifier: "en_US"))
         let shell = ShellState(space: space, now: Date())
         shell.open(.analytics(.askAI)); shell.present(.add, from: "shell.toolbar.add"); shell.setAmountsHidden(true)
-        #expect(shell.space.name == "Local space 3")
-        #expect(shell.space.monogram == "3")
+        #expect(shell.space.name == "•••• household private")
+        #expect(shell.space.monogram == "•")
         #expect(shell.path(for: .analytics) == [.analytics(.askAI)])
         #expect(shell.sheet == .add)
         #expect(shell.capturedSpace.name == fixture.name)
         shell.refreshSpace(locale: .init(identifier: "ru_RU"))
-        #expect(shell.space.name == "Локальное пространство 3")
+        #expect(shell.space.name == "•••• household private")
         #expect(shell.capturedSpace.name == fixture.name)
         #expect(shell.path(for: .analytics) == [.analytics(.askAI)])
         #expect(shell.sheet == .add)
@@ -49,8 +49,8 @@ struct NativeAcceptedSpaceLabelTests {
         let russian = ShellState(
             space: try .accepted(registry: reopened, source: read, locale: .init(identifier: "ru_RU")), now: Date())
         russian.setAmountsHidden(true)
-        #expect(russian.space.name == "Локальное пространство 3")
-        #expect(russian.space.monogram == "3")
+        #expect(russian.space.name == "•••• household private")
+        #expect(russian.space.monogram == "•")
         let balance = try read.ledger.balance(
             for: .init(spaceID: read.basis.spaceID, id: read.ledger.units[0].id), asOf: fixture.day)
         let amount = try Money("500", currency: .eur)

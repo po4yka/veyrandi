@@ -50,7 +50,7 @@
                 }
                 .lumenListRows()
             }
-            .navigationTitle(hidden ? Text.shell("Trip or event") : Text(verbatim: trip?.definition.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(trip?.definition.name ?? "", hidden: hidden)))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if trip != nil {

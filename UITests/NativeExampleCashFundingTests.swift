@@ -186,7 +186,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
         lifeReveal(assign, in: app)
         lifeTap(assign, in: app)
         app.shellElement("native.budget.cash.assignment.source").tap()
-        app.buttons["Unassigned pool"].firstMatch.tap()
+        app.buttons["Not set aside"].firstMatch.tap()
         lifeType("20", into: app.textFields["native.budget.cash.assignment.amount"], in: app)
         let confirm = app.buttons["native.budget.cash.assignment.confirm"]
         let ready = await waitForNativeAction(confirm, in: app)

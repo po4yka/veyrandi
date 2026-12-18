@@ -47,7 +47,7 @@ The Core SHALL merge accepted future movements, remaining obligations and scenar
 - **AND** repeated input identities are rejected and input order does not change the result
 
 ### Requirement: Received cash funding execution
-The Core SHALL net signed eligible received balances before separating available cash and deficit. Credit and investment accounts MUST NOT supply backing. Account assignments and pool assignments SHALL share backing. Outstanding allocations SHALL subtract effective uses once and retain original assigned denomination. Missing backing SHALL block dependent proposals. Protected release and reassignment SHALL require confirmation. Deterministic proposals SHALL apply priority, explicit order and stable identity, respect minimum reserves, report shortages and support fixed, top-up, recurring and amount-by-date contribution inputs. Daily allowance SHALL include today and expose deficit separately. A new assignment SHALL be accepted when the only gaps are missing rates of currencies other than the assignment currency; money that has no rate MUST NOT add to the available cash, and in each currency with no rate the signed eligible cash SHALL cover the money already assigned in that currency, and each such account SHALL cover the money assigned from it. Every other gap, a move or release of assigned money, and an assignment in the currency with no rate SHALL still be refused.
+The Core SHALL net signed eligible received balances before separating available cash and deficit. Credit and investment accounts MUST NOT supply backing. Account assignments and pool assignments SHALL share backing. Outstanding allocations SHALL subtract effective uses once and retain original assigned denomination. Missing backing SHALL block dependent proposals, except that proposals SHALL go ahead under the same missing-rate rule as a new assignment, with the currencies of the requests in place of the assignment currency. Protected release and reassignment SHALL require confirmation. Deterministic proposals SHALL apply priority, explicit order and stable identity, respect minimum reserves, report shortages and support fixed, top-up, recurring and amount-by-date contribution inputs. Daily allowance SHALL include today and expose deficit separately. A new assignment SHALL be accepted when the only gaps are missing rates of currencies other than the assignment currency; money that has no rate MUST NOT add to the available cash, and in each currency with no rate the signed eligible cash SHALL cover the money already assigned in that currency, and each such account SHALL cover the money assigned from it. Every other gap, a move or release of assigned money, and an assignment in the currency with no rate SHALL still be refused.
 
 #### Scenario: Shared backing and shortage
 - **WHEN** eligible units hold 100 and -30 and one shared target has an outstanding assignment 50
@@ -64,6 +64,12 @@ The Core SHALL net signed eligible received balances before separating available
 - **THEN** setting aside 50 EUR is accepted and leaves 150 EUR unassigned
 - **AND** setting aside 250 EUR fails as a shortage, and setting aside 10 USD, a release, or a missing balance still fails as incomplete
 - **AND** a negative USD balance, USD already assigned beyond the USD cash, or USD assigned from one account beyond its cash or from a credit account still fails as incomplete
+
+#### Scenario: Fund envelopes while another currency has no rate
+- **WHEN** the same book asks for proposals of 50 EUR and 250 EUR for two envelopes
+- **THEN** the first proposal is 50 EUR and the second is 0 EUR with a shortage of 100 EUR, because only the 200 EUR not set aside counts
+- **AND** a proposal in USD, or any proposal while the USD balance is negative, still fails as incomplete
+- Test: `FundingAcceptanceOtherCurrencyTests.aProposalCountsOnlyTheBudgetCurrencyWhenAnotherHasNoRate`, `FundingAcceptanceOtherCurrencyTests.aProposalStillNeedsTheRateOfItsOwnCurrencyAndNoDebtWithoutARate`
 
 ### Requirement: Cross-engine read validation
 The Core SHALL bind ledger generation, planning inputs, forecasts and funding to one common read identity. Linked coverage MUST reference retained actual components and effective obligations. An active link to a trashed actual SHALL require reviewed replacement before a proposed read is accepted. Derived backing MUST use ledger balances rather than a caller's replacement amount. Validation SHALL expose funding shortage without prohibiting legitimate negative account balances.
@@ -1524,17 +1530,17 @@ The Budget editor SHALL keep its complete active field and its visible label bel
 - **AND** before/after movement receipts and the existing complete-window, complete-viewport, hittability, raw-input, Done, Save and OCR requirements remain unchanged
 
 ### Requirement: Hidden planning owner names
-Native budget and goal surfaces SHALL replace user-entered owner names with the localized generic Budget or Goal label before visible and accessibility output when amounts are hidden. This SHALL apply to root rows, detail titles and assignment, recorded-spending matching and release review headers. The stored and entered original names SHALL remain exact and become available again when amounts are shown.
+Native budget and goal surfaces SHALL show user-entered owner names with each digit, each separator inside a number and each adjacent sign as "•" before visible and accessibility output when amounts are hidden (owner decision 2026-12-17). This SHALL apply to root rows, detail titles and assignment, recorded-spending matching and release review headers. The stored and entered original names SHALL remain exact and become available again when amounts are shown.
 
 #### Scenario: A planning name contains a financial value
 - **GIVEN** an accepted budget or goal name contains an amount or financial direction
 - **WHEN** the person hides amounts and opens its detail or funding review
-- **THEN** neither visible nor spoken owner labels include the original name, while the route remains available with a generic localized label
+- **THEN** neither visible nor spoken owner labels include a digit of the original name, while its words stay
 - **AND** showing amounts again restores the original name without editing the accepted owner or its financial effects
 
-#### Scenario: Hidden planning owner labels are localized
+#### Scenario: Hidden planning owner labels mask digits of each script
 - **WHEN** English or Russian hidden mode displays a budget or goal name in a financial route
-- **THEN** it uses the corresponding localized generic label, independent of the content or script of the original name
+- **THEN** each digit of any script shows as "•", independent of the interface language
 
 ### Requirement: Retained owner names remain private until deliberate replacement
 Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact accepted or retained raw name while showing no original saved name in hidden mode. Only a newly typed replacement in the currently focused name field SHALL be displayed. Focus alone SHALL NOT reveal, erase or append to the original. Blur, hiding, review and a changed source value SHALL remask the field without losing raw input or changing financial identity.
@@ -1676,7 +1682,9 @@ A subscription SHALL store one type from video, music, cloud storage, mobile, in
 ### Requirement: Subscription payment exposure
 
 Core SHALL group the charging subscriptions of a space by paying account with
-their count and their normalized monthly amounts. The monthly totals of a group
+their count and their normalized monthly amounts. The normalized amount SHALL
+use the price and the schedule in force on the first day from today on which
+both apply. The monthly totals of a group
 SHALL stay per currency: Core MUST NOT convert a subscription amount and MUST
 NOT assume a rate between currencies. A subscription whose current terms have no
 price SHALL be counted separately and left out of the totals.
@@ -1690,6 +1698,11 @@ price SHALL be counted separately and left out of the totals.
 
 - **WHEN** a charging subscription has current terms without a price
 - **THEN** its account group counts one subscription without a price and its totals exclude it
+
+#### Scenario: First charge after today
+
+- **WHEN** a price of 9.99 starts today and the schedule of the subscription starts four days later
+- **THEN** the subscription is priced at 9.99 a month and is not counted as without a price
 
 ### Requirement: Paying account expiry decision points
 

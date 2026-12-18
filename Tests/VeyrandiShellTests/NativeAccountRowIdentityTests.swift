@@ -23,7 +23,7 @@ struct NativeAccountRowIdentityTests {
         let labels = try references.map {
             try NativeAccountUnitLabel.text(for: $0, in: accepted, hidden: true, locale: .init(identifier: "en_US"))
         }
-        #expect(labels == ["Account 1 · EUR", "Account 2 · EUR"])
+        #expect(labels == ["Salary•••more · EUR", "Refund•••less · EUR"])
         #expect(Set(labels).count == 2)
         #expect(
             try NativeAccountUnitLabel.text(

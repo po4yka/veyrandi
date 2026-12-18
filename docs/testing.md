@@ -158,7 +158,7 @@ justifies it. Keep privacy and financial failure checks at the affected boundary
 UI tests check screen contracts. E2e tests check the real application shell
 across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
-after a resume, and a relaunch starts on Overview with amounts shown. The UI target also contains native financial, recovery and analysis journey fixtures.
+after a resume, and a relaunch starts on Overview with amounts still hidden. The UI target also contains native financial, recovery and analysis journey fixtures.
 A recorded result proves its named cases, not the whole native inventory. Live financial
 providers, configured cloud services and eligible on-device models need their own
 positive evidence. The `ipad` lane drives a dedicated iPad. Its sixteen cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
@@ -1013,7 +1013,7 @@ No test covers the trigger of the moment, its one play for each funding, its for
 for Reduce Motion, Dim Flashing Lights, Increase Contrast, and Low Power Mode, or
 its absence with hidden amounts. Inspect the moment on a Simulator with the example
 book (`-native-test-store <new UUID> -native-test-demo`): open Planning, the goal
-"Emergency fund" (60 percent), Assign cash, the source "Unassigned pool", the
+"Emergency fund" (60 percent), Set aside, the source "Not set aside", the
 amount 2000, Save, and Done. The page scrolls to the mark and plays the moment one
 time. The frame rate and the cost of the film pass need the device.
 

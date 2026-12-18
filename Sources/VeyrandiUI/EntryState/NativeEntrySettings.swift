@@ -14,7 +14,6 @@
         @State private var mode = NativeEntryMode.chooseMethod
         @State private var selected: ScopedReference<AccountUnit>?
         @State private var initialized = false
-        @State private var saved = false
 
         var body: some View {
             Section {
@@ -25,7 +24,7 @@
                 if case .account = page, hidden {
                     NativeShowAmountsButton(identifier: "native.settings.showAccountDetails")
                 }
-                saveControls
+                status
             } header: {
                 Text.shell(pageTitle).foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.settings.entry.header")
@@ -65,30 +64,10 @@
             .accessibilityIdentifier("native.settings.defaultAccount")
         }
 
-        @ViewBuilder private var saveControls: some View {
+        @ViewBuilder private var status: some View {
             if accountPage && selectedUnavailable {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-            }
-            Button {
-                Task {
-                    guard let session else { return }
-                    switch page {
-                    case .mode: saved = await session.applyMode(mode)
-                    case .account(let space):
-                        guard let book = ledger.book, book.spaceID == space else { return }
-                        saved = await session.selectAccount(selected, in: book)
-                    }
-                }
-            } label: {
-                Text.shell("Save")
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(!initialized || (accountPage && (selectedUnavailable || !matchingSpace)) || session?.busy == true)
-            .accessibilityIdentifier("native.settings.saveEntryDefaults")
-            if saved {
-                Text.shell("Entry defaults saved")
-                    .accessibilityIdentifier("native.settings.entryDefaultsSaved")
             }
             if session?.busy == true { ProgressView() }
             if session?.failed == true {
@@ -112,9 +91,16 @@
             if case .account = page { return true }
             return false
         }
-        private var matchingSpace: Bool {
-            if case .account(let space) = page { return ledger.book?.spaceID == space }
-            return true
+        private func apply() {
+            guard initialized, let session else { return }
+            Task {
+                switch page {
+                case .mode: _ = await session.applyMode(mode)
+                case .account(let space):
+                    guard !selectedUnavailable, let book = ledger.book, book.spaceID == space else { return }
+                    _ = await session.selectAccount(selected, in: book)
+                }
+            }
         }
         private var pageTitle: LocalizedStringKey { accountPage ? "Default account" : "Entry mode" }
 
@@ -136,7 +122,7 @@
             Binding(
                 get: { mode },
                 set: {
-                    mode = $0; saved = false
+                    mode = $0; apply()
                 })
         }
 
@@ -144,7 +130,7 @@
             Binding(
                 get: { selected },
                 set: {
-                    selected = $0; saved = false
+                    selected = $0; apply()
                 })
         }
 

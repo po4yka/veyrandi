@@ -264,13 +264,13 @@ private struct NativeGoalSourceObservation {
     init?(in app: XCUIApplication, facts: inout [String]) throws {
         let nodes = try app.snapshot().allDescendants, identifier = "native.goal.assignment.source"
         let forms = nodes.filter { $0.elementType == .collectionView && $0.identifier == "native.goal.assignment.form" }
-        let bars = nodes.filter { $0.elementType == .navigationBar && $0.identifier == "Assign cash" }
+        let bars = nodes.filter { $0.elementType == .navigationBar && $0.identifier == "Set aside" }
         let footers = nodes.filter { $0.identifier == "native.goal.assignment.inputActions" }
         let buttons = nodes.filter { $0.elementType == .button && $0.identifier == identifier }
         let windows = nodes.filter {
             $0.elementType == .window
                 && !$0.chain(toFirst: { $0.identifier == "native.goal.assignment.form" }).isEmpty
-                && !$0.chain(toFirst: { $0.elementType == .navigationBar && $0.identifier == "Assign cash" }).isEmpty
+                && !$0.chain(toFirst: { $0.elementType == .navigationBar && $0.identifier == "Set aside" }).isEmpty
                 && !$0.chain(toFirst: { $0.identifier == "native.goal.assignment.inputActions" }).isEmpty
         }
         facts.append(
@@ -412,7 +412,7 @@ struct NativeGoalAmountDiscovery {
                 + "source caption: \(sourceCaption.frame); "
                 + "native discovery up requested: \(viewport.height / 2); start/end: \(startPoint)/\(endPoint)")
         guard labels.filter({ $0.label == "Currency" }).count == 1, labels.filter({ $0.label == "EUR" }).count == 1,
-            button.label == "Funding source, Unassigned pool", button.isEnabled,
+            button.label == "Funding source, Not set aside", button.isEnabled,
             globalSource[0].frame == button.frame, button.frame.minY >= currency.frame.maxY,
             [currency.frame, button.frame, sourceCell.frame, sourceCaption.frame, viewport].allSatisfy(
                 NativeGoalInputArrangement.finite),

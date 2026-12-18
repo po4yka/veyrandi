@@ -53,7 +53,7 @@
 
         private func positionRow(_ position: NativeOverviewPosition) -> some View {
             NativePositionRow(
-                name: hidden ? Localizer(locale: locale)("Account") : position.name,
+                name: NativeNameMask.name(position.name, hidden: hidden),
                 amount: position.amount, isEstimated: position.isEstimated, showsShare: !hidden && !liabilities,
                 percent: position.compactPercent)
         }
@@ -223,14 +223,21 @@
             .accessibilityIdentifier("native.overview.new." + kind.overviewID)
         }
 
+        private func newBudget(_ day: FinancialDate) -> NativeBudgetInput? {
+            do {
+                return try NativeBudgetInput(spaceID: ledger.spaceID, monthOf: day)
+            } catch {
+                NativeFailureLog.record("overview new budget", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private var creationEditor: some View {
             let day = snapshot.query.today
             switch kind {
             case .budget:
-                if let end = day.addingDaysIfInRange(365) {
-                    NativeBudgetForm(
-                        input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end),
-                        locale: locale, draft: nil)
+                if let input = newBudget(day) {
+                    NativeBudgetForm(input: input, locale: locale, draft: nil)
                 }
             case .subscriptions:
                 NativeSubscriptionForm(original: nil, spaceID: ledger.spaceID, day: day, locale: locale)
@@ -262,7 +269,7 @@
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
                             Text(
-                                verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
+                                verbatim: NativeNameMask.name(plan.subscription.name, hidden: hidden)
                             )
                         }
                     }
@@ -278,7 +285,7 @@
                             value: ShellRoute.debt(
                                 root: .overview, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
                         ) {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
+                            Text(verbatim: NativeNameMask.name(plan.debt.definition.name, hidden: hidden))
                         }
                     }
                 }

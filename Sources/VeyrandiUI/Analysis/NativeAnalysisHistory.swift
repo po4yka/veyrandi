@@ -47,7 +47,8 @@
                     }
                     .accessibilityIdentifier("native.analysis.history.run.\(record.prepared.request.run.id.rawValue)")
                 }
-            } footer: {
+            }
+            Section {
                 NavigationLink {
                     NativeAnalysisTrashPage()
                 } label: {

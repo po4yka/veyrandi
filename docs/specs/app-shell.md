@@ -10,6 +10,7 @@ paths:
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
   - App/NativeAppView.swift
+  - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
   - App/NativeAppViewProtection.swift
 ---
@@ -273,12 +274,12 @@ Add SHALL open a sheet on every root. The sheet SHALL state that adding records 
 
 ### Requirement: Settings sheet host
 
-While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work. Its only row SHALL be the Hide amounts switch until a later change adds another working row. A footer under the switch SHALL state that the setting resets when the app restarts. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
+While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
 
 #### Scenario: Open Settings
 
 - **WHEN** the device has one space and the user activates the avatar on any root
-- **THEN** the Settings sheet opens with a Close button, the Hide amounts switch, and the footer
+- **THEN** the Settings sheet opens with a Close button and the Hide amounts switch
 
 #### Scenario: Change the setting
 
@@ -289,7 +290,23 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 - **WHEN** the Settings sheet is shown
 - **THEN** every row responds to the user
-- **AND** no row is disabled or only a placeholder
+- **AND** no row is disabled, only a placeholder, or a door to an empty page
+
+#### Scenario: Nothing waits
+
+- **WHEN** no change waits for review
+- **THEN** Settings shows no Unfinished changes row
+
+#### Scenario: A choice applies at once
+
+- **WHEN** the user chooses a default account, an entry mode, or a daily logging time
+- **THEN** the choice is saved with no Save button
+- **AND** a choice made while an earlier one is still saving is saved after it, so the last choice wins
+
+#### Scenario: Close on every page
+
+- **WHEN** the user opens any page or sheet from Settings
+- **THEN** the page has a Close button that closes Settings
 
 #### Scenario: Focus after Close
 
@@ -368,7 +385,7 @@ The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page 
 
 ### Requirement: App-wide Hide amounts
 
-One Hide amounts state SHALL apply to every destination and every sheet. It SHALL start as shown at every launch. A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
+One Hide amounts state SHALL apply to every destination and every sheet. It SHALL keep its value after a relaunch until the person shows amounts. The value SHALL belong to the device: every personal book on the device SHALL share it, and the example book and each test store SHALL keep their own value, so that one UI test SHALL NOT change the next. The app SHALL read the stored value before the first frame (owner decision 2026-12-17). A change in any control SHALL change every control that shows it. The state SHALL change in the model first, and no view SHALL keep its own copy. Controls SHALL change at once with no animation. Every destination and sheet SHALL be able to read the same state, so that a feature screen reads one value.
 
 #### Scenario: Change in the toolbar
 
@@ -394,7 +411,7 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 
 ### Requirement: Shell state stays in memory
 
-While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks and amounts shown.
+While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.
 
 #### Scenario: Resume
 
@@ -403,9 +420,14 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 #### Scenario: Relaunch
 
-- **WHEN** the app is terminated and launched again
+- **WHEN** amounts are hidden and the app is terminated and launched again
 - **THEN** Overview is selected and no page is open
-- **AND** amounts are shown
+- **AND** amounts are still hidden in the first frame
+
+#### Scenario: Another test store
+
+- **WHEN** amounts are hidden in one test store and the app is launched with a new test store
+- **THEN** amounts are shown in the new store
 
 ### Requirement: Privacy cover trigger
 

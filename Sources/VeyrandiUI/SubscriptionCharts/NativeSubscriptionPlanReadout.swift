@@ -45,8 +45,10 @@
             NativeFinancialDay.display(date)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
         }
 
-        func planEnds(_ date: FinancialDate) -> String {
-            Localizer.endingOnce(localizer("The plan ends on \(fullDay(date))."))
+        func planEnds(_ date: FinancialDate, cancelled: Bool) -> String {
+            cancelled
+                ? Localizer.endingOnce(localizer("The plan ends on \(fullDay(date))."))
+                : Localizer.endingOnce(localizer("Charges are planned until \(fullDay(date))."))
         }
 
         func range(_ plan: NativeSubscriptionPlan) -> String {

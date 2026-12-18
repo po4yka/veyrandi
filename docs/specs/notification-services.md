@@ -27,6 +27,21 @@ Native Settings SHALL expose a person-owned daily logging opt-in, local wall-clo
 - **WHEN** a time or time zone is invalid or local storage fails
 - **THEN** no schedule is changed and the prior accepted preference remains available
 
+#### Scenario: A change applies at once
+- **WHEN** the person changes the daily logging time or time zone
+- **THEN** the change is saved with no Save button
+
+#### Scenario: The last change wins
+- **WHEN** the person changes the time again while the first change is still saving, and the first save fails
+- **THEN** the last time is saved after the first save ends, and the page shows the last time when it opens again
+- **AND** a failed last save shows its message once and is not tried again by itself
+
+#### Scenario: A reminder switch with denied permission
+- **WHEN** the person turns on a reminder switch and notification permission is denied
+- **THEN** the switch returns to off
+- **AND** the reminders group says that notifications are off in system settings, so these reminders cannot arrive
+- **AND** the page offers Open system settings and no Check permission button beside it
+
 ### Requirement: Actual local authorization and protected scheduling
 
 Authorization SHALL use the real UserNotifications service only after an

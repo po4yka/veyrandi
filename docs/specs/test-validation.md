@@ -54,7 +54,7 @@ E2e validation MUST launch the installed app, move it to the background, restore
 - **WHEN** the user backgrounds, restores, and relaunches the current app
 - **THEN** the five destinations remain visible after each foreground transition
 - **AND** the root toolbar or the open page is visible after each foreground transition
-- **AND** a resume keeps the open page and the hidden state, and a relaunch shows Overview with amounts shown
+- **AND** a resume keeps the open page and the hidden state, and a relaunch shows Overview with amounts still hidden
 - **AND** the test does not claim to cover financial persistence or external services
 
 ### Requirement: Reviewed image comparisons
@@ -929,7 +929,7 @@ Lifecycle fixtures SHALL create the first account through real native setup in a
 
 - **WHEN** the accepted app backgrounds, resumes and then relaunches with the same test namespace
 - **THEN** analysis context and hidden state survive resume
-- **AND** process relaunch returns to Overview with amounts shown and the saved account present
+- **AND** process relaunch returns to Overview with amounts still hidden and the saved account present
 
 #### Scenario: Accepted content receives the app-switcher privacy cover
 

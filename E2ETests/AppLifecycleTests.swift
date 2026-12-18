@@ -59,7 +59,7 @@ final class AppLifecycleTests: XCTestCase {
         XCTAssertFalse(
             app.shellElement("native.analysis.scope").exists, "No page may be open after a relaunch.")
         let relaunched = openShellMoreMenu(root: .overview, in: app)
-        XCTAssertEqual(relaunched.label, "Hide amounts", "Amounts must be shown after a relaunch.")
+        XCTAssertEqual(relaunched.label, "Show amounts", "Amounts must stay hidden after a relaunch.")
     }
 
     private func assertShell(in app: XCUIApplication, checkpoint: String) {

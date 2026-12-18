@@ -297,7 +297,7 @@ final class NativeGoalFundingTests: XCTestCase {
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
         guard revealGoalDetailControl("native.goal.unassigned", matching: .any, in: app) else { return }
         try assertNativeGoalReadout(
-            "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", spokenValue: "400.00 euros",
+            "native.goal.unassigned", spoken: "Not set aside, 400.00 euros", spokenValue: "400.00 euros",
             visible: "€400.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.unassigned").count, 1)
     }
@@ -584,7 +584,7 @@ extension NativeGoalFundingTests {
         var ready = false
         var discovery = NativeGoalAmountDiscovery()
         let capture = { NativeGoalInputArrangement.captureAmount(prefix, in: app, test: self, facts: facts) }
-        let title = ["native.goal": "New goal", "native.goal.assignment": "Assign cash"][prefix]
+        let title = ["native.goal": "New goal", "native.goal.assignment": "Set aside"][prefix]
         let caption = ["native.goal": "Target amount", "native.goal.assignment": "Assignment amount"][prefix]
         let form = app.collectionViews[prefix + ".form"]
         guard let title, let caption, (0...1).contains(preparationMovements),

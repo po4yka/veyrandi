@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativeNotificationRetryTests: XCTestCase {
-    func testInitialLoadFailureRetryInitializesAcceptedEditorAndAllowsExplicitSave() async {
+    func testInitialLoadFailureRetryInitializesAcceptedEditorWithNoSaveButton() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Notification backing", opening: "500"),
             ShellLaunch.english + ["-native-test-notification-read-fails", "1"])
@@ -32,9 +32,7 @@ final class NativeNotificationRetryTests: XCTestCase {
         screen.name = "Notification retry accepted fields are enabled and remain off"
         screen.lifetime = .keepAlways
         add(screen)
-        let save = app.buttons["native.settings.saveDailyLogging"]
-        reveal(save, in: app)
-        save.tap()
+        XCTAssertFalse(app.buttons["native.settings.saveDailyLogging"].exists, "A change applies at once.")
         let schedule = app.shellElement("native.settings.notificationSchedule")
         XCTAssertTrue(waitForShell(daily, property: "value", equals: "0"))
         XCTAssertFalse(schedule.exists)

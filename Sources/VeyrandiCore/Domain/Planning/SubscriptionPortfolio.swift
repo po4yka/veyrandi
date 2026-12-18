@@ -25,10 +25,10 @@ public enum SubscriptionPortfolio {
 
     public static func lines(_ plans: [SubscriptionPlan], today: FinancialDate) throws -> [SubscriptionCostLine] {
         try plans.filter { $0.isLive(on: today) }.sorted { $0.subscription.name < $1.subscription.name }.map { plan in
-            let day =
-                plan.terms.filter { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
-                .min { $0.effective.start < $1.effective.start }
-                .map { max($0.effective.start, today) } ?? today
+            let price = firstDay(plan.terms.filter(\.metadata.state.hasFinancialEffect).map(\.effective), from: today)
+            let schedule = firstDay(
+                plan.recurrences.map(\.terms).filter(\.metadata.state.hasFinancialEffect).map(\.effective), from: today)
+            let day = max(price, schedule)
             let charge = plan.terms(on: day)?.charge.target
             let recurrence = plan.recurrence(on: day)
             return .init(
@@ -36,6 +36,10 @@ public enum SubscriptionPortfolio {
                 monthly: try normalized(charge, recurrence, SubscriptionNormalization.monthly),
                 yearly: try normalized(charge, recurrence, SubscriptionNormalization.yearly))
         }
+    }
+
+    private static func firstDay(_ ranges: [FinancialDateRange], from today: FinancialDate) -> FinancialDate {
+        ranges.filter { $0.end >= today }.map { max($0.start, today) }.min() ?? today
     }
 
     private static func normalized(

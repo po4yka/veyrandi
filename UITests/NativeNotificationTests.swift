@@ -171,7 +171,7 @@ final class NativeNotificationTests: XCTestCase {
     }
     private let notificationRowOrder = [
         "native.settings.dailyLogging", "native.settings.dailyLoggingTime", "native.settings.dailyLoggingZone",
-        "native.settings.saveDailyLogging", "native.settings.notificationAuthorization",
+        "native.settings.notificationAuthorization",
         "native.settings.notificationSchedule", "native.settings.pendingDailyTime", "native.settings.pendingDailyZone",
         "native.settings.notificationPermission", "native.settings.notificationReconcile",
     ]

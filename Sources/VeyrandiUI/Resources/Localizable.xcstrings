@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A question is already in progress. Wait for its answer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A question is already in progress. Wait for its answer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вопрос уже обрабатывается. Дождитесь ответа."
+          }
+        }
+      }
+    },
     "A restore makes a new space from a backup. The files that cannot be opened stay on this device." : {
       "localizations" : {
         "en" : {
@@ -13,6 +30,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Восстановление создаёт новое пространство из резервной копии. Файлы, которые не удалось открыть, остаются на этом устройстве."
+          }
+        }
+      }
+    },
+    "Access to this book changed. Check again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to this book changed. Check again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к этой книге изменился. Проверьте ещё раз."
           }
         }
       }
@@ -63,6 +97,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить этот доход"
+          }
+        }
+      }
+    },
+    "Choose the accounts for this question, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the accounts for this question, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите счета для этого вопроса и попробуйте ещё раз."
           }
         }
       }
@@ -118,6 +169,23 @@
         }
       }
     },
+    "Example: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример: %@"
+          }
+        }
+      }
+    },
     "First income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -131,6 +199,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Get a key from %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key from %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить ключ у %@"
+          }
+        }
+      }
+    },
+    "Hides amounts and the digits in names. The setting stays after the app restarts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides amounts and the digits in names. The setting stays after the app restarts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрывает суммы и цифры в названиях. Настройка сохраняется после перезапуска приложения."
           }
         }
       }
@@ -322,19 +424,91 @@
         }
       }
     },
-    "Not used yet" : {
+    "%@ counted as %@" : {
+      "comment" : "Cash budget page: money in another currency and its value in the budget currency at the saved rate.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not used yet"
+            "value" : "%1$@ counted as %2$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ещё не использовано"
+            "value" : "%1$@ посчитано как %2$@"
+          }
+        }
+      }
+    },
+    "%@ not counted" : {
+      "comment" : "Cash budget page: money in another currency with no rate; it does not count toward the budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ not counted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не посчитано"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "comment" : "Cash budget period row: the money set aside less the money spent. Not the left edge of an image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        }
+      }
+    },
+    "Not set aside" : {
+      "comment" : "Money in the accounts that is not set aside for a budget, a goal, or a plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отложено"
+          }
+        }
+      }
+    },
+    "Notifications are off in system settings, so these reminders cannot arrive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off in system settings, so these reminders cannot arrive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления выключены в настройках системы, поэтому эти напоминания не придут."
           }
         }
       }
@@ -559,6 +733,74 @@
         }
       }
     },
+    "Spaces on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
+    "The answer did not match your records, so it is not shown. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer did not match your records, so it is not shown. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ не совпал с вашими записями, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The answer had an amount that is not in your records, so it is not shown. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer had an amount that is not in your records, so it is not shown. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ответе была сумма, которой нет в ваших записях, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The example book has no backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The example book has no backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У демонстрационной книги нет резервной копии."
+          }
+        }
+      }
+    },
     "The file in the folder was not updated. Open File sync." : {
       "localizations" : {
         "en" : {
@@ -592,6 +834,57 @@
         }
       }
     },
+    "The model could not answer this question. Try again, or ask in other words." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model could not answer this question. Try again, or ask in other words."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не смогла ответить на этот вопрос. Попробуйте ещё раз или спросите иначе."
+          }
+        }
+      }
+    },
+    "The question could not be answered. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question could not be answered. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось ответить на вопрос. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The result of the last question is not known. Open Analysis runs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The result of the last question is not known. Open Analysis runs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат последнего вопроса неизвестен. Откройте «Запуски анализа»."
+          }
+        }
+      }
+    },
     "This file is not a table of records. Choose a file with a row for each record." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -621,6 +914,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом файле записи, сделанные до восстановления. «Загрузить сейчас» заменит его."
+          }
+        }
+      }
+    },
+    "This question does not fit the chosen accounts and period. Change them and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This question does not fit the chosen accounts and period. Change them and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вопрос не подходит к выбранным счетам и периоду. Измените их и попробуйте ещё раз."
           }
         }
       }
@@ -1930,6 +2240,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi пока не оплачивает этот тариф."
+          }
+        }
+      }
+    },
+    "Your records changed after the review. Review the question again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records changed after the review. Review the question again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи изменились после проверки. Проверьте вопрос ещё раз."
+          }
+        }
+      }
+    },
+    "Your records could not be opened. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records could not be opened. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть ваши записи. Попробуйте ещё раз."
           }
         }
       }
@@ -6252,6 +6596,60 @@
         }
       }
     },
+    "%lld drafts not counted" : {
+      "comment" : "Plans summary line: the count of draft plans in the list that the totals leave out; the amount, when known, stands beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld draft not counted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drafts not counted"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u044b %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u043e\u0432"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0451\u043d %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6849,7 +7247,7 @@
       }
     },
     "%lld plans" : {
-      "comment" : "Plans summary caption: the count of active and on-hold plans.",
+      "comment" : "Plans summary caption: the count of active and on-hold plans that the totals count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -8924,23 +9322,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счёт"
-          }
-        }
-      }
-    },
-    "Account %lld · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account %lld · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Счёт %lld · %@"
           }
         }
       }
@@ -13394,19 +13775,38 @@
         }
       }
     },
-    "Assign cash" : {
+    "Money is set aside" : {
+      "comment" : "Confirmation after money is set aside for a budget or a goal.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assign cash"
+            "value" : "Money is set aside"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделить деньги"
+            "value" : "Деньги отложены"
+          }
+        }
+      }
+    },
+    "Pause draft" : {
+      "comment" : "Toolbar button of a planning form: it closes the form and keeps the draft to finish later. Not a payment or a subscription pause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В черновик"
           }
         }
       }
@@ -15800,23 +16200,6 @@
         }
       }
     },
-    "Cash assigned" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cash assigned"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Деньги выделены"
-          }
-        }
-      }
-    },
     "Cash before trade" : {
       "localizations" : {
         "en" : {
@@ -16747,6 +17130,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Списание: около %@"
+          }
+        }
+      }
+    },
+    "Charges are planned until %@." : {
+      "comment" : "Caption when the planned charges of every subscription stop inside the 12 months and not every subscription is cancelled; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges are planned until %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0421\u043f\u0438\u0441\u0430\u043d\u0438\u044f \u0437\u0430\u043f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u0434\u043e %@."
           }
         }
       }
@@ -24442,7 +24843,7 @@
       }
     },
     "Ends on %@" : {
-      "comment" : "Row subtitle of a subscription that ends inside the 12 months; the argument is a full date.",
+      "comment" : "Row subtitle of a cancelled subscription that ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -25058,23 +25459,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить параметры ввода. Выбранные значения сохранены в форме."
-          }
-        }
-      }
-    },
-    "Entry defaults saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entry defaults saved"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Параметры ввода сохранены"
           }
         }
       }
@@ -28312,23 +28696,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрывать в переключателе приложений"
-          }
-        }
-      }
-    },
-    "Hides amounts across the app. The setting resets when the app restarts." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hides amounts across the app. The setting resets when the app restarts."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
           }
         }
       }
@@ -42550,6 +42917,24 @@
         }
       }
     },
+    "Planned until %@" : {
+      "comment" : "Row subtitle of a subscription whose planned charges stop inside the 12 months without a cancellation; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0412 \u043f\u043b\u0430\u043d\u0435 \u0434\u043e %@"
+          }
+        }
+      }
+    },
     "Planned, not paid" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -50205,23 +50590,6 @@
         }
       }
     },
-    "Save daily schedule" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save daily schedule"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранить ежедневное расписание"
-          }
-        }
-      }
-    },
     "Save draft and close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57449,7 +57817,7 @@
       }
     },
     "The plan ends on %@." : {
-      "comment" : "Caption when every subscription ends inside the 12 months; the argument is a full date.",
+      "comment" : "Caption when every subscription is cancelled and ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -57994,23 +58362,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Провайдер всё равно может взять плату за уже выполненную работу."
-          }
-        }
-      }
-    },
-    "The question could not be sent. Check the accounts and access." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The question could not be sent. Check the accounts and access."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось отправить вопрос. Проверьте счета и доступ."
           }
         }
       }
@@ -62100,23 +62451,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введённая ставка"
-          }
-        }
-      }
-    },
-    "Unassigned pool" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unassigned pool"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нераспределённые средства"
           }
         }
       }

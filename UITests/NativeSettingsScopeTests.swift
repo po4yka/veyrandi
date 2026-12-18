@@ -32,11 +32,11 @@ extension NativeBackupTests {
         returnToSettingsRoot(in: app)
         openSettingsPage("entryMode", in: app)
         scopeChoose("Amount first", in: "native.settings.entryMode", app: app)
-        saveEntryDefaults(in: app)
+        waitForAppliedSettingsChoice("native.settings.entryMode", in: app)
         returnToSettingsRoot(in: app)
         openSettingsPage("account", in: app)
         scopeChoose("Backup source · EUR", in: "native.settings.defaultAccount", app: app)
-        saveEntryDefaults(in: app)
+        waitForAppliedSettingsChoice("native.settings.defaultAccount", in: app)
         returnToSettingsRoot(in: app)
         closeShellSheet(in: app)
 
@@ -72,11 +72,6 @@ extension NativeBackupTests {
         screen.lifetime = .keepAlways
         add(screen)
         closeShellSheet(in: app)
-    }
-
-    private func saveEntryDefaults(in app: XCUIApplication) {
-        app.shellElement("native.settings.saveEntryDefaults").tap()
-        XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
     }
 
     private func scopeReveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
