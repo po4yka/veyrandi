@@ -39,8 +39,10 @@ class SourceRangeTests(unittest.TestCase):
         Path("Sources/VeyrandiApplication/entry.swift").unlink()
         moved = self.commit("move")
         self.assertTrue(changed((shared, moved)))
+        agent = self.commit_file("Sources/VeyrandiMCP/NativeAgentServer.swift")
+        self.assertTrue(changed((moved, agent)))
         unit = self.commit_file("Tests/VeyrandiMacTests/EntryTests.swift")
-        self.assertTrue(changed((moved, unit)))
+        self.assertTrue(changed((agent, unit)))
         probe = self.commit_file("tools/test-mac.py")
         self.assertTrue(changed((unit, probe)))
         for name in ("App/SystemSurfaces/Intents/RecordEntryIntents.swift", "App/SystemSurfaces/AppIntents.xcstrings",
@@ -215,6 +217,67 @@ class SourceRangeTests(unittest.TestCase):
             self.commit("remove test")
             self.assertNotEqual(ci.package_key(), edited)
             graph["dependencies"] = ["external"]
+            self.assertEqual(ci.package_key(), "disabled")
+
+    def test_shared_pins_refuse_missing_duplicate_or_different_dependencies(self):
+        lock = json.loads((SCRIPT.parents[1] / "Package.resolved").read_bytes())
+        Path("Package.resolved").write_text(json.dumps(lock))
+        workspace = ci.WORKSPACE_LOCK
+        workspace.parent.mkdir(parents=True)
+        workspace.write_bytes((SCRIPT.parents[1] / workspace).read_bytes())
+        self.assertEqual(set(ci.shared_package_pins()), {p["identity"] for p in lock["pins"]})
+        pin, *others = lock["pins"]
+        state = pin["state"]
+        for case, pins in {
+            "missing": others,
+            "duplicate": [*others, pin, pin],
+            "url": [*others, dict(pin, location="https://example.org/example.git")],
+            "identity": [*others, dict(pin, identity="another")],
+            "revision": [*others, dict(pin, state=dict(state, revision="1" * 40))],
+            "version": [*others, dict(pin, state=dict(state, version="0.0.1"))],
+        }.items():
+            with self.subTest(case=case):
+                workspace.write_text(json.dumps(dict(lock, pins=pins)))
+                with self.assertRaises(ValueError):
+                    ci.shared_package_pins()
+
+    def test_cache_prefix_binds_transitive_revisions_and_requires_exact_dependencies(self):
+        url = "https://example.org/sdk.git"
+        dep = {"type": "sourceControl", "identity": "sdk", "url": url, "requirement": {"exact": ["1.0.0"]}}
+        graph = {"dependencies": [dep], "targets": [{"type": "library", "path": "Sources/Example"}]}
+        self.commit_file("Sources/Example/File.swift")
+        direct = {"identity": "sdk", "location": url, "kind": "remoteSourceControl",
+                  "state": {"version": "1.0.0", "revision": "a" * 40}}
+        transit = dict(direct, identity="helper", location="https://example.org/helper.git")
+        ci.WORKSPACE_LOCK.parent.mkdir(parents=True)
+        actual = subprocess.check_output
+
+        def output(command, **opts):
+            if command[0] == "git":
+                return actual(command, **opts)
+            return json.dumps(graph).encode() if command[0] == "swift" else b"pinned"
+
+        with patch.object(subprocess, "check_output", side_effect=output):
+            self.assertEqual(ci.package_key(), "disabled")
+            for revision in ("b", "c"):
+                transit["state"] = dict(direct["state"], revision=revision * 40)
+                lock = json.dumps({"version": 3, "pins": [direct, transit]})
+                Path("Package.resolved").write_text(lock)
+                self.commit("host lock")
+                self.assertEqual(ci.package_key(), "disabled")
+                ci.WORKSPACE_LOCK.write_text(lock)
+                self.commit("same workspace lock")
+                key = ci.package_key()
+                self.assertRegex(key, "^swift-package-[0-9a-f]{64}-[0-9a-f]{64}$")
+                if revision == "b":
+                    previous = key
+                else:
+                    self.assertNotEqual(previous.rsplit("-", 1)[0], key.rsplit("-", 1)[0])
+            dep["requirement"] = {"exact": ["2.0.0"]}
+            self.assertEqual(ci.package_key(), "disabled")
+            dep["requirement"] = {"range": ["1.0.0", "2.0.0"]}
+            self.assertEqual(ci.package_key(), "disabled")
+            graph["dependencies"] = [{"type": "fileSystem", "path": "../other"}]
             self.assertEqual(ci.package_key(), "disabled")
 
     def test_source_times_follow_content(self):

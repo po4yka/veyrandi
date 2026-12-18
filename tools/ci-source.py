@@ -48,7 +48,7 @@ def event_range():
 MAC_BUILD_INPUTS = (
     "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
     "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
-    "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift",
+    "Sources/VeyrandiPersistence", "Sources/VeyrandiMCP", "App/NativePersonalSyncComposition.swift",
     "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoin.icon", "App/NativeMacLifeTimeComposition.swift",
     "App/SystemSurfaces/Intents", "App/SystemSurfaces/AppIntents.xcstrings", "App/SystemSurfaces/AppShortcuts.xcstrings",
     "Widgets", "Sources/VeyrandiPresentation", "Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift",
@@ -116,13 +116,55 @@ def scan_secrets(revisions):
                             "--config", ".gitleaks.toml", "--log-opts=" + log_options, "."])
 
 
+WORKSPACE_LOCK = Path("Veyrandi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
+
+
+def package_pins(path):
+    lock = json.loads(path.read_bytes())
+    if lock["version"] != 3 or not isinstance(lock["pins"], list) or not lock["pins"]:
+        raise ValueError(f"{path}: expected a SwiftPM version 3 lock with pins")
+    pins = {}
+    for pin in lock["pins"]:
+        identity = pin["identity"]
+        state = pin["state"]
+        if (not isinstance(identity, str) or not identity or identity in pins or pin["kind"] != "remoteSourceControl"
+                or not isinstance(pin["location"], str) or not pin["location"].startswith("https://")
+                or not SHA.fullmatch(state["revision"]) or not isinstance(state["version"], str)
+                or not state["version"] or "branch" in state):
+            raise ValueError(f"{path}: expected one fixed remote version and revision for {identity}")
+        pins[identity] = pin
+    return pins
+
+
+def shared_package_pins():
+    pins = package_pins(Path("Package.resolved"))
+    workspace = package_pins(WORKSPACE_LOCK)
+    for name, pin in pins.items():
+        if workspace.get(name) != pin:
+            raise ValueError(f"Resolve {name} at the same URL, version and revision in both Package.resolved files")
+    return pins
+
+
 def package_key():
     root = Path.cwd().resolve()
     graph = json.loads(subprocess.check_output(["swift", "package", "describe", "--type", "json"]))
+    pins = {}
     if graph["dependencies"]:
-        return "disabled"
+        try:
+            pins = shared_package_pins()
+        except (KeyError, TypeError, ValueError, OSError):
+            return "disabled"
+        for dependency in graph["dependencies"]:
+            if not isinstance(dependency, dict) or dependency.get("type") != "sourceControl":
+                return "disabled"
+            pin = pins.get(dependency.get("identity"))
+            if (not pin or dependency.get("url") != pin["location"]
+                    or dependency.get("requirement") != {"exact": [pin["state"]["version"]]}):
+                return "disabled"
     inputs = {"Package.swift", "Package.resolved", "tools/check.sh", "tools/ci-source.py",
               ".github/workflows/ci.yml", ".github/actions/apple-setup/action.yml", ".mise.toml"}
+    if pins:
+        inputs.add(str(WORKSPACE_LOCK))
     target_paths = set()
     for target in graph["targets"]:
         directory = Path(target["path"])
@@ -141,7 +183,7 @@ def package_key():
     if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
         return "disabled"
     # The prefix names compatible products; the restore of an older source tree with it builds incrementally.
-    identity = [str(root).encode(), json.dumps(graph, sort_keys=True).encode()]
+    identity = [str(root).encode(), json.dumps(graph, sort_keys=True).encode(), json.dumps(pins, sort_keys=True).encode()]
     for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
                     ["sw_vers", "-buildVersion"], ["uname", "-m"]):
@@ -232,6 +274,11 @@ if __name__ == "__main__":
             print("disabled")
     elif len(sys.argv) == 3 and sys.argv[1] == "reuse-host":
         print("yes" if reuse_host(sys.argv[2]) else "no")
+    elif sys.argv[1:] == ["package-pins"]:
+        try:
+            shared_package_pins()
+        except (KeyError, TypeError, ValueError, OSError) as error:
+            sys.exit(f"Invalid Swift package locks: {error}")
     elif sys.argv[1:] == ["package-key"]:
         try:
             print(package_key())
@@ -242,4 +289,4 @@ if __name__ == "__main__":
         align_source_times()
     else:
         sys.exit("Usage: python3 tools/ci-source.py "
-                 "{scope|mac-build|ios-build|secrets|host-key|reuse-host KEY|package-key|align-source-times}")
+                 "{scope|mac-build|ios-build|secrets|host-key|reuse-host KEY|package-pins|package-key|align-source-times}")

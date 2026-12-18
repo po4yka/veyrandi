@@ -107,6 +107,8 @@ targets:
       - package: Veyrandi
         product: VeyrandiApplication
       - package: Veyrandi
+        product: VeyrandiMCP
+      - package: Veyrandi
         product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiIntegrations
@@ -420,6 +422,8 @@ targets:
       - package: Veyrandi
         product: VeyrandiApplication
       - package: Veyrandi
+        product: VeyrandiMCP
+      - package: Veyrandi
         product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiUI
@@ -499,6 +503,8 @@ targets:
     sources:
       - Tests/VeyrandiPersistenceTests
     dependencies:
+      - package: Veyrandi
+        product: VeyrandiMCP
       - package: Veyrandi
         product: VeyrandiPersistence
       - package: Veyrandi

@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiMCP
 import VeyrandiPersistence
 
 extension VeyrandiCLI {
@@ -49,7 +50,7 @@ extension VeyrandiCLI {
         return Output(text: text)
     }
 
-    private static func server(book: URL, token: String?) async throws -> NativeAgentServer {
+    static func server(book: URL, token: String?) async throws -> NativeAgentServer {
         let access = NativeAgentAccess(store: grants(book), token: token, now: VeyrandiCLIClock.now)
         let grant: NativePersonalAPIGrant
         do throws(NativeAgentRefusal) {
@@ -86,15 +87,6 @@ extension VeyrandiCLI {
     private static func refusing(_ reason: String) -> NativeAgentServer {
         NativeAgentServer(version: "development", instructions: NativeAgentGuidance.instructions, tools: []) {
             () throws(NativeAgentRefusal) in throw NativeAgentRefusal(reason: reason)
-        }
-    }
-
-    static func serve(
-        book: URL, token: String?, lines: some AsyncSequence<Data, any Error>, write: (Data) throws -> Void
-    ) async throws {
-        let server = try await server(book: book, token: token)
-        for try await line in lines where !line.isEmpty {
-            if let reply = await server.handle(line) { try write(reply + Data("\n".utf8)) }
         }
     }
 }

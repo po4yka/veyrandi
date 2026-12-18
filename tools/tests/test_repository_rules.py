@@ -232,18 +232,21 @@ def swiftlint_analyzer(root: Path) -> Finding:
 @rule("module-graph")
 def module_graph(root: Path) -> Finding:
     package = text(root, "Package.swift")
+    package = re.sub(r'\.product\(\s*name:\s*"(\w+)"\s*,\s*package:\s*"[^"]+"\s*\)', r'"External\1"', package)
     targets = {}
     for name, rest in re.findall(r"\.(?:target|executableTarget)\(\s*name: \"(\w+)\"(.*?)\)\s*,\s*(?=\.|\])",
                                        package, re.DOTALL):
         deps = re.search(r"dependencies: \[([^\]]*)\]", rest)
-        targets[name] = set(re.findall(r"\"(\w+)\"", deps.group(1))) if deps else set()
+        targets[name] = set(re.findall(r'"(\w+)"', deps.group(1))) if deps else set()
     diagram = re.search(r"```mermaid\n(.*?)```", text(root, "docs/architecture/module-contracts.md"), re.DOTALL)
     edges: set[tuple[str, str]] = set()
     nodes: set[str] = set()
     for left, right in re.findall(r"(\w+)(?:\[[^\]]*\])?\s*-->\s*(\w+)", diagram.group(1) if diagram else ""):
         source, target = f"Veyrandi{left}", f"Veyrandi{right}"
         nodes.update(name for name in (source, target) if name in targets)
-        if source in targets and target in targets:
+        if source in targets and right.startswith("External"):
+            edges.add((source, right))
+        elif source in targets and target in targets:
             edges.add((source, target))
     expected = {(name, dep) for name, deps in targets.items() for dep in deps}
     findings = [f"docs/architecture/module-contracts.md: the diagram has no node for {name}. Add it with its "
@@ -716,6 +719,15 @@ class RuleSampleTests(unittest.TestCase):
         for name, change in BAD.items():
             with self.subTest(rule=name):
                 self.assertTrue(RULES[name](tree({**GOOD, **change}, GOOD_LINKS)), name)
+
+    def test_module_graph_tracks_multiline_package_products(self):
+        product = '.product(\n    name: "MCP",\n    package: "swift-sdk"\n)'
+        package = GOOD_PACKAGE.replace('dependencies: ["VeyrandiCore"]', f'dependencies: ["VeyrandiCore", {product}]')
+        diagram = "docs/architecture/module-contracts.md"
+        files = {**GOOD, "Package.swift": package}
+        self.assertIn("Application --> ExternalMCP", str(module_graph(tree(files))))
+        files[diagram] = GOOD[diagram].replace("flowchart TD", "flowchart TD\n    Application --> ExternalMCP[Swift SDK]")
+        self.assertEqual(module_graph(tree(files)), [])
 
     def test_a_missing_test_lint_link_fires(self):
         self.assertTrue(test_lint_config(tree(GOOD)))

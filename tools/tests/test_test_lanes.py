@@ -705,11 +705,12 @@ class PackageCheckCommandTests(unittest.TestCase):
                         f"FAIL controlled check {probe}", "Gate: 1 failure(s), 0 warning(s).",
                         f"controlled check stderr {probe}"]))
                 return
+            self.assertIn(["python3", "tools/ci-source.py", "package-pins"], invocations)
             self.assertEqual(swift_calls, [
-                ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
+                ["swift", "test", "--force-resolved-versions", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
                  "--enable-code-coverage", "-Xswiftc", "-Xllvm", "-Xswiftc",
                  "-instrprof-atomic-counter-update-all", "-Xswiftc", "-warnings-as-errors"],
-                ["swift", "test", "--show-codecov-path"],
+                ["swift", "test", "--force-resolved-versions", "--show-codecov-path"],
             ])
             exports = [call for call in invocations if call[0] == "xcrun"]
             expected = ["xcrun", "llvm-cov", "export", "-summary-only", f"-instr-profile={codecov}/default.profdata"]
