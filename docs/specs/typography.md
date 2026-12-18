@@ -7,6 +7,7 @@ paths:
   - Sources/VeyrandiUI/Amounts
   - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionSummary.swift
+  - Sources/VeyrandiUI/PlanningFields/NativePlannedText.swift
   - Sources/VeyrandiUI/Records
 ---
 # typography Specification
@@ -122,3 +123,17 @@ An amount in a row, a section header, or a detail SHALL show each digit, its sig
 
 - **WHEN** a record has a note that is longer than one line
 - **THEN** the note wraps and the amount stays at the trailing edge, level with the first line
+
+### Requirement: A record row says what happened
+A record row SHALL let the person read the kind of record without opening it. A refund row SHALL say Refund in its details. A transfer row SHALL name the source account first and the destination account after an arrow. A record with two or more categories SHALL join their names with a plus sign. A row whose title is a note SHALL also show the payee in its details. In hidden mode the names SHALL follow the shared name mask.
+
+#### Scenario: Refund and transfer
+- **WHEN** the list holds a refund from Shop and a transfer from Everyday to Savings
+- **THEN** the refund row details start with Refund and the transfer row details read Everyday → Savings
+
+### Requirement: A date heading starts with a capital letter
+A day heading in Planning, Upcoming, and the Overview runway SHALL use the sentence-start form of its locale, so a Russian heading starts with a capital letter.
+
+#### Scenario: Russian day heading
+- **WHEN** the interface is Russian and Planning shows the payments of Saturday 26 September
+- **THEN** the heading reads «Суббота, 26 сентября»
