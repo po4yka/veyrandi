@@ -42,6 +42,8 @@ public struct NativePlanPortfolio: Hashable, Sendable {
     public let shortage: Money
     public let exposure: Money?
     public let partial: Bool
+    public let drafts: Int
+    public let draftsEstimated: Money?
     public let plans: [UUID: NativePlanFigures]
 }
 
@@ -59,6 +61,8 @@ public enum NativePlanAnalysis {
         func sum(_ value: (NativePlanFigures) -> Money?) throws -> Money {
             try counted.compactMap(value).reduce(zero) { try $0.adding($1) }
         }
+        let drafts = plans.filter { $0.status == .draft }.compactMap { figures[$0.id] }
+        let draftsComplete = !drafts.isEmpty && drafts.allSatisfy { $0.cost.complete && $0.cost.cash != nil }
         return .init(
             count: counted.count, estimated: try sum(\.cost.cash), paid: try sum(\.paid),
             stillToPay: try sum(\.stillToPay), assigned: try sum(\.assigned), shortage: try sum(\.shortage),
@@ -67,6 +71,9 @@ public enum NativePlanAnalysis {
                 !$0.cost.complete || !$0.inactivePayments.isEmpty || $0.exposure == nil || $0.paid == nil
                     || $0.assigned == nil
             },
+            drafts: drafts.count,
+            draftsEstimated: draftsComplete
+                ? try drafts.compactMap(\.cost.cash).reduce(zero) { try $0.adding($1) } : nil,
             plans: figures)
     }
 

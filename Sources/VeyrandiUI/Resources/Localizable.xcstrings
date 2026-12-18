@@ -6252,6 +6252,60 @@
         }
       }
     },
+    "%lld drafts not counted" : {
+      "comment" : "Plans summary line: the count of draft plans in the list that the totals leave out; the amount, when known, stands beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld draft not counted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drafts not counted"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u044b %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u043e\u0432"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0451\u043d %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6849,7 +6903,7 @@
       }
     },
     "%lld plans" : {
-      "comment" : "Plans summary caption: the count of active and on-hold plans.",
+      "comment" : "Plans summary caption: the count of active and on-hold plans that the totals count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

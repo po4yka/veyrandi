@@ -55,6 +55,33 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeRetain("Plan with a purchase decision", in: app)
     }
 
+    func testAWaitingPurchaseIsADraftThatThePlansTotalNamesButDoesNotCount() async {
+        let book = NativeTestBook(currency: "EUR").account("Checking", opening: "2000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let chooser = app.collectionViews["native.entry.chooser"]
+        let check = app.buttons["native.entry.checkPurchase"]
+        for _ in 0..<6 { guard !check.isHittable else { break }; chooser.swipeUp() }
+        lifeTap(check, in: app, inSheet: true)
+        await fillCheck(name: "Laptop", price: "1200", in: app)
+        let wait = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wait ")).firstMatch
+        nudge(to: wait, in: app)
+        lifeTap(wait, in: app, inSheet: true)
+        let close = app.buttons["shell.sheet.close"]
+        if close.waitForExistence(timeout: 2) { close.tap() }
+
+        selectShellRoot(.planning, in: app)
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let laptop = lifeRow("native.plans.row.", containing: "Laptop", in: app)
+        XCTAssertTrue(laptop.waitForExistence(timeout: shellTimeout))
+        let summary = app.shellElement("native.plans.summary")
+        lifeWaitLabel(summary, contains: "1 draft not counted", "The summary names the draft that it leaves out.")
+        XCTAssertTrue(summary.label.contains("€1,200.00"), "The summary gives the amount of the draft.")
+        XCTAssertFalse(summary.label.contains("Estimated total"), "With drafts only, no zero total is shown.")
+        lifeRetain("Plans with one waiting draft", in: app)
+    }
+
     func testSavedPartsBecomePlanPaymentsAndRecordPaymentOpensTheFirst() async {
         let app = await enterParts(price: "600", fees: "24")
         let saveParts = app.buttons["native.purchases.check.saveParts"]
