@@ -34,6 +34,9 @@
         @Environment(\.locale) private var locale
         @Environment(\.layoutDirection) private var direction
         @GestureState private var dragging = false
+        #if DEBUG && targetEnvironment(simulator)
+            @State private var scrubValues: [String] = []
+        #endif
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
@@ -74,6 +77,20 @@
             .accessibilityValue(Text(verbatim: spoken))
             .accessibilityAdjustableAction { adjust($0) }
             .accessibilityIdentifier("native.planning.lead.reserve")
+            #if DEBUG && targetEnvironment(simulator)
+                .onChange(of: selection) {
+                    if LumenLaunchArgument.traceMotion, dragging, day != nil, !hidden {
+                        scrubValues.append(spoken)
+                    }
+                }
+                .background {
+                    if LumenLaunchArgument.traceMotion, !hidden, !dragging, !scrubValues.isEmpty {
+                        Color.clear.accessibilityElement()
+                        .accessibilityIdentifier("native.test.scrub")
+                        .accessibilityValue(Text(verbatim: scrubValues.joined(separator: "|")))
+                    }
+                }
+            #endif
             .onChange(of: dragging) { if !dragging { selection = nil } }
             .onChange(of: pace.period) { selection = nil }
             .onChange(of: pace.days.count) { selection = nil }

@@ -76,6 +76,23 @@
         }
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+        struct LumenHemSample: Equatable, Sendable, PreferenceKey {
+            let fraction: Double
+            let position: Double
+            let level: Double
+            let all: Bool
+
+            var coordinates: String { "\(fraction),\(position),\(level)" }
+
+            static let defaultValue: Self? = nil
+
+            static func reduce(value: inout Self?, nextValue: () -> Self?) {
+                value = value ?? nextValue()
+            }
+        }
+    #endif
+
     private struct LumenHemStage: View, Animatable {
         let snapshots: [LumenHemSnapshot?]
         let first: Int
@@ -152,6 +169,16 @@
         private func marker(_ scene: LumenHemScene) -> some View {
             GeometryReader { geometry in
                 let layout = scene.layout(geometry.size)
+                #if DEBUG && targetEnvironment(simulator)
+                    if LumenLaunchArgument.traceMotion, !hidden, layout.snapshots.indices.contains(recent),
+                        let snapshot = layout.snapshots[recent]
+                    {
+                        let frame = LumenHemSample(
+                            fraction: fraction, position: layout.place(recent), level: layout.level(snapshot.net),
+                            all: first == 0)
+                        Color.clear.preference(key: LumenHemSample.self, value: frame)
+                    }
+                #endif
                 if let index = shown, layout.snapshots.indices.contains(index), let snapshot = layout.snapshots[index] {
                     NativeChartValueMarker()
                         .position(x: layout.place(index), y: layout.level(snapshot.net))

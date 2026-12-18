@@ -27,6 +27,23 @@
             self.showSnapshot = showSnapshot
         }
 
+        #if DEBUG && targetEnvironment(simulator)
+            @State private var trace: [LumenHemSample] = []
+
+            private func sample(_ frame: LumenHemSample) {
+                if frame.all {
+                    if trace.count < 2 {
+                        trace = [frame]
+                    } else if trace.last?.fraction != 0 {
+                        trace.append(frame)
+                    }
+                } else if trace.count == 1, frame.fraction >= 0.3 {
+                    trace.append(frame)
+                    range = .all
+                }
+            }
+        #endif
+
         private var shownRows: [NativeNetWorthHistory.Row] { history.chartRows(in: range) }
         private var selectedRow: NativeNetWorthHistory.Row? {
             guard !hidden, let selection else { return nil }
@@ -42,6 +59,20 @@
                 }
                 if !history.rows.isEmpty && (showList != nil || selectedRow != nil) { actions }
             }
+            #if DEBUG && targetEnvironment(simulator)
+                .backgroundPreferenceValue(LumenHemSample.self) { frame in
+                    if let frame {
+                        Color.clear.onChange(of: frame, initial: true) { sample(frame) }
+                    }
+                }
+                .background {
+                    if LumenLaunchArgument.traceMotion, trace.count > 2, trace.last?.fraction == 0, !hidden {
+                        Color.clear.accessibilityElement()
+                        .accessibilityIdentifier("native.test.hem")
+                        .accessibilityValue(Text(verbatim: trace.map(\.coordinates).joined(separator: "|")))
+                    }
+                }
+            #endif
             .onChange(of: hidden) { _, isHidden in
                 if isHidden { selection = nil }
             }

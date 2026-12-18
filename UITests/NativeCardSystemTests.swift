@@ -86,13 +86,17 @@ final class NativeCardSystemTests: XCTestCase {
     }
 
     func testPlanningReserveSelectsADayAndStatesItsValue() async throws {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-motion"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         selectShellRoot(.planning, in: app)
         await createBudget(in: app)
         let reserve = app.shellElement("native.planning.lead.reserve")
         lifeReveal(reserve, in: app)
         XCTAssertTrue(reserve.waitForExistence(timeout: shellTimeout))
+        centerChart(reserve, in: app)
+        let screen = app.windows.firstMatch.frame
+        XCTAssertTrue(screen.insetBy(dx: 0, dy: screen.height * 0.2).contains(reserve.frame))
         XCTAssertEqual(reserve.label, "Cumulative spending")
         let today = try XCTUnwrap(reserve.value as? String)
         XCTAssertTrue(today.hasPrefix("Spent "), today)
@@ -114,7 +118,19 @@ final class NativeCardSystemTests: XCTestCase {
         let start = reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.3))
         let end = reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.3))
         start.press(forDuration: 0.4, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        let trace = app.shellElement("native.test.scrub")
+        XCTAssertTrue(trace.waitForExistence(timeout: shellTimeout))
+        let values = try XCTUnwrap(trace.value as? String).split(separator: "|")
+        let early = try XCTUnwrap(values.first).components(separatedBy: ", ")
+        let later = try XCTUnwrap(values.last).components(separatedBy: ", ")
+        XCTAssertTrue(early.first?.hasPrefix("September ") == true)
+        XCTAssertTrue(later.first?.hasPrefix("September ") == true)
+        XCTAssertNotEqual(early.first, later.first, "The selected date changes under the finger.")
+        let firstAmount = try XCTUnwrap(early.first { $0.contains(" euros") })
+        let lastAmount = try XCTUnwrap(later.first { $0.contains(" euros") })
+        XCTAssertNotEqual(firstAmount, lastAmount, "Spending changes across the next grocery expense.")
         XCTAssertTrue(reserve.isHittable, "A scrub stays on the reserve.")
+        XCTAssertEqual(reserve.value as? String, today)
         XCTAssertEqual(figure.label, remaining, "Release restores the current amount.")
     }
 
@@ -158,7 +174,7 @@ final class NativeCardSystemTests: XCTestCase {
         lifeReveal(limit, in: app, inSheet: true)
         limit.tap()
         limit.typeText(digit)
-        finishInput(in: app)
+        await finishInput(in: app)
         let save = app.buttons["native.budget.save"]
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
@@ -209,7 +225,7 @@ final class NativeCardSystemTests: XCTestCase {
         let field = app.textFields["native.budget.name"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap(); field.typeText("Food")
-        finishInput(in: app)
+        await finishInput(in: app)
         app.shellElement("native.budget.currency").tap()
         let euro = app.descendants(matching: .any).matching(identifier: "native.budget.currency.EUR").firstMatch
         XCTAssertTrue(euro.waitForExistence(timeout: shellTimeout)); euro.tap()
@@ -228,7 +244,7 @@ final class NativeCardSystemTests: XCTestCase {
         XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
         lifeReveal(limit, in: app, inSheet: true)
         limit.tap(); limit.typeText("250")
-        finishInput(in: app)
+        await finishInput(in: app)
         let save = app.buttons["native.budget.save"]
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
@@ -237,9 +253,12 @@ final class NativeCardSystemTests: XCTestCase {
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 
-    private func finishInput(in app: XCUIApplication) {
+    private func finishInput(in app: XCUIApplication) async {
         let done = app.buttons["native.budget.inputDone"]
-        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout)); done.tap()
+        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
+        let ready = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(ready)
+        done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
     }
 
