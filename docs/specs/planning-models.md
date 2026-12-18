@@ -1676,7 +1676,9 @@ A subscription SHALL store one type from video, music, cloud storage, mobile, in
 ### Requirement: Subscription payment exposure
 
 Core SHALL group the charging subscriptions of a space by paying account with
-their count and their normalized monthly amounts. The monthly totals of a group
+their count and their normalized monthly amounts. The normalized amount SHALL
+use the price and the schedule in force on the first day from today on which
+both apply. The monthly totals of a group
 SHALL stay per currency: Core MUST NOT convert a subscription amount and MUST
 NOT assume a rate between currencies. A subscription whose current terms have no
 price SHALL be counted separately and left out of the totals.
@@ -1690,6 +1692,11 @@ price SHALL be counted separately and left out of the totals.
 
 - **WHEN** a charging subscription has current terms without a price
 - **THEN** its account group counts one subscription without a price and its totals exclude it
+
+#### Scenario: First charge after today
+
+- **WHEN** a price of 9.99 starts today and the schedule of the subscription starts four days later
+- **THEN** the subscription is priced at 9.99 a month and is not counted as without a price
 
 ### Requirement: Paying account expiry decision points
 
