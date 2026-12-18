@@ -136,18 +136,8 @@
         var abbreviated = false
         @Environment(\.locale) private var locale
 
-        nonisolated static func names(firstWeekday: Int, locale: Locale, abbreviated: Bool = false) -> [String] {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.locale = locale
-            let names =
-                abbreviated
-                ? calendar.shortStandaloneWeekdaySymbols.map { String($0.prefix(2)).capitalized(with: locale) }
-                : calendar.veryShortStandaloneWeekdaySymbols
-            return (0..<7).map { names[(firstWeekday - 1 + $0) % 7] }
-        }
-
         var body: some View {
-            let names = Self.names(firstWeekday: firstWeekday, locale: locale, abbreviated: abbreviated)
+            let names = LumenWeekday.names(firstWeekday: firstWeekday, locale: locale, abbreviated: abbreviated)
             ForEach(names.indices, id: \.self) { index in
                 Text(verbatim: names[index]).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     .lineLimit(1).frame(maxWidth: .infinity)

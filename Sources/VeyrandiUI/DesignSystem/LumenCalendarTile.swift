@@ -14,6 +14,18 @@
         }
     }
 
+    enum LumenWeekday {
+        nonisolated static func names(firstWeekday: Int, locale: Locale, abbreviated: Bool = false) -> [String] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = locale
+            let names =
+                abbreviated
+                ? calendar.shortStandaloneWeekdaySymbols.map { String($0.prefix(2)).capitalized(with: locale) }
+                : calendar.veryShortStandaloneWeekdaySymbols
+            return (0..<7).map { names[(firstWeekday - 1 + $0) % 7] }
+        }
+    }
+
     struct LumenCalendarTile<Mark: View>: View {
         let date: FinancialDate
         let today: Bool
