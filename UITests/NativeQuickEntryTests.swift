@@ -19,7 +19,7 @@ extension NativeEntryTests {
         XCTAssertTrue(notice.label.contains("Groceries"))
         capture(app, name: "Native saved record row EN")
         notice.tap()
-        XCTAssertTrue(app.shellElement("native.transactions.filters").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         app.buttons["native.record.undo"].tap()
         XCTAssertTrue(
             app.shellElement("native.record.notice").label.contains("Record removed")

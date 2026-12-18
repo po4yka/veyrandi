@@ -273,11 +273,10 @@ extension XCUIApplication {
     }
 
     func openEntryMethods() {
-        guard !shellElement("native.entry.chooser").exists else { return }
         let methods = buttons["native.entry.method"]
-        guard methods.waitForExistence(timeout: shellTimeout) else { return }
+        guard methods.waitForExistence(timeout: 3) else { return }
         methods.tap()
-        _ = shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout)
+        _ = buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout)
     }
 
     func shellText(_ identifier: String) -> XCUIElement {
