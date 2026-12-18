@@ -256,7 +256,19 @@ subscription for the 12 calendar months after the month of today, from each
 subscription's schedule and effective terms, in the person's reporting currency.
 The caption SHALL name the range and say that the amounts are planned. When a
 schedule or its terms end inside the window, the months after that end SHALL
-hold no charges and the caption SHALL say when the plan ends.
+hold no charges. The row and the caption SHALL say that a subscription ends
+only when the person cancelled it. When only its price or schedule terms end,
+they SHALL say until when its charges are planned.
+
+#### Scenario: Price period ends inside the window
+
+- **WHEN** a subscription that is not cancelled has terms through 24 September 2027 and the window ends on 30 September 2027
+- **THEN** its row says Planned until 24 September 2027 and does not say that it ends
+
+#### Scenario: Cancelled subscription
+
+- **WHEN** the person cancelled a subscription through 31 December 2026
+- **THEN** its row says Ends on 31 December 2026
 
 #### Scenario: Three monthly subscriptions
 

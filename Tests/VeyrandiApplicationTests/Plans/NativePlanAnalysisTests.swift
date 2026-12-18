@@ -138,6 +138,37 @@ struct NativePlanAnalysisTests {
         #expect(try mixed.estimated == eur("1"))
         #expect(try portfolio([]).estimated == eur("0"))
     }
+
+    @Test func portfolioNamesTheDraftsItLeavesOutWithTheirAmount() throws {
+        func make(_ status: NativePlanStatus, _ estimate: Money?) -> NativePlan {
+            NativePlan(
+                name: "P", kind: .purchase, status: status, estimate: estimate, createdAt: fixture.instant,
+                updatedAt: fixture.instant)
+        }
+        func portfolio(_ plans: [NativePlan]) throws -> NativePlanPortfolio {
+            try NativePlanAnalysis.portfolio(plans, read: read, cutoff: fixture.day, rates: [], reporting: .eur)
+        }
+        let waiting = try portfolio([make(.draft, try eur("1200"))])
+        #expect(waiting.count == .zero)
+        #expect(try waiting.estimated == eur("0"))
+        #expect(waiting.drafts == 1)
+        #expect(try waiting.draftsEstimated == eur("1200"))
+        let mixed = try portfolio([
+            make(.active, try eur("10")), make(.draft, try eur("5")), make(.draft, try eur("7")),
+        ])
+        #expect(try mixed.estimated == eur("10"))
+        #expect(try mixed.stillToPay == eur("10"))
+        #expect(mixed.drafts == 2)
+        #expect(try mixed.draftsEstimated == eur("12"))
+        let unpriced = try portfolio([make(.draft, try eur("5")), make(.draft, nil)])
+        #expect(unpriced.drafts == 2)
+        #expect(unpriced.draftsEstimated == nil, "A draft without a price gives no sum.")
+        let foreign = try portfolio([make(.draft, try eur("5")), make(.draft, Money("5", currency: .usd))])
+        #expect(foreign.draftsEstimated == nil, "A draft without a rate is never added as if it were converted.")
+        let accepted = try portfolio([make(.active, try eur("1"))])
+        #expect(accepted.drafts == 0)
+        #expect(accepted.draftsEstimated == nil, "With no drafts there is no draft amount.")
+    }
 }
 
 struct NativePlanDatedDepositTests {

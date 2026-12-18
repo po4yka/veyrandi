@@ -11,7 +11,7 @@
         var body: some View {
             if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
                 Section {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.trip(tripID: trip.id))) {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .trip(tripID: trip.id))) {
                         NativeOverviewTripCard(trip: trip, today: ledger.financialDay(referenceDate))
                     }
                     .buttonStyle(.plain)

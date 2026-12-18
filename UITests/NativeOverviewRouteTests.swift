@@ -89,4 +89,18 @@ final class NativeOverviewRouteTests: XCTestCase {
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }
+
+    func testPlanningTripCardOpensTheTripOnPlanning() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        app.shellRootControl(.planning).tap()
+        XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
+        let card = app.buttons["native.planning.trip.card"]
+        reveal(card, in: app)
+        card.tap()
+        XCTAssertTrue(
+            app.shellElement("native.overview.trip.detail").waitForExistence(timeout: shellTimeout),
+            "The trip card on Planning must open the trip.")
+        XCTAssertTrue(app.navigationBars["Tbilisi trip"].exists, "The detail must show the demo trip.")
+        XCTAssertFalse(card.isHittable, "The Planning root must stay below the trip.")
+    }
 }

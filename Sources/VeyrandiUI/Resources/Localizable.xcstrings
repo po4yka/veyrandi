@@ -6524,6 +6524,60 @@
         }
       }
     },
+    "%lld drafts not counted" : {
+      "comment" : "Plans summary line: the count of draft plans in the list that the totals leave out; the amount, when known, stands beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld draft not counted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drafts not counted"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u044b %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u043e\u0432"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0451\u043d %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7121,7 +7175,7 @@
       }
     },
     "%lld plans" : {
-      "comment" : "Plans summary caption: the count of active and on-hold plans.",
+      "comment" : "Plans summary caption: the count of active and on-hold plans that the totals count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -17023,6 +17077,24 @@
         }
       }
     },
+    "Charges are planned until %@." : {
+      "comment" : "Caption when the planned charges of every subscription stop inside the 12 months and not every subscription is cancelled; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges are planned until %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0421\u043f\u0438\u0441\u0430\u043d\u0438\u044f \u0437\u0430\u043f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u0434\u043e %@."
+          }
+        }
+      }
+    },
     "Charges in %@" : {
       "comment" : "Section title for the charges of the selected month; the argument is the month name.",
       "extractionState" : "manual",
@@ -24714,7 +24786,7 @@
       }
     },
     "Ends on %@" : {
-      "comment" : "Row subtitle of a subscription that ends inside the 12 months; the argument is a full date.",
+      "comment" : "Row subtitle of a cancelled subscription that ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -42805,6 +42877,24 @@
         }
       }
     },
+    "Planned until %@" : {
+      "comment" : "Row subtitle of a subscription whose planned charges stop inside the 12 months without a cancellation; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u0412 \u043f\u043b\u0430\u043d\u0435 \u0434\u043e %@"
+          }
+        }
+      }
+    },
     "Planned, not paid" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57687,7 +57777,7 @@
       }
     },
     "The plan ends on %@." : {
-      "comment" : "Caption when every subscription ends inside the 12 months; the argument is a full date.",
+      "comment" : "Caption when every subscription is cancelled and ends inside the 12 months; the argument is a full date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

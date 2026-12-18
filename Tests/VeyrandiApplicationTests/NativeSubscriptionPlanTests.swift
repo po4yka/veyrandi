@@ -414,3 +414,31 @@ struct NativeSubscriptionPlanTests {
         #expect(plan.months[3...].allSatisfy { $0.charges.isEmpty })
     }
 }
+
+struct NativeSubscriptionCancellationTests {
+    @Test func onlyACancellationEndsASubscription() throws {
+        let fixture = try PlanFixture()
+        let priced = try fixture.day(2027, 8, 31)
+        let cancelledOn = try fixture.day(2026, 12, 31)
+        let decided = Date(timeIntervalSince1970: 1_790_208_000)
+        let music = try NativeSubscriptionEditing.cancellation(
+            fixture.steady("Music streaming", .monthly(every: 1, day: 28), "9.99", through: priced),
+            action: .cancel(cancelledOn), at: decided)
+        let cloud = try fixture.steady("Cloud storage", .monthly(every: 1, day: 3), "2.99", through: priced)
+        let plan = try fixture.project([music, cloud])
+        let musicRow = try #require(plan.rows.first { $0.name == "Music streaming" })
+        #expect(musicRow.endsOn == cancelledOn)
+        #expect(musicRow.cancelled)
+        let cloudRow = try #require(plan.rows.first { $0.name == "Cloud storage" })
+        #expect(cloudRow.endsOn == priced)
+        #expect(!cloudRow.cancelled)
+        #expect(plan.endsOn == priced)
+        #expect(!plan.cancelled)
+        let both = try fixture.project([
+            music,
+            NativeSubscriptionEditing.cancellation(cloud, action: .cancel(cancelledOn), at: decided),
+        ])
+        #expect(both.endsOn == cancelledOn)
+        #expect(both.cancelled)
+    }
+}

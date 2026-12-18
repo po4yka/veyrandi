@@ -46,7 +46,8 @@ extension NativeSubscriptionPlan {
             total: total, chargeCount: plotted.reduce(0) { $0 + $1.charges.count },
             averageMonth: try MoneyCalculations.quotient(total, by: ExactDecimal(integer: 12)),
             peak: planPeak(of: byMonth),
-            radial: bySubscription.count >= 3 ? .available : .needsThree(have: bySubscription.count))
+            radial: bySubscription.count >= 3 ? .available : .needsThree(have: bySubscription.count),
+            cancelled: !bySubscription.isEmpty && bySubscription.allSatisfy(\.cancelled))
     }
 
     private static func planEnd(of rows: [NativeSubscriptionPlanRow]) -> FinancialDate? {
@@ -101,7 +102,7 @@ extension NativeSubscriptionPlan {
                 lastCharge: expansion.charges.last?.date, share: share,
                 percent: priced ? percents.flatMap { Int($0[index].canonicalString) } : nil, charges: expansion.charges,
                 priceChanges: expansion.priceChanges, endsOn: expansion.end < window.end ? expansion.end : nil,
-                hasGap: !expansion.gaps.isEmpty)
+                hasGap: !expansion.gaps.isEmpty, cancelled: expansion.cancelled)
         }
     }
 
