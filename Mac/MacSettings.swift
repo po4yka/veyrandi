@@ -114,6 +114,7 @@ private struct MacPreferences: View {
                 Button("Appearance and language", action: display).accessibilityIdentifier("displaySettings")
                 Button("Notifications", action: notifications).disabled(!ledger.reminders.available)
                 Toggle("Show summary in menu bar", isOn: $menuSummary)
+                MacQuickEntryField()
                 if MacWidgetPublisher.liveContainer != nil {
                     Toggle("Show the current book in widgets", isOn: $widgets)
                     if widgets {

@@ -176,6 +176,7 @@ targets:
       - Mac/MacFinancialDateText.swift
       - Mac/MacJournalNames.swift
       - Mac/MacPDFPages.swift
+      - Mac/MacQuickEntryShortcut.swift
       - Mac/MacWidgetLink.swift
       - Mac/MacWidgetPublisher.swift
       - Tests/VeyrandiApplicationTests/NativeEntryFixture.swift
