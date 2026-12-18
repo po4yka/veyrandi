@@ -567,7 +567,6 @@ extension NativeEntryTests {
         chooseAccount(app)
         let amount = revealRussianTransferField("native.entry.amount", in: app)
         assertRussianEntryCommands("before focus after reveal", amount: amount, in: app)
-        guard probeRussianEntryCommandTargets(amount: amount, in: app) else { return }
         amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         amount.typeText("12,")
