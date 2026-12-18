@@ -5,6 +5,7 @@ paths:
   - Sources/VeyrandiUI/Entry/NativeEntryForm.swift
   - Sources/VeyrandiUI/SummaryCard/DifferenceCard+Parts.swift
   - Sources/VeyrandiUI/Finance/NativeAccountList.swift
+  - Sources/VeyrandiUI/Finance/NativeAccountDetail.swift
   - Sources/VeyrandiUI/Capital/NativeDebtDetail.swift
   - tools/color_tokens.py
 ---
@@ -49,3 +50,10 @@ The color token tool SHALL generate and check ShellSecondaryLabel from system.la
 #### Scenario: Missing or drifted native secondary label
 - **WHEN** the generated secondary asset is missing or one of its color/alpha components changes
 - **THEN** the colorset check fails and names ShellSecondaryLabel
+
+### Requirement: The account page names the account once
+The account page SHALL show the name of the account only in its title. The balance row SHALL have the label Balance and the balance; the currency shows once, in the title. The opening balance SHALL be one row with its label, its date, and its amount.
+
+#### Scenario: Open an account
+- **WHEN** the person opens the account Everyday from Capital
+- **THEN** the name Everyday shows once, the balance row reads Balance, and the opening balance is one row

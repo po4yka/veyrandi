@@ -1376,7 +1376,7 @@ A weekend window SHALL show the recorded expense between its dates in its catego
 
 ### Requirement: Native plan discovery and wishlist
 
-The Plans page SHALL show All, Purchases, and Expenses views with search, filters, a summary of active and on-hold plans, and empty states. A purchase plan SHALL have wanted, postponed, removed, and bought wishlist states, and bought SHALL need a confirmed record.
+The Plans page SHALL show All, Purchases, and Expenses views with search, filters, a summary of active and on-hold plans, and empty states. A purchase plan SHALL have wanted, postponed, removed, and bought wishlist states, and bought SHALL need a confirmed record. Only a purchase decision SHALL set the state bought with no record yet.
 
 #### Scenario: Filtered empty state
 
@@ -1453,6 +1453,17 @@ The totals of the Plans summary (estimated total, paid, assigned, still to pay, 
 #### Scenario: Draft without a rate
 - **WHEN** the list holds drafts of 5 EUR and 5 USD, the reporting currency is EUR, and no USD rate exists
 - **THEN** the summary says 2 drafts not counted with no amount
+
+### Requirement: A purchase bought without a record counts as bought
+When a person decides a purchase wait as bought with no record, its plan SHALL count as bought: the estimated total SHALL keep its cost, and its amount still to pay and its shortage SHALL be zero. The Plans row SHALL say "Bought, no record yet", and the plan page SHALL offer Add a record. A record that is added or chosen later SHALL link the plan as bought with that record.
+
+#### Scenario: Bought, no record yet
+- **WHEN** a person checks a purchase of 240 EUR, chooses Buy now, and then Bought, no record yet
+- **THEN** Plans counts 240 EUR in the estimated total and 0 EUR still to pay, and the row says Bought, no record yet
+
+#### Scenario: Record added later
+- **WHEN** the person opens that plan, chooses Add a record, and saves a new expense of 240 EUR
+- **THEN** the plan is bought with that record, and the page no longer offers Add a record
 
 ### Requirement: Save plan payments and releases with their reserve use
 The local stores SHALL commit a plan payment and its reserve use together. The same rule SHALL apply to cancellation with a release. A stale plan revision SHALL block the reserve change.

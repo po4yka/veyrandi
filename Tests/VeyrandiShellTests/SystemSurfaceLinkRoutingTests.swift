@@ -91,23 +91,23 @@ struct SystemSurfaceLinkRoutingTests {
         let gregorian = Calendar(identifier: .gregorian)
         let now = gregorian.dateComponents([.year, .month], from: state.now)
         let month = try FinancialDate(year: try #require(now.year), month: try #require(now.month), day: 1)
-        state.overviewMonth = try #require(gregorian.date(byAdding: .year, value: -1, to: state.now))
+        state.selectMonth(try #require(gregorian.date(byAdding: .year, value: -1, to: state.now)))
         state.selection = .capital
         state.open(.upcoming(spaceID: space), mountedSpaceID: space, at: state.now)
         state.open(.overview(spaceID: space, month: month), mountedSpaceID: space, at: state.now)
         #expect(state.selection == .overview)
         #expect(state.path(for: .overview).isEmpty)
-        #expect(gregorian.isDate(state.overviewMonth, equalTo: state.now, toGranularity: .month))
+        #expect(gregorian.isDate(state.month(reference: nil), equalTo: state.now, toGranularity: .month))
     }
 
     @Test("A month outside the book keeps the shown month")
     func overviewMonthOutsideTheBook() throws {
         let state = makeShellState()
-        let shown = state.overviewMonth
+        let shown = state.month(reference: nil)
         let far = try FinancialDate(year: 2099, month: 1, day: 1)
         state.open(.overview(spaceID: space, month: far), mountedSpaceID: space, at: Date())
         #expect(state.selection == .overview)
-        #expect(state.overviewMonth == shown)
+        #expect(state.month(reference: nil) == shown)
     }
 
     @Test("A link for an unknown space is ignored")

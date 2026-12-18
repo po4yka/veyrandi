@@ -45,7 +45,7 @@
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
-                let period = OverviewPresentation.month(containing: shell.overviewMonth),
+                let period = OverviewPresentation.month(containing: shell.month(reference: referenceDate)),
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let query = NativeOverviewQuery.value(
                     period: period, today: today,
@@ -96,7 +96,7 @@
             .task {
                 if let referenceDate, appliedReference != referenceDate {
                     appliedReference = referenceDate
-                    shell.overviewMonth = referenceDate
+                    shell.followCurrentMonth()
                 }
                 await content?.load()
             }
@@ -334,7 +334,7 @@
 
         @ViewBuilder var monthPicker: some View {
             if let today = NativeFinancialDay.from(referenceDate ?? shell.now),
-                let day = NativeFinancialDay.from(shell.overviewMonth)
+                let day = NativeFinancialDay.from(shell.month(reference: referenceDate))
             {
                 let earliest = min(
                     ledger.book?.events.map(\.dates.financialDate).min() ?? today,
@@ -348,7 +348,7 @@
                     chartMotion.request()
                     monthSteps += 1
                     outgoing = current?.query.period
-                    shell.overviewMonth = next
+                    shell.selectMonth(next)
                 }
             }
         }

@@ -110,7 +110,9 @@ public enum NativePlanAnalysis {
             exposure = try money(actual.value?.refundableExposure, currency: reporting)
         }
         let still: Money?
-        if let cash = cost.cash, let paid, inactive.isEmpty, exposure != nil {
+        if plan.wishlist == .boughtWithoutRecord {
+            still = Money(.zero, currency: reporting)
+        } else if let cash = cost.cash, let paid, inactive.isEmpty, exposure != nil {
             let left = try cash.subtracting(paid)
             still = left.amount.isNegative ? Money(.zero, currency: reporting) : left
         } else {
@@ -205,7 +207,9 @@ public enum NativePlanAnalysis {
         _ plan: NativePlan, cost: NativePlanCostFigures, still: Money?,
         paidByStage: [EntityID<PaymentStage>: Money], today: FinancialDate
     ) throws -> NativePlanNextAction? {
-        guard plan.status != .cancelled, plan.status != .completed else { return nil }
+        guard plan.status != .cancelled, plan.status != .completed, plan.wishlist != .boughtWithoutRecord else {
+            return nil
+        }
         if plan.status == .draft { return .finish }
         if !cost.complete || cost.cash == nil { return .setPrice }
         let dueBy = try today.adding(days: 14)

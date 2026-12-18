@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiCore
 
 @testable import VeyrandiUI
 
@@ -94,19 +95,51 @@ struct ShellStateNavigationTests {
         #expect(decoded == stacks)
     }
 
-    @Test("The clock moves the Overview month only when Overview showed the month of the earlier clock")
+    @Test("The clock moves the chosen month only when the roots showed the month of the earlier clock")
     func clockMovesTheFollowedMonth() throws {
         let state = makeShellState()
         let next = try #require(Calendar.current.date(byAdding: .month, value: 1, to: state.now))
         state.setClock(next)
         #expect(state.now == next)
-        #expect(state.overviewMonth == next)
+        #expect(state.month(reference: nil) == next)
 
-        let selected = try #require(Calendar.current.date(byAdding: .month, value: -3, to: next))
-        state.overviewMonth = selected
-        let later = try #require(Calendar.current.date(byAdding: .month, value: 1, to: next))
+        state.selectMonth(next)
+        let following = try #require(Calendar.current.date(byAdding: .month, value: 1, to: next))
+        state.setClock(following)
+        #expect(state.month(reference: nil) == following)
+
+        let selected = try #require(Calendar.current.date(byAdding: .month, value: -3, to: following))
+        state.selectMonth(selected)
+        let later = try #require(Calendar.current.date(byAdding: .month, value: 1, to: following))
         state.setClock(later)
         #expect(state.now == later)
-        #expect(state.overviewMonth == selected)
+        #expect(state.month(reference: nil) == selected)
+    }
+
+    @Test("A month chosen on one root is the month of every root and clears a day of Transactions")
+    func oneChosenMonth() throws {
+        let state = makeShellState()
+        state.transactions.query.day = try FinancialDate(year: 2026, month: 12, day: 3)
+        state.transactions.query.text = "rent"
+        let november = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 1)))
+        state.selectMonth(november)
+        for destination in RootDestination.allCases {
+            state.selection = destination
+            #expect(state.month(reference: nil) == november)
+        }
+        #expect(state.transactions.query.day == nil)
+        #expect(state.transactions.query.text == "rent")
+    }
+
+    @Test("With no chosen month the roots show the month of the example reference day")
+    func referenceMonth() throws {
+        let state = makeShellState()
+        let reference = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 9, day: 24)))
+        #expect(state.month(reference: reference) == reference)
+        let july = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 7, day: 1)))
+        state.selectMonth(july)
+        #expect(state.month(reference: reference) == july)
+        state.followCurrentMonth()
+        #expect(state.month(reference: reference) == reference)
     }
 }

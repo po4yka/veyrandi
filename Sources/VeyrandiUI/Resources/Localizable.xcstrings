@@ -34065,6 +34065,23 @@
         }
       }
     },
+    "Move this record and all its linked movements to Trash." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move this record and all its linked movements to Trash."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместите эту запись и связанные движения по счетам в корзину."
+          }
+        }
+      }
+    },
     "Move to bottom" : {
       "extractionState" : "manual",
       "localizations" : {

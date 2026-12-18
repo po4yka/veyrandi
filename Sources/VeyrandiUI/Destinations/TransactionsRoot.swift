@@ -13,6 +13,7 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
+        @Environment(NativeRecordUndoNotice.self) var undoNotice: NativeRecordUndoNotice?
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Figures private var figures
         var besideRecordPane = false
@@ -52,7 +53,7 @@
         }
 
         var query: NativeTransactionQuery { shell.transactions.query }
-        var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now) }
+        var monthDate: Date { shell.month(reference: referenceDate) }
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
@@ -79,7 +80,7 @@
                         if isSearchPresented {
                             searchFilters
                         }
-                        if tokens.wrappedValue != NativeTransactionQuery(), let book = ledger.book {
+                        if showsTokens(tokens.wrappedValue), let book = ledger.book {
                             NativeTransactionFilterTokens(
                                 query: tokens, book: book, openFilters: { filtersPresented = true },
                                 openCalendar: {
@@ -162,7 +163,7 @@
                 guard !Task.isCancelled, resultsKey == key else { return }
                 let saved =
                     ledger.justSaved && results?.days.isEmpty == false && memo?.key.query == key.query
-                    && memo?.key.canBridge(to: key, saved: true) == true
+                    && memo?.key.canBridge(to: key) == true
                 withAnimation(saved && !reduceMotion ? Motion.settle(Motion.short) : nil) {
                     memo = (key, results)
                     shell.transactions.publishFirstRecord(key.query.firstRecord(in: results), for: key.query)
@@ -226,13 +227,18 @@
             let today: FinancialDate
             let lifeTime: NativeLifeTime?
 
-            func canBridge(to next: Self, saved: Bool) -> Bool {
+            func canBridge(to next: Self) -> Bool {
                 guard spaceID == next.spaceID, locale == next.locale, hidden == next.hidden,
-                    today == next.today, lifeTime == next.lifeTime, query.state == next.query.state,
-                    query.text.isEmpty, next.query.text.isEmpty
+                    today == next.today, lifeTime == next.lifeTime
                 else { return false }
-                return generation == next.generation || (saved && query == next.query)
+                if query == next.query { return true }
+                return generation == next.generation && query.state == next.query.state && query.text.isEmpty
+                    && next.query.text.isEmpty
             }
+        }
+
+        func showsTokens(_ shown: NativeTransactionQuery) -> Bool {
+            !shown.appliedFilters(amountsHidden: hidden).isEmpty || (!isSearchPresented && !shown.text.isEmpty)
         }
 
         var previousDayQuery: NativeTransactionQuery? {
@@ -244,10 +250,12 @@
 
         var pendingResults: NativeTransactionResults? {
             guard let memo, let key = resultsKey, memo.key != key,
-                memo.key.canBridge(to: key, saved: ledger.justSaved)
+                memo.key.canBridge(to: key)
             else { return nil }
             return memo.results
         }
+
+        var refreshing: Bool { memo?.key.query == resultsKey?.query }
 
         var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }

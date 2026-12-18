@@ -144,6 +144,7 @@ struct LifeWirePlan: Codable {
         case .postponed: wishlist = "postponed"; boughtEvent = nil
         case .removed: wishlist = "removed"; boughtEvent = nil
         case .bought(let event): wishlist = "bought"; boughtEvent = event.rawValue
+        case .boughtWithoutRecord: wishlist = "boughtWithoutRecord"; boughtEvent = nil
         }
     }
 
@@ -158,6 +159,7 @@ struct LifeWirePlan: Codable {
         case ("postponed", nil): state = .postponed
         case ("removed", nil): state = .removed
         case ("bought", let event?): state = .bought(event: .init(event))
+        case ("boughtWithoutRecord", nil): state = .boughtWithoutRecord
         default: throw LedgerPersistenceError.invalidArchive
         }
         return try .init(

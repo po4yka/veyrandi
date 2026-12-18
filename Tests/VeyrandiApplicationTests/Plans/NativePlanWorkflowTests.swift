@@ -510,3 +510,16 @@ extension NativePlanWorkflowTests {
         #expect(applied.payments.isEmpty)
     }
 }
+
+extension NativePlanWorkflowTests {
+    @Test func aReserveForAnItemBoughtWithoutARecordIsAllExtra() throws {
+        var plan = plan(estimate: try eur("500"))
+        plan.kind = .purchase
+        plan.wishlist = .boughtWithoutRecord
+        let result = try figures(plan, assign(plan, "100", on: book))
+        #expect(try result.stillToPay == eur("0"))
+        #expect(try result.assigned == eur("0"))
+        #expect(try result.extra == eur("100"))
+        #expect(try result.shortage == eur("0"))
+    }
+}

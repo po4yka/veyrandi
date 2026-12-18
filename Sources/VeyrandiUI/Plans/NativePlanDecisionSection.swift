@@ -33,9 +33,14 @@
                     if wait.outcome == nil || wait.outcome == .skipped || wait.outcome == .bought(event: nil)
                         || wait.outcome == .removed
                     {
-                        action(
-                            wait.outcome == nil ? "Decide now" : "Change decision", id: "native.plan.decision.decide"
-                        ) { sheet = .decide(wait) }
+                        if wait.outcome == .bought(event: nil) {
+                            action("Add a record", id: "native.plan.decision.addRecord") { sheet = .decide(wait) }
+                        } else {
+                            action(
+                                wait.outcome == nil ? "Decide now" : "Change decision",
+                                id: "native.plan.decision.decide"
+                            ) { sheet = .decide(wait) }
+                        }
                     }
                 } else if !plan.archived {
                     action("Check a purchase", id: "native.plan.decision.check") { sheet = .check }

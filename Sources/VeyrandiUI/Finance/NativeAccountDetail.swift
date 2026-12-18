@@ -108,7 +108,7 @@
                 Group {
                     NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
                     Section {
-                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff, showsName: false)
                             .accessibilityIdentifier("native.account.detail.balance")
                     } footer: {
                         NativeBalanceDate(cutoff: cutoff)
@@ -153,16 +153,21 @@
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {
             Section {
-                Text.shell("Opening balance")
-                if hidden {
-                    Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
-                        .accessibilityLabel(Text.shell("Amounts are hidden"))
-                } else {
-                    NativeFigureAmount(money: opening.amount, day: opening.date, meaning: .level)
+                LabeledContent {
+                    if hidden {
+                        Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
+                            .accessibilityLabel(Text.shell("Amounts are hidden"))
+                    } else {
+                        NativeFigureAmount(money: opening.amount, day: opening.date, meaning: .level)
+                    }
+                } label: {
+                    Text.shell("Opening balance")
+                    if let date = displayDate(opening.date) {
+                        Text(date, format: .dateTime.year().month().day())
+                    }
                 }
-                if let date = displayDate(opening.date) {
-                    Text(date, format: .dateTime.year().month().day())
-                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.account.detail.opening")
             }
         }
 

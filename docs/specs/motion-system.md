@@ -65,8 +65,9 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 
 #### Scenario: Filter the record list or save an edit
 
-- **WHEN** a filter or a local save changes the records in the same book
+- **WHEN** a filter, a local save, a move to Trash or an Undo changes the records in the same book
 - **THEN** compatible rows keep their identity while the new result loads and placeholders accept no actions
+- **AND** when only the book changed and the query is the same, the list, its summary and its day chart stay on the screen with no blank frame until the new result replaces them
 - **AND** a day filter keeps its old position and dated rows of the same revision until the filter and rows change together, with the summary masked and actions disabled while waiting
 - **AND** no message about an empty result appears until the current query returns
 - **AND** when the result arrives, rows from another query cannot reappear as the placeholders disappear
@@ -88,6 +89,12 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** the cut, dot and readout follow each day directly
 - **AND** release or cancellation clears the temporary selection without opening detail
 - **AND** the budget name still opens the budget
+
+#### Scenario: Change the Overview month
+
+- **WHEN** the person chooses another month on Overview
+- **THEN** in each frame the caption of the Difference card and its large amount belong to the same month
+- **AND** the new amount replaces the earlier one in the frame where the new caption shows, with no cross-fade of the two amounts; the blur of the figure is the motion
 
 #### Scenario: Change the Analytics period twice
 

@@ -93,12 +93,25 @@ struct NativePurchasePlanTests {
         #expect(throws: DomainValidationError.self) { try open.reopen() }
     }
 
-    @Test func boughtWithoutARecordStaysToPay() throws {
+    @Test func boughtWithoutARecordCountsAsBoughtWithNothingLeftToPay() throws {
         var life = NativeLifeBook.empty
-        let plan = try synced(decided(.bought(event: nil), from: wait(days: 0)), into: &life)
+        let noRecord = try decided(.bought(event: nil), from: wait(days: 0))
+        let plan = try synced(noRecord, into: &life)
         #expect(plan.status == .active)
-        #expect(plan.wishlist == .wanted)
+        #expect(plan.wishlist == .boughtWithoutRecord)
         #expect(plan.payments.isEmpty)
+        let figures = try NativePlanAnalysis.evaluate(
+            plan, read: fixture.read(book), cutoff: fixture.day, rates: [], reporting: .eur)
+        #expect(try figures.cost.cash == eur("240"))
+        #expect(try figures.stillToPay == eur("0"), "A bought item has nothing left to pay.")
+        #expect(figures.nextAction == nil, "A bought item asks for no payment and is not all paid.")
+        let summary = try NativePlanAnalysis.portfolio(
+            [plan], read: fixture.read(book), cutoff: fixture.day, rates: [], reporting: .eur)
+        #expect(try summary.estimated == eur("240"), "The cost of a bought item stays in the total.")
+        #expect(try summary.stillToPay == eur("0"))
+        let (ledger, event) = try expense("240")
+        let linked = try synced(decided(.bought(event: event.id), from: noRecord), into: &life, ledger: ledger)
+        #expect(linked.wishlist == .bought(event: event.id), "A record added later links the plan.")
     }
 
     @Test func aConfirmedRecordLinksThePlanOnceAndCompletesIt() throws {
