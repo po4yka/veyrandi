@@ -126,7 +126,18 @@
         }
 
         var editor: some View {
+            ScrollViewReader { proxy in
+                form.onChange(of: invalid || failure != nil) { _, shown in
+                    if shown { proxy.scrollTo(Self.failureID, anchor: .top) }
+                }
+            }
+        }
+
+        static let failureID = "native.goal.failure.section"
+
+        private var form: some View {
             LumenForm {
+                if invalid || failure != nil { failureSection.lumenSectionID(Self.failureID) }
                 Section {
                     Text(verbatim: shell.space.name)
                     nameField
@@ -160,7 +171,6 @@
                 }
                 .disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
-                if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.form")
             .safeAreaBar(edge: .bottom) {

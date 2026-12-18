@@ -12,10 +12,12 @@ final class NativeGoalInputReflow {
     static func selectEuros(name: String, in app: XCUIApplication, test: XCTestCase) async -> Bool {
         guard
             await wait(
-                field: "native.goal.name", raw: name, control: "native.goal.currency", title: "New goal",
+                field: "native.goal.name", raw: name, control: "native.goal.name", title: "New goal",
                 in: app, test: test)
         else { return false }
-        app.shellElement("native.goal.currency").tap()
+        let currency = app.shellElement("native.goal.currency")
+        test.lifeReveal(currency, in: app, inSheet: true)
+        currency.tap()
         let exactEUR = NSPredicate(format: "label == %@", "EUR")
         let options = app.buttons.matching(exactEUR)
         let appeared = options.firstMatch.waitForExistence(timeout: shellTimeout)
@@ -212,6 +214,24 @@ final class NativeGoalFundingTests: XCTestCase {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
         try await verifyGoalFunding(arguments: ShellLaunch.english + ShellLaunch.largestText, largest: true)
+    }
+
+    func testFailedSaveShowsItsReasonAtTheLargestText() async throws {
+        restoreShellPortrait()
+        addTeardownBlock { restoreShellPortrait() }
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Goal backing", opening: "500"),
+            ShellLaunch.english + ShellLaunch.largestText + ["-native-test-review-save-failure"])
+        shellTabButton(.planning, in: app).tap()
+        guard await openNamedGoal(aligningName: true, in: app) else { return }
+        let completed = await fillGoalAmount(
+            app.textFields["native.goal.amount"], prefix: "native.goal", caption: "Target amount", raw: "300",
+            largest: true, preparationMovements: 0, in: app)
+        XCTAssertTrue(completed); guard completed else { return }
+        let ready = await waitForNativeAction(app.buttons["native.goal.save"], in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        app.buttons["native.goal.save"].tap()
+        assertGoalFailureInView(in: app)
     }
 
     private func verifyGoalFunding(arguments: [String], largest: Bool) async throws {
