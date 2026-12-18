@@ -13,7 +13,10 @@ extension NativeEntryTests {
         let groceries = app.buttons["native.entry.categoryChip.Groceries"]
         XCTAssertTrue(groceries.waitForExistence(timeout: shellTimeout))
         groceries.tap()
-        app.buttons["native.entry.save"].tap()
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
         let notice = app.shellElement("native.record.notice")
         XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
         let row = NSPredicate(format: "label CONTAINS %@", "Groceries")
