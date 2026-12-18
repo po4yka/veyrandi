@@ -27,9 +27,9 @@
         @Environment(\.nativeAccessSession) private var session
 
         var body: some View {
-            if let session {
+            if let session, session.isOffered || !session.access.isEmpty {
                 NavigationLink {
-                    NativeAccessPage(session: session)
+                    NativeAccessPage(session: session).settingsSheetClose()
                 } label: {
                     Text.shell("Purchases and access")
                 }

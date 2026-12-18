@@ -125,6 +125,7 @@
                     Text.shell("Keep the current key")
                 }
             }
+            if let page = provider.keyPage { NativeAIKeyPageLink(page: page, provider: provider) }
             if provider == .openRouter { signIn }
         }
 
@@ -218,6 +219,22 @@
             } catch {
                 session.failOpenRouterSignIn()
             }
+        }
+    }
+
+    struct NativeAIKeyPageLink: View {
+        let page: URL
+        let provider: NativeAIProvider
+
+        var body: some View {
+            Link(destination: page) {
+                Label {
+                    Text.shell("Get a key from \(provider.name)")
+                } icon: {
+                    Image(systemName: "arrow.up.forward")
+                }
+            }
+            .accessibilityIdentifier("native.ai.key.get")
         }
     }
 #endif

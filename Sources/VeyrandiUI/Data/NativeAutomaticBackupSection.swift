@@ -75,7 +75,7 @@
         }
 
         @ViewBuilder private var deleteLink: some View {
-            if let files {
+            if let files, !session.backups.isEmpty {
                 NavigationLink {
                     NativeBackupDeletionPage(session: session, files: files)
                 } label: {

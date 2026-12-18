@@ -273,12 +273,12 @@ Add SHALL open a sheet on every root. The sheet SHALL state that adding records 
 
 ### Requirement: Settings sheet host
 
-While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work. Its only row SHALL be the Hide amounts switch until a later change adds another working row. A footer under the switch SHALL state that the setting resets when the app restarts. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
+While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
 
 #### Scenario: Open Settings
 
 - **WHEN** the device has one space and the user activates the avatar on any root
-- **THEN** the Settings sheet opens with a Close button, the Hide amounts switch, and the footer
+- **THEN** the Settings sheet opens with a Close button and the Hide amounts switch
 
 #### Scenario: Change the setting
 
@@ -289,7 +289,23 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 - **WHEN** the Settings sheet is shown
 - **THEN** every row responds to the user
-- **AND** no row is disabled or only a placeholder
+- **AND** no row is disabled, only a placeholder, or a door to an empty page
+
+#### Scenario: Nothing waits
+
+- **WHEN** no change waits for review
+- **THEN** Settings shows no Unfinished changes row
+
+#### Scenario: A choice applies at once
+
+- **WHEN** the user chooses a default account, an entry mode, or a daily logging time
+- **THEN** the choice is saved with no Save button
+- **AND** a choice made while an earlier one is still saving is saved after it, so the last choice wins
+
+#### Scenario: Close on every page
+
+- **WHEN** the user opens any page or sheet from Settings
+- **THEN** the page has a Close button that closes Settings
 
 #### Scenario: Focus after Close
 

@@ -45,11 +45,19 @@
                 }
                 personSettings
                 help
+                Section { NativeDataDeletionLink() }
             }
             .accessibilityIdentifier("native.settings.form")
             .navigationTitle(Text.shell("Settings"))
             .sheet(isPresented: $pendingReviews) {
-                NavigationStack { NativePendingReviews() }
+                NavigationStack {
+                    NativePendingReviews().toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { pendingReviews = false }
+                                .accessibilityIdentifier("native.reviews.close")
+                        }
+                    }
+                }
             }
             .sheet(isPresented: $customizing) { NativeOverviewCustomization() }
         }
@@ -58,19 +66,19 @@
             Section {
                 NativeMembersLink()
                 NavigationLink {
-                    NativeCatalogList()
+                    NativeCatalogList().settingsSheetClose()
                 } label: {
                     Text.shell("Categories and tags")
                 }
                 .accessibilityIdentifier("native.settings.catalog")
                 NavigationLink {
-                    NativePayeeRuleList()
+                    NativePayeeRuleList().settingsSheetClose()
                 } label: {
                     Text.shell("Payees and rules")
                 }
                 .accessibilityIdentifier("native.settings.payees")
                 NavigationLink {
-                    NativeCommitmentsPage()
+                    NativeCommitmentsPage().settingsSheetClose()
                 } label: {
                     Text.shell("Commitments")
                 }
@@ -87,14 +95,14 @@
 
         @ViewBuilder private var spaceRows: some View {
             NavigationLink {
-                NativeTemplateList()
+                NativeTemplateList().settingsSheetClose()
             } label: {
                 Text.shell("Templates")
             }
             .accessibilityIdentifier("native.settings.templates")
             if let book = ledger.book {
                 NavigationLink {
-                    NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings)
+                    NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings).settingsSheetClose()
                 } label: {
                     Text.shell("Trash")
                 }
@@ -105,6 +113,7 @@
                     NativeDataExport(session: dataExport, isExample: exampleNotice != nil) {
                         NativeSettingsImportButton()
                     }
+                    .settingsSheetClose()
                 } label: {
                     Text.shell("Import and export")
                 }
@@ -112,14 +121,19 @@
             } else {
                 NativeSettingsImportButton()
             }
-            Button {
-                pendingReviews = true
-            } label: {
-                Text.shell("Unfinished changes")
+            if hasUnfinishedChanges {
+                Button {
+                    pendingReviews = true
+                } label: {
+                    Text.shell("Unfinished changes")
+                }
+                .accessibilityIdentifier("native.settings.reviews")
             }
-            .accessibilityIdentifier("native.settings.reviews")
             if let localBooks { SettingsRenameSpaceRow(session: localBooks) }
-            NativeDataDeletionLink()
+        }
+
+        private var hasUnfinishedChanges: Bool {
+            !ledger.pendingReviews.isEmpty || !ledger.foreignReviews.isEmpty || ledger.reviewStorageUnavailable
         }
 
         private var personSettings: some View {
@@ -133,7 +147,7 @@
                 preferenceLink(.interface)
                 preferenceLink(.notifications)
                 NavigationLink {
-                    NativeConnectionsPage()
+                    NativeConnectionsPage().settingsSheetClose()
                 } label: {
                     Text.shell("Connections")
                 }
@@ -141,9 +155,9 @@
                 preferenceLink(.aiAnalysis)
                 if let localBooks {
                     NavigationLink {
-                        NativeLocalBooks(session: localBooks)
+                        NativeLocalBooks(session: localBooks).settingsSheetClose()
                     } label: {
-                        Text.shell("On this device")
+                        Text.shell("Spaces on this device")
                     }
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
@@ -156,13 +170,13 @@
         private var help: some View {
             Section {
                 NavigationLink {
-                    NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
+                    NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "").settingsSheetClose()
                 } label: {
                     Text.shell("What's new")
                 }
                 .accessibilityIdentifier("native.settings.whatsNew")
                 NavigationLink {
-                    NativeSetupGuides()
+                    NativeSetupGuides().settingsSheetClose()
                 } label: {
                     Text.shell("Setup guides")
                 }
@@ -178,15 +192,7 @@
             NavigationLink {
                 NativeSettingsPage(kind: page)
             } label: {
-                if page == .aiAnalysis {
-                    Label {
-                        Text.shell(page.title)
-                    } icon: {
-                        ThinkingOrbMark()
-                    }
-                } else {
-                    Text.shell(page.title)
-                }
+                Text.shell(page.title)
             }
             .accessibilityIdentifier("native.settings.\(page.rawValue)")
         }

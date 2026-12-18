@@ -43,6 +43,11 @@
                 }
                 .pickerStyle(.menu).accessibilityIdentifier("native.settings.reminderHour")
                 .accessibilityValue(Text(verbatim: clock(session.preferences.upcomingHour)))
+            } footer: {
+                if notifications?.status?.authorization == .denied {
+                    Text.shell("Notifications are off in system settings, so these reminders cannot arrive.")
+                        .accessibilityIdentifier("native.settings.remindersDenied")
+                }
             }
             Section {
                 Toggle(isOn: toggle(\.budgetWarnings)) {
@@ -85,6 +90,9 @@
                         if notifications.status == nil { await notifications.load() }
                         if notifications.status?.authorization == .notDetermined {
                             await notifications.requestPermission()
+                        }
+                        if notifications.status?.authorization == .denied {
+                            session.preferences[keyPath: path] = false
                         }
                     }
                 })

@@ -97,10 +97,8 @@
                 Text.shell("Choose accounts in one currency, or set a reporting currency in Settings.")
                     .accessibilityIdentifier("native.analysis.mixedCurrencies")
             } else {
-                Text.shell(
-                    failure == .historyUnavailable
-                        ? "History could not be opened. Try again."
-                        : "The question could not be sent. Check the accounts and access.")
+                Text.shell(LocalizedStringKey(NativeAnalysisFailureText.key(failure)))
+                    .accessibilityIdentifier("native.analysis.failure")
             }
         }
     }

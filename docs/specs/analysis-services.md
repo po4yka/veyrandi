@@ -89,6 +89,15 @@ rather than claiming saved history.
 - **WHEN** a completed unsaved result is retried under unchanged current authority
 - **THEN** only its original journaled history transaction is retried, the original facts and run identity remain fixed, and no new model dispatch occurs
 
+### Requirement: A failed question states its cause
+
+When Ask AI cannot answer a question, the page SHALL state the cause of that failure. A failure of the model, an answer that does not match the records, and an answer with an amount that is not in the records SHALL each have their own text. No failure text SHALL say that the question was sent, and no failure text SHALL tell the person to check the accounts and access when the accounts and access did not cause the failure.
+
+#### Scenario: The on-device model cannot answer a suggested question
+- **WHEN** the on-device model is ready and fails to answer a question that Ask AI suggested
+- **THEN** the page says that the model could not answer this question and offers to try again
+- **AND** the text does not say that the question was sent or that the accounts and access need a check
+
 ### Requirement: Interrupted and cancelled analysis records
 
 An interrupted generating record SHALL remain an unknown original attempt for

@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A question is already in progress. Wait for its answer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A question is already in progress. Wait for its answer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вопрос уже обрабатывается. Дождитесь ответа."
+          }
+        }
+      }
+    },
     "A restore makes a new space from a backup. The files that cannot be opened stay on this device." : {
       "localizations" : {
         "en" : {
@@ -13,6 +30,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Восстановление создаёт новое пространство из резервной копии. Файлы, которые не удалось открыть, остаются на этом устройстве."
+          }
+        }
+      }
+    },
+    "Access to this book changed. Check again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to this book changed. Check again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к этой книге изменился. Проверьте ещё раз."
           }
         }
       }
@@ -63,6 +97,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить этот доход"
+          }
+        }
+      }
+    },
+    "Choose the accounts for this question, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the accounts for this question, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите счета для этого вопроса и попробуйте ещё раз."
           }
         }
       }
@@ -118,6 +169,23 @@
         }
       }
     },
+    "Example: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример: %@"
+          }
+        }
+      }
+    },
     "First income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -131,6 +199,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Get a key from %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key from %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить ключ у %@"
           }
         }
       }
@@ -335,6 +420,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ещё не использовано"
+          }
+        }
+      }
+    },
+    "Notifications are off in system settings, so these reminders cannot arrive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off in system settings, so these reminders cannot arrive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления выключены в настройках системы, поэтому эти напоминания не придут."
           }
         }
       }
@@ -559,6 +661,74 @@
         }
       }
     },
+    "Spaces on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
+    "The answer did not match your records, so it is not shown. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer did not match your records, so it is not shown. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ не совпал с вашими записями, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The answer had an amount that is not in your records, so it is not shown. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer had an amount that is not in your records, so it is not shown. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ответе была сумма, которой нет в ваших записях, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The example book has no backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The example book has no backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У демонстрационной книги нет резервной копии."
+          }
+        }
+      }
+    },
     "The file in the folder was not updated. Open File sync." : {
       "localizations" : {
         "en" : {
@@ -592,6 +762,57 @@
         }
       }
     },
+    "The model could not answer this question. Try again, or ask in other words." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model could not answer this question. Try again, or ask in other words."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не смогла ответить на этот вопрос. Попробуйте ещё раз или спросите иначе."
+          }
+        }
+      }
+    },
+    "The question could not be answered. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question could not be answered. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось ответить на вопрос. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The result of the last question is not known. Open Analysis runs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The result of the last question is not known. Open Analysis runs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат последнего вопроса неизвестен. Откройте «Запуски анализа»."
+          }
+        }
+      }
+    },
     "This file is not a table of records. Choose a file with a row for each record." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -621,6 +842,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом файле записи, сделанные до восстановления. «Загрузить сейчас» заменит его."
+          }
+        }
+      }
+    },
+    "This question does not fit the chosen accounts and period. Change them and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This question does not fit the chosen accounts and period. Change them and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вопрос не подходит к выбранным счетам и периоду. Измените их и попробуйте ещё раз."
           }
         }
       }
@@ -1930,6 +2168,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi пока не оплачивает этот тариф."
+          }
+        }
+      }
+    },
+    "Your records changed after the review. Review the question again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records changed after the review. Review the question again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи изменились после проверки. Проверьте вопрос ещё раз."
+          }
+        }
+      }
+    },
+    "Your records could not be opened. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records could not be opened. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть ваши записи. Попробуйте ещё раз."
           }
         }
       }
@@ -25058,23 +25330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить параметры ввода. Выбранные значения сохранены в форме."
-          }
-        }
-      }
-    },
-    "Entry defaults saved" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entry defaults saved"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Параметры ввода сохранены"
           }
         }
       }
@@ -50205,23 +50460,6 @@
         }
       }
     },
-    "Save daily schedule" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save daily schedule"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранить ежедневное расписание"
-          }
-        }
-      }
-    },
     "Save draft and close" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57994,23 +58232,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Провайдер всё равно может взять плату за уже выполненную работу."
-          }
-        }
-      }
-    },
-    "The question could not be sent. Check the accounts and access." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The question could not be sent. Check the accounts and access."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось отправить вопрос. Проверьте счета и доступ."
           }
         }
       }
