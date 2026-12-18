@@ -52,7 +52,7 @@ The color token tool SHALL generate and check ShellSecondaryLabel from system.la
 - **THEN** the colorset check fails and names ShellSecondaryLabel
 
 ### Requirement: The account page names the account once
-The account page SHALL show the name of the account only in its title. The balance row SHALL have the label Balance, with the currency and the balance. The opening balance SHALL be one row with its label, its date, and its amount.
+The account page SHALL show the name of the account only in its title. The balance row SHALL have the label Balance and the balance; the currency shows once, in the title. The opening balance SHALL be one row with its label, its date, and its amount.
 
 #### Scenario: Open an account
 - **WHEN** the person opens the account Everyday from Capital

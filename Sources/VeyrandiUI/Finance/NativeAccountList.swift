@@ -120,7 +120,7 @@
         private var identity: some View {
             VStack(alignment: .leading) {
                 if showsName { Text(verbatim: rowName) } else { Text.shell("Balance") }
-                if !hidden {
+                if !hidden, showsName {
                     Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }
