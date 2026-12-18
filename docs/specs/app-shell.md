@@ -1662,6 +1662,8 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 
 - **WHEN** the person selects a day with no items
 - **THEN** the date stays selected and the page shows the empty-day message
+- **AND** opening Upcoming from an explicitly selected empty day in Planning shows the same message immediately
+- **AND** opening a week without selecting a day positions the week without adding an empty-day message
 - **AND** an empty agenda has no next payment
 - **AND** dates outside the agenda window have no action and announce only the date
 

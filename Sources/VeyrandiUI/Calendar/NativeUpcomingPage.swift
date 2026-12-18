@@ -6,6 +6,7 @@
 
     struct NativeUpcomingPage: View {
         let initialDay: FinancialDate?
+        let weekStart: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -21,7 +22,7 @@
                     let agenda = NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
                 {
                     NativeUpcomingAgenda(
-                        agenda: agenda, initialDay: initialDay, listScroll: listScroll,
+                        agenda: agenda, initialDay: initialDay, weekStart: weekStart, listScroll: listScroll,
                         text: NativePlannedText(
                             locale: locale, hidden: hidden, figures: figures, today: today,
                             numbers: NativePlanNumbers(hidden ? book.planning : nil)), open: open
@@ -53,6 +54,7 @@
     private struct NativeUpcomingAgenda: View {
         let agenda: NativePlannedAgenda
         let initialDay: FinancialDate?
+        let weekStart: FinancialDate?
         let listScroll: LumenScroll
         let text: NativePlannedText
         let open: (NativePlannedItem) -> Void
@@ -67,7 +69,7 @@
 
         private var today: FinancialDate { agenda.window.start }
         private var selection: FinancialDate {
-            if let day = chosen ?? initialDay, agenda.window.contains(day) { return day }
+            if let day = chosen ?? initialDay ?? weekStart, agenda.window.contains(day) { return day }
             return today
         }
 
@@ -173,7 +175,7 @@
 
         private var rows: some View {
             LazyVStack(spacing: 0) {
-                if chosen == selection, !agenda.groups.contains(where: { $0.date == selection }) {
+                if (chosen ?? initialDay) == selection, !agenda.groups.contains(where: { $0.date == selection }) {
                     Text.shell("Nothing planned on this day")
                         .padding(.vertical, 12)
                         .accessibilityFocused($focused, equals: selection)

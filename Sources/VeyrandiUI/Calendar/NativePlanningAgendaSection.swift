@@ -68,7 +68,7 @@
                 } header: {
                     Button {
                         let start = week.days.first { $0 >= today }
-                        shell.open(.upcoming(spaceID: ledger.spaceID.rawValue, day: selected ?? start))
+                        shell.open(.upcoming(spaceID: ledger.spaceID.rawValue, day: selected, weekStart: start))
                     } label: {
                         HStack(spacing: 4) {
                             Text.shell("Upcoming")

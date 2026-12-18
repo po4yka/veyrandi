@@ -128,6 +128,19 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Goals and an empty week")
     }
 
+    func testUpcomingOpensOnTheExplicitEmptyDayWithLaterPayments() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        selectShellRoot(.planning, in: app)
+        let tile = app.buttons["native.calendar.tile.2026-09-25"]
+        XCTAssertTrue(revealLazyRow(tile, in: app))
+        tile.tap()
+        XCTAssertTrue(app.shellElement("native.planning.agenda.dayEmpty").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.planning.agenda.open"].tap()
+        XCTAssertTrue(app.shellElement("native.upcoming.dayEmpty").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.upcoming.day.2026-09-25"].isSelected)
+        XCTAssertTrue(app.shellElement("native.upcoming.lead").exists)
+    }
+
     func testSelectingAnEmptyDayShowsItsMessage() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Source", opening: "1000"), ShellLaunch.english)
@@ -135,14 +148,17 @@ final class NativePlannedCalendarTests: XCTestCase {
         let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.tile."))
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(tiles.count, 7)
+        app.buttons["native.planning.agenda.open"].tap()
+        XCTAssertTrue(app.staticTexts["No upcoming payments"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.upcoming.lead").exists)
+        app.navigationBars.buttons.firstMatch.tap()
         let enabled = tiles.matching(NSPredicate(format: "isEnabled == true")).firstMatch
-        XCTAssertTrue(enabled.exists)
+        XCTAssertTrue(enabled.waitForExistence(timeout: shellTimeout))
         enabled.tap()
         XCTAssertTrue(app.shellElement("native.planning.agenda.dayEmpty").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
         app.buttons["native.planning.agenda.open"].tap()
-        XCTAssertTrue(app.staticTexts["No upcoming payments"].waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.upcoming.lead").exists)
+        XCTAssertTrue(app.shellElement("native.upcoming.dayEmpty").waitForExistence(timeout: shellTimeout))
         let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.upcoming.day."))
         let day = days.matching(NSPredicate(format: "isEnabled == true")).firstMatch
         XCTAssertTrue(day.waitForExistence(timeout: shellTimeout))
