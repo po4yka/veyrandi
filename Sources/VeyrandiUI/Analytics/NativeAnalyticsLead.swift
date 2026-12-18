@@ -46,9 +46,12 @@
         }
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
-            if let report = session.report, let published = session.input, published.scope == scope,
-                published.today == today
+            if let lead = session.lead, lead.input.today == today,
+                lead.input.read.basis == ledger.financialRead?.basis
             {
+                let report = lead.report
+                let published = lead.input
+                let waiting = published.scope != scope || session.input == nil
                 let block = NativeAnalyticsHours.of(report, figures)?
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
@@ -71,7 +74,7 @@
                         }
                     }
                     .accessibilityIdentifier("native.analytics.expense")
-                    if session.holdsImportedHistory, !published.includesImported {
+                    if lead.holdsImportedHistory, !published.includesImported {
                         Text.shell("Without imported history")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")
@@ -82,7 +85,15 @@
                         NativeAnalyticsSpectrum(report: report, block: block).padding(.top, 12)
                     }
                 }
-            } else if session.failed {
+                .lumenHeroHandOff()
+                .lumenPending(waiting)
+            } else {
+                unavailable
+            }
+        }
+
+        @ViewBuilder private var unavailable: some View {
+            if session.failed {
                 Text.shell("The report could not be calculated. Check its source and period.")
             } else if currency?.value?.reportingCurrency == nil {
                 Text.shell("Choose a reporting currency and a valid report period.")

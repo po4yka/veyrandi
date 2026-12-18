@@ -545,12 +545,17 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 
 ### Requirement: Capture from a file or text
 
-The Mac app SHALL accept receipt images, PDF and text documents in the book window or the entry form. The File menu SHALL open the same review for an editable book with accounts. A person can also enter text. Recognition and extraction SHALL run on the Mac. The review SHALL show the source, account, candidate fields, uncertain values and possible duplicates. It SHALL provide an explicit choice to retain the cropped receipt image. Only Save selected can add a record or a plan.
+The Mac app SHALL accept receipt images, PDF and text documents in the book window or the entry form. A file dropped on the book window SHALL open the review and start recognition at once, with the full image; Back to input lets the person crop the image and start again. The File menu SHALL open the same review for an editable book with accounts. A person can also enter text. Recognition and extraction SHALL run on the Mac. The review SHALL show the source, account, candidate fields, uncertain values and possible duplicates. It SHALL provide an explicit choice to retain the cropped receipt image. Only Save selected can add a record or a plan.
 
 #### Scenario: Review a receipt
 
 - **WHEN** a person drops an image on the entry form, selects the receipt area and starts recognition
 - **THEN** the review shows the image, recognized text and editable candidates without changing the book or replacing the open draft
+
+#### Scenario: Drop a receipt on the window
+
+- **WHEN** a person drops a receipt image on a book window of an editable book with accounts
+- **THEN** recognition starts with no Analyze step, and the review shows the editable candidates before any change to the book
 
 #### Scenario: Close a review with recognized records
 
@@ -646,6 +651,30 @@ A person SHALL be able to enable or remove the menu bar summary in Settings. The
 
 - **WHEN** the book is hidden
 - **THEN** the menu bar summary shows no book name or amount
+
+### Requirement: Add from the menu bar and from any app
+
+The menu bar summary SHALL hold Add. A global shortcut SHALL run the same Add while another app is active. Add SHALL bring the front book window forward, or open a book window when none is open, and SHALL open the entry form there with the rules of Add on Command-N. Add in the menu bar SHALL be dimmed when the book is hidden or amounts are hidden. The shortcut SHALL be Control-Option-Command-N by default. Settings SHALL let the person record another shortcut or remove it. A shortcut SHALL use Control with Option or Command. The app SHALL refuse a shortcut that macOS uses or that another app holds as its own, keep the previous shortcut, and say why. When the window cannot open the form within 10 seconds, for example while a review sheet is open, Add SHALL only bring the window forward. The shortcut SHALL need no permission and no entitlement.
+
+#### Scenario: Add from another app
+
+- **WHEN** another app is active and the person presses Control-Option-Command-N
+- **THEN** the front book window comes forward with the entry form and the cursor in the amount field
+
+#### Scenario: No book window
+
+- **WHEN** no book window is open and the person selects Add in the menu bar summary
+- **THEN** a book window opens with the entry form
+
+#### Scenario: Shortcut that macOS uses
+
+- **WHEN** the person records Control-Command-F in Settings
+- **THEN** Settings says that macOS uses the shortcut, and the previous shortcut stays
+
+#### Scenario: Remove the shortcut
+
+- **WHEN** the person selects Remove next to the shortcut in Settings
+- **THEN** the shortcut shows None and no key combination opens Add from another app, also after the app starts again
 
 ### Requirement: Save a record PDF or an account statement
 
@@ -866,7 +895,9 @@ The calendar SHALL use the book, month, rates and currency of its window. The fi
 #### Scenario: Inspect a planned month
 
 - **WHEN** the person opens Calendar in Planning
-- **THEN** the grid includes open occurrences and subscription charges and keeps totals by currency
+- **THEN** the day number sits below the payment mark and any extra payment count
+- **AND** the tint pill for today remains visible when the person selects another date
+- **AND** the grid includes open occurrences and subscription charges and keeps totals by currency
 - **AND** selecting an item opens the matching occurrence or subscription in the inspector
 - **AND** the forecast shows its own date range, the monthly charge totals, missing prices and other currencies
 - **AND** hover previews a month and a click keeps the selection

@@ -5,13 +5,14 @@
 
     extension TransactionsRoot {
         @ViewBuilder func results(_ book: LedgerBook) -> some View {
-            if let results = shownResults {
+            if let results = shownResults ?? pendingResults {
+                let waiting = memo?.key != resultsKey
                 switch query.state {
                 case .planned:
                     if results.plans.isEmpty {
-                        Group { noResults }.lumenOpenRows()
+                        if !waiting { Group { noResults }.lumenOpenRows() }
                     } else {
-                        veil { NativeTransactionPlanRows(plans: results.plans) }
+                        veil { NativeTransactionPlanRows(plans: results.plans).lumenPending(waiting) }
                     }
                 case .draft:
                     if drafts?.retained.isEmpty != false {
@@ -21,18 +22,23 @@
                     }
                 case .recorded, .future, nil:
                     veil { if query == NativeTransactionQuery() { draftsBlock } }
-                    if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
-                    recordedDays(results, book: book)
+                    if !waiting, results.days.isEmpty { Group { noResults }.lumenOpenRows() }
+                    recordedDays(results, book: book, waiting: waiting)
+                        .lumenPending(waiting, mask: previousDayQuery == nil)
                 }
             } else if let memo, memo.key == resultsKey {
                 Text.shell("Choose a valid date range and current-space filters.").lumenOpenRows()
             }
         }
 
-        @ViewBuilder private func recordedDays(_ results: NativeTransactionResults, book: LedgerBook) -> some View {
+        @ViewBuilder private func recordedDays(_ results: NativeTransactionResults, book: LedgerBook, waiting: Bool)
+            -> some View
+        {
             let compact = results.hasSingleDayTotal
             let summary = NativeTransactionSummary(
-                count: results.count, totals: results.totals, days: results.days, countOnly: compact)
+                count: results.count, totals: results.totals, days: results.days, countOnly: compact
+            )
+            .redacted(reason: waiting ? .placeholder : [])
             if !results.days.isEmpty, !compact {
                 summary
                     .lumenUnitPhase()

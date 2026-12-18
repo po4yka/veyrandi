@@ -377,7 +377,8 @@ extension XCTestCase {
         let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
         let shown: [String] = ["-dev.po4yka.veyrandi.privacy.amountsHidden", "NO"]
         let shared: [String] = arguments.contains("-native-test-store") ? [] : shown
-        app.launchArguments = arguments + ["-native-test-no-animation"] + shared
+        let motion = arguments.contains("-native-test-motion") ? [] : ["-native-test-no-animation"]
+        app.launchArguments = arguments + motion + shared
         app.launch()
         addTeardownBlock { app.terminate() }
         waitForFullScreenWindow(of: app)

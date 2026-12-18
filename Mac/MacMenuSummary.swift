@@ -2,12 +2,14 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacMenuSummary: View {
     let ledger: MacLedger
     let locked: Bool
     @Environment(\.openWindow) private var openWindow
     @Environment(\.locale) private var locale
+    @Environment(\.amountsHidden) private var amountsHidden
     @State private var report: MacReport?
     @State private var failed = false
 
@@ -19,6 +21,11 @@ struct MacMenuSummary: View {
                 Label("Veyrandi", systemImage: "eye.slash")
             }
             Divider()
+            Button("Add") {
+                MacQuickEntry.shared.openBook = openWindow
+                MacQuickEntry.shared.ask()
+            }
+            .disabled(locked || amountsHidden)
             Button("New Veyrandi Window") {
                 NSApp.activate()
                 openWindow(id: "book")

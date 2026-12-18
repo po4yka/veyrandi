@@ -34,7 +34,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case transactionEvent(root: RootDestination, spaceID: UUID, eventID: UUID)
 
     case calendar(root: RootDestination, spaceID: UUID)
-    case upcoming(spaceID: UUID, day: FinancialDate?)
+    case upcoming(spaceID: UUID, day: FinancialDate?, weekStart: FinancialDate? = nil)
     case trash(root: RootDestination, spaceID: UUID)
     case trashedRecord(root: RootDestination, spaceID: UUID, groupID: UUID)
 

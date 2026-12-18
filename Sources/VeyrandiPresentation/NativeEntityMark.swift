@@ -12,11 +12,13 @@ public struct NativeEntityMark: View {
 
     let identity: NativeEntityIdentity
     let form: Form
+    let discSize: CGFloat
     @Environment(\.amountsHidden) private var hidden
 
-    public init(identity: NativeEntityIdentity, form: Form = .tile) {
+    public init(identity: NativeEntityIdentity, form: Form = .tile, discSize: CGFloat = 30) {
         self.identity = identity
         self.form = form
+        self.discSize = discSize
     }
 
     public var body: some View {
@@ -47,7 +49,7 @@ public struct NativeEntityMark: View {
         switch form {
         case .tile, .ring: 40
         case .lead: 56
-        case .disc: 30
+        case .disc: discSize
         }
     }
 
@@ -55,7 +57,7 @@ public struct NativeEntityMark: View {
         switch form {
         case .tile, .ring: 22
         case .lead: 28
-        case .disc: 16
+        case .disc: discSize * 16 / 30
         }
     }
 }

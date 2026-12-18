@@ -82,6 +82,7 @@ struct MacLedgerWindow: View {
                     begin: { begin(.resume($0)) })
             )
             .modifier(MacSpotlight(page: $page, available: acceptsNavigation))
+            .modifier(MacQuickEntryTarget(window: windowID, ready: canEnter && capture == nil, begin: { begin() }))
             .onOpenURL { url in
                 if acceptsNavigation {
                     widgetLink = SystemSurfaceLink(url: url)

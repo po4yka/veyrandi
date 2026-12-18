@@ -145,6 +145,14 @@
             let sunday = NativeCalendarWeekStart.firstWeekday(Locale(identifier: "en_US"))
             #expect(monday == 2)
             #expect(sunday == 1)
+            #expect(
+                NativeWeekdayHeader.names(firstWeekday: 2, locale: locale, abbreviated: true) == [
+                    "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su",
+                ])
+            #expect(
+                NativeWeekdayHeader.names(firstWeekday: 1, locale: Locale(identifier: "ru_RU"), abbreviated: true) == [
+                    "Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб",
+                ])
             #expect(NativeWeekdayHeader.names(firstWeekday: 2, locale: locale).first == "M")
             #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).first == "S")
             #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).last == "S")
@@ -194,6 +202,17 @@
             #expect(!NativeRadialPlanChart.targetsFit(12, width: 280))
             #expect(NativeRadialPlanChart.targetsFit(12, width: 372))
             #expect(!NativeRadialPlanChart.targetsFit(30, width: 372))
+        }
+
+        @Test("Each weekly column keeps a full touch target up to the iPad width limit")
+        func dayWidths() {
+            let minimum = LumenCalendarTileMetrics.minimumWidth
+            #expect(minimum == 326)
+            for width in [minimum, 330, 332, 350, 385, 386, 400, 800] {
+                let gap = LumenCalendarTileMetrics.gap(width: width)
+                let column = (min(width, LumenCalendarTileMetrics.maximumWidth) - 6 * gap) / 7
+                #expect((44...64).contains(column))
+            }
         }
     }
 #endif

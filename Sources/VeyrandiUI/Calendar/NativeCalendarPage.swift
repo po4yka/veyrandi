@@ -19,6 +19,7 @@
         @State private var mode: NativeCalendarMode
         @State private var month: NativeStoryMonth?
         @State private var selected: FinancialDate?
+        @State private var reveal: FinancialDate?
         @State private var model: NativeCalendarMonth?
         @State private var failed = false
         @State private var planned: NativePlannedCalendarData?
@@ -66,9 +67,9 @@
                     case .planned: plannedSections
                     }
                 }
-                .onChange(of: selected) { _, day in
-                    guard mode == .planned, let day, planned?.groups.contains(where: { $0.date == day }) == true
-                    else { return }
+                .onChange(of: reveal) { _, day in
+                    guard let day else { return }
+                    reveal = nil
                     withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(day, anchor: .top) }
                     focusedDay = day
                 }
@@ -86,6 +87,13 @@
                 NativeSubscriptionForm(
                     original: route.original, spaceID: route.spaceID, day: route.day, locale: locale,
                     start: route.start)
+            }
+        }
+
+        private func select(_ date: FinancialDate, stacked: Bool) {
+            selected = date
+            if stacked || (mode == .planned && planned?.groups.contains(where: { $0.date == date }) == true) {
+                reveal = date
             }
         }
 
@@ -123,11 +131,12 @@
                     }
                     VStack {
                         NativeCalendarGrid(
-                            model: model, selected: $selected, firstWeekday: firstWeekday, now: ledger.now())
+                            model: model, selected: selected, firstWeekday: firstWeekday, today: today,
+                            now: ledger.now(), select: select)
                     }.padding(.vertical, 8)
                 }
                 if let day = model.days.first(where: { $0.date == selected }) {
-                    NativeCalendarDaySection(day: day, book: ledger.book, leave: leave)
+                    NativeCalendarDaySection(day: day, book: ledger.book, focus: $focusedDay, leave: leave)
                 }
             } else if failed {
                 Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
@@ -151,16 +160,17 @@
                     plannedLead(planned, text: text)
                     VStack {
                         NativePlannedGrid(
-                            month: planned.month, today: planned.today, selected: $selected, firstWeekday: firstWeekday)
+                            month: planned.month, today: planned.today, selected: selected, firstWeekday: firstWeekday,
+                            select: select)
                     }.padding(.vertical, 8)
                     if let selected, planned.month.days.first(where: { $0.date == selected })?.items.isEmpty == true {
                         Text.shell("Nothing planned on this day")
                             .accessibilityIdentifier("native.calendar.planned.dayEmpty")
+                            .accessibilityFocused($focusedDay, equals: selected)
+                            .id(selected)
                     }
                 }
-                NativeCalendarCostCard(data: planned) { owner in
-                    open(.subscription(owner))
-                }
+                if !textSize.isAccessibilitySize { subscriptionCosts(planned) }
                 if planned.groups.isEmpty {
                     Text.shell("Nothing planned this month")
                         .accessibilityIdentifier("native.calendar.planned.empty")
@@ -177,6 +187,7 @@
                         groups: planned.groups, today: planned.today, focus: $focusedDay
                     ) { open($0.source) }
                 }
+                if textSize.isAccessibilitySize { subscriptionCosts(planned) }
                 Section {
                     Button {
                         subscriptionStart = nil
@@ -243,6 +254,12 @@
                 original: nil, spaceID: ledger.spaceID, day: max(today, selected ?? today), start: start)
         }
 
+        private func subscriptionCosts(_ planned: NativePlannedCalendarData) -> some View {
+            NativeCalendarCostCard(data: planned) { owner in
+                open(.subscription(owner))
+            }
+        }
+
         private func move(_ step: Int) {
             guard let shownMonth else { return }
             do {
@@ -286,17 +303,18 @@
     private struct NativePlannedGrid: View {
         let month: NativePlannedMonth
         let today: FinancialDate
-        @Binding var selected: FinancialDate?
+        let selected: FinancialDate?
         let firstWeekday: Int
+        let select: (FinancialDate, Bool) -> Void
 
         var body: some View {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
-                NativeWeekdayHeader(firstWeekday: firstWeekday)
-                ForEach(0..<month.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
-                ForEach(month.days) { day in
-                    NativeCalendarDayTile(day: day, today: today, isSelected: day.date == selected) {
-                        selected = day.date
-                    }
+            NativeCalendarColumns(
+                days: month.days, firstWeekday: firstWeekday, selected: selected, blanks: month.leadingBlanks
+            ) { day, stacked, indicator in
+                NativeCalendarDayTile(
+                    day: day, today: today, isSelected: day.date == selected, indicator: indicator, stacked: stacked
+                ) {
+                    select(day.date, stacked)
                 }
             }
             .accessibilityElement(children: .contain)

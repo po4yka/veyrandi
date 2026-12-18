@@ -33,7 +33,10 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.layoutDirection) private var direction
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @GestureState private var dragging = false
+        #if DEBUG && targetEnvironment(simulator)
+            @State private var scrubValues: [String] = []
+        #endif
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
@@ -57,7 +60,13 @@
                     width = $0
                 }
                 .contentShape(.rect)
-                .gesture(touch(reserve))
+                .gesture(
+                    SpatialTapGesture().onEnded { tap in
+                        let touched = index(at: tap.location.x, in: reserve)
+                        select(touched == selection ? nil : touched)
+                    }
+                )
+                .simultaneousGesture(scrub(reserve))
                 .nativeScrubHaptic(selection)
                 if !textSize.isAccessibilitySize, pace.today != nil {
                     NativeBudgetReserveAxis(pace: pace, fraction: reserve.fraction)
@@ -68,6 +77,22 @@
             .accessibilityValue(Text(verbatim: spoken))
             .accessibilityAdjustableAction { adjust($0) }
             .accessibilityIdentifier("native.planning.lead.reserve")
+            #if DEBUG && targetEnvironment(simulator)
+                .onChange(of: selection) {
+                    if LumenLaunchArgument.traceMotion, dragging, day != nil, !hidden {
+                        scrubValues.append(spoken)
+                    }
+                }
+                .background {
+                    if LumenLaunchArgument.traceMotion, !hidden, !dragging, !scrubValues.isEmpty {
+                        Color.clear.accessibilityElement()
+                        .accessibilityIdentifier("native.test.scrub")
+                        .accessibilityValue(Text(verbatim: scrubValues.joined(separator: "|")))
+                    }
+                }
+            #endif
+            .onChange(of: dragging) { if !dragging { selection = nil } }
+            .onChange(of: pace.period) { selection = nil }
             .onChange(of: pace.days.count) { selection = nil }
             .onChange(of: hidden) { selection = nil }
         }
@@ -106,21 +131,17 @@
             return parts.joined(separator: ", ")
         }
 
-        private func touch(_ reserve: LumenReserve) -> some Gesture {
-            SpatialTapGesture().onEnded { tap in
-                let touched = index(at: tap.location.x, in: reserve)
-                select(touched == selection ? nil : touched)
-            }
-            .exclusively(
-                before: LongPressGesture(minimumDuration: 0.25)
-                    .sequenced(before: DragGesture(minimumDistance: 0))
-                    .onChanged { value in
-                        if case .second(true, let drag?) = value {
-                            select(index(at: drag.location.x, in: reserve, held: true))
-                        }
+        private func scrub(_ reserve: LumenReserve) -> some Gesture {
+            LongPressGesture(minimumDuration: 0.25, maximumDistance: 22)
+                .sequenced(before: DragGesture(minimumDistance: 0))
+                .updating($dragging) { value, active, _ in
+                    if case .second(true, _) = value { active = true }
+                }
+                .onChanged { value in
+                    if case .second(true, let drag?) = value {
+                        select(index(at: drag.location.x, in: reserve, held: true))
                     }
-                    .onEnded { _ in select(nil) }
-            )
+                }
         }
 
         private func index(at position: CGFloat, in reserve: LumenReserve, held: Bool = false) -> Int? {
@@ -134,7 +155,7 @@
 
         private func select(_ next: Int?) {
             guard next != selection else { return }
-            withAnimation(reduceMotion ? Motion.fade : Motion.select) { selection = next }
+            selection = next
         }
 
         private func adjust(_ direction: AccessibilityAdjustmentDirection) {

@@ -20,6 +20,53 @@ struct LumenSpectrumMathTests {
         }
     }
 
+    @Test("A neutral fan can fit where a published fan needs the ranked list")
+    func neutralFan() {
+        let published = LumenSpectrumLayout(counts: [20, 1, 1, 1, 1], width: 310, row: 44)
+        #expect(published.steepest >= 1)
+        #expect(published.neutral.steepest < 1)
+        #expect(published.neutral.counts == [5, 5, 5, 5, 4])
+    }
+
+    @Test("A growing fan reveals both lines of each label before it accepts touches")
+    func expandingFan() {
+        var layout = LumenSpectrumLayout(counts: [5, 5, 5, 5, 4], width: 350, row: 44)
+        for group in [0, 4] {
+            let point = layout.point(layout.first(group), at: 1)
+            for rows in [3.0, 4.0] {
+                layout.viewportHeight = rows * 44
+                #expect(layout.visibility(group) == 0)
+                #expect(layout.visibility(2) == 1)
+                #expect(layout.group(at: point) == nil)
+            }
+            layout.viewportHeight = layout.height - LumenSpectrumLayout.margin
+            #expect(layout.visibility(group) == 0.5)
+            #expect(layout.group(at: point) == nil)
+            layout.viewportHeight = layout.height
+            #expect(layout.visibility(group) == 1)
+            #expect(layout.group(at: point) == group)
+        }
+    }
+
+    @Test("The moving threads keep their label, touch target and drawing bounds at each opening")
+    func opening() {
+        for rest in Self.layouts where rest.steepest < 1 {
+            for step in 0...8 {
+                var current = rest
+                current.opening = Double(step) / 8
+                #expect(current.steepest < 1)
+                for group in rest.shown {
+                    let thread = rest.first(group) + rest.counts[group] / 2
+                    let fan = current.fan(thread)
+                    #expect(fan.last == rest.fan(thread).last)
+                    #expect(fan.allSatisfy { (0...rest.height).contains($0.y) })
+                    let point = current.point(thread, at: 0.75)
+                    #expect(current.group(at: point) == group)
+                }
+            }
+        }
+    }
+
     static func apart(_ first: [CGPoint], _ second: [CGPoint]) -> Double {
         var least = Double.infinity
         for point in first {

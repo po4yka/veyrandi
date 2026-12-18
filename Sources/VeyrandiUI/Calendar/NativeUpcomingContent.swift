@@ -5,7 +5,7 @@
     import VeyrandiPresentation
 
     struct NativeUpcomingWeek: View {
-        static let minimumWidth: CGFloat = 7 * 44 + 16
+        static let minimumWidth: CGFloat = LumenCalendarTileMetrics.minimumWidth + 16
         let agenda: NativePlannedAgenda
         let selection: FinancialDate
         let width: CGFloat
@@ -13,6 +13,8 @@
         let text: NativePlannedText
         let select: (FinancialDate) -> Void
         @Environment(\.dynamicTypeSize) private var size
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Namespace private var indicator
         @State private var position = ScrollPosition(idType: Int.self)
 
         private var stacked: Bool { size.isAccessibilitySize || width < Self.minimumWidth }
@@ -35,21 +37,24 @@
                 .padding(.horizontal, 20)
             } else {
                 let margin: CGFloat = width >= Self.minimumWidth + 32 ? 12 : 8
-                let gap = min(4, (width - margin * 2 - 7 * 44) / 6)
+                let gap = LumenCalendarTileMetrics.gap(width: width - margin * 2)
                 ScrollView(.horizontal) {
                     HStack(spacing: 0) {
                         ForEach(pages.indices, id: \.self) { index in
-                            VStack(spacing: 4) {
+                            VStack(spacing: 6) {
                                 HStack(spacing: gap) {
-                                    NativeWeekdayHeader(firstWeekday: NativeCalendarWeekStart.firstWeekday(text.locale))
+                                    NativeWeekdayHeader(
+                                        firstWeekday: NativeCalendarWeekStart.firstWeekday(text.locale),
+                                        abbreviated: true)
                                 }
                                 HStack(spacing: gap) {
                                     ForEach(pages[index].days, id: \.self) { day in
                                         dayButton(day)
                                     }
                                 }
-                                .frame(height: 56)
+                                .animation(reduceMotion ? nil : Motion.settle(Motion.short), value: selection)
                             }
+                            .frame(maxWidth: LumenCalendarTileMetrics.maximumWidth)
                             .padding(.horizontal, margin)
                             .containerRelativeFrame(.horizontal)
                         }
@@ -59,7 +64,7 @@
                 .scrollIndicators(.hidden)
                 .scrollTargetBehavior(.paging)
                 .scrollPosition($position)
-                .frame(height: 80)
+                .frame(height: 92 - 10 * compact)
                 .onAppear {
                     if let index = pages.firstIndex(where: { $0.days.contains(selection) }) {
                         position.scrollTo(id: index, anchor: .leading)
@@ -74,7 +79,7 @@
             {
                 NativeCalendarDayTile(
                     day: tile, today: agenda.window.start, isSelected: day == selection,
-                    stacked: stacked, compact: compact, inWindow: agenda.window.contains(day)
+                    indicator: indicator, stacked: stacked, compact: compact, inWindow: agenda.window.contains(day)
                 ) { select(day) }
                 .accessibilityIdentifier("native.upcoming.day.\(NativeSubscriptionPlan.dayKey(day))")
             }

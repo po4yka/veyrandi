@@ -24,7 +24,18 @@ public struct TransactionsPresentation: Hashable, Sendable {
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []
     public var firstRecord: EntityID<LedgerEvent>?
+    private var firstRecordQuery: NativeTransactionQuery?
     private var recents: [SpaceID: [String]] = [:]
+
+    mutating func publishFirstRecord(_ id: EntityID<LedgerEvent>?, for query: NativeTransactionQuery? = nil) {
+        firstRecord = id
+        firstRecordQuery = id == nil ? nil : query
+    }
+
+    func waitsForFirstRecord(in month: FinancialDateRange?) -> Bool {
+        guard firstRecord != nil, let firstRecordQuery else { return false }
+        return firstRecordQuery != query.scoped(to: month, searching: isSearchPresented)
+    }
 
     public init() {}
 

@@ -97,6 +97,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
         let today = Calendar(identifier: .gregorian).component(.day, from: Date())
         let cell = app.buttons["native.calendar.day.\(today)"]
         XCTAssertTrue(cell.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(cell.label.contains("Today"), cell.label)
         XCTAssertEqual(cell.value as? String, "1 record")
         XCTAssertFalse(cell.label.contains("31.25"))
         attach("Recorded income-only day", app)

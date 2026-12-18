@@ -65,13 +65,15 @@
                     VStack(alignment: .leading, spacing: 16) {
                         modeControl
                             .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
-                        VStack(alignment: .leading, spacing: 16) { chartContent }
-                            .id(mode)
-                            .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace))
+                        VStack(alignment: .leading, spacing: 16) {
+                            VStack(alignment: .leading, spacing: 16) { chartContent }
+                                .id(mode)
+                                .transition(
+                                    .opacity.animation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade))
+                            listLink
+                        }
+                        .animation(reduceMotion ? nil : Motion.settle(), value: mode)
                     }
-                    .animation(
-                        reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade, value: mode
-                    )
                     .modifier(LumenCardIf(active: lead))
                 }
             }
@@ -84,15 +86,14 @@
                 selected = day
                 snapshots?.selectedDay = nil
             }
-            .onChange(of: snapshot.query.period) { _, _ in
-                selected = nil; preview = nil
-            }
-            .onChange(of: snapshot.query.reportingCurrency) { _, _ in
-                selected = nil; preview = nil
-            }
-            .onChange(of: snapshot.basis) { _, _ in
-                selected = nil; preview = nil
-            }
+            .onChange(of: snapshot.query.period) { resetSelection() }
+            .onChange(of: snapshot.query.reportingCurrency) { resetSelection() }
+            .onChange(of: snapshot.basis) { resetSelection() }
+        }
+
+        private func resetSelection() {
+            selected = nil
+            preview = nil
         }
 
         private func handle(_ intent: DifferenceCardIntent) {
@@ -122,15 +123,19 @@
                     snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion
                 )
                 readoutParts
-                if let selected {
-                    selectionActions(selected)
-                }
+                if let selected { selectionActions(selected) }
+            } else {
+                NativeOverviewFlowChart(snapshot: snapshot, motion: motion)
+            }
+        }
+
+        @ViewBuilder private var listLink: some View {
+            if mode == .overTime {
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .days(.month))) {
                     Text.shell("Show days as a list")
                 }
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.days")
             } else {
-                NativeOverviewFlowChart(snapshot: snapshot, motion: motion)
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
                     Text.shell("Show flow as a list")
                 }
@@ -363,8 +368,9 @@
         }
 
         func saveMode(_ mode: NativeOverviewCashFlowMode) {
+            guard mode != self.mode else { return }
             motion.request([mode == .overTime ? .overTime : .flow])
-            selected = nil
+            resetSelection()
             Task {
                 guard let content, let value = content.value else { return }
                 _ = await content.saveLayout(blocks: value.blocks, mode: mode, expectedRevision: value.revision)

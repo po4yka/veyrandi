@@ -119,6 +119,8 @@ Use these procedures for distinct design and investigation tasks:
 - For a new custom interaction, use
   [ios-motion-design](../.agents/skills/ios-motion-design/SKILL.md). Define the
   purpose, state change, interruption, reduced-motion result, and checks.
+  For each iteration, follow the [frame review](../.agents/skills/ios-motion-review/references/review-method.md#frame-review)
+  on both iPhone and iPad Simulators.
 - To inspect existing motion or plan improvements, use
   [ios-motion-review](../.agents/skills/ios-motion-review/SKILL.md). Separate
   observed defects, measurement needs, and optional design choices.
