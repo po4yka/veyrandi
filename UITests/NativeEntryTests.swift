@@ -88,7 +88,7 @@ final class NativeEntryTests: XCTestCase {
         app.terminate()
         app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
         showCoreControl(draft, in: app)
@@ -175,7 +175,7 @@ final class NativeEntryTests: XCTestCase {
         await finishAmountInput(in: app)
         app.shellElement("native.entry.save").tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
         showCoreControl(recent, in: app)
@@ -255,7 +255,7 @@ final class NativeEntryTests: XCTestCase {
         setShellSwitch(hidden, to: "1")
         XCTAssertEqual(hidden.value as? String, "1")
         app.buttons["shell.sheet.close"].tap()
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let reveal = app.buttons["native.entry.showAmounts"]
         showCoreControl(reveal, in: app)
         XCTAssertTrue(reveal.isHittable)
@@ -327,7 +327,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testAddOpensTheAmountAndCancelOfACleanFormAsksNothing() async {
-        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.entrySource.account("Savings"), ShellLaunch.english)
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.entry.chooser").isHittable)

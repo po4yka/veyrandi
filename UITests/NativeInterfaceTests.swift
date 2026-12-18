@@ -72,7 +72,7 @@ final class NativeInterfaceTests: XCTestCase {
         unlock.tap()
         XCTAssertTrue(app.shellElement("shell.sheet.close").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.sheet.close").tap()
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
         showCoreControl(draft, in: app)

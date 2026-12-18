@@ -273,6 +273,7 @@ extension XCUIApplication {
     }
 
     func openEntryMethods() {
+        guard !shellElement("native.entry.chooser").exists else { return }
         let methods = buttons["native.entry.method"]
         guard methods.waitForExistence(timeout: shellTimeout) else { return }
         methods.tap()
@@ -531,6 +532,7 @@ extension XCTestCase {
         if identifier == "shell.toolbar.avatar", !close.waitForExistence(timeout: 2), command.exists {
             command.tap()
         }
+        if identifier == "shell.toolbar.add" { app.openEntryMethods() }
         let appeared = close.waitForExistence(timeout: shellTimeout)
         if !appeared {
             let facts = XCTAttachment(string: app.debugDescription)

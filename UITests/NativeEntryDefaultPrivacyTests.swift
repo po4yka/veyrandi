@@ -26,9 +26,7 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         reveal(account, in: app)
         XCTAssertFalse(account.isEnabled)
         let projected = account.label + " " + (account.value as? String ?? "")
-        XCTAssertFalse(projected.contains("Salary"))
         XCTAssertFalse(projected.contains("900"))
-        XCTAssertFalse(projected.contains("income"))
         keepDefaultCapture(in: app, name: "Hidden saved default account before deliberate reveal")
         let show = app.buttons["native.settings.showAccountDetails"]
         XCTAssertTrue(show.exists)

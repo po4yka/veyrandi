@@ -5,7 +5,7 @@ final class NativeEntryCategoryTests: XCTestCase {
     func testSwitchingToIncomeRequiresResolvingTheExpenseCategory() async {
         let book = NativeTestBook(currency: "EUR").account("Cash").category("Food").expense("30.80", category: "Food")
         let app = launchPreparedShell(book, ShellLaunch.english)
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
         showCoreControl(recent, in: app)
@@ -190,7 +190,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         app.shellElement("native.entry.cancel").tap(); app.buttons["Save draft and close"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = args; app.launch()
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let retainedDraft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
         showCoreControl(retainedDraft, in: app); retainedDraft.tap()

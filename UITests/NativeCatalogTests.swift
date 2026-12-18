@@ -134,6 +134,8 @@ final class NativePayeeRuleTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Rule food"].exists)
         let use = app.buttons["native.entry.useRule"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         XCTAssertTrue(suggestion.waitForNonExistence(timeout: shellTimeout))
         let selectedCategory = app.shellElement("native.entry.category")
         showCoreControl(selectedCategory, in: app, searchUpward: true)
@@ -205,6 +207,8 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
         let use = app.buttons["native.templates.use"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         let original = app.shellElement("native.entry.originalCurrency")
         showCoreControl(original, in: app)
         XCTAssertTrue((original.label + " " + (original.value as? String ?? "")).contains("EUR"))
@@ -263,6 +267,8 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
         let use = app.buttons["native.templates.use"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         let input = app.textFields["native.entry.amount"]
         let selectedAccount = app.shellElement("native.entry.account")
         showCoreControl(selectedAccount, in: app, completeFrame: true)
