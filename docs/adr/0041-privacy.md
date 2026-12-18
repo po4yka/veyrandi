@@ -41,7 +41,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Hidden mode
 
 - A hidden name keeps its words. Each digit of any script, each separator inside a number, and a sign or currency mark next to a number show as "•" (owner decision 2026-12-17). One function applies this rule, so each screen masks a name the same way. Analysis, Places, export, and restore keep their stricter rules. (`Sources/VeyrandiUI/Ledger/NativeNameMask.swift`)
-- The hidden flag stays after a relaunch; the example book and each test store keep their own flag. The app reads it before the first frame, so the first frame and the app switcher image show no amount (owner decision 2026-12-17). (`App/NativeAmountsHiddenPreference.swift`)
+- The hidden flag stays after a relaunch; one flag serves every personal book on the device; the example book and each test store keep their own flag. The app reads it before the first frame, so the first frame and the app switcher image show no amount (owner decision 2026-12-17). (`App/NativeAmountsHiddenPreference.swift`)
 - Focus does not permit showing a saved name. Only a replacement typed in the active hidden field is visible. (`Sources/VeyrandiUI/Input/NativeRetainedNameInput.swift`)
 
 ### VeyrandiUI: Privacy

@@ -24,6 +24,11 @@ final class NativeHiddenNamesTests: XCTestCase {
         assertNoDigits(of: ["Rent 2024", "500"], in: app)
         let amounts = openShellMoreMenu(root: .overview, in: app)
         XCTAssertEqual(amounts.label, "Show amounts")
+        app.terminate()
+
+        let other = launchPreparedShell(book, ShellLaunch.english)
+        let shown = openShellMoreMenu(root: .overview, in: other)
+        XCTAssertEqual(shown.label, "Hide amounts", "Another test store starts with amounts shown.")
     }
 
     private func assertNoDigits(of values: [String], in app: XCUIApplication) {
