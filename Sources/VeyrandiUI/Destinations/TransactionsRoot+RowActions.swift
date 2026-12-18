@@ -49,7 +49,12 @@
 
         func trashAction(_ event: LedgerEvent) -> some View {
             Button(role: .destructive) {
-                rowTrash = event
+                Task {
+                    let record = ScopedReference(spaceID: ledger.spaceID, id: event.id)
+                    let moved = await NativeRecordTrash.atOnce(
+                        record, at: ledger.now(), ledger: ledger, undo: undoNotice)
+                    if !moved { rowTrash = event }
+                }
             } label: {
                 Label {
                     Text.shell("Move to Trash")
@@ -58,6 +63,31 @@
                 }
             }
             .accessibilityIdentifier("native.transaction.row.trash")
+        }
+
+        var selectionEdit: some View {
+            Button {
+                batchEditing = true
+            } label: {
+                Text.shell("Edit")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(selected.isEmpty)
+            .accessibilityLabel(Text.shell("Edit selected records"))
+            .accessibilityIdentifier("native.transactions.editSelection")
+        }
+
+        var selectionTrash: some View {
+            Button(role: .destructive) {
+                reviewingSelection = true
+            } label: {
+                Text.shell("Move to Trash")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(selected.isEmpty)
+            .accessibilityLabel(Text.shell("Move selected records to Trash"))
+            .accessibilityInputLabels([Text.shell("Move to Trash")])
+            .accessibilityIdentifier("native.transactions.trashSelection")
         }
     }
 #endif

@@ -324,6 +324,14 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active, the results area SHALL state that there are no transactions to search yet. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
 
+While Search is active, the first result rows SHALL come before the summary of the results, so that they show above the software keyboard. The summary SHALL follow the last result row. A row of filter tokens SHALL show only when a filter other than the search text is set; the search field clears its own text.
+
+#### Scenario: Results above the keyboard
+
+- **WHEN** the person types a payee in Search on an iPhone and the keyboard is open
+- **THEN** the first matching record shows between the field and the keyboard
+- **AND** the summary of the results follows the last record
+
 #### Scenario: Compact search cancellation
 
 - **WHEN** Search is active at compact horizontal size class
@@ -810,6 +818,17 @@ Record detail SHALL show the record summary first, then its category, tags, paye
 - **WHEN** the metadata sheet opens for a record that has no editable component
 - **THEN** the sheet states that the record is not available and has a Close control
 
+### Requirement: Move one record to Trash with Undo
+Move to Trash on a record page and in the swipe actions of a record row SHALL move a record that has no linked movements in other records at once, with no review sheet, and SHALL show the Undo notice. When the move also takes linked records, the review sheet SHALL list them before the move, and for one chosen record its text SHALL use the singular. Select mode SHALL keep its review sheet.
+
+#### Scenario: Swipe one expense to Trash
+- **WHEN** the person swipes an expense with no refund or transfer link and taps Move to Trash
+- **THEN** the record leaves the list, no review sheet opens, and the Undo notice shows
+
+#### Scenario: Record with a refund
+- **WHEN** the person moves a purchase that has a refund to Trash from its page
+- **THEN** the review sheet lists the purchase and the refund before the move
+
 ### Requirement: Increase Contrast toolbar ink
 Rasterized toolbar glyphs SHALL use the Increase Contrast variant of the palette ink when Increase Contrast is on.
 
@@ -902,7 +921,7 @@ After a sheet closes, accessibility focus SHALL return to the control that prese
 
 ### Requirement: Destination presentation state survives a container rebuild
 
-The Overview month and the Transactions query, filters, search presentation, and record selection SHALL be owned per destination outside the view tree. They SHALL survive a tab change and a size-class change of the container.
+The chosen month and the Transactions query, filters, search presentation, and record selection SHALL be owned outside the view tree. They SHALL survive a tab change and a size-class change of the container.
 
 #### Scenario: Transactions query after a tab change
 
@@ -919,9 +938,23 @@ The Overview month and the Transactions query, filters, search presentation, and
 - **WHEN** the app relaunches
 - **THEN** Overview shows the current month, Transactions has an empty query, and no record is selected
 
+### Requirement: One chosen month
+
+Overview, Transactions, and Analytics SHALL show one chosen month. A month that the person chooses in the period row of one of these roots, a month from a system surface link, and the month of a day opened from the calendar SHALL be the month of the other two. A week or a year range in Analytics SHALL keep its own period; when Analytics returns to the month range, it SHALL show the chosen month. With no choice, the chosen month SHALL be the month of today, or of the example reference day in example mode. When the clock passes into a new month while the roots show the month of the earlier clock, the roots SHALL follow the clock.
+
+#### Scenario: Choose November on Overview
+
+- **WHEN** the person chooses November on Overview and opens Transactions and Analytics
+- **THEN** Transactions lists the records of November and Analytics reports November
+
+#### Scenario: Choose a month in Analytics
+
+- **WHEN** the person chooses October in the period row of Analytics and opens Overview
+- **THEN** Overview shows October
+
 ### Requirement: Transactions month
 
-Transactions SHALL keep a selected month, owned outside the view tree like its query. While Search is off and no date or day filter is set, the record list and its summary SHALL contain only the records of that month. Search and an explicit date or day filter SHALL ignore the month. Choosing a different month SHALL clear conflicting day and range filters. Search without a date filter SHALL name its all-time scope. A month with no records SHALL say so and name the month.
+Transactions SHALL show the chosen month. While Search is off and no date or day filter is set, the record list and its summary SHALL contain only the records of that month. Search and an explicit date or day filter SHALL ignore the month. Choosing a different month SHALL clear conflicting day and range filters. Search without a date filter SHALL name its all-time scope. A month with no records SHALL say so and name the month.
 
 #### Scenario: Previous month
 

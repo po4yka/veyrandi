@@ -92,9 +92,6 @@ final class ShellIPadWorkspaceTests: XCTestCase {
             app.shellElement("native.transaction.detail").swipeUp()
         }
         trash.tap()
-        let confirm = app.buttons["native.records.confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
-        confirm.tap()
         XCTAssertTrue(app.buttons[newest].waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.transaction.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(

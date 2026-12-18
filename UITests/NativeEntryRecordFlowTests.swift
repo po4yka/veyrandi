@@ -188,9 +188,7 @@ extension NativeEntryTests {
         let trash = app.shellElement("native.transaction.trash")
         if !trash.isHittable { app.swipeUp() }
         trash.tap()
-        let confirm = app.shellElement("native.records.confirm")
-        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
-        confirm.tap()
+        XCTAssertFalse(app.shellElement("native.records.confirm").exists, "One record moves with no review.")
         let undo = app.buttons["native.record.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 1, "The copy stays; the record moved to Trash.")

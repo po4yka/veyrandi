@@ -11,7 +11,7 @@
         var body: some View {
             let now = referenceDate ?? shell.now
             if let today = ledger.financialDay(now),
-                let day = NativeFinancialDay.from(shell.transactions.monthDate(referenceDate: now))
+                let day = NativeFinancialDay.from(shell.month(reference: now))
             {
                 let earliest = min(
                     ledger.book?.events.map(\.dates.financialDate).min() ?? today,
@@ -24,7 +24,7 @@
                     guard month != NativeStoryMonth(containing: day), let date = month.displayDate(in: .current) else {
                         return
                     }
-                    shell.transactions.selectMonth(date)
+                    shell.selectMonth(date)
                 }
             }
         }

@@ -16,11 +16,11 @@ struct NativeTransactionDayLine: Hashable, Sendable {
         let rates: [ExchangeRateBasis]
         let firstWeekday: Int
 
-        func canBridge(to next: Self, saved: Bool) -> Bool {
+        func canBridge(to next: Self) -> Bool {
             spaceID == next.spaceID && period == next.period && locale == next.locale && hidden == next.hidden
                 && today == next.today && currency == next.currency && rates == next.rates
                 && firstWeekday == next.firstWeekday
-                && (generation == next.generation || (saved && query == next.query))
+                && (generation == next.generation || query == next.query)
         }
     }
 

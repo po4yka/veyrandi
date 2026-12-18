@@ -28,6 +28,7 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeDevicePreferences) private var devicePreferences
 
@@ -121,7 +122,15 @@
         private var trashSection: some View {
             Section {
                 Button(role: .destructive) {
-                    removing = true
+                    Task {
+                        let record = ScopedReference<LedgerEvent>(spaceID: .init(spaceID), id: .init(eventID))
+                        if await NativeRecordTrash.atOnce(record, at: ledger.now(), ledger: ledger, undo: undoNotice) {
+                            departingID = eventID
+                            dismiss()
+                        } else {
+                            removing = true
+                        }
+                    }
                 } label: {
                     Text.shell("Move to Trash")
                 }
