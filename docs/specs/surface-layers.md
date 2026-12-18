@@ -1,9 +1,9 @@
 ---
 paths:
   - Sources/VeyrandiPresentation/Lumen.swift
-  - Sources/VeyrandiPresentation/LumenVeil.swift
-  - Sources/VeyrandiPresentation/LumenLightField.swift
-  - Sources/VeyrandiPresentation/LumenLight.metal
+  - Sources/VeyrandiPresentation/Optics/LumenVeil.swift
+  - Sources/VeyrandiPresentation/Optics/LumenLightField.swift
+  - Sources/VeyrandiPresentation/Optics/LumenLight.metal
   - Sources/VeyrandiUI/DesignSystem/Lumen.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSurface.swift
   - Sources/VeyrandiUI/DesignSystem/LumenLight.swift

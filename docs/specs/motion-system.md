@@ -21,7 +21,7 @@ paths:
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
-  - Sources/VeyrandiPresentation/LumenLight.metal
+  - Sources/VeyrandiPresentation/Optics/LumenLight.metal
   - Sources/VeyrandiUI/DesignSystem/LumenLight.swift
   - App/NativeLightOpticsMotion.swift
 ---

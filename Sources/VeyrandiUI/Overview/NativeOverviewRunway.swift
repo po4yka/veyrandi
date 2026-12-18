@@ -28,7 +28,7 @@
                 let current = active(days)
                 let text = NativePlannedText(locale: locale, hidden: hidden)
                 let weights = NativeRunwayWeights(days: days, hidden: hidden)
-                let names = NativeWeekdayHeader.names(firstWeekday: 1, locale: locale, abbreviated: width >= 14 * 32)
+                let names = LumenWeekday.names(firstWeekday: 1, locale: locale, abbreviated: width >= 14 * 32)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 2) {
                         ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
