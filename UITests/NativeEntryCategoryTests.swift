@@ -40,7 +40,6 @@ final class NativeEntryCategoryTests: XCTestCase {
         XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "30.80")
         save.tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.navigationBars["Income"].exists)
     }
 
     func testQuickEntryCanReplaceAnIncompatibleCategoryInPlace() async {

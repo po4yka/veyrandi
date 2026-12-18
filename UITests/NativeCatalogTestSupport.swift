@@ -270,6 +270,9 @@ extension XCTestCase {
                 bottom = min(bottom, footer.frame.minY)
             }
         }
+        if let reason = tree.all(.staticText, "native.entry.saveReason").first, reason.frame.minY > top {
+            bottom = min(bottom, reason.frame.minY)
+        }
         if let keyboard = tree.all(.keyboard).first { bottom = min(bottom, keyboard.frame.minY) }
         return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
     }

@@ -278,7 +278,7 @@ final class NativeTemplateTests: XCTestCase {
             guard !input.exists else { break }
             form.swipeUp(velocity: .slow)
         }
-        showCoreControl(input, in: app)
+        showCoreControl(input, in: app, searchUpward: true)
         XCTAssertTrue(input.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(input.value as? String, rawAmount)
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)

@@ -197,7 +197,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertEqual(rows.count, 1)
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         showCoreControl(recent, in: app)
         recent.tap()
         let save = app.shellElement("native.entry.save")
