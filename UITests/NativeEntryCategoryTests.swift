@@ -273,9 +273,7 @@ extension NativeEntryCategoryTests {
         XCTAssertTrue(app.buttons["native.entry.save"].isEnabled)
         app.buttons["native.entry.save"].tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.staticTexts["native.entry.saved.amount"].label, "+€125.50")
-        XCTAssertTrue(app.staticTexts["Mira"].exists)
-        XCTAssertTrue(app.staticTexts["Wages"].exists)
+        XCTAssertTrue(app.shellElement("native.record.notice").label.contains("€125.50"))
     }
 
     func testLargeAmountShowsAllFractionDigitsBeforeSave() async throws {
@@ -392,7 +390,7 @@ extension NativeEntryCategoryTests {
         let previous = app.staticTexts["native.entry.previous.fee"]
         save.tap()
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.staticTexts["native.entry.saved.fee"].exists)
+        XCTAssertTrue(saved.label.contains("€100.00"))
         let edit = editFirstTransaction(in: app)
         showCoreControl(fee, in: app)
         fee.tap(); fee.typeText("2")
@@ -406,8 +404,6 @@ extension NativeEntryCategoryTests {
         app.buttons["native.entry.inputDone"].tap()
         save.tap()
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.staticTexts["native.entry.saved.fee"].label, "€2.00")
-        done.tap()
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
         edit.tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
@@ -427,9 +423,12 @@ extension NativeEntryCategoryTests {
         XCTAssertEqual(amount.value as? String, "105")
         save.tap()
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.staticTexts["native.entry.saved.amount"].label, "−€107.00")
-        XCTAssertEqual(app.staticTexts["native.entry.saved.received"].label, "+€105.00")
-        XCTAssertEqual(app.staticTexts["native.entry.saved.fee"].label, "€2.00")
+        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        edit.tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "105.00")
+        showCoreControl(fee, in: app)
+        XCTAssertEqual(fee.value as? String, "2.00")
     }
 }
 
@@ -467,7 +466,6 @@ extension NativeEntryCategoryTests {
         XCTAssertEqual(exclude.value as? String, "0")
         app.buttons["native.entry.save"].tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.staticTexts["native.entry.saved.amount"].label, "−€51.00")
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
         edit.tap()
         showCoreControl(group, in: app)

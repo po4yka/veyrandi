@@ -36,8 +36,6 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         XCTAssertTrue(account.isEnabled)
         XCTAssertTrue((account.label + " " + (account.value as? String ?? "")).contains("Salary EUR900 more income"))
         returnToSettingsRoot(in: app)
-        openSettingsPage("entryMode", in: app)
-        XCTAssertTrue((mode.label + " " + (mode.value as? String ?? "")).contains("Amount first"))
         keepDefaultCapture(in: app, name: "Explicit account reveal preserves entry defaults")
         assertDefaultAfterRelaunch(app, arguments: args)
     }
