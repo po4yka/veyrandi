@@ -18,10 +18,16 @@
         func applyOpeningDefault() async {
             guard !appliedOpeningDefault else { return }
             appliedOpeningDefault = true
+            defer { opening = false }
             let loaded = await entry?.loadDefaults() == true
-            if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
-                await entry?.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
-                if entry?.draft != nil, entry?.saved == false { openForm() }
+            if loaded, let date = today {
+                await entry?.start(
+                    date: date, locale: locale, mode: .amountFirst, followsDateMode: shell.addDate == nil)
+                if entry?.draft != nil, entry?.saved == false {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { openForm() }
+                }
             }
         }
 

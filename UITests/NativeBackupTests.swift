@@ -172,6 +172,7 @@ final class NativeBackupTests: XCTestCase {
         root.name = "Hidden actual restored-space root and masked avatar"
         root.lifetime = .keepAlways; add(root)
         app.buttons["shell.toolbar.add"].tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Saves to Local space 2"].firstMatch.exists)
         XCTAssertFalse(app.staticTexts[savedName].exists)

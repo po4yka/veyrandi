@@ -154,7 +154,8 @@
     extension NativeSetupView {
         private var parsedOpening: Money? {
             guard let currency else { return nil }
-            return LocalizedMoneyInput.money(opening, currency: currency, locale: locale)
+            let typed = opening.trimmingCharacters(in: .whitespacesAndNewlines)
+            return LocalizedMoneyInput.money(typed.isEmpty ? "0" : typed, currency: currency, locale: locale)
         }
 
         private var accountForm: some View {
@@ -313,6 +314,16 @@
             }
         }
 
+        private var starter: [NativeStarterCategory: String] {
+            guard ledger.book?.catalog.categories.isEmpty == true else { return [:] }
+            let text = Localizer(locale: locale)
+            return [
+                .groceries: text("Groceries"), .eating: text("Eating out"), .transport: text("Transport"),
+                .housing: text("Housing"), .health: text("Health"), .subscriptions: text("Subscriptions"),
+                .salary: text("Salary"),
+            ]
+        }
+
         private func save() async {
             guard canSave, let opening = parsedOpening else { return }
             if pending == nil {
@@ -330,7 +341,7 @@
                     let financialDate = FinancialDate.ifValid(year: year, month: month, day: day)
                 else { return }
                 pending = identity.commandIfAvailable(
-                    .init(name: name, type: accountType, opening: opening, date: financialDate),
+                    .init(name: name, type: accountType, opening: opening, date: financialDate, starter: starter),
                     spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
                 )
                 saveInstant = instant

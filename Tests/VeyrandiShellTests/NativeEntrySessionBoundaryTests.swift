@@ -402,21 +402,12 @@ extension NativeEntrySessionBoundaryTests {
         #expect(other.entry.failure == .changedSource && other.entry.draft?.repeatedEvent == nil)
     }
 
-    @Test func aTemplateOpensInTheAmountFirstModeOfThePreference() async throws {
+    @Test func aTemplateOpensAtTheAmount() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry
         let date = try #require(entry.draft?.date)
         let template = try await harness.addTemplate()
         #expect(await entry.discard())
-        await entry.startTemplate(template, date: date, locale: .init(identifier: "en_US"))
-        #expect(entry.draft?.namedTemplate == template)
-        #expect(entry.inputMode == .fullForm)
-        #expect(await entry.discard())
-        let store = entry.ledger.entryDefaultsStore
-        let current = try await store.read()
-        _ = try await store.save(
-            .init(mode: .amountFirst, defaultUnits: current.defaultUnits, revision: current.revision),
-            expectedRevision: current.revision)
         await entry.startTemplate(template, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.namedTemplate == template)
         #expect(entry.inputMode == .amountFirst)
@@ -435,7 +426,7 @@ extension NativeEntrySessionBoundaryTests {
         let store = entry.ledger.entryDefaultsStore
         let current = try await store.read()
         _ = try await store.save(
-            .init(mode: current.mode, defaultUnits: [], revision: current.revision), expectedRevision: current.revision)
+            .init(defaultUnits: [], revision: current.revision), expectedRevision: current.revision)
         await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.defaultSelection == .unassigned)
         #expect(entry.draft?.source?.id == operation.source.id && entry.draft?.repeatedEvent == expense)
@@ -443,7 +434,7 @@ extension NativeEntrySessionBoundaryTests {
         let cleared = try await store.read()
         let missing = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: .init())
         _ = try await store.save(
-            .init(mode: cleared.mode, defaultUnits: [missing], revision: cleared.revision),
+            .init(defaultUnits: [missing], revision: cleared.revision),
             expectedRevision: cleared.revision)
         await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.defaultSelection == .unavailable(missing))

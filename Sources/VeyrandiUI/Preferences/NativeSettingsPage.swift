@@ -29,7 +29,6 @@
                     switch kind {
                     case .appearance: NativeAppearanceSettings()
                     case .entryMode:
-                        NativeEntrySettings(page: .mode)
                         NativeEntryPreferenceSections()
                     case .currency: NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     case .aiAnalysis: NativeAISettings()

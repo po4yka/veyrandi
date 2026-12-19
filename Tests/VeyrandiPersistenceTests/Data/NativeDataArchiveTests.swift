@@ -113,7 +113,7 @@ struct NativeDataArchiveTests {
         let defaultUnit = ScopedReference<AccountUnit>(spaceID: unit.metadata.spaceID, id: unit.id)
         return try .init(
             entry: .init(
-                mode: .fullForm, defaultUnits: [defaultUnit], revision: .init(2)),
+                defaultUnits: [defaultUnit], revision: .init(2)),
             currency: .init(
                 reportingCurrency: .usd,
                 facts: [

@@ -26,6 +26,6 @@ public enum NativeEntryCategoryChips {
             if first != second { return first > second }
             return left.name.localizedStandardCompare(right.name) == .orderedAscending
         }
-        return Array(ranked.prefix(count))
+        return ranked.prefix(count).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }

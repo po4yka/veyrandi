@@ -29,9 +29,9 @@ final class ShellSheetTests: XCTestCase {
         }
         if !wasEnabled { try voiceOver.enable() }
         XCTAssertTrue(voiceOver.isEnabled)
-        for (identifier, label, modal) in [
-            ("shell.toolbar.add", "Add", "native.entry.chooser"),
-            ("shell.toolbar.avatar", "Settings · Personal", "shell.settings.amounts"),
+        for (identifier, label, modal, closeID, closeLabel) in [
+            ("shell.toolbar.add", "Add", "native.entry.form", "native.entry.cancel", "Cancel"),
+            ("shell.toolbar.avatar", "Settings · Personal", "shell.settings.amounts", "shell.sheet.close", "Close"),
         ] {
             let origins = app.buttons.matching(identifier: identifier)
             XCTAssertTrue(origins.firstMatch.waitForExistence(timeout: shellTimeout))
@@ -45,15 +45,15 @@ final class ShellSheetTests: XCTestCase {
             origin.doubleTap()
             let presented = app.shellElement(modal)
             XCTAssertTrue(presented.waitForExistence(timeout: shellTimeout))
-            let closes = app.buttons.matching(identifier: "shell.sheet.close")
+            let closes = app.buttons.matching(identifier: closeID)
             XCTAssertTrue(closes.firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(closes.count, 1)
             try await assertCurrentVoiceOverSpeech(
                 label, in: app, expectingOrigin: false, checkpoint: "before Close")
             let close = closes.firstMatch
-            XCTAssertEqual(close.label, "Close")
+            XCTAssertEqual(close.label, closeLabel)
             close.tap()
-            try await assertCurrentVoiceOverSpeech("Close", in: app, checkpoint: "Close selected")
+            try await assertCurrentVoiceOverSpeech(closeLabel, in: app, checkpoint: "Close selected")
             close.doubleTap()
             XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The modal must close.")
             XCTAssertTrue(presented.waitForNonExistence(timeout: shellTimeout))
@@ -72,6 +72,7 @@ final class ShellSheetTests: XCTestCase {
             selectShellRoot(root, in: app)
             openShellSheet(from: "shell.toolbar.add", in: app)
 
+            app.openEntryMethods()
             let message = app.buttons["native.entry.manual"]
             XCTAssertTrue(
                 message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show on \(root).")
@@ -127,6 +128,7 @@ final class ShellSheetTests: XCTestCase {
         selectShellRoot(.overview, in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
         XCTAssertEqual(manual.label, "Полная форма")
@@ -248,6 +250,7 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add root \(appearance) \(landscape ? "landscape" : "portrait")")
                 openShellSheet(from: "shell.toolbar.add", in: app)
+                app.openEntryMethods()
                 let window = app.windows.firstMatch.frame
                 let chooser = app.shellElement("native.entry.chooser")
                 let methods = chooser.buttons.matching(identifier: "native.entry.manual")

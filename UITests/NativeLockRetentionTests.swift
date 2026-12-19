@@ -8,6 +8,7 @@ extension NativeLockTests {
         unlock(app)
         await createAccount(app)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         app.shellElement("native.entry.account").tap()
@@ -30,8 +31,7 @@ extension NativeLockTests {
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
         save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         selectShellRoot(.transactions, in: app)
         let row = app.buttons.matching(
             NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]{36}")

@@ -148,8 +148,7 @@ final class NativeReportTests: XCTestCase {
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
     }
 

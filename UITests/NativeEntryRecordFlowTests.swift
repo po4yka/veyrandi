@@ -6,6 +6,7 @@ extension NativeEntryTests {
     func testForeignExpenseKeepsExactValuesAcrossRelaunch() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(app)
         app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText("12.34")
@@ -38,14 +39,14 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
     }
 
     func testTransactionsSummaryNamesEachCurrencyOfTheMonth() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         for (amount, foreign) in [("20.00", false), ("12.34", true)] {
             openShellSheet(from: "shell.toolbar.add", in: app)
+            app.openEntryMethods()
             app.shellElement("native.entry.manual").tap()
             chooseAccount(app)
             app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText(amount)
@@ -66,8 +67,7 @@ extension NativeEntryTests {
             let ready = await waitForNativeAction(save, in: app)
             XCTAssertTrue(ready, "Save must be ready for \(amount).")
             save.tap()
-            XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-            app.buttons["native.entry.done"].tap()
+            XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         }
         selectShellRoot(.transactions, in: app)
@@ -119,12 +119,14 @@ extension NativeEntryTests {
         app.buttons["native.repeating.done"].tap()
 
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["Drafts"].exists)
     }
 
     private func openPlannedForm(amount: String, in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(app)
         app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText(amount)
@@ -182,8 +184,7 @@ extension NativeEntryTests {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
 
         let trash = app.shellElement("native.transaction.trash")
         if !trash.isHittable { app.swipeUp() }
@@ -202,6 +203,7 @@ extension NativeEntryTests {
 
     private func saveManualRecord(kind: String?, in app: XCUIApplication) async {
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         if let kind { app.shellElement("native.entry.kind").tap(); app.buttons[kind].tap() }
         chooseAccount(app)
@@ -209,8 +211,7 @@ extension NativeEntryTests {
         let save = app.shellElement("native.entry.save")
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
     }
 
     private func openTransactionRows(in app: XCUIApplication) -> XCUIElementQuery {
@@ -225,6 +226,7 @@ extension NativeEntryTests {
     func testSaveAsTemplateKeepsTheDraftAndTemplateIsUsable() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         app.shellElement("native.entry.manual").tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
@@ -237,16 +239,10 @@ extension NativeEntryTests {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Lunch")
         app.buttons["native.catalog.inputDone"].tap()
-        let review = app.buttons["native.catalog.review"]
-        XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
-        review.tap()
-        let confirm = app.buttons["native.catalog.save"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
-        confirm.tap()
-        let done = app.buttons["native.catalog.done"]
-        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
-        done.tap()
-        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        let save = app.buttons["native.catalog.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        save.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").exists, "The draft stays open.")
         showCoreControl(amount, in: app, searchUpward: true)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))

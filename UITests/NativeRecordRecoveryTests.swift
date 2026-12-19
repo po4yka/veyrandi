@@ -60,6 +60,7 @@ extension NativeEntryTests {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchEntryShell(base + ["-native-test-review-save-failure"])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
@@ -77,7 +78,7 @@ extension NativeEntryTests {
         app.terminate(); app.launchArguments = base; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         assertCash("500.00", in: app)
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
         showCoreControl(drafts.firstMatch, in: app)
         XCTAssertEqual(drafts.count, 1, "The failed save keeps one draft.")
@@ -89,14 +90,14 @@ extension NativeEntryTests {
         let retryReady = await waitForNativeAction(retry, in: app)
         XCTAssertTrue(retryReady); guard retryReady else { return }
         retry.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
 
         app.terminate(); app.launchArguments = base; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         assertCash("487.50", in: app)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(drafts.count, 0, "A saved draft is removed.")
         app.buttons["shell.sheet.close"].tap()
@@ -122,6 +123,7 @@ extension NativeEntryTests {
         let base = arguments + ["-native-test-store", UUID().uuidString]
         let app = launchEntryShell(base + ["-native-test-review-save-failure"])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
@@ -145,7 +147,7 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
         app.terminate(); app.launchArguments = base; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
         XCTAssertEqual(drafts.count, 0)
         app.buttons["shell.sheet.close"].tap()

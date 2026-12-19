@@ -8,6 +8,7 @@
         let editing: Bool
         let retrying: Bool
         let saveUnavailable: Bool
+        var reason: LocalizedStringKey?
         let done: () -> Void
         let save: () -> Void
 
@@ -16,6 +17,21 @@
                 textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8))
                 : AnyLayout(HStackLayout(spacing: 8))
+            VStack(alignment: .leading, spacing: 8) {
+                if saveUnavailable, let reason {
+                    Text.shell(reason)
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.entry.saveReason")
+                }
+                buttons(layout)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, focused ? 8 : 16)
+        }
+
+        private func buttons(_ layout: AnyLayout) -> some View {
             layout {
                 if focused {
                     Button(action: done) {
@@ -36,8 +52,6 @@
                 .disabled(saveUnavailable)
                 .accessibilityIdentifier("native.entry.save")
             }
-            .padding(.horizontal)
-            .padding(.vertical, focused ? 8 : 16)
         }
 
         var toolbarContent: some ToolbarContent {

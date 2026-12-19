@@ -105,6 +105,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         assertCurrentMonth(in: app)
         app.buttons["shell.toolbar.add"].tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.manual"].tap()
         let account = app.shellElement("native.entry.account")
@@ -122,8 +123,7 @@ final class NativeOverviewTests: XCTestCase {
         let commit = app.buttons["native.entry.save"]
         guard await waitForNativeAction(commit, in: app) else { XCTFail("Expense review must be ready"); return }
         commit.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         await assertReplacementOverview(in: app)
         app.terminate(); app.launchArguments = arguments; app.launch()
