@@ -7,19 +7,36 @@ public struct NativeSubscriptionDue: Hashable, Sendable {
     public let amount: Money?
 }
 
+public struct NativeSubscriptionPaid: Hashable, Sendable {
+    public let amount: Money
+    public let day: FinancialDate
+    public let unit: ScopedReference<AccountUnit>
+
+    public init(amount: Money, day: FinancialDate, unit: ScopedReference<AccountUnit>) {
+        self.amount = amount; self.day = day; self.unit = unit
+    }
+}
+
 public enum NativeSubscriptionPayment {
     static let earlyDays = 7
 
     public static func due(
         _ plan: SubscriptionPlan, book: LedgerBook, on today: FinancialDate
     ) -> NativeSubscriptionDue? {
+        do { return try dueCharge(plan, book: book, on: today) } catch { return nil }
+    }
+
+    static func dueCharge(
+        _ plan: SubscriptionPlan, book: LedgerBook, on today: FinancialDate
+    ) throws -> NativeSubscriptionDue? {
         guard plan.subscription.metadata.state.isActive, plan.horizon.start <= today,
-            ![.paused, .ended].contains(NativeSubscriptionStatus.state(plan, on: today)),
-            let range = try? FinancialDateRange(start: plan.horizon.start, end: min(today, plan.horizon.end)),
-            let dates = try? plan.chargeDates(in: range), let day = dates.last,
-            let early = try? day.adding(days: -earlyDays)
+            ![.paused, .ended].contains(NativeSubscriptionStatus.state(plan, on: today))
         else { return nil }
-        let afterPrevious = dates.dropLast().last.flatMap { try? $0.adding(days: 1) }
+        let range = try FinancialDateRange(start: plan.horizon.start, end: min(today, plan.horizon.end))
+        let dates = try plan.chargeDates(in: range)
+        guard let day = dates.last else { return nil }
+        let early = try day.adding(days: -earlyDays)
+        let afterPrevious = try dates.dropLast().last.map { try $0.adding(days: 1) }
         let earliest = max(early, afterPrevious ?? early)
         let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
         let paid = book.events.contains { event in
@@ -51,18 +68,17 @@ public enum NativeSubscriptionPayment {
         return .init(spaceID: book.spaceID, id: unit.id)
     }
 
-    // swiftlint:disable:next function_parameter_count
     public static func record(
-        _ plan: SubscriptionPlan, amount: Money, on day: FinancialDate, from unit: ScopedReference<AccountUnit>,
-        read: FinancialEngineRead, deviceID: UUID, at instant: Date
+        _ plan: SubscriptionPlan, paid: NativeSubscriptionPaid, read: FinancialEngineRead, deviceID: UUID,
+        at instant: Date
     ) throws -> NativeEntryPrepared {
-        var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: day, kind: .expense)
-        draft.source = unit
+        var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: paid.day, kind: .expense)
+        draft.source = paid.unit
         draft.category = plan.subscription.profile.category
         draft.counterparty = plan.subscription.counterparty
         if plan.subscription.counterparty == nil { draft.note = plan.subscription.name }
         return try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: amount), read: read, deviceID: deviceID, instant: instant)
+            draft, amounts: .init(amount: paid.amount), read: read, deviceID: deviceID, instant: instant)
     }
 
     public static func component(of prepared: NativeEntryPrepared) -> EntityID<EventComponent>? {
@@ -77,7 +93,12 @@ extension NativeSubscriptionStatus {
     public static func suggestedCharges(
         _ plan: SubscriptionPlan, book: LedgerBook, through day: FinancialDate
     ) -> [(event: LedgerEvent, component: EventComponent)] {
-        let start = (try? plan.horizon.start.adding(days: -NativeSubscriptionPayment.earlyDays)) ?? plan.horizon.start
+        let start: FinancialDate
+        do {
+            start = try plan.horizon.start.adding(days: -NativeSubscriptionPayment.earlyDays)
+        } catch {
+            start = plan.horizon.start
+        }
         return chargeChoices(plan, book: book, through: day).filter { choice in
             guard choice.event.dates.financialDate >= start else { return false }
             if plan.subscription.counterparty != nil { return true }

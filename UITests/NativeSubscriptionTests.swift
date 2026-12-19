@@ -225,7 +225,7 @@ final class NativeSubscriptionTests: XCTestCase {
         if !lifecycle {
             let price = app.shellElement("native.subscription.proposed.price")
             XCTAssertTrue(price.waitForExistence(timeout: shellTimeout), "The review shows the price first.")
-            openAllDetails(app)
+            openAllDetails(app, id: "native.subscription.review.allDetails")
         }
         let values = app.descendants(matching: .any).matching(identifier: "native.subscription.proposed.normalized")
         for _ in 0..<12 {
@@ -247,8 +247,8 @@ final class NativeSubscriptionTests: XCTestCase {
         }
         capture(app, name: "Accepted noncash subscription")
     }
-    private func openAllDetails(_ app: XCUIApplication) {
-        let link = app.buttons["native.subscription.allDetails"]
+    private func openAllDetails(_ app: XCUIApplication, id: String = "native.subscription.allDetails") {
+        let link = app.buttons[id]
         for _ in 0..<12 { guard !link.exists || !link.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(link.waitForExistence(timeout: shellTimeout)); guard link.exists else { return }
         link.tap()

@@ -28,7 +28,7 @@ struct NativeSubscriptionPaymentTests {
         let plan = try engine.monthly("News", "7.00")
         let unit = try #require(NativeSubscriptionPayment.suggestedUnit(plan, book: book, currency: .eur))
         let prepared = try NativeSubscriptionPayment.record(
-            plan, amount: fixture.money("7.00"), on: fixture.day(2026, 9, 22), from: unit,
+            plan, paid: .init(amount: fixture.money("7.00"), day: fixture.day(2026, 9, 22), unit: unit),
             read: fixture.read(book), deviceID: UUID(), at: instant)
         let after = try book.applying(prepared.command, at: instant).book
         #expect(after.events.count == book.events.count + 1)
@@ -55,7 +55,7 @@ struct NativeSubscriptionPaymentTests {
     ) throws -> (SubscriptionPlan, LedgerBook) {
         let unit = try #require(NativeSubscriptionPayment.suggestedUnit(plan, book: book, currency: .eur))
         let prepared = try NativeSubscriptionPayment.record(
-            plan, amount: fixture.money("7.00"), on: day, from: unit,
+            plan, paid: .init(amount: fixture.money("7.00"), day: day, unit: unit),
             read: fixture.read(book), deviceID: UUID(), at: instant)
         let after = try book.applying(prepared.command, at: instant).book
         let component = try #require(NativeSubscriptionPayment.component(of: prepared))

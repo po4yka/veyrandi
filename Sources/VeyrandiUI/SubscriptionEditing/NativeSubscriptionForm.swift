@@ -118,7 +118,7 @@
                     } label: {
                         Text.shell("All details")
                     }
-                    .accessibilityIdentifier("native.subscription.allDetails")
+                    .accessibilityIdentifier("native.subscription.review.allDetails")
                     if submission?.canClose == true {
                         Button {
                             Task { if await submission?.reviewAgain() == true { operationID = UUID() } }

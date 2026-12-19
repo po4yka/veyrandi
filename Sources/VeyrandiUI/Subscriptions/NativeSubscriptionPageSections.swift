@@ -141,14 +141,15 @@
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.subscription.due")
-                    Button {
-                        paying = .init(owner: plan.subscription.id, due: due, currency: currency)
-                    } label: {
-                        Text.shell("Mark as paid")
+                    if !hidden {
+                        Button {
+                            paying = .init(owner: plan.subscription.id, due: due, currency: currency)
+                        } label: {
+                            Text.shell("Mark as paid")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.subscription.markPaid")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(hidden)
-                    .accessibilityIdentifier("native.subscription.markPaid")
                     .nativeWriteControl()
                 }
                 .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }

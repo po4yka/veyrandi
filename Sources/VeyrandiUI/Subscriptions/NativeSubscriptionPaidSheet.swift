@@ -20,7 +20,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var amount = ""
-        @State private var day = Date()
+        @State private var day = Date.distantPast
         @State private var unit: ScopedReference<AccountUnit>?
         @State private var recorded: EntityID<EventComponent>?
         @State private var message: LocalizedStringKey?
@@ -28,7 +28,7 @@
 
         var body: some View {
             NativePlanEditor(
-                draft: draftValues, title: "Record payment", message: message,
+                draft: draftValues, title: "Mark as paid", message: message,
                 canSave: recorded != nil || (unit != nil && !amount.isEmpty), save: save
             ) {
                 if let plan, let book = ledger.book {
@@ -68,7 +68,7 @@
         }
 
         private var dayRange: ClosedRange<Date> {
-            let end = NativeFinancialDay.display(today) ?? Date()
+            let end = NativeFinancialDay.display(today) ?? ledger.now()
             return min(NativeFinancialDay.display(route.due.earliest) ?? end, end)...end
         }
 
@@ -108,8 +108,8 @@
                 let prepared: NativeEntryPrepared
                 do {
                     prepared = try NativeSubscriptionPayment.record(
-                        plan, amount: money, on: min(date, today), from: unit, read: read, deviceID: ledger.deviceID,
-                        at: instant)
+                        plan, paid: .init(amount: money, day: min(date, today), unit: unit), read: read,
+                        deviceID: ledger.deviceID, at: instant)
                 } catch {
                     message = "Enter a valid amount."
                     return false

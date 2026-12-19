@@ -54,9 +54,12 @@
         }
 
         private var nextCharge: FinancialDate? {
-            guard let window = try? FinancialDateRange(start: max(today, plan.horizon.start), end: plan.horizon.end)
-            else { return nil }
-            return try? plan.chargeDates(in: window).first
+            do {
+                let window = try FinancialDateRange(start: max(today, plan.horizon.start), end: plan.horizon.end)
+                return try plan.chargeDates(in: window).first
+            } catch {
+                return nil
+            }
         }
 
         @ViewBuilder private var price: some View {
