@@ -78,12 +78,9 @@
         @ViewBuilder private func decisions(_ check: NativePurchaseCheck) -> some View {
             Section {
                 NativePurchaseCheckAnswer(check: check, setBudget: { budgetEditor = newBudget() })
-                HStack(spacing: 12) {
-                    decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
-                    if case .value(let days) = check.waitDays, days > 0 {
-                        decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
-                    }
-                    decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { choices(check).lineLimit(1) }
+                    VStack(spacing: 8) { choices(check) }
                 }
             } header: {
                 Text.shell("Before you buy")
@@ -109,6 +106,14 @@
                     .accessibilityIdentifier("native.purchases.check.saveParts")
                 }
             }
+        }
+
+        @ViewBuilder private func choices(_ check: NativePurchaseCheck) -> some View {
+            decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
+            if case .value(let days) = check.waitDays, days > 0 {
+                decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
+            }
+            decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
         }
 
         private func decision(_ title: LocalizedStringKey, action: @escaping () async -> Void) -> some View {
