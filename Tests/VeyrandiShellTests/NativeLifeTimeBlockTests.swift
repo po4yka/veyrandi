@@ -211,7 +211,7 @@
             let agreeing = try #require(
                 hours.texts(
                     figures(time), money: (try euros("1000"), try euros("1100"), try euros("-100")), estimated: exact))
-            #expect(agreeing[2].shown == "\u{2212}2 d")
+            #expect(agreeing[2].shown == "\u{2212}6.1 wd")
         }
 
         @Test("The Planning lead sentence shows money when the selected day differs in time")
@@ -299,8 +299,10 @@
                 FigureEntry(hours: try hours("60"), money: try hours("60"), as: .level, estimated: false),
             ]
             let flat = try flat()
-            #expect(figures(flat).times(entries)?.map(\.limit.shown) == ["20\u{2011}hour", "2.5\u{2011}day"])
-            #expect(figures(flat, locale: russian).times(entries)?.map(\.limit.shown) == ["20 часов", "2,5 дня"])
+            let english = figures(flat).times(entries)?.map(\.limit.shown)
+            #expect(english == ["20\u{2011}hour", "7.5\u{2011}work\u{2011}day"])
+            let inRussian = figures(flat, locale: russian).times(entries)?.map(\.limit.shown)
+            #expect(inRussian == ["20 часов", "7,5 рабочего дня"])
         }
     }
 

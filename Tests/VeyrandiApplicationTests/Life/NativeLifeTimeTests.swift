@@ -41,15 +41,19 @@ struct NativeLifeTimeTests {
         #expect(thirty.unit == .hours)
         #expect(try thirty.number == ExactDecimal("30"))
         #expect(thirty.isMoreThanOneDay)
-        #expect(try !value("480").isMoreThanOneDay)
+        #expect(try value("480").isMoreThanOneDay)
+        #expect(try !value("160").isMoreThanOneDay)
+        #expect(try value("161").isMoreThanOneDay)
         #expect(!six.isMoreThanOneDay)
     }
 
-    @Test func aValueFromTwoDaysShowsDays() throws {
+    @Test func aValueFromTwoDaysShowsWorkDaysOfEightHours() throws {
         let month = try value("4800")
         #expect(month.unit == .days)
-        #expect(try month.number == ExactDecimal("10"))
-        #expect(try value("1200").number == ExactDecimal("2.5"))
+        #expect(try month.number == ExactDecimal("30"))
+        #expect(try value("1200").number == ExactDecimal("7.5"))
+        #expect(try value("3410").number == ExactDecimal("21.3"))
+        #expect(try value("960").number == ExactDecimal("6"))
         #expect(try value("960").unit == .days)
         #expect(try value("958").unit == .hours)
     }
@@ -58,7 +62,7 @@ struct NativeLifeTimeTests {
         #expect(try value("19.98").unit == .hours)
         #expect(try value("19.98").number == ExactDecimal("1"))
         #expect(try value("959.4").unit == .days)
-        #expect(try value("959.4").number == ExactDecimal("2"))
+        #expect(try value("959.4").number == ExactDecimal("6"))
         #expect(try value("0").unit == .hours)
     }
 
@@ -66,7 +70,7 @@ struct NativeLifeTimeTests {
         let debt = try value("-480")
         #expect(debt.unit == .hours)
         #expect(try debt.number == ExactDecimal("-24"))
-        #expect(try value("-9600").number == ExactDecimal("-20"))
+        #expect(try value("-9600").number == ExactDecimal("-60"))
     }
 
     @Test func aSelectedJobHasPriorityOverAnEnteredRate() throws {
@@ -97,7 +101,7 @@ struct NativeLifeTimeTests {
         #expect(time.value(of: foreign, on: day) == nil)
         #expect(time.total([(try eur("120"), day), (foreign, day)]) == nil)
         #expect(try time.total([(eur("120"), day), (eur("-120"), day)])?.number == ExactDecimal("0"))
-        #expect(try time.total([(eur("4000"), day), (eur("800"), day)])?.number == ExactDecimal("10"))
+        #expect(try time.total([(eur("4000"), day), (eur("800"), day)])?.number == ExactDecimal("30"))
     }
 
     private func raisedJob() throws -> NativeJob {
@@ -233,13 +237,13 @@ struct NativeLifeTimeTests {
         let time = try #require(NativeLifeTime(settings: .init(payPerHour: eur("20")), jobs: [], rates: nil))
         let income = try #require(time.value(of: eur("2400"), on: day))
         #expect(income.unit == .days)
-        #expect(try income.number == ExactDecimal("5"))
+        #expect(try income.number == ExactDecimal("15"))
         #expect(try time.value(of: eur("240"), on: day)?.number == ExactDecimal("12"))
         let mixed = time.flow([try part(.income, "240", month: 3), try part(.income, "240", month: 3)])
         #expect(try mixed.income == ExactRational(ExactDecimal("24")))
         let balance = try #require(time.value(of: eur("9600"), on: day))
         #expect(balance.unit == .days)
-        #expect(try balance.number == ExactDecimal("20"))
+        #expect(try balance.number == ExactDecimal("60"))
         let cost = try #require(time.value(of: eur("600"), on: day))
         #expect(cost.unit == .hours)
         #expect(try cost.number == ExactDecimal("30"))

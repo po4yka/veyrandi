@@ -35,23 +35,27 @@
                             Text.shell("Typed rate").tag(EntityID<Job>?.none)
                             ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                         } label: {
-                            Text.shell("Pay basis")
+                            Text.shell("Rate from")
                         }
                         .accessibilityIdentifier("native.earningBasis.job")
                     }
                     if job == nil {
-                        Text.shell("Net pay an hour").font(.subheadline).accessibilityHidden(true)
                         LabeledContent {
                             Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             NativePurchaseInputField(
-                                label: "Net pay an hour", value: $pay, identifier: "native.earningBasis.rate",
+                                label: "Hourly rate", value: $pay, identifier: "native.earningBasis.rate",
                                 showsLabel: true, savedRevision: session.book.revision)
                         }
                     }
+                } header: {
+                    Text.shell(
+                        "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax.")
                 } footer: {
                     if job == nil, !pay.isEmpty, typedRate == nil {
                         Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk)
+                    } else {
+                        Text.shell("8 hours of work are one work day.").foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }

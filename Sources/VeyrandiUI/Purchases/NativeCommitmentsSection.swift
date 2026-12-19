@@ -17,16 +17,14 @@
                 Button {
                     present(.commitment(nil))
                 } label: {
-                    Text.shell("Add commitment")
+                    Text.shell("Add spending rule")
                 }
                 .accessibilityIdentifier("native.purchases.commitment.add").nativeWriteControl()
                 ForEach(visible) { commitment in row(commitment) }
             } header: {
-                Text.shell("Commitments")
+                Text.shell("Spending rules")
             } footer: {
-                Text.shell(
-                    "Stricter changes apply at once. A raise, a shorter wait, a pause, or a delete waits 48 hours."
-                )
+                Text.shell("spendingRules.explanation")
             }
         }
 
@@ -123,8 +121,9 @@
                         title: "Source records")
                 } label: {
                     let amount = capAmount(over, hours: capTime(status)?.over, as: .cost)
-                    Text.shell("Over by \(amount.shown) (actual)").font(.footnote)
-                        .accessibilityLabel(Text.shell("Over by \(amount.spoken) (actual)"))
+                    Text.shell("Over by \(amount.shown)").font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                        .accessibilityLabel(Text.shell("Over by \(amount.spoken)"))
                 }
                 .accessibilityIdentifier("native.purchases.commitment.records")
             }

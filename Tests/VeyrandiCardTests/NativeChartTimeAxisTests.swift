@@ -13,8 +13,8 @@ struct NativeChartTimeAxisTests {
         #expect(axis.label(axis.plotted(30), locale: Fixture.english) == "30 h")
         let days = NativeChartTimeAxis(largest: [72, 6])
         #expect(days.unit == .days)
-        #expect(days.plotted(72) == 3)
-        #expect(days.label(days.plotted(36), locale: Fixture.english) == "1.5 d")
+        #expect(days.plotted(72) == 9)
+        #expect(days.label(days.plotted(36), locale: Fixture.english) == "4.5 wd")
         let minutes = NativeChartTimeAxis(largest: [0.5])
         #expect(minutes.label(minutes.plotted(0.5), locale: Fixture.english) == "30 min")
         #expect(NativeChartTimeAxis(largest: []).unit == .hours)
@@ -42,7 +42,7 @@ struct NativeChartTimeAxisTests {
         #expect(hours.label(0.25, locale: Fixture.english) == "0.2 h")
         #expect(hours.unitName(locale: Fixture.english) == "Hours")
         #expect(hours.unitName(locale: Fixture.russian) == "Часы")
-        #expect(NativeChartTimeAxis(largest: [72]).unitName(locale: Fixture.english) == "Days")
+        #expect(NativeChartTimeAxis(largest: [72]).unitName(locale: Fixture.english) == "Work days")
         #expect(NativeChartTimeAxis(largest: [0.0001]).unit == .minutes)
     }
 
@@ -60,6 +60,6 @@ struct NativeChartTimeAxisTests {
         let steps = NativeSubscriptionPriceSteps(currency: .eur, steps: [small, large], today: end, end: end)
         let prices = try #require(NativeSubscriptionPriceTime(steps: steps, figures: renderer))
         #expect(prices.label(small) == "15 min")
-        #expect(prices.label(large) == "2 d")
+        #expect(prices.label(large) == "6 wd")
     }
 }

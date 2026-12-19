@@ -204,13 +204,7 @@ extension NativeChartTests {
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady, "Save subscription must be ready.")
         save.tap()
-        XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
-        let done = app.buttons["native.subscription.done"]
-        for _ in 0..<12 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
-        let doneReady = await waitForNativeAction(done, in: app)
-        XCTAssertTrue(doneReady, "Done must be ready.")
-        done.tap()
-        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.subscription.form").waitForNonExistence(timeout: shellTimeout))
     }
 
     private func setAmountsHidden(_ hidden: Bool, in app: XCUIApplication) {

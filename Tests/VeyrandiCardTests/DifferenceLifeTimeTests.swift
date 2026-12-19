@@ -145,8 +145,8 @@ struct DifferenceLifeTimeTests {
             totals(
                 income: nil, expense: "1200.00",
                 life: .init(income: time("0"), expense: time("60"), difference: time("-60", .change))))
-        #expect(expenseOnly.text.hasPrefix("You recorded no income and spent 2.5 days of your life."))
-        #expect(expenseOnly.accessibilityLabel.hasPrefix("Difference, \u{2212}2.5 days, "))
+        #expect(expenseOnly.text.hasPrefix("You recorded no income and spent 7.5 work days of your life."))
+        #expect(expenseOnly.accessibilityLabel.hasPrefix("Difference, \u{2212}7.5 work days, "))
     }
 
     @Test("Hidden amounts show the money mask and no time value, chip, or question")
@@ -186,8 +186,8 @@ struct DifferenceLifeTimeTests {
                     income: time("0", locale: russian), expense: time("60", locale: russian),
                     difference: time("-60", .change, locale: russian))),
             locale: Fixture.russian)
-        #expect(spent.accessibilityLabel.hasPrefix("Разница, \u{2212}2,5\u{00A0}дня, "))
-        #expect(spent.text.hasPrefix("Доходов не учтено; потрачено\u{00A0}— 2,5\u{00A0}дня вашей жизни."))
+        #expect(spent.accessibilityLabel.hasPrefix("Разница, \u{2212}7,5\u{00A0}рабочего дня, "))
+        #expect(spent.text.hasPrefix("Доходов не учтено; потрачено\u{00A0}— 7,5\u{00A0}рабочего дня вашей жизни."))
         let masked = try content(housing(locale: russian), hidden: true, locale: Fixture.russian)
         #expect(masked.hero == .hidden(Fixture.euro))
         for fragment in ["час", "дн", "Housing", "стоило"] {
@@ -204,15 +204,16 @@ struct DifferenceLifeTimeTests {
         #expect(cost.shown == "30.5 h")
         #expect(cost.spoken == "30.5 hours")
         let credit = try time("60", .change)
-        #expect(credit.shown == "+2.5 d")
-        #expect(credit.spoken == "+2.5 days")
+        #expect(credit.shown == "+7.5 wd")
+        #expect(credit.spoken == "+7.5 work days")
     }
 
     @Test(
         "Russian cost details use the unit and grammatical form of the displayed value",
         arguments: [
             ("0.1", "6 минут вашей жизни"), ("1", "1 час вашей жизни"), ("1.5", "1,5 часа вашей жизни"),
-            ("48", "2 дня вашей жизни"), ("60", "2,5 дня вашей жизни"),
+            ("48", "6 рабочих дней вашей жизни"), ("60", "7,5 рабочего дня вашей жизни"),
+            ("176", "22 рабочих дня вашей жизни"),
         ])
     func russianCostDetail(hours: String, expected: String) throws {
         let basis = try #require(NativeLifeTime(settings: .init(payPerHour: Fixture.eur("20")), jobs: [], rates: nil))
@@ -262,8 +263,8 @@ struct DifferenceLifeTimeTests {
                 estimatedExpense: true)
             try checkRender(
                 expense, name: "estimated-time-expense-ru", locale: Fixture.russian,
-                hero: "−2,5 дн.", spokenHero: "−2,5\u{00a0}дня",
-                phrases: ["Доходов не учтено", "2,5 дня вашей жизни"])
+                hero: "−7,5 раб. дн.", spokenHero: "−7,5\u{00a0}рабочего дня",
+                phrases: ["Доходов не учтено", "7,5 рабочего дня вашей жизни"])
         }
 
         @MainActor @Test func unavailableIncomeKeepsTheExpenseTimeAndCategoryVisibleAndSpoken() throws {

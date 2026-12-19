@@ -6,8 +6,8 @@
         @Binding var selection: Set<NativeWaitReason>
 
         var body: some View {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8, alignment: .leading)], spacing: 8) {
+                Group {
                     ForEach(NativeWaitReason.allCases, id: \.self) { reason in
                         Toggle(isOn: binding(reason)) { Text.shell(title(reason)) }
                             .toggleStyle(.button)

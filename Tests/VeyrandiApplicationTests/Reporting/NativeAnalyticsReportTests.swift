@@ -434,14 +434,14 @@ struct NativeAnalyticsReportTests {
         try #require(NativeLifeTime(settings: .init(payPerHour: Money(rate, currency: .eur)), jobs: [], rates: nil))
     }
 
-    @Test func aCategoryInTheLifeTimeUnitShowsFiveDays() throws {
+    @Test func aCategoryInTheLifeTimeUnitShowsFifteenWorkDays() throws {
         var ledger = try Ledger()
         try ledger.expense("2400", on: day(9, 8), category: ledger.food)
         let report = try NativeAnalyticsProjection.calculate(ledger.input(.month, today: day(9, 22)))
         let flow = try #require(try payPerHour("20").expense(report.life))
         let value = try #require(NativeLifeTimeValue.shown(flow.categories[ledger.food.id]))
         #expect(value.unit == .days)
-        #expect(value.number == (try ExactDecimal("5")))
+        #expect(value.number == (try ExactDecimal("15")))
     }
 
     @Test func aCategoryAcrossAPayChangeUsesThePayOfEachDate() throws {
@@ -466,7 +466,7 @@ struct NativeAnalyticsReportTests {
         #expect(value.number == (try ExactDecimal("18")))
     }
 
-    @Test func theCostsOfAMonthShowTenDays() throws {
+    @Test func theCostsOfAMonthShowThirtyWorkDays() throws {
         var ledger = try Ledger()
         try ledger.expense("3000", on: day(9, 3), category: ledger.food)
         try ledger.expense("1800", on: day(9, 20), category: ledger.travel)
@@ -474,6 +474,6 @@ struct NativeAnalyticsReportTests {
         let flow = try #require(try payPerHour("20").expense(report.life))
         let value = try #require(NativeLifeTimeValue.shown(flow.expense))
         #expect(value.unit == .days)
-        #expect(value.number == (try ExactDecimal("10")))
+        #expect(value.number == (try ExactDecimal("30")))
     }
 }

@@ -140,6 +140,13 @@ struct NativePurchaseDecisionTests {
         }
         #expect(try due(23) == 0)
         #expect(try due(24) == 2)
+        let later = try NativePurchaseReviews.upcoming(
+            ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, 23))
+        #expect(later.map(\.reviewOn) == [try fixture.day(10, 24), try fixture.day(10, 24)])
+        #expect(
+            try NativePurchaseReviews.upcoming(
+                ledger: book, book: purchases, reportingCurrency: .eur, rates: [], today: fixture.day(10, 24)
+            ).isEmpty)
         let event = try #require(book.events.first { $0.id == events[2] })
         #expect(throws: DomainValidationError.self) {
             try NativePurchaseReviews.setReturnBy(try fixture.day(10, 9), for: event, in: &purchases)

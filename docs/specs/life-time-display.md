@@ -33,6 +33,13 @@ The app SHALL name the work time of a cost as life time that the person spent, f
 
 The app SHALL let the person select one default earning basis for a space: one job that is not archived, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. A selected job SHALL have priority over an entered rate, and an archived or deleted job SHALL give way to the entered rate. The entered rate SHALL be a valid amount above zero. Its currency SHALL be the currency of the earlier rate, or else the reporting currency. The app SHALL NOT save an empty, zero, negative or invalid rate when no job is selected. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
 
+The page that sets the entered rate SHALL say why the app asks for it and that 8 hours of work are one work day. Each screen SHALL name this value Hourly rate.
+
+#### Scenario: First visit to the rate page
+
+- **WHEN** a person opens the hourly rate page with no rate
+- **THEN** the page says that costs can show as work time and asks for the pay of one hour after tax
+
 #### Scenario: Select a rate
 
 - **WHEN** a person enters a default rate of 20 for each eligible hour
@@ -121,12 +128,17 @@ The hourly rate SHALL be positive and carry its currency. Before division the ap
 
 ### Requirement: Life time in cost views
 
-When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile. A cost with parts in several currencies SHALL show one life-time total: the sum of the exact hours of its parts. When a part has no equivalent, the cost detail SHALL show the reason and no total. A list of transactions SHALL show the time of the income, of the spending and of their difference for its records, and each day header SHALL show the time of its day. A cost row with no equivalent SHALL keep the amount in money.
+When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be a work day of 8 hours of work time, and the text SHALL name it a work day (owner decision 9 of 2026-12-16). These values SHALL need no life-time profile. A cost with parts in several currencies SHALL show one life-time total: the sum of the exact hours of its parts. When a part has no equivalent, the cost detail SHALL show the reason and no total. A list of transactions SHALL show the time of the income, of the spending and of their difference for its records, and each day header SHALL show the time of its day. A cost row with no equivalent SHALL keep the amount in money.
 
 #### Scenario: Period total
 
 - **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
-- **THEN** the period summary shows 10 days of life
+- **THEN** the period summary shows 30 work days of life
+
+#### Scenario: Income of a month in work days
+
+- **WHEN** the display unit is life time, the income of a month is 3,410, and the earning basis is 20 for each eligible hour
+- **THEN** the period summary shows the equivalent of 21.3 work days, which is 170.5 hours of work
 
 #### Scenario: Cost row in the money unit
 
@@ -150,7 +162,7 @@ When the earning basis is available and the display unit is life time, the app S
 
 ### Requirement: Unit of a life-time value
 
-A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours SHALL show hours, and a value from 48 hours SHALL show days. Hours and days SHALL show at most one fraction digit. The value SHALL be rounded first, to the nearest value with a tie to the even digit, and the rounded value SHALL select the unit. A value that rounds to 60 minutes SHALL show 1 hour. A value of zero SHALL show 0 hours.
+A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours SHALL show hours, and a value from 48 hours SHALL show work days of 8 hours. Hours and days SHALL show at most one fraction digit. The value SHALL be rounded first, to the nearest value with a tie to the even digit, and the rounded value SHALL select the unit. A value that rounds to 60 minutes SHALL show 1 hour. A value of zero SHALL show 0 hours.
 
 #### Scenario: Hours below two days
 
@@ -160,12 +172,12 @@ A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours 
 #### Scenario: Days from two days
 
 - **WHEN** a cost represents 60 hours
-- **THEN** the value shows 2.5 days
+- **THEN** the value shows 7.5 work days
 
 #### Scenario: Rounded value at a limit
 
 - **WHEN** a cost represents 47.96 hours
-- **THEN** the value shows 2 days
+- **THEN** the value shows 6 work days
 
 #### Scenario: Minutes below one hour
 
@@ -189,7 +201,7 @@ The selected unit SHALL apply to each amount of the person's money on each scree
 #### Scenario: Budget in the life-time unit
 
 - **WHEN** the life-time unit is selected, a budget has a limit of 1,200 and spending of 480, and the earning basis is 20 for each eligible hour on each date
-- **THEN** the budget shows 2.5 days for the limit, 24 hours for the spending, and 36 hours left
+- **THEN** the budget shows 7.5 work days for the limit, 24 hours for the spending, and 36 hours left
 
 #### Scenario: Converter in the money unit
 
@@ -343,7 +355,7 @@ Hide amounts SHALL take priority over every financial display rule in this chang
 #### Scenario: Reveal the period total
 
 - **WHEN** the display unit is life time and the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
-- **THEN** the summary displays and speaks 10 days for that period
+- **THEN** the summary displays and speaks 30 work days for that period
 
 ### Requirement: Life time before a planned cost
 
@@ -352,33 +364,33 @@ When a person checks a planned cost and the earning basis is available, the app 
 #### Scenario: Check a planned cost
 
 - **WHEN** a person checks a planned cost of 1,440 with an earning basis of 20 for each eligible hour
-- **THEN** the app shows 3 days of life with no question
+- **THEN** the app shows 9 work days of life with no question
 - **AND** the person can continue or cancel with no further step
 
 ### Requirement: Reflection question
 
-The app SHALL show one question that asks whether the time was worth it. On Overview the question SHALL follow the sentences of the period summary in the life-time unit, when the time spent in the period is above zero. In the detail of a cost of more than one day of life the question SHALL be the footer of the time section, in each display unit. The question SHALL follow its visible time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The only other surface permitted to show it is the life-time page provided by the life-time-reports capability.
+The app SHALL show one question that asks whether the time was worth it. On Overview the question SHALL follow the sentences of the period summary in the life-time unit, when the time spent in the period is above zero. In the detail of a cost of more than one work day of 8 hours the question SHALL be the footer of the time section, in each display unit. The question SHALL follow its visible time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The only other surface permitted to show it is the life-time page provided by the life-time-reports capability.
 
 #### Scenario: Review the Overview total
 
 - **WHEN** a person views the visible period total in life time on Overview
 - **THEN** the reflection question follows that total
 
-#### Scenario: Cost of more than one day
+#### Scenario: Cost of more than one work day
 
-- **WHEN** a cost is 600 and the earning basis is 20 for each eligible hour
-- **THEN** the cost detail shows 30 hours of life and the question
+- **WHEN** a cost is 200 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 10 hours of life and the question
 
-#### Scenario: Cost of less than one day
+#### Scenario: Cost of one work day or less
 
-- **WHEN** a cost is 120 and the earning basis is 20 for each eligible hour
-- **THEN** the cost detail shows 6 hours of life and no question
+- **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 8 hours of life and no question
 
 #### Scenario: Hidden costs on either side of the threshold
 
 - **WHEN** the same cost detail is opened with Hide amounts on, at 20 per hour, for costs of 120, 480 and 600
 - **THEN** all three details have the same visible and accessible financial content, layout and actions in either display unit
-- **AND** none shows or speaks the question, its time or a hint that the cost exceeds 24 hours
+- **AND** none shows or speaks the question, its time or a hint that the cost exceeds 8 hours
 
 #### Scenario: Hide a visible reflection
 

@@ -18,6 +18,41 @@
         }
       }
     },
+    "%@ wd" : {
+      "comment" : "A short life-time value in work days of 8 hours, for example: 21.3 wd.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wd"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ раб. дн."
+          }
+        }
+      }
+    },
+    "%@ work days of your life" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ work days of your life"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня вашей жизни"
+          }
+        }
+      }
+    },
     "%@ · No records with a place" : {
       "comment" : "Analytics, Places row. The value is a date range.",
       "extractionState" : "manual",
@@ -32,6 +67,130 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Нет записей с местом"
+          }
+        }
+      }
+    },
+    "%lld work days" : {
+      "comment" : "A whole number of work days of 8 hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld work days of your life" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work day of your life"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work days of your life"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день вашей жизни"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня вашей жизни"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней вашей жизни"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня вашей жизни"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "8 hours of work are one work day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 hours of work are one work day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 часов работы — один рабочий день."
           }
         }
       }
@@ -137,6 +296,93 @@
         }
       }
     },
+    "Add spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить правило трат"
+          }
+        }
+      }
+    },
+    "Add the record" : {
+      "comment" : "On the decide page of a waiting purchase: add the expense record of the purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить запись"
+          }
+        }
+      }
+    },
+    "After it, %@ a day is left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After it, %@ a day is left."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После покупки останется %@ в день."
+          }
+        }
+      }
+    },
+    "After the change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the change"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После изменения"
+          }
+        }
+      }
+    },
+    "All details" : {
+      "comment" : "A link to the full facts of a subscription: schedule, price history and the counted costs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All details"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все подробности"
+          }
+        }
+      }
+    },
     "Amount each month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -188,6 +434,23 @@
         }
       }
     },
+    "Archive subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивировать подписку"
+          }
+        }
+      }
+    },
     "Automatic backup updates this file every night." : {
       "localizations" : {
         "en" : {
@@ -200,6 +463,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
+    "Before the change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before the change"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До изменения"
           }
         }
       }
@@ -285,6 +565,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменение по категориям"
+          }
+        }
+      }
+    },
+    "Change spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить правило трат"
           }
         }
       }
@@ -391,6 +688,23 @@
         }
       }
     },
+    "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы можно показывать как рабочее время, которое вы за них отдали. Укажите, сколько вы получаете за час после налогов."
+          }
+        }
+      }
+    },
     "Current book" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -404,6 +718,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текущая книга"
+          }
+        }
+      }
+    },
+    "Due %@" : {
+      "comment" : "The due date of a subscription charge, for example: Due 19 Dec.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок: %@"
           }
         }
       }
@@ -540,6 +872,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Free or prepaid time" : {
+      "comment" : "A period when the service is free (a trial) or already paid.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free or prepaid time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный или оплаченный период"
           }
         }
       }
@@ -697,6 +1047,24 @@
         }
       }
     },
+    "It fits: %@ left in %@ after it." : {
+      "comment" : "The answer of a purchase check: the amount left in the budget after the purchase, then the budget name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It fits: %1$@ left in %2$@ after it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укладывается: после покупки в «%2$@» останется %1$@."
+          }
+        }
+      }
+    },
     "Keep at least" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -802,6 +1170,24 @@
         }
       }
     },
+    "Mark as paid" : {
+      "comment" : "A button on a subscription page. It opens a sheet that adds the expense record of the charge and links it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить оплату"
+          }
+        }
+      }
+    },
     "Money set aside" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -900,6 +1286,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет бюджета"
+          }
+        }
+      }
+    },
+    "No budget covers this category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budget covers this category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой категории нет бюджета."
+          }
+        }
+      }
+    },
+    "No budget period covers today." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budget period covers today."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня не входит ни в один период бюджета."
+          }
+        }
+      }
+    },
+    "No category is chosen." : {
+      "comment" : "The purchase check answer when the purchase has no category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No category is chosen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория не выбрана."
           }
         }
       }
@@ -1061,6 +1499,41 @@
         }
       }
     },
+    "Not available: Set an hourly rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Set an hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: укажите ставку в час"
+          }
+        }
+      }
+    },
+    "Not paid yet" : {
+      "comment" : "A subscription charge that is due and has no linked record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not paid yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не оплачено"
+          }
+        }
+      }
+    },
     "Not set aside" : {
       "comment" : "Money in the accounts that is not set aside for a budget, a goal, or a plan.",
       "extractionState" : "manual",
@@ -1112,6 +1585,24 @@
         }
       }
     },
+    "Over %@ by %@." : {
+      "comment" : "The answer of a purchase check: the budget name, then the amount above its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over %1$@ by %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход «%1$@»: %2$@."
+          }
+        }
+      }
+    },
     "Over in the budget: %@" : {
       "comment" : "Overview. The value is the name of a budget.",
       "extractionState" : "manual",
@@ -1126,6 +1617,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перерасход в бюджете: %@"
+          }
+        }
+      }
+    },
+    "Pause subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить подписку"
           }
         }
       }
@@ -1233,6 +1741,58 @@
         }
       }
     },
+    "Rate from" : {
+      "comment" : "A picker: take the hourly rate from a job or enter it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка"
+          }
+        }
+      }
+    },
+    "Records to link" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records to link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи для привязки"
+          }
+        }
+      }
+    },
+    "Records with this payee, or with the price of the subscription." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records with this payee, or with the price of the subscription."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи с этим получателем или с ценой подписки."
+          }
+        }
+      }
+    },
     "Repeat until" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1284,6 +1844,23 @@
         }
       }
     },
+    "Restore subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить подписку"
+          }
+        }
+      }
+    },
     "Restore this income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1297,6 +1874,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вернуть этот доход"
+          }
+        }
+      }
+    },
+    "Resume subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возобновить подписку"
+          }
+        }
+      }
+    },
+    "Review now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценить сейчас"
+          }
+        }
+      }
+    },
+    "Review on %@" : {
+      "comment" : "The date when the app asks whether a purchase was worth it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценить %@"
           }
         }
       }
@@ -1386,6 +2015,23 @@
         }
       }
     },
+    "Saving does not pay or cancel anything at the service." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving does not pay or cancel anything at the service."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранение ничего не оплачивает и не отменяет в сервисе."
+          }
+        }
+      }
+    },
     "Scheduled payments and income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1399,6 +2045,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланированные платежи и доходы"
+          }
+        }
+      }
+    },
+    "Set an hourly rate" : {
+      "comment" : "The value of the Time row of the purchase check when no hourly rate is set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set an hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите ставку в час"
           }
         }
       }
@@ -1488,6 +2152,23 @@
         }
       }
     },
+    "Short by %@ until the period ends." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short by %@ until the period ends."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватит %@ до конца периода."
+          }
+        }
+      }
+    },
     "Shows the record in Transactions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1535,6 +2216,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
+    "Spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило трат"
+          }
+        }
+      }
+    },
+    "Spending rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending rules"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила трат"
           }
         }
       }
@@ -1832,6 +2547,23 @@
         }
       }
     },
+    "The record is saved but not linked. Save again to link it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record is saved but not linked. Save again to link it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись сохранена, но не привязана. Нажмите «Сохранить» ещё раз, чтобы привязать её."
+          }
+        }
+      }
+    },
     "The result of the last question is not known. Open Analysis runs." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1845,6 +2577,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Результат последнего вопроса неизвестен. Откройте «Запуски анализа»."
+          }
+        }
+      }
+    },
+    "This adds an expense to the account and links it to the subscription." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This adds an expense to the account and links it to the subscription."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будет добавлен расход по счёту и привязан к подписке."
           }
         }
       }
@@ -1963,6 +2712,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сократите текст до 600 символов."
+          }
+        }
+      }
+    },
+    "Use this for a free trial or for time paid in advance. It adds no payment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this for a free trial or for time paid in advance. It adds no payment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите пробный период или время, оплаченное заранее. Платёж не добавляется."
           }
         }
       }
@@ -3243,6 +4009,24 @@
         }
       }
     },
+    "Work days" : {
+      "comment" : "The unit name of a chart axis in life time. A work day is 8 hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие дни"
+          }
+        }
+      }
+    },
     "Your records changed after the review. Review the question again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3273,6 +4057,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть ваши записи. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "life.limit.workDays %lld" : {
+      "comment" : "A time limit in work days before the word limit in the budget sentence, for example: of your 3-work-day limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld‑work‑day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld‑work‑day"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "life.limit.workDays.fraction %@" : {
+      "comment" : "A fractional time limit in work days before the word limit in the budget sentence, for example: of your 2.5-work-day limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@‑work‑day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня"
+          }
+        }
+      }
+    },
+    "life.workDays.fraction %@" : {
+      "comment" : "A fractional number of work days of 8 hours, for example: 21.3 work days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ work days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня"
+          }
+        }
+      }
+    },
+    "spendingRules.explanation" : {
+      "comment" : "The footer of the spending rules list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A spending rule is a limit that you set for yourself: a wait before a large purchase, or the most that you spend in a category each week or month. A budget plans money; a rule shows when you break it. A stricter change applies at once. A higher limit, a shorter wait, a pause, or a delete waits 48 hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило трат — это ограничение, которое вы ставите себе: подождать перед крупной покупкой или тратить в категории не больше суммы в неделю или месяц. Бюджет распределяет деньги, а правило показывает, когда вы его нарушили. Более строгое изменение действует сразу. Больший лимит, более короткое ожидание, пауза или удаление вступают в силу через 48 часов."
+          }
+        }
+      }
+    },
+    "subscription.access.none" : {
+      "comment" : "The choice of no free or prepaid time for a subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
+    "subscription.startDate" : {
+      "comment" : "The first charge date of a subscription schedule.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата начала"
           }
         }
       }

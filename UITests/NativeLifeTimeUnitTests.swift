@@ -59,7 +59,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         app.descendants(matching: .any).matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND identifier != %@ AND (label MATCHES %@)", "native.transaction.",
-                "native.transaction.lifeTime", ".*[0-9] (minutes?|hours?|days?).*"))
+                "native.transaction.lifeTime", ".*[0-9] (minutes?|hours?|(work )?days?).*"))
     }
 
     func testTheSwitchChangesEachRowAndReturnsInOneActionFromAnotherRoot() {
@@ -160,9 +160,9 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
         lifeType("Headphones", into: app.textFields["native.purchases.check.name"], in: app)
         lifeType("1440", into: app.textFields["native.purchases.check.price"], in: app)
-        let result = app.staticTexts["3 days of your life"]
+        let result = app.staticTexts["9 work days of your life"]
         XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(result.label, "3 days of your life")
+        XCTAssertEqual(result.label, "9 work days of your life")
         XCTAssertFalse(text("Was it worth the time?", in: app).exists)
         attach("Purchase check, life time", app)
     }
@@ -175,13 +175,13 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         ).firstMatch
     }
 
-    func testTheRecordDetailAsksTheQuestionOnlyAboveOneDay() {
-        let app = launch(payRate: true, rate: "1")
+    func testTheRecordDetailAsksTheQuestionOnlyAboveOneWorkDay() {
+        let app = launch(payRate: true, rate: "2")
         let unit = app.buttons["shell.unitSwitch.time"]
         unit.tap()
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         app.shellRootControl(.transactions).tap()
-        let small = row(".*[^0-9.](1?[0-9]|2[0-3])(\\.[0-9])? hours.*", in: app)
+        let small = row(".*[^0-9.]([0-7](\\.[0-9])? hours?|8 hours).*", in: app)
         lifeReveal(small, in: app)
         XCTAssertTrue(small.waitForExistence(timeout: shellTimeout))
         small.tap()
@@ -190,7 +190,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         let question = app.descendants(matching: .any)["native.transaction.reflection"]
         XCTAssertFalse(question.exists)
         leavePushedDetail(app)
-        let large = row(".*[0-9] days.*", in: app)
+        let large = row("^[^+]*[0-9] work days.*", in: app)
         lifeReveal(large, in: app)
         XCTAssertTrue(large.waitForExistence(timeout: shellTimeout))
         large.tap()
@@ -231,7 +231,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         for fragment in ["days", "hours", "minutes", "worth"] {
             XCTAssertFalse(card.label.contains(fragment), card.label)
         }
-        let time = NSPredicate(format: "label MATCHES %@", "^[^A-Za-z]*[0-9] (d|h|min|days|hours)$")
+        let time = NSPredicate(format: "label MATCHES %@", "^[^A-Za-z]*[0-9] (wd|h|min|work days|hours)$")
         XCTAssertEqual(app.staticTexts.matching(time).allElementsBoundByIndex.map(\.label), [])
         attach("Overview, hidden", app)
         app.shellRootControl(.transactions).tap()

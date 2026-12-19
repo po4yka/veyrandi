@@ -76,6 +76,18 @@ public enum NativePurchaseReviews {
         }
     }
 
+    public static func upcoming(
+        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
+        today: FinancialDate
+    ) throws -> [NativeReviewablePurchase] {
+        try eligible(
+            ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today
+        ).filter {
+            $0.reviewOn > today && book.review(for: $0.event).answer == nil
+        }
+        .sorted { $0.reviewOn < $1.reviewOn }
+    }
+
     public static func isRefunded(_ review: NativePurchaseReview, ledger: LedgerBook) -> Bool {
         review.isRefunded || !ledger.linkedRecords(of: review.event).isEmpty
     }

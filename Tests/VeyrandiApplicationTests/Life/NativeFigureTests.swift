@@ -34,7 +34,7 @@ struct NativeFigureTests {
         let limit = NativeFigure(.dated(try Money("1200", currency: .eur), day), as: .level)
         let spent = NativeFigure(.hours(ExactRational(ExactDecimal(integer: 30))), as: .cost)
         let values = try #require(NativeFigure.block([limit, spent], in: time))
-        #expect(try values.map(\.number) == [ExactDecimal("2.5"), ExactDecimal("30")])
+        #expect(try values.map(\.number) == [ExactDecimal("7.5"), ExactDecimal("30")])
         let foreign = NativeFigure(.dated(try Money("50", currency: .usd), day), as: .cost)
         #expect(NativeFigure.block([limit, foreign, spent], in: time) == nil)
     }

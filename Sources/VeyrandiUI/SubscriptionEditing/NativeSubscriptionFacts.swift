@@ -57,7 +57,7 @@
                     VStack(alignment: .leading, spacing: 8) {
                         dates("Schedule applies", item.terms.effective)
                         schedule(item.terms.settings.schedule)
-                        date("Anchor date", item.anchor)
+                        date("subscription.startDate", item.anchor)
                         LabeledContent {
                             Text(verbatim: item.terms.settings.clock.timeZoneIdentifier).foregroundStyle(Color.primary)
                         } label: {
@@ -105,15 +105,15 @@
                         } label: {
                             Text.shell("Charge amount")
                         }
-                        if term.charge.low != term.charge.target { estimate("Low charge estimate", term.charge.low) }
-                        if term.charge.high != term.charge.target { estimate("High charge estimate", term.charge.high) }
+                        if let low = term.charge.low, low != term.charge.target { estimate("Lowest", low) }
+                        if let high = term.charge.high, high != term.charge.target { estimate("Highest", high) }
                         if !term.metadata.state.hasFinancialEffect { Text.shell("Superseded terms") }
                     }
                 }
                 ForEach(plan.access, id: \.id) { interval in
                     VStack(alignment: .leading, spacing: 8) {
                         accessKind(interval.kind)
-                        dates("Declared access", interval.dates)
+                        dates("Free or prepaid time", interval.dates)
                     }
                 }
             } header: {
@@ -150,14 +150,16 @@
             var calendar = Calendar(identifier: .gregorian); calendar.locale = locale
             return calendar.weekdaySymbols[day % 7]
         }
-        private func schedule(_ value: RecurrenceSchedule) -> some View {
-            let cycle: BudgetCycle
+        static func cycle(_ value: RecurrenceSchedule) -> BudgetCycle {
             switch value {
-            case .daily(let count), .interval(let count): cycle = .days(count)
-            case .weekly(let count, _): cycle = .weeks(count)
-            case .monthly(let count, _): cycle = .months(count)
-            case .yearly(let count, _, _): cycle = .years(count)
+            case .daily(let count), .interval(let count): .days(count)
+            case .weekly(let count, _): .weeks(count)
+            case .monthly(let count, _): .months(count)
+            case .yearly(let count, _, _): .years(count)
             }
+        }
+        private func schedule(_ value: RecurrenceSchedule) -> some View {
+            let cycle = Self.cycle(value)
             return VStack(alignment: .leading) {
                 LabeledContent {
                     NativeBudgetCycleLabel(cycle: cycle).foregroundStyle(Color.primary)

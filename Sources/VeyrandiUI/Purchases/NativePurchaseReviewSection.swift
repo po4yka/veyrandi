@@ -15,7 +15,7 @@
 
         var body: some View {
             Section {
-                if due.isEmpty { Text.shell("No purchase to review now.") }
+                if due.isEmpty && upcoming.isEmpty { Text.shell("No purchase to review now.") }
                 ForEach(due) { purchase in
                     VStack(alignment: .leading, spacing: 6) {
                         Button {
@@ -42,6 +42,7 @@
                     }
                     .accessibilityIdentifier("native.purchases.review.\(purchase.event.rawValue.uuidString)")
                 }
+                ForEach(upcoming) { upcomingRow($0) }
                 ForEach(returns) { reminder in
                     LabeledContent {
                         remindLine(reminder)
@@ -57,6 +58,21 @@
                     "Purchases from the waiting list, and purchases of \(minimum) or more in the categories you chose."
                 )
             }
+        }
+
+        private func upcomingRow(_ purchase: NativeReviewablePurchase) -> some View {
+            LabeledContent {
+                Button {
+                    present(.review(purchase))
+                } label: {
+                    Text.shell("Review now")
+                }
+                .buttonStyle(.bordered)
+            } label: {
+                Text(verbatim: purchase.title)
+                Text.shell("Review on \(text.day(purchase.reviewOn))")
+            }
+            .accessibilityIdentifier("native.purchases.review.upcoming")
         }
 
         @ViewBuilder private func remindLine(_ reminder: NativeReturnReminder) -> some View {
@@ -80,6 +96,13 @@
             return NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
                 rates: currency?.value?.activeRates ?? [], today: today) ?? []
+        }
+
+        private var upcoming: [NativeReviewablePurchase] {
+            guard let book = ledger.book, let today else { return [] }
+            return NativePurchaseReviews.upcomingIfAvailable(
+                ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                rates: currency?.value?.activeRates ?? [], today: today)
         }
 
         private var returns: [NativeReturnReminder] {

@@ -151,6 +151,16 @@ extension NativePurchaseReviews {
         } catch { return nil }
     }
 
+    public static func upcomingIfAvailable(
+        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
+        today: FinancialDate
+    ) -> [NativeReviewablePurchase] {
+        do {
+            return try upcoming(
+                ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today)
+        } catch { return [] }
+    }
+
     public static func returnRemindersIfAvailable(
         ledger: LedgerBook, book: NativePurchaseBook, today: FinancialDate
     ) -> [NativeReturnReminder] {

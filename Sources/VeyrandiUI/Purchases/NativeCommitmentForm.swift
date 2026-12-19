@@ -47,7 +47,7 @@
                         if failed { Text.shell("Check the amount, the currency, and the category.") }
                     }
                 }
-                .navigationTitle(Text.shell(original == nil ? "Add commitment" : "Change commitment"))
+                .navigationTitle(Text.shell(original == nil ? "Add spending rule" : "Change spending rule"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -75,7 +75,7 @@
                     Text.shell("Category cap").tag(true)
                     Text.shell("Wait before buying").tag(false)
                 } label: {
-                    Text.shell("Commitment")
+                    Text.shell("Spending rule")
                 }
                 .disabled(original != nil)
                 .accessibilityIdentifier("native.purchases.commitment.kind")

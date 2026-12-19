@@ -99,6 +99,8 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(navigation.waitForNonExistence(timeout: shellTimeout), "An untouched editor closes at once.")
 
         _ = app.keyboards.firstMatch.waitForExistence(timeout: 3)
+        let done = app.buttons["native.purchases.check.price.done"]
+        if done.exists { done.tap() }
         revealInSheet(action, in: app)
         action.tap()
         let field = app.textFields["native.settings.manualRate.value"]
@@ -115,11 +117,11 @@ final class NativePurchaseRateTests: XCTestCase {
         let name = app.textFields["\(form).name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Headphones")
-        let price = app.textFields["\(form).price"]
-        price.tap(); price.typeText("90")
         let picker = app.shellElement("\(form).currency")
         picker.tap()
         app.buttons[currency].firstMatch.tap()
+        let price = app.textFields["\(form).price"]
+        price.tap(); price.typeText("90")
     }
 
     private func prepared(

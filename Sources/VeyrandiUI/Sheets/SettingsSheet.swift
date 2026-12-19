@@ -80,7 +80,7 @@
                 NavigationLink {
                     NativeCommitmentsPage().settingsSheetClose()
                 } label: {
-                    Text.shell("Commitments")
+                    Text.shell("Spending rules")
                 }
                 .accessibilityIdentifier("native.settings.commitments")
                 spaceRows

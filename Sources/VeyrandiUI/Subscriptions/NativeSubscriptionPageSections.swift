@@ -80,6 +80,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.amountsHidden) private var hidden
+        @State private var paying: NativeSubscriptionPaidRoute?
 
         var body: some View {
             Section {
@@ -93,6 +94,7 @@
                 }
                 .accessibilityElement(children: .combine)
             }
+            due
             let items = NativeSubscriptionStatus.comingUpIfAvailable(plan, on: today) ?? []
             if !items.isEmpty {
                 Section {
@@ -123,6 +125,34 @@
                     }
                     .accessibilityIdentifier("native.subscription.payments")
                 }
+            }
+        }
+
+        @ViewBuilder private var due: some View {
+            if let book = ledger.book, let due = NativeSubscriptionPayment.due(plan, book: book, on: today),
+                let currency = due.amount?.currency ?? plan.terms(on: due.day)?.currency
+            {
+                Section {
+                    LabeledContent {
+                        if let amount = due.amount { NativePlanAmount(value: amount) }
+                    } label: {
+                        Text.shell("Not paid yet")
+                        Text.shell("Due \(NativePlanText.day(due.day, locale: locale))")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.subscription.due")
+                    if !hidden {
+                        Button {
+                            paying = .init(owner: plan.subscription.id, due: due, currency: currency)
+                        } label: {
+                            Text.shell("Mark as paid")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.subscription.markPaid")
+                        .nativeWriteControl()
+                    }
+                }
+                .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
             }
         }
 
@@ -247,100 +277,6 @@
             guard let chosen = start, let day = ledger.financialDay(referenceDate) else { return }
             start = nil
             editor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: chosen)
-        }
-    }
-    struct NativeSubscriptionPaymentsPage: View {
-        let owner: EntityID<Subscription>
-        let today: FinancialDate
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var saving = false
-        @State private var failed = false
-
-        var body: some View {
-            LumenList {
-                if let book = ledger.book, let plan = plan(in: book) {
-                    if failed { Text.shell("Could not save") }
-                    linkedCharges(plan, in: book)
-                    if plan.subscription.metadata.state.isActive {
-                        availableCharges(plan, in: book)
-                    }
-                }
-            }
-            .navigationTitle(Text.shell("Payments")).toolbarTitleDisplayMode(.inline)
-        }
-
-        @ViewBuilder private func linkedCharges(_ plan: SubscriptionPlan, in book: LedgerBook) -> some View {
-            if !plan.actualLinks.isEmpty {
-                let accepted = Set(book.effectiveActualLinks(for: plan).map(\.id))
-                Section {
-                    ForEach(plan.actualLinks, id: \.id) { link in
-                        if accepted.contains(link.id),
-                            let event = book.events.first(where: {
-                                $0.components.contains { $0.id == link.actual.id }
-                            })
-                        {
-                            NativeTransactionRow(event: event)
-                        } else {
-                            Text.shell("Unavailable")
-                        }
-                        Button {
-                            Task { await change(link.actual.id, linked: false) }
-                        } label: {
-                            Text.shell("Unlink")
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(saving || hidden)
-                        .nativeWriteControl()
-                    }
-                } header: {
-                    Text.shell("Payments")
-                }
-            }
-        }
-
-        private func availableCharges(_ plan: SubscriptionPlan, in book: LedgerBook) -> some View {
-            let choices = NativeSubscriptionStatus.chargeChoices(plan, book: book, through: today)
-            return Section {
-                if choices.isEmpty { Text.shell("No record to link") }
-                ForEach(choices, id: \.component.id) { choice in
-                    VStack(alignment: .leading, spacing: 4) {
-                        NativeTransactionRow(event: choice.event)
-                        Button {
-                            Task { await change(choice.component.id, linked: true) }
-                        } label: {
-                            LabeledContent {
-                                NativePlanAmount(value: choice.component.amount)
-                            } label: {
-                                Text.shell("Link a record")
-                            }
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(saving || hidden)
-                        .nativeWriteControl()
-                    }
-                }
-            }
-        }
-
-        private func plan(in book: LedgerBook) -> SubscriptionPlan? {
-            book.planning.subscriptions.first {
-                $0.subscription.id == owner && $0.subscription.metadata.state.hasFinancialEffect
-            }
-        }
-
-        private func change(_ component: EntityID<EventComponent>, linked: Bool) async {
-            guard !saving, let book = ledger.book, let original = plan(in: book) else { return }
-            saving = true
-            defer { saving = false }
-            let instant = ledger.instant(referenceDate)
-            guard
-                let edited = original.changingChargeLinkIfAvailable(
-                    component, linked: linked, book: book, on: today, at: instant)
-            else { failed = true; return }
-            failed = await !NativeSubscriptionQuickSave.save(
-                edited, original: original, ledger: ledger, today: today, at: instant)
         }
     }
 #endif

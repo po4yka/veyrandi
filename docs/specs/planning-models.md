@@ -1561,6 +1561,24 @@ Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact
 - **THEN** the accepted original name and financial balance remain unchanged after relaunch
 - **AND** no replacement owner or accepted financial command is created
 
+### Requirement: Native subscription payment
+A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge and after the previous charge, and SHALL offer Mark as paid. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
+
+#### Scenario: Mark a charge as paid
+- **WHEN** a monthly subscription of 7.00 EUR is due on 22 Sep and the person selects Mark as paid on 24 Sep and saves
+- **THEN** the book holds one expense of 7.00 EUR on 22 Sep that is linked to the subscription, and the charge no longer shows as not paid
+
+#### Scenario: Records to link
+- **WHEN** a subscription of 7.00 EUR with no payee has records of 40.00 and 7.00 after its start and one of 7.00 three months before it
+- **THEN** the records to link show only the 7.00 record after the start
+
+### Requirement: Native subscription review and save
+The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate.
+
+#### Scenario: Review a new subscription and save it
+- **WHEN** a person enters a new subscription, opens the review step, opens All details, returns, and saves
+- **THEN** the review shows the name, the price, the repeat, and the next charge, All details shows the full facts, and the form closes after the save
+
 ### Requirement: Native subscription facts remain readable
 Read-only native subscription values, dates, currency, lifecycle context and necessary explanations SHALL meet the DESIGN.md regular-text4.5:1 contrast floor on their actual rendered canvas. This SHALL preserve exact values, privacy, layout and accepted financial meaning.
 
@@ -1736,21 +1754,21 @@ A subscription SHALL keep a reminder of standard, off, or 0 to 30 days before a 
 - **THEN** the first reminder is on 2026-10-23, because 2026-09-23 is past
 
 ### Requirement: Native waiting list
-The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one.
+The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one. The decide page of a waiting purchase SHALL repeat the answer of the purchase check while the wait is open.
 
 #### Scenario: Wait across a clock change
 - **WHEN** a 240.00 EUR wait starts on 2026-10-22 at 19:30 in Europe/Berlin
 - **THEN** it ends on 2026-10-29 at 19:30 local time, and a price edit to 80.00 keeps that end
 
 ### Requirement: Native purchase reviews and patterns
-The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait bought, at any amount, or an expense of 50 or more in a selected category. A return-by date before the purchase SHALL be refused; an open window SHALL plan a reminder two days before. Patterns SHALL show a not-worth-it rate only from five answers.
+The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait bought, at any amount, or an expense of 50 or more in a selected category. Before that day the section SHALL list the purchase with the date of the question and SHALL let the person answer at once. Patterns opened from Analytics SHALL show the results only, with the title Purchase patterns; the settings stay on the page of Purchase decisions. A return-by date before the purchase SHALL be refused; an open window SHALL plan a reminder two days before. Patterns SHALL show a not-worth-it rate only from five answers.
 
 #### Scenario: Group below five answers
 - **WHEN** a time band has four answered purchases
 - **THEN** it shows the answer count and no rate
 
 ### Requirement: Native commitments and challenges
-A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
+The screens SHALL name a commitment a spending rule, and the list SHALL say what a rule is and how it differs from a budget. A cap that is over SHALL show the amount over in the color of a negative value. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
 
 #### Scenario: Raised cap
 - **WHEN** a weekly cap of 100.00 is raised to 150.00 on 2026-10-13 at 14:00
@@ -1764,7 +1782,11 @@ A Wallet payment from the Shortcuts action SHALL be a draft that is in no total.
 - **THEN** the book holds one pending draft
 
 ### Requirement: Native purchase check
-The native purchase check SHALL show the envelope after, the daily allowance after, work hours, similar purchases in 90 days, and the yearly cost of a repeat, each with a value or a reason that it is not available. It SHALL store nothing; Buy now, Wait, and Skip SHALL have equal weight, and Wait SHALL NOT be offered below the first tier.
+The native purchase check SHALL first give one answer, directly above Buy now, Wait, and Skip: the budget left after the purchase, the amount over the budget, or the daily allowance after it; with none of these it SHALL name the one missing input, such as a category or a budget. Below the decisions it SHALL show only the details that have a value: the envelope after, the daily allowance after, work hours, the goal delay, the saving time, similar purchases in 90 days, and the yearly cost of a repeat. The number pad of the price SHALL have a Done key. With no hourly rate, the Time line SHALL link to the hourly rate page. It SHALL store nothing; Buy now, Wait, and Skip SHALL have equal weight, and Wait SHALL NOT be offered below the first tier. With hidden amounts, the answer SHALL not tell whether the price fits.
+
+#### Scenario: A price with no category
+- **WHEN** a person checks a price of 1,200.00 and selects no category
+- **THEN** the answer is one sentence that asks for a category, and no detail line says Not available
 
 #### Scenario: Over the envelope
 - **WHEN** the Shopping envelope has 50.00 left and the pay basis is 18.00 an hour

@@ -34,34 +34,12 @@
                     if let today = ledger.financialDay(referenceDate) {
                         NativeSubscriptionPageSections(plan: owner, today: today)
                     }
-                    NativeSubscriptionFacts(plan: owner, scope: "native.subscription", calculation: calculation(owner))
+                    allDetails(owner)
                     if let day = ledger.financialDay(referenceDate) {
                         NativeSubscriptionPriceHistorySection(plan: owner, today: day)
                     }
                     NativeSubscriptionDetailsSection(plan: owner)
-                    Section {
-                        if let day = endedDay(owner) {
-                            Button {
-                                editor = .init(original: owner, spaceID: ledger.spaceID, day: day, reactivate: true)
-                            } label: {
-                                Text.shell("Reactivate")
-                            }
-                            .buttonStyle(.actionCapsule)
-                            .accessibilityIdentifier("native.subscription.reactivate")
-                        }
-                        if owner.subscription.metadata.state.isActive {
-                            action(.pause, owner: owner); action(.resume, owner: owner)
-                            if let cancel = owner.subscription.profile.cancellation, endedDay(owner) == nil {
-                                if cancel.reversible { action(.keep, owner: owner) }
-                            } else if endedDay(owner) == nil {
-                                action(.cancel, owner: owner)
-                            }
-                            action(.archive, owner: owner)
-                        } else if owner.subscription.metadata.state == .archived {
-                            action(.restore, owner: owner)
-                            action(.delete, owner: owner)
-                        }
-                    }
+                    actions(owner)
                 } else {
                     Text.shell("Unavailable")
                 }
@@ -89,6 +67,49 @@
             }
             .sheet(item: $lifecycle) { route in
                 NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
+            }
+        }
+        @ViewBuilder private func actions(_ owner: SubscriptionPlan) -> some View {
+            Section {
+                if let day = endedDay(owner) {
+                    Button {
+                        editor = .init(original: owner, spaceID: ledger.spaceID, day: day, reactivate: true)
+                    } label: {
+                        Text.shell("Reactivate")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.subscription.reactivate")
+                }
+                if owner.subscription.metadata.state.isActive {
+                    if let day = ledger.financialDay(referenceDate) {
+                        action(
+                            NativeSubscriptionStatus.state(owner, on: day) == .paused ? .resume : .pause,
+                            owner: owner)
+                    }
+                    if let cancel = owner.subscription.profile.cancellation, endedDay(owner) == nil {
+                        if cancel.reversible { action(.keep, owner: owner) }
+                    } else if endedDay(owner) == nil {
+                        action(.cancel, owner: owner)
+                    }
+                    action(.archive, owner: owner)
+                } else if owner.subscription.metadata.state == .archived {
+                    action(.restore, owner: owner)
+                    action(.delete, owner: owner)
+                }
+            }
+        }
+        private func allDetails(_ owner: SubscriptionPlan) -> some View {
+            Section {
+                NavigationLink {
+                    LumenList {
+                        NativeSubscriptionFacts(
+                            plan: owner, scope: "native.subscription", calculation: calculation(owner))
+                    }
+                    .navigationTitle(Text.shell("All details")).toolbarTitleDisplayMode(.inline)
+                } label: {
+                    Text.shell("All details")
+                }
+                .accessibilityIdentifier("native.subscription.allDetails")
             }
         }
         private func endedDay(_ owner: SubscriptionPlan) -> FinancialDate? {

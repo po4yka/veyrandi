@@ -256,16 +256,16 @@
         @Test("The goals tile marks its time figures when the goal is an estimate")
         func goalEstimate() throws {
             let amounts = [
-                try Money("540", currency: .eur), try Money("1000", currency: .eur), try Money("360", currency: .eur),
+                try Money("540", currency: .eur), try Money("1040", currency: .eur), try Money("360", currency: .eur),
             ]
             let marked = try #require(
                 NativeOverviewTile.goalTimes(
                     amounts, estimated: true, on: try september(5), figures: figures(try flat())))
-            #expect(marked.map(\.shown) == ["\u{2248}\u{00A0}27 h", "\u{2248}\u{00A0}2.1 d", "\u{2248}\u{00A0}18 h"])
+            #expect(marked.map(\.shown) == ["\u{2248}\u{00A0}27 h", "\u{2248}\u{00A0}6.5 wd", "\u{2248}\u{00A0}18 h"])
             let exact = try #require(
                 NativeOverviewTile.goalTimes(
                     amounts, estimated: false, on: try september(5), figures: figures(try flat())))
-            #expect(exact.map(\.shown) == ["27 h", "2.1 d", "18 h"])
+            #expect(exact.map(\.shown) == ["27 h", "6.5 wd", "18 h"])
         }
 
         @Test("A planned money total speaks its estimate as a word, not as a sign")

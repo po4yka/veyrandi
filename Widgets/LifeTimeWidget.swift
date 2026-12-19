@@ -213,7 +213,7 @@ extension SystemSurfaceText {
         switch total.unit {
         case .minutes: return self("\(number) min")
         case .hours: return self("\(number) h")
-        case .days: return self("\(number) d")
+        case .days: return self("\(number) wd")
         }
     }
 }
