@@ -1561,6 +1561,20 @@ Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact
 - **THEN** the accepted original name and financial balance remain unchanged after relaunch
 - **AND** no replacement owner or accepted financial command is created
 
+### Requirement: Native subscription payment
+A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge and after the previous charge, and SHALL offer Mark as paid. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
+
+#### Scenario: Mark a charge as paid
+- **WHEN** a monthly subscription of 7.00 EUR is due on 22 Sep and the person selects Mark as paid on 24 Sep and saves
+- **THEN** the book holds one expense of 7.00 EUR on 22 Sep that is linked to the subscription, and the charge no longer shows as not paid
+
+#### Scenario: Records to link
+- **WHEN** a subscription of 7.00 EUR with no payee has records of 40.00 and 7.00 after its start and one of 7.00 three months before it
+- **THEN** the records to link show only the 7.00 record after the start
+
+### Requirement: Native subscription review and save
+The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate.
+
 ### Requirement: Native subscription facts remain readable
 Read-only native subscription values, dates, currency, lifecycle context and necessary explanations SHALL meet the DESIGN.md regular-text4.5:1 contrast floor on their actual rendered canvas. This SHALL preserve exact values, privacy, layout and accepted financial meaning.
 

@@ -1,0 +1,101 @@
+public import Foundation
+public import VeyrandiCore
+
+public struct NativeSubscriptionDue: Hashable, Sendable {
+    public let day: FinancialDate
+    public let earliest: FinancialDate
+    public let amount: Money?
+}
+
+public enum NativeSubscriptionPayment {
+    static let earlyDays = 7
+
+    public static func due(
+        _ plan: SubscriptionPlan, book: LedgerBook, on today: FinancialDate
+    ) -> NativeSubscriptionDue? {
+        guard plan.subscription.metadata.state.isActive, plan.horizon.start <= today,
+            ![.paused, .ended].contains(NativeSubscriptionStatus.state(plan, on: today)),
+            let range = try? FinancialDateRange(start: plan.horizon.start, end: min(today, plan.horizon.end)),
+            let dates = try? plan.chargeDates(in: range), let day = dates.last,
+            let early = try? day.adding(days: -earlyDays)
+        else { return nil }
+        let afterPrevious = dates.dropLast().last.flatMap { try? $0.adding(days: 1) }
+        let earliest = max(early, afterPrevious ?? early)
+        let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
+        let paid = book.events.contains { event in
+            event.metadata.state.hasFinancialEffect && event.dates.financialDate >= earliest
+                && event.components.contains { linked.contains($0.id) }
+        }
+        guard !paid else { return nil }
+        return .init(day: day, earliest: earliest, amount: plan.terms(on: day)?.charge.target)
+    }
+
+    public static func units(
+        _ plan: SubscriptionPlan, book: LedgerBook, currency: Currency
+    ) -> [AccountUnit] {
+        let preferred = plan.subscription.profile.paymentAccount?.id
+        let open = Set(book.accounts.filter { $0.metadata.state.isActive }.map(\.id))
+        return book.units.filter {
+            $0.metadata.state.isActive && $0.currency == currency && open.contains($0.account.id)
+        }
+        .sorted { ($0.account.id == preferred ? 0 : 1) < ($1.account.id == preferred ? 0 : 1) }
+    }
+
+    public static func suggestedUnit(
+        _ plan: SubscriptionPlan, book: LedgerBook, currency: Currency
+    ) -> ScopedReference<AccountUnit>? {
+        let units = units(plan, book: book, currency: currency)
+        let preferred = plan.subscription.profile.paymentAccount?.id
+        guard let unit = units.first(where: { $0.account.id == preferred }) ?? (units.count == 1 ? units.first : nil)
+        else { return nil }
+        return .init(spaceID: book.spaceID, id: unit.id)
+    }
+
+    // swiftlint:disable:next function_parameter_count
+    public static func record(
+        _ plan: SubscriptionPlan, amount: Money, on day: FinancialDate, from unit: ScopedReference<AccountUnit>,
+        read: FinancialEngineRead, deviceID: UUID, at instant: Date
+    ) throws -> NativeEntryPrepared {
+        var draft = NativeEntryDraft(spaceID: read.ledger.spaceID, date: day, kind: .expense)
+        draft.source = unit
+        draft.category = plan.subscription.profile.category
+        draft.counterparty = plan.subscription.counterparty
+        if plan.subscription.counterparty == nil { draft.note = plan.subscription.name }
+        return try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: amount), read: read, deviceID: deviceID, instant: instant)
+    }
+
+    public static func component(of prepared: NativeEntryPrepared) -> EntityID<EventComponent>? {
+        for operation in prepared.command.operations {
+            if case .event(let event) = operation { return event.components.first?.id }
+        }
+        return nil
+    }
+}
+
+extension NativeSubscriptionStatus {
+    public static func suggestedCharges(
+        _ plan: SubscriptionPlan, book: LedgerBook, through day: FinancialDate
+    ) -> [(event: LedgerEvent, component: EventComponent)] {
+        let start = (try? plan.horizon.start.adding(days: -NativeSubscriptionPayment.earlyDays)) ?? plan.horizon.start
+        return chargeChoices(plan, book: book, through: day).filter { choice in
+            guard choice.event.dates.financialDate >= start else { return false }
+            if plan.subscription.counterparty != nil { return true }
+            guard choice.component.purpose != .refund else { return false }
+            return plan.terms.contains { terms in
+                terms.metadata.state.hasFinancialEffect && terms.effective.contains(choice.event.dates.financialDate)
+                    && terms.charge.admits(choice.component.amount)
+            }
+        }
+    }
+}
+
+extension EstimateRange {
+    func admits(_ money: Money) -> Bool {
+        let values = [low, target, high].compactMap { $0 }
+        guard let first = values.first, first.currency == money.currency else { return false }
+        let lowest = values.map(\.amount).min() ?? first.amount
+        let highest = values.map(\.amount).max() ?? first.amount
+        return money.amount >= lowest && money.amount <= highest
+    }
+}

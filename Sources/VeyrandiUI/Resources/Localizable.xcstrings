@@ -210,6 +210,41 @@
         }
       }
     },
+    "After the change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the change"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После изменения"
+          }
+        }
+      }
+    },
+    "All details" : {
+      "comment" : "A link to the full facts of a subscription: schedule, price history and the counted costs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All details"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все подробности"
+          }
+        }
+      }
+    },
     "Approve this income?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -227,6 +262,23 @@
         }
       }
     },
+    "Archive subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивировать подписку"
+          }
+        }
+      }
+    },
     "Automatic backup updates this file every night." : {
       "localizations" : {
         "en" : {
@@ -239,6 +291,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
+    "Before the change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before the change"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До изменения"
           }
         }
       }
@@ -362,6 +431,24 @@
         }
       }
     },
+    "Due %@" : {
+      "comment" : "The due date of a subscription charge, for example: Due 19 Dec.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок: %@"
+          }
+        }
+      }
+    },
     "Edit planned income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -447,6 +534,24 @@
         }
       }
     },
+    "Free or prepaid time" : {
+      "comment" : "A period when the service is free (a trial) or already paid.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free or prepaid time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный или оплаченный период"
+          }
+        }
+      }
+    },
     "Get a key from %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -511,6 +616,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только известные суммы"
+          }
+        }
+      }
+    },
+    "Mark as paid" : {
+      "comment" : "A button on a subscription page. It opens a sheet that adds the expense record of the charge and links it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить оплату"
           }
         }
       }
@@ -722,6 +845,24 @@
         }
       }
     },
+    "Not paid yet" : {
+      "comment" : "A subscription charge that is due and has no linked record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not paid yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не оплачено"
+          }
+        }
+      }
+    },
     "Not set aside" : {
       "comment" : "Money in the accounts that is not set aside for a budget, a goal, or a plan.",
       "extractionState" : "manual",
@@ -769,6 +910,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По умолчанию выключено, копии зашифрованы. Последние 7 хранятся на этом устройстве. Папка из раздела «Синхронизация через файл» получает копию."
+          }
+        }
+      }
+    },
+    "Pause subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить подписку"
           }
         }
       }
@@ -859,6 +1017,40 @@
         }
       }
     },
+    "Records to link" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records to link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи для привязки"
+          }
+        }
+      }
+    },
+    "Records with this payee, or with the price of the subscription." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records with this payee, or with the price of the subscription."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи с этим получателем или с ценой подписки."
+          }
+        }
+      }
+    },
     "Repeat until" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -910,6 +1102,23 @@
         }
       }
     },
+    "Restore subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить подписку"
+          }
+        }
+      }
+    },
     "Restore this income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -923,6 +1132,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вернуть этот доход"
+          }
+        }
+      }
+    },
+    "Resume subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возобновить подписку"
           }
         }
       }
@@ -957,6 +1183,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранённый конец месяца"
+          }
+        }
+      }
+    },
+    "Saving does not pay or cancel anything at the service." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving does not pay or cancel anything at the service."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранение ничего не оплачивает и не отменяет в сервисе."
           }
         }
       }
@@ -1181,6 +1424,23 @@
         }
       }
     },
+    "The record is saved but not linked. Save again to link it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record is saved but not linked. Save again to link it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись сохранена, но не привязана. Нажмите «Сохранить» ещё раз, чтобы привязать её."
+          }
+        }
+      }
+    },
     "The result of the last question is not known. Open Analysis runs." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1194,6 +1454,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Результат последнего вопроса неизвестен. Откройте «Запуски анализа»."
+          }
+        }
+      }
+    },
+    "This adds an expense to the account and links it to the subscription." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This adds an expense to the account and links it to the subscription."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будет добавлен расход по счёту и привязан к подписке."
           }
         }
       }
@@ -1277,6 +1554,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сократите текст до 600 символов."
+          }
+        }
+      }
+    },
+    "Use this for a free trial or for time paid in advance. It adds no payment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this for a free trial or for time paid in advance. It adds no payment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите пробный период или время, оплаченное заранее. Платёж не добавляется."
           }
         }
       }
@@ -2695,6 +2989,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ рабочего дня"
+          }
+        }
+      }
+    },
+    "subscription.access.none" : {
+      "comment" : "The choice of no free or prepaid time for a subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
+    "subscription.startDate" : {
+      "comment" : "The first charge date of a subscription schedule.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата начала"
           }
         }
       }

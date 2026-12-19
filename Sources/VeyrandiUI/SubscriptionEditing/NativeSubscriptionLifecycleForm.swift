@@ -6,8 +6,8 @@
     import VeyrandiPresentation
 
     enum SubscriptionLifecycleChoice: String, CaseIterable {
-        case pause = "Pause local renewals", resume = "Resume local renewals"
-        case archive = "Archive local tracking", restore = "Restore local tracking"
+        case pause = "Pause subscription", resume = "Resume subscription"
+        case archive = "Archive subscription", restore = "Restore subscription"
         case cancel = "Cancel subscription", keep = "Keep subscription", delete = "Delete permanently"
     }
 
@@ -19,7 +19,6 @@
         let original: SubscriptionPlan
         let choice: SubscriptionLifecycleChoice
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
@@ -72,10 +71,6 @@
         }
         @ViewBuilder private var formContents: some View {
             Section {
-                Text(verbatim: shell.space.name)
-                Text.shell(
-                    "Changes affect local tracking only."
-                )
                 if choice == .cancel {
                     Text.shell("Veyrandi stops tracking. It does not cancel the service with the provider.")
                 } else {

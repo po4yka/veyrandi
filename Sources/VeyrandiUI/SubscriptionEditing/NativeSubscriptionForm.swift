@@ -7,7 +7,6 @@
     struct NativeSubscriptionForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
@@ -73,6 +72,7 @@
                     }
             }
             .onChange(of: fields) { invalid = false }
+            .onChange(of: submission?.saved) { _, saved in if saved == true { dismiss() } }
             .interactiveDismissDisabled(submission?.saved != true && (dirty || submission?.canClose == false))
             .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
@@ -97,41 +97,37 @@
             }
         }
         @ViewBuilder private var formContents: some View {
-            if submission?.saved == true, let accepted = submission?.accepted {
-                Section { Text.shell("Saved").accessibilityIdentifier("native.subscription.saved") }
-                NativeSubscriptionFacts(
-                    plan: accepted, scope: "native.subscription", calculation: calculation(accepted))
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Done")
-                }.accessibilityIdentifier("native.subscription.done")
-            } else if let prepared = submission?.pending {
+            if let prepared = submission?.pending, let today = ledger.financialDay(referenceDate) {
+                NativeSubscriptionSummary(plan: prepared.plan, today: today, scope: "native.subscription.proposed")
                 Section {
-                    Text(verbatim: shell.space.name)
-                    Text.shell(
-                        "Changes affect local tracking only."
-                    )
-                    Text.shell(
-                        "Merchant cancellation and automatic payments are separate."
-                    )
-                }
-                if let original = prepared.review.original {
-                    Section { Text.shell("Original subscription") }
-                    NativeSubscriptionFacts(
-                        plan: original, scope: "native.subscription.original", calculation: prepared.originalCalculation
-                    )
-                }
-                NativeSubscriptionReviewClock(review: prepared.review)
-                Section { Text.shell("Proposed subscription") }
-                NativeSubscriptionFacts(
-                    plan: prepared.plan, scope: "native.subscription.proposed", calculation: prepared.calculation)
-                if submission?.canClose == true {
-                    Button {
-                        Task { if await submission?.reviewAgain() == true { operationID = UUID() } }
+                    NavigationLink {
+                        LumenList {
+                            if let original = prepared.review.original {
+                                Section { Text.shell("Before the change") }
+                                NativeSubscriptionFacts(
+                                    plan: original, scope: "native.subscription.original",
+                                    calculation: prepared.originalCalculation)
+                                Section { Text.shell("After the change") }
+                            }
+                            NativeSubscriptionFacts(
+                                plan: prepared.plan, scope: "native.subscription.proposed",
+                                calculation: prepared.calculation)
+                            NativeSubscriptionReviewClock(review: prepared.review)
+                        }
+                        .navigationTitle(Text.shell("All details")).toolbarTitleDisplayMode(.inline)
                     } label: {
-                        Text.shell("Change review")
+                        Text.shell("All details")
                     }
+                    .accessibilityIdentifier("native.subscription.allDetails")
+                    if submission?.canClose == true {
+                        Button {
+                            Task { if await submission?.reviewAgain() == true { operationID = UUID() } }
+                        } label: {
+                            Text.shell("Change review")
+                        }
+                    }
+                } footer: {
+                    Text.shell("Saving does not pay or cancel anything at the service.")
                 }
             } else {
                 NativeSubscriptionEditorFields(

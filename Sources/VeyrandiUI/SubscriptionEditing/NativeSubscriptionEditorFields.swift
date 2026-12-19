@@ -81,8 +81,6 @@
                         fields.unknownCharge
                             ? "Charge amount is unknown" : fields.priceVaries ? "Price varies" : "Price options")
                 }
-                Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
-                    Lumen.secondaryInk)
             }
             Section {
                 termFields
@@ -91,7 +89,7 @@
                         Text.shell(LocalizedStringKey($0.rawValue)).tag($0)
                     }
                 } label: {
-                    Text.shell("Cycle unit")
+                    Text.shell("Repeat every")
                 }
                 .accessibilityIdentifier("native.subscription.cycle")
                 scheduleDays
@@ -113,9 +111,9 @@
     extension NativeSubscriptionEditorFields {
         private var scheduleOptions: some View {
             DisclosureGroup(isExpanded: $advanced) {
-                date("Anchor date", path: \.anchor, id: "native.subscription.anchor")
+                date("subscription.startDate", path: \.anchor, id: "native.subscription.anchor")
                 if fields.original == nil {
-                    date("Horizon end", path: \.horizonEnd, id: "native.subscription.horizon")
+                    date("Repeat until", path: \.horizonEnd, id: "native.subscription.horizon")
                 }
                 Toggle(isOn: $fields.fixedTerm) { Text.shell("Fixed term") }
                     .accessibilityIdentifier("native.subscription.fixedTerm")
@@ -204,20 +202,20 @@
         private var access: some View {
             Section {
                 Picker(selection: $fields.accessKind) {
-                    Text.shell("No declared access interval").tag(Optional<ServiceIntervalKind>.none)
+                    Text.shell("subscription.access.none").tag(Optional<ServiceIntervalKind>.none)
                     Text.shell("Trial").tag(Optional(ServiceIntervalKind.trial))
                     Text.shell("Prepaid").tag(Optional(ServiceIntervalKind.prepaid))
                     Text.shell("Active").tag(Optional(ServiceIntervalKind.active))
                     Text.shell("Grace").tag(Optional(ServiceIntervalKind.grace))
                 } label: {
-                    Text.shell("Declared access")
+                    Text.shell("Free or prepaid time")
                 }
                 if fields.accessKind != nil {
                     date("Access starts", path: \.accessStart, id: "native.subscription.access.start")
                     date("Access ends", path: \.accessEnd, id: "native.subscription.access.end")
                 }
-                Text.shell("Declared access is a service fact, not proof of payment.").font(.footnote).foregroundStyle(
-                    Lumen.secondaryInk)
+                Text.shell("Use this for a free trial or for time paid in advance. It adds no payment.")
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
         private func date(
