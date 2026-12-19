@@ -121,7 +121,7 @@
                         title: "Source records")
                 } label: {
                     let amount = capAmount(over, hours: capTime(status)?.over, as: .cost)
-                    Text.shell("Over by \(amount.shown)").font(.subheadline.weight(.semibold))
+                    Text.shell("Over by \(amount.shown)").font(.subheadline.weight(.medium))
                         .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityLabel(Text.shell("Over by \(amount.spoken)"))
                 }

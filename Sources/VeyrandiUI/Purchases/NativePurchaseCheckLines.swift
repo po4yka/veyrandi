@@ -8,6 +8,7 @@
         let check: NativePurchaseCheck
         var similarRecords: [EntityID<LedgerEvent>] = []
         let addRate: (NativeMissingRate) -> Void
+        @Environment(\.nativePurchases) private var purchases
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
@@ -39,6 +40,18 @@
         @ViewBuilder private var results: some View {
             if case .value = check.envelope { row("Envelope after") { envelope } }
             if case .value = check.allowance { row("Daily allowance after") { allowance } }
+            if case .unavailable(.setPayBasis) = check.workHours {
+                NavigationLink {
+                    NativeEarningBasisPage(session: purchases)
+                } label: {
+                    LabeledContent {
+                        Text.shell("Set an hourly rate")
+                    } label: {
+                        Text.shell("Time")
+                    }
+                }
+                .accessibilityIdentifier("native.purchases.check.setRate")
+            }
             if case .value(let value) = check.workHours, figures.life(hours: value) != nil {
                 row("Time") { hours }
                 NativeLifeShareText(hours: value)

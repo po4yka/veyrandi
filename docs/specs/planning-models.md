@@ -1750,7 +1750,7 @@ A subscription SHALL keep a reminder of standard, off, or 0 to 30 days before a 
 - **THEN** the first reminder is on 2026-10-23, because 2026-09-23 is past
 
 ### Requirement: Native waiting list
-The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one. A waiting purchase row on Planning SHALL open its decide page, and that page SHALL repeat the answer of the purchase check while the wait is open.
+The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one. The decide page of a waiting purchase SHALL repeat the answer of the purchase check while the wait is open.
 
 #### Scenario: Wait across a clock change
 - **WHEN** a 240.00 EUR wait starts on 2026-10-22 at 19:30 in Europe/Berlin

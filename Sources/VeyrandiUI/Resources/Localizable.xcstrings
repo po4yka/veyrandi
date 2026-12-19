@@ -331,24 +331,6 @@
         }
       }
     },
-    "Asks on %@" : {
-      "comment" : "The date when the app asks whether a purchase was worth it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asks on %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спросим %@"
-          }
-        }
-      }
-    },
     "Automatic backup updates this file every night." : {
       "localizations" : {
         "en" : {
@@ -1361,6 +1343,24 @@
         }
       }
     },
+    "Review on %@" : {
+      "comment" : "The date when the app asks whether a purchase was worth it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценить %@"
+          }
+        }
+      }
+    },
     "Salary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1425,6 +1425,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланированные платежи и доходы"
+          }
+        }
+      }
+    },
+    "Set an hourly rate" : {
+      "comment" : "The value of the Time row of the purchase check when no hourly rate is set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set an hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите ставку в час"
           }
         }
       }

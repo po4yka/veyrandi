@@ -176,7 +176,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
     }
 
     func testTheRecordDetailAsksTheQuestionOnlyAboveOneWorkDay() {
-        let app = launch(payRate: true, rate: "1")
+        let app = launch(payRate: true, rate: "2")
         let unit = app.buttons["shell.unitSwitch.time"]
         unit.tap()
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
@@ -190,7 +190,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         let question = app.descendants(matching: .any)["native.transaction.reflection"]
         XCTAssertFalse(question.exists)
         leavePushedDetail(app)
-        let large = row(".*[0-9] work days.*", in: app)
+        let large = row("^[^+]*[0-9] work days.*", in: app)
         lifeReveal(large, in: app)
         XCTAssertTrue(large.waitForExistence(timeout: shellTimeout))
         large.tap()

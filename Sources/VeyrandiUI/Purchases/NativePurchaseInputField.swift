@@ -10,6 +10,7 @@
         var numeric = true
         var showsLabel = false
         var savedRevision: Revision?
+        var doneKey = false
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
         @State private var display = NativeRetainedNameInput()
@@ -36,7 +37,7 @@
             .onChange(of: hidden) { endEditing() }
             .onChange(of: savedRevision) { if hidden { endEditing() } }
             .toolbar {
-                if focused && numeric {
+                if doneKey {
                     ToolbarItemGroup(placement: .keyboard) {
                         Spacer()
                         Button {

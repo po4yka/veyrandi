@@ -46,7 +46,7 @@
                 NativePurchaseInputField(
                     label: "Item", value: $name, identifier: "native.purchases.check.name", numeric: false)
                 NativePurchaseInputField(
-                    label: "Price", value: $amount, identifier: "native.purchases.check.price"
+                    label: "Price", value: $amount, identifier: "native.purchases.check.price", doneKey: true
                 )
                 .id("price.\(currency?.code ?? "")")
                 Picker(selection: Binding(get: { currency }, set: chooseCurrency)) {

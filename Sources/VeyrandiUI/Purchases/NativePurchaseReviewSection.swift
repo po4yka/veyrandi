@@ -70,7 +70,7 @@
                 .buttonStyle(.bordered)
             } label: {
                 Text(verbatim: purchase.title)
-                Text.shell("Asks on \(text.day(purchase.reviewOn))")
+                Text.shell("Review on \(text.day(purchase.reviewOn))")
             }
             .accessibilityIdentifier("native.purchases.review.upcoming")
         }

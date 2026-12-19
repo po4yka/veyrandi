@@ -12,10 +12,10 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                sentence.font(.headline).fixedSize(horizontal: false, vertical: true)
+                sentence.font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
                 if !hidden, check.answer == .gap(.noBudget), let setBudget {
                     Button(action: setBudget) { Text.shell("Set a budget") }
-                        .buttonStyle(.actionCapsule)
+                        .buttonStyle(.borderless)
                         .accessibilityIdentifier("native.purchases.check.setBudget")
                 }
             }
