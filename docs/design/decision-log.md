@@ -460,3 +460,10 @@ a short notice. The owner selected the row above the tabs
 ([section 6](spec/06-entry-editing-and-review.md)). The owner also decided that
 the first account of a book brings starter categories for expenses and for
 income ([section 12](spec/12-setup-spaces-and-privacy.md)).
+
+## 2026-12-19
+
+The owner decided two rules for a new record ([section 6](spec/06-entry-editing-and-review.md)).
+The line above Save names the cause only when the field with the problem is out of
+view. On Transactions, where the saved record is already in the list, the undo
+banner shows Undo with no record row.

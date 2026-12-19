@@ -24,6 +24,8 @@ extension NativeEntryTests {
         capture(app, name: "Native saved record row EN")
         notice.tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+        let message = NSPredicate(format: "NOT (label CONTAINS %@)", "Groceries")
+        await fulfillment(of: [expectation(for: message, evaluatedWith: notice)], timeout: shellTimeout)
         app.buttons["native.record.undo"].tap()
         XCTAssertTrue(
             app.shellElement("native.record.notice").label.contains("Moved to Trash")

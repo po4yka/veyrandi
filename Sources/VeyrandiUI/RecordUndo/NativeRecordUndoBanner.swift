@@ -9,6 +9,7 @@
     struct NativeRecordUndoBanner: View {
         @Environment(NativeRecordUndoNotice.self) private var notice: NativeRecordUndoNotice?
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.locale) private var locale
         @AccessibilityFocusState private var actionFocused: Bool
 
@@ -16,7 +17,7 @@
             if let notice, let ledger, let message = notice.message {
                 HStack(spacing: 12) {
                     Group {
-                        if let id = notice.savedRecord,
+                        if let id = notice.savedRecord, shell?.selection != .transactions,
                             let event = ledger.book?.eventRows.first(where: {
                                 $0.id == id && $0.metadata.state.isActive
                             })

@@ -77,6 +77,7 @@
                 units: choices(selection), unitLabel: accountUnitLabel, inline: entry.inputMode == .amountFirst
             )
             .accessibilityIdentifier(identifier)
+            .modifier(tracking(identifier))
         }
 
         func accountUnitLabel(_ unit: AccountUnit) -> String {
@@ -210,6 +211,7 @@
                 .accessibilityValue(Text.shell("Amount hidden"), isEnabled: masked)
                 .accessibilityIdentifier(identifier)
                 .focused($focusedField, equals: identifier).id(identifier)
+                .modifier(tracking(identifier))
                 if let display { amountDisplay(display, identifier: identifier, stacked: stacked) }
             }
             .font(large ? Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle) : .body).monospacedDigit()

@@ -1934,7 +1934,7 @@ save with more captured records to review, SHALL keep the Saved page.
 #### Scenario: Empty book
 
 - **WHEN** a book has several accounts and no record
-- **THEN** the form asks for the account, and Save says why it is not available
+- **THEN** the form asks for the account; a line above Save names the cause only when the account field is out of view
 
 #### Scenario: An amount that is not valid
 
@@ -1944,7 +1944,7 @@ save with more captured records to review, SHALL keep the Saved page.
 #### Scenario: An amount that is not complete
 
 - **WHEN** the amount is valid but another amount of the record, such as the received amount, is missing
-- **THEN** Save says to check the amounts
+- **THEN** Save says to check the amounts, unless the field with the missing amount is in view
 
 #### Scenario: Undo a new record
 
@@ -1955,6 +1955,11 @@ save with more captured records to review, SHALL keep the Saved page.
 
 - **WHEN** the person saves an expense from Overview
 - **THEN** the notice shows the category, the day, and the amount of the record, and a tap on it opens Transactions at that day
+
+#### Scenario: The saved record on Transactions
+
+- **WHEN** the notice of a saved record shows on Transactions
+- **THEN** the notice shows its short text and Undo, with no record row
 
 #### Scenario: Starter categories
 

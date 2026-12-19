@@ -333,7 +333,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.entry.chooser").isHittable)
         XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Choose account"))
         XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
-        XCTAssertTrue(app.shellElement("native.entry.saveReason").exists)
+        XCTAssertFalse(app.shellElement("native.entry.saveReason").exists)
         capture(app, name: "Native amount form with no account EN")
         app.buttons["native.entry.cancel"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))

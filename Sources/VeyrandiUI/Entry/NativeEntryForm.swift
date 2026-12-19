@@ -23,6 +23,7 @@
         @State private var planning = false
         @State private var planSaved = false
         @State private var moreDetails = false
+        @State var visibleCauses: Set<String> = []
         @State private var attachmentRemoval: NativeAttachmentRemoval?
         @Environment(\.nativeCurrencySession) var currencySession
         @Environment(\.nativeLifeSession) var life
@@ -39,6 +40,7 @@
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
+                        .modifier(tracking("native.entry.category.conflict"))
                     saveAsTemplate
                     NativeEntryStatusSections(entry: entry)
                 }
@@ -310,16 +312,6 @@
                 reason: saveReason, done: { focusedField = nil }, save: save)
         }
 
-        private var saveReason: LocalizedStringKey? {
-            guard !entry.busy, let draft = entry.draft, draft.prepared == nil else { return nil }
-            if draft.source == nil { return "Choose an account to save." }
-            if draft.kind == .transfer, draft.destination == nil { return "Choose the To account to save." }
-            if entry.categoryNeedsReview { return "Check the category to save." }
-            guard parsedAmounts == nil else { return nil }
-            if draft.amountText.isEmpty { return "Enter an amount to save." }
-            return amountInvalid ? nil : "Check the amounts to save."
-        }
-
         private func save() {
             evaluateArithmetic()
             let amounts = parsedAmounts
@@ -363,4 +355,5 @@
         }
 
     }
+
 #endif
