@@ -40,7 +40,7 @@
         @ViewBuilder private var results: some View {
             if case .value = check.envelope { row("Envelope after") { envelope } }
             if case .value = check.allowance { row("Daily allowance after") { allowance } }
-            if case .unavailable(.setPayBasis) = check.workHours {
+            if case .unavailable(.setPayBasis) = check.workHours, let purchases {
                 NavigationLink {
                     NativeEarningBasisPage(session: purchases)
                 } label: {

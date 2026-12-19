@@ -149,8 +149,8 @@
                         }
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.subscription.markPaid")
+                        .nativeWriteControl()
                     }
-                    .nativeWriteControl()
                 }
                 .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
             }
