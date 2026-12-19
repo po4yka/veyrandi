@@ -72,6 +72,19 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
+            if month.change == nil && !month.isIncomplete {
+                Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(Text(verbatim: spoken))
+                    .accessibilityIdentifier("native.overview.month.change")
+            } else {
+                link
+            }
+        }
+
+        private var link: some View {
             NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .monthChange)) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -267,7 +280,7 @@
                         Text.shell("Set a budget")
                     }
                     .buttonStyle(.actionCapsule)
-                    .disabled(ledger.financialRead == nil)
+                    .disabled(ledger.financialRead == nil || budgetInput == nil)
                     .accessibilityIdentifier("native.overview.left.setBudget")
                 }
                 .sheet(isPresented: $creating) {

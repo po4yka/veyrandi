@@ -1012,6 +1012,7 @@ The Cash flow lead of Overview SHALL show, below its hero, the change of Spent f
 #### Scenario: Spending after the same day is not compared
 - **WHEN** today is 24 September and the only earlier expense is on 25 August
 - **THEN** Overview says that 1 to 24 August has no expenses to compare
+- **AND** that line opens no page, because it has nothing to show
 
 #### Scenario: Missing rate
 - **WHEN** an income, an expense, or a refund of the selected or of the previous period has a currency with no rate

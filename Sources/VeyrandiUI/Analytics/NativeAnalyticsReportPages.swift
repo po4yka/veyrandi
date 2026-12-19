@@ -206,7 +206,7 @@
                             comparison.second, comparison.secondTotal, estimated: comparison.estimates.current,
                             time: hours?.current.text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
                     } header: {
                         Text.shell("Week over week").foregroundStyle(Lumen.secondaryInk)
                     }
