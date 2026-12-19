@@ -33,7 +33,7 @@
                         }
                         .accessibilityIdentifier("native.goal.suggestion").nativeWriteControl()
                     } footer: {
-                        Text.shell("A suggestion is not assigned until you review it.").foregroundStyle(
+                        Text.shell("A suggestion is not set aside until you save it.").foregroundStyle(
                             Lumen.secondaryInk)
                     }
                 }
@@ -42,46 +42,42 @@
                     Section {
                         ForEach(history) { entry in row(entry, book: book) }
                     } header: {
-                        Text.shell("Contributions").foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Set aside so far").foregroundStyle(Lumen.secondaryInk)
                     }
                     .sheet(item: $release) { route in NativeGoalReleaseForm(route: route) }
                 }
             }
         }
 
-        private func row(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
-            rowText(entry, book: book)
+        @ViewBuilder private func row(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
+            if entry.remaining.isPositive, source.goal.metadata.state.isActive {
+                Menu {
+                    Button {
+                        open(entry, reversal: false)
+                    } label: {
+                        Text.shell("Free up")
+                    }
+                    Button(role: .destructive) {
+                        open(entry, reversal: true)
+                    } label: {
+                        Text.shell("Reverse")
+                    }
+                } label: {
+                    HStack(alignment: .center, spacing: 8) {
+                        rowText(entry, book: book).foregroundStyle(Color.primary)
+                        Image(systemName: "ellipsis.circle").foregroundStyle(Color.accentColor)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(.rect)
+                }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.goal.contribution.\(entry.id.rawValue.uuidString)")
-                .contextMenu {
-                    if entry.remaining.isPositive, source.goal.metadata.state.isActive {
-                        Button {
-                            open(entry, reversal: false)
-                        } label: {
-                            Text.shell("Withdraw")
-                        }
-                        Button(role: .destructive) {
-                            open(entry, reversal: true)
-                        } label: {
-                            Text.shell("Reverse")
-                        }
-                    }
-                }
-                .swipeActions {
-                    if entry.remaining.isPositive, source.goal.metadata.state.isActive {
-                        Button {
-                            open(entry, reversal: true)
-                        } label: {
-                            Text.shell("Reverse")
-                        }
-                        .tint(Color("OverviewNegative", bundle: .presentation))
-                        Button {
-                            open(entry, reversal: false)
-                        } label: {
-                            Text.shell("Withdraw")
-                        }
-                    }
-                }
+                .accessibilityHint(Text.shell("Free up or reverse this money."))
+            } else {
+                rowText(entry, book: book)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.goal.contribution.\(entry.id.rawValue.uuidString)")
+            }
         }
 
         private func rowText(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
@@ -143,7 +139,7 @@
             let amount =
                 time(use.money, on: NativeFinancialDay.from(use.metadata.createdAt))?.shown ?? shown(use.money)
             guard let reason = use.reason else {
-                return String(localized: "Withdrawn \(amount)", locale: locale)
+                return String(localized: "Freed up \(amount)", locale: locale)
             }
             return String(localized: "Reversed \(amount): \(reason)", locale: locale)
         }
@@ -184,7 +180,7 @@
                 LumenForm {
                     Section {
                         NativeLifeMoneyRow(
-                            title: "Contribution remaining", value: route.remaining,
+                            title: "Still set aside", value: route.remaining,
                             identifier: "native.goal.release.remaining")
                         if route.reversal {
                             TextField(text: $reason) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
@@ -193,15 +189,15 @@
                             NativeLifeAmountField(
                                 title: "Amount", text: $amountText, identifier: "native.goal.release.amount")
                         }
-                        Toggle(isOn: $confirmed) { Text.shell("Release protected or reserved money") }
+                        Toggle(isOn: $confirmed) { Text.shell("Free up protected money") }
                             .accessibilityIdentifier("native.goal.release.confirm")
                     } footer: {
-                        Text.shell("The cash stays in its account. Only the goal reservation ends.")
+                        Text.shell("The money stays in its account. It is no longer set aside for this goal.")
                     }
                     .disabled(unresolved != nil)
                     if let failure { Text.shell(failure).accessibilityIdentifier("native.goal.release.failure") }
                 }
-                .navigationTitle(Text.shell(route.reversal ? "Reverse contribution" : "Withdraw from goal"))
+                .navigationTitle(Text.shell(route.reversal ? "Cancel set aside" : "Free up money"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

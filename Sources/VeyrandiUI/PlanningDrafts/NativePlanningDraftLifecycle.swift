@@ -33,13 +33,13 @@
         let busy: Bool
         let paused: () -> Void
         var body: some ToolbarContent {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarLeading) {
                 Button {
                     Task {
                         if await recovery?.pause() == true { paused() }
                     }
                 } label: {
-                    Text.shell("Pause draft")
+                    Text.shell("Save draft")
                 }
                 .disabled(busy || recovery?.draft == nil)
                 .accessibilityIdentifier("native.planning.pause")

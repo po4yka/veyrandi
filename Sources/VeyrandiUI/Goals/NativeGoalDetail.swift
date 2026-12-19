@@ -31,24 +31,31 @@
                 LumenList {
                     if let source {
                         let times = lifeTimes(source)
+                        let open = source.goal.metadata.state.isActive && source.target.metadata.state.isActive
                         lead(source)
-                        terms(source, times: times)
-                        progress(times)
-                        if source.goal.metadata.state.isActive {
-                            NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
-                        }
-                        if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
+                        if open {
                             Section {
                                 Button {
-                                    open(source)
+                                    self.open(source)
                                 } label: {
-                                    Text.shell("Set aside")
+                                    Label {
+                                        Text.shell("Set aside")
+                                    } icon: {
+                                        Image(systemName: "plus.circle.fill")
+                                    }
                                 }
                                 .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
                             }
+                        }
+                        progress(times)
+                        if open {
                             NativeGoalContributionSection(source: source) { amount, month in
-                                open(source, amount: amount, month: month)
+                                self.open(source, amount: amount, month: month)
                             }
+                        }
+                        terms(source, times: times)
+                        if source.goal.metadata.state.isActive {
+                            NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
                         }
                     } else {
                         Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -89,7 +96,7 @@
             guard let day = ledger.financialDay(referenceDate) else { return }
             var input = NativeGoalAssignmentInput(
                 goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
-            input.source = source.goal.account.map { .accountUnit($0) }
+            input.source = source.goal.account.map { .accountUnit($0) } ?? .pool
             input.period = month
             before = percent
             assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
@@ -123,13 +130,11 @@
                     .accessibilityIdentifier("native.goal.account")
                 }
                 if let amount = Self.monthly(source) {
-                    money("Monthly contribution", amount, identifier: "native.goal.monthly", times: times)
+                    money("Set aside each month", amount, identifier: "native.goal.monthly", times: times)
                 }
                 if let reserve = source.target.definition.minimumReserve {
-                    money("Minimum reserve", reserve, identifier: "native.goal.reserve", times: times)
+                    money("Keep at least", reserve, identifier: "native.goal.reserve", times: times)
                 }
-                Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
-                    Color("ShellSecondaryLabel", bundle: .presentation))
             }
         }
 
@@ -138,7 +143,9 @@
                 Section {
                     quantity("Funded", value.funded, identifier: "native.goal.funded", times: times)
                     quantity("Still needed", value.needed, identifier: "native.goal.needed", times: times)
-                    quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded", times: times)
+                    if value.overfunded?.value.isPositive == true {
+                        quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded", times: times)
+                    }
                     let pool = evaluation?.funding.unassigned
                     money(
                         "Not set aside", pool, identifier: "native.goal.unassigned",

@@ -1,6 +1,57 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ из %2$@"
+          }
+        }
+      }
+    },
+    "A budget limits what you spend in each period." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A budget limits what you spend in each period."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет ограничивает траты за каждый период."
+          }
+        }
+      }
+    },
+    "A cash budget sets money aside for one category before you spend it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cash budget sets money aside for one category before you spend it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Денежный бюджет заранее откладывает деньги на одну категорию."
+          }
+        }
+      }
+    },
     "A question is already in progress. Wait for its answer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34,6 +85,23 @@
         }
       }
     },
+    "A suggestion is not set aside until you save it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A suggestion is not set aside until you save it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложение не откладывается, пока вы его не сохраните."
+          }
+        }
+      }
+    },
     "Access to this book changed. Check again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -47,6 +115,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступ к этой книге изменился. Проверьте ещё раз."
+          }
+        }
+      }
+    },
+    "Amount each month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount each month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма в месяц"
+          }
+        }
+      }
+    },
+    "Amount to set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount to set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько откладывать"
           }
         }
       }
@@ -80,6 +182,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
+    "Budgets, goals, and subscriptions show here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budgets, goals, and subscriptions show here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь будут бюджеты, цели и подписки."
+          }
+        }
+      }
+    },
+    "By hand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By hand"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вручную"
+          }
+        }
+      }
+    },
+    "Cancel set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить откладывание"
+          }
+        }
+      }
+    },
+    "Carried to the next period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carried to the next period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейдёт в следующий период"
           }
         }
       }
@@ -237,6 +407,23 @@
         }
       }
     },
+    "Every number of periods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every number of periods"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в столько периодов"
+          }
+        }
+      }
+    },
     "Example: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -254,6 +441,40 @@
         }
       }
     },
+    "Fill order" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill order"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок"
+          }
+        }
+      }
+    },
+    "Fill up to the target" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill up to the target"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доводить до целевой суммы"
+          }
+        }
+      }
+    },
     "First income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -267,6 +488,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Первый доход"
+          }
+        }
+      }
+    },
+    "Free up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить"
+          }
+        }
+      }
+    },
+    "Free up money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить деньги"
+          }
+        }
+      }
+    },
+    "Free up or reverse this money." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up or reverse this money."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить эти деньги или отменить."
+          }
+        }
+      }
+    },
+    "Free up protected money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up protected money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить защищённые деньги"
+          }
+        }
+      }
+    },
+    "Freed up %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freed up %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освобождено %@"
           }
         }
       }
@@ -305,6 +611,23 @@
         }
       }
     },
+    "How to set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как откладывать"
+          }
+        }
+      }
+    },
     "Income approved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -318,6 +641,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доход подтверждён"
+          }
+        }
+      }
+    },
+    "Keep at least" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep at least"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставлять не меньше"
+          }
+        }
+      }
+    },
+    "Keep at least · optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep at least · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставлять не меньше · необязательно"
           }
         }
       }
@@ -420,6 +777,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет суммы: %@"
+          }
+        }
+      }
+    },
+    "No money moves between accounts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No money moves between accounts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деньги не переводятся между счетами."
           }
         }
       }
@@ -665,6 +1039,23 @@
         }
       }
     },
+    "Protect money set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect money set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защитить отложенные деньги"
+          }
+        }
+      }
+    },
     "Repeat until" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -750,6 +1141,57 @@
         }
       }
     },
+    "Same amount each period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same amount each period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна сумма за период"
+          }
+        }
+      }
+    },
+    "Same amount every few periods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same amount every few periods"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна сумма раз в несколько периодов"
+          }
+        }
+      }
+    },
+    "Save draft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save draft"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить черновик"
+          }
+        }
+      }
+    },
     "Saved month end" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -818,6 +1260,57 @@
         }
       }
     },
+    "Set aside each month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside each month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откладывать каждый месяц"
+          }
+        }
+      }
+    },
+    "Set aside money now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside money now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить деньги сейчас"
+          }
+        }
+      }
+    },
+    "Set aside so far" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside so far"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже отложено"
+          }
+        }
+      }
+    },
     "Shows the record in Transactions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -865,6 +1358,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
+    "Still set aside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still set aside"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё отложено"
+          }
+        }
+      }
+    },
+    "Target %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель %@"
+          }
+        }
+      }
+    },
+    "The amount moves to the savings account and is set aside for this goal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount moves to the savings account and is set aside for this goal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма переводится на сберегательный счёт и откладывается на эту цель."
           }
         }
       }
@@ -970,6 +1514,23 @@
         }
       }
     },
+    "The money stays in its account. It is no longer set aside for this goal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The money stays in its account. It is no longer set aside for this goal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деньги остаются на счёте. Они больше не отложены на эту цель."
+          }
+        }
+      }
+    },
     "The question could not be answered. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1050,6 +1611,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот вопрос не подходит к выбранным счетам и периоду. Измените их и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "To make one, open More." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To make one, open More."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы создать, откройте «Ещё»."
           }
         }
       }

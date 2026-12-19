@@ -8,7 +8,6 @@
     struct NativeGoalAssignmentForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.amountsHidden) private var hidden
@@ -19,6 +18,7 @@
         @State private var submission: NativePlanningSubmission<NativeGoalAssignmentPrepared>?
         @State private var invalid = false
         @State private var askDiscard = false
+        @State private var initialContent: NativePlanningDraftContent?
         @State private var typedAmount = false
         @FocusState private var focused: Bool
         @State private var recovery: NativePlanningDraftSession?
@@ -59,7 +59,11 @@
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
-                                askDiscard = true
+                                if restoring == nil, rawContent == initialContent {
+                                    Task { if await recovery?.discard() == true { dismiss() } }
+                                } else {
+                                    askDiscard = true
+                                }
                             } label: {
                                 Text.shell("Cancel")
                             }
@@ -73,6 +77,7 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
+            .onAppear { if initialContent == nil { initialContent = rawContent } }
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in
                 focused = false; typedAmount = false
@@ -159,11 +164,15 @@
                             guard !hidden || focused else { return }
                             typedAmount = true; amountText = value
                         })
-                ) { Text.shell("Assignment amount").foregroundStyle(Lumen.secondaryInk) }
+                ) { Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.goal.assignment.amount")
+                .task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    if restoring == nil, amountText.isEmpty { focused = true }
+                }
             } label: {
-                Text.shell("Assignment amount")
+                Text.shell("Amount")
             }
         }
     }
@@ -183,55 +192,29 @@
 
         private var detailsSection: some View {
             Section {
-                Text(verbatim: shell.space.name)
-                Text(
-                    verbatim: NativePlanningOwnerLabel.text(
-                        input.goal.target.name, kind: .goal, hidden: hidden, locale: displayLocale))
-                LabeledContent {
-                    Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Currency")
-                }
+                amountField
                 sourcePicker
                 if let linked = linkedAccount {
                     transferPicker(linked)
                 }
-                LabeledContent {
-                    Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Decimal separator")
-                }
-                amountField
                 if !hidden, let amount, amount.isPositive {
                     NativePlanningProjection(draft: .assignment(input, amount))
                 }
                 Toggle(isOn: $input.protected) { Text.shell("Protect this money") }
                     .accessibilityIdentifier("native.goal.assignment.protected")
-                reviewedRows
+            } header: {
+                Text(
+                    verbatim: NativePlanningOwnerLabel.text(
+                        input.goal.target.name, kind: .goal, hidden: hidden, locale: displayLocale))
+            } footer: {
                 Text.shell(
                     input.transferFrom == nil
-                        ? "Assignments reserve received cash without moving it."
-                        : "The amount moves into the savings account and is reserved for the goal."
+                        ? "No money moves between accounts."
+                        : "The amount moves to the savings account and is set aside for this goal."
                 )
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-            }.disabled(busy || prepared != nil)
-        }
-
-        @ViewBuilder private var reviewedRows: some View {
-            LabeledContent {
-                if let date = NativeFinancialDay.display(input.cutoff) {
-                    Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
-                } else {
-                    Text.shell("Unavailable")
-                }
-            } label: {
-                Text.shell("Reviewed day")
+                .foregroundStyle(Lumen.secondaryInk)
             }
-            LabeledContent {
-                Text(verbatim: input.timeZoneIdentifier).foregroundStyle(Lumen.secondaryInk)
-            } label: {
-                Text.shell("Financial timezone")
-            }
+            .disabled(busy || prepared != nil)
         }
 
         private var failureSection: some View {
