@@ -22,7 +22,7 @@
         ) {
             let localizer = Localizer(locale: locale)
             title = localizer("Daily expense")
-            expenseTitle = localizer("Expense")
+            expenseTitle = localizer("Spent")
             incomeTitle = localizer("Income")
             dateTitle = localizer("Date")
             unit = time.map { $0.axis.unitName(locale: locale) } ?? currency.code

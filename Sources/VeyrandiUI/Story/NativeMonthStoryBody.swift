@@ -130,10 +130,17 @@
             }
         }
 
-        private func span(_ quantity: ExactQuantity, time: (shown: String, spoken: String)? = nil) -> Text {
+        private func span(
+            _ quantity: ExactQuantity, estimated: Bool, time: (shown: String, spoken: String)? = nil
+        ) -> Text {
             if let time { return Text(verbatim: time.shown).foregroundStyle(Color.primary).monospacedDigit() }
             guard let money = OverviewPresentation.money(quantity) else { return Text.shell("Unavailable") }
-            return Text(verbatim: localizer.money(money)).foregroundStyle(Color.primary).monospacedDigit()
+            return Text(verbatim: NativeAnalyticsText.amount(money, estimated: estimated, locale: locale))
+                .foregroundStyle(Color.primary).monospacedDigit()
+        }
+
+        private var incomeEstimated: Bool {
+            life?.incomeEstimated == true || OverviewPresentation.wasRounded(story.income)
         }
 
         var body: some View {
@@ -174,7 +181,9 @@
                         NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")
                     } label: {
                         LabeledContent {
-                            span(week.spending, time: weekTimes?[week.firstDay])
+                            span(
+                                week.spending, estimated: spendingEstimated(week.spending),
+                                time: weekTimes?[week.firstDay])
                         } label: {
                             Text.shell("Week with the most expense")
                         }
@@ -223,8 +232,10 @@
                 )
                 .accessibilityLabel(Self.flowLabel(times, locale: locale))
             } else {
+                let earned = span(story.income, estimated: incomeEstimated)
+                let spent = span(story.spending, estimated: spendingEstimated(story.spending))
                 Text(
-                    "You earned \(span(story.income)) and spent \(span(story.spending)).",
+                    "You earned \(earned) and spent \(spent).",
                     bundle: Bundle.veyrandiUI)
             }
         }
@@ -244,10 +255,10 @@
                 NativeStoryFlowTracks(story: story, time: flowTime)
                 NativeStorySourceRow(
                     title: Text.shell("Income"), count: story.incomeRecords, amount: story.income,
-                    time: flowTimes?.first)
+                    estimated: incomeEstimated, time: flowTimes?.first)
                 NativeStorySourceRow(
-                    title: Text.shell("Spending"), count: story.spendingRecords, amount: story.spending,
-                    time: flowTimes?.last)
+                    title: Text.shell("Spent"), count: story.spendingRecords, amount: story.spending,
+                    estimated: spendingEstimated(story.spending), time: flowTimes?.last)
             }
         }
 
@@ -261,7 +272,7 @@
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
-                    let amount = span(top.amount, time: inTime ? categoryTime(top) : nil)
+                    let amount = span(top.amount, estimated: top.isEstimated, time: inTime ? categoryTime(top) : nil)
                     return Text(
                         "\(share) of the spending went to \(chipText): \(amount).",
                         bundle: Bundle.veyrandiUI)
@@ -269,12 +280,13 @@
                 NativeStoryShareStrip(categories: Array(categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
                     title: Text(verbatim: top.name ?? localizer("Uncategorized")),
-                    count: top.eventIDs.count, amount: top.amount, time: inTime ? categoryTime(top) : nil)
+                    count: top.eventIDs.count, amount: top.amount, estimated: top.isEstimated,
+                    time: inTime ? categoryTime(top) : nil)
             }
         }
 
         private func weekSpan(_ week: NativeMonthStory.Week) -> Text {
-            span(week.spending, time: weekTimes?[week.firstDay])
+            span(week.spending, estimated: spendingEstimated(week.spending), time: weekTimes?[week.firstDay])
         }
 
         private func busiest(_ week: NativeMonthStory.Week) -> some View {
@@ -285,7 +297,7 @@
                 )
                 .modifier(NativeStoryParagraph())
                 NativeStoryWeekColumns(weeks: story.weeks, locale: locale, times: weekHours)
-                NativeStoryWeekSources(weeks: story.weeks, times: weekTimes)
+                NativeStoryWeekSources(weeks: story.weeks, times: weekTimes, estimated: spendingEstimated)
             }
         }
     }
@@ -304,6 +316,7 @@
         let title: Text
         let count: Int
         let amount: ExactQuantity
+        var estimated = false
         var time: (shown: String, spoken: String)?
 
         var body: some View {
@@ -313,7 +326,7 @@
                     Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
-                OverviewAmount(money: OverviewPresentation.money(amount), time: time)
+                OverviewAmount(money: OverviewPresentation.money(amount), estimated: estimated, time: time)
             }
             .accessibilityElement(children: .combine)
         }
@@ -322,12 +335,15 @@
     private struct NativeStoryWeekSources: View {
         let weeks: [NativeMonthStory.Week]
         let times: [Int: (shown: String, spoken: String)]?
+        let estimated: (ExactQuantity) -> Bool
         var body: some View {
             ForEach(weeks.filter(\.covered), id: \.firstDay) { week in
                 HStack {
                     Text.shell("Days \(week.firstDay) to \(week.lastDay)")
                     Spacer()
-                    OverviewAmount(money: OverviewPresentation.money(week.spending), time: times?[week.firstDay])
+                    OverviewAmount(
+                        money: OverviewPresentation.money(week.spending), estimated: estimated(week.spending),
+                        time: times?[week.firstDay])
                 }
                 .accessibilityElement(children: .combine)
             }

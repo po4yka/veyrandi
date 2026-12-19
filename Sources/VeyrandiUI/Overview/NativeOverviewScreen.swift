@@ -242,8 +242,10 @@
         }
 
         fileprivate var visibleBlocks: [DashboardBlock] {
-            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks)
-            else { return blocks.filter { !$0.hidden } }
+            guard let current, current.usesDefaultOverview(blocks: content?.value?.blocks) else {
+                let closed = current.map { $0.query.period.end < $0.query.today } ?? false
+                return blocks.filter { !$0.hidden && !(closed && [.week, .topSpending].contains($0.kind)) }
+            }
             let simple = current.usesSimpleOverview(blocks: content?.value?.blocks)
             var kinds: [DashboardBlockKind] = [.cashFlow]
             if simple { kinds.append(.accounts) }

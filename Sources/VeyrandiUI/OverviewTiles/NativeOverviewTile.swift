@@ -124,7 +124,7 @@
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
                     estimated: snapshot.week.estimates.change, upIsGood: false, time: weekChangeTime)
-            case .topSpending where snapshot.week.categories.count == 1:
+            case .topSpending:
                 if let category = topSpending?.category {
                     Text(
                         verbatim: category.name
@@ -134,7 +134,7 @@
                 }
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
-                    delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.cashFlowEstimated)
+                    delta("Difference", money: snapshot.capital.cashFlow, estimated: snapshot.capital.cashFlowEstimated)
                     delta(
                         "Valuation change", money: snapshot.capital.valuationChange,
                         estimated: snapshot.capital.valuationEstimated)
@@ -253,6 +253,7 @@
             case .netWorth: snapshot.capital.comparisonGap?.message
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
             case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
+            case .goals where goal != nil && completeGoal == nil: "Progress is unknown: a price or a rate is missing."
             default: nil
             }
         }

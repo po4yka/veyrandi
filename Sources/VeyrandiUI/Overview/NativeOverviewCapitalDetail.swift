@@ -175,7 +175,7 @@
                         signed: true)
                 }
                 if capital.comparisonGap != .future {
-                    figure("Cash flow", capital.cashFlow, estimated: capital.cashFlowEstimated, signed: true)
+                    figure("Difference", capital.cashFlow, estimated: capital.cashFlowEstimated, signed: true)
                     if capital.monthChange != nil {
                         figure(
                             "Valuation change", capital.valuationChange, estimated: capital.valuationEstimated,
