@@ -110,7 +110,9 @@ every mode. In hidden mode the tiles keep their column tracks and the threads of
 goal mark with no light, and show no figure, share, direction, or category name. An empty past period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
 Assets, the goal, and Liabilities. Week and Top spending show their empty states
-when their week has no records, also on a past period.
+when their week has no records. **Design default (2026-12-19):** in a month that
+ended, in every arrangement, Overview omits Week and Top spending: the last week of
+such a month can be one day.
 
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
@@ -263,6 +265,15 @@ calculate "Left" from an account balance. **Design default:** it also does not
 estimate "Left" from income or from earlier spending. The offer is the one action "Set a budget" (RU "Задать бюджет"),
 with no amount and no zero. In a space that the person cannot change, the place says
 that there is no budget and has no action.
+
+**Design default (2026-12-19):** the place of "Left" and the change from the
+previous month are rows below the Cash flow hero, so both answers are on the first
+screen. "Left" names the first expense-limit budget and its last day, and opens
+the budget. It shows only when the selected month contains today. The change
+compares equal days: the days of the selected month up to today against the same
+first days of the previous month. It names the category with the largest change and
+opens a page with the change of each category. When a rate is missing, the row
+says that the comparison is incomplete and shows no amount.
 
 ### Block content
 

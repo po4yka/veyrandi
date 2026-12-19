@@ -45,6 +45,8 @@
     }
     struct NativeOverviewCashFlowTotals: View {
         let snapshot: NativeOverviewSnapshot
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
+        @Environment(NativeLedgerSession.self) private var ledger
         @Figures private var figures
         private var complete: Bool { snapshot.report.value?.flowTotalsComplete == true }
         private var time: [(shown: String, spoken: String)]? { Self.time(snapshot, figures) }
@@ -58,22 +60,29 @@
         }
         var body: some View {
             Group {
-                LabeledContent {
-                    OverviewAmount(
-                        money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                        estimated: snapshot.incomeEstimated, time: time?[1]
-                    )
-                } label: {
-                    Text.shell("Income")
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowRecords(.income))) {
+                    LabeledContent {
+                        OverviewAmount(
+                            money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
+                            estimated: snapshot.incomeEstimated, time: time?[1]
+                        )
+                    } label: {
+                        Text.shell("Income")
+                    }
                 }
-                LabeledContent {
-                    OverviewAmount(
-                        money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                        estimated: snapshot.expenseEstimated, time: time?[0]
-                    )
-                } label: {
-                    Text.shell("Expense")
+                .accessibilityIdentifier("native.overview.cashFlow.income")
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowRecords(.expense))) {
+                    LabeledContent {
+                        OverviewAmount(
+                            money: complete
+                                ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
+                            estimated: snapshot.expenseEstimated, time: time?[0]
+                        )
+                    } label: {
+                        Text.shell("Spent")
+                    }
                 }
+                .accessibilityIdentifier("native.overview.cashFlow.spent")
                 LabeledContent {
                     OverviewAmount(
                         money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,

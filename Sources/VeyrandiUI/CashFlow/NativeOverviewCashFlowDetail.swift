@@ -6,6 +6,7 @@
     struct NativeOverviewCashFlowDetail: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var motion = NativeOverviewChartMotion()
 
@@ -20,6 +21,9 @@
                     )
                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     VStack(spacing: 12) { NativeOverviewCashFlowTotals(snapshot: snapshot) }.lumenCard()
+                    if let month = snapshot.month, !hidden {
+                        NativeOverviewMonthChangeLine(snapshot: snapshot, month: month).lumenCard()
+                    }
                     NativeOverviewCashFlow(snapshot: snapshot, lead: false, showSummary: false, motion: motion)
                 }
                 .padding(20).frame(maxWidth: 1100).frame(maxWidth: .infinity)
