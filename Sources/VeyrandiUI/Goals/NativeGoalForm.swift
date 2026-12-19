@@ -7,7 +7,6 @@
 
     struct NativeGoalForm: View {
         @Environment(NativeLedgerSession.self) var ledger
-        @Environment(ShellState.self) var shell
         @Environment(\.dismiss) var dismiss
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.amountsHidden) var hidden
@@ -22,6 +21,8 @@
         @State var submission: NativePlanningSubmission<NativeGoalPrepared>?
         @State var invalid = false
         @State var askDiscard = false
+        @State var initialContent: NativePlanningDraftContent?
+        @State var firstSetAside: GoalAssignmentRoute?
         @State var nameDisplay = NativeRetainedNameInput()
         @State var typedAmount = false
         @State var editedExtra: String?
@@ -70,7 +71,11 @@
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
-                                askDiscard = true
+                                if restoring == nil, rawContent == initialContent {
+                                    Task { if await recovery?.discard() == true { dismiss() } }
+                                } else {
+                                    askDiscard = true
+                                }
                             } label: {
                                 Text.shell("Cancel")
                             }
@@ -84,6 +89,7 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
+            .onAppear { if initialContent == nil { initialContent = rawContent } }
             .onChange(of: focused) { _, _ in
                 typedAmount = false; nameDisplay.reset()
             }
@@ -139,7 +145,6 @@
             LumenForm {
                 if invalid || failure != nil { failureSection.lumenSectionID(Self.failureID) }
                 Section {
-                    Text(verbatim: shell.space.name)
                     nameField
                     currencyPicker
                     amountField
@@ -155,19 +160,17 @@
                         }
                         .accessibilityIdentifier("native.goal.deadline")
                     }
-                    Toggle(isOn: $showMonthly) { Text.shell("Contribute monthly") }
+                    Toggle(isOn: $showMonthly) { Text.shell("Set aside each month") }
                         .accessibilityIdentifier("native.goal.hasMonthly")
                     if showMonthly {
-                        moneyField("Monthly contribution", text: $monthlyText, identifier: "native.goal.monthly")
+                        moneyField("Amount each month", text: $monthlyText, identifier: "native.goal.monthly")
                     }
-                    Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
-                        Lumen.secondaryInk)
                 }
                 .disabled(busy || prepared != nil)
                 Section {
                     accountPicker
                     moneyField(
-                        "Minimum reserve \u{00B7} optional", text: $reserveText, identifier: "native.goal.reserve")
+                        "Keep at least \u{00B7} optional", text: $reserveText, identifier: "native.goal.reserve")
                 }
                 .disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)

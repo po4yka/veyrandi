@@ -7,7 +7,6 @@
 
     struct NativeCashBudgetForm: View {
         @Environment(NativeLedgerSession.self) var ledger
-        @Environment(ShellState.self) var shell
         @Environment(\.dismiss) var dismiss
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
         @Environment(\.nativePalette) var palette
@@ -123,7 +122,8 @@
         var editor: some View {
             LumenForm {
                 Section {
-                    Text(verbatim: shell.space.name)
+                    Text.shell("A cash budget sets money aside for one category before you spend it.")
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
                     Picker(selection: currency) {
@@ -199,7 +199,7 @@
                     .accessibilityIdentifier("native.budget.cash.anchor")
                 DatePicker(selection: $horizonDate, displayedComponents: .date) { Text.shell("Repeat until") }
                     .accessibilityIdentifier("native.budget.cash.horizon")
-                Text.shell("Assignments reserve received cash without moving it.").font(.footnote).foregroundStyle(
+                Text.shell("No money moves between accounts.").font(.footnote).foregroundStyle(
                     Lumen.secondaryInk)
             }
         }

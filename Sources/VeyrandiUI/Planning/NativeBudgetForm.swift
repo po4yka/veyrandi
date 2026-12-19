@@ -7,7 +7,6 @@
 
     struct NativeBudgetForm: View {
         @Environment(NativeLedgerSession.self) var ledger
-        @Environment(ShellState.self) var shell
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var displayLocale
@@ -285,7 +284,8 @@
 
         var identitySection: some View {
             Section {
-                Text(verbatim: shell.space.name)
+                Text.shell("A budget limits what you spend in each period.")
+                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")

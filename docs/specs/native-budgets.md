@@ -1,6 +1,10 @@
 ---
 paths:
   - Sources/VeyrandiUI/Destinations/PlanningRoot.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetDetail.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetForm.swift
+  - Sources/VeyrandiUI/PlanningDashboard/NativePlanningMenu.swift
+  - Sources/VeyrandiUI/PlanningDashboard/NativePlanningStartHint.swift
   - Sources/VeyrandiUI/CashBudgets
   - Sources/VeyrandiUI/Planning/NativeBudgetCycleFields.swift
   - Sources/VeyrandiUI/Planning/NativeCashBudgetStandingSection.swift
@@ -39,6 +43,27 @@ The Budgets group of Planning SHALL list each active budget, an expense budget a
 #### Scenario: Only a cash budget
 - **WHEN** the book holds one cash budget and no expense budget
 - **THEN** Planning lists the cash budget with its figure and shows no "No budget yet" text
+
+### Requirement: Planning starts with what needs attention
+Planning SHALL show the Budgets group first, so that an overspent budget is the first fact on the page, and Upcoming with the next payment after it. Goals, the open trip, subscriptions and repeating payments SHALL follow. When the book has no budget, goal, subscription or repeating payment, Planning SHALL say "Budgets, goals, and subscriptions show here." and "To make one, open More." The More menu SHALL list the budget command first and New goal second. A new budget, cash budget or goal from Planning SHALL start with the reporting currency.
+
+#### Scenario: Budgets before goals
+- **WHEN** the book holds a cash budget and a goal
+- **THEN** the budget row is above the goal row
+- Test: `NativePlanningFirstTests.testBudgetsComeFirstAndAGoalTakesFourTapsToSetMoneyAside`
+
+#### Scenario: Empty Planning
+- **WHEN** the book holds an account and no plan
+- **THEN** Planning says that budgets, goals, and subscriptions show there and that More makes one
+- Test: `NativePlanningFirstTests.testEmptyPlanningNamesBudgetsGoalsAndSubscriptions`
+
+### Requirement: The budget page answers first
+The page of an expense budget SHALL show the envelopes and the pace first. The periods SHALL follow, newest first, from the current period back; a period that has not started MUST NOT show. Each period SHALL use the words Spent, Carried to the next period and Left. The setup rows (Expense limit, Currency, Limit, Repeat every, Start date, Repeat until and the rollover) SHALL come after the periods. The budget form SHALL say "A budget limits what you spend in each period." and the cash budget form SHALL say "A cash budget sets money aside for one category before you spend it." The cash budget forms MUST NOT show the space name, the decimal separator, the check day or the time zone, because nobody chooses them.
+
+#### Scenario: Setup after the answer
+- **WHEN** a monthly budget that starts today is open
+- **THEN** the envelopes and the pace come first, then the current period, then the setup rows, and none of the later periods shows
+- Test: `NativePlanningContrastTests.testLightBudgetRegularLimitAndMeaningfulCaptionContrast`
 
 ### Requirement: A cash budget says what is left or how much it is over
 For the current period, a cash budget SHALL count left as the money set aside less the money spent in its category. A negative result SHALL show as over, by the difference. The money set aside but not yet marked as used MUST NOT be shown as left. The page SHALL show this answer first. Each period row SHALL use the same rule and the words Left or Over. When a rate is missing, the page SHALL name the currency and offer to add a rate. A figure that uses a converted or rounded amount SHALL show the ≈ mark.

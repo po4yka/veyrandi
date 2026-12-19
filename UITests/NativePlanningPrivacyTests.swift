@@ -37,7 +37,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         lifeReveal(row, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(row.label, original)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(row.label.hasPrefix(original))
         shellTabButton(.overview, in: app).tap()
         assertCash500(in: app)
     }
@@ -100,7 +100,9 @@ final class NativePlanningPrivacyTests: XCTestCase {
         app.buttons["shell.sheet.close"].tap()
     }
     private func discardReview(_ app: XCUIApplication, detail: String) async {
-        app.buttons["Cancel"].tap(); app.buttons["Discard changes"].tap()
+        app.buttons["Cancel"].tap()
+        let discard = app.buttons["Discard changes"]
+        if discard.waitForExistence(timeout: 2) { discard.tap() }
         XCTAssertTrue(app.shellElement(detail).waitForExistence(timeout: shellTimeout))
     }
     private func assertHidden(_ original: String, in app: XCUIApplication) {

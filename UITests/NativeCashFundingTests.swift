@@ -91,7 +91,7 @@ final class NativeCashFundingTests: XCTestCase {
         let rule = app.shellElement("native.budget.cash.rule")
         reveal(rule, above: save, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout)); rule.tap()
-        app.buttons["Refill target"].firstMatch.tap()
+        app.buttons["Fill up to the target"].firstMatch.tap()
         let target = app.textFields["native.budget.cash.rule.target"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
         reveal(target, above: save, in: app)

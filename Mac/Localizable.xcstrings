@@ -31,6 +31,16 @@
         }
       }
     },
+    "Bought, no record yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куплено, записи пока нет"
+          }
+        }
+      }
+    },
     "Currency and rates": {
       "localizations": {
         "ru": {
