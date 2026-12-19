@@ -45,3 +45,16 @@ When the default earning basis is available, the month review story SHALL have o
 
 - **WHEN** Hide amounts turns on while the month review shows the cost time and reflection question
 - **THEN** the hidden story state removes both from the screen, layout and VoiceOver
+
+### Requirement: Month review amounts and offers
+
+Each amount of the month review story SHALL show "≈" when the same amount is an estimate on the other pages: a converted or a rounded value. Analytics SHALL offer the story of the previous month only when that month has records.
+
+#### Scenario: Converted spending in the story
+- **WHEN** the spent amount of the month includes a converted record
+- **THEN** the story sentence, the Spent row and the busiest week show the amount with "≈"
+
+#### Scenario: Previous month with no records
+- **WHEN** the previous month has no records
+- **THEN** Analytics shows the story of the current month only
+

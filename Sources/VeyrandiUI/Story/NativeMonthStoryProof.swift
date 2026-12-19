@@ -53,7 +53,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 track("Income", drawingRatio(values.income, of: whole))
-                track("Spending", drawingRatio(values.spending, of: whole))
+                track("Spent", drawingRatio(values.spending, of: whole))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text.shell("Income and spending"))
@@ -68,7 +68,7 @@
                 time?.spoken.spending ?? OverviewPresentation.money(story.spending).map { localizer.money($0) } ?? ""
             let bundle = Bundle.veyrandiUI
             let incomeTitle = String(localized: "Income", bundle: bundle, locale: locale)
-            let spendingTitle = String(localized: "Spending", bundle: bundle, locale: locale)
+            let spendingTitle = String(localized: "Spent", bundle: bundle, locale: locale)
             return "\(incomeTitle) \(income), \(spendingTitle) \(spending)"
         }
 

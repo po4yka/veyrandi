@@ -226,6 +226,7 @@
 
         private func detail(_ report: NativePlacesReport) -> Text {
             let period = OverviewPresentation.period(report.covered, locale: locale)
+            if report.places.isEmpty { return Text.shell("\(period) · No records with a place") }
             guard !hidden, let money = OverviewPresentation.money(report.total) else {
                 return Text.shell("\(period) · \(report.places.count) places")
             }

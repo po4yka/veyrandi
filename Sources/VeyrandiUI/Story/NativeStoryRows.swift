@@ -6,14 +6,25 @@
 
     struct NativeStoryRows: View {
         let today: FinancialDate?
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
             if let today {
                 let current = NativeStoryMonth(containing: today)
-                if let previous = current.previousIfAvailable {
+                if let previous = current.previousIfAvailable, hasRecords(in: previous) {
                     row(previous, key: "story", identifier: "last")
                 }
                 row(current, key: "storySoFar", identifier: "current")
+            }
+        }
+
+        private func hasRecords(in month: NativeStoryMonth) -> Bool {
+            do {
+                let period = try month.period
+                return ledger.book?.events.contains { period.contains($0.dates.financialDate) } == true
+            } catch {
+                NativeFailureLog.record("story month records", error)
+                return false
             }
         }
 

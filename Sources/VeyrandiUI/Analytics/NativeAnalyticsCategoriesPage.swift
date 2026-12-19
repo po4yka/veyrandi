@@ -127,7 +127,7 @@
                     money: OverviewPresentation.money(report.expense), size: .row, estimated: report.estimate.expense,
                     time: time)
             } label: {
-                Text.shell("Expense")
+                Text.shell("Spent")
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.analytics.categories.lifeTotal")
