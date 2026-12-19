@@ -40,7 +40,7 @@ struct NativeBudgetTimeTests {
                 limit: amount("1200"), currency: .eur, days: spent.days, parts: spent.parts, basis: try march(20),
                 in: time))
         #expect(NativeLifeTimeValue.shown(budget.limit)?.unit == .days)
-        #expect(try hours(budget.limit) == ExactDecimal("2.5"))
+        #expect(try hours(budget.limit) == ExactDecimal("7.5"))
         #expect(try hours(budget.spent) == ExactDecimal("24"))
         #expect(try hours(budget.left) == ExactDecimal("36"))
     }
@@ -54,7 +54,7 @@ struct NativeBudgetTimeTests {
             NativeBudgetTime(
                 limit: amount("1200"), currency: .eur, days: spent.days, parts: spent.parts, basis: try march(20),
                 in: time))
-        #expect(try hours(budget.limit) == ExactDecimal("2.5"))
+        #expect(try hours(budget.limit) == ExactDecimal("7.5"))
         #expect(try hours(budget.spent) == ExactDecimal("30"))
         #expect(try hours(budget.left) == ExactDecimal("30"))
         let half = ExactRational(try ExactDecimal("0.5"))

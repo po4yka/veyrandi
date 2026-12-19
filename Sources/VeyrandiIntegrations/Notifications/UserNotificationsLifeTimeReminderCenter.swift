@@ -120,7 +120,7 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
         switch total.unit {
         case .minutes: return russian ? "\(number) мин" : "\(number) min"
         case .hours: return russian ? "\(number) ч" : "\(number) h"
-        case .days: return russian ? "\(number) дн." : "\(number) d"
+        case .days: return russian ? "\(number)\u{00A0}раб.\u{00A0}дн." : "\(number) wd"
         }
     }
 

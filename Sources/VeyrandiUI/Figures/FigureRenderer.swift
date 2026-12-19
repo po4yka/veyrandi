@@ -231,7 +231,7 @@ struct NativeChartTimeAxis: Hashable {
         switch unit {
         case .minutes: hours * 60
         case .hours: hours
-        case .days: hours / 24
+        case .days: hours / 8
         }
     }
 
@@ -247,7 +247,7 @@ struct NativeChartTimeAxis: Hashable {
         switch unit {
         case .minutes: return text("Minutes")
         case .hours: return text("Hours")
-        case .days: return text("Days")
+        case .days: return text("Work days")
         }
     }
 
@@ -268,19 +268,19 @@ extension Localizer {
         switch unit {
         case .minutes: return self("\(number) min")
         case .hours: return self("\(number) h")
-        case .days: return self("\(number) d")
+        case .days: return self("\(number) wd")
         }
     }
 
     fileprivate func long(_ value: NativeLifeTimeValue, signed: Bool = false) -> String {
         counted(
             value, signed: signed, fraction: { self("life.hours.fraction \($0)") },
-            days: { self("life.days.fraction \($0)") },
+            days: { self("life.workDays.fraction \($0)") },
             whole: { count in
                 switch value.unit {
                 case .minutes: self("\(count) minutes")
                 case .hours: self("\(count) hours")
-                case .days: self("\(count) days")
+                case .days: self("\(count) work days")
                 }
             })
     }
@@ -288,24 +288,24 @@ extension Localizer {
     fileprivate func limit(_ value: NativeLifeTimeValue) -> String {
         counted(
             value, fraction: { self("life.limit.hours.fraction \($0)") },
-            days: { self("life.limit.days.fraction \($0)") },
+            days: { self("life.limit.workDays.fraction \($0)") },
             whole: { count in
                 switch value.unit {
                 case .minutes: self("life.limit.minutes \(count)")
                 case .hours: self("life.limit.hours \(count)")
-                case .days: self("life.limit.days \(count)")
+                case .days: self("life.limit.workDays \(count)")
                 }
             })
     }
 
     fileprivate func ofYourLife(_ value: NativeLifeTimeValue) -> String {
         counted(
-            value, fraction: { self("\($0) hours of your life") }, days: { self("\($0) days of your life") },
+            value, fraction: { self("\($0) hours of your life") }, days: { self("\($0) work days of your life") },
             whole: { count in
                 switch value.unit {
                 case .minutes: self("\(count) minutes of your life")
                 case .hours: self("\(count) hours of your life")
-                case .days: self("\(count) days of your life")
+                case .days: self("\(count) work days of your life")
                 }
             })
     }

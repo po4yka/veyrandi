@@ -26,9 +26,11 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
             number = rounded
         } else {
             unit = .days
-            number = try LifeTimeEngine.days(hours).quantized(using: DecimalQuantization(scale: 1)).value
+            number = try hours.divided(by: Self.workDay).quantized(using: DecimalQuantization(scale: 1)).value
         }
     }
+
+    public static let workDay = ExactRational(ExactDecimal(integer: 8))
 
     public static func shown(_ hours: ExactRational?) -> NativeLifeTimeValue? {
         guard let hours else { return nil }
@@ -39,7 +41,7 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
     }
 
     public var isMoreThanOneDay: Bool {
-        NativeLifeTime.difference(hours, ExactRational(ExactDecimal(integer: 24)))?.isPositive ?? false
+        NativeLifeTime.difference(hours, Self.workDay)?.isPositive ?? false
     }
 }
 

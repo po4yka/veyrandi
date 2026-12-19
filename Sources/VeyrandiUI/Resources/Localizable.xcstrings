@@ -1,6 +1,165 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ wd" : {
+      "comment" : "A short life-time value in work days of 8 hours, for example: 21.3 wd.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wd"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ раб. дн."
+          }
+        }
+      }
+    },
+    "%@ work days of your life" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ work days of your life"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня вашей жизни"
+          }
+        }
+      }
+    },
+    "%lld work days" : {
+      "comment" : "A whole number of work days of 8 hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld work days of your life" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work day of your life"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld work days of your life"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день вашей жизни"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня вашей жизни"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней вашей жизни"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня вашей жизни"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "8 hours of work are one work day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 hours of work are one work day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 часов работы — один рабочий день."
+          }
+        }
+      }
+    },
     "A question is already in progress. Wait for its answer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -165,6 +324,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите «На счёт», чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы можно показывать как рабочее время, которое вы за них отдали. Укажите, сколько вы получаете за час после налогов."
           }
         }
       }
@@ -661,6 +837,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте суммы, чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Rate from" : {
+      "comment" : "A picker: take the hourly rate from a job or enter it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка"
           }
         }
       }
@@ -2363,6 +2557,24 @@
         }
       }
     },
+    "Work days" : {
+      "comment" : "The unit name of a chart axis in life time. A work day is 8 hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие дни"
+          }
+        }
+      }
+    },
     "Your records changed after the review. Review the question again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2393,6 +2605,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть ваши записи. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "life.limit.workDays %lld" : {
+      "comment" : "A time limit in work days before the word limit in the budget sentence, for example: of your 3-work-day limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld‑work‑day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld‑work‑day"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочий день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочих дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рабочего дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "life.limit.workDays.fraction %@" : {
+      "comment" : "A fractional time limit in work days before the word limit in the budget sentence, for example: of your 2.5-work-day limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@‑work‑day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня"
+          }
+        }
+      }
+    },
+    "life.workDays.fraction %@" : {
+      "comment" : "A fractional number of work days of 8 hours, for example: 21.3 work days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ work days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочего дня"
           }
         }
       }

@@ -15,7 +15,7 @@ Let a person who opts in see the day count and the work time of the current mont
 
 ### Requirement: Opt-in widget and reminder
 
-Each enabled widget or reminder SHALL show the available counter and period work-time total. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. Each output SHALL follow its own setting when the person hides or restores the day count in Personal facts. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
+Each enabled widget or reminder SHALL show the available counter and period work-time total. The work-time total SHALL use the units of the app: minutes, hours, or work days of 8 hours, with the short forms "wd" and "раб. дн." for work days. Each SHALL have a separate opt-in, off by default, that explains these values can appear on a lock screen or paired device. Each output SHALL follow its own setting when the person hides or restores the day count in Personal facts. The widget SHALL mark them privacy sensitive. The app SHALL schedule the reminder locally and send no life-time data to a server.
 
 #### Scenario: Enable only the widget
 

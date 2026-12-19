@@ -27,7 +27,7 @@ struct LocalizerLifeTimeTextTests {
         "The short English time names minutes, hours and days, keeps a minus and signs a gain only when asked",
         arguments: [
             ("0.75", false, "45 min"), ("-0.5", false, "\u{2212}30 min"), ("1.5", false, "1.5 h"),
-            ("5", false, "5 h"), ("72", false, "3 d"), ("60", true, "+2.5 d"), ("-1.5", true, "\u{2212}1.5 h"),
+            ("5", false, "5 h"), ("72", false, "9 wd"), ("60", true, "+7.5 wd"), ("-1.5", true, "\u{2212}1.5 h"),
             ("0", true, "0 h"), ("0.75", true, "+45 min"),
         ])
     func shortEnglish(hours: String, signed: Bool, expected: String) throws {
@@ -38,7 +38,7 @@ struct LocalizerLifeTimeTextTests {
         "The short Russian time joins the unit with the abbreviations of the catalog and a decimal comma",
         arguments: [
             ("0.75", false, "45\u{00A0}мин"), ("-0.5", false, "\u{2212}30\u{00A0}мин"), ("1.5", false, "1,5 ч"),
-            ("72", false, "3\u{00A0}дн."), ("60", true, "+2,5\u{00A0}дн."), ("0", true, "0 ч"),
+            ("72", false, "9\u{00A0}раб.\u{00A0}дн."), ("60", true, "+7,5\u{00A0}раб.\u{00A0}дн."), ("0", true, "0 ч"),
         ])
     func shortRussian(hours: String, signed: Bool, expected: String) throws {
         #expect(try time(hours, signed ? .change : .level, in: russian).shown == expected)
@@ -48,8 +48,9 @@ struct LocalizerLifeTimeTextTests {
         "The long English time uses the plural of a whole count and the fraction form of a fraction",
         arguments: [
             ("0.0167", false, "1 minute"), ("0.75", false, "45 minutes"), ("1", false, "1 hour"),
-            ("5", false, "5 hours"), ("48", false, "2 days"), ("72", false, "3 days"), ("1.5", false, "1.5 hours"),
-            ("60", false, "2.5 days"), ("-60", false, "\u{2212}2.5 days"), ("60", true, "+2.5 days"),
+            ("5", false, "5 hours"), ("48", false, "6 work days"), ("72", false, "9 work days"),
+            ("1.5", false, "1.5 hours"),
+            ("60", false, "7.5 work days"), ("-60", false, "\u{2212}7.5 work days"), ("60", true, "+7.5 work days"),
             ("-0.5", true, "\u{2212}30 minutes"), ("0", true, "0 hours"), ("-1.5", false, "\u{2212}1.5 hours"),
             ("5", true, "+5 hours"),
         ])
@@ -63,9 +64,9 @@ struct LocalizerLifeTimeTextTests {
         arguments: [
             ("0.0167", false, "1\u{00A0}минута"), ("0.0334", false, "2\u{00A0}минуты"),
             ("0.75", false, "45\u{00A0}минут"), ("1", false, "1\u{00A0}час"), ("3", false, "3\u{00A0}часа"),
-            ("5", false, "5\u{00A0}часов"), ("72", false, "3 дня"), ("120", false, "5 дней"),
-            ("1.5", false, "1,5\u{00A0}часа"), ("60", false, "2,5\u{00A0}дня"),
-            ("-60", true, "\u{2212}2,5\u{00A0}дня"), ("60", true, "+2,5\u{00A0}дня"),
+            ("5", false, "5\u{00A0}часов"), ("176", false, "22 рабочих дня"), ("120", false, "15 рабочих дней"),
+            ("1.5", false, "1,5\u{00A0}часа"), ("60", false, "7,5\u{00A0}рабочего дня"),
+            ("-60", true, "\u{2212}7,5\u{00A0}рабочего дня"), ("60", true, "+7,5\u{00A0}рабочего дня"),
         ])
     func longRussian(hours: String, signed: Bool, expected: String) throws {
         let value = try time(hours, signed ? .change : .level, in: russian)
@@ -75,8 +76,10 @@ struct LocalizerLifeTimeTextTests {
     @Test(
         "The English limit is a whole phrase for a count of minutes, hours or days, whole or fractional",
         arguments: [
-            ("0.5", "30\u{2011}minute"), ("20", "20\u{2011}hour"), ("1.5", "1.5\u{2011}hour"), ("72", "3\u{2011}day"),
-            ("60", "2.5\u{2011}day"), ("-20", "\u{2212}20\u{2011}hour"), ("-60", "\u{2212}2.5\u{2011}day"),
+            ("0.5", "30\u{2011}minute"), ("20", "20\u{2011}hour"), ("1.5", "1.5\u{2011}hour"),
+            ("72", "9\u{2011}work\u{2011}day"),
+            ("60", "7.5\u{2011}work\u{2011}day"), ("-20", "\u{2212}20\u{2011}hour"),
+            ("-60", "\u{2212}7.5\u{2011}work\u{2011}day"),
             ("-0.5", "\u{2212}30\u{2011}minute"),
         ])
     func limitEnglish(hours: String, expected: String) throws {
@@ -87,7 +90,8 @@ struct LocalizerLifeTimeTextTests {
         "The Russian limit declines the unit by the count",
         arguments: [
             ("0.0167", "1 минута"), ("0.5", "30 минут"), ("1", "1 час"), ("20", "20 часов"), ("1.5", "1,5 часа"),
-            ("72", "3 дня"), ("120", "5 дней"), ("60", "2,5 дня"), ("-20", "\u{2212}20 часов"),
+            ("176", "22 рабочих дня"), ("120", "15 рабочих дней"), ("60", "7,5 рабочего дня"),
+            ("-20", "\u{2212}20 часов"),
         ])
     func limitRussian(hours: String, expected: String) throws {
         #expect(try time(hours, in: russian).limit.shown == expected)
@@ -99,8 +103,8 @@ struct LocalizerLifeTimeTextTests {
             ("0.75", NativeFigure.Meaning.income, "equivalent of +45 min", "equivalent of +45 minutes"),
             ("0.75", NativeFigure.Meaning.cost, "45 min", "45 minutes"),
             ("-30.5", NativeFigure.Meaning.cost, "30.5 h", "30.5 hours"),
-            ("60", NativeFigure.Meaning.change, "+2.5 d", "+2.5 days"),
-            ("-60", NativeFigure.Meaning.change, "\u{2212}2.5 d", "\u{2212}2.5 days"),
+            ("60", NativeFigure.Meaning.change, "+7.5 wd", "+7.5 work days"),
+            ("-60", NativeFigure.Meaning.change, "\u{2212}7.5 wd", "\u{2212}7.5 work days"),
             ("0.75", NativeFigure.Meaning.level, "45 min", "45 minutes"),
             ("-1.5", NativeFigure.Meaning.level, "\u{2212}1.5 h", "\u{2212}1.5 hours"),
         ])
@@ -115,8 +119,11 @@ struct LocalizerLifeTimeTextTests {
         arguments: [
             ("0.75", NativeFigure.Meaning.income, "эквивалент +45\u{00A0}мин", "эквивалент +45\u{00A0}минут"),
             ("-30.5", NativeFigure.Meaning.cost, "30,5 ч", "30,5\u{00A0}часа"),
-            ("-60", NativeFigure.Meaning.change, "\u{2212}2,5\u{00A0}дн.", "\u{2212}2,5\u{00A0}дня"),
-            ("72", NativeFigure.Meaning.level, "3\u{00A0}дн.", "3 дня"),
+            (
+                "-60", NativeFigure.Meaning.change, "\u{2212}7,5\u{00A0}раб.\u{00A0}дн.",
+                "\u{2212}7,5\u{00A0}рабочего дня"
+            ),
+            ("72", NativeFigure.Meaning.level, "9\u{00A0}раб.\u{00A0}дн.", "9 рабочих дней"),
         ])
     func figureRussian(hours: String, meaning: NativeFigure.Meaning, shown: String, spoken: String) throws {
         let figure = try time(hours, meaning, in: russian)
@@ -150,8 +157,8 @@ struct LocalizerLifeTimeTextTests {
         arguments: [
             ("0.0167", "1 minute of your life"), ("0.75", "45 minutes of your life"),
             ("1", "1 hour of your life"), ("5", "5 hours of your life"), ("1.5", "1.5 hours of your life"),
-            ("72", "3 days of your life"), ("60", "2.5 days of your life"),
-            ("-60", "\u{2212}2.5 days of your life"), ("-1", "\u{2212}1 hour of your life"),
+            ("72", "9 work days of your life"), ("60", "7.5 work days of your life"),
+            ("-60", "\u{2212}7.5 work days of your life"), ("-1", "\u{2212}1 hour of your life"),
         ])
     func lifeOfYoursEnglish(hours: String, expected: String) throws {
         #expect(try renderer(english).life(hours: ExactRational(ExactDecimal(hours))) == expected)
@@ -161,9 +168,9 @@ struct LocalizerLifeTimeTextTests {
         "The Russian cost detail declines whole counts of minutes, hours and days",
         arguments: [
             ("0.0167", "1\u{00A0}минута вашей жизни"), ("0.75", "45\u{00A0}минут вашей жизни"),
-            ("5", "5\u{00A0}часов вашей жизни"), ("72", "3\u{00A0}дня вашей жизни"),
-            ("120", "5\u{00A0}дней вашей жизни"), ("1.5", "1,5\u{00A0}часа вашей жизни"),
-            ("-60", "\u{2212}2,5\u{00A0}дня вашей жизни"),
+            ("5", "5\u{00A0}часов вашей жизни"), ("176", "22\u{00A0}рабочих дня вашей жизни"),
+            ("120", "15\u{00A0}рабочих дней вашей жизни"), ("1.5", "1,5\u{00A0}часа вашей жизни"),
+            ("-60", "\u{2212}7,5\u{00A0}рабочего дня вашей жизни"),
         ])
     func lifeOfYoursRussian(hours: String, expected: String) throws {
         #expect(try renderer(russian).life(hours: ExactRational(ExactDecimal(hours))) == expected)
