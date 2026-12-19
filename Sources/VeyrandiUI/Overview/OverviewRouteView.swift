@@ -52,7 +52,7 @@
                 calculated { records(OverviewRouteResolution.period(in: $0), title: "Operations") }
             case let .flowRecords(kind):
                 calculated {
-                    records(OverviewRouteResolution.flow(kind, in: $0), title: kind == .income ? "Income" : "Expense")
+                    records(OverviewRouteResolution.flow(kind, in: $0), title: kind == .income ? "Income" : "Spent")
                 }
             case let .categoryRecords(selector):
                 calculated {
@@ -65,6 +65,14 @@
             case let .positions(liabilities):
                 calculated { NativeOverviewPositions(snapshot: $0, liabilities: liabilities) }
             case .unavailableValues: calculated { NativeOverviewUnavailableValues(snapshot: $0) }
+            case .monthChange:
+                calculated { snapshot in
+                    if let month = snapshot.month {
+                        NativeOverviewMonthChangePage(snapshot: snapshot, month: month)
+                    } else {
+                        NativeOverviewRouteUnavailable()
+                    }
+                }
             }
         }
 

@@ -55,7 +55,7 @@ enum ShellRouteFixtures {
             .categoryRecords(.init(categoryID: entity, isOther: false, scope: .month)),
             .categoryRecords(.init(categoryID: nil, isOther: true, scope: .week)),
             .categories(.month), .categories(.week), .upcoming, .capitalHistory, .capitalSnapshot(day),
-            .positions(liabilities: false), .positions(liabilities: true), .unavailableValues, .trips,
+            .positions(liabilities: false), .positions(liabilities: true), .unavailableValues, .monthChange, .trips,
             .trip(tripID: entity), .workInsight, .emptyOwner(.goals),
         ]
     }

@@ -1,0 +1,122 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+struct NativeOverviewMonthChangeTests {
+    private func snapshot(
+        _ fixture: OverviewProjectionFixture, read: FinancialEngineRead, period: FinancialDateRange? = nil
+    ) throws -> NativeOverviewSnapshot {
+        let query = try NativeOverviewQuery(
+            period: period ?? fixture.period, today: fixture.today, reportingCurrency: .eur,
+            valuationInstant: fixture.instant, timeZone: .gmt)
+        return try NativeOverviewProjection.calculate(read: read, query: query)
+    }
+
+    @Test func monthComparesTheSameDaysOfThePreviousMonth() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.period.start == (try FinancialDate(year: 2026, month: 9, day: 1)))
+        #expect(month.period.end == fixture.today)
+        #expect(month.comparisonPeriod.start == (try FinancialDate(year: 2026, month: 8, day: 1)))
+        #expect(month.comparisonPeriod.end == (try FinancialDate(year: 2026, month: 8, day: 24)))
+        #expect(month.total?.value == ExactRational(try ExactDecimal("30")))
+        #expect(month.previousTotal?.value == ExactRational(try ExactDecimal("20")))
+        #expect(month.change?.value == ExactRational(try ExactDecimal("10")))
+        #expect(!month.closed)
+        #expect(month.missingRates.isEmpty)
+        #expect(month.categories.map(\.name) == ["Category 1", "Category 0"])
+        #expect(month.categories.first?.change.value == ExactRational(try ExactDecimal("30")))
+        #expect(month.categories.last?.change.value == ExactRational(try ExactDecimal("-20")))
+    }
+
+    @Test func spendingAfterTheSameDayOfThePreviousMonthIsNotCompared() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 25))
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.previousTotal == nil)
+        #expect(month.change == nil)
+        #expect(!month.hasPreviousSpending)
+        #expect(month.categories.isEmpty)
+    }
+
+    @Test func aClosedMonthComparesWholeMonths() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(
+            expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 7, day: 31))
+        let august = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 8, day: 1), end: FinancialDate(year: 2026, month: 8, day: 31))
+        let month = try #require(try snapshot(fixture, read: read, period: august).month)
+        #expect(month.closed)
+        #expect(month.period == august)
+        #expect(month.comparisonPeriod.end == (try FinancialDate(year: 2026, month: 7, day: 31)))
+        #expect(month.previousTotal?.value == ExactRational(try ExactDecimal("20")))
+        #expect(month.total?.value == ExactRational.zero)
+    }
+
+    @Test func aFutureMonthHasNoComparison() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20"])
+        let october = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 10, day: 1), end: FinancialDate(year: 2026, month: 10, day: 31))
+        #expect(try snapshot(fixture, read: read, period: october).month == nil)
+    }
+
+    @Test func leftOffersABudgetOnlyInTheCurrentMonthOfABookWithNoBudget() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20"])
+        #expect(try snapshot(fixture, read: read).left == .noBudget)
+        let august = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 8, day: 1), end: FinancialDate(year: 2026, month: 8, day: 31))
+        #expect(try snapshot(fixture, read: read, period: august).left == nil)
+    }
+
+    private func adding(
+        usd purpose: ComponentPurpose, on date: FinancialDate, to base: FinancialEngineRead,
+        _ fixture: OverviewProjectionFixture
+    ) throws -> FinancialEngineRead {
+        let account = try Account(metadata: fixture.metadata, name: "Card", type: .bank)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: account.id), currency: .usd)
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: purpose, amount: Money("12", currency: .usd))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: unit,
+            amount: purpose == .expense ? component.amount.negated() : component.amount)
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: fixture.instant),
+            content: .init(components: [component], movements: [movement]))
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("100", currency: .usd),
+            date: FinancialDate(year: 2026, month: 8, day: 1))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: base.ledger.accounts + [account], units: base.ledger.units + [unit],
+            openings: base.ledger.openings + [opening], events: base.ledger.events + [event],
+            catalog: base.ledger.catalog)
+        return try fixture.read(book: book)
+    }
+
+    @Test func aRecordWithNoRateMakesTheComparisonIncomplete() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try adding(
+            usd: .expense, on: FinancialDate(year: 2026, month: 8, day: 10), to: fixture.read(expenses: ["30"]),
+            fixture)
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.isIncomplete)
+        #expect(month.missingRates == [.usd])
+        #expect(month.change == nil)
+        #expect(month.categories.isEmpty)
+    }
+
+    @Test func anIncomeWithNoRateMakesTheComparisonIncomplete() throws {
+        let fixture = try OverviewProjectionFixture()
+        let base = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let read = try adding(usd: .income, on: FinancialDate(year: 2026, month: 9, day: 10), to: base, fixture)
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.isIncomplete)
+        #expect(month.missingRates == [.usd])
+        #expect(month.hasPreviousSpending)
+        #expect(month.change == nil)
+    }
+}

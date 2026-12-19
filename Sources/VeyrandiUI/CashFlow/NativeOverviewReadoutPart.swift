@@ -74,4 +74,20 @@
             return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
         }
     }
+
+    struct NativeOverviewScrubReserve: View {
+        let snapshot: NativeOverviewSnapshot
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                let categories = NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
+                if !categories.isEmpty { NativeOverviewDayLegend(categories: categories, times: nil) }
+                if snapshot.days.contains(where: { $0.income.value.isPositive }) {
+                    NativeOverviewReadoutPart(
+                        label: "Income", money: OverviewPresentation.money(snapshot.report.value?.totals.income),
+                        estimated: snapshot.incomeEstimated, positive: true)
+                }
+            }
+        }
+    }
 #endif

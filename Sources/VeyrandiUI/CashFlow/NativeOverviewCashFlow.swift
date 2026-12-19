@@ -59,6 +59,7 @@
                     )
                     .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
+                if lead { NativeOverviewMonthAnswers(snapshot: snapshot) }
                 if simple {
                     NativeOverviewRecentRecords(snapshot: snapshot)
                 } else {
@@ -146,9 +147,7 @@
     }
 
     extension NativeOverviewCashFlow {
-        private var displayedDay: FinancialDate? {
-            preview ?? selected
-        }
+        private var displayedDay: FinancialDate? { preview ?? selected }
 
         private func selectionActions(_ day: FinancialDate) -> some View {
             let count = Text.shell("\(snapshot.days.first { $0.date == day }?.eventIDs.count ?? 0) records")
@@ -275,8 +274,9 @@
         @ViewBuilder private var readoutParts: some View {
             if !hidden {
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
-                    if !parts.isEmpty || day.income.value.isPositive {
-                        VStack(alignment: .leading, spacing: 6) {
+                    ZStack(alignment: .topLeading) {
+                        NativeOverviewScrubReserve(snapshot: snapshot).hidden().accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 8) {
                             if !parts.isEmpty {
                                 NativeOverviewDayLegend(
                                     categories: parts, times: day.time(dayFigures, parts: parts)?.parts)

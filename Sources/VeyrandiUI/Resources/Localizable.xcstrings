@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · No records with a place" : {
+      "comment" : "Analytics, Places row. The value is a date range.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · No records with a place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Нет записей с местом"
+          }
+        }
+      }
+    },
     "A question is already in progress. Wait for its answer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -80,6 +98,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматическая копия обновляет этот файл каждую ночь."
+          }
+        }
+      }
+    },
+    "Change by category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change by category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение по категориям"
           }
         }
       }
@@ -165,6 +200,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите «На счёт», чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Compared with last month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compared with last month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнение с прошлым месяцем"
           }
         }
       }
@@ -339,6 +391,60 @@
         }
       }
     },
+    "Largest change: %@ %@" : {
+      "comment" : "Overview month comparison. The first value is a category name, the second is a signed amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest change: %@ %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Главное изменение: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Left in the budget: %@" : {
+      "comment" : "Overview. The value is the name of a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left in the budget: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось в бюджете: %@"
+          }
+        }
+      }
+    },
+    "Left this month" : {
+      "comment" : "Overview, with no budget. The place of the amount that is left offers to set a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось в этом месяце"
+          }
+        }
+      }
+    },
     "Money set aside" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -420,6 +526,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет суммы: %@"
+          }
+        }
+      }
+    },
+    "No budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет бюджета"
+          }
+        }
+      }
+    },
+    "No expenses in %@ to compare." : {
+      "comment" : "Overview month comparison. The value is a date range of the previous month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses in %@ to compare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За %@ нет расходов для сравнения."
           }
         }
       }
@@ -597,6 +738,24 @@
         }
       }
     },
+    "Over in the budget: %@" : {
+      "comment" : "Overview. The value is the name of a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over in the budget: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход в бюджете: %@"
+          }
+        }
+      }
+    },
     "Planned income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -661,6 +820,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте суммы, чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Progress is unknown: a price or a rate is missing." : {
+      "comment" : "Overview goal tile when a price or a currency rate is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress is unknown: a price or a rate is missing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогресс неизвестен: нет цены или курса."
           }
         }
       }
@@ -869,6 +1046,77 @@
         }
       }
     },
+    "Spent %@ less than in %@." : {
+      "comment" : "Overview month comparison. The first value is an amount, the second is a date range of the previous month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent %@ less than in %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено на %1$@ меньше, чем за %2$@"
+          }
+        }
+      }
+    },
+    "Spent %@ more than in %@." : {
+      "comment" : "Overview month comparison. The first value is an amount, the second is a date range of the previous month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent %@ more than in %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено на %1$@ больше, чем за %2$@"
+          }
+        }
+      }
+    },
+    "Spent on the same days of each month, by financial date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent on the same days of each month, by financial date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено за одни и те же дни каждого месяца, по финансовой дате."
+          }
+        }
+      }
+    },
+    "Spent the same as in %@." : {
+      "comment" : "Overview month comparison. The value is a date range of the previous month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent the same as in %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено столько же, сколько за %@"
+          }
+        }
+      }
+    },
     "The answer did not match your records, so it is not shown. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -899,6 +1147,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В ответе была сумма, которой нет в ваших записях, поэтому он не показан. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The comparison with %@ is incomplete." : {
+      "comment" : "Overview month comparison when some records cannot be counted. The argument is a date interval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The comparison with %@ is incomplete."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнение с %@ неполное."
+          }
+        }
+      }
+    },
+    "The comparison with %@ is incomplete: no rate for %@." : {
+      "comment" : "Overview month comparison. The first value is a date range of the previous month, the second is a list of currency codes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The comparison with %@ is incomplete: no rate for %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнение с %1$@ неполное: нет курса для %2$@."
           }
         }
       }
@@ -1066,6 +1350,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включите автоматическую копию, чтобы этот файл обновлялся каждую ночь."
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "comment" : "Overview. The value is the last day of a budget period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
           }
         }
       }

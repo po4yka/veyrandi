@@ -7,6 +7,8 @@ paths:
   - Sources/VeyrandiApplication/Automation/NativeAutomationCatalog.swift
   - Sources/VeyrandiApplication/Statistics
   - Sources/VeyrandiIntegrations/Statistics
+  - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
+  - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
 ---
 # service-models Specification
 
@@ -989,7 +991,43 @@ not a sample fact.
 
 #### Scenario: Empty selected period
 - **WHEN** a past month has no records
-- **THEN** weekly blocks show empty results while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
+- **THEN** Overview shows no weekly blocks while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
+
+#### Scenario: Closed month
+- **WHEN** the selected month ended before today
+- **THEN** Overview shows no Week and no Top spending tile in any arrangement, because the last week of a closed month can be one day
+
+#### Scenario: Cash flow totals open their records
+- **WHEN** the person opens Income or Spent on the Cash flow page of Overview
+- **THEN** the page shows the income records or the expense and refund records of the selected period
+
+### Requirement: Overview answers how much is left and how the month differs
+
+The Cash flow lead of Overview SHALL show, below its hero, the change of Spent from the previous month and, in the current month, the amount Left of the first active expense-limit budget. The comparison SHALL use equal days: the selected month from its first day to today, or to its last day when it ended, against the same count of first days of the previous month, cut at the end of that month. The comparison SHALL name the category with the largest change. When an income, expense, or refund of either period cannot be counted, the comparison SHALL say that it is incomplete, name each currency with no rate, and show no amount. With no budget, the place of Left SHALL offer Set a budget with no amount; in a space that the person cannot change, it SHALL say No budget. With an active budget that is not an expense limit, Overview SHALL show no Left. Hidden amounts SHALL remove the comparison, and the Left row SHALL then show only the budget name, with no Left or Over word.
+
+#### Scenario: Equal days of two months
+- **WHEN** today is 24 September, the person spent 30 on 24 September and 20 on 24 August
+- **THEN** Overview says that 10 more was spent than in 1 to 24 August, and the largest change is the category of the 30
+
+#### Scenario: Spending after the same day is not compared
+- **WHEN** today is 24 September and the only earlier expense is on 25 August
+- **THEN** Overview says that 1 to 24 August has no expenses to compare
+
+#### Scenario: Missing rate
+- **WHEN** an income, an expense, or a refund of the selected or of the previous period has a currency with no rate
+- **THEN** the comparison says that it is incomplete, names that currency, and shows no change amount
+
+#### Scenario: No budget
+- **WHEN** the selected month contains today and the book has no active budget
+- **THEN** Overview offers Set a budget in the place of Left, and a past or a future month shows no Left
+
+#### Scenario: Budget left
+- **WHEN** the first active expense-limit budget has a current period
+- **THEN** Overview shows its name with Left or Over, the amount, the last day of the period, and a route to the budget
+
+#### Scenario: Comparison detail
+- **WHEN** the person opens the comparison line
+- **THEN** Overview pushes the comparison route, which shows both totals for the same days and the change of each category, and each category row opens its records for the selected month
 
 ### Requirement: Durable native Overview content
 
