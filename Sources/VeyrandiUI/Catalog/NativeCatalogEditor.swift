@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
     import VeyrandiPresentation
 
@@ -68,21 +69,18 @@
             .task {
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
                 if route.isCategory, input.color == nil { input.color = source?.ledger.catalog.nextCategoryColor }
+                if route.kind == .template, input.template.currency == nil, let book = source?.ledger,
+                    let unit = NativeEntryStartAccount.unit(in: book)
+                {
+                    input.template.selectCurrency(unit.currency)
+                }
                 if initial == nil { initial = input }
             }
             .onChange(of: hidden) { focused = nil }
         }
 
         @ViewBuilder private var formContent: some View {
-            if submission?.saved == true {
-                Text.shell("Saved").accessibilityIdentifier("native.catalog.saved")
-                Button {
-                    dismiss()
-                } label: {
-                    Text.shell("Done")
-                }
-                .accessibilityIdentifier("native.catalog.done")
-            } else if hidden {
+            if hidden {
                 Text.shell("Show details to edit this item.")
                 Button {
                     shell.setAmountsHidden(false)
@@ -165,17 +163,17 @@
 
         private var reviewButton: some View {
             Button {
-                Task { await prepare() }
+                Task { await save() }
             } label: {
-                Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                Text.shell("Save").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()
             .disabled(
                 input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
-                    || templateHint != nil
+                    || templateHint != nil || submission?.isSubmitting == true
             )
-            .accessibilityIdentifier("native.catalog.review")
+            .accessibilityIdentifier("native.catalog.save")
         }
 
         private var categoryFields: some View {
@@ -240,7 +238,7 @@
             }
         }
 
-        private func prepare() async {
+        private func save() async {
             focused = nil
             guard let source, let submission else { return }
             do {
@@ -248,7 +246,11 @@
                 let command = try input.command(
                     route: route, source: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
                 invalid = false
-                _ = await submission.prepare(command, source: source, at: instant)
+                guard await submission.prepare(command, source: source, at: instant), submission.isRetained else {
+                    return
+                }
+                await submission.submit(at: ledger.now())
+                if submission.saved { dismiss() }
             } catch { invalid = true }
         }
     }

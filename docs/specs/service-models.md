@@ -1477,17 +1477,27 @@ open a fresh example. Personal stores and the personal choice MUST NOT change.
 
 ### Requirement: Category chip order in the entry form
 
-The category chip field of an Expense or Income form SHALL show six active categories that the record type permits, then All. The chips SHALL be in order of the number of records of the space, dated in the last 90 days, that use each category, with the most used first. Categories with an equal count SHALL be in order of their names. The app SHALL compute the order from the records and SHALL store no order.
+The category chip field of an Expense or Income form SHALL show six active categories that the record type permits, then All. The six SHALL be the categories with the most records of the space, dated in the last 90 days; with an equal count, the category whose name comes first SHALL be chosen. The chips SHALL be in order of their names, so that a save moves no chip that stays in the six. The app SHALL compute the chips from the records and SHALL store no order.
 
-#### Scenario: Most used first
+#### Scenario: Most used, in order of the names
 
 - **WHEN** in the last 90 days the space has 9 expense records in Groceries, 4 in Transport, and 1 in Health, and the person opens an Expense form
-- **THEN** the first three chips are Groceries, Transport, and Health, in that order
+- **THEN** the first three chips are Groceries, Health, and Transport, in that order
+
+#### Scenario: A save moves no chip
+
+- **WHEN** Groceries has 3 records and Eating out has 2, and the person saves two more records in Eating out
+- **THEN** the chips stay Eating out, then Groceries
+
+#### Scenario: A seventh category
+
+- **WHEN** seven categories have records in the period
+- **THEN** the category with the fewest records is not a chip; with an equal count, the one whose name comes last is not a chip
 
 #### Scenario: Record before the period
 
-- **WHEN** Rent has 30 records that are all older than 90 days, and Cafes has 2 records in the last 90 days
-- **THEN** Cafes comes before Rent
+- **WHEN** Rent has 30 records that are all older than 90 days, Cafes has 2 records in the last 90 days, and six other categories have 1 record each in the period
+- **THEN** Cafes is a chip and Rent is not
 
 #### Scenario: Period boundary
 

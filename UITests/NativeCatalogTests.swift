@@ -122,6 +122,7 @@ final class NativePayeeRuleTests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
         let selectedPayee = app.shellElement("native.entry.payee")
@@ -133,6 +134,8 @@ final class NativePayeeRuleTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Rule food"].exists)
         let use = app.buttons["native.entry.useRule"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         XCTAssertTrue(suggestion.waitForNonExistence(timeout: shellTimeout))
         let selectedCategory = app.shellElement("native.entry.category")
         showCoreControl(selectedCategory, in: app, searchUpward: true)
@@ -168,7 +171,7 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Focus remains")
         XCTAssertEqual(name.value as? String, "Focus remains")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
-        XCTAssertFalse(app.buttons["native.catalog.review"].exists)
+        XCTAssertFalse(app.buttons["native.catalog.save"].exists)
         app.buttons["native.catalog.cancel"].tap()
         let keep = app.buttons["Keep editing"].firstMatch
         XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout))
@@ -179,9 +182,8 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(done.exists && done.isHittable); done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["native.catalog.review"].exists)
+        XCTAssertTrue(app.buttons["native.catalog.save"].exists)
         XCTAssertEqual(name.value as? String, "Focus remains")
-        XCTAssertFalse(app.shellElement("native.catalog.saved").exists)
         captureCore(app, "Template input Done retains raw name AX5")
     }
 
@@ -205,6 +207,8 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
         let use = app.buttons["native.templates.use"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         let original = app.shellElement("native.entry.originalCurrency")
         showCoreControl(original, in: app)
         XCTAssertTrue((original.label + " " + (original.value as? String ?? "")).contains("EUR"))
@@ -263,6 +267,8 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
         let use = app.buttons["native.templates.use"]
         showCoreControl(use, in: app); use.tap()
+        let keypadDone = app.buttons["native.entry.inputDone"]
+        if keypadDone.waitForExistence(timeout: 3) { keypadDone.tap() }
         let input = app.textFields["native.entry.amount"]
         let selectedAccount = app.shellElement("native.entry.account")
         showCoreControl(selectedAccount, in: app, completeFrame: true)
@@ -272,7 +278,7 @@ final class NativeTemplateTests: XCTestCase {
             guard !input.exists else { break }
             form.swipeUp(velocity: .slow)
         }
-        showCoreControl(input, in: app)
+        showCoreControl(input, in: app, searchUpward: true)
         XCTAssertTrue(input.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(input.value as? String, rawAmount)
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
@@ -290,7 +296,7 @@ final class NativeTemplateTests: XCTestCase {
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.exists)
         XCTAssertTrue(done.exists && done.isHittable && header.contains(done.frame))
-        XCTAssertFalse(app.buttons["native.catalog.review"].exists)
+        XCTAssertFalse(app.buttons["native.catalog.save"].exists)
         let window = app.windows.firstMatch.frame
         func viewport() -> CGRect {
             CGRect(x: window.minX, y: header.maxY, width: window.width, height: keyboard.frame.minY - header.maxY)

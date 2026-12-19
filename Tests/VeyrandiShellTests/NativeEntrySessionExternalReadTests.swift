@@ -10,7 +10,8 @@ extension NativeEntrySessionTests {
         let source = try #require(entry.ledger.book?.units.first)
         let store = entry.ledger.entryDefaultsStore
         let current = try await store.read()
-        _ = try await store.save(.init(mode: .fullForm, revision: current.revision), expectedRevision: current.revision)
+        _ = try await store.save(
+            .init(dateMode: .lastUsed, revision: current.revision), expectedRevision: current.revision)
         #expect(await entry.discard())
         let editor = NativeEntrySession(ledger: entry.ledger, suggestedSource: source)
         await editor.loadDrafts()

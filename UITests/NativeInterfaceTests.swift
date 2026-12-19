@@ -8,6 +8,7 @@ final class NativeInterfaceTests: XCTestCase {
             ShellLaunch.english + ["-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
         app.shellElement("native.entry.account").tap()
@@ -71,7 +72,7 @@ final class NativeInterfaceTests: XCTestCase {
         unlock.tap()
         XCTAssertTrue(app.shellElement("shell.sheet.close").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.sheet.close").tap()
-        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
         showCoreControl(draft, in: app)

@@ -23,6 +23,7 @@
         @State private var planning = false
         @State private var planSaved = false
         @State private var moreDetails = false
+        @State var visibleCauses: Set<String> = []
         @State private var attachmentRemoval: NativeAttachmentRemoval?
         @Environment(\.nativeCurrencySession) var currencySession
         @Environment(\.nativeLifeSession) var life
@@ -39,6 +40,7 @@
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
+                        .modifier(tracking("native.entry.category.conflict"))
                     saveAsTemplate
                     NativeEntryStatusSections(entry: entry)
                 }
@@ -307,7 +309,7 @@
                 retrying: entry.outcomeUnresolved,
                 saveUnavailable: entry.busy
                     || (entry.draft?.prepared == nil && (parsedAmounts == nil || entry.categoryNeedsReview)),
-                done: { focusedField = nil }, save: save)
+                reason: saveReason, done: { focusedField = nil }, save: save)
         }
 
         private func save() {
@@ -353,4 +355,5 @@
         }
 
     }
+
 #endif

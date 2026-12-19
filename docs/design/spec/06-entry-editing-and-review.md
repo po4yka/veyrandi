@@ -106,7 +106,17 @@ replaces the Saved state with Done and Add another of 2026-10-04.
 - A save of more than one record closes its review in the same way. One Undo applies
   to all the records of that save.
 - A failed save keeps the form open with the typed input and the reason.
-- What shows the new record on a page that does not list it is open (section 15).
+- **Owner decision (2026-12-18):** the banner shows the saved record as a row:
+  its category, its day, its amount, and Undo. A tap on the row opens Transactions
+  at the day of the record. The row hides the name and the amount when the book
+  hides them. This covers a page that does not list the record and a filter that
+  hides it.
+- **Owner decision (2026-12-19):** on Transactions, where the saved record is
+  already in the list, the banner shows its short text and Undo, with no record row.
+  On each other screen the banner keeps the saved-record row.
+- **Owner decision (2026-12-19):** when Save is not available, a short line above
+  Save names the cause only when the field with the problem is out of view. When
+  that field is in view, it shows no second text.
 
 Cancel closes a clean form. A change, attachment, repeat or resumed draft needs a
 decision before dismissal. A category that does

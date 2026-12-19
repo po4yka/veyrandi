@@ -82,6 +82,10 @@ public final class NativeEntrySession {
             value.source = .init(spaceID: ledger.spaceID, id: suggestedSource.id)
         } else if case .available(let unit) = defaultSelection {
             value.source = .init(spaceID: ledger.spaceID, id: unit.id)
+        } else if defaultSelection == .unassigned, let book = ledger.book,
+            let unit = NativeEntryStartAccount.unit(in: book)
+        {
+            value.source = .init(spaceID: ledger.spaceID, id: unit.id)
         }
         if loaded, let book = ledger.book, let defaults {
             if followsDateMode { value.date = defaults.startDate(today: date, book: book) }

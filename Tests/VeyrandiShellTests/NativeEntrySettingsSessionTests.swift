@@ -9,10 +9,10 @@ struct NativeEntrySettingsSessionTests {
         let store = try EntrySettingsStore()
         let session = NativeEntrySettingsSession(store: store)
         await session.load()
-        let accepted = await session.applyMode(.amountFirst)
+        let accepted = await session.apply { try $0.with(dateMode: .today) }
         #expect(accepted)
-        #expect(session.value?.mode == .amountFirst)
-        #expect(try await store.read().mode == .amountFirst)
+        #expect(session.value?.dateMode == .today)
+        #expect(try await store.read().dateMode == .today)
     }
 
     @Test func failedWriteRetainsAcceptedPreference() async throws {
@@ -21,11 +21,11 @@ struct NativeEntrySettingsSessionTests {
         await session.load()
         await store.rejectWrites()
         let book = try LedgerBook(spaceID: SpaceID())
-        let accepted = await session.applyMode(.fullForm)
+        let accepted = await session.apply { try $0.with(dateMode: .lastUsed) }
         #expect(!accepted)
         #expect(session.failed)
-        #expect(session.value?.mode == .chooseMethod)
-        #expect(try await store.read().mode == .chooseMethod)
+        #expect(session.value?.dateMode == .today)
+        #expect(try await store.read().dateMode == .today)
         #expect(book.events.isEmpty)
     }
 
@@ -34,14 +34,14 @@ struct NativeEntrySettingsSessionTests {
         let session = NativeEntrySettingsSession(store: store)
         await session.load()
         await store.holdAndFailNextWrite()
-        let running = Task { await session.applyMode(.fullForm) }
+        let running = Task { await session.apply { try $0.with(dateMode: .lastUsed) } }
         for _ in 0..<10_000 where !(await store.holding) { await Task.yield() }
         #expect(await store.holding)
-        #expect(await session.applyMode(.amountFirst))
+        #expect(await session.apply { try $0.with(dateMode: .today) })
         await store.release()
         #expect(await running.value)
-        #expect(session.value?.mode == .amountFirst)
-        #expect(try await store.read().mode == .amountFirst)
+        #expect(session.value?.dateMode == .today)
+        #expect(try await store.read().dateMode == .today)
         #expect(await store.attempts == 2)
         #expect(!session.failed && !session.busy)
     }
@@ -51,7 +51,7 @@ struct NativeEntrySettingsSessionTests {
         let session = NativeEntrySettingsSession(store: store)
         await session.load()
         await store.holdAndFailNextWrite()
-        let running = Task { await session.applyMode(.fullForm) }
+        let running = Task { await session.apply { try $0.with(dateMode: .lastUsed) } }
         for _ in 0..<10_000 where !(await store.holding) { await Task.yield() }
         #expect(await store.holding)
         #expect(await session.apply { try $0.with(arithmetic: true) })
@@ -60,7 +60,7 @@ struct NativeEntrySettingsSessionTests {
         #expect(await running.value)
         let saved = try await store.read()
         #expect(saved.arithmetic && saved.keypad == .calculator)
-        #expect(saved.mode == .fullForm)
+        #expect(saved.dateMode == .lastUsed)
         #expect(await store.attempts == 2)
     }
 }

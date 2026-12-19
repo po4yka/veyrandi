@@ -65,7 +65,16 @@ extension XCTestCase {
         expectedAccountWords: [String] = []
     ) async {
         await finishCoreInput(in: app, rule: rule)
-        let review = app.buttons[rule ? "native.rules.review" : "native.catalog.review"]
+        guard rule else {
+            let save = app.buttons["native.catalog.save"]
+            let ready = await waitForNativeAction(save, in: app)
+            XCTAssertTrue(ready); guard ready else { return }
+            if let reviewCapture { captureCore(app, reviewCapture) }
+            save.tap()
+            XCTAssertTrue(app.textFields["native.catalog.name"].waitForNonExistence(timeout: shellTimeout))
+            return
+        }
+        let review = app.buttons["native.rules.review"]
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }
         review.tap()
@@ -90,10 +99,8 @@ extension XCTestCase {
         if rule { captureCore(app, "Rule review \(captureName)") }
         if let reviewCapture { captureCore(app, reviewCapture) }
         save.tap()
-        XCTAssertTrue(
-            app.shellElement(rule ? "native.rules.saved" : "native.catalog.saved").waitForExistence(
-                timeout: shellTimeout))
-        let done = app.buttons[rule ? "native.rules.done" : "native.catalog.done"]
+        XCTAssertTrue(app.shellElement("native.rules.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.rules.done"]
         showCoreControl(done, in: app); done.tap()
     }
 
@@ -252,7 +259,7 @@ extension XCTestCase {
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         let footers = [
-            "native.entry.save", "native.rules.review", "native.catalog.review", "native.budget.save",
+            "native.entry.save", "native.rules.review", "native.catalog.save", "native.budget.save",
             "native.goal.save",
         ]
         for identifier in footers
@@ -262,6 +269,9 @@ extension XCTestCase {
             {
                 bottom = min(bottom, footer.frame.minY)
             }
+        }
+        if let reason = tree.all(.staticText, "native.entry.saveReason").first, reason.frame.minY > top {
+            bottom = min(bottom, reason.frame.minY)
         }
         if let keyboard = tree.all(.keyboard).first { bottom = min(bottom, keyboard.frame.minY) }
         return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))

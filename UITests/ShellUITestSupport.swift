@@ -272,6 +272,13 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    func openEntryMethods() {
+        let methods = buttons["native.entry.method"]
+        guard methods.waitForExistence(timeout: 3) else { return }
+        methods.tap()
+        _ = buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout)
+    }
+
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
     }
@@ -524,6 +531,7 @@ extension XCTestCase {
         if identifier == "shell.toolbar.avatar", !close.waitForExistence(timeout: 2), command.exists {
             command.tap()
         }
+        if identifier == "shell.toolbar.add" { app.openEntryMethods() }
         let appeared = close.waitForExistence(timeout: shellTimeout)
         if !appeared {
             let facts = XCTAttachment(string: app.debugDescription)

@@ -2,7 +2,7 @@ import Foundation
 public import VeyrandiCore
 
 public enum NativeEntryMode: String, CaseIterable, Hashable, Sendable {
-    case chooseMethod, amountFirst, fullForm
+    case amountFirst, fullForm
 }
 
 public enum NativeEntryDateMode: String, CaseIterable, Hashable, Sendable { case today, lastUsed }
@@ -10,7 +10,6 @@ public enum NativeEntryKeypad: String, CaseIterable, Hashable, Sendable { case d
 public enum NativeEntryOptionalField: String, CaseIterable, Hashable, Sendable { case payee, tags, location, note }
 
 public struct NativeEntryDefaults: Hashable, Sendable {
-    public let mode: NativeEntryMode
     public let defaultUnits: [ScopedReference<AccountUnit>]
     public let defaultCategories: [ScopedReference<VeyrandiCore.Category>]
     public let dateMode: NativeEntryDateMode
@@ -20,7 +19,7 @@ public struct NativeEntryDefaults: Hashable, Sendable {
     public let revision: Revision
 
     public init(
-        mode: NativeEntryMode = .chooseMethod, defaultUnits: [ScopedReference<AccountUnit>] = [],
+        defaultUnits: [ScopedReference<AccountUnit>] = [],
         defaultCategories: [ScopedReference<VeyrandiCore.Category>] = [], dateMode: NativeEntryDateMode = .today,
         keypad: NativeEntryKeypad = .decimal, arithmetic: Bool = false,
         hiddenFields: Set<NativeEntryOptionalField> = [], revision: Revision = .initial
@@ -30,7 +29,6 @@ public struct NativeEntryDefaults: Hashable, Sendable {
         else {
             throw DomainValidationError.duplicateIdentity
         }
-        self.mode = mode
         self.defaultUnits = defaultUnits
         self.defaultCategories = defaultCategories
         self.dateMode = dateMode
@@ -41,13 +39,13 @@ public struct NativeEntryDefaults: Hashable, Sendable {
     }
 
     public func with(  // swiftlint:disable:this function_parameter_count
-        mode: NativeEntryMode? = nil, defaultUnits: [ScopedReference<AccountUnit>]? = nil,
+        defaultUnits: [ScopedReference<AccountUnit>]? = nil,
         defaultCategories: [ScopedReference<VeyrandiCore.Category>]? = nil, dateMode: NativeEntryDateMode? = nil,
         keypad: NativeEntryKeypad? = nil, arithmetic: Bool? = nil, hiddenFields: Set<NativeEntryOptionalField>? = nil,
         revision: Revision? = nil
     ) throws -> Self {
         try .init(
-            mode: mode ?? self.mode, defaultUnits: defaultUnits ?? self.defaultUnits,
+            defaultUnits: defaultUnits ?? self.defaultUnits,
             defaultCategories: defaultCategories ?? self.defaultCategories, dateMode: dateMode ?? self.dateMode,
             keypad: keypad ?? self.keypad, arithmetic: arithmetic ?? self.arithmetic,
             hiddenFields: hiddenFields ?? self.hiddenFields, revision: revision ?? self.revision)

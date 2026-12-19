@@ -34,6 +34,7 @@
         @Environment(\.self) private var environment
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(NativeRecordUndoNotice.self) private var recordNotice: NativeRecordUndoNotice?
 
         func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> NativeAddSheetController {
             NativeAddSheetController()
@@ -44,7 +45,8 @@
         ) {
             controller.request(
                 isPresented: $isPresented, initial: initial,
-                environment: NativeAddSheetEnvironment(environment, ledger: ledger, shell: shell, routes: routes),
+                environment: NativeAddSheetEnvironment(
+                    environment, ledger: ledger, shell: shell, routes: routes, recordNotice: recordNotice),
                 onDismiss: onDismiss, onPresentationChange: onPresentationChange
             )
         }
@@ -266,8 +268,13 @@
         let attachmentsUnavailable: Bool
         let writable: Bool
         let lock: AppLockSession?
+        let recordNotice: NativeRecordUndoNotice?
 
-        init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState, routes: RouteDestination) {
+        init(
+            _ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState, routes: RouteDestination,
+            recordNotice: NativeRecordUndoNotice?
+        ) {
+            self.recordNotice = recordNotice
             self.routes = routes
             self.ledger = ledger
             self.shell = shell
@@ -292,7 +299,7 @@
 
         func content(_ sheet: AddSheet) -> AnyView {
             AnyView(
-                sheet.environment(ledger).environment(shell).environment(routes)
+                sheet.environment(ledger).environment(shell).environment(routes).environment(recordNotice)
                     .environment(\.locale, locale)
                     .environment(\.dynamicTypeSize, dynamicTypeSize)
                     .environment(\.amountsHidden, hidden)

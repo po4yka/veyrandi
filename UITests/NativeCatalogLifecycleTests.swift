@@ -87,17 +87,10 @@ final class NativeCatalogLifecycleTests: XCTestCase {
 
     private func saveEditor(_ app: XCUIApplication) async {
         await finishCoreInput(in: app)
-        let review = app.buttons["native.catalog.review"]
-        let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready); guard ready else { return }
-        review.tap()
         let save = app.buttons["native.catalog.save"]
-        reveal(save, in: app)
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
         save.tap()
-        XCTAssertTrue(app.shellElement("native.catalog.saved").waitForExistence(timeout: shellTimeout))
-        let done = app.buttons["native.catalog.done"]
-        reveal(done, in: app); done.tap()
         XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
     }
 

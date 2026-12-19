@@ -94,8 +94,7 @@ final class NativeTransactionsTests: XCTestCase {
         let correctionReady = await waitForNativeAction(correctionSave, in: app)
         XCTAssertTrue(correctionReady); guard correctionReady else { return }
         correctionSave.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["\u{2212}€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
         if UIDevice.current.userInterfaceIdiom != .pad { app.navigationBars.buttons.firstMatch.tap() }
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
@@ -378,6 +377,7 @@ extension NativeTransactionsTests {
 
     private func createExtremeIncome(in app: XCUIApplication) async {
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
         let kind = app.shellElement("native.entry.kind")
@@ -396,8 +396,7 @@ extension NativeTransactionsTests {
         let save = app.buttons["native.entry.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
     }
 

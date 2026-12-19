@@ -62,6 +62,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     func testAddPrivacyCoverPreservesTheChooserAndUnsavedManualForm() async throws {
         let app = await launchSetUpShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let chooser = app.shellElement("native.entry.chooser")
         XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
         let foreground = app.screenshot()
@@ -122,6 +123,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
             try captureCard(in: app, checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
+            app.openEntryMethods()
             let manual = app.buttons["native.entry.manual"]
             for _ in 0..<12 where !manual.exists || !manual.isHittable { slowDrag(in: app, from: 0.4, to: 0.6) }
             XCTAssertTrue(manual.isHittable)
@@ -171,6 +173,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(waitForShell(lock, property: "value", equals: "1"))
         closeShellSheet(in: app)
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
         manual.tap()
@@ -204,6 +207,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         amounts.tap()
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
         openShellSheet(from: "shell.toolbar.add", in: app)
+        app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
         manual.tap()
@@ -248,6 +252,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
 @MainActor
 extension ShellPrivacyCoverTests {
     private func revealDraft(_ draft: XCUIElement, in app: XCUIApplication) -> Bool {
+        app.openEntryMethods()
         let chooser = app.shellElement("native.entry.chooser")
         for _ in 0..<12 where !draft.exists || !draft.isHittable {
             XCTAssertTrue(chooser.exists)

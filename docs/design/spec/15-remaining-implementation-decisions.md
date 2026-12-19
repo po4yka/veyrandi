@@ -46,7 +46,7 @@ these rows open. The rules in force stay until the owner answers.
 
 | Decision | Section | State |
 | --- | --- | --- |
-| What shows the new record after Save on a page that does not list it, or when a filter hides it | 6 | Open: a SwiftUI prototype decides; the undo banner shows on each page |
+| What shows the new record after Save on a page that does not list it, or when a filter hides it | 6 | **Owner decision (2026-12-18):** the undo banner shows the record as a row (category, day, amount, Undo); a tap opens Transactions at its day |
 | Idle time before the Mac app closes the book | 17 | Closed on 2026-12-16: 15 minutes |
 | Life time from which the reflection question shows | 7 | Closed on 2026-12-16: more than one work day (8 hours) |
 | The empty inspector of the Mac app | 17 | Closed on 2026-12-16: the inspector closes when nothing is selected, and the window keeps its width |

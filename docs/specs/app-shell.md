@@ -1905,20 +1905,82 @@ interactive dismissal.
 - **THEN** the one native page-sheet adapter presents it, and its existing binding stays the source of desired presentation state
 - **AND** the current SwiftUI environment and Add state are kept, with explicit Close actions
 
+### Requirement: Add opens the amount and Save closes it with Undo
+
+Add SHALL open the amount-first form at once. The form SHALL choose the account
+before the person types: the default account of the space; else the only active
+account; else the account of the newest active record. With several accounts and
+no record, the form SHALL ask for the account. The chosen account SHALL be
+visible before Save. Entry method SHALL open the other ways of entry. Save of a
+new record or of an edit SHALL close Add with no Saved page and SHALL show a
+notice with Undo. For a new record the notice SHALL show the record as a row
+(category, day, amount) on each page; a tap on the row SHALL open Transactions at
+the day of the record (owner decision of 2026-12-18). The row SHALL hide the
+category name and the amount when the book hides them. The first account of a
+book with no category SHALL bring the starter categories in the same save. Undo of a new record SHALL move it to Trash; Undo of an edit
+SHALL restore the record as it was. A record linked to a trip or a plan, and a
+save with more captured records to review, SHALL keep the Saved page.
+
+#### Scenario: Expense with a recent category
+
+- **WHEN** a book has one account and a recent category, and the person taps Add and types an amount
+- **THEN** the account is already chosen, and a tap on the category chip and a tap on Save save the expense
+
+#### Scenario: Several accounts
+
+- **WHEN** a book has five accounts and its newest record is from Card
+- **THEN** a new expense starts from Card
+
+#### Scenario: Empty book
+
+- **WHEN** a book has several accounts and no record
+- **THEN** the form asks for the account; a line above Save names the cause only when the account field is out of view
+
+#### Scenario: An amount that is not valid
+
+- **WHEN** the amount field has text that is not a valid amount
+- **THEN** the amount field shows its own error, and Save shows no second reason
+
+#### Scenario: An amount that is not complete
+
+- **WHEN** the amount is valid but another amount of the record, such as the received amount, is missing
+- **THEN** Save says to check the amounts, unless the field with the missing amount is in view
+
+#### Scenario: Undo a new record
+
+- **WHEN** the person saves an expense and taps Undo in the notice
+- **THEN** the record is moved to Trash and the notice says that the record is moved to Trash
+
+#### Scenario: The saved record on another page
+
+- **WHEN** the person saves an expense from Overview
+- **THEN** the notice shows the category, the day, and the amount of the record, and a tap on it opens Transactions at that day
+
+#### Scenario: The saved record on Transactions
+
+- **WHEN** the notice of a saved record shows on Transactions
+- **THEN** the notice shows its short text and Undo, with no record row
+
+#### Scenario: Starter categories
+
+- **WHEN** the person creates the first account of a new book
+- **THEN** the book has six expense categories and one income category, and a later account adds none
+
 ### Requirement: Native Add presentation detents
 
-It SHALL initialize ordinary Add at medium, accessibility-size and edit forms at
-large, expand forms to large, return to medium when Choose method returns to the
-ordinary chooser, and preserve a user's large chooser detent across unchanged
-options. Unsaved forms SHALL prevent interactive dismissal.
+It SHALL open ordinary Add on the amount-first form at large, initialize
+accessibility-size and edit forms at large, return to medium when Entry method
+returns to the chooser of the other entry methods, and preserve a user's large
+chooser detent across unchanged options. Unsaved forms SHALL prevent interactive
+dismissal.
 
 #### Scenario: Add transitions preserve state and dismissal
 
-- **WHEN** a user opens the ordinary Add chooser and expands it with the native grabber
+- **WHEN** a user opens the chooser with Entry method and expands it with the native grabber
 - **THEN** unchanged environment or entry state updates retain that chosen large detent
 - **WHEN** a user opens an entry form or transaction Edit
 - **THEN** it uses large presentation and retains original draft, save, pause and discard behavior
-- **WHEN** Choose method returns to the ordinary chooser
+- **WHEN** Entry method returns to the chooser
 - **THEN** it returns to medium and retains original entry actions
 - **WHEN** the sheet actually closes or Settings is requested during its close
 - **THEN** completion occurs once, the current route is preserved, and focus or Settings waits for actual native dismissal
@@ -1972,11 +2034,11 @@ Each Budget period SHALL retain its complete start and end dates as a semantic h
 
 ### Requirement: Integrated Add keeps the accepted native medium presentation
 
-Toolbar Add SHALL retain its native medium chooser, native expansion, existing large entry forms and accessibility-size large presentation on iPhone and iPad. The owner decision on 2026-10-22 supersedes the earlier full-screen Add candidate from main. Settings and accepted-record Edit keep their own native sheets. The single modal route, explicit current product context, exact raw input, retained drafts, native Close/Back, privacy cover and return focus SHALL remain required.
+Toolbar Add SHALL open the amount-first form at once (owner decision of 2026-12-16), and Entry method SHALL keep the native medium chooser, native expansion, existing large entry forms and accessibility-size large presentation on iPhone and iPad. The owner decision on 2026-10-22 supersedes the earlier full-screen Add candidate from main. Settings and accepted-record Edit keep their own native sheets. The single modal route, explicit current product context, exact raw input, retained drafts, native Close/Back, privacy cover and return focus SHALL remain required.
 
 #### Scenario: Integrate current main without replacing the medium chooser
 - **WHEN** the current main changes are integrated into the Overview follow-up
-- **THEN** ordinary-type Add opens at medium with its native grabber and can expand natively
+- **THEN** Entry method opens the chooser at medium with its native grabber and it can expand natively
 - **AND** Manual entry, Keep editing, saved drafts and direct entry defaults retain their existing exact input and native form presentation
 - **AND** the original unfiltered accessibility, cash use/release and app-switcher privacy methods remain enforced on the integrated source
 
@@ -2216,9 +2278,8 @@ keyboard.
 #### Scenario: Entry commands with a vertical bar
 
 - **WHEN** the entry form uses a vertical native bar, including the largest Russian text size
-- **THEN** Cancel and Choose method retain their localized names and remain reachable
+- **THEN** Cancel and Entry method retain their localized names and remain reachable
 - **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
-- **AND** the saved form retains its Done command
 
 ### Requirement: Continuous entry and financial privacy
 

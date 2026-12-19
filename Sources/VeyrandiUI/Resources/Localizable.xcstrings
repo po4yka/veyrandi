@@ -101,6 +101,40 @@
         }
       }
     },
+    "Check the category to save." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the category to save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте категорию, чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Choose an account to save." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an account to save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите счёт, чтобы сохранить."
+          }
+        }
+      }
+    },
     "Choose the accounts for this question, then try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -114,6 +148,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите счета для этого вопроса и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Choose the To account to save." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the To account to save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите «На счёт», чтобы сохранить."
           }
         }
       }
@@ -165,6 +216,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить повторяющийся доход"
+          }
+        }
+      }
+    },
+    "Enter an amount to save." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an amount to save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сумму, чтобы сохранить."
           }
         }
       }
@@ -580,6 +648,23 @@
         }
       }
     },
+    "Check the amounts to save." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the amounts to save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте суммы, чтобы сохранить."
+          }
+        }
+      }
+    },
     "Repeat until" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -648,6 +733,23 @@
         }
       }
     },
+    "Salary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарплата"
+          }
+        }
+      }
+    },
     "Saved month end" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -712,6 +814,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отложено %1$@, потрачено %2$@"
+          }
+        }
+      }
+    },
+    "Shows the record in Transactions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the record in Transactions"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает операцию в «Операциях»"
           }
         }
       }
@@ -18718,23 +18837,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите «Сообщение», укажите отправителя — ваш банк — и выберите «Запускать сразу»."
-          }
-        }
-      }
-    },
-    "Choose method" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose method"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать способ"
           }
         }
       }

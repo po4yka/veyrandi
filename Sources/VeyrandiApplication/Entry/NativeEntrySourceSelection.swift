@@ -63,3 +63,21 @@ extension NativeEntryDraft {
         return result
     }
 }
+
+public enum NativeEntryStartAccount {
+    public static func unit(in book: LedgerBook) -> AccountUnit? {
+        let units = book.units.filter { unit in
+            unit.metadata.state.isActive
+                && book.accounts.contains { $0.id == unit.account.id && $0.metadata.state.isActive }
+        }
+        if units.count == 1 { return units[0] }
+        let usable = Set(units.map(\.id))
+        let newest = book.eventRows.lazy
+            .filter { $0.metadata.state.isActive }
+            .filter { $0.content.movements.contains { usable.contains($0.accountUnit.id) } }
+            .max { $0.dates.recordedAt < $1.dates.recordedAt }
+        guard let unit = newest?.content.movements.first(where: { usable.contains($0.accountUnit.id) })?.accountUnit
+        else { return nil }
+        return units.first { $0.id == unit.id }
+    }
+}

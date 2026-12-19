@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiCore
 
     extension EnvironmentValues {
         @Entry var nativeRecordUndoBannerHeight: CGFloat = 0
@@ -8,15 +9,26 @@
     struct NativeRecordUndoBanner: View {
         @Environment(NativeRecordUndoNotice.self) private var notice: NativeRecordUndoNotice?
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.locale) private var locale
         @AccessibilityFocusState private var actionFocused: Bool
 
         var body: some View {
             if let notice, let ledger, let message = notice.message {
                 HStack(spacing: 12) {
-                    Text.shell(LocalizedStringKey(message.key))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("native.record.notice")
+                    Group {
+                        if let id = notice.savedRecord, shell?.selection != .transactions,
+                            let event = ledger.book?.eventRows.first(where: {
+                                $0.id == id && $0.metadata.state.isActive
+                            })
+                        {
+                            NativeRecordSavedRow(event: event)
+                        } else {
+                            Text.shell(LocalizedStringKey(message.key))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("native.record.notice")
                     if notice.canUndo || notice.canRetry {
                         Button {
                             Task { await notice.runUndo(ledger: ledger) }

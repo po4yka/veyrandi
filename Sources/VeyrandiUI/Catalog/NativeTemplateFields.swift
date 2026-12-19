@@ -41,32 +41,21 @@
                 }
             }
             Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text.shell("Note").accessibilityHidden(true)
-                    TextField(text: $input.note, axis: .vertical) {
-                        Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .focused(focused, equals: .note).accessibilityIdentifier(
-                        "native.templates.note")
+                TextField(text: $input.note, axis: .vertical) {
+                    Text.shell("Note").foregroundStyle(Lumen.secondaryInk)
                 }
+                .focused(focused, equals: .note).accessibilityIdentifier("native.templates.note")
                 currencyPicker
-            }
-            Section {
                 TextField(text: $input.amount) { Text.shell("Amount (optional)").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.numbersAndPunctuation).focused(focused, equals: .amount)
                     .multilineTextAlignment(.trailing).accessibilityIdentifier("native.templates.amount")
-            } header: {
-                Text.shell("Amount (optional)").font(.body).foregroundStyle(Color.primary)
-            }
-            .id(NativeCatalogInputField.amount)
-            Section {
-                LabeledContent {
-                    Text(verbatim: input.inputLocale.decimalSeparator ?? ".").foregroundStyle(Color.primary)
-                } label: {
-                    Text.shell("Decimal separator")
+                    .id(NativeCatalogInputField.amount)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("Changing currency clears the amount.")
+                    Text.shell("Opens as a draft with today's date.")
                 }
-                Text.shell("Changing currency clears the amount.")
-                Text.shell("Opens as a draft with today's date.")
+                .foregroundStyle(Color.primary)
             }
         }
         private var units: [AccountUnit] {
