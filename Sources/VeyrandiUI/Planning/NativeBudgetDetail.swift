@@ -27,12 +27,12 @@
                 List {
                     Group {
                         if let plan {
-                            terms(plan)
                             if plan.budget.definition.mode == .expenseLimit {
                                 NativeBudgetEnvelopeFiguresSection(plan: plan, cover: $cover)
                                 NativeBudgetPaceSection(plan: plan, root: root)
                             }
                             periodRows(plan)
+                            terms(plan)
                             NativeBudgetRemoveSection(budgetID: budgetID)
                         } else {
                             Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
@@ -97,7 +97,7 @@
         @ViewBuilder private func periodRows(_ plan: BudgetPlan) -> some View {
             if let results = results(for: plan) {
                 let times = periodTimes(plan, results)
-                ForEach(plan.periods, id: \.id) { period in
+                ForEach(shownPeriods(plan), id: \.id) { period in
                     Section {
                         dateRange(period.definition.dates)
                             .font(.headline)
@@ -110,15 +110,15 @@
                             } else if result.isComplete {
                                 let time = times[period.id]
                                 quantity(
-                                    "Spending", result.spentFigure,
+                                    "Spent", result.spentFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending",
                                     time: time?.spent)
                                 quantity(
-                                    "Outgoing carry", result.carryFigure,
+                                    "Carried to the next period", result.carryFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry",
                                     time: time?.carry)
                                 quantity(
-                                    "Remaining", result.remainingFigure,
+                                    "Left", result.remainingFigure,
                                     identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining",
                                     time: time?.remaining)
                             } else {
@@ -132,6 +132,11 @@
             } else {
                 Text.shell("Budget source inputs are incomplete.")
             }
+        }
+
+        private func shownPeriods(_ plan: BudgetPlan) -> [BudgetPeriod] {
+            guard let today = ledger.financialDay(referenceDate) else { return plan.periods }
+            return plan.periods.filter { $0.definition.dates.start <= today }.reversed()
         }
 
         private func quantity(

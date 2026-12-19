@@ -47,14 +47,11 @@ final class NativePlanningContrastTests: XCTestCase {
         capture(funded, name: "Goal funded regular zero value on light row")
         XCTAssertEqual(target.label, "Target amount, 300.00 euros")
         XCTAssertEqual(funded.label, "Funded, 0.00 euros")
-        let caption = app.staticTexts["Saving a goal does not assign cash."]
-        XCTAssertTrue(caption.exists)
         let light = try await waitForShellCanvas(in: target, appearance: .light)
         XCTAssertTrue(light, "Audit the actual light canvas, not the requested OS setting alone.")
         try measure(target, expected: "€300.00", name: "Goal exact original target")
         try measure(funded, expected: "€0.00", name: "Goal exact original funded zero")
-        capture(caption, name: "Goal meaningful footnote caption on light row")
-        captureScreen(app, name: "Light goal exact values and meaningful caption")
+        captureScreen(app, name: "Light goal exact values")
         NativeExactValuePixels.assertVeilTextContrast(
             in: app.collectionViews["native.goal.detail"], app: app, name: "Light goal")
     }
@@ -101,8 +98,10 @@ final class NativePlanningContrastTests: XCTestCase {
             captureScreen(app, name: "Planning root after popping Budget")
         }
         let amount = app.staticTexts["€150.00"].firstMatch
+        lifeReveal(app.staticTexts["Expense limit"].firstMatch, in: app)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         let caption = app.staticTexts["Expense limit"].firstMatch
+        lifeReveal(caption, in: app)
         XCTAssertTrue(caption.exists)
         let light = try await waitForShellCanvas(in: amount, appearance: .light)
         XCTAssertTrue(light, "Audit the actual light canvas, not the requested OS setting alone.")
@@ -126,9 +125,11 @@ final class NativePlanningContrastTests: XCTestCase {
         try systemAppearance.set(.dark)
         let app = await createBudgetDetail()
         let amount = app.staticTexts["€150.00"].firstMatch
+        lifeReveal(app.staticTexts["Expense limit"].firstMatch, in: app)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.label, "€150.00")
         let caption = app.staticTexts["Expense limit"].firstMatch
+        lifeReveal(caption, in: app)
         XCTAssertTrue(caption.exists)
         XCTAssertEqual(caption.label, "Expense limit", "Review the exact complete native caption leaf.")
         XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
@@ -379,18 +380,7 @@ extension NativePlanningContrastTests {
         try app.performAccessibilityAudit(for: Self.budgetElementAudits) { self.admitPaceDataPoint($0, in: app) }
     }
 
-    private func budgetTextInventory(
-        in list: XCUIElement, acceptedDates: (anchor: Date, horizon: Date)
-    ) throws -> [[String]] {
-        func acceptedDate(_ label: String) throws -> String {
-            let cell = list.cells.containing(.staticText, identifier: label).firstMatch
-            XCTAssertTrue(cell.exists)
-            let labels = try budgetLeaves(in: cell).map(\.label)
-            XCTAssertEqual(labels.count, 2, "The accepted date row must contain its label and complete date.")
-            XCTAssertEqual(labels.first, label)
-            return try XCTUnwrap(labels.count == 2 ? labels.last : nil)
-        }
-        let detailAnchor = try acceptedDate("Start date"), detailHorizon = try acceptedDate("Repeat until")
+    private func budgetTextInventory(acceptedDates: (anchor: Date, horizon: Date)) throws -> [[String]] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
         let format = DateFormatter()
@@ -398,26 +388,25 @@ extension NativePlanningContrastTests {
         format.timeZone = calendar.timeZone; format.dateFormat = "MMM d, yyyy"; format.isLenient = false
         let start = acceptedDates.anchor, end = acceptedDates.horizon
         let anchor = format.string(from: start), horizon = format.string(from: end)
-        XCTAssertEqual(detailAnchor, anchor, "Persist the independently captured form anchor unchanged.")
-        XCTAssertEqual(detailHorizon, horizon, "Persist the independently captured form horizon unchanged.")
         XCTAssertEqual(calendar.dateComponents([.day], from: start, to: end).day, 365)
-        var rows = [
+        let local = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let today = try XCTUnwrap(calendar.date(from: local))
+        var periods: [[[String]]] = []
+        for index in 0..<24 {
+            let boundary = try XCTUnwrap(calendar.date(byAdding: .month, value: index, to: start))
+            if boundary > end || boundary > today { break }
+            let next = try XCTUnwrap(calendar.date(byAdding: .month, value: index + 1, to: start))
+            let lastDay = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: next))
+            periods.append([
+                [format.string(from: boundary) + " – " + format.string(from: lastDay)],
+                ["Spent", "€0.00"], ["Carried to the next period", "€0.00"], ["Left", "€150.00"],
+            ])
+        }
+        XCTAssertFalse(periods.isEmpty, "The current period must show.")
+        return periods.reversed().flatMap { $0 } + [
             ["Expense limit"], ["Currency", "EUR"], ["Limit", "€150.00"], ["Repeat every", "1 month"],
             ["Start date", anchor], ["Repeat until", horizon], ["No rollover"],
         ]
-        var completedHorizon = false
-        for index in 0..<24 {
-            let boundary = try XCTUnwrap(calendar.date(byAdding: .month, value: index, to: start))
-            if boundary > end { completedHorizon = true; break }
-            let next = try XCTUnwrap(calendar.date(byAdding: .month, value: index + 1, to: start))
-            let lastDay = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: next))
-            rows += [
-                [format.string(from: boundary) + " – " + format.string(from: lastDay)],
-                ["Spending", "€0.00"], ["Outgoing carry", "€0.00"], ["Remaining", "€150.00"],
-            ]
-        }
-        XCTAssertTrue(completedHorizon && rows.count > 7, "The complete accepted horizon must fit the fixture bound.")
-        return rows
     }
 
     private func measureBudgetCells(
@@ -628,19 +617,16 @@ private extension NativePlanningContrastTests {
         in app: XCUIApplication, acceptedDates: (anchor: Date, horizon: Date)
     ) throws -> [[String]] {
         let list = app.collectionViews["native.budget.detail"]
-        let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
-        let firstInterval = try XCTUnwrap(expected.dropFirst(7).first?.first)
-        let viewport = try budgetViewport(in: app)
-        let paced = list.cells.containing(.staticText, identifier: "Cumulative spending").firstMatch.exists
-        for label in ["Expense limit", "Limit"] + (paced ? [] : [firstInterval]) {
-            let matches = list.cells.containing(.staticText, identifier: label)
-            XCTAssertEqual(matches.count, 1, "Keep each original opening row unique after the full audit.")
-            let row = matches.firstMatch
-            _ = try XCTUnwrap(
-                matches.count == 1 && row.exists && viewport.contains(row.frame) ? true : nil,
-                "The complete original caption, Limit and first interval must precede monotonic traversal.")
+        let expected = try budgetTextInventory(acceptedDates: acceptedDates)
+        for _ in 0..<8 {
+            list.swipeDown()
         }
-        captureScreen(app, name: "Budget original opening rows before complete text traversal")
+        let viewport = try budgetViewport(in: app)
+        let caption = list.cells.containing(.staticText, identifier: "Expense limit").firstMatch
+        XCTAssertFalse(
+            caption.exists && viewport.contains(caption.frame),
+            "The setup rows must come after the answer, not at the opening.")
+        captureScreen(app, name: "Budget opening rows before complete text traversal")
         return expected
     }
 }

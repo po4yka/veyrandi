@@ -8,7 +8,6 @@
     struct NativeCashBudgetAssignmentForm: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         @Environment(\.nativePalette) private var palette
@@ -118,7 +117,6 @@
         private var editor: some View {
             LumenForm {
                 Section {
-                    Text(verbatim: shell.space.name)
                     Text(
                         verbatim: NativePlanningOwnerLabel.text(
                             input.budget.target.name, kind: .budget, hidden: hidden, locale: displayLocale))
@@ -129,27 +127,8 @@
                         Text.shell("Currency")
                     }
                     sourcePicker
-                    LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Decimal separator")
-                    }
                     amountField
-                    LabeledContent {
-                        if let date = NativeFinancialDay.display(input.cutoff) {
-                            Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
-                        } else {
-                            Text.shell("Unavailable")
-                        }
-                    } label: {
-                        Text.shell("Reviewed day")
-                    }
-                    LabeledContent {
-                        Text(verbatim: input.timeZoneIdentifier).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Financial timezone")
-                    }
-                    Text.shell("Assignments reserve received cash without moving it.")
+                    Text.shell("No money moves between accounts.")
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)

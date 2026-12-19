@@ -62,13 +62,14 @@
             return List {
                 NativeRootHeader()
                 Group {
-                    if !empty { calendar }
-                    goalsSection
-                    NativePlanningContextCard()
                     budgetsSection
+                    if !empty { calendar }
+                    NativePlanningGoalsSection()
+                    NativePlanningContextCard()
                     subscriptionsSection
                     NativeRepeatingPaymentsSection(selected: $repeatingPayment)
                     if empty { calendar }
+                    if hasNoPlans && !isEmptySharedSpace { NativePlanningStartHint() }
                     if isEmptySharedSpace {
                         NativePlanningEmptyDecisions()
                     } else {
@@ -138,7 +139,9 @@
                     notice?.clear()
                     guard let day = ledger.financialDay(referenceDate) else { return }
                     do {
-                        editor = .init(input: try .init(spaceID: ledger.spaceID, monthOf: day))
+                        var input = try NativeBudgetInput(spaceID: ledger.spaceID, monthOf: day)
+                        input.currency = currency?.value?.reportingCurrency
+                        editor = .init(input: input)
                     } catch {
                         editor = nil
                     }
@@ -149,7 +152,11 @@
                     subscriptionPicker = true
                 },
                 repeating: { isCreatingRepeatingPayment = true },
-                goal: { goalEditor = .init(input: .init(spaceID: ledger.spaceID)) },
+                goal: {
+                    var input = NativeGoalInput(spaceID: ledger.spaceID)
+                    input.currency = currency?.value?.reportingCurrency
+                    goalEditor = .init(input: input)
+                },
                 purchase: { planForm = .init(original: nil, purchase: true) },
                 expense: { planForm = .init(original: nil, purchase: false) })
         }
@@ -198,6 +205,12 @@
             }
         }
 
+        fileprivate var hasNoPlans: Bool {
+            guard let planning = ledger.book?.planning, ledger.financialRead != nil else { return false }
+            return budgets.isEmpty && planning.goals.isEmpty && planning.subscriptions.isEmpty
+                && planning.repeatingPayments.isEmpty
+        }
+
         @ViewBuilder fileprivate var budgetsSection: some View {
             if lead != nil || !budgets.isEmpty {
                 budgetsBlock
@@ -235,6 +248,7 @@
                 var input = NativeCashBudgetInput(
                     spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 13))
                 input.cycle = .weeks(1)
+                input.currency = currency?.value?.reportingCurrency
                 cashEditor = .init(input: input)
             } catch {
                 cashEditor = nil
@@ -329,38 +343,6 @@
             guard let start = subscriptionStart, let day = ledger.financialDay(referenceDate) else { return }
             subscriptionStart = nil
             subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
-        }
-
-        @ViewBuilder private var goalsSection: some View {
-            if let planning = ledger.book?.planning {
-                let active = planning.goals.filter { goal in
-                    goal.metadata.state.isActive
-                        && planning.targets.first { $0.id == goal.target.id }?.metadata.state.isActive == true
-                }
-                let ids = Set(active.map(\.id))
-                let archived = planning.goals.filter { !ids.contains($0.id) }
-                if !active.isEmpty { goalsBlock(active, header: "Goals") }
-                if !archived.isEmpty { goalsBlock(archived, header: "Archived goals") }
-            }
-        }
-
-        private func goalsBlock(_ goals: [SavingsGoal], header: LocalizedStringKey) -> some View {
-            Section {
-                ForEach(goals, id: \.id) { goal in
-                    NavigationLink(
-                        value: ShellRoute.goal(
-                            root: .planning, spaceID: ledger.spaceID.rawValue, goalID: goal.id.rawValue)
-                    ) {
-                        Text(
-                            verbatim: NativePlanningOwnerLabel.text(
-                                ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "",
-                                kind: .goal, hidden: hidden, locale: locale))
-                    }
-                    .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
-                }
-            } header: {
-                Text.shell(header).foregroundStyle(Lumen.secondaryInk)
-            }
         }
 
     }

@@ -24,12 +24,12 @@
             item(
                 menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "native.budget.new",
                 menu.budget)
-            item("New cash budget", symbol: "banknote", id: "native.budget.cash.new", menu.cashBudget)
+            item("New goal", symbol: "flag", id: "native.goal.new", menu.goal)
             item("Add subscription", symbol: "repeat", id: "native.subscription.new", menu.subscription)
             item(
                 "New repeating payment or income", symbol: "arrow.clockwise", id: "native.repeating.new", menu.repeating
             )
-            item("New goal", symbol: "flag", id: "native.goal.new", menu.goal)
+            item("New cash budget", symbol: "banknote", id: "native.budget.cash.new", menu.cashBudget)
             item("New purchase", symbol: "bag", id: "native.planning.more.purchase", menu.purchase)
             item("New expense or event", symbol: "calendar", id: "native.planning.more.expense", menu.expense)
         }

@@ -85,7 +85,7 @@ extension XCTestCase {
 
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
         var barDrag = inSheet
-        for step in 0..<16 {
+        for step in 0..<32 {
             let window = app.windows.firstMatch
             if barDrag, let hidden = lifeBarOverlap(element, in: app) {
                 let before = element.frame.minY
@@ -112,8 +112,13 @@ extension XCTestCase {
                     withVelocity: .slow, thenHoldForDuration: 0.1)
                 continue
             }
-            if inSheet && step >= 8 { return }
-            if step < 8 { app.swipeUp() } else { app.swipeDown() }
+            if inSheet && step >= 16 { return }
+            let middle = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: window.frame.midX, dy: window.frame.midY))
+            let travel = (step < 16 ? -1 : 1) * window.frame.height / 3
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: travel)),
+                withVelocity: .fast, thenHoldForDuration: 0.1)
         }
     }
 
