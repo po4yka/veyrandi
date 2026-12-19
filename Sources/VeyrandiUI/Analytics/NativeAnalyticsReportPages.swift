@@ -93,7 +93,7 @@
                             figures, money: (report.income, report.expense, report.difference),
                             estimated: report.estimate)
                         figure("Income", report.income, estimated: report.estimate.income, time: block?[0])
-                        figure("Expense", report.expense, estimated: report.estimate.expense, time: block?[1])
+                        figure("Spent", report.expense, estimated: report.estimate.expense, time: block?[1])
                         figure(
                             "Difference", report.difference, estimated: report.estimate.difference, signed: true,
                             time: block?[2])
@@ -162,7 +162,7 @@
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
-                        Text.shell("Expense")
+                        Text.shell("Spent")
                         OverviewAmount(
                             money: OverviewPresentation.money(row.expense), estimated: row.estimate.expense,
                             time: time?[1])
@@ -173,7 +173,7 @@
                     }
                     .fixedSize()
                     VStack(alignment: .leading, spacing: 4) {
-                        figure("Expense", row.expense, estimated: row.estimate.expense, time: time?[1])
+                        figure("Spent", row.expense, estimated: row.estimate.expense, time: time?[1])
                         figure("Income", row.income, estimated: row.estimate.income, time: time?[0])
                     }
                 }
@@ -186,10 +186,12 @@
         let comparison: NativeAnalyticsWeekComparison?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Figures private var figures
 
         var body: some View {
             LumenList {
+                monthSection
                 if let comparison, !hidden {
                     let hours = NativeAnalyticsWeekHours.of(comparison, figures)
                     Section {
@@ -204,7 +206,9 @@
                             comparison.second, comparison.secondTotal, estimated: comparison.estimates.current,
                             time: hours?.current.text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    } header: {
+                        Text.shell("Week over week").foregroundStyle(Lumen.secondaryInk)
                     }
                     Section {
                         ForEach(hours?.contributions ?? comparison.contributions, id: \.self) { row in
@@ -227,7 +231,17 @@
                 }
             }
             .accessibilityIdentifier("native.analytics.comparison")
-            .navigationTitle(Text.shell("Week over week")).toolbarTitleDisplayMode(.inline)
+            .navigationTitle(Text.shell("Compare periods")).toolbarTitleDisplayMode(.inline)
+        }
+
+        @ViewBuilder private var monthSection: some View {
+            if !hidden, let snapshot = snapshots?.snapshot, let month = snapshot.month {
+                Section {
+                    NativeOverviewMonthChangeLine(snapshot: snapshot, month: month)
+                } header: {
+                    Text.shell("Month").foregroundStyle(Lumen.secondaryInk)
+                }
+            }
         }
 
         private func week(

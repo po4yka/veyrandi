@@ -56,7 +56,7 @@
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Expense").font(.body.weight(.medium))
+                    Text.shell("Spent").font(.body.weight(.medium))
                     Text(
                         verbatim: NativeAnalyticsText.caption(
                             status: scope.status(today: today), covered: report.covered, locale: locale)

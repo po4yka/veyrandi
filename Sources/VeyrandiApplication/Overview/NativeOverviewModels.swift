@@ -95,6 +95,8 @@ public struct NativeOverviewSnapshot: Hashable, Sendable {
     public let firstGoal: NativeOverviewGoal?
     public let budgets: [NativeOverviewBudget]
     public let gaps: [String]
+    public internal(set) var month: NativeOverviewMonthChange?
+    public internal(set) var left: NativeOverviewLeft?
 }
 
 extension NativeOverviewSnapshot {

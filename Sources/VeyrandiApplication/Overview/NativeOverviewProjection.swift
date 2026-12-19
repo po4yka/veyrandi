@@ -17,7 +17,9 @@ public enum NativeOverviewProjection {
                 id: $0.budget.id, name: $0.budget.definition.name,
                 evaluation: NativeBudgetAnalysis.evaluate($0, read: read, cutoff: query.today, rates: query.rates))
         }
-        return try .init(
+        let month = try NativeOverviewMonthProjection.change(read: read, query: query)
+        try Task.checkCancellation()
+        var snapshot = try NativeOverviewSnapshot(
             query: query, basis: read.basis, report: report,
             incomeUsesConversion: value.rows.contains { $0.income && $0.original.currency != query.reportingCurrency },
             expenseUsesConversion: value.rows.contains {
@@ -28,6 +30,9 @@ public enum NativeOverviewProjection {
             upcoming: NativeOverviewUpcomingProjection.calculate(read: read, query: query),
             firstGoal: goal, budgets: budgets,
             gaps: Array(Set(report.gaps + capital.gaps + (goal?.progress.gaps ?? []))).sorted())
+        snapshot.month = month
+        snapshot.left = NativeOverviewMonthProjection.left(read: read, query: query, budgets: budgets)
+        return snapshot
     }
 
     public static func categories(report: FinancialReport, book: LedgerBook) throws -> [NativeOverviewCategory] {

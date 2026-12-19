@@ -96,7 +96,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 155,
+    "Sources/VeyrandiUI": 154,
     "Widgets": 17
   },
   "static-shared": {
@@ -120,7 +120,7 @@
   "system-text-style": {
     "App": 1,
     "Mac": 9,
-    "Sources/VeyrandiUI": 217,
+    "Sources/VeyrandiUI": 216,
     "Widgets": 27
   },
   "system-text-weight": {

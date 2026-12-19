@@ -37,6 +37,7 @@ public enum OverviewRoute: Hashable, Codable, Sendable {
     case capitalSnapshot(FinancialDate)
     case positions(liabilities: Bool)
     case unavailableValues
+    case monthChange
     case trips
     case trip(tripID: UUID)
     case workInsight
