@@ -78,10 +78,7 @@
         @ViewBuilder private func decisions(_ check: NativePurchaseCheck) -> some View {
             Section {
                 NativePurchaseCheckAnswer(check: check, setBudget: { budgetEditor = newBudget() })
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { choices(check).lineLimit(1) }
-                    VStack(spacing: 8) { choices(check) }
-                }
+                NativeDecisionRow { choices(check) }
             } header: {
                 Text.shell("Before you buy")
             } footer: {
@@ -109,14 +106,16 @@
         }
 
         @ViewBuilder private func choices(_ check: NativePurchaseCheck) -> some View {
-            decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
+            decision("Buy now", id: "buy") { await decide(check, outcome: .bought(event: nil), days: 0) }
             if case .value(let days) = check.waitDays, days > 0 {
-                decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
+                decision("Wait \(days) days", id: "wait") { await decide(check, outcome: nil, days: days) }
             }
-            decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
+            decision("Skip", id: "skip") { await decide(check, outcome: .skipped, days: 0) }
         }
 
-        private func decision(_ title: LocalizedStringKey, action: @escaping () async -> Void) -> some View {
+        private func decision(
+            _ title: LocalizedStringKey, id: String, action: @escaping () async -> Void
+        ) -> some View {
             Button {
                 Task { await action() }
             } label: {
@@ -124,6 +123,7 @@
             }
             .buttonStyle(.bordered)
             .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
+            .accessibilityIdentifier("native.purchases.check.\(id)")
         }
 
     }
