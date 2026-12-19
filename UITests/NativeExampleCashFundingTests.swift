@@ -162,7 +162,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
                 guard rule.frame.maxY > bar.frame.minY else { break }
                 app.swipeUp()
             }
-            lifeChoose(rule, option: NSPredicate(format: "label == %@", "Refill target"), in: app)
+            lifeChoose(rule, option: NSPredicate(format: "label == %@", "Fill up to the target"), in: app)
             lifeType(refillTarget, into: app.textFields["native.budget.cash.rule.target"], in: app)
             if done.exists { done.tap() }
         }

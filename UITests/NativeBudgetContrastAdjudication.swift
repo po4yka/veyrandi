@@ -21,9 +21,9 @@ struct BudgetContrastIdentity: Equatable, Hashable {
     var headerID: String { prefix + ".header" }
     var label: String {
         switch metric {
-        case "spending": "Spending"
-        case "carry": "Outgoing carry"
-        default: "Remaining"
+        case "spending": "Spent"
+        case "carry": "Carried to the next period"
+        default: "Left"
         }
     }
 }
@@ -431,7 +431,7 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
         }
         let carry = observation(metric: "carry")
         XCTAssertTrue(admit(carry.identity.labelID, observed: carry))
-        XCTAssertFalse(admit(carry.identity.labelID, observed: carry, text: "Spending"))
+        XCTAssertFalse(admit(carry.identity.labelID, observed: carry, text: "Spent"))
         XCTAssertFalse(admit("€0.00", observed: candidate))
         XCTAssertFalse(admit(identity.valueID + ".unknown", observed: candidate))
         XCTAssertFalse(admit(identity.labelID, observed: observation(labelY: 175, rowHeight: 35)))
@@ -487,16 +487,16 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
         let candidate = observation()
         let headers = [(period: identity.period, label: candidate.header)]
         var stale = BudgetContrastTraversal()
-        for speech in [candidate.header + " Heading", "Unknown period", "Spending", "€0.00"] {
+        for speech in [candidate.header + " Heading", "Unknown period", "Spent", "€0.00"] {
             XCTAssertNil(stale.consume(speech, headers: headers, candidates: [candidate]))
         }
         var consecutive = BudgetContrastTraversal()
         XCTAssertNil(consecutive.consume(candidate.header + " Heading", headers: headers, candidates: [candidate]))
-        XCTAssertNil(consecutive.consume("Spending", headers: headers, candidates: [candidate]))
+        XCTAssertNil(consecutive.consume("Spent", headers: headers, candidates: [candidate]))
         XCTAssertEqual(
             consecutive.consume("€0.00", headers: headers, candidates: [candidate])?.identity, identity)
         var interrupted = BudgetContrastTraversal()
-        for speech in [candidate.header + " Heading", "Spending", "Unknown focus", "€0.00"] {
+        for speech in [candidate.header + " Heading", "Spent", "Unknown focus", "€0.00"] {
             XCTAssertNil(interrupted.consume(speech, headers: headers, candidates: [candidate]))
         }
 
@@ -504,7 +504,7 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
         let spending = observation(visible: true)
         var throughUnreported = BudgetContrastTraversal()
         throughUnreported.unreportedRows = [(spending, "€0.00")]
-        for speech in [candidate.header + " Heading", "Spending", "€0.00", "Outgoing carry"] {
+        for speech in [candidate.header + " Heading", "Spent", "€0.00", "Carried to the next period"] {
             XCTAssertNil(throughUnreported.consume(speech, headers: headers, candidates: [carry]))
         }
         XCTAssertTrue(throughUnreported.verified.isEmpty, "Unreported rows cannot verify an admitted finding.")
@@ -518,28 +518,30 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
         ] {
             var rejected = BudgetContrastTraversal()
             rejected.unreportedRows = [(invalid, "€0.00")]
-            for speech in [candidate.header + " Heading", "Spending", "€0.00", "Outgoing carry", "€0.00"] {
+            for speech in [candidate.header + " Heading", "Spent", "€0.00", "Carried to the next period", "€0.00"] {
                 XCTAssertNil(rejected.consume(speech, headers: headers, candidates: [carry]))
             }
         }
-        for interruptedSpeech in ["Unknown focus", "€1.00", "Remaining", "Outgoing carry"] {
+        for interruptedSpeech in ["Unknown focus", "€1.00", "Left", "Carried to the next period"] {
             var rejected = BudgetContrastTraversal()
             rejected.unreportedRows = [(spending, "€0.00")]
-            for speech in [candidate.header + " Heading", "Spending", interruptedSpeech, "Outgoing carry", "€0.00"] {
+            let heading = candidate.header + " Heading"
+            let speeches = [heading, "Spent", interruptedSpeech, "Carried to the next period", "€0.00"]
+            for speech in speeches {
                 XCTAssertNil(rejected.consume(speech, headers: headers, candidates: [carry]))
             }
         }
         var duplicate = BudgetContrastTraversal()
         duplicate.unreportedRows = [(spending, "€0.00"), (spending, "€0.00")]
-        for speech in [candidate.header + " Heading", "Spending", "€0.00", "Outgoing carry", "€0.00"] {
+        for speech in [candidate.header + " Heading", "Spent", "€0.00", "Carried to the next period", "€0.00"] {
             XCTAssertNil(duplicate.consume(speech, headers: headers, candidates: [carry]))
         }
         var lost = BudgetContrastTraversal()
         lost.unreportedRows = [(spending, "€0.00")]
         XCTAssertNil(lost.consume(candidate.header + " Heading", headers: headers, candidates: [carry]))
-        XCTAssertNil(lost.consume("Spending", headers: headers, candidates: [carry]))
+        XCTAssertNil(lost.consume("Spent", headers: headers, candidates: [carry]))
         lost.unreportedRows = []
-        for speech in ["€0.00", "Outgoing carry", "€0.00"] {
+        for speech in ["€0.00", "Carried to the next period", "€0.00"] {
             XCTAssertNil(lost.consume(speech, headers: headers, candidates: [carry]))
         }
     }

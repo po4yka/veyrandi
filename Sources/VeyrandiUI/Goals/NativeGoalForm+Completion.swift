@@ -26,6 +26,14 @@
             LumenForm {
                 Section { Text.shell("Goal saved").accessibilityIdentifier("native.goal.saved") }
                 Section {
+                    if let source = newGoal {
+                        Button {
+                            openFirstSetAside(source)
+                        } label: {
+                            Text.shell("Set aside money now")
+                        }
+                        .accessibilityIdentifier("native.goal.saved.assign").nativeWriteControl()
+                    }
                     Button {
                         dismiss()
                     } label: {
@@ -33,6 +41,26 @@
                     }.accessibilityIdentifier("native.goal.done")
                 }
             }
+            .sheet(
+                item: $firstSetAside, onDismiss: { dismiss() },
+                content: { route in NativeGoalAssignmentForm(input: route.input, locale: inputLocale, draft: nil) })
+        }
+
+        private var newGoal: NativeGoalSource? {
+            guard input.original == nil, let id = prepared?.source.goal.id,
+                let goal = ledger.book?.planning.goals.first(where: { $0.id == id }),
+                let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id }),
+                goal.metadata.state.isActive, target.metadata.state.isActive
+            else { return nil }
+            return NativeGoalSource.ifValid(goal: goal, target: target)
+        }
+
+        private func openFirstSetAside(_ source: NativeGoalSource) {
+            guard let day = ledger.financialDay(ledger.now()) else { return }
+            var assignment = NativeGoalAssignmentInput(
+                goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
+            assignment.source = source.goal.account.map { .accountUnit($0) } ?? .pool
+            firstSetAside = .init(input: assignment)
         }
     }
 

@@ -114,6 +114,11 @@ enum NativeGoalInputArrangement {
             XCTFail("The original Assignment source must exist before its single activation.")
             return nil
         }
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.waitForExistence(timeout: 2) {
+            app.buttons["native.goal.assignment.inputDone"].tap()
+            XCTAssertTrue(keyboard.waitForNonExistence(timeout: shellTimeout), "Done must close the keyboard.")
+        }
         var previous: NativeGoalSourceObservation?
         for movement in 0...1 {
             do {
@@ -290,14 +295,14 @@ private struct NativeGoalSourceObservation {
             $0.elementType == .staticText && $0.label == "Funding source"
         }
         let values = buttons[0].allDescendants.filter {
-            $0.elementType == .staticText && $0.label == "Choose funding source"
+            $0.elementType == .staticText && $0.label == "Not set aside"
         }
         facts.append(
             "source own Button/cell/caption/value counts: \(ownedButtons.count)/\(ownedCells.count)/"
                 + "\(captions.count)/\(values.count)"
         )
         guard captions.count == 1, values.count == 1,
-            buttons[0].label == "Funding source, Choose funding source"
+            buttons[0].label == "Funding source, Not set aside"
         else { return nil }
         let currentHosts = [windows[0].frame, forms[0].frame, bars[0].frame, footers[0].frame]
         let content = currentHosts[0].intersection(currentHosts[1])
@@ -371,7 +376,7 @@ struct NativeGoalAmountDiscovery {
             $0.elementType == .cell && !$0.chain(toFirst: { $0.identifier == "native.goal.assignment.amount" }).isEmpty
         }
         let amountCaptions = amountCells.flatMap(\.allDescendants).filter {
-            $0.elementType == .staticText && $0.label == "Assignment amount"
+            $0.elementType == .staticText && $0.label == "Amount"
         }
         let source = fields.filter { $0.elementType == .button && $0.identifier == sourceID }
         let globalSource = nodes.filter { $0.elementType == .button && $0.identifier == sourceID }

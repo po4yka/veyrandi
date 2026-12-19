@@ -14,25 +14,25 @@
         var body: some View {
             Section {
                 Picker(selection: $rule.kind) {
-                    Text.shell("Manual").tag(NativeCashBudgetRule.Kind.manual)
-                    Text.shell("Refill target").tag(NativeCashBudgetRule.Kind.refill)
-                    Text.shell("Fixed contribution").tag(NativeCashBudgetRule.Kind.fixed)
-                    Text.shell("Recurring contribution").tag(NativeCashBudgetRule.Kind.recurring)
+                    Text.shell("By hand").tag(NativeCashBudgetRule.Kind.manual)
+                    Text.shell("Fill up to the target").tag(NativeCashBudgetRule.Kind.refill)
+                    Text.shell("Same amount each period").tag(NativeCashBudgetRule.Kind.fixed)
+                    Text.shell("Same amount every few periods").tag(NativeCashBudgetRule.Kind.recurring)
                     Text.shell("Amount by date").tag(NativeCashBudgetRule.Kind.byDate)
                 } label: {
-                    Text.shell("Contribution rule")
+                    Text.shell("How to set aside")
                 }
                 .accessibilityIdentifier("native.budget.cash.rule")
                 field("Target amount", $rule.targetText, "native.budget.cash.rule.target")
                 if rule.kind == .fixed || rule.kind == .recurring {
-                    field("Contribution", $rule.contributionText, "native.budget.cash.rule.contribution")
+                    field("Amount to set aside", $rule.contributionText, "native.budget.cash.rule.contribution")
                 }
                 if rule.kind == .recurring {
                     Stepper(value: $rule.everyCycles, in: 1...999) {
                         LabeledContent {
                             Text(rule.everyCycles, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text.shell("Every number of cycles")
+                            Text.shell("Every number of periods")
                         }
                     }
                     .accessibilityIdentifier("native.budget.cash.rule.every")
@@ -45,12 +45,12 @@
                     LabeledContent {
                         Text(rule.priority, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Funding priority")
+                        Text.shell("Fill order")
                     }
                 }
                 .accessibilityIdentifier("native.budget.cash.rule.priority")
-                field("Minimum reserve", $rule.minimumText, "native.budget.cash.rule.minimum")
-                Toggle(isOn: $rule.protected) { Text.shell("Protect assignments") }
+                field("Keep at least", $rule.minimumText, "native.budget.cash.rule.minimum")
+                Toggle(isOn: $rule.protected) { Text.shell("Protect money set aside") }
                     .accessibilityIdentifier("native.budget.cash.rule.protected")
             }
         }

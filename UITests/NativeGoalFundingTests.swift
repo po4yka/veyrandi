@@ -252,7 +252,7 @@ final class NativeGoalFundingTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
         let row = app.buttons.matching(
-            NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "native.goal.row.", "Trip")
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "native.goal.row.", "Trip")
         ).firstMatch
         guard let savedGoalIdentifier = openSavedGoalRow(row, expectedIdentifier: nil, in: app),
             revealGoalDetailControl("native.goal.assign", matching: .button, in: app),
@@ -260,7 +260,7 @@ final class NativeGoalFundingTests: XCTestCase {
         else { return }
         let amount = app.textFields["native.goal.assignment.amount"]
         let amountCompleted = await fillGoalAmount(
-            amount, prefix: "native.goal.assignment", caption: "Assignment amount", raw: "100", largest: largest,
+            amount, prefix: "native.goal.assignment", caption: "Amount", raw: "100", largest: largest,
             preparationMovements: sourceMovements, in: app)
         XCTAssertTrue(amountCompleted)
         guard amountCompleted else { return }
@@ -322,7 +322,8 @@ final class NativeGoalFundingTests: XCTestCase {
     ) -> String? {
         let arranged = positionNativeRootControl(row, root: .planning, in: app, towardEndWhenAbsent: true)
         let forms = app.collectionViews.matching(identifier: "shell.root.planning")
-        let predicate = NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "native.goal.row.", "Trip")
+        let predicate = NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "native.goal.row.", "Trip")
         let rows = app.buttons.matching(predicate)
         let allGoals = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row."))
         let scoped = forms.firstMatch.buttons.matching(predicate)
@@ -341,7 +342,7 @@ final class NativeGoalFundingTests: XCTestCase {
             && UUID(uuidString: String(identifier.dropFirst("native.goal.row.".count))) != nil
         let ready =
             arranged && forms.count == 1 && rows.count == 1 && allGoals.count == 1
-            && owned && sameGoal && validID && clear && row.isEnabled && row.isHittable && row.label == "Trip"
+            && owned && sameGoal && validID && clear && row.isEnabled && row.isHittable && row.label.hasPrefix("Trip")
         let facts = XCTAttachment(
             string: "arranged: \(arranged); form/Trip/all-goal/scoped counts: "
                 + "\(forms.count)/\(rows.count)/\(allGoals.count)/\(scopedCount); "
@@ -585,7 +586,7 @@ extension NativeGoalFundingTests {
         var discovery = NativeGoalAmountDiscovery()
         let capture = { NativeGoalInputArrangement.captureAmount(prefix, in: app, test: self, facts: facts) }
         let title = ["native.goal": "New goal", "native.goal.assignment": "Set aside"][prefix]
-        let caption = ["native.goal": "Target amount", "native.goal.assignment": "Assignment amount"][prefix]
+        let caption = ["native.goal": "Target amount", "native.goal.assignment": "Amount"][prefix]
         let form = app.collectionViews[prefix + ".form"]
         guard let title, let caption, (0...1).contains(preparationMovements),
             prefix == "native.goal.assignment" || preparationMovements == 0,

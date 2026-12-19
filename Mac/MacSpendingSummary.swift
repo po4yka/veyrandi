@@ -70,6 +70,7 @@ struct MacWishlist: View {
         case .wanted: "Wanted"
         case .postponed: "Postponed"
         case .removed: "Removed"
+        case .boughtWithoutRecord: "Bought, no record yet"
         case .bought(let event):
             if NativeWishlist.confirmed(event, read: read.ledger, today: day) == nil {
                 "Check the linked purchase"
