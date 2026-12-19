@@ -450,23 +450,6 @@
         }
       }
     },
-    "Choose a category to see if it fits a budget." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a category to see if it fits a budget."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите категорию, чтобы проверить бюджет."
-          }
-        }
-      }
-    },
     "Choose an account to save." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -980,6 +963,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня не входит ни в один период бюджета."
+          }
+        }
+      }
+    },
+    "No category is chosen." : {
+      "comment" : "The purchase check answer when the purchase has no category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No category is chosen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория не выбрана."
           }
         }
       }

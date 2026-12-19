@@ -40,7 +40,7 @@
                     Text.shell("After it, \(text.money(value.perDay)) a day is left.")
                 }
             case .gap(.chooseCategory):
-                Text.shell("Choose a category to see if it fits a budget.")
+                Text.shell("No category is chosen.")
             case .gap(.noBudget):
                 Text.shell("No budget covers this category.")
             case .gap(.noCurrentPeriod):

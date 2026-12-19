@@ -1575,6 +1575,10 @@ A subscription page SHALL show the latest charge on or before today as not paid 
 ### Requirement: Native subscription review and save
 The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate.
 
+#### Scenario: Review a new subscription and save it
+- **WHEN** a person enters a new subscription, opens the review step, opens All details, returns, and saves
+- **THEN** the review shows the name, the price, the repeat, and the next charge, All details shows the full facts, and the form closes after the save
+
 ### Requirement: Native subscription facts remain readable
 Read-only native subscription values, dates, currency, lifecycle context and necessary explanations SHALL meet the DESIGN.md regular-text4.5:1 contrast floor on their actual rendered canvas. This SHALL preserve exact values, privacy, layout and accepted financial meaning.
 
