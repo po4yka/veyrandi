@@ -1750,21 +1750,21 @@ A subscription SHALL keep a reminder of standard, off, or 0 to 30 days before a 
 - **THEN** the first reminder is on 2026-10-23, because 2026-09-23 is past
 
 ### Requirement: Native waiting list
-The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one.
+The native app SHALL keep purchase waits with a fixed tier from the price, an end at the same local time in the zone of the start, optional desire ratings, and an outcome of bought, skipped, or removed. A price edit SHALL NOT shorten a wait. A decision before the end SHALL be recorded as early. Buy SHALL offer candidates and link only a confirmed one. A waiting purchase row on Planning SHALL open its decide page, and that page SHALL repeat the answer of the purchase check while the wait is open.
 
 #### Scenario: Wait across a clock change
 - **WHEN** a 240.00 EUR wait starts on 2026-10-22 at 19:30 in Europe/Berlin
 - **THEN** it ends on 2026-10-29 at 19:30 local time, and a price edit to 80.00 keeps that end
 
 ### Requirement: Native purchase reviews and patterns
-The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait bought, at any amount, or an expense of 50 or more in a selected category. A return-by date before the purchase SHALL be refused; an open window SHALL plan a reminder two days before. Patterns SHALL show a not-worth-it rate only from five answers.
+The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait bought, at any amount, or an expense of 50 or more in a selected category. Before that day the section SHALL list the purchase with the date of the question and SHALL let the person answer at once. Patterns opened from Analytics SHALL show the results only, with the title Purchase patterns; the settings stay on the page of Purchase decisions. A return-by date before the purchase SHALL be refused; an open window SHALL plan a reminder two days before. Patterns SHALL show a not-worth-it rate only from five answers.
 
 #### Scenario: Group below five answers
 - **WHEN** a time band has four answered purchases
 - **THEN** it shows the answer count and no rate
 
 ### Requirement: Native commitments and challenges
-A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
+The screens SHALL name a commitment a spending rule, and the list SHALL say what a rule is and how it differs from a budget. A cap that is over SHALL show the amount over in the color of a negative value. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
 
 #### Scenario: Raised cap
 - **WHEN** a weekly cap of 100.00 is raised to 150.00 on 2026-10-13 at 14:00
@@ -1778,7 +1778,11 @@ A Wallet payment from the Shortcuts action SHALL be a draft that is in no total.
 - **THEN** the book holds one pending draft
 
 ### Requirement: Native purchase check
-The native purchase check SHALL show the envelope after, the daily allowance after, work hours, similar purchases in 90 days, and the yearly cost of a repeat, each with a value or a reason that it is not available. It SHALL store nothing; Buy now, Wait, and Skip SHALL have equal weight, and Wait SHALL NOT be offered below the first tier.
+The native purchase check SHALL first give one answer, directly above Buy now, Wait, and Skip: the budget left after the purchase, the amount over the budget, or the daily allowance after it; with none of these it SHALL name the one missing input, such as a category or a budget. Below the decisions it SHALL show only the details that have a value: the envelope after, the daily allowance after, work hours, the goal delay, the saving time, similar purchases in 90 days, and the yearly cost of a repeat. The number pad of the price SHALL have a Done key. It SHALL store nothing; Buy now, Wait, and Skip SHALL have equal weight, and Wait SHALL NOT be offered below the first tier. With hidden amounts, the answer SHALL not tell whether the price fits.
+
+#### Scenario: A price with no category
+- **WHEN** a person checks a price of 1,200.00 and selects no category
+- **THEN** the answer is one sentence that asks for a category, and no detail line says Not available
 
 #### Scenario: Over the envelope
 - **WHEN** the Shopping envelope has 50.00 left and the pay basis is 18.00 an hour

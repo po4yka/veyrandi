@@ -146,3 +146,20 @@ public struct NativePurchaseCheckInput: Hashable, Sendable {
         self.parts = parts
     }
 }
+
+public enum NativePurchaseAnswer: Hashable, Sendable {
+    case fits(NativeEnvelopeAfter)
+    case over(NativeEnvelopeAfter)
+    case allowance(NativeAllowanceAfter)
+    case gap(NativeCheckGap)
+}
+
+extension NativePurchaseCheck {
+    public var answer: NativePurchaseAnswer {
+        switch (envelope, allowance) {
+        case (.value(let value), _): if value.after.isNegative { .over(value) } else { .fits(value) }
+        case (_, .value(let value)): .allowance(value)
+        case (.unavailable(let gap), _): .gap(gap)
+        }
+    }
+}

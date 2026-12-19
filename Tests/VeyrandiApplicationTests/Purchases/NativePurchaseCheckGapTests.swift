@@ -141,3 +141,22 @@ struct NativePurchaseCheckGapTests {
         #expect(NativePurchaseEnvelopes.category(forMerchant: "Bakery", ledger: book) == nil)
     }
 }
+
+extension NativePurchaseCheckGapTests {
+    @Test("The answer is one named gap without a category, and the budget answer with one")
+    func answer() throws {
+        let (book, _) = try fixture.book([
+            .init(amount: "40.00", day: fixture.day(10, 10), category: fixture.shopping)
+        ])
+        let read = try fixture.entry.read(book)
+        let none = NativePurchaseCheckInput(price: try fixture.money("1200.00"))
+        let uncategorized = try NativePurchaseChecks.evaluate(
+            none, read: read, rates: [], book: NativePurchaseBook(), today: fixture.day(10, 31), commitments: Date())
+        #expect(uncategorized.answer == .gap(.chooseCategory))
+        let shopping = NativePurchaseCheckInput(price: try fixture.money("1200.00"), category: fixture.shopping.id)
+        let unbudgeted = try NativePurchaseChecks.evaluate(
+            shopping, read: read, rates: [], book: NativePurchaseBook(), today: fixture.day(10, 31),
+            commitments: Date())
+        #expect(unbudgeted.answer == .gap(.noBudget))
+    }
+}

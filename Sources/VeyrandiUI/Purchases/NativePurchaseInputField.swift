@@ -35,6 +35,19 @@
             .onChange(of: focused) { display.reset() }
             .onChange(of: hidden) { endEditing() }
             .onChange(of: savedRevision) { if hidden { endEditing() } }
+            .toolbar {
+                if focused && numeric {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button {
+                            endEditing()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier("\(identifier).done")
+                    }
+                }
+            }
         }
 
         private func endEditing() {

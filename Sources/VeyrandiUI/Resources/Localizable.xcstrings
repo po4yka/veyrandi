@@ -210,6 +210,58 @@
         }
       }
     },
+    "Add spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить правило трат"
+          }
+        }
+      }
+    },
+    "Add the record" : {
+      "comment" : "On the decide page of a waiting purchase: add the expense record of the purchase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить запись"
+          }
+        }
+      }
+    },
+    "After it, %@ a day is left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After it, %@ a day is left."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После покупки останется %@ в день."
+          }
+        }
+      }
+    },
     "After the change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -279,6 +331,24 @@
         }
       }
     },
+    "Asks on %@" : {
+      "comment" : "The date when the app asks whether a purchase was worth it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спросим %@"
+          }
+        }
+      }
+    },
     "Automatic backup updates this file every night." : {
       "localizations" : {
         "en" : {
@@ -308,6 +378,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До изменения"
+          }
+        }
+      }
+    },
+    "Change spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить правило трат"
           }
         }
       }
@@ -342,6 +429,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте категорию, чтобы сохранить."
+          }
+        }
+      }
+    },
+    "Choose a category to see if it fits a budget." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a category to see if it fits a budget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите категорию, чтобы проверить бюджет."
           }
         }
       }
@@ -603,6 +707,24 @@
         }
       }
     },
+    "It fits: %@ left in %@ after it." : {
+      "comment" : "The answer of a purchase check: the amount left in the budget after the purchase, then the budget name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It fits: %1$@ left in %2$@ after it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укладывается: после покупки в «%2$@» останется %1$@."
+          }
+        }
+      }
+    },
     "Known amounts only" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -719,6 +841,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет суммы: %@"
+          }
+        }
+      }
+    },
+    "No budget covers this category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budget covers this category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой категории нет бюджета."
+          }
+        }
+      }
+    },
+    "No budget period covers today." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budget period covers today."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня не входит ни в один период бюджета."
           }
         }
       }
@@ -845,6 +1001,23 @@
         }
       }
     },
+    "Not available: Set an hourly rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Set an hourly rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: укажите ставку в час"
+          }
+        }
+      }
+    },
     "Not paid yet" : {
       "comment" : "A subscription charge that is due and has no linked record.",
       "extractionState" : "manual",
@@ -910,6 +1083,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По умолчанию выключено, копии зашифрованы. Последние 7 хранятся на этом устройстве. Папка из раздела «Синхронизация через файл» получает копию."
+          }
+        }
+      }
+    },
+    "Over %@ by %@." : {
+      "comment" : "The answer of a purchase check: the budget name, then the amount above its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over %1$@ by %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход «%1$@»: %2$@."
           }
         }
       }
@@ -1153,6 +1344,23 @@
         }
       }
     },
+    "Review now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценить сейчас"
+          }
+        }
+      }
+    },
     "Salary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1255,6 +1463,23 @@
         }
       }
     },
+    "Short by %@ until the period ends." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short by %@ until the period ends."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватит %@ до конца периода."
+          }
+        }
+      }
+    },
     "Shows the record in Transactions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1302,6 +1527,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пространства на этом устройстве"
+          }
+        }
+      }
+    },
+    "Spending rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило трат"
+          }
+        }
+      }
+    },
+    "Spending rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending rules"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила трат"
           }
         }
       }
@@ -2989,6 +3248,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ рабочего дня"
+          }
+        }
+      }
+    },
+    "spendingRules.explanation" : {
+      "comment" : "The footer of the spending rules list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A spending rule is a limit that you set for yourself: a wait before a large purchase, or the most that you spend in a category each week or month. A budget plans money; a rule shows when you break it. A stricter change applies at once. A higher limit, a shorter wait, a pause, or a delete waits 48 hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило трат — это ограничение, которое вы ставите себе: подождать перед крупной покупкой или тратить в категории не больше суммы в неделю или месяц. Бюджет распределяет деньги, а правило показывает, когда вы его нарушили. Более строгое изменение действует сразу. Больший лимит, более короткое ожидание, пауза или удаление вступают в силу через 48 часов."
           }
         }
       }

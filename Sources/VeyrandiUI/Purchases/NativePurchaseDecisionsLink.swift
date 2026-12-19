@@ -8,6 +8,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.amountsHidden) private var hidden
+        @State private var deciding: NativePurchaseWait?
 
         private var route: ShellRoute {
             .purchaseDecisions(root: .planning, spaceID: ledger.spaceID.rawValue)
@@ -18,7 +19,9 @@
                 Section {
                     let waits = NativeWaitDecisions.open(purchases.book.waits)
                     ForEach(waits.prefix(3)) { wait in
-                        NavigationLink(value: route) {
+                        Button {
+                            deciding = wait
+                        } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: wait.name)
@@ -27,7 +30,9 @@
                                 Spacer()
                                 amount(wait.price)
                             }
+                            .contentShape(Rectangle())
                         }
+                        .foregroundStyle(.primary)
                         .accessibilityIdentifier("native.purchases.waiting.\(wait.id.uuidString)")
                     }
                     figures(purchases)
@@ -45,6 +50,7 @@
                         Text.shell("Purchases under review").foregroundStyle(Lumen.secondaryInk)
                     }
                 }
+                .sheet(item: $deciding) { NativeWaitDecisionSheet(session: purchases, wait: $0) }
             }
         }
 

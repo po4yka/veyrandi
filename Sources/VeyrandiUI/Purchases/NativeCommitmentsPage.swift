@@ -21,7 +21,7 @@
                     ProgressView()
                 }
             }
-            .navigationTitle(Text.shell("Commitments"))
+            .navigationTitle(Text.shell("Spending rules"))
             .toolbarTitleDisplayMode(.inline)
             .sheet(item: $sheet) { sheet in
                 if let purchases, case .commitment(let commitment) = sheet {

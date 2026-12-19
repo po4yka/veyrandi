@@ -36,7 +36,7 @@
                         title: "Operations")
                 case .purchasePatterns:
                     if let purchases, purchases.loaded {
-                        NativePurchasePatternsPage(session: purchases)
+                        NativePurchasePatternsPage(session: purchases, report: true)
                     } else {
                         NativeOverviewRouteUnavailable()
                     }

@@ -6,6 +6,7 @@
 
     struct NativePurchasePatternsPage: View {
         let session: NativePurchaseSession
+        var report = false
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -24,11 +25,14 @@
                     leadSection
                     groupsSection
                 }
-                smallSection
-                settingsSection
-                tiersSection
+                if report && hidden { Text.shell("Amounts are hidden") }
+                if !report {
+                    smallSection
+                    settingsSection
+                    tiersSection
+                }
             }
-            .navigationTitle(Text.shell("Spending patterns"))
+            .navigationTitle(Text.shell(report ? "Purchase patterns" : "Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
             .onAppear {
                 guard !loaded else { return }
@@ -200,12 +204,12 @@
                         Text.shell("Typed rate").tag(EntityID<Job>?.none)
                         ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                     } label: {
-                        Text.shell("Pay basis")
+                        Text.shell("Rate from")
                     }
                     .accessibilityIdentifier("native.purchases.payJob")
                 }
                 amountRow(
-                    "Net pay an hour", text: $pay, key: \.payPerHour,
+                    "Hourly rate", text: $pay, key: \.payPerHour,
                     identifier: "native.purchases.payBasis", saveLabel: "Save hourly rate"
                 )
                 amountRow(

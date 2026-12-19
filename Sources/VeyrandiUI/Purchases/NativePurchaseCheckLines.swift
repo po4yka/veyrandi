@@ -7,9 +7,6 @@
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
         var similarRecords: [EntityID<LedgerEvent>] = []
-        var setBudget: (() -> Void)?
-        var setPayBasis: (() -> Void)?
-        var setScenario: (() -> Void)?
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -34,22 +31,21 @@
                 if !hidden || !similarRecords.isEmpty {
                     comparison
                 }
-                actions
             } header: {
-                Text.shell("Before you buy")
+                Text.shell("Details")
             }
         }
 
         @ViewBuilder private var results: some View {
-            row("Envelope after") { envelope }
-            row("Daily allowance after") { allowance }
-            row("Time") { hours }
+            if case .value = check.envelope { row("Envelope after") { envelope } }
+            if case .value = check.allowance { row("Daily allowance after") { allowance } }
             if case .value(let value) = check.workHours, figures.life(hours: value) != nil {
+                row("Time") { hours }
                 NativeLifeShareText(hours: value)
             }
-            row("Goal delay") { goalDelay }
-            independence
-            row("Saving time") { savingTime }
+            if case .value = check.goalDelay { row("Goal delay") { goalDelay } }
+            if case .value = check.independence { independence }
+            if case .value = check.savingTime { row("Saving time") { savingTime } }
             ForEach(check.repeatedCosts, id: \.years) { cost in
                 row(cost.years == 1 ? "A year" : "\(cost.years) years") {
                     Text(verbatim: text.money(cost.total))
@@ -70,24 +66,6 @@
                     row("Similar purchases in 90 days") { similar }
                 }
                 .accessibilityIdentifier("native.purchases.check.similar")
-            }
-        }
-
-        @ViewBuilder private var actions: some View {
-            if !hidden, check.envelope == .unavailable(.noBudget), let setBudget {
-                Button(action: setBudget) { Text.shell("Set a budget") }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.purchases.check.setBudget")
-            }
-            if check.workHours == .unavailable(.setPayBasis), let setPayBasis {
-                Button(action: setPayBasis) { Text.shell("Set a pay basis") }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.purchases.check.setPayBasis")
-            }
-            if check.independence == .unavailable(.noIndependenceInputs), let setScenario {
-                Button(action: setScenario) { Text.shell("Set a scenario") }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.purchases.check.setScenario")
             }
         }
 
@@ -299,7 +277,7 @@
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
             case .parts(.zeroPrincipal): Text.shell("The price is too low for this many payments.")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
-            default: Text.shell("Not available: Set a pay basis")
+            default: Text.shell("Not available: Set an hourly rate")
             }
         }
 

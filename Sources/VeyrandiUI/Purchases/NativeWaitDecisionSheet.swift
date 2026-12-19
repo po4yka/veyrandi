@@ -12,6 +12,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
         @State private var desire = 0
         @State private var reasons: Set<NativeWaitReason> = []
         @State private var adding = false
@@ -75,33 +76,12 @@
 
         private var current: NativePurchaseWait { session.book.waits.first { $0.id == wait.id } ?? wait }
 
-        private var taken: Set<EntityID<LedgerEvent>> {
-            Set(
-                session.book.waits.compactMap { other in
-                    if case .bought(let event) = other.outcome, other.id != wait.id { return event }
-                    return nil
-                })
-        }
-
-        private var candidates: [NativeWaitCandidate] {
-            guard let book = ledger.book else { return [] }
-            return NativeWaitDecisions.candidatesIfAvailable(for: current, ledger: book, taken: taken)
-        }
-
-        private var variance: Money? {
-            guard case .bought(let event?) = current.outcome,
-                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
-                    .first(where: { $0.purpose == .expense })?.amount
-            else { return nil }
-            return NativeWaitDecisions.varianceIfAvailable(current, actual: actual)
-        }
-
         private func amountText(_ value: (shown: String, spoken: String)) -> some View {
             Text(verbatim: value.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 .accessibilityLabel(Text(verbatim: value.spoken))
         }
 
-        private var summary: some View {
+        @ViewBuilder private var summary: some View {
             Section {
                 LabeledContent {
                     amountText(text.amount(current.price))
@@ -122,8 +102,14 @@
                 }
                 outcome
             }
+            if current.outcome == nil, let check {
+                Section {
+                    NativePurchaseCheckAnswer(check: check)
+                } header: {
+                    Text.shell("Before you buy")
+                }
+            }
         }
-
         @ViewBuilder private var outcome: some View {
             if let variance, !hidden {
                 LabeledContent {
@@ -164,7 +150,7 @@
                     before = Set(ledger.book?.events.map(\.id) ?? [])
                     adding = true
                 } label: {
-                    Text.shell("Add new")
+                    Text.shell("Add the record")
                 }
                 .accessibilityIdentifier("native.purchases.decide.addNew")
                 if current.outcome != .bought(event: nil) {
@@ -216,6 +202,43 @@
     }
 
     extension NativeWaitDecisionSheet {
+        fileprivate var taken: Set<EntityID<LedgerEvent>> {
+            Set(
+                session.book.waits.compactMap { other in
+                    if case .bought(let event) = other.outcome, other.id != wait.id { return event }
+                    return nil
+                })
+        }
+
+        fileprivate var candidates: [NativeWaitCandidate] {
+            guard let book = ledger.book else { return [] }
+            return NativeWaitDecisions.candidatesIfAvailable(for: current, ledger: book, taken: taken)
+        }
+
+        fileprivate var variance: Money? {
+            guard case .bought(let event?) = current.outcome,
+                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
+                    .first(where: { $0.purpose == .expense })?.amount
+            else { return nil }
+            return NativeWaitDecisions.varianceIfAvailable(current, actual: actual)
+        }
+
+        fileprivate var check: NativePurchaseCheck? {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else { return nil }
+            let payJob = session.book.settings.payJob.flatMap { id in
+                life?.book?.jobs.first { $0.id == id && !$0.archived }
+            }
+            let input = NativePurchaseCheckInput(
+                price: current.price, category: current.category,
+                payees: NativePurchaseEnvelopes.payees(named: current.name, in: read.ledger),
+                reportingCurrency: currencySession?.value?.reportingCurrency, payJob: payJob)
+            return NativePurchaseChecks.evaluateIfAvailable(
+                input,
+                context: .init(
+                    read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
+                    now: ledger.now()))
+        }
+
         fileprivate func buyAdded() {
             guard let before, let events = ledger.book?.events else { return }
             let added = events.filter { event in

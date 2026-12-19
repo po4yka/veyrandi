@@ -31,8 +31,6 @@
         @State private var newPlan = UUID()
         @State private var buying: NativePurchaseWait?
         @State private var budgetEditor: NativeBudgetInputItem?
-        @State private var payBasis = false
-        @State private var scenario = false
 
         var body: some View {
             let check = self.check
@@ -42,15 +40,12 @@
                     NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
                         .id("parts.\(currency?.code ?? "")")
                     if let check {
+                        decisions(check)
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
-                            setBudget: { budgetEditor = newBudget() },
-                            setPayBasis: { payBasis = true },
-                            setScenario: { scenario = true },
                             addRate: { rateEditor = .init(previous: nil, missing: $0) }
                         )
                     }
-                    decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .accessibilityIdentifier("native.purchases.inputForm")
@@ -64,8 +59,6 @@
                 }
                 .onAppear(perform: fill)
                 .navigationDestination(for: ShellRoute.self) { destination.render($0) }
-                .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
-                .navigationDestination(isPresented: $scenario) { NativeIndependencePage(session: session) }
             }
             .interactiveDismissDisabled(edited || session.isSaving)
             .sheet(item: $budgetEditor) { input in
@@ -82,37 +75,38 @@
             }
         }
 
-        @ViewBuilder private func decisions(_ check: NativePurchaseCheck?) -> some View {
-            if let check {
-                if let parts = check.parts, case .value = parts, canSaveParts {
-                    Section {
-                        Button {
-                            Task { await saveInstallment(check) }
-                        } label: {
-                            Text.shell("Save installment plan")
-                        }
-                        .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
-                        .accessibilityIdentifier("native.purchases.check.saveParts")
+        @ViewBuilder private func decisions(_ check: NativePurchaseCheck) -> some View {
+            Section {
+                NativePurchaseCheckAnswer(check: check, setBudget: { budgetEditor = newBudget() })
+                HStack(spacing: 12) {
+                    decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
+                    if case .value(let days) = check.waitDays, days > 0 {
+                        decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
                     }
+                    decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
                 }
+            } header: {
+                Text.shell("Before you buy")
+            } footer: {
+                switch check.waitDays {
+                case .value(0): Text.shell("No wait is needed at this price.")
+                case .value: EmptyView()
+                case .unavailable(.missingRate(let rate))
+                where hidden && check.missingRate(includingTotal: false) == rate:
+                    EmptyView()
+                case .unavailable(let reason):
+                    NativeCheckGapText.wait(reason, .init(locale: locale, hidden: hidden))
+                }
+            }
+            if let parts = check.parts, case .value = parts, canSaveParts {
                 Section {
-                    HStack(spacing: 12) {
-                        decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
-                        if case .value(let days) = check.waitDays, days > 0 {
-                            decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
-                        }
-                        decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
+                    Button {
+                        Task { await saveInstallment(check) }
+                    } label: {
+                        Text.shell("Save installment plan")
                     }
-                } footer: {
-                    switch check.waitDays {
-                    case .value(0): Text.shell("No wait is needed at this price.")
-                    case .value: EmptyView()
-                    case .unavailable(.missingRate(let rate))
-                    where hidden && check.missingRate(includingTotal: false) == rate:
-                        EmptyView()
-                    case .unavailable(let reason):
-                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: hidden))
-                    }
+                    .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier("native.purchases.check.saveParts")
                 }
             }
         }
