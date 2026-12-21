@@ -18,8 +18,8 @@ the light is in the hero zone of the Overview root only. Each other screen has
 the neutral page, and a card is the opaque card color with no wash.
 [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light) owns
 the rule. Where a paragraph below names the light behind another screen, the
-veil of a card or a list, or the optical veil, that part is not current on
-iPhone and iPad; the Mac app keeps the light and the veil.
+veil of a card or a list, or the optical veil, that part is not current. The
+Mac app has the neutral page and the opaque card, with no light.
 
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
@@ -39,10 +39,10 @@ data is the light:
 
 - The **aurora** is a set of slow, soft curtains of color behind the page. On the Overview
   root its color tells the state of the month before the person reads a
-  number. The other four roots show it in the neutral mood (owner decision
-  2026-11-18), and so does each pushed page (owner decision 2026-11-22).
-  While the life-time unit is selected, each of the five roots shows the
-  `life` mood (owner decision 2026-11-27).
+  number. It shows in the hero zone of the Overview root only; each other
+  root and each pushed page is the neutral page (owner decision 2026-12-21).
+  While the life-time unit is selected, the hero zone shows the `life` mood
+  (owner decision 2026-11-27).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -143,7 +143,8 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   category color into the card color at `chipLight.flat` of the token source,
   and the token gate holds the contrast of the name on it.
 - The net worth history has a neutral fill of the ink color with no glow. Only
-  its current period and end dot have the tint (2026-12-21).
+  its current period and end dot have the tint, and it has no loop: it is
+  still at rest (2026-12-21).
 - The budget chart of Planning and the category flow of Analytics have threads
   of the ink color with no mood gradient, no glow, no blur, and no moving
   light. The budget chart colors only the part over the limit; the category
@@ -493,7 +494,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `Lumen.tile(_:in:)`, `LumenTile` | The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at the tile mix |
 | `Lumen.track(_:in:)`, `LumenTrack` | The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in at the track opacity |
 | `lumenEntrance()` | The scroll entrance of a card |
-| `Lumen.surface(reduceTransparency:)`, `Lumen.veil`, `Lumen.card`, `Lumen.page` | The colors behind these modifiers, for a new design system component only |
+| `Lumen.card`, `Lumen.page` | The colors behind these modifiers, for a new design system component only |
 
 Other components: `Lumen` (tokens), `LumenMood`, `LumenScroll`,
 `LumenPressStyle`, `LumenMoneyText`, `LumenHeroCurrent`, `LumenHeroThreads`,
@@ -541,7 +542,7 @@ has no loop, no band, and no response to a tilt. The
 [day line record](lumen-elements-dayline.md#part-6-the-production-build-2026-11-29)
 has the form and its states.
 
-Hem values (`LumenHemLayout`, `LumenHemLight`; the hem is the mark of the net
+Hem values (`LumenHemLayout`; the hem is the mark of the net
 worth history, and [section 5](spec/05-cash-flow-and-chart-language.md) owns
 its rule). The mark is 164 pt high, scaled with the caption text size, from
 120 pt to 280 pt. The first ray and the last ray are 12 pt from the edges, and

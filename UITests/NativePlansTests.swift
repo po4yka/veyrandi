@@ -195,11 +195,10 @@ final class NativePlansTests: XCTestCase {
         history("Found a cheaper fix", in: app)
         history("Completed", in: app)
         let window = app.windows.firstMatch
-        let banner = app.staticTexts["native.overview.demo.label"]
         let restore = app.buttons["native.plan.restore"]
         let visible = CGRect(
             x: window.frame.minX, y: window.frame.minY, width: window.frame.width,
-            height: banner.frame.minY - window.frame.minY - 8)
+            height: app.tabBars.firstMatch.frame.minY - window.frame.minY - 8)
         revealInForm(restore, in: window, attempts: 16) { visible }
         planTap(restore, in: app)
         XCTAssertTrue(app.buttons["native.plan.archive"].waitForExistence(timeout: shellTimeout))
