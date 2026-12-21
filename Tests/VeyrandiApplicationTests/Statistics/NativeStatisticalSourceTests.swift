@@ -18,32 +18,25 @@ struct NativeStatisticalSourceTests {
     func sourceIdentity() {
         #expect(NativeStatisticalSource.geostat.publisher == "National Statistics Office of Georgia")
         #expect(NativeStatisticalSource.eurostat.publisher == "Eurostat")
-        #expect(NativeStatisticalSource.rosstat.publisher == "Federal State Statistics Service")
+        #expect(NativeStatisticalSource.worldBank.publisher == "World Bank")
         #expect(NativeStatisticalSource.geostat.host == "pc-axis.geostat.ge")
         #expect(NativeStatisticalSource.eurostat.host == "ec.europa.eu")
-        #expect(NativeStatisticalSource.rosstat.host == "rosstat.gov.ru")
+        #expect(NativeStatisticalSource.worldBank.host == "api.worldbank.org")
         #expect(NativeStatisticalSource.geostat.series == "income.px")
         #expect(NativeStatisticalSource.eurostat.series == "ilc_di01")
-        #expect(NativeStatisticalSource.rosstat.series.isEmpty)
+        #expect(NativeStatisticalSource.worldBank.series == "pip")
         #expect(NativeStatisticalSource.geostat.currency == .gel)
         #expect(NativeStatisticalSource.eurostat.currency == .eur)
-        #expect(NativeStatisticalSource.rosstat.currency == .rub)
+        #expect(NativeStatisticalSource.worldBank.currency == .rub)
         #expect(NativeStatisticalSource.geostat.attributionURL?.host == "www.geostat.ge")
         #expect(NativeStatisticalSource.eurostat.attributionURL?.host == "ec.europa.eu")
-        #expect(NativeStatisticalSource.rosstat.attributionURL == nil)
-    }
-
-    @Test("A source without a readable channel cannot be turned on")
-    func channels() {
-        #expect(NativeStatisticalSource.geostat.hasChannel)
-        #expect(NativeStatisticalSource.eurostat.hasChannel)
-        #expect(!NativeStatisticalSource.rosstat.hasChannel)
+        #expect(NativeStatisticalSource.worldBank.attributionURL?.host == "pip.worldbank.org")
     }
 
     @Test("Geographies: Georgia, Russia, and the EU with 27 member states plus the union")
     func geographies() {
         #expect(NativeStatisticalSource.geostat.geographies == ["GE"])
-        #expect(NativeStatisticalSource.rosstat.geographies == ["RU"])
+        #expect(NativeStatisticalSource.worldBank.geographies == ["RU"])
         let union = NativeStatisticalSource.eurostat.geographies
         #expect(union.first == "EU27_2020")
         #expect(union.count == 28)
@@ -100,7 +93,7 @@ struct NativeStatisticalSourceTests {
         #expect(throws: DomainValidationError.self) { try make(.geostat, "GE", validCuts) }
     }
 
-    @Test("A monthly average needs a positive value from Geostat")
+    @Test("A monthly average needs a positive value from Geostat or the World Bank")
     func averageRules() throws {
         func make(_ source: NativeStatisticalSource, _ geography: String, _ value: String) throws {
             _ = try NativeStatisticalTable(
@@ -111,5 +104,6 @@ struct NativeStatisticalSourceTests {
         #expect(throws: DomainValidationError.self) { try make(.geostat, "GE", "-5") }
         #expect(throws: DomainValidationError.self) { try make(.eurostat, "DE", "10") }
         #expect(throws: Never.self) { try make(.geostat, "GE", "0.01") }
+        #expect(throws: Never.self) { try make(.worldBank, "RU", "38784.32") }
     }
 }

@@ -75,11 +75,47 @@ struct NativeStatisticsOfficesTests {
         #expect(gap.year == 2024 && gap.values == before)
     }
 
-    @Test("Rosstat has no channel, and a failed or malformed response reads as unavailable or invalid")
+    static func worldBank(
+        year: Int = 2023, level: String = "national", welfare: String = "income", interpolated: Bool = false
+    ) -> String {
+        """
+        {"country_code":"RUS","reporting_year":\(year),"reporting_level":"\(level)","welfare_type":"\(welfare)",\
+        "mean":41.1127,"median":33.6202,"decile1":0.0313,"cpi":1.2042,"ppp":25.7555,\
+        "is_interpolated":\(interpolated),"estimate_type":null}
+        """
+    }
+
+    @Test("World Bank: the daily PPP mean of the latest national income survey becomes roubles a month")
+    func worldBankTable() async throws {
+        let body = "[\(Self.worldBank(year: 2022)),\(Self.worldBank()),\(Self.worldBank(year: 2024, level: "urban"))]"
+        let transport = StatisticsTransport(body)
+        let table = try await NativeStatisticsOffices(transport: transport, now: Date.init).latest(
+            .worldBank, geography: "RU")
+        let average = NativeStatisticalTable.Values.monthlyAverage(try ExactDecimal("38784.32"))
+        #expect(table.year == 2023 && table.values == average)
+        #expect(table.release == "2023|38784.32")
+        let request = try #require(await transport.requests.first)
+        #expect(request.method == SecureHTTPRequest.Method.get && request.url.host == "api.worldbank.org")
+        let items = URLComponents(url: request.url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(
+            Set(items.map { "\($0.name)=\($0.value ?? "")" })
+                == ["country=RUS", "year=MRV", "reporting_level=national", "format=json"])
+        for unusable in [
+            "[]", "[\(Self.worldBank(welfare: "consumption"))]", "[\(Self.worldBank(interpolated: true))]",
+            "[\(Self.worldBank(level: "urban"))]",
+        ] {
+            await #expect(throws: NativeStatisticsError.invalidResponse) {
+                try await NativeStatisticsOffices(transport: StatisticsTransport(unusable), now: Date.init).latest(
+                    .worldBank, geography: "RU")
+            }
+        }
+    }
+
+    @Test("An area of another source has no channel; a failed or malformed response is unavailable or invalid")
     func failures() async throws {
         let transport = StatisticsTransport(Self.eurostat)
         await #expect(throws: NativeStatisticsError.noChannel) {
-            try await NativeStatisticsOffices(transport: transport, now: Date.init).latest(.rosstat, geography: "RU")
+            try await NativeStatisticsOffices(transport: transport, now: Date.init).latest(.worldBank, geography: "GE")
         }
         #expect(await transport.requests.isEmpty)
         await #expect(throws: NativeStatisticsError.unavailable) {

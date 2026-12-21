@@ -2,13 +2,13 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
-    case geostat, eurostat, rosstat
+    case geostat, eurostat, worldBank
 
     public var publisher: String {
         switch self {
         case .geostat: "National Statistics Office of Georgia"
         case .eurostat: "Eurostat"
-        case .rosstat: "Federal State Statistics Service"
+        case .worldBank: "World Bank"
         }
     }
 
@@ -16,7 +16,7 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .geostat: "pc-axis.geostat.ge"
         case .eurostat: "ec.europa.eu"
-        case .rosstat: "rosstat.gov.ru"
+        case .worldBank: "api.worldbank.org"
         }
     }
 
@@ -24,17 +24,15 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .geostat: "income.px"
         case .eurostat: "ilc_di01"
-        case .rosstat: ""
+        case .worldBank: "pip"
         }
     }
-
-    public var hasChannel: Bool { self != .rosstat }
 
     public var geographies: [String] {
         switch self {
         case .geostat: ["GE"]
         case .eurostat: ["EU27_2020"] + Self.euMembers
-        case .rosstat: ["RU"]
+        case .worldBank: ["RU"]
         }
     }
 
@@ -42,7 +40,7 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .geostat: .gel
         case .eurostat: .eur
-        case .rosstat: .rub
+        case .worldBank: .rub
         }
     }
 
@@ -50,7 +48,7 @@ public enum NativeStatisticalSource: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .geostat: URL(string: "https://www.geostat.ge/en/modules/categories/50/household-incomes")
         case .eurostat: URL(string: "https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table")
-        case .rosstat: nil
+        case .worldBank: URL(string: "https://pip.worldbank.org/country-profiles/RUS")
         }
     }
 
@@ -86,7 +84,7 @@ public struct NativeStatisticalTable: Hashable, Sendable {
                 zip(cuts, cuts.dropFirst()).allSatisfy({ $0 < $1 })
             else { throw DomainValidationError.invalidValue("decile cut-offs") }
         case .monthlyAverage(let value):
-            guard source == .geostat, value > .zero else {
+            guard source != .eurostat, value > .zero else {
                 throw DomainValidationError.invalidValue("monthly average")
             }
         }
