@@ -78,24 +78,20 @@ final class NativePurchaseSheetTests: XCTestCase {
         let price = app.textFields["native.purchases.check.price"]
         price.tap(); price.typeText("120")
         app.buttons["native.purchases.check.price.done"].tap()
-        let buy = app.buttons["native.purchases.check.buy"]
         let wait = app.buttons["native.purchases.check.wait"]
         let skip = app.buttons["native.purchases.check.skip"]
         revealInSheet(skip, in: app)
         XCTAssertTrue(wait.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(wait.label.hasPrefix("Wait "), wait.label)
         retain("Purchase decisions in English", in: app)
-        XCTAssertEqual(buy.frame.width, wait.frame.width, accuracy: 1)
-        XCTAssertEqual(wait.frame.width, skip.frame.width, accuracy: 1)
-        XCTAssertGreaterThanOrEqual(wait.frame.minY, buy.frame.maxY, "Wait 7 days does not fit a third of the row.")
-        XCTAssertGreaterThanOrEqual(skip.frame.minY, wait.frame.maxY)
+        assertDecisionsStack(in: app)
     }
 
     func testReviewStaysOpen() async {
         let app = await purchases()
         tap(app.buttons["native.purchases.patterns"], in: app)
         let groceries = app.switches["Groceries"]
-        reveal(groceries, in: app)
+        revealFromMargin(groceries, in: app)
         setShellSwitch(groceries, to: "1")
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "64.35")).firstMatch, in: app)
@@ -218,7 +214,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         let wait = NSPredicate(format: "label BEGINSWITH %@", "Wait 14 days at")
         let cap = NSPredicate(format: "label BEGINSWITH %@", "Housing: at most")
         let shown = app.buttons.matching(wait).firstMatch
-        reveal(shown, in: app)
+        revealFromMargin(shown, in: app)
         XCTAssertTrue(shown.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(shown.label.contains("200"), shown.label)
         tap(add, in: app)
@@ -240,7 +236,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         let hiddenCap = NSPredicate(format: "label BEGINSWITH %@", "Category: at most")
         for predicate in [wait, hiddenCap] {
             let masked = app.buttons.matching(predicate).firstMatch
-            reveal(masked, in: app)
+            revealFromMargin(masked, in: app)
             XCTAssertTrue(masked.waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(masked.label.contains("••••"), masked.label)
         }
@@ -257,7 +253,7 @@ final class NativePurchaseSheetTests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {
-        reveal(element, in: app)
+        revealFromMargin(element, in: app)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), element.description)
         element.tap()
     }
@@ -265,19 +261,6 @@ final class NativePurchaseSheetTests: XCTestCase {
     private func stays(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), file: file, line: line)
         XCTAssertFalse(element.waitForNonExistence(timeout: 2), "The sheet closed itself.", file: file, line: line)
-    }
-
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6))
-        let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
-        for step in 0..<48 {
-            if element.exists, element.isHittable { return }
-            if step < 24 {
-                lower.press(forDuration: 0.05, thenDragTo: upper)
-            } else {
-                upper.press(forDuration: 0.05, thenDragTo: lower)
-            }
-        }
     }
 
     private func retain(_ name: String, in app: XCUIApplication) {

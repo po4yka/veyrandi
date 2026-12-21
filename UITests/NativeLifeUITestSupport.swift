@@ -17,6 +17,31 @@ extension XCTestCase {
         XCTAssertTrue(app.shellElement(page).waitForExistence(timeout: shellTimeout), "\(page) must open.")
     }
 
+    func revealFromMargin(_ element: XCUIElement, in app: XCUIApplication, attempts: Int = 24) {
+        let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6))
+        let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+        for step in 0..<(2 * attempts) {
+            if element.exists, element.isHittable { return }
+            if step < attempts {
+                lower.press(forDuration: 0.05, thenDragTo: upper)
+            } else {
+                upper.press(forDuration: 0.05, thenDragTo: lower)
+            }
+        }
+    }
+
+    func assertDecisionsStack(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let buy = app.buttons["native.purchases.check.buy"].frame
+        let wait = app.buttons["native.purchases.check.wait"].frame
+        let skip = app.buttons["native.purchases.check.skip"].frame
+        XCTAssertFalse(
+            buy.isEmpty || wait.isEmpty || skip.isEmpty, "The three decisions must show.", file: file, line: line)
+        XCTAssertEqual(buy.width, wait.width, accuracy: 1, file: file, line: line)
+        XCTAssertEqual(wait.width, skip.width, accuracy: 1, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(wait.minY, buy.maxY, "Wait must be below Buy now.", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(skip.minY, wait.maxY, "Skip must be below Wait.", file: file, line: line)
+    }
+
     func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
         let form = app.collectionViews["native.purchases.inputForm"]
         revealInForm(element, in: form, upward: upward, attempts: 20) {
