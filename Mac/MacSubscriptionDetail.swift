@@ -101,7 +101,8 @@ struct MacSubscriptionDetail: View {
 
     private func changes(_ choice: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizedStringKey(choice.rawValue)).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
+            Text(LocalizedStringKey(choice.rawValue)).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                .isHeader)
             Text("Veyrandi changes only the local schedule. Manage payments and cancellation with the provider.")
             if choice == .delete { Text("Recorded payments stay in the book.") }
             Group {

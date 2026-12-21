@@ -47,10 +47,12 @@
                 if calculation?.gaps.isEmpty == false {
                     Text.shell("Some subscription costs are unknown. Check the dated terms and currency.")
                 }
-                Text.shell("Only explicitly linked records count as recorded charges.").font(Font.allo(.footnote)).foregroundStyle(
-                    Color.primary)
-                Text.shell("Forecasts and declared access do not record a payment.").font(Font.allo(.footnote)).foregroundStyle(
-                    Color.primary)
+                Text.shell("Only explicitly linked records count as recorded charges.").font(Font.allo(.footnote))
+                    .foregroundStyle(
+                        Color.primary)
+                Text.shell("Forecasts and declared access do not record a payment.").font(Font.allo(.footnote))
+                    .foregroundStyle(
+                        Color.primary)
             }
             Section {
                 ForEach(plan.recurrences, id: \.terms.id) { item in

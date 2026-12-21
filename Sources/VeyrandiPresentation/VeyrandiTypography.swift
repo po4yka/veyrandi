@@ -133,21 +133,12 @@ public enum VeyrandiTypography {
         }
     }
 
-    nonisolated static func baseSize(of textStyle: Font.TextStyle) -> CGFloat {
-        switch textStyle {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        default: 17
-        }
-    }
+    private nonisolated static let baseSizes: [Font.TextStyle: CGFloat] = [
+        .largeTitle: 34, .title: 28, .title2: 22, .title3: 20, .headline: 17, .body: 17,
+        .callout: 16, .subheadline: 15, .footnote: 13, .caption: 12, .caption2: 11,
+    ]
+
+    nonisolated static func baseSize(of textStyle: Font.TextStyle) -> CGFloat { baseSizes[textStyle] ?? 17 }
 
     public nonisolated static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         let name = face(for: weight)

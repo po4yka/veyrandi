@@ -63,7 +63,8 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
                     if let address = place.address {
-                        Text(verbatim: address).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text(verbatim: address).font(Font.allo(.footnote)).foregroundStyle(
+                            OverviewColors.secondaryLabel)
                     }
                     HStack(spacing: 0) {
                         Text.shell("\(place.recordCount) records")

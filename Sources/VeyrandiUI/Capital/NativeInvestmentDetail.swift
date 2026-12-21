@@ -188,8 +188,10 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
                     "native.investment.price.new")
-                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(Font.allo(.footnote))
-                    .foregroundStyle(Color.primary)
+                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(
+                    Font.allo(.footnote)
+                )
+                .foregroundStyle(Color.primary)
             }
         }
 

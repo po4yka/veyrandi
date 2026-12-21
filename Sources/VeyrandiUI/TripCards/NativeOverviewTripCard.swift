@@ -107,8 +107,10 @@
                                 .lineLimit(1).fixedSize()
                         }
                     }
-                    Text.shell("spent of \(planned) planned").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text.shell("spent of \(planned) planned").font(Font.allo(.subheadline)).foregroundStyle(
+                        Lumen.secondaryInk
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .accessibilityElement(children: .ignore)

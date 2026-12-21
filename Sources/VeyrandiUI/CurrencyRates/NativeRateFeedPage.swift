@@ -56,7 +56,8 @@
                     VStack(alignment: .leading) {
                         Text.shell(feed.map { LocalizedStringKey($0.provenance) } ?? "Off")
                         if let feed {
-                            Text(verbatim: feed.currency.code).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                            Text(verbatim: feed.currency.code).font(Font.allo(.footnote)).foregroundStyle(
+                                Lumen.secondaryInk)
                         }
                     }
                     Spacer()

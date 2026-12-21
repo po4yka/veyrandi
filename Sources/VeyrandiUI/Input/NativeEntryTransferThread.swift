@@ -27,7 +27,8 @@
                     HStack(spacing: 0) {
                         Circle().frame(width: 6, height: 6)
                         Rectangle().frame(minWidth: 16, maxWidth: 44, maxHeight: 1)
-                        Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium)).padding(.leading, -4)
+                        Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium)).padding(
+                            .leading, -4)
                     }
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityHidden(true)

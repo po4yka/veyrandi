@@ -271,7 +271,9 @@
                 if !hidden, let reason = value.reason { Text(verbatim: reason).font(Font.allo(.subheadline)) }
                 if reversed {
                     Text.shell("Reversed").font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
-                    if !hidden, let reason = value.reversalReason { Text(verbatim: reason).font(Font.allo(.subheadline)) }
+                    if !hidden, let reason = value.reversalReason {
+                        Text(verbatim: reason).font(Font.allo(.subheadline))
+                    }
                 }
             }
             .accessibilityElement(children: .combine)

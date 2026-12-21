@@ -165,7 +165,8 @@ struct MacDebtDetail: View {
         }
         ForEach(plan.settlements.sorted { $0.date < $1.date }, id: \.settlement.id) { item in
             VStack(alignment: .leading, spacing: 12) {
-                MacFinancialDateText(day: item.date).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
+                MacFinancialDateText(day: item.date).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                    .isHeader)
                 if !item.settlement.metadata.state.hasFinancialEffect { Text("Reversed") }
                 switch item.settlement.kind {
                 case .payment: Text("Repayment")

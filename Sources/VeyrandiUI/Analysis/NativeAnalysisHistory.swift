@@ -198,7 +198,8 @@
                             )
                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
-                        Text.shell("No key and no unchecked text.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("No key and no unchecked text.").font(Font.allo(.footnote)).foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                     if let text = NativeAnalysisExport.text(record, hidden: hidden, locale: locale) {
                         ShareLink(item: text) { Text.shell("Export") }

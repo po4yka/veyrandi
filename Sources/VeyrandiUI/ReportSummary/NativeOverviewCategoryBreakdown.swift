@@ -179,8 +179,10 @@
                     .transition(.opacity)
                     .accessibilityHidden(true)
                 } else {
-                    Text.shell("Share of recorded expense").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
-                        .transition(.opacity)
+                    Text.shell("Share of recorded expense").font(Font.allo(.subheadline)).foregroundStyle(
+                        Lumen.secondaryInk
+                    )
+                    .transition(.opacity)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)

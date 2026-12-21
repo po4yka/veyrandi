@@ -90,7 +90,8 @@
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
-                        Text(verbatim: subtitle).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text(verbatim: subtitle).font(Font.allo(.footnote)).foregroundStyle(
+                            OverviewColors.secondaryLabel)
                     }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                     figures

@@ -94,7 +94,8 @@
                             let line = NativeOverviewMonthText.largest(
                                 top, estimated: month.estimates.change, locale: locale, spoken: false)
                         {
-                            Text(verbatim: line).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
+                            Text(verbatim: line).font(Font.allo(.subheadline)).foregroundStyle(
+                                OverviewColors.secondaryLabel)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,7 +273,8 @@
         @ViewBuilder private var noBudget: some View {
             if writable {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text.shell("Left this month").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Left this month").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                     Spacer(minLength: 4)
                     Button {
                         creating = true

@@ -191,7 +191,9 @@
                     VStack(spacing: 0) {
                         if group.items.count > 1, let total = text.total(group) {
                             Text(verbatim: text.shortDate(group.date) + " · " + total)
-                                .font(Font.allo(.footnote, weight: .medium)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote, weight: .medium)).monospacedDigit().foregroundStyle(
+                                    Lumen.secondaryInk
+                                )
                                 .accessibilityAddTraits(.isHeader)
                                 .accessibilityLabel(
                                     Text(verbatim: text.date(group.date) + ", " + (text.spokenTotal(group) ?? total))

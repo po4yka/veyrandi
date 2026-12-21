@@ -26,8 +26,10 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
                         if let caption {
-                            Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                                .fixedSize(horizontal: false, vertical: true)
+                            Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(
+                                OverviewColors.secondaryLabel
+                            )
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }

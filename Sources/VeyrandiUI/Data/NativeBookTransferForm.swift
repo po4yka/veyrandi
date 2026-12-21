@@ -145,7 +145,9 @@
             } label: {
                 Text.shell(label)
             }
-            if !positive(text.wrappedValue, currency) { Text.shell("Enter a positive amount.").font(Font.allo(.footnote)) }
+            if !positive(text.wrappedValue, currency) {
+                Text.shell("Enter a positive amount.").font(Font.allo(.footnote))
+            }
         }
 
         private func picker(

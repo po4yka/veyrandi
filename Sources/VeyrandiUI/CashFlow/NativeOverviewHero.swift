@@ -194,7 +194,8 @@
             } else {
                 HStack {
                     content.captionText
-                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium)).accessibilityHidden(true)
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
+                        .accessibilityHidden(true)
                 }
             }
         }

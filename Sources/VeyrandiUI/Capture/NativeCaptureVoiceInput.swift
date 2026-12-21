@@ -164,7 +164,8 @@
                     }
                     if recorder.transcript.isEmpty {
                         Text.shell("Say what you paid, when, and how much")
-                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.center)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(
+                                .center)
                     } else {
                         Text(live).frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("native.capture.voice.live")

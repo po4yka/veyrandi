@@ -52,7 +52,8 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Text.shell("Net worth history").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
+                Text.shell("Net worth history").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                    .isHeader)
                 switch history.form {
                 case .line: line
                 case .comparison: NativeNetWorthComparison(history: history)

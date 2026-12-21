@@ -53,7 +53,8 @@
                     } label: {
                         HStack(spacing: 8) {
                             title
-                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(
+                                Lumen.secondaryInk)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(.rect)

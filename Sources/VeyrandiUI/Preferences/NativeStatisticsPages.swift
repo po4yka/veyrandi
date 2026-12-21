@@ -92,7 +92,8 @@
                 }
             } footer: {
                 if let url = source.attributionURL {
-                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(Font.allo(.footnote))
+                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(
+                        Font.allo(.footnote))
                 }
             }
         }

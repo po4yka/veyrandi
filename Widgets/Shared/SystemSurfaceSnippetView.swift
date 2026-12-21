@@ -209,7 +209,8 @@ struct SystemSurfaceSnippetAnswer {
         case .needsUpdate:
             Text(verbatim: text("Open to view"))
         case .noneDue:
-            Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(Font.allo(.body, weight: .medium))
+            Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(
+                Font.allo(.body, weight: .medium))
         }
     }
 

@@ -105,7 +105,8 @@
                     Text.shell("Due date")
                 }
                 if occurrence.clampedFromDay != nil {
-                    Text.shell("Moved to the last day of the month").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Moved to the last day of the month").font(Font.allo(.footnote)).foregroundStyle(
+                        Lumen.secondaryInk)
                 }
             }
         }

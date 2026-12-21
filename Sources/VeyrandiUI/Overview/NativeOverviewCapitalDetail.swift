@@ -156,7 +156,8 @@
                 VStack(alignment: .trailing, spacing: 4) {
                     OverviewAmount(money: money, signed: signed, estimated: estimated)
                     if incomplete {
-                        Text.shell("Known amounts only").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text.shell("Known amounts only").font(Font.allo(.footnote)).foregroundStyle(
+                            OverviewColors.secondaryLabel)
                     }
                 }
             } label: {

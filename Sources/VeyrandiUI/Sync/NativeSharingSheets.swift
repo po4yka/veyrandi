@@ -60,7 +60,8 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: session.bookName).font(Font.allo(.body, weight: .medium))
                     Text.shell(NativeSharingText.role(role))
-                    Text.shell(NativeSharingText.rights(role)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(NativeSharingText.rights(role)).font(Font.allo(.footnote)).foregroundStyle(
+                        Lumen.secondaryInk)
                     Text.shell("Expires \(expiry, format: .dateTime.day().month().year())")
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }

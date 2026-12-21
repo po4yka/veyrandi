@@ -219,7 +219,8 @@
                     position: late ? .leading : .trailing, alignment: .center, spacing: 2,
                     overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                 ) {
-                    Text(verbatim: priceText(mark)).font(Font.allo(.caption2)).monospacedDigit().foregroundStyle(colors.ink)
+                    Text(verbatim: priceText(mark)).font(Font.allo(.caption2)).monospacedDigit().foregroundStyle(
+                        colors.ink)
                 }
         }
     }

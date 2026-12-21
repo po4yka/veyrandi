@@ -113,7 +113,8 @@
                         Text.shell("Subscriptions a year")
                         NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
                     }
-                    Text.shell("Next 12 months").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Next 12 months").font(Font.allo(.footnote)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("native.analytics.subscriptions")

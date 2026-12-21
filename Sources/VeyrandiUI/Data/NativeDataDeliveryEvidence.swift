@@ -12,7 +12,8 @@
                 Text.shell("Retained evidence cannot resume a file or execute a financial change.")
                 ForEach(Array(records.enumerated()), id: \.offset) { _, record in
                     Section {
-                        Text(verbatim: record.identity.artifactID.uuidString).font(Font.allo(.footnote).monospacedDigit())
+                        Text(verbatim: record.identity.artifactID.uuidString).font(
+                            Font.allo(.footnote).monospacedDigit())
                         LabeledContent {
                             Text(record.identity.capturedAt, style: .date).foregroundStyle(Lumen.secondaryInk)
                         } label: {
