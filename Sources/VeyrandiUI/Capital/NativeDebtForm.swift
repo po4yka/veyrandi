@@ -132,7 +132,8 @@
                         .disabled(input.isSettled)
                     directionPicker
                 } footer: {
-                    Text.shell(issue ?? "Account balances stay unchanged.")
+                    Text.shell(issue ?? "Account balances stay unchanged.").font(Font.allo(.footnote))
+                        .foregroundStyle(Lumen.secondaryInk)
                 }
                 .disabled(busy || pending != nil)
                 Section {
@@ -197,8 +198,8 @@
             }
             .disabled(!input.isNew).accessibilityIdentifier("native.debt.currency")
             Picker(selection: accrual) {
-                Text.shell("Interest-free").tag(Optional(DebtAccrualPolicy.interestFree))
-                Text.shell("Interest-bearing").tag(Optional(DebtAccrualPolicy.datedTerms))
+                Text.shell("No interest").tag(Optional(DebtAccrualPolicy.interestFree))
+                Text.shell("With interest").tag(Optional(DebtAccrualPolicy.datedTerms))
             } label: {
                 Text.shell("Interest")
             }

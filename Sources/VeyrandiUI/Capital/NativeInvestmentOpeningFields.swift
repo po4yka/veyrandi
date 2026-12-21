@@ -24,7 +24,7 @@
                 }
                 DatePicker(selection: openingDate, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.investment.opening.date")
-                Text.shell("Trades must be after the position date.").font(Font.allo(.footnote))
+                Text.shell("Trades must be after this date.").font(Font.allo(.footnote))
                 Picker(selection: $input.costPolicy) {
                     Text.shell("FIFO").tag(CostBasisPolicy.fifo)
                     Text.shell("Average cost").tag(CostBasisPolicy.average)

@@ -162,7 +162,8 @@
                     }
                 }
             } footer: {
-                Text.shell("The app only records this repayment. It does not send money.")
+                Text.shell("The app only records this repayment. It does not send money.").font(Font.allo(.footnote))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
             .disabled(busy)
         }

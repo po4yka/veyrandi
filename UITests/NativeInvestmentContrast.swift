@@ -22,7 +22,7 @@ extension NativeInvestmentTests {
         let dateRow = app.shellElement("native.investment.positionDate")
         showInvestmentFact(dateRow, in: app)
         let label = dateRow.label
-        let prefix = "Date, "
+        let prefix = "Held since, "
         let acceptedDate = try XCTUnwrap(
             label.hasPrefix(prefix) ? String(label.dropFirst(prefix.count)) : nil,
             "The accepted position date must retain its exact semantic label before OCR.")

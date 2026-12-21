@@ -70,7 +70,7 @@ final class NativeDebtInterestTests: XCTestCase {
         enter("1000", in: app.textFields["native.debt.principal"], app: app)
         lifeTap(app.shellElement("native.debt.moreDetails"), in: app, inSheet: true)
         lifeTap(app.shellElement("native.debt.accrual"), in: app, inSheet: true)
-        app.buttons["Interest-bearing"].firstMatch.tap()
+        app.buttons["With interest"].firstMatch.tap()
         enter("12", in: app.textFields["native.debt.rate"], app: app)
         enter("250", in: app.textFields["native.debt.minimum"], app: app)
         app.swipeDown(velocity: .slow)

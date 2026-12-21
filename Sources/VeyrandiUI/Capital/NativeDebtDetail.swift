@@ -232,7 +232,7 @@
                 LabeledContent {
                     Text(day, style: .date).foregroundStyle(Color.primary)
                 } label: {
-                    Text.shell("Date").foregroundStyle(Color.primary)
+                    Text.shell("Debt date").foregroundStyle(Color.primary)
                 }
             }
         }

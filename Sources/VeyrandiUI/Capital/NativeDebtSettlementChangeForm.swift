@@ -61,7 +61,8 @@
             Section {
                 if isWaiver {
                     NativeDebtMoneyField(
-                        title: "Debt amount", text: $principalText, id: "\(identifier).principal", focused: $focused)
+                        title: "Amount to waive", text: $principalText, id: "\(identifier).principal", focused: $focused
+                    )
                     NativeDebtMoneyField(
                         title: "Interest", text: $interestText, id: "\(identifier).interest", focused: $focused)
                     NativeDebtMoneyField(title: "Fee", text: $feesText, id: "\(identifier).fees", focused: $focused)
@@ -80,7 +81,7 @@
         private func reviewFacts(_ prepared: NativeDebtSettlementChangePrepared) -> some View {
             Section {
                 let amounts = prepared.projection.settlement.settlement.amounts
-                NativeDebtAmountRow("Debt amount", amounts.principal)
+                NativeDebtAmountRow(isWaiver ? "Amount to waive" : "Repayment", amounts.principal)
                 NativeDebtAmountRow("Interest", amounts.interest)
                 NativeDebtAmountRow("Fee", amounts.fees)
                 LabeledContent {

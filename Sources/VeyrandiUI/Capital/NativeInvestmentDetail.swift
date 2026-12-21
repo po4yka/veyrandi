@@ -142,7 +142,7 @@
                     LabeledContent {
                         Text(date, style: .date).foregroundStyle(Color.primary)
                     } label: {
-                        Text.shell("Date")
+                        Text.shell("Held since")
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.positionDate")
                 }

@@ -38,7 +38,7 @@
                                 NativeDebtRateRow(rate: rate)
                             }
                         } else {
-                            Text.shell("Interest-free").foregroundStyle(Lumen.secondaryInk)
+                            Text.shell("No interest").foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 }

@@ -118,7 +118,8 @@
                 DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.investment.date")
             } footer: {
-                Text.shell("Account balances stay unchanged.")
+                Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
             .disabled(busy || pending != nil)
         }

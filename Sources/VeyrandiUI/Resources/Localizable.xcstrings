@@ -190,7 +190,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 — первым"
+            "value" : "1 — первый"
           }
         }
       }
@@ -430,6 +430,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько откладывать"
+          }
+        }
+      }
+    },
+    "Amount to waive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount to waive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма списания"
           }
         }
       }
@@ -790,6 +807,23 @@
         }
       }
     },
+    "Debt date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата долга"
+          }
+        }
+      }
+    },
     "Decimal places" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1111,6 +1145,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Получить ключ у %@"
+          }
+        }
+      }
+    },
+    "Held since" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held since"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во владении с"
           }
         }
       }
@@ -1509,6 +1560,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "За %@ нет расходов для сравнения."
+          }
+        }
+      }
+    },
+    "No interest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No interest"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без процентов"
           }
         }
       }
@@ -3022,6 +3090,23 @@
         }
       }
     },
+    "Trades must be after this date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trades must be after this date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата сделки должна быть позже этой даты."
+          }
+        }
+      }
+    },
     "Trip on Lock Screen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4396,6 +4481,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кто должен"
+          }
+        }
+      }
+    },
+    "With interest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With interest"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С процентами"
           }
         }
       }
@@ -32572,39 +32674,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проценты всего"
-          }
-        }
-      }
-    },
-    "Interest-bearing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interest-bearing"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С процентами"
-          }
-        }
-      }
-    },
-    "Interest-free" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interest-free"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без процентов"
           }
         }
       }
@@ -61227,7 +61296,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стоимость считается по вашей доле. Сумма покупки указана за всю позицию."
+            "value" : "Стоимость считается по вашей доле. Сумма покупки указана за весь актив."
           }
         }
       }
@@ -63556,22 +63625,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип сделки"
-          }
-        }
-      }
-    },
-    "Trades must be after the position date." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trades must be after the position date."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дата сделки должна быть позже даты позиции."
           }
         }
       }
