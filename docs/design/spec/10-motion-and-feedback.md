@@ -30,6 +30,8 @@ four exceptions to this section:
   decorative loops" and to stable chart marks, with the stop conditions of the
   Lumen foundation. **Owner decision (2026-11-29):** only the hero of a root
   moves in a loop. Each other mark moves only as the result of an event.
+  **Owner decision (2026-12-21):** the net worth history of the Capital root
+  has no loop: with its neutral fill a running light read as an artifact.
 - A Lumen card enters the viewport with a scroll transition. It is an exception to
   the platform-only level of the frequency gate and to "no reveal on first view"
   of section 4.

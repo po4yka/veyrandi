@@ -109,8 +109,8 @@ sections for content, and Liquid Glass for controls and each element that
 floats. The light is in the hero zone of the Overview root only: in a compact
 width it is the curtain of the light optics, with responses to a tilt and to a
 touch. No other screen shows the light, and no card shows it or a color wash.
-A content surface is not Liquid Glass. The Mac app keeps its light and veil
-until a change for the Mac replaces them.
+A content surface is not Liquid Glass. The Mac app has the neutral page and the
+opaque card, with no light.
 
 Change unreleased schemas and stored formats directly, with no legacy decoder,
 adapter, or fallback. Use fresh development/test stores; this does not

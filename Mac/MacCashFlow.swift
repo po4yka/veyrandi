@@ -28,7 +28,7 @@ struct MacCashFlow: View {
                     MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
                 }
             }
-        }.frame(maxWidth: .infinity, alignment: .leading).macVeil()
+        }.frame(maxWidth: .infinity, alignment: .leading).macCard()
     }
 }
 

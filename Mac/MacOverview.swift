@@ -314,7 +314,7 @@ struct MacBlock<Content: View>: View {
                 }
             }.font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             content
-        }.frame(maxWidth: .infinity, alignment: .leading).macVeil()
+        }.frame(maxWidth: .infinity, alignment: .leading).macCard()
     }
 }
 

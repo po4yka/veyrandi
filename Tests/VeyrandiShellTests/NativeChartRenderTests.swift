@@ -36,25 +36,13 @@
             #expect(covered.pixels.contains { $0 != 0 })
         }
 
-        @Test func movingHistoryHasLightOnlyOnVisibleThreads() throws {
+        @Test func movingHistoryRestsWithNoSelection() {
             let thread = LumenThreadPaint(tint: .blue, dark: true, plain: false, line: 1.4)
             let scene = LumenHemScene(
                 snapshots: history, paint: .init(thread: thread, neutral: .gray, scale: 2),
                 first: 1, selection: 4, hidden: false, from: 0, part: 0.5)
             #expect(scene.moving)
-            #expect(scene.speed > 0)
             #expect(scene.resting.selection == nil)
-            func hot(_ value: LumenHemScene) throws -> PresentationRender {
-                try PresentationRender(
-                    Canvas { context, size in value.draw(.hot, in: &context, size: size) }.frame(
-                        width: 360, height: 160))
-            }
-            let glow = try hot(scene)
-            var hidden = scene
-            hidden.hidden = true
-            let covered = try hot(hidden)
-            #expect(glow.pixels.contains { $0 > 0 })
-            #expect(covered.pixels.allSatisfy { $0 == 0 })
         }
 
         private var layout: LumenSpectrumLayout {

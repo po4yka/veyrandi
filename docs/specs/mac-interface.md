@@ -38,7 +38,7 @@ The Mac app SHALL read and commit records through the same book session as the i
 
 ### Requirement: Shared identity elements have one implementation
 
-The Mac app and the iPhone and iPad app SHALL take the color tokens, the Allo fonts, the amount text, the category marks, the light, and the veil from one shared module. Neither app SHALL hold its own copy of one of them.
+The Mac app and the iPhone and iPad app SHALL take the color tokens, the Allo fonts, the amount text, the category marks, the page color, and the card color with its edge line from one shared module. Neither app SHALL hold its own copy of one of them.
 
 #### Scenario: Same amount text
 

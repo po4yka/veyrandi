@@ -335,7 +335,7 @@ extension MacLedgerWindow {
                             details(book)
                                 .frame(width: MacSidebarLayout.inspectorWidth)
                                 .frame(maxHeight: .infinity)
-                                .background { MacLight().ignoresSafeArea() }
+                                .background { Lumen.page.ignoresSafeArea() }
                         }
                     }
                 }

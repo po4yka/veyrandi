@@ -59,7 +59,7 @@
                         .scrollContentBackground(.hidden)
                         .alternatingRowBackgrounds(.disabled)
                         .clipShape(.rect(cornerRadius: Lumen.cardRadius - 6, style: .continuous))
-                        .macVeil(padding: 6)
+                        .macCard(padding: 6)
                         .padding(.horizontal, Lumen.pageMargin)
                         .padding(.bottom, Lumen.pageMargin)
                 }

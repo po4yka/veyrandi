@@ -19,6 +19,7 @@
             LumenForm {
                 if let localBooks { SettingsSpacesSection(session: localBooks) }
                 privacyQuickAction
+                exampleNotice.map { item in Section { item.accessibilityIdentifier("native.settings.exampleNotice") } }
                 catalogLinks
                 Section {
                     if overviewContent != nil, ledger.book != nil {

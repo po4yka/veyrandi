@@ -20,15 +20,15 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Summary sentence and block content | [Section 4](04-modular-dashboard.md) |
 | Chart language | [Section 5](05-cash-flow-and-chart-language.md) |
 | Entry fields, record types, and review | [Section 6](06-entry-editing-and-review.md) |
-| The light and its moods, the veil, Liquid Glass, the accessibility settings of the layers | [Section 9](09-visual-system.md#surfaces-glass-and-light), [Lumen foundation](../overview-visual-foundation.md) |
+| The page, the card, Liquid Glass, the accessibility settings of the layers | [Section 9](09-visual-system.md#surfaces-glass-and-light), [Lumen foundation](../overview-visual-foundation.md) |
 | Motion tokens and the frequency gate | [Section 10](10-motion-and-feedback.md) |
 | Accessibility and localization | [Section 11](11-iphone-ipad-accessibility-and-localization.md) |
 | Settings scopes, hidden amounts | [Section 12](12-setup-spaces-and-privacy.md) |
 | States and recovery | [Section 13](13-state-and-recovery-design.md) |
 
-- A shared element has one implementation that both apps use: the amount text, a chart mark, a category mark, a color, a font, the light, and the veil. The Mac app does not draw its own copy of one of them.
+- A shared element has one implementation that both apps use: the amount text, a chart mark, a category mark, a color, a font, the page color, and the card with its edge line. The Mac app does not draw its own copy of one of them.
 - The same thing has the same English name and the same Russian name in both apps. A command that iPad names Add, Search, or Settings has that name on the Mac. A menu item that macOS supplies, such as New Window or Undo, keeps the name and the case of the system.
-- A page of the Mac app shows the mood of the light that the same page shows on iPhone.
+- **Owner decision (2026-12-21):** a page of the Mac app is the neutral page with no light, and it shows no mood. The state of a page is in its figure and its chart.
 
 ## What is different
 
@@ -45,7 +45,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Period | The period row below the large title | A period control in the toolbar |
 | Space | The avatar | The header of the sidebar |
 | Windows | One scene on iPhone; scenes on iPad | Several windows. Each window has its own selection and its own draft |
-| Light optics | A tilt and a touch change the light on the Overview root | None. The light and the veil have no response to input |
+| Light optics | A tilt and a touch change the light on the Overview root | None. The Mac app has no light |
 | Haptics | [Section 10](10-motion-and-feedback.md#haptics) | None |
 | Text size | Dynamic Type | The text size setting of macOS |
 | Control size | 44 pt touch targets | The standard control sizes of macOS |
@@ -125,11 +125,11 @@ Add on ⌘N replaces the current New Window on ⌘N and New expense on ⇧⌘N o
 
 ## Surfaces
 
-The three layers of section 9 apply, with its iPad rules for a window: one light that does not break between the columns, system glass for the sidebar, and the veil for the content.
+The layers of section 9 apply, with its iPad rules for a window: one neutral page that does not break between the columns, system glass for the sidebar, and the opaque card for the content. The Mac app shows no light: it has no hero zone with the light of the Overview root (owner decision 2026-12-21, which replaces the light and the veil of the Mac app).
 
-- The inspector is content: it has veil sections and no glass of its own.
-- **Owner decision (2026-12-15):** a table is one veil section that fills the content area inside the page margin, and its rows have no surface of their own.
-- The Mac app draws the light and the veil with the design system code that the iPhone app uses. A Mac view sets no opacity, material, blur, or gradient of its own for a surface.
+- The inspector is content: it has card sections and no glass of its own.
+- **Owner decision (2026-12-15):** a table is one card section that fills the content area inside the page margin, and its rows have no surface of their own.
+- The Mac app draws the page and the card with the color tokens and the edge line that the iPhone app uses. A Mac view sets no opacity, material, blur, or gradient of its own for a surface.
 
 ## Typography
 

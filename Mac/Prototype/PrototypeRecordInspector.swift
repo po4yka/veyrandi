@@ -30,7 +30,7 @@
                 }
             }
             .scrollContentBackground(.hidden)
-            .background { MacLight().ignoresSafeArea() }
+            .background { Lumen.page.ignoresSafeArea() }
         }
 
         @ViewBuilder private var summary: some View {
@@ -45,7 +45,7 @@
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .macVeil()
+            .macCard()
             Button(PrototypeWords.moveToTrash, role: .destructive, action: onTrash)
         }
 
@@ -65,7 +65,7 @@
                 }
                 Spacer(minLength: 0)
             }
-            .macVeil()
+            .macCard()
             VStack(spacing: 0) {
                 row(PrototypeWords.category, record.category.isEmpty ? PrototypeWords.none : record.category)
                 Divider()
@@ -75,7 +75,7 @@
                 Divider()
                 row(PrototypeWords.note, record.note.isEmpty ? PrototypeWords.noNote : record.note)
             }
-            .macVeil(padding: 4)
+            .macCard(padding: 4)
             HStack {
                 Button(PrototypeWords.moveToTrash, role: .destructive, action: onTrash)
                 Spacer()
@@ -133,7 +133,7 @@
                 Divider()
                 DatePicker(PrototypeWords.date, selection: record.day, displayedComponents: .date)
             }
-            .macVeil()
+            .macCard()
             .onAppear { amountFocused = true }
             HStack {
                 Button(PrototypeWords.cancel, action: onCancel).keyboardShortcut(.cancelAction)

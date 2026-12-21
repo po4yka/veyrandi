@@ -24,6 +24,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeRootNotice) private var notice
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.locale) private var locale
@@ -74,6 +75,9 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let notice {
+                        notice.accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
+                    }
                     leadSheet
                     page
                 }

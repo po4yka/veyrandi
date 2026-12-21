@@ -32,7 +32,7 @@ struct MacMenuSummary: View {
             }
         }
         .padding().frame(width: 320)
-        .background { MacLight() }
+        .background { Lumen.page }
         .onDisappear { report = nil }
         .task { await ledger.open() }
     }

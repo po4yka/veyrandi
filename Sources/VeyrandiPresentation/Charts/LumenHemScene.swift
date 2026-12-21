@@ -21,7 +21,6 @@ package struct LumenHemPaint: Equatable, Sendable {
 
 package enum LumenHemPart: Sendable {
     case sheet
-    case hot
     case line
 }
 
@@ -55,10 +54,6 @@ package struct LumenHemScene: Equatable, Sendable {
         return scene
     }
 
-    package var speed: Double {
-        LumenHemLight.speed(snapshots.dropFirst(first).compactMap { $0?.net })
-    }
-
     package func layout(_ size: CGSize) -> LumenHemLayout {
         var layout = LumenHemLayout(
             snapshots: snapshots, width: size.width, height: size.height, scale: paint.scale, first: first)
@@ -76,8 +71,6 @@ package struct LumenHemScene: Equatable, Sendable {
         switch part {
         case .sheet where hidden: drawTracks(layout, in: &context)
         case .sheet: drawSheet(layout, in: &context)
-        case .hot where !hidden: drawHot(layout, in: &context)
-        case .hot: break
         case .line: drawLine(layout, in: &context)
         }
     }
@@ -103,7 +96,7 @@ package struct LumenHemScene: Equatable, Sendable {
 
     private func drawSheet(_ layout: LumenHemLayout, in context: inout GraphicsContext) {
         let threads = layout.threads
-        for thread in threads { drawThread(thread, layout, hot: false, in: &context) }
+        for thread in threads { drawThread(thread, layout, in: &context) }
         var above = Path()
         var under = Path()
         for (index, snapshot) in layout.complete {
@@ -135,7 +128,7 @@ package struct LumenHemScene: Equatable, Sendable {
     }
 
     private func drawThread(
-        _ thread: LumenHemThread, _ layout: LumenHemLayout, hot: Bool, in context: inout GraphicsContext
+        _ thread: LumenHemThread, _ layout: LumenHemLayout, in context: inout GraphicsContext
     ) {
         let foot = CGPoint(x: thread.place, y: layout.zero)
         let tip = CGPoint(x: thread.place, y: layout.level(thread.value))
@@ -144,22 +137,12 @@ package struct LumenHemScene: Equatable, Sendable {
         let fold = plain ? max(thread.fold, 0.6) : dark ? thread.fold : 0.4 + 0.6 * thread.fold
         let ink = paint.thread.ink
         let top = plain ? 0.7 : 0.32
-        let light =
-            hot
-            ? Gradient(stops: [
-                .init(color: ink.opacity(0), location: 0.15),
-                .init(color: ink.opacity((plain ? 0.2 : top) * max(fold, 0.75)), location: 1),
-            ])
-            : Gradient(colors: [ink.opacity(top * 0.35 * fold), ink.opacity(top * fold)])
+        let light = Gradient(colors: [ink.opacity(top * 0.35 * fold), ink.opacity(top * fold)])
         let fine = min(paint.weight - 0.4, layout.step * 0.55)
-        let width = (thread.ray == nil ? fine : min(paint.weight, layout.step * 0.9)) + (hot ? (dark ? 1 : 1.2) : 0)
+        let width = thread.ray == nil ? fine : min(paint.weight, layout.step * 0.9)
         context.stroke(
             rule(thread.place, foot.y, tip.y), with: .linearGradient(light, startPoint: foot, endPoint: tip),
             lineWidth: width)
-    }
-
-    private func drawHot(_ layout: LumenHemLayout, in context: inout GraphicsContext) {
-        for thread in layout.threads { drawThread(thread, layout, hot: true, in: &context) }
     }
 
     private func head(_ layout: LumenHemLayout) -> CGPoint? {

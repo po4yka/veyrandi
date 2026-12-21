@@ -16,7 +16,7 @@ struct MacCapitalSheet: View {
 
     var body: some View {
         ZStack {
-            MacLight()
+            Lumen.page
             if let session = ledger.session, session.spaceID == edit.source.ledger.spaceID {
                 MacCapitalEditor(review: MacCapitalReview(edit: edit, ledger: ledger, session: session)) { saved in
                     selection.saved = saved

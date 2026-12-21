@@ -74,17 +74,12 @@
                             countLabel
                         }
                     }
-                    let stack = VStack(spacing: Lumen.cardGap) { tiles(sideBySide: false) }
-                        .fixedSize(horizontal: false, vertical: true)
                     if let time {
-                        timeTile(time)
-                    } else if totals.lines.count > 2 || textSize.isAccessibilitySize {
-                        stack
+                        timeRow(time)
                     } else {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: Lumen.cardGap) { tiles(sideBySide: true) }
-                                .fixedSize(horizontal: false, vertical: true)
-                            stack
+                        ForEach(totals.lines, id: \.self) { line in
+                            if line != totals.lines.first { Divider() }
+                            row(line)
                         }
                     }
                 }
@@ -96,11 +91,7 @@
             .accessibilityIdentifier("native.transactions.summary")
         }
 
-        private func tiles(sideBySide: Bool) -> some View {
-            ForEach(totals.lines, id: \.self) { tile($0, sideBySide: sideBySide) }
-        }
-
-        private func timeTile(_ time: LifeLine) -> some View {
+        private func timeRow(_ time: LifeLine) -> some View {
             VStack(alignment: .leading, spacing: 8) {
                 LumenMoneyText(money: nil, time: time.difference.text)
                 VStack(alignment: .leading, spacing: 4) {
@@ -110,26 +101,21 @@
                 .font(Font.allo(.footnote)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 16)
         }
 
-        private func tile(_ line: NativeTransactionTotals.Line, sideBySide: Bool) -> some View {
-            VStack(alignment: .leading, spacing: 8) {
-                LumenMoneyText(money: line.difference, signed: true)
-                if sideBySide {
-                    ZStack(alignment: .leading) {
-                        parts(line, stacked: false).fixedSize().hidden().accessibilityHidden(true)
-                        parts(line, stacked: false)
-                    }
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        parts(line, stacked: false).fixedSize()
-                        parts(line, stacked: true)
-                    }
+        private func row(_ line: NativeTransactionTotals.Line) -> some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 12) {
+                    LumenMoneyText(money: line.difference, signed: true)
+                    Spacer(minLength: 8)
+                    parts(line, stacked: false).fixedSize()
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    LumenMoneyText(money: line.difference, signed: true)
+                    parts(line, stacked: textSize.isAccessibilitySize)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 12)
         }
 
         private func parts(_ line: NativeTransactionTotals.Line, stacked: Bool) -> some View {
