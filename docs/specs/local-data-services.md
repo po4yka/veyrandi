@@ -601,7 +601,7 @@ The app SHALL register silent database subscriptions in both the private and sha
 
 #### Scenario: Silent update runs out of time
 - **WHEN** the sync that a silent notification starts runs for 25 seconds
-- **THEN** the app cancels it, starts no further book, and reports a failed fetch before the system time limit
+- **THEN** the app cancels it and starts no further book, and a book whose sync stops counts as a failure in the fetch result
 
 ### Requirement: Visible shared record authors
 The app SHALL identify the current share participant and resolve accepted authors visible to that participant.
