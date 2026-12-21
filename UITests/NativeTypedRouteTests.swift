@@ -3,7 +3,9 @@ import XCTest
 @MainActor
 final class NativeTypedRouteTests: XCTestCase {
     func testCategoryRecordsPageKeepsItsRecordsAfterForegroundReturn() {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let topSpending = app.buttons["native.overview.tile.topSpending"]
         reveal(topSpending, in: app)

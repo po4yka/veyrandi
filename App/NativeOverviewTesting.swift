@@ -7,15 +7,34 @@
         static func store(
             _ original: any NativeOverviewStore, namespace: UUID?, read: FinancialEngineRead
         ) -> any NativeOverviewStore {
+            guard namespace != nil else { return original }
             let arguments = ProcessInfo.processInfo.arguments
-            guard namespace != nil, let index = arguments.firstIndex(of: "-native-test-overview-recovery"),
+            var store = original
+            if let index = arguments.firstIndex(of: "-native-test-overview-blocks"),
+                arguments.indices.contains(index + 1)
+            {
+                let names = arguments[index + 1].split(separator: ",").map(String.init)
+                let kinds = names.compactMap { name in DashboardBlockKind.allCases.first { "\($0)" == name } }
+                store = NativeOverviewSeededStore(original: store, blocks: kinds.map { DashboardBlock(kind: $0) })
+            }
+            guard let index = arguments.firstIndex(of: "-native-test-overview-recovery"),
                 arguments.indices.contains(index + 1),
                 let mode = NativeOverviewRecoveryMode(rawValue: arguments[index + 1])
-            else { return original }
-            return NativeOverviewRecoveryStore(original: original, mode: mode, read: read)
+            else { return store }
+            return NativeOverviewRecoveryStore(original: store, mode: mode, read: read)
         }
     }
-
+    private struct NativeOverviewSeededStore: NativeOverviewStore {
+        let original: any NativeOverviewStore
+        let blocks: [DashboardBlock]
+        func read(scope: NativeOverviewScope) async throws -> NativeOverviewState {
+            let value = try await original.read(scope: scope)
+            return value.revision == .initial ? try value.replacing(blocks: blocks) : value
+        }
+        func save(_ value: NativeOverviewState, expectedRevision: Revision) async throws -> NativeOverviewState {
+            try await original.save(value, expectedRevision: expectedRevision)
+        }
+    }
     private enum NativeOverviewRecoveryMode: String, Sendable {
         case delayedRead = "delayed-read", tripConflicts = "trip-conflicts"
     }

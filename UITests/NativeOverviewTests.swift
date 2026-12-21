@@ -166,7 +166,9 @@ final class NativeOverviewTests: XCTestCase {
     }
 
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Overview loaded English")
         let slider = app.sliders["native.overview.daySelection"]
@@ -216,7 +218,7 @@ extension NativeOverviewTests {
     private func verifyTripInputJourney(largest: Bool) async {
         let arguments =
             ShellLaunch.english + (largest ? ShellLaunch.largestText : [])
-            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+            + ShellLaunch.fullOverview + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         openOverviewTrips(in: app, largest: largest)
@@ -292,7 +294,7 @@ extension NativeOverviewTests {
     private func verifyWorkInputJourney(largest: Bool) async {
         let arguments =
             ShellLaunch.english + (largest ? ShellLaunch.largestText : [])
-            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+            + ShellLaunch.fullOverview + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         let insight = app.buttons["native.overview.insight.open"]
