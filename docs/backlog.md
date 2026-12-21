@@ -1479,27 +1479,11 @@ The detail of a cost SHALL show the reflection question when the cost is more th
 - **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
 - **THEN** the cost detail shows its work time and no question
 
-### Requirement: No Life tools in the first version
-
-Target spec: mac-interface
-
-The apps SHALL show no entry to Life tools: shopping lists, weekends, jobs, habits, and owned items. The work-time comparison SHALL use the pay that the person enters and SHALL offer no job. This also removes the parts of other specs that open Life tools.
-
-#### Scenario: Planning in the Mac app
-
-- **WHEN** the person opens the tools of Planning
-- **THEN** no command opens Life tools
-
-#### Scenario: Earning basis
-
-- **WHEN** the person sets an earning basis
-- **THEN** the form asks for the pay and its hours and offers no job
-
 ### Requirement: One Planning page in the Mac app
 
 Target spec: mac-interface
 
-Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL have no section in the first version. This changes the requirement that the Tools menu opens them.
+Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL be a section of the same page. This changes the requirement that the Tools menu opens them.
 
 #### Scenario: Find a spending plan
 

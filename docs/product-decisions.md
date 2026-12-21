@@ -92,7 +92,9 @@ funding, authority, or retention in a screen or adapter.
 | Entry and account (2026-12-16) | Add opens the amount at once, and each other way of entry is in the same form. The default account is the only account, or the account that the person used last, and it is visible before Save; an account set in Settings comes before these two. The Entry mode setting ends. There is no "Saved" screen: the new record shows in its place in the list, with Undo. Design: [DESIGN.md section 6](design/spec/06-entry-editing-and-review.md) |
 | Left with no budget (2026-12-16) | With no budget, the app offers to set one in the place of "Left". It does not calculate "Left" from a balance. Design: [DESIGN.md section 4](design/spec/04-modular-dashboard.md#no-budget) |
 | Planning order (2026-12-16) | An overspent budget is first, then the next payment. Design: [DESIGN.md section 3](design/spec/03-information-architecture.md) |
-| Life tools (2026-12-16) | Life tools are not in the first version: shopping lists, weekends, jobs, habits, and owned items. Their features keep their IDs in the catalog. The split of a bill between people stays. This changes the scope of the 2026-11-11 decision on mockup gaps. The work-time comparison uses the pay that the person enters ([design](design/spec/07-reports-facts-and-ai-dialogue.md)) |
+| Life tools (2026-12-21) | The first version has the Life tools: shopping lists, weekends, jobs, habits, and owned items. Their screens are completed, not removed. This replaces the decision of 2026-12-16. The split of a bill between people stays. The work-time comparison uses the pay that the person enters or a job ([design](design/spec/07-reports-facts-and-ai-dialogue.md)) |
+| Money owed (2026-12-21) | A debt is the only record of money that the person owes. A noncash position is an asset only |
+| Trip and event (2026-12-21) | A trip and an event are one object: dates, budget, linked records, and shared balance. A relocation, a repair, and other plans are spending plans only |
 | Names in system search (2026-12-16) | The system search of iPhone and iPad can find the names of accounts and goals. The switch is off by default, and no amount goes into the system index. Design: [DESIGN.md section 3](design/spec/03-information-architecture.md#system-surfaces) |
 | Mac book stays open (2026-12-16) | The Mac app does not close the book when another app is active. The book closes by a command, at a screen lock, and after 15 minutes of idle time. Design: [DESIGN.md section 17](design/spec/17-mac.md#settings) |
 | Reflection question (2026-12-16) | The detail of a cost asks "Was it worth the time?" when the cost is more than one work day of 8 hours. Design: [DESIGN.md section 7](design/spec/07-reports-facts-and-ai-dialogue.md) |
@@ -185,8 +187,8 @@ visible completeness warning. A rank needs a compatible distribution and matchin
 population denominator. Use a band when the source cannot support a point value;
 show ties and precision from the source's allowed method.
 
-Use entered pay with its paid or actual hours as the explicit basis for work
-equivalents; jobs are a later basis (Life tools, 2026-12-16). Savings time requires positive capacity after selected obligations.
+Use entered pay or a job, with its paid or actual hours, as the explicit basis
+for work equivalents (Life tools, 2026-12-21). Savings time requires positive capacity after selected obligations.
 Recurring projections use their actual calendar occurrences and effective prices.
 No percentile is derived from a mean/median/GDP, or extrapolated beyond source tails.
 Year, purchasing-power and currency alignment must be allowed by the metric
