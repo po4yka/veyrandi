@@ -134,6 +134,27 @@ final class NativeCardSystemTests: XCTestCase {
         XCTAssertEqual(figure.label, remaining, "Release restores the current amount.")
     }
 
+    func testADragFromTheReserveScrollsPlanning() async throws {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let reserve = app.shellElement("native.planning.lead.reserve")
+        XCTAssertTrue(reserve.waitForExistence(timeout: shellTimeout))
+        let scope = app.buttons["native.planning.lead.scope"]
+        let rest = reserve.value as? String
+        for part in [0.25, 0.75] {
+            let before = scope.frame.minY
+            let start = reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: part))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -160)),
+                withVelocity: .default, thenHoldForDuration: 0.1)
+            XCTAssertLessThan(scope.frame.minY, before - 80, "The page must follow a drag from \(part) of the reserve.")
+            XCTAssertEqual(reserve.value as? String, rest, "A scroll selects no day.")
+            let back = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+            back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: 0, dy: 300)))
+        }
+    }
+
     func testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses() async throws {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
