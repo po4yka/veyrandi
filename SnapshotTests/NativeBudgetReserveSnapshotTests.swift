@@ -82,7 +82,6 @@ final class NativeBudgetReserveSnapshotTests: XCTestCase {
             .padding(16)
             .background(Lumen.page)
             .tint(ShellTint.color(for: .slate))
-            .environment(\.lumenReserveStill, true)
             .environment(\.locale, Locale(identifier: "en_GB"))
             .environment(\.dynamicTypeSize, large ? .accessibility3 : .large)
             .environment(\.layoutDirection, .leftToRight)
