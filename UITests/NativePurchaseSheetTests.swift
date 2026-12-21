@@ -69,6 +69,28 @@ final class NativePurchaseSheetTests: XCTestCase {
         XCTAssertFalse((interest.value as? String ?? "").contains("19"))
     }
 
+    func testDecisionsStackWhenALabelDoesNotFitTheRow() async {
+        let app = await purchases()
+        tap(app.buttons["native.purchases.check"], in: app)
+        let name = app.textFields["native.purchases.check.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Bike")
+        let price = app.textFields["native.purchases.check.price"]
+        price.tap(); price.typeText("120")
+        app.buttons["native.purchases.check.price.done"].tap()
+        let buy = app.buttons["native.purchases.check.buy"]
+        let wait = app.buttons["native.purchases.check.wait"]
+        let skip = app.buttons["native.purchases.check.skip"]
+        revealInSheet(skip, in: app)
+        XCTAssertTrue(wait.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(wait.label.hasPrefix("Wait "), wait.label)
+        retain("Purchase decisions in English", in: app)
+        XCTAssertEqual(buy.frame.width, wait.frame.width, accuracy: 1)
+        XCTAssertEqual(wait.frame.width, skip.frame.width, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(wait.frame.minY, buy.frame.maxY, "Wait 7 days does not fit a third of the row.")
+        XCTAssertGreaterThanOrEqual(skip.frame.minY, wait.frame.maxY)
+    }
+
     func testReviewStaysOpen() async {
         let app = await purchases()
         tap(app.buttons["native.purchases.patterns"], in: app)
