@@ -77,6 +77,11 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(left.exists)
         XCTAssertFalse(gap.exists)
         XCTAssertFalse(app.buttons["native.purchases.addRate"].exists, "No rate is missing after Save.")
+        if largestText || language == ShellLaunch.russian {
+            revealInSheet(app.buttons["native.purchases.check.skip"], in: app)
+            retain("Purchase decisions", in: app)
+            assertDecisionsStack(in: app)
+        }
     }
 
     private func addRate(_ rate: String, editor: String, pair: String, in app: XCUIApplication) async {
@@ -160,7 +165,7 @@ final class NativePurchaseRateTests: XCTestCase {
             selectShellRoot(.planning, in: app)
         }
         let open = app.buttons["native.purchases.open"]
-        reveal(open, in: app)
+        revealFromMargin(open, in: app, attempts: largestText ? 60 : 24)
         open.tap()
         return app
     }
