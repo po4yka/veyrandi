@@ -99,14 +99,17 @@ final class NativeTripLiveActivityTests: XCTestCase {
     }
 
     private func createTripForToday(in app: XCUIApplication) {
-        selectShellRoot(.overview, in: app)
-        let new = app.buttons["native.overview.trip.new"].firstMatch
+        selectShellRoot(.analytics, in: app)
+        let trips = app.buttons["native.analytics.trips"].firstMatch
         for _ in 0..<10 {
-            guard !(new.exists && new.isHittable) else { break }
-            app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+            guard !(trips.exists && trips.isHittable) else { break }
+            app.swipeUp(velocity: .slow)
         }
-        attach("Overview before a new trip", app: app)
-        XCTAssertTrue(new.waitForExistence(timeout: shellTimeout), "Overview must offer a new trip.")
+        XCTAssertTrue(trips.waitForExistence(timeout: shellTimeout), "Analytics must offer Trips and events.")
+        trips.tap()
+        let new = app.buttons["native.overview.trip.new"].firstMatch
+        attach("Trips and events before a new trip", app: app)
+        XCTAssertTrue(new.waitForExistence(timeout: shellTimeout), "Trips and events must offer a new trip.")
         new.tap()
         let name = app.textFields["native.overview.trip.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -122,6 +125,7 @@ final class NativeTripLiveActivityTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout), "The new trip must save.")
+        selectShellRoot(.overview, in: app)
         attach("Overview after the trip is saved", app: app)
     }
 
