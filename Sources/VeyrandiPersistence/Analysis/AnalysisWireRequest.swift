@@ -95,7 +95,6 @@ struct AnalysisWireRequest: Codable {
             switch $0.authentication {
             case .nativeOAuth: "oauth"
             case .userAPIKey: "api-key"
-            case .appAttest: "app-attest"
             case .localOnly: "local-only"
             }
         }
@@ -132,7 +131,6 @@ struct AnalysisWireRequest: Codable {
             switch name {
             case "oauth": authentication = .nativeOAuth
             case "api-key": authentication = .userAPIKey
-            case "app-attest": authentication = .appAttest
             case "local-only": authentication = .localOnly
             default: throw LedgerPersistenceError.invalidArchive
             }

@@ -3992,23 +3992,6 @@
         }
       }
     },
-    "Veyrandi has not enabled this plan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veyrandi has not enabled this plan."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veyrandi пока не оплачивает этот тариф."
-          }
-        }
-      }
-    },
     "Work days" : {
       "comment" : "The unit name of a chart axis in life time. A work day is 8 hours.",
       "extractionState" : "manual",
@@ -14695,23 +14678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anthropic хранит данные этой модели 30 дней."
-          }
-        }
-      }
-    },
-    "Anthropic, paid by Veyrandi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthropic, paid by Veyrandi"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthropic за счёт Veyrandi"
           }
         }
       }

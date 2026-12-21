@@ -1,7 +1,7 @@
 public import Foundation
 
 public enum ServiceAuthentication: Hashable, Sendable {
-    case nativeOAuth, userAPIKey, appAttest, localOnly
+    case nativeOAuth, userAPIKey, localOnly
 }
 
 public enum ServiceRoute: Hashable, Sendable {
