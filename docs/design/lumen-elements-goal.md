@@ -2,6 +2,8 @@
 
 This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated record, not a rule. The rules of the goal mark are in sections [4](spec/04-modular-dashboard.md), [5](spec/05-cash-flow-and-chart-language.md), and [10](spec/10-motion-and-feedback.md), its values are in the [Lumen foundation](overview-visual-foundation.md), and the reasons for its code are in the ADRs of the [design system](../adr/0019-design-system.md) and of [Planning](../adr/0037-planning.md).
 
+Superseded in part (2026-12-21): the goal mark keeps its tint and has no glow. See the [decision log](decision-log.md).
+
 The parts from "Question" to Part 7 are the history of the lab. They name the ring, the lab forms, and lab files that the repository does not have now. [Part 8](#part-8-production-2026-11-29) states what the app has.
 
 ## Question

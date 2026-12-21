@@ -3,20 +3,15 @@
     import VeyrandiApplication
     import VeyrandiPresentation
 
-    extension EnvironmentValues {
-        @Entry var lumenReserveStill = false
-    }
-
     struct LumenReserveMark: View {
         let reserve: LumenReserve
-        let mood: LumenHeroMood
         var cut: Int?
         var afterSave = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             LumenReserveLayers(
-                reserve: reserve, total: reserve.total, limit: reserve.limit, mood: mood.lumen, cut: cut,
+                reserve: reserve, total: reserve.total, limit: reserve.limit, cut: cut,
                 afterSave: afterSave
             )
             .animation(reduceMotion ? nil : Motion.settle(LumenHeroMotion.fill), value: reserve)
@@ -28,7 +23,6 @@
         let reserve: LumenReserve
         var total: Double
         var limit: Double
-        let mood: LumenMood
         let cut: Int?
         let afterSave: Bool
         @Environment(\.colorScheme) private var colorScheme
@@ -37,7 +31,6 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.lumenReserveStill) private var still
         @State private var covered = false
         @State private var held = false
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
@@ -49,9 +42,10 @@
 
         private var look: LumenReserveLook {
             LumenReserveLook(
-                reserve: reserve.settling(total: total, limit: limit), mood: mood,
+                reserve: reserve.settling(total: total, limit: limit),
                 paint: LumenThreadPaint(
-                    tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased,
+                    ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), dark: colorScheme == .dark,
+                    plain: contrast == .increased,
                     line: min(line, LumenReserveLook.weightLimit)),
                 neutral: OverviewColors(palette: palette).neutral, negative: Lumen.overspend, hidden: hidden)
         }
@@ -59,22 +53,9 @@
         var body: some View {
             let look = look
             ZStack(alignment: .topLeading) {
-                if look.paint.dark, !look.paint.plain {
-                    Canvas { context, size in look.scene(width: size.width).drawGlow(in: &context) }
-                }
                 Canvas { context, size in look.scene(width: size.width).drawTracks(in: &context) }
                 Canvas { context, size in look.scene(width: size.width).drawLit(in: &context) }
-                    .lumenHeroBand(across: look.reserve.fraction)
                 LumenReserveOverLayer(look: look, afterSave: afterSave, held: held)
-                if look.runs {
-                    LumenHeroClock(speed: LumenHeroThreads.speed(pace: look.reserve.pace), enabled: !still) { time in
-                        if let time {
-                            Canvas(rendersAsynchronously: true) { @Sendable [look, held] context, size in
-                                look.scene(width: size.width).drawRuns(time: time, over: !held, in: &context)
-                            }
-                        }
-                    }
-                }
             }
             .frame(height: look.height)
             .background { LumenReserveCoverProbe { covered = $0 } }

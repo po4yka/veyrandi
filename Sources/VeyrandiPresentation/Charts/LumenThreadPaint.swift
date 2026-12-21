@@ -21,6 +21,7 @@ package struct LumenThreadPaint: Equatable, Sendable {
     package static let dash: [CGFloat] = [4, 4]
     package var dim: Double { plain ? 0.7 : 0.4 }
     package var glowWeight: CGFloat { line * 2.6 }
+    package var spent: Double { plain ? 1 : 0.75 }
     package var runWeight: CGFloat { line + 0.7 }
     package var headSide: CGFloat { weight() * 2.6 }
 
