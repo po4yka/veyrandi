@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 import WidgetKit
 
 enum SurfaceBlock: Hashable, Sendable {
@@ -229,7 +228,7 @@ struct SurfaceNotice: View {
                         Text(verbatim: name)
                     } icon: {
                         Image(systemName: block.symbol)
-                    }.font(Font.allo(.body, weight: .medium))
+                    }.font(VeyrandiTypography.allo(.body, weight: .medium))
                     Label {
                         Text(verbatim: title)
                     } icon: {
@@ -252,10 +251,11 @@ struct SurfaceNotice: View {
             } icon: {
                 Image(systemName: symbol)
             }
-            .font(Font.allo(.body, weight: .medium))
+            .font(VeyrandiTypography.allo(.body, weight: .medium))
             .lineLimit(2)
             if let caption {
-                Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(2)
+                Text(verbatim: caption).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary).lineLimit(
+                    2)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -2,7 +2,6 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 
 struct SystemSurfaceSnippetView: View {
     enum Kind: Hashable, Sendable {
@@ -31,7 +30,8 @@ struct SystemSurfaceSnippetView: View {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(SystemSurfaceColor.tint(snapshot?.palette ?? .slate))
                     .frame(width: 24, height: 24)
-                Text(verbatim: "Veyrandi").font(Font.allo(.footnote, weight: .medium)).foregroundStyle(.secondary)
+                Text(verbatim: "Veyrandi").font(SystemSurfaceFigure.text(.footnote, weight: .medium)).foregroundStyle(
+                    .secondary)
             }
             answer.body
         }
@@ -81,8 +81,8 @@ struct SystemSurfaceSnippetAnswer {
             } icon: {
                 Image(systemName: "lock.fill")
             }
-            .font(Font.allo(.body, weight: .medium))
-            Text(verbatim: text("Open to unlock")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+            .font(SystemSurfaceFigure.text(.body, weight: .medium))
+            Text(verbatim: text("Open to unlock")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(.secondary)
         } else if case .due(let title, let answer) = kind, content != nil {
             dueView(answer, title: title)
         } else if let content, let hero = hero(content) {
@@ -90,20 +90,21 @@ struct SystemSurfaceSnippetAnswer {
                 Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Allo-Bold", size: 34)).lineLimit(1)
                     .minimumScaleFactor(0.7)
             } else if !isHidden, hero.amount == nil {
-                Text(verbatim: text("Not available")).font(Font.allo(.body, weight: .medium))
+                Text(verbatim: text("Not available")).font(SystemSurfaceFigure.text(.body, weight: .medium))
             } else {
                 SystemSurfaceFigure(
                     isHidden ? nil : hero.amount, currencyCode: content.reportingCurrency, text: text,
                     precision: .exact, size: 34)
             }
             Text(verbatim: isHidden ? text("Amounts are hidden") : hero.caption)
-                .font(Font.allo(.footnote))
+                .font(SystemSurfaceFigure.text(.footnote))
                 .foregroundStyle(.secondary)
         } else if let content, let sentence = sentence(content) {
             sentenceView(sentence)
         } else {
-            Text(verbatim: text("No data yet")).font(Font.allo(.body, weight: .medium))
-            Text(verbatim: text("Open Veyrandi to update")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+            Text(verbatim: text("No data yet")).font(SystemSurfaceFigure.text(.body, weight: .medium))
+            Text(verbatim: text("Open Veyrandi to update")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(
+                .secondary)
         }
     }
 
@@ -194,7 +195,7 @@ struct SystemSurfaceSnippetAnswer {
             Text(verbatim: sentence.category ?? text("Expense"))
                 .font(SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22))
             Text(verbatim: isHidden ? text("Amounts are hidden") : text("Not available"))
-                .font(Font.allo(.footnote))
+                .font(SystemSurfaceFigure.text(.footnote))
                 .foregroundStyle(.secondary)
         }
     }
@@ -204,13 +205,14 @@ struct SystemSurfaceSnippetAnswer {
         case .payment(let item):
             Text(dueSentence(item))
             if isHidden {
-                Text(verbatim: text("Amounts are hidden")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                Text(verbatim: text("Amounts are hidden")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(
+                    .secondary)
             }
         case .needsUpdate:
             Text(verbatim: text("Open to view"))
         case .noneDue:
             Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(
-                Font.allo(.body, weight: .medium))
+                SystemSurfaceFigure.text(.body, weight: .medium))
         }
     }
 

@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiPresentation
 import WidgetKit
 
 struct UpcomingWidget: Widget {
@@ -152,9 +151,9 @@ struct UpcomingLines {
             Group {
                 if page.family == .accessoryCircular {
                     VStack(spacing: 0) {
-                        Image(systemName: "calendar.badge.clock").font(Font.allo(.footnote))
+                        Image(systemName: "calendar.badge.clock").font(VeyrandiTypography.allo(.footnote))
                         Text(verbatim: week.count.formatted(.number.locale(text.locale))).font(
-                            Font.allo(.body, weight: .medium))
+                            VeyrandiTypography.allo(.body, weight: .medium))
                     }
                     .widgetAccentable()
                 } else {
@@ -172,7 +171,7 @@ struct UpcomingLines {
                 } icon: {
                     Image(systemName: "calendar.badge.clock")
                 }
-                .font(Font.allo(.body, weight: .medium))
+                .font(VeyrandiTypography.allo(.body, weight: .medium))
                 if page.disclosure == .shown, let next {
                     HStack(spacing: 4) {
                         Text(verbatim: next.title).lineLimit(1)

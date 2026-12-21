@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiPresentation
 import WidgetKit
 
 struct NetWorthWidget: Widget {
@@ -46,7 +45,8 @@ struct NetWorthView: View {
                 )
                 .privacySensitive(page.isSensitive)
                 if page.family == .systemMedium, worth.value?.isEstimated == true {
-                    Text(verbatim: text("Estimate")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                    Text(verbatim: text("Estimate")).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(
+                        .secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

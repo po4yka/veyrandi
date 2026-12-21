@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 import WidgetKit
 
 struct LifeTimeWidget: Widget {
@@ -134,7 +133,7 @@ struct LifeTimeValuesView: View {
                 } icon: {
                     Image(systemName: SurfaceBlock.lifeTime.symbol)
                 }
-                .font(Font.allo(.body, weight: .medium))
+                .font(VeyrandiTypography.allo(.body, weight: .medium))
                 .widgetAccentable()
                 if let total {
                     Text(verbatim: text("This month: \(total)")).lineLimit(1)
@@ -150,15 +149,15 @@ struct LifeTimeValuesView: View {
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .widgetAccentable()
-                Text(verbatim: text("days left")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                Text(verbatim: text("days left")).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary)
                 if let total {
                     Text(verbatim: text("This month: \(total)"))
-                        .font(Font.allo(.subheadline, weight: .medium))
+                        .font(VeyrandiTypography.allo(.subheadline, weight: .medium))
                         .lineLimit(1)
                 }
                 if let total = values.total {
                     Text(verbatim: text("As of \(text.dayMonth(total.asOf))"))
-                        .font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
+                        .font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -191,7 +190,7 @@ struct LifeTimeOffView: View {
                 } icon: {
                     Image(systemName: SurfaceBlock.lifeTime.symbol)
                 }
-                .font(Font.allo(.body, weight: .medium))
+                .font(VeyrandiTypography.allo(.body, weight: .medium))
                 Text(verbatim: text("Turn on in Veyrandi")).lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,9 +198,9 @@ struct LifeTimeOffView: View {
             VStack(alignment: .leading, spacing: 4) {
                 SurfaceHeader(block: .lifeTime, text: text, trailing: nil)
                 Spacer(minLength: 4)
-                Text(verbatim: text("Turned off")).font(Font.allo(.body, weight: .medium)).lineLimit(2)
+                Text(verbatim: text("Turned off")).font(VeyrandiTypography.allo(.body, weight: .medium)).lineLimit(2)
                 Text(verbatim: text("Turn on in Veyrandi: Personal facts, Life-time estimate."))
-                    .font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(3)
+                    .font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary).lineLimit(3)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiPresentation
 import WidgetKit
 
 struct SurfaceHeader: View {
@@ -14,17 +13,18 @@ struct SurfaceHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Image(systemName: block.symbol).foregroundStyle(.secondary)
-            Text(verbatim: title ?? block.name(text)).font(Font.allo(.footnote, weight: .medium)).lineLimit(2)
+            Text(verbatim: title ?? block.name(text)).font(VeyrandiTypography.allo(.footnote, weight: .medium))
+                .lineLimit(2)
             Spacer(minLength: 4)
             if let trailing {
                 Text(verbatim: trailing)
-                    .font(Font.allo(.footnote, weight: trailingIsFigure ? .medium : .regular))
+                    .font(VeyrandiTypography.allo(.footnote, weight: trailingIsFigure ? .medium : .regular))
                     .foregroundStyle(trailingIsFigure ? .primary : .secondary)
                     .lineLimit(1)
                     .privacySensitive(isSensitive && trailingIsFigure)
             }
         }
-        .font(Font.allo(.footnote))
+        .font(VeyrandiTypography.allo(.footnote))
     }
 }
 
@@ -68,7 +68,7 @@ struct SurfaceCaption: View {
                 .fixedSize()
             }
         }
-        .font(Font.allo(.footnote))
+        .font(VeyrandiTypography.allo(.footnote))
         .foregroundStyle(.secondary)
     }
 
@@ -84,10 +84,10 @@ struct SurfaceFigurePair: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: label).font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
+            Text(verbatim: label).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
             if let value {
                 Text(verbatim: value)
-                    .font(Font.allo(.subheadline, weight: .medium))
+                    .font(VeyrandiTypography.allo(.subheadline, weight: .medium))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -111,15 +111,16 @@ struct SurfaceRow: View {
         HStack(spacing: 8) {
             glyph
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: name).font(Font.allo(.footnote, weight: .medium)).lineLimit(1)
+                Text(verbatim: name).font(VeyrandiTypography.allo(.footnote, weight: .medium)).lineLimit(1)
                 if let detail {
-                    Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: detail).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             Spacer(minLength: 4)
             if let amount {
                 Text(verbatim: amount)
-                    .font(Font.allo(.footnote, weight: .medium))
+                    .font(VeyrandiTypography.allo(.footnote, weight: .medium))
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()
@@ -140,7 +141,7 @@ struct SurfaceRow: View {
                     Image(systemName: symbol)
                 }
             }
-            .font(Font.allo(.footnote, weight: .medium)).foregroundStyle(glyphColor)
+            .font(VeyrandiTypography.allo(.footnote, weight: .medium)).foregroundStyle(glyphColor)
         }
         .frame(width: 26, height: 26)
     }
@@ -158,7 +159,7 @@ struct SurfaceStatus: View {
         } icon: {
             Image(systemName: symbol).foregroundStyle(color)
         }
-        .font(Font.allo(.footnote, weight: .medium))
+        .font(VeyrandiTypography.allo(.footnote, weight: .medium))
         .privacySensitive(isSensitive)
     }
 }
@@ -214,8 +215,9 @@ struct SurfaceHero: View {
             .widgetAccentable()
             .privacySensitive(page.isSensitive)
         } else {
-            Text(verbatim: page.text("Not available")).font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                .secondary)
+            Text(verbatim: page.text("Not available")).font(VeyrandiTypography.allo(.body, weight: .medium))
+                .foregroundStyle(
+                    .secondary)
         }
     }
 }
