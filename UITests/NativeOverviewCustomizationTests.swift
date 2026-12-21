@@ -3,7 +3,9 @@ import XCTest
 @MainActor
 extension NativeOverviewTests {
     func testCustomizationMenuAndNativeDragPersistOrder() async {
-        let arguments = ShellLaunch.english + ShellLaunch.fullOverview + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let arguments =
+            ShellLaunch.english + ShellLaunch.fullOverview
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         app.buttons["shell.toolbar.more"].tap()
