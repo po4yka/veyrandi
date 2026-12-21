@@ -31,7 +31,8 @@ participant's unrelated personal transactions.
 
 **Owner decision (2026-11-11):** the context card of the current or next trip
 shows on Overview under Trips and events and on Planning below Upcoming. Its cover
-also leads the trip page. Before the trip, the cover hero gives the days to the
+also leads the trip page. When the book has more than one trip, a Trips and events
+row under the Planning card opens the list of all trips and events. Before the trip, the cover hero gives the days to the
 start. During the trip, it gives the day of the trip, such as "Day 3 of 9". After
 the trip, the cover says "View trip or event". A shared trip's balance shows one
 Settled row for each currency: the settled amount of the total that the members

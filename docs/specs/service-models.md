@@ -1053,6 +1053,10 @@ calculations. Inputs and missing basis SHALL remain inspectable.
 - **WHEN** a user selects New trip or event in the Planning More menu, enters a name and a budget, and saves
 - **THEN** the trip shows in Trips and events with those values, and no spending plan is made
 
+#### Scenario: Find a second trip from Planning
+- **WHEN** the book has one open trip and a user creates another trip from Planning
+- **THEN** Planning shows a Trips and events row under the trip card, and the list it opens shows both trips
+
 #### Scenario: Close an unchanged trip form
 - **WHEN** a user opens New trip or event and closes it with no change
 - **THEN** the form closes with no question, and a form with a change asks before it discards the values
