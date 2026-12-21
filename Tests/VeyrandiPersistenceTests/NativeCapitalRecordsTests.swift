@@ -155,10 +155,10 @@ struct NativePortfolioReviewTests {
 struct NativeNoncashTests {
     private func prepare(
         _ fixture: NativeLedgerFixture, _ read: FinancialEngineRead, _ edit: (inout NativeNoncashInput) throws -> Void,
-        value: String?, source: NoncashPosition? = nil, direction: NoncashDirection = .asset
+        value: String?, source: NoncashPosition? = nil
     ) throws -> NativeNoncashPrepared {
         var input = NativeNoncashInput(
-            spaceID: fixture.space, cutoff: fixture.day, direction: direction, source: source)
+            spaceID: fixture.space, cutoff: fixture.day, source: source)
         input.valuationSource = "Manual estimate"
         try edit(&input)
         return try NativeNoncashPreparation.prepare(
@@ -176,7 +176,7 @@ struct NativeNoncashTests {
         ).capital
     }
 
-    @Test func anAssetAndALiabilityChangeNetWorthAndTheCashStaysUnchanged() throws {
+    @Test func anAssetAndADebtChangeNetWorthAndTheCashStaysUnchanged() throws {
         let fixture = try NativeLedgerFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         let car = try prepare(
@@ -185,8 +185,11 @@ struct NativeNoncashTests {
                 $0.name = "Car"; $0.ownership = try .init("0.5")
             }, value: "1000")
         var next = try book.applying(car.command, at: fixture.instant).book
-        let loan = try prepare(
-            fixture, fixture.read(next), { $0.name = "Family note" }, value: "200", direction: .liability)
+        var debt = NativeDebtInput(spaceID: fixture.space, opened: fixture.day, currency: .eur)
+        debt.name = "Family note"
+        let loan = try NativeDebtPreparation.prepare(
+            debt, principal: Money("200", currency: .eur), read: fixture.read(next), deviceID: fixture.device,
+            at: fixture.instant)
         next = try next.applying(loan.command, at: fixture.instant).book
         let value = try capital(fixture, next)
         #expect(value.netWorth == (try Money("900", currency: .eur)))
@@ -198,7 +201,7 @@ struct NativeNoncashTests {
             try next.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis
                 == .anchored(Money("500", currency: .eur)))
         #expect(try LedgerArchive.decode(LedgerArchive.encode(next), spaceID: fixture.space) == next)
-        #expect(try LedgerRestore.rebuild(next, destination: SpaceID()).book.capital.noncash.count == 2)
+        #expect(try LedgerRestore.rebuild(next, destination: SpaceID()).book.capital.noncash.count == 1)
     }
 
     @Test func aRestoredPositionStillNamesTheRowItDuplicates() throws {

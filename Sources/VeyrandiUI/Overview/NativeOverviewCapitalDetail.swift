@@ -242,7 +242,10 @@
             case .subscriptions:
                 NativeSubscriptionForm(original: nil, spaceID: ledger.spaceID, day: day, locale: locale)
             case .debt:
-                NativeDebtForm(input: .init(spaceID: ledger.spaceID, opened: day), locale: locale, now: ledger.now())
+                NativeDebtForm(
+                    input: .init(
+                        spaceID: ledger.spaceID, opened: day, currency: snapshot.query.reportingCurrency),
+                    locale: locale, now: ledger.now())
             default: Text.shell("Unavailable")
             }
         }

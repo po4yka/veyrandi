@@ -47,14 +47,14 @@
                 facts(
                     value.review.opening, currency: value.review.costCurrency, account: value.account,
                     prefix: "native.investment.opening.corrected")
-                Text.shell("Saving a holding does not change account cash.").font(.footnote)
+                Text.shell("Account balances stay unchanged.").font(.footnote)
             } header: {
                 Text.shell("Corrected opening")
             }
         }
         private func facts(_ basis: PositionBasis, currency: Currency, account: Account?, prefix: String) -> some View {
             Group {
-                number("Position quantity", basis.quantity, id: prefix + ".quantity")
+                number("Quantity", basis.quantity, id: prefix + ".quantity")
                 LabeledContent {
                     if hidden {
                         Text.shell("Amounts are hidden")
@@ -62,13 +62,13 @@
                         Text(verbatim: Localizer(locale: locale).ownershipPercent(basis.ownership))
                     }
                 } label: {
-                    Text.shell("Ownership")
+                    Text.shell("Your share")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".ownership")
                 LabeledContent {
                     Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Cost currency")
+                    Text.shell("Currency")
                 }
                 LabeledContent {
                     if hidden {
@@ -76,10 +76,10 @@
                     } else if let cost = basis.cost {
                         Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
                     } else {
-                        Text.shell("Unknown cost basis")
+                        Text.shell("Purchase cost unknown")
                     }
                 } label: {
-                    Text.shell("Full position cost basis").fixedSize(horizontal: false, vertical: true)
+                    Text.shell("Paid for the whole holding").fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".cost")
                 context(basis, account: account, prefix: prefix)
@@ -90,7 +90,7 @@
                 LabeledContent {
                     if let date = NativeFinancialDay.display(basis.asOf) { Text(date, style: .date) }
                 } label: {
-                    Text.shell("Position date")
+                    Text.shell("Date")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".date")
                 LabeledContent {

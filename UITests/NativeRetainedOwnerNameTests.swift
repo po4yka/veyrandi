@@ -93,10 +93,6 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
             category.tap()
             category.typeText("Groceries")
         case .debt:
-            app.shellElement("native.debt.direction").tap()
-            app.buttons["Money I owe"].tap()
-            app.shellElement("native.debt.accrual").tap()
-            app.buttons["Interest-free"].tap()
             app.textFields["native.debt.principal"].tap()
             app.textFields["native.debt.principal"].typeText("100")
         }

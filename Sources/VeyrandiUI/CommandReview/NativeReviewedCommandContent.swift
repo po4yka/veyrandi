@@ -37,7 +37,7 @@
                 money(dated.settlement.amounts.fees)
                 date(dated.date)
             case .reversal:
-                Text.shell("Reverse settlement")
+                Text.shell("Reverse repayment")
                 if !hidden { Text(verbatim: value.source.debt.definition.name) }
             }
             if !hidden { Text(verbatim: value.reason) }

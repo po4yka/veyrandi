@@ -15,7 +15,7 @@
                         Text(verbatim: input.quantityPrecision.formatted(.number.locale(locale))).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Quantity precision").fixedSize(horizontal: false, vertical: true)
+                        Text.shell("Decimal places in quantity").fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityIdentifier("native.investment.asset.precision")

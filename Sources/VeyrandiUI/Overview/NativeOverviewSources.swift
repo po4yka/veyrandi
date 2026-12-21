@@ -84,9 +84,13 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
-                NavigationLink(value: ShellRoute.accounts(root: .overview, spaceID: ledger.spaceID.rawValue)) {
+                Button {
+                    shell.selection = .capital
+                } label: {
                     OverviewSectionTitle(key: "Accounts")
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("native.overview.accounts.open")
                 NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
                 if let book = ledger.book {
                     let groups = groups(book)

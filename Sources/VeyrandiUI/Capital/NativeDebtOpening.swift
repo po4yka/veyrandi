@@ -31,7 +31,7 @@
                         }
                         .frame(height: 6)
                         .accessibilityHidden(true)
-                        NativeDebtAmountRow("Principal", principal)
+                        NativeDebtAmountRow("Debt amount", principal)
                         NativeDebtAmountRow("Opening fees", fees)
                         if input.policy?.accrual == .datedTerms {
                             if !input.hasRateHistory, let rate = input.annualRate {

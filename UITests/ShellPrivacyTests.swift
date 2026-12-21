@@ -51,20 +51,15 @@ final class ShellPrivacyTests: XCTestCase {
             expected.append(("shell.more.trash", "Trash"))
         }
         if root == .capital {
-            expected.append(("shell.more.accounts", "Accounts"))
-            expected.append(("shell.more.portfolio", "Portfolio"))
             expected.append(("native.investment.new", "New investment holding"))
             expected.append(("native.noncash.new.asset", "New asset"))
             expected.append(("native.debt.new", "New debt"))
-            expected.append(("native.noncash.new.liability", "New liability"))
             expected.append(("native.capital.snapshot.save", "Save snapshot"))
             expected.append(("native.growth.open", "Growth scenario"))
             expected.append(("native.accounts.add", "Add account"))
         }
         if root == .planning {
             expected.append(("shell.more.calendar", "Month calendar"))
-            expected.append(("shell.more.plans", "Plans"))
-            expected.append(("shell.more.purchases", "Purchase decisions"))
             expected.append(("native.budget.new", "Set a budget"))
             expected.append(("native.budget.cash.new", "New cash budget"))
             expected.append(("native.subscription.new", "Add subscription"))

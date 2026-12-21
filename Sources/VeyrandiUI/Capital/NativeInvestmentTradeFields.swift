@@ -28,7 +28,7 @@
                     LabeledContent {
                         Text(date, style: .date).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Position date")
+                        Text.shell("Date")
                     }
                 }
                 Text.shell("Trades must be after the position date.").font(.footnote)

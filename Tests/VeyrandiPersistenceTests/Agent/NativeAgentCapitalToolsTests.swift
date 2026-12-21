@@ -84,7 +84,7 @@ struct NativeAgentCapitalToolsTests {
         let safe = try NoncashPosition(
             metadata: .init(spaceID: fixture.space, createdAt: NativeAgentFixture.instant),
             definition: .init(
-                name: "Safe", direction: .asset, economicIdentity: "unit:\(unit.id.rawValue)"),
+                name: "Safe", economicIdentity: "unit:\(unit.id.rawValue)"),
             valuations: [
                 .init(
                     date: fixture.today, value: Money("80", currency: .eur), source: "Estimate",

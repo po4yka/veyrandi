@@ -28,6 +28,7 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var route: Route?
         @State private var timeline: NativeDebtPaymentTimeline?
+        @State private var showsAllPayments = false
         @Figures private var figures
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
@@ -40,8 +41,8 @@
         var body: some View {
             LumenList {
                 if let source {
-                    timelineSection
                     summary(source)
+                    timelineSection
                     if source.debt.definition.direction == .owed {
                         Section {
                             NavigationLink {
@@ -52,12 +53,15 @@
                             .accessibilityIdentifier("native.debt.plan")
                         }
                     }
-                    settlements(source)
+                    if !source.settlements.isEmpty { settlements(source) }
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
-            .navigationTitle(Text.shell("Personal debts")).toolbarTitleDisplayMode(.inline)
+            .navigationTitle(
+                source.map { Text(verbatim: NativeNameMask.name($0.debt.definition.name, hidden: hidden)) }
+                    ?? Text.shell("Debt")
+            ).toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { more }
             }
@@ -121,7 +125,7 @@
 
         @ViewBuilder private var timelineSection: some View {
             if let timeline {
-                let visible = timeline.steps.prefix(6)
+                let visible = timeline.steps.prefix(showsAllPayments ? timeline.steps.count : 6)
                 Section {
                     ForEach(visible, id: \.date) { step in
                         LabeledContent {
@@ -138,19 +142,24 @@
                         .accessibilityElement(children: .combine).accessibilityIdentifier("native.debt.next")
                     }
                     if timeline.steps.count > visible.count {
-                        Text(
-                            "\(timeline.steps.count - visible.count) more payments",
-                            bundle: Bundle.veyrandiUI
-                        )
-                        .foregroundStyle(Color.primary).accessibilityIdentifier("native.debt.next.more")
+                        Button {
+                            showsAllPayments = true
+                        } label: {
+                            Text(
+                                "\(timeline.steps.count - visible.count) more payments",
+                                bundle: Bundle.veyrandiUI)
+                        }
+                        .buttonStyle(.actionCapsule).accessibilityIdentifier("native.debt.next.more")
                     }
                 } header: {
                     Text.shell("Next payments").foregroundStyle(Color.primary)
                 } footer: {
                     Text.shell(
-                        timeline.clears
-                            ? "Planned payments do not change the remaining amount."
-                            : "The minimum payments do not clear this debt."
+                        !timeline.clears
+                            ? "The minimum payments do not clear this debt."
+                            : source?.policy.accrual == .datedTerms
+                                ? "The payments include interest. The debt changes only when you record a repayment."
+                                : "The debt changes only when you record a repayment."
                     )
                     .foregroundStyle(Color.primary).accessibilityIdentifier("native.debt.next.note")
                 }
@@ -159,9 +168,12 @@
 
         private func summary(_ source: DebtPlan) -> some View {
             Section {
-                Text(verbatim: NativeNameMask.name(source.debt.definition.name, hidden: hidden))
+                if !hidden {
+                    Text.shell(source.debt.definition.direction == .owed ? "Money I owe" : "Owed to me")
+                        .accessibilityIdentifier("native.debt.side")
+                }
                 NativeDebtAmountRow(
-                    "Remaining principal", exact: position?.principal, id: "native.debt.remaining", on: today)
+                    "Left to repay", exact: position?.principal, id: "native.debt.remaining", on: today)
                 optional("Accrued interest", position?.interest, id: "native.debt.interest", as: .cost)
                 optional("Debt fees", position?.fees, id: "native.debt.fees", as: .cost)
                 optional("Overpayment credit", position?.overpayment, id: "native.debt.credit", as: .level)
@@ -220,7 +232,7 @@
                 LabeledContent {
                     Text(day, style: .date).foregroundStyle(Color.primary)
                 } label: {
-                    Text.shell("Opened on").foregroundStyle(Color.primary)
+                    Text.shell("Date").foregroundStyle(Color.primary)
                 }
             }
         }
@@ -237,7 +249,7 @@
                         Button {
                             route = .reverse(value.settlement.id)
                         } label: {
-                            Text.shell("Reverse settlement").frame(minHeight: 44)
+                            Text.shell("Reverse repayment").frame(minHeight: 44)
                         }
                         .disabled(!isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")

@@ -49,9 +49,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Contrast loan")
-        app.shellElement("native.debt.direction").tap(); app.buttons["Money I owe"].firstMatch.tap()
-        app.shellElement("native.debt.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-free"].firstMatch.tap()
         let principal = app.textFields["native.debt.principal"]
         principal.tap(); principal.typeText("100")
         let save = app.buttons["native.debt.save"]

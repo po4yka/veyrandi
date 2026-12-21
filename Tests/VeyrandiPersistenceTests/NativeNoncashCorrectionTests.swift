@@ -7,7 +7,7 @@ import VeyrandiPersistence
 struct NativeNoncashCorrectionTests {
     private func flat(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day, direction: .asset)
+        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day)
         input.name = "Flat"; input.valuationSource = "Agent estimate"
         let prepared = try NativeNoncashPreparation.prepare(
             input, value: Money("1000", currency: .eur), read: fixture.read(book), deviceID: fixture.device,
@@ -20,7 +20,7 @@ struct NativeNoncashCorrectionTests {
         date: FinancialDate? = nil, after seconds: TimeInterval = 60
     ) throws -> NativeNoncashPrepared {
         let source = book.capital.noncash[0]
-        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day, direction: .asset, source: source)
+        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day, source: source)
         input.corrects = valuation ?? source.valuations[0]
         input.valuationSource = "Signed valuation"
         if let date { input.date = date }

@@ -66,10 +66,9 @@ final class NativeDebtInterestTests: XCTestCase {
         create.tap()
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Bank loan")
-        app.shellElement("native.debt.direction").tap(); app.buttons["Money I owe"].firstMatch.tap()
-        app.shellElement("native.debt.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-bearing"].firstMatch.tap()
         enter("1000", in: app.textFields["native.debt.principal"], app: app)
+        app.shellElement("native.debt.moreDetails").tap()
+        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-bearing"].firstMatch.tap()
         enter("12", in: app.textFields["native.debt.rate"], app: app)
         enter("250", in: app.textFields["native.debt.minimum"], app: app)
         app.swipeDown(velocity: .slow)

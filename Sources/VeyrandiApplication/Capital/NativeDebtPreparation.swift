@@ -16,10 +16,11 @@ public struct NativeDebtInput: Hashable, Sendable {
     public var linkedUnit: ScopedReference<AccountUnit>?
     private let firstTermID: EntityID<DebtTerms>
 
-    public init(spaceID: SpaceID, opened: FinancialDate) {
+    public init(spaceID: SpaceID, opened: FinancialDate, currency: Currency? = nil) {
         self.spaceID = spaceID; self.opened = opened
         debtID = .init(); operationID = UUID(); original = nil; firstTermID = .init()
-        name = ""; direction = nil; currency = nil; policy = nil
+        name = ""; direction = .owed; self.currency = currency
+        policy = .init(dayCount: .actual365, accrual: .interestFree)
     }
     public init(editing source: DebtPlan) throws {
         guard source.debt.metadata.state.isActive else { throw DomainValidationError.invalidState("inactive debt") }

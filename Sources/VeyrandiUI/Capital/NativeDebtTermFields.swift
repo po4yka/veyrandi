@@ -9,7 +9,7 @@
         var rate = ""
         var openingFees = ""
         var minimum = ""
-        var priority = String(DebtRepaymentTerms.defaultPriority)
+        var priority = ""
         var pauses = false
         var pauseFrom: Date
         var pauseThrough: Date
@@ -19,7 +19,8 @@
             pauseFrom = input.repayment.pause.flatMap { NativeFinancialDay.display($0.start) } ?? today
             pauseThrough = input.repayment.pause.flatMap { NativeFinancialDay.display($0.end) } ?? today
             pauses = input.repayment.pause != nil
-            priority = String(input.repayment.priority)
+            priority =
+                input.repayment.priority == DebtRepaymentTerms.defaultPriority ? "" : String(input.repayment.priority)
             rate =
                 input.annualRate.map { NativeDebtRateInput.percentText($0, localeIdentifier: locale.identifier) } ?? ""
             openingFees = input.policy?.initialFees.map { Self.text($0, locale: locale) } ?? ""
@@ -45,7 +46,9 @@
                     }
                 }
                 result.policy = .init(dayCount: policy.dayCount, accrual: policy.accrual, initialFees: fees)
-                guard let order = Int(priority.trimmingCharacters(in: .whitespaces)) else { return nil }
+                let entered = priority.trimmingCharacters(in: .whitespaces)
+                guard let order = entered.isEmpty ? DebtRepaymentTerms.defaultPriority : Int(entered)
+                else { return nil }
                 var pause: FinancialDateRange?
                 if pauses {
                     guard let first = NativeFinancialDay.from(pauseFrom),
@@ -81,7 +84,7 @@
 
         @ViewBuilder private var content: some View {
             if input.policy?.accrual == .datedTerms {
-                Section {
+                Group {
                     if !input.hasRateHistory {
                         field("Annual rate · %", text: $draft.rate, id: "native.debt.rate").disabled(settled)
                     }
@@ -96,9 +99,9 @@
                     field("Opening fees", text: $draft.openingFees, id: "native.debt.openingFees").disabled(settled)
                 }
             }
-            Section {
+            Group {
                 field("Minimum payment", text: $draft.minimum, id: "native.debt.minimum")
-                field("Repayment priority · lower first", text: $draft.priority, id: "native.debt.priority")
+                field("Repayment order · 1 is first", text: $draft.priority, id: "native.debt.priority")
                 Toggle(isOn: $draft.pauses) { Text.shell("Payment pause") }
                     .accessibilityIdentifier("native.debt.pause")
                 if draft.pauses {
@@ -157,8 +160,9 @@
                                 text.wrappedValue = updated
                             }
                         })
-                ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                ) { Text.shell(hidden ? "Amounts are hidden" : "Optional").foregroundStyle(Lumen.secondaryInk) }
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).foregroundStyle(Color.primary)
+                .accessibilityLabel(Text.shell(title))
                 .focused(focused, equals: id).accessibilityIdentifier(id)
             } label: {
                 Text.shell(title)

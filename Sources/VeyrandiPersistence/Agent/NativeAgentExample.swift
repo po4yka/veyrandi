@@ -24,7 +24,6 @@ struct NativeAgentExample {
         "counterparties": ["roles": texts(CounterpartyRole.allCases)],
         "debts": ["debt.direction": texts([DebtDirection.owed, .receivable])],
         "holdings": ["policy": texts([CostBasisPolicy.fifo, .average, .selectedLots])],
-        "noncash": ["direction": texts(NoncashDirection.allCases)],
         "repeatingPayments": ["direction": texts([ObligationDirection.payable, .receivable])],
     ]
 
@@ -111,7 +110,7 @@ struct NativeAgentExample {
         case "noncash":
             return try .noncashPosition(
                 NoncashPosition(
-                    metadata: metadata, definition: .init(name: "Position", direction: .asset),
+                    metadata: metadata, definition: .init(name: "Position"),
                     valuations: [.init(date: today, value: amount, source: "Estimate", recordedAt: instant)]))
         default: return nil
         }

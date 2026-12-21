@@ -20,7 +20,7 @@ struct SystemSurfaceLinkRoutingTests {
             (.capital(spaceID: space), .root(.capital)),
             (.budget(spaceID: space, budgetID: item), .route(.budget(root: .planning, spaceID: space, budgetID: item))),
             (.upcoming(spaceID: space), .planningAgenda),
-            (.accounts(spaceID: space), .route(.accounts(root: .capital, spaceID: space))),
+            (.accounts(spaceID: space), .root(.capital)),
             (
                 .account(spaceID: space, unitID: item),
                 .route(.accountUnit(root: .capital, spaceID: space, unitID: item))

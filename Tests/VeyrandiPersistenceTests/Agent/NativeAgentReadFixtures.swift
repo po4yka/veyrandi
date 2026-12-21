@@ -71,7 +71,7 @@ extension NativeAgentFixture {
             basis: .init(acquired: today, quantity: .init("10"), cost: cost))
         let holding = try InvestmentHoldingPlan(position: position, costCurrency: .eur, records: .init(lots: [lot]))
         let item = try NoncashPosition(
-            metadata: metadata, definition: .init(name: "Bicycle", direction: .asset),
+            metadata: metadata, definition: .init(name: "Bicycle"),
             valuations: [.init(date: today, value: cost, source: "Estimate", recordedAt: Self.instant)])
         let snapshot = try CapitalSnapshot(
             metadata: metadata, date: today, origin: .saved, currency: .eur, assets: nil, liabilities: nil,

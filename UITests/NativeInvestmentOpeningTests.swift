@@ -10,10 +10,9 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Sub-cent opening", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
         guard chooseHoldingCurrency(in: app) else { return }
         await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
+        await setHalfShare(in: app)
         let known = app.switches["native.investment.knownCost"]
         guard positionHoldingControl("native.investment.knownCost", in: app) else { return }
         setShellSwitch(known, to: "1")
@@ -237,16 +236,19 @@ extension NativeInvestmentOpeningTests {
         return known && visible
     }
 
+    private func setHalfShare(in app: XCUIApplication) async {
+        lifeTap(app.shellElement("native.investment.moreDetails"), in: app, inSheet: true)
+        await replace("50", field: "native.investment.ownership", in: app)
+    }
     private func createHolding(in app: XCUIApplication, inspectInput: Bool = false) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         await enter("Correctable holding", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
         guard chooseHoldingCurrency(in: app) else { return false }
         await enter("10", field: "native.investment.quantity", in: app, inspectInput: inspectInput)
-        await enter("50", field: "native.investment.ownership", in: app)
+        await setHalfShare(in: app)
         let known = app.switches["native.investment.knownCost"]
         guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
         setShellSwitch(known, to: "1")
@@ -287,7 +289,9 @@ extension NativeInvestmentOpeningTests {
                     saveID: "native.investment.opening.review", saveLabel: "Review opening changes", in: app)
             else { return }
         }
-        let done = app.buttons["native.investment.opening.inputDone"]
+        let done = app.buttons[
+            field.hasPrefix("native.investment.opening.")
+                ? "native.investment.opening.inputDone" : "native.investment.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
         if ready { attach(app, named: "Native opening input before Done") }
         XCTAssertTrue(ready); if ready { done.tap() }
@@ -453,7 +457,7 @@ extension NativeInvestmentOpeningTests {
         let fields = app.textFields.matching(identifier: field)
         let bars = app.navigationBars.containing(.button, identifier: "Cancel")
         let cells = app.cells.containing(.textField, identifier: field)
-        let captions = cells.staticTexts.matching(NSPredicate(format: "label == %@", "Position quantity"))
+        let captions = cells.staticTexts.matching(NSPredicate(format: "label == %@", "Quantity"))
         let ready = await waitForNativeAction(doneMatches.firstMatch, in: app)
         let nativeWindow = app.windows.firstMatch
         let screen = nativeWindow.screenshot()

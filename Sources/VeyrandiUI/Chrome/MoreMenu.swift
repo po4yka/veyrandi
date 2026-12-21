@@ -56,19 +56,7 @@
                 command("Month calendar", symbol: "calendar", id: "shell.more.calendar") {
                     state.open(.calendar(root: .planning, spaceID: space))
                 }
-                command("Plans", symbol: "list.bullet.rectangle", id: "shell.more.plans") {
-                    state.open(.plans(root: .planning, spaceID: space))
-                }
-                command("Purchase decisions", symbol: "cart", id: "shell.more.purchases") {
-                    state.open(.purchaseDecisions(root: .planning, spaceID: space))
-                }
             case .capital:
-                command("Accounts", symbol: "list.bullet", id: "shell.more.accounts") {
-                    state.open(.accounts(root: .capital, spaceID: space))
-                }
-                command("Portfolio", symbol: "chart.line.uptrend.xyaxis", id: "shell.more.portfolio") {
-                    state.open(.portfolio(root: .capital, spaceID: space))
-                }
                 if let capital { NativeCapitalMenuItems(menu: capital) }
             case .overview, .analytics:
                 EmptyView()

@@ -1,6 +1,5 @@
 #if os(iOS)
     import SwiftUI
-    import VeyrandiCore
 
     struct NativeTransactionsMenu {
         let selecting: Bool
@@ -15,7 +14,7 @@
         let canSaveSnapshot: Bool
         let canReorder: Bool
         let investment: () -> Void
-        let noncash: (NoncashDirection) -> Void
+        let asset: () -> Void
         let debt: () -> Void
         let snapshot: () -> Void
         let growth: () -> Void
@@ -67,16 +66,10 @@
                 menu.investment
             )
             .disabled(!menu.canCreate).nativeWriteControl()
-            rootMenuItem("New asset", symbol: "shippingbox", id: "native.noncash.new.asset") {
-                menu.noncash(.asset)
-            }
-            .disabled(!menu.canCreate).nativeWriteControl()
+            rootMenuItem("New asset", symbol: "shippingbox", id: "native.noncash.new.asset", menu.asset)
+                .disabled(!menu.canCreate).nativeWriteControl()
             rootMenuItem("New debt", symbol: "creditcard", id: "native.debt.new", menu.debt)
                 .disabled(!menu.canCreate).nativeWriteControl()
-            rootMenuItem("New liability", symbol: "minus.circle", id: "native.noncash.new.liability") {
-                menu.noncash(.liability)
-            }
-            .disabled(!menu.canCreate).nativeWriteControl()
             rootMenuItem("Save snapshot", symbol: "camera", id: "native.capital.snapshot.save", menu.snapshot)
                 .disabled(!menu.canSaveSnapshot).nativeWriteControl()
             rootMenuItem(

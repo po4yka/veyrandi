@@ -7,7 +7,7 @@ import VeyrandiPersistence
 struct NativeNoncashArchiveTests {
     private func flat(_ fixture: NativeLedgerFixture) throws -> LedgerBook {
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day, direction: .asset)
+        var input = NativeNoncashInput(spaceID: fixture.space, cutoff: fixture.day)
         input.name = "Flat"; input.valuationSource = "Agent estimate"; input.date = try fixture.day.adding(days: -10)
         let prepared = try NativeNoncashPreparation.prepare(
             input, value: Money("1000", currency: .eur), read: fixture.read(book), deviceID: fixture.device,
@@ -68,7 +68,7 @@ struct NativeNoncashArchiveTests {
             try archive(fixture, archived, on: fixture.day, after: 120)
         }
         var input = NativeNoncashInput(
-            spaceID: fixture.space, cutoff: fixture.day, direction: .asset, source: archived.capital.noncash[0])
+            spaceID: fixture.space, cutoff: fixture.day, source: archived.capital.noncash[0])
         input.valuationSource = "Late estimate"
         #expect(throws: DomainValidationError.self) {
             try NativeNoncashPreparation.prepare(

@@ -295,12 +295,10 @@ final class NativeCapitalRecordsTests: XCTestCase {
         create.tap()
         let done = "native.investment.inputDone"
         await enter("Split holding", field: "native.investment.name", done: done, in: app)
-        await enter("shares", field: "native.investment.unitName", done: done, in: app)
         let currency = app.shellElement("native.investment.currency")
         lifeReveal(currency, in: app, inSheet: true)
         currency.tap(); app.buttons["EUR"].firstMatch.tap()
         await enter("10", field: "native.investment.quantity", done: done, in: app)
-        await enter("100", field: "native.investment.ownership", done: done, in: app)
         let known = app.switches["native.investment.knownCost"]
         lifeReveal(known, in: app, inSheet: true); setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", done: done, in: app)

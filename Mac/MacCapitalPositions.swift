@@ -50,7 +50,7 @@ struct MacCapitalEdit: Identifiable {
         case reverse(InvestmentAsset, InvestmentHoldingPlan, Trade)
         case price(InvestmentAsset, PriceObservation?)
         case metadata(InvestmentAsset)
-        case noncash(NoncashDirection, NoncashPosition?, NoncashValuation?)
+        case noncash(NoncashPosition?, NoncashValuation?)
         case archive(NoncashPosition)
     }
 
@@ -90,8 +90,7 @@ struct MacCapitalPositions: View {
                     case .holdings:
                         Button("New investment", systemImage: "plus") { selection.open(.investment, in: read) }
                     case .noncash:
-                        Button("New asset") { selection.open(.noncash(.asset, nil, nil), in: read) }
-                        Button("New liability") { selection.open(.noncash(.liability, nil, nil), in: read) }
+                        Button("New asset") { selection.open(.noncash(nil, nil), in: read) }
                     }
                 }.disabled(!canWrite || hidden)
             }
@@ -139,11 +138,10 @@ struct MacCapitalPositions: View {
             }
         case .noncash:
             return owners.noncash.map { item in
-                let type: LocalizedStringKey = item.definition.direction == .asset ? "Asset" : "Liability"
-                return Row(
+                Row(
                     id: item.id.rawValue, name: item.definition.name,
                     source: values.first { $0.noncashID == item.id },
-                    caption: item.metadata.state.isActive ? type : "Archived")
+                    caption: item.metadata.state.isActive ? "Asset" : "Archived")
             }
         }
     }
@@ -190,7 +188,7 @@ struct MacPositionInspector: View {
             Text(verbatim: data.name).font(.body.weight(.medium))
             if let note = data.note { Text(verbatim: note) }
             if item.metadata.state.isActive {
-                Button("Edit or add valuation") { selection.open(.noncash(data.direction, item, nil), in: read) }
+                Button("Edit or add valuation") { selection.open(.noncash(item, nil), in: read) }
                     .disabled(!ledger.canSave)
                 Button("Archive") { selection.open(.archive(item), in: read) }.disabled(!ledger.canSave)
             } else {
@@ -207,7 +205,7 @@ struct MacPositionInspector: View {
                 }
                 Text(verbatim: value.source).foregroundStyle(.secondary)
                 if item.metadata.state.isActive {
-                    Button("Correct valuation") { selection.open(.noncash(data.direction, item, value), in: read) }
+                    Button("Correct valuation") { selection.open(.noncash(item, value), in: read) }
                         .disabled(!ledger.canSave)
                 }
             }

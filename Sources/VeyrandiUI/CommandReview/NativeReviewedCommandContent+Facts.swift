@@ -15,7 +15,7 @@
                             .number.locale(locale).precision(.fractionLength(0...38))))
                 }
             } label: {
-                Text.shell("Position quantity")
+                Text.shell("Quantity")
             }
             LabeledContent {
                 if hidden {
@@ -24,9 +24,9 @@
                     Text(verbatim: Localizer(locale: locale).ownershipPercent(value.position.basis.ownership))
                 }
             } label: {
-                Text.shell("Ownership")
+                Text.shell("Your share")
             }
-            if let cost = value.position.basis.cost { capitalMoney(cost) } else { Text.shell("Unknown cost basis") }
+            if let cost = value.position.basis.cost { capitalMoney(cost) } else { Text.shell("Purchase cost unknown") }
             Text(verbatim: value.costCurrency.code)
             date(value.position.basis.asOf)
         }

@@ -190,12 +190,12 @@ extension XCTestCase {
         let globalCount = tree?.all(.textField, field).count ?? 0
         let frame = count == 1 ? fields[0].frame : .null
         let caption = [
-            "native.investment.quantity": "Position quantity",
-            "native.investment.ownership": "Ownership percent",
-            "native.investment.cost": "Full position cost basis",
-            "native.investment.opening.quantity": "Position quantity",
-            "native.investment.opening.ownership": "Ownership percent",
-            "native.investment.opening.cost": "Full position cost basis",
+            "native.investment.quantity": "Quantity",
+            "native.investment.ownership": "Your share, percent",
+            "native.investment.cost": "Paid for the whole holding",
+            "native.investment.opening.quantity": "Quantity",
+            "native.investment.opening.ownership": "Your share, percent",
+            "native.investment.opening.cost": "Paid for the whole holding",
         ][field]
         var captionFrame = frame
         var captionCount = 0
@@ -663,7 +663,7 @@ extension XCTestCase {
         let cells = app.cells.containing(.switch, identifier: identifier)
         let count = controls.count, cellCount = cells.count
         let frame = count == 1 ? controls.firstMatch.frame : .null
-        let labels = cells.staticTexts.matching(NSPredicate(format: "label == %@", "Cost basis is known"))
+        let labels = cells.staticTexts.matching(NSPredicate(format: "label == %@", "I know what I paid"))
         let labelCount = labels.count
         let caption = labelCount == 1 ? labels.firstMatch.frame : .null
         let ready = count == 1 && controls.firstMatch.isEnabled && controls.firstMatch.isHittable

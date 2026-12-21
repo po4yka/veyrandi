@@ -31,6 +31,41 @@ struct NativeInvestmentPreparationTests {
             try accepted.balance(for: fixture.sourceOpening.accountUnit, asOf: fixture.day).basis
                 == .anchored(Money("500", currency: .eur)))
     }
+    @Test("The gain compares the owned share of the value with the same share of the cost")
+    func anOpeningPriceGivesTheGain() throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        var input = NativeInvestmentInput(
+            spaceID: fixture.space, cutoff: fixture.day, currency: .eur, unitName: "shares")
+        input.name = "Synthetic shares"
+        for (cost, expected) in [("100", "25"), ("200", "-25")] {
+            let opening = try NativeInvestmentOpening(
+                quantity: .init("10"), ownershipPercent: .init("50"), cost: Money(cost, currency: .eur),
+                price: Money("15", currency: .eur))
+            let prepared = try NativeInvestmentPreparation.prepare(
+                input, opening: opening, read: fixture.read(book), deviceID: fixture.device, at: fixture.instant)
+            #expect(prepared.asset.selectedQuote?.id == input.quoteID)
+            let read = try fixture.read(book.applying(prepared.command, at: fixture.instant).book)
+            let evaluation = NativeInvestmentCalculation.value(
+                prepared.holding, read: read, cutoff: fixture.day, at: fixture.instant)
+            #expect(NativeInvestmentCalculation.gain(evaluation)?.value == .init(try ExactDecimal(expected)))
+        }
+        let unknown = try NativeInvestmentOpening(
+            quantity: .init("10"), ownershipPercent: .init("50"), cost: nil, price: Money("15", currency: .eur))
+        let prepared = try NativeInvestmentPreparation.prepare(
+            input, opening: unknown, read: fixture.read(book), deviceID: fixture.device, at: fixture.instant)
+        let read = try fixture.read(book.applying(prepared.command, at: fixture.instant).book)
+        let evaluation = NativeInvestmentCalculation.value(
+            prepared.holding, read: read, cutoff: fixture.day, at: fixture.instant)
+        #expect(evaluation?.valuation?.value != nil)
+        #expect(NativeInvestmentCalculation.gain(evaluation) == nil)
+        #expect(throws: DomainValidationError.self) {
+            let foreign = try NativeInvestmentOpening(
+                quantity: .init("10"), ownershipPercent: .init("50"), cost: nil, price: Money("15", currency: .usd))
+            _ = try NativeInvestmentPreparation.prepare(
+                input, opening: foreign, read: fixture.read(book), deviceID: fixture.device, at: fixture.instant)
+        }
+    }
     @Test func missingCurrencyForeignAccountFutureAnchorAndExcessPrecisionDoNotPrepare() throws {
         let fixture = try NativeEntryFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book

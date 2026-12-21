@@ -33,7 +33,7 @@
             case .budget: "Budgets"
             case .subscriptions: "Subscriptions"
             case .goals: "Savings goals"
-            case .debt: "Personal debts"
+            case .debt: "Debts"
             case .week: "Week"
             case .topSpending: "Top spending"
             case .netWorth: "Net worth"

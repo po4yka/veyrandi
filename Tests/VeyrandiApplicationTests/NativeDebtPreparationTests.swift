@@ -28,8 +28,8 @@ struct NativeDebtPreparationTests {
                 accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
         var input = NativeDebtInput(spaceID: book.spaceID, opened: fixture.day)
         #expect(input.currency == nil)
-        #expect(input.direction == nil)
-        #expect(input.policy == nil)
+        #expect(input.direction == .owed)
+        #expect(input.policy?.accrual == .interestFree)
         input.name = "Personal loan"; input.currency = .eur; input.direction = .owed
         input.policy = .init(accrual: .interestFree)
         let principal = try Money("100", currency: .eur)

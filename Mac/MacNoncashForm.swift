@@ -5,7 +5,6 @@ import VeyrandiPresentation
 
 struct MacNoncashForm: View {
     let review: MacCapitalReview
-    let direction: NoncashDirection
     let source: NoncashPosition?
     let correction: NoncashValuation?
     @Environment(\.locale) private var locale
@@ -33,7 +32,7 @@ struct MacNoncashForm: View {
                         }
                         TextField("Note", text: input.note, axis: .vertical)
                     } header: {
-                        Text(direction == .asset ? LocalizedStringKey("Asset") : "Liability")
+                        Text("Asset")
                     }
                     Section {
                         if let correction {
@@ -75,7 +74,7 @@ struct MacNoncashForm: View {
 
     private func load() {
         var input = NativeNoncashInput(
-            spaceID: book.spaceID, cutoff: review.edit.today, direction: direction, source: source)
+            spaceID: book.spaceID, cutoff: review.edit.today, source: source)
         input.corrects = correction
         draft = input
         appraise = correction != nil || source == nil

@@ -722,6 +722,74 @@
         }
       }
     },
+    "Current price of one unit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current price of one unit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая цена за единицу"
+          }
+        }
+      }
+    },
+    "Current price of one unit · optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current price of one unit · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая цена за единицу · необязательно"
+          }
+        }
+      }
+    },
+    "Debt amount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма долга"
+          }
+        }
+      }
+    },
+    "Decimal places in quantity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decimal places in quantity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знаков после запятой в количестве"
+          }
+        }
+      }
+    },
     "Due %@" : {
       "comment" : "The due date of a subscription charge, for example: Due 19 Dec.",
       "extractionState" : "manual",
@@ -770,6 +838,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить повторяющийся доход"
+          }
+        }
+      }
+    },
+    "Enter an amount above zero." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an amount above zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сумму больше нуля."
           }
         }
       }
@@ -979,6 +1064,23 @@
         }
       }
     },
+    "Gain or loss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain or loss"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибыль или убыток"
+          }
+        }
+      }
+    },
     "Get a key from %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1026,6 +1128,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Как откладывать"
+          }
+        }
+      }
+    },
+    "I know what I paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I know what I paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма покупки известна"
           }
         }
       }
@@ -1166,6 +1285,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось в этом месяце"
+          }
+        }
+      }
+    },
+    "Left to repay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left to repay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось погасить"
           }
         }
       }
@@ -1621,6 +1757,40 @@
         }
       }
     },
+    "Owed to me" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owed to me"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мне должны"
+          }
+        }
+      }
+    },
+    "Paid for the whole holding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid for the whole holding"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплачено за весь актив"
+          }
+        }
+      }
+    },
     "Pause subscription" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1741,6 +1911,23 @@
         }
       }
     },
+    "Purchase cost unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase cost unknown"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма покупки неизвестна"
+          }
+        }
+      }
+    },
     "Rate from" : {
       "comment" : "A picker: take the hourly rate from a job or enter it.",
       "extractionState" : "manual",
@@ -1789,6 +1976,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записи с этим получателем или с ценой подписки."
+          }
+        }
+      }
+    },
+    "Repayment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашение"
+          }
+        }
+      }
+    },
+    "Repayment order · 1 is first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment order · 1 is first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очередь погашения · 1 — первый"
+          }
+        }
+      }
+    },
+    "Repayment reversed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment reversed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашение отменено"
           }
         }
       }
@@ -1891,6 +2129,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возобновить подписку"
+          }
+        }
+      }
+    },
+    "Reverse repayment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse repayment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить погашение"
           }
         }
       }
@@ -2045,6 +2300,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланированные платежи и доходы"
+          }
+        }
+      }
+    },
+    "No holding has a target share." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No holding has a target share."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни у одного актива нет целевой доли."
           }
         }
       }
@@ -2410,6 +2682,23 @@
         }
       }
     },
+    "The app only records this repayment. It does not send money." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app only records this repayment. It does not send money."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение только записывает погашение. Деньги оно не переводит."
+          }
+        }
+      }
+    },
     "The comparison with %@ is incomplete." : {
       "comment" : "Overview month comparison when some records cannot be counted. The argument is a date interval.",
       "extractionState" : "manual",
@@ -2459,6 +2748,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "День текущей поездки"
+          }
+        }
+      }
+    },
+    "The debt changes only when you record a repayment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The debt changes only when you record a repayment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долг меняется, только когда вы записываете погашение."
           }
         }
       }
@@ -2543,6 +2849,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Деньги остаются на счёте. Они больше не отложены на эту цель."
+          }
+        }
+      }
+    },
+    "The payments include interest. The debt changes only when you record a repayment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The payments include interest. The debt changes only when you record a repayment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В платежи входят проценты. Долг меняется, только когда вы записываете погашение."
           }
         }
       }
@@ -2715,6 +3038,23 @@
         }
       }
     },
+    "units" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "units"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "шт."
+          }
+        }
+      }
+    },
     "Until %@" : {
       "comment" : "Overview. The value is the last day of a budget period.",
       "extractionState" : "manual",
@@ -2763,6 +3103,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Укажите пробный период или время, оплаченное заранее. Платёж не добавляется."
+          }
+        }
+      }
+    },
+    "Value of your share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value of your share"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стоимость вашей доли"
           }
         }
       }
@@ -3414,23 +3771,6 @@
         }
       }
     },
-    "Enter a positive principal." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a positive principal."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введите сумму основного долга больше нуля."
-          }
-        }
-      }
-    },
     "Enter a positive quantity." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4026,6 +4366,23 @@
         }
       }
     },
+    "Who owes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who owes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кто должен"
+          }
+        }
+      }
+    },
     "Work days" : {
       "comment" : "The unit name of a chart axis in life time. A work day is 8 hours.",
       "extractionState" : "manual",
@@ -4235,6 +4592,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата начала"
+          }
+        }
+      }
+    },
+    "Your share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your share"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша доля"
+          }
+        }
+      }
+    },
+    "Your share, percent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your share, percent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша доля, проценты"
           }
         }
       }
@@ -11538,22 +11929,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счета: %lld"
-          }
-        }
-      }
-    },
-    "Accrual policy" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accrual policy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начисление процентов"
           }
         }
       }
@@ -20293,22 +20668,6 @@
         }
       }
     },
-    "Choose accrual policy" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose accrual policy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите начисление процентов"
-          }
-        }
-      }
-    },
     "Choose actual record" : {
       "comment" : "Choose the posted record for cash-budget use",
       "extractionState" : "manual",
@@ -22249,40 +22608,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Себестоимость до"
-          }
-        }
-      }
-    },
-    "Cost basis is known" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cost basis is known"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Стоимость приобретения известна"
-          }
-        }
-      }
-    },
-    "Cost currency" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cost currency"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Валюта приобретения"
           }
         }
       }
@@ -25229,22 +25554,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разница, загрузка, %@."
-          }
-        }
-      }
-    },
-    "Direction" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Direction"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Направление"
           }
         }
       }
@@ -29598,23 +29907,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полная форма"
-          }
-        }
-      }
-    },
-    "Full position cost basis" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full position cost basis"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Стоимость приобретения всей позиции"
           }
         }
       }
@@ -35465,22 +35757,6 @@
         }
       }
     },
-    "Money owed to me" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Money owed to me"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мне должны"
-          }
-        }
-      }
-    },
     "Month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36876,23 +37152,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новая работа"
-          }
-        }
-      }
-    },
-    "New liability" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New liability"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новое обязательство"
           }
         }
       }
@@ -41697,22 +41956,6 @@
         }
       }
     },
-    "Opened on" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opened on"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дата открытия"
-          }
-        }
-      }
-    },
     "Opening balance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -42197,23 +42440,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На других устройствах копия останется, пока вы не удалите её на каждом из них."
-          }
-        }
-      }
-    },
-    "Other liabilities" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other liabilities"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другие обязательства"
           }
         }
       }
@@ -42714,23 +42940,6 @@
         }
       }
     },
-    "Owed amount" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Owed amount"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сумма долга"
-          }
-        }
-      }
-    },
     "Owned items" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",
@@ -42762,23 +42971,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принадлежащие приложению локальные файлы и ключи доставки удалены."
-          }
-        }
-      }
-    },
-    "Owned market value" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Owned market value"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Рыночная стоимость вашей доли"
           }
         }
       }
@@ -42818,23 +43010,6 @@
         }
       }
     },
-    "Ownership" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ownership"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доля владения"
-          }
-        }
-      }
-    },
     "Page %lld has no readable text." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -42848,23 +43023,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На странице %lld нет текста, который можно прочитать."
-          }
-        }
-      }
-    },
-    "Ownership percent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ownership percent"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доля владения в процентах"
           }
         }
       }
@@ -44199,22 +44357,6 @@
         }
       }
     },
-    "Personal debts" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personal debts"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Личные долги"
-          }
-        }
-      }
-    },
     "Personal facts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44794,23 +44936,6 @@
         }
       }
     },
-    "Planned payments do not change the remaining amount." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned payments do not change the remaining amount."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запланированные платежи не меняют остаток."
-          }
-        }
-      }
-    },
     "Planned payments: next payment" : {
       "localizations" : {
         "en" : {
@@ -44983,22 +45108,6 @@
         }
       }
     },
-    "Portfolio" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portfolio"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Портфель"
-          }
-        }
-      }
-    },
     "Portfolio review" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45029,40 +45138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стоимость портфеля"
-          }
-        }
-      }
-    },
-    "Position date" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position date"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дата позиции"
-          }
-        }
-      }
-    },
-    "Position quantity" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position quantity"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Количество в позиции"
           }
         }
       }
@@ -45800,22 +45875,6 @@
         }
       }
     },
-    "Principal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Principal"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Основной долг"
-          }
-        }
-      }
-    },
     "Priority" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46430,23 +46489,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Количество до"
-          }
-        }
-      }
-    },
-    "Quantity precision" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quantity precision"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Точность количества"
           }
         }
       }
@@ -48726,22 +48768,6 @@
         }
       }
     },
-    "Remaining principal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remaining principal"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Остаток основного долга"
-          }
-        }
-      }
-    },
     "Remind me" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49787,23 +49813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "План погашения сохранён"
-          }
-        }
-      }
-    },
-    "Repayment priority · lower first" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repayment priority · lower first"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Приоритет погашения · меньшее раньше"
           }
         }
       }
@@ -51230,23 +51239,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сначала отмените более поздние сделки."
-          }
-        }
-      }
-    },
-    "Reverse settlement" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reverse settlement"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отменить погашение"
           }
         }
       }
@@ -53098,22 +53090,6 @@
         }
       }
     },
-    "Saving a debt does not change account cash." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving a debt does not change account cash."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранение долга не меняет деньги на счетах."
-          }
-        }
-      }
-    },
     "Saving a goal does not assign cash." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -53127,23 +53103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранение цели не выделяет деньги."
-          }
-        }
-      }
-    },
-    "Saving a holding does not change account cash." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving a holding does not change account cash."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранение позиции не меняет денежный остаток на счёте."
           }
         }
       }
@@ -54164,23 +54123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Погашено %1$@ из %2$@"
-          }
-        }
-      }
-    },
-    "Settlement reversed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settlement reversed"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Погашение отменено"
           }
         }
       }
@@ -62717,22 +62659,6 @@
         }
       }
     },
-    "This records a local repayment. It does not instruct a lender." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This records a local repayment. It does not instruct a lender."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это запись погашения в приложении. Поручение кредитору не отправляется."
-          }
-        }
-      }
-    },
     "This recovery code does not open this backup. Enter it again or choose another file." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64669,23 +64595,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неизвестно · черновиков к проверке: %lld"
-          }
-        }
-      }
-    },
-    "Unknown cost basis" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown cost basis"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Стоимость приобретения неизвестна"
           }
         }
       }

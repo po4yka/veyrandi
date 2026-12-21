@@ -54,7 +54,7 @@
 
         var body: some View {
             ScrollViewReader { proxy in
-                NativeAccountList(root: .capital, onRoot: true) {
+                NativeAccountList {
                     NativeCapitalLead(
                         snapshot: snapshot, failed: failed,
                         showList: NativeCapitalSnapshots.saved(in: ledger.book).first.map { first in
@@ -62,9 +62,8 @@
                         })
                 } supplementary: {
                     investmentSection
-                    noncashSection(.asset)
+                    noncashSection
                     debtSection
-                    noncashSection(.liability)
                     NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
                     Section { NativeLifeToolsLink(root: .capital) }
                 }
@@ -94,7 +93,9 @@
             .sheet(isPresented: $creating) {
                 if let opened = ledger.financialDay(referenceDate) {
                     NativeDebtForm(
-                        input: .init(spaceID: ledger.spaceID, opened: opened), locale: locale, now: ledger.now())
+                        input: .init(
+                            spaceID: ledger.spaceID, opened: opened, currency: currency?.value?.reportingCurrency),
+                        locale: locale, now: ledger.now())
                 } else {
                     Text.shell("Unavailable")
                 }
@@ -119,12 +120,12 @@
             return (capital.assets + capital.liabilities).first(where: matching)
         }
 
-        @ViewBuilder private func noncashSection(_ direction: NoncashDirection) -> some View {
-            let items = (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }
-            if !items.isEmpty { noncashBlock(direction, items: items) }
+        @ViewBuilder private var noncashSection: some View {
+            let items = ledger.book?.capital.noncash ?? []
+            if !items.isEmpty { noncashBlock(items) }
         }
 
-        private func noncashBlock(_ direction: NoncashDirection, items: [NoncashPosition]) -> some View {
+        private func noncashBlock(_ items: [NoncashPosition]) -> some View {
             Section {
                 ForEach(items, id: \.id) { item in
                     NavigationLink(
@@ -135,14 +136,13 @@
                         NativePositionRow(
                             name: NativeNameMask.name(item.definition.name, hidden: hidden),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
-                            showsShare: direction == .asset, percent: value?.compactPercent,
+                            showsShare: true, percent: value?.compactPercent,
                             caption: item.archivedOn == nil ? nil : Localizer(locale: locale)("Archived"))
                     }
                     .accessibilityIdentifier("native.noncash.row.\(item.id.rawValue.uuidString)")
                 }
             } header: {
-                Text.shell(direction == .asset ? "Other assets" : "Other liabilities")
-                    .foregroundStyle(Lumen.secondaryInk)
+                Text.shell("Other assets").foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -255,13 +255,17 @@
                 canReorder: (ledger.book?.accounts.count ?? 0) > 1,
                 investment: {
                     if let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) {
-                        investmentRoute = .init(input: .init(spaceID: read.basis.spaceID, cutoff: cutoff))
+                        investmentRoute = .init(
+                            input: .init(
+                                spaceID: read.basis.spaceID, cutoff: cutoff,
+                                currency: currency?.value?.reportingCurrency,
+                                unitName: Localizer(locale: locale)("units")))
                     }
                 },
-                noncash: { direction in
+                asset: {
                     guard let cutoff = ledger.financialDay(referenceDate) else { return }
                     noncashRoute = .init(
-                        input: .init(spaceID: ledger.spaceID, cutoff: cutoff, direction: direction), addsValue: true)
+                        input: .init(spaceID: ledger.spaceID, cutoff: cutoff), addsValue: true)
                 },
                 debt: { creating = true },
                 snapshot: { snapshotRequest += 1 },

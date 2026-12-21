@@ -50,9 +50,8 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
 
     private static func route(of link: SystemSurfaceLink) -> ShellRoute? {
         switch link {
-        case .overview, .planning, .capital, .add, .upcoming: nil
+        case .overview, .planning, .capital, .accounts, .add, .upcoming: nil
         case .budget(let space, let id): .budget(root: .planning, spaceID: space, budgetID: id)
-        case .accounts(let space): .accounts(root: .capital, spaceID: space)
         case .account(let space, let id): .accountUnit(root: .capital, spaceID: space, unitID: id)
         case .trip(let space, let id): .overview(spaceID: space, .trip(tripID: id))
         case .record(let space, let id): .transactionEvent(root: .transactions, spaceID: space, eventID: id)
