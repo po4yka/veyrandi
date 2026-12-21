@@ -67,7 +67,7 @@
 
         var body: some View {
             if !hidden {
-                content.font(.subheadline).foregroundStyle(Color.primary)
+                content.font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
             }
         }
 

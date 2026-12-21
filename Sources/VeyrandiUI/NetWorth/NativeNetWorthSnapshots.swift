@@ -38,7 +38,7 @@
             Button(action: action) {
                 HStack(spacing: 8) {
                     content
-                    Image(systemName: "chevron.forward").font(.caption.bold())
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                         .foregroundStyle(OverviewColors.secondaryLabel).accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -62,12 +62,12 @@
             return layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale))
-                        .font(isSelected ? .body.bold() : .body).foregroundStyle(Color.primary)
+                        .font(Font.allo(.body, weight: isSelected ? .medium : .regular)).foregroundStyle(Color.primary)
                     Text(
                         verbatim: NativeNetWorthHistoryText.status(
                             isCurrent: row.isCurrent, isSaved: row.isSaved, locale: locale)
                     )
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                 OverviewAmount(money: row.netWorth, estimated: row.estimates.netWorth)

@@ -12,7 +12,7 @@
             } icon: {
                 Image(systemName: "icloud.and.arrow.up")
             }
-            .font(.caption)
+            .font(Font.allo(.footnote))
             .foregroundStyle(Color("ShellSecondaryLabel", bundle: Bundle.presentation))
             .accessibilityIdentifier("native.transaction.waitingToSync")
         }
@@ -79,7 +79,7 @@
                 }
             }
             if let detail = detail(names) {
-                Text(verbatim: detail).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
 

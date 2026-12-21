@@ -17,7 +17,7 @@
                         Button {
                             Task { await notice.runUndo(ledger: ledger) }
                         } label: {
-                            Text.shell(notice.canUndo ? "Undo" : "Retry").fontWeight(.semibold)
+                            Text.shell(notice.canUndo ? "Undo" : "Retry").fontWeight(.medium)
                                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

@@ -8,7 +8,7 @@
     extension NativeInvestmentTradeForm {
         var selectedLotFields: some View {
             Group {
-                Text.shell("Select lot quantities for this sale.").font(.footnote)
+                Text.shell("Select lot quantities for this sale.").font(Font.allo(.footnote))
                 if inventory.isEmpty { Text.shell("Lot inventory is unavailable") }
                 ForEach(inventory, id: \.lot.id) { lot in
                     VStack(alignment: .leading, spacing: 8) {
@@ -33,7 +33,7 @@
                         .accessibilityLabel(Text.shell("Selected lot quantity"))
                     }
                 }
-                Text.shell("Selected lot quantities must match the trade quantity.").font(.footnote)
+                Text.shell("Selected lot quantities must match the trade quantity.").font(Font.allo(.footnote))
             }
         }
         var selectedLotQuantities: [SpecificLotQuantity]? {

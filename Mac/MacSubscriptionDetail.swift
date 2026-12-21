@@ -55,7 +55,7 @@ struct MacSubscriptionDetail: View {
             } else {
                 controls.disabled(!ledger.canSave)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Price history").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                    Text("Price history").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                     ForEach(
                         plan.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
                             $0.effective.start > $1.effective.start
@@ -101,7 +101,7 @@ struct MacSubscriptionDetail: View {
 
     private func changes(_ choice: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizedStringKey(choice.rawValue)).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text(LocalizedStringKey(choice.rawValue)).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             Text("Veyrandi changes only the local schedule. Manage payments and cancellation with the provider.")
             if choice == .delete { Text("Recorded payments stay in the book.") }
             Group {

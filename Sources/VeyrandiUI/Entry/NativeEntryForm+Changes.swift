@@ -27,7 +27,7 @@
                         .accessibilityIdentifier("native.entry.undo.\(field)")
                 }
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
         }
     }
 

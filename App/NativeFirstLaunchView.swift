@@ -286,7 +286,7 @@ struct NativeOverviewDemoBanner: View {
                 HStack(spacing: 8) {
                     name
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down").font(.subheadline)
+                    Image(systemName: "chevron.up.chevron.down").font(Font.allo(.subheadline))
                 }
                 .frame(minHeight: 44).contentShape(.rect)
             }
@@ -337,13 +337,13 @@ struct NativeOverviewDemoBanner: View {
     }
     private var name: some View {
         Text("Example data", bundle: Bundle.veyrandiUI)
-            .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
+            .font(Font.allo(.subheadline, weight: .medium)).accessibilityIdentifier("native.overview.demo.label")
     }
     @ViewBuilder private var labelContent: some View {
         name
         if let referenceDate {
             Text(referenceDate, format: exampleDateFormat)
-                .font(.caption).foregroundStyle(
+                .font(Font.allo(.footnote)).foregroundStyle(
                     Color("ShellSecondaryLabel", bundle: Bundle.presentation))
         }
     }
@@ -353,7 +353,7 @@ struct NativeOverviewDemoBanner: View {
     private var startButton: some View {
         Button(action: action) {
             Text("Start with my data", bundle: Bundle.veyrandiUI)
-                .font(.subheadline).frame(minHeight: 44)
+                .font(Font.allo(.subheadline)).frame(minHeight: 44)
         }
         .buttonStyle(.borderless).disabled(disabled)
         .accessibilityIdentifier("native.overview.demo.startOwn")

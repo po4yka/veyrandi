@@ -19,7 +19,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 if result.isActive {
-                    Text(verbatim: text.whatIfHeadline(result)).font(.headline)
+                    Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 NativeWhatIfBar(
@@ -64,7 +64,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
-                    title.font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    title.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     Spacer(minLength: 8)
                     OverviewAmount(
                         money: money,
@@ -111,7 +111,7 @@
                 Toggle(isOn: binding(for: row.subscriptionID)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: row.name)
-                        Text(verbatim: text.amount(row.total)).font(.caption).monospacedDigit()
+                        Text(verbatim: text.amount(row.total)).font(Font.allo(.footnote)).monospacedDigit()
                             .foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityLabel(
                                 Text(verbatim: text.localized("Planned \(text.spoken(row.total))")))

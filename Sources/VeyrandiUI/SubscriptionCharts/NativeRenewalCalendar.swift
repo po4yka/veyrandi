@@ -52,8 +52,8 @@
         var body: some View {
             Button(action: action) {
                 VStack(spacing: 4) {
-                    Text(verbatim: text.monthMark(tile)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    Text(verbatim: text.wholeAmount(tile)).font(.subheadline).fontWeight(tile.isBold ? .bold : .regular)
+                    Text(verbatim: text.monthMark(tile)).font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(verbatim: text.wholeAmount(tile)).font(Font.allo(.subheadline)).fontWeight(tile.isBold ? .medium : .regular)
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     dots
                 }

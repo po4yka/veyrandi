@@ -91,7 +91,7 @@ enum NativeAskAISuggestionText {
                     verbatim: NativeAnalysisProvenanceText.line(
                         records: records, provider: record.prepared.model.provider, say: Localizer(locale: locale)))
             }
-            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
             .accessibilityIdentifier("native.analysis.turn.provenance.\(runID.rawValue.uuidString)")
@@ -134,10 +134,10 @@ enum NativeAskAISuggestionText {
                     }
                     row("Model", model)
                 }
-                .font(.footnote)
+                .font(Font.allo(.footnote))
                 .padding(.top, 4)
             } label: {
-                Text.shell("Details").font(.footnote)
+                Text.shell("Details").font(Font.allo(.footnote))
             }
             .accessibilityIdentifier(identifier)
         }

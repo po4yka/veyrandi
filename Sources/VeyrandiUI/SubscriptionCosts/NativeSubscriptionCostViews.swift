@@ -23,7 +23,7 @@
                         Text.shell("Share of the month")
                         Text.shell("What if")
                     }
-                    .font(.subheadline)
+                    .font(Font.allo(.subheadline))
                     .foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityElement(children: .contain)
                     .lumenOpenRows()
@@ -98,7 +98,7 @@
                 EmptyView()
             case .failure:
                 Section {
-                    Text.shell("Unavailable").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Unavailable").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 }

@@ -187,7 +187,7 @@ struct MacPositionInspector: View {
     @ViewBuilder private func noncash(_ item: NoncashPosition) -> some View {
         let data = item.definition
         Section {
-            Text(verbatim: data.name).font(.body.weight(.medium))
+            Text(verbatim: data.name).font(Font.allo(.body, weight: .medium))
             if let note = data.note { Text(verbatim: note) }
             if item.metadata.state.isActive {
                 Button("Edit or add valuation") { selection.open(.noncash(data.direction, item, nil), in: read) }
@@ -198,7 +198,7 @@ struct MacPositionInspector: View {
             }
         }
         VStack(alignment: .leading, spacing: 12) {
-            Text("Valuations").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text("Valuations").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             ForEach(item.valuations.sorted { $0.date > $1.date }) { value in
                 LabeledContent {
                     LumenMoneyText(money: value.value, size: .row)

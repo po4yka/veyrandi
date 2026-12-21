@@ -96,7 +96,7 @@ struct MacCatalog: View {
         Form {
             if let item = items(read.ledger).first(where: { $0.id == selection }) {
                 Section {
-                    Text(verbatim: item.name).font(.body.weight(.medium))
+                    Text(verbatim: item.name).font(Font.allo(.body, weight: .medium))
                     if let template = item.route?.template {
                         if let amount = template.candidate.amount { LumenMoneyText(money: amount, size: .row) }
                         if let note = template.details.note { Text(verbatim: note) }

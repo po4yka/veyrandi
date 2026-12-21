@@ -107,7 +107,7 @@
             Section {
                 Text.shell(NativeSyncCareText.otherCopy).accessibilityIdentifier("native.sync.otherCopy")
                 LabeledContent {
-                    Text(verbatim: copy.copyCheck.text).font(.body.monospaced())
+                    Text(verbatim: copy.copyCheck.text).font(Font.allo(.body).monospacedDigit())
                 } label: {
                     Text.shell("Copy check")
                 }
@@ -205,7 +205,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: device.name)
-                Text(verbatim: device.syncID.text).font(.footnote.monospaced()).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: device.syncID.text).font(Font.allo(.footnote).monospacedDigit()).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -248,7 +248,7 @@
                         TextField(text: $text, axis: .vertical) {
                             Text.shell("Kit or kit code").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .font(.body.monospaced())
+                        .font(Font.allo(.body).monospacedDigit())
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                         .accessibilityIdentifier("native.sync.entryText")
                     } footer: {

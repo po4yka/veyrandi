@@ -22,7 +22,7 @@ struct MacStageEditor: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(verbatim: request.unpaid.stage.name).font(.body.weight(.medium)).padding(.horizontal)
+            Text(verbatim: request.unpaid.stage.name).font(Font.allo(.body, weight: .medium)).padding(.horizontal)
             if let entry = ledger.entries[request.id], let book = ledger.read?.ledger,
                 entry.draft?.planPayment == request.payment, entry.ledger === ledger.session
             {

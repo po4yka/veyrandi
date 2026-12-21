@@ -52,7 +52,7 @@
         @ViewBuilder private var status: some View {
             if accountPage && selectedUnavailable {
                 Text.shell("The default account is unavailable. Choose an active account.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             if session?.busy == true { ProgressView() }
             if session?.failed == true {

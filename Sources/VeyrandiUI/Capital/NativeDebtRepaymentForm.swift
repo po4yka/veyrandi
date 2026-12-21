@@ -116,7 +116,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review repayment" : "Save repayment")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -144,7 +144,7 @@
                 amount("Interest", text: $interest, id: "native.debt.payment.interest")
                 amount("Fee", text: $fees, id: "native.debt.payment.fees")
                 DatePicker(selection: date, displayedComponents: .date) { Text.shell("Date") }
-                Text.shell("This records a local repayment. It does not instruct a lender.").font(.footnote)
+                Text.shell("This records a local repayment. It does not instruct a lender.").font(Font.allo(.footnote))
             }
             .disabled(busy)
         }

@@ -41,7 +41,7 @@ struct MacWaitingList: View {
     }
 
     @ViewBuilder private func detail(_ wait: NativePurchaseWait) -> some View {
-        Text(verbatim: wait.name).font(.body.weight(.medium))
+        Text(verbatim: wait.name).font(Font.allo(.body, weight: .medium))
         LumenMoneyText(money: wait.price, size: .card)
         if !wait.note.isEmpty { Text(verbatim: wait.note) }
         if wait.outcome == nil {

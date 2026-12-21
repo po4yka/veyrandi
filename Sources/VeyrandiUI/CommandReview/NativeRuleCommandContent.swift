@@ -13,14 +13,14 @@
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading) {
-                        Text.shell("When all conditions match").font(.headline)
+                        Text.shell("When all conditions match").font(Font.allo(.body, weight: .medium))
                             .accessibilityIdentifier("native.rules.review.conditions")
                         ForEach(Array(value.conditions.enumerated()), id: \.offset) { _, condition in
                             NativeRuleConditionContent(condition: condition)
                         }
                     }
                     VStack(alignment: .leading) {
-                        Text.shell("Then set").font(.headline)
+                        Text.shell("Then set").font(Font.allo(.body, weight: .medium))
                         NativeRuleActionContent(action: value.action)
                     }
                     LabeledContent {

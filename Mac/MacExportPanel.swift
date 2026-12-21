@@ -82,7 +82,7 @@ struct MacExportPanel: View {
             Text(prepared.archive.capturedAt, format: .dateTime.year().month().day().hour().minute())
             ForEach(prepared.archive.books, id: \.source.basis.spaceID) { snapshot in
                 if let book = session.books.first(where: { $0.spaceID == snapshot.source.basis.spaceID }) {
-                    Text(verbatim: book.name).font(.body.weight(.medium))
+                    Text(verbatim: book.name).font(Font.allo(.body, weight: .medium))
                 }
                 if prepared.payload.isRecordCSV {
                     Text("CSV contains opening balances, account movements and category allocations.")
@@ -122,7 +122,7 @@ struct MacExportPanel: View {
             Section("Recovery code") {
                 Text("Save the recovery code separately. The backup cannot be opened without it.")
                 Text(verbatim: backup.recoveryCode.displayText)
-                    .font(.body.monospaced()).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.body).monospacedDigit()).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 Toggle("I have kept the recovery code", isOn: $keptCode)
                 Button("Continue") { Task { await session.confirmRecoveryCode(backup.recoveryCode) } }
                     .disabled(!keptCode)

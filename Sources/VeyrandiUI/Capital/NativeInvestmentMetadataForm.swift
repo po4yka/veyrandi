@@ -123,7 +123,7 @@
                                 retained
                                     ? (unknown ? "Check save status" : "Save asset details") : "Review asset details"
                             )
-                            .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                            .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                             .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .lumenPrimaryAction()

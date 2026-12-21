@@ -62,7 +62,7 @@
                             }
                         }
                     }
-                    .font(.headline.weight(.bold))
+                    .font(Font.allo(.body, weight: .medium))
                     .foregroundStyle(ShellTint.ink(for: palette))
                 }
                 .buttonStyle(.borderedProminent)
@@ -91,7 +91,7 @@
         private var content: some View {
             VStack(spacing: 20) {
                 Text(verbatim: AppIdentity.name)
-                    .font(.title.weight(.semibold))
+                    .font(Font.allo(.body, weight: .medium))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.lock.title")
                 Text("Unlock to continue", bundle: Bundle.veyrandiUI)

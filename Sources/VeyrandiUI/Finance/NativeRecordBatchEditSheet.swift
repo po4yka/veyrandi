@@ -274,7 +274,7 @@
                     ForEach(skippedRecords, id: \.event.id) { item in
                         VStack(alignment: .leading, spacing: 4) {
                             NativeTransactionRow(event: item.event)
-                            Text.shell(item.reason.reasonKey).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Text.shell(item.reason.reasonKey).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 } header: {

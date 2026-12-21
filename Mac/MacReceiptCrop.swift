@@ -19,7 +19,7 @@ struct MacReceiptCrop: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 12) {
-                Text("Receipt area").font(.body.weight(.medium))
+                Text("Receipt area").font(Font.allo(.body, weight: .medium))
                 edge("Left", value: crop.left, other: 1 - crop.width - crop.left) {
                     NativeCaptureCrop(area: $0, top: crop.top, width: crop.width + crop.left - $0, height: crop.height)
                 }

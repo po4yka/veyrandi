@@ -59,10 +59,10 @@
                     }
                 }
                 if quote.id == asset.selectedQuote?.id {
-                    Text.shell("Selected unit price").font(.footnote.weight(.semibold))
+                    Text.shell("Selected unit price").font(Font.allo(.footnote, weight: .medium))
                 }
                 if let day = ledger.financialDay(referenceDate), asset.isStale(quote, asOf: day) {
-                    Text.shell("This price is older than its freshness limit.").font(.footnote)
+                    Text.shell("This price is older than its freshness limit.").font(Font.allo(.footnote))
                 }
             }
             .accessibilityElement(children: .combine)

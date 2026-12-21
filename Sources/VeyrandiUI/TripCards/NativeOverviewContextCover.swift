@@ -41,10 +41,10 @@
                 Group {
                     Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
                 }
-                .font(framed ? .title2.weight(.semibold) : .title3.weight(.semibold))
+                .font(Font.allo(.body, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                NativeOverviewDateRange(period: trip.definition.dates).font(.subheadline)
+                NativeOverviewDateRange(period: trip.definition.dates).font(Font.allo(.subheadline))
                     .foregroundStyle(framed ? NativeContextCoverColor.pale.color(palette) : Lumen.secondaryInk)
                 Group {
                     switch phase {
@@ -52,15 +52,15 @@
                         if leadsWithNumber {
                             LumenTripCountdown(phrase: "\(days) days to start", value: days)
                         } else {
-                            Text.shell("\(days) days to start").font(.title2.bold()).contentTransition(roll(days))
+                            Text.shell("\(days) days to start").font(Font.allo(.body, weight: .medium)).contentTransition(roll(days))
                         }
                     case .inProgress(let day, let count):
                         if leadsWithNumber {
                             LumenTripCountdown(phrase: "Day \(day) of \(count)", value: day)
                         } else {
-                            Text.shell("Day \(day) of \(count)").font(.title2.bold()).contentTransition(roll(day))
+                            Text.shell("Day \(day) of \(count)").font(Font.allo(.body, weight: .medium)).contentTransition(roll(day))
                         }
-                    case .ended: Text.shell("View trip or event").font(.headline)
+                    case .ended: Text.shell("View trip or event").font(Font.allo(.body, weight: .medium))
                     }
                 }
                 .monospacedDigit()

@@ -81,13 +81,13 @@
         }
 
         private func readoutDate(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
-            Text(verbatim: text.date(day.date)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+            Text(verbatim: text.date(day.date)).font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(.primary)
         }
 
         @ViewBuilder private func readoutTotal(_ day: NativePlannedDay, text: NativePlannedText) -> some View {
             if let total = text.total(day) {
                 Text(verbatim: total)
-                    .font(.subheadline.weight(.medium).monospacedDigit())
+                    .font(Font.allo(.subheadline, weight: .medium).monospacedDigit())
                     .foregroundStyle(Lumen.secondaryInk)
             }
         }
@@ -214,7 +214,7 @@
         var body: some View {
             VStack(spacing: 6) {
                 Text(verbatim: initial)
-                    .font(.footnote.weight(isToday ? .medium : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                    .font(Font.allo(.footnote, weight: isToday ? .medium : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(isToday ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
                 bar
                 number
@@ -269,7 +269,7 @@
 
         private var number: some View {
             Text(verbatim: String(day.date.day))
-                .font(.footnote.weight(isToday || isSelected ? .medium : .regular).monospacedDigit())
+                .font(Font.allo(.footnote, weight: isToday || isSelected ? .medium : .regular).monospacedDigit())
                 .foregroundStyle(
                     isToday
                         ? AnyShapeStyle(ShellTint.ink(for: palette))

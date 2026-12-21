@@ -102,7 +102,7 @@
 
         private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 content()
             }
         }

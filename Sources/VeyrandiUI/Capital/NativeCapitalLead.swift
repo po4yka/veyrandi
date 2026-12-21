@@ -79,11 +79,11 @@
                 VStack(alignment: .leading, spacing: 4) {
                     LumenMoneyText(money: partial.netWorth, size: .hero, estimated: partial.estimates.netWorth)
                         .accessibilityIdentifier("native.capital.netWorth")
-                    Text.shell("Known amounts only").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Known amounts only").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         .accessibilityIdentifier("native.capital.partial")
                 }
             } else {
-                Text(verbatim: "—").font(.largeTitle.bold()).accessibilityLabel(Text.shell("Unavailable"))
+                Text(verbatim: "—").font(Font.allo(.largeTitle, weight: .medium)).accessibilityLabel(Text.shell("Unavailable"))
                     .accessibilityIdentifier("native.capital.netWorth")
             }
         }
@@ -96,7 +96,7 @@
                 }
                 VStack(alignment: .leading, spacing: 4) { stateLabels(capital, stacked: true) }
             }
-            .font(.subheadline).foregroundStyle(Color.primary)
+            .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
         }
 
         @ViewBuilder private func stateLabels(_ capital: NativeOverviewCapital, stacked: Bool) -> some View {
@@ -131,10 +131,10 @@
             -> some View
         {
             VStack(alignment: .leading, spacing: 2) {
-                Text.shell(key).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell(key).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: money, estimated: estimated)
                 if incomplete {
-                    Text.shell("Incomplete").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Incomplete").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityElement(children: .combine)

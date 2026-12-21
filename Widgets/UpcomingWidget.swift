@@ -151,9 +151,9 @@ struct UpcomingLines {
             Group {
                 if page.family == .accessoryCircular {
                     VStack(spacing: 0) {
-                        Image(systemName: "calendar.badge.clock").font(.caption)
+                        Image(systemName: "calendar.badge.clock").font(Font.allo(.footnote))
                         Text(verbatim: week.count.formatted(.number.locale(text.locale))).font(
-                            .title2.weight(.semibold))
+                            Font.allo(.body, weight: .medium))
                     }
                     .widgetAccentable()
                 } else {
@@ -171,7 +171,7 @@ struct UpcomingLines {
                 } icon: {
                     Image(systemName: "calendar.badge.clock")
                 }
-                .font(.headline)
+                .font(Font.allo(.body, weight: .medium))
                 if page.disclosure == .shown, let next {
                     HStack(spacing: 4) {
                         Text(verbatim: next.title).lineLimit(1)

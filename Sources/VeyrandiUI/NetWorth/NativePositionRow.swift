@@ -26,7 +26,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
                         if let caption {
-                            Text(verbatim: caption).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -54,7 +54,7 @@
                         verbatim: Localizer(locale: locale)(
                             "\(OverviewPresentation.percentage(percent, locale: locale, compact: true)) of assets")
                     )
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
         }

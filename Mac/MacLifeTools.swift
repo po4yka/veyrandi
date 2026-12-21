@@ -144,7 +144,7 @@ struct MacLifeTools: View {
             if let row = rows.first(where: { $0.id == selection }) {
                 VStack {
                     HStack {
-                        Text(verbatim: row.name).font(.body.weight(.medium))
+                        Text(verbatim: row.name).font(Font.allo(.body, weight: .medium))
                         Spacer()
                         Button("Edit") { editing = .init(kind: kind, life: life, row: row) }.disabled(row.archived)
                         Button(row.archived ? "Restore" : "Archive") {

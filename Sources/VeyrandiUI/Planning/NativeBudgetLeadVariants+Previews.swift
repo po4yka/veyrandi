@@ -39,7 +39,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 LumenCategoryStrip(parts: hidden ? [] : parts, selection: $selection) { _, _ in EmptyView() }
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 } else {
                     ForEach(categories) { category in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -49,7 +49,7 @@
                             Spacer(minLength: 8)
                             Text(verbatim: Localizer(locale: locale).money(category.money)).monospacedDigit()
                         }
-                        .font(.subheadline)
+                        .font(Font.allo(.subheadline))
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -92,7 +92,7 @@
                                 } icon: {
                                     Image(systemName: "slider.horizontal.3")
                                 }
-                                .font(.subheadline)
+                                .font(Font.allo(.subheadline))
                                 .frame(minHeight: 44)
                                 .contentShape(.rect)
                             }

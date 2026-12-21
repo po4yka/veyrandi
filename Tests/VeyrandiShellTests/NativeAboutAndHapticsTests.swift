@@ -7,7 +7,7 @@ struct NativeAboutAndHapticsTests {
     @Test(
         "Each shipped license opens its own unchanged text",
         arguments: [
-            (NativeOpenSourceLicense.geist, "SIL OPEN FONT LICENSE"), (.lucide, "ISC License"),
+            (NativeOpenSourceLicense.allo, "SIL OPEN FONT LICENSE"), (.lucide, "ISC License"),
             (.thinkingOrbs, "Jakub Antalik"),
         ])
     func licenses(license: NativeOpenSourceLicense, phrase: String) throws {

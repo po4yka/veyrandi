@@ -231,7 +231,7 @@ struct MacQuickEntryField: View {
             stop()
         }
         if let message = Self.message(note ?? entry.status) {
-            Text(message).font(.footnote).foregroundStyle(.secondary)
+            Text(message).font(Font.allo(.footnote)).foregroundStyle(.secondary)
         }
     }
 

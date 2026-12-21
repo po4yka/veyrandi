@@ -68,7 +68,7 @@ struct MacSyncRemovalSheet: View {
             Toggle(isOn: selection(device.id)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: device.name)
-                    Text(verbatim: device.syncID.text).font(.footnote.monospaced())
+                    Text(verbatim: device.syncID.text).font(Font.allo(.footnote).monospacedDigit())
                     Group {
                         Text("Last sync \(device.lastSync, format: .dateTime.day().month().year())")
                         Text("First seen \(device.firstRead, format: .dateTime.day().month().year())")
@@ -79,7 +79,7 @@ struct MacSyncRemovalSheet: View {
                         if list.notInOther.contains(device.id) { Text("Not in the other copy") }
                         if list.newHere.contains(device.id) { Text("New in this copy") }
                     }
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 }
             }
             .accessibilityIdentifier("mac.sync.removal.device")
@@ -90,15 +90,15 @@ struct MacSyncRemovalSheet: View {
 
     @ViewBuilder private func kitContent(_ made: NativeSyncRemovalKit) -> some View {
         Text("New recovery kit. Valid when the removal is complete. Keep it in a safe place.")
-        Text(verbatim: made.kit.text).font(.body.monospaced()).textSelection(.enabled)
+        Text(verbatim: made.kit.text).font(Font.allo(.body).monospacedDigit()).textSelection(.enabled)
             .accessibilityIdentifier("mac.sync.removal.kit")
-        LabeledContent("Kit code") { Text(verbatim: made.kitCode.text).font(.body.monospaced()) }
+        LabeledContent("Kit code") { Text(verbatim: made.kitCode.text).font(Font.allo(.body).monospacedDigit()) }
             .accessibilityIdentifier("mac.sync.removal.kitCode")
         SecureField("Last 6 characters", text: $check).accessibilityIdentifier("mac.sync.removal.check")
     }
 
     @ViewBuilder private func doneContent(_ result: NativeSyncRemovalResult) -> some View {
-        LabeledContent("Kit code") { Text(verbatim: result.kitCode.text).font(.body.monospaced()) }
+        LabeledContent("Kit code") { Text(verbatim: result.kitCode.text).font(Font.allo(.body).monospacedDigit()) }
             .accessibilityIdentifier("mac.sync.removal.doneCode")
         Text("Enter this kit code in the sync settings of each other device.")
         if !result.signalWritten {

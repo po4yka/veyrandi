@@ -111,10 +111,10 @@
                         .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
                     choices
                     principalField.disabled(input.isSettled)
-                    if let issue { Text.shell(issue).font(.footnote).foregroundStyle(Lumen.secondaryInk) }
+                    if let issue { Text.shell(issue).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk) }
                     DatePicker(selection: opened, displayedComponents: .date) { Text.shell("Opened on") }
                         .disabled(input.isSettled)
-                    Text.shell("Saving a debt does not change account cash.").font(.footnote)
+                    Text.shell("Saving a debt does not change account cash.").font(Font.allo(.footnote))
                 }
                 .disabled(busy || pending != nil)
                 Group {
@@ -140,7 +140,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

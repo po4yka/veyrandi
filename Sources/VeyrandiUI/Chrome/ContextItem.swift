@@ -19,7 +19,7 @@
                 case .orb:
                     HStack(spacing: 4) {
                         ThinkingOrbMark()
-                        Text.shell("AI").font(.subheadline.weight(.medium)).fixedSize()
+                        Text.shell("AI").font(Font.allo(.subheadline, weight: .medium)).fixedSize()
                     }
                 }
             }

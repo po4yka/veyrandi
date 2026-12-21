@@ -74,7 +74,7 @@
                         if writable, selecting { selectionActions }
                         if hidden && isSearchPresented {
                             Text.shell("Amounts are hidden. Search does not match amounts.")
-                                .font(.footnote).foregroundStyle(Color.primary)
+                                .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                                 .accessibilityIdentifier("native.transactions.hiddenSearch")
                         }
                         if isSearchPresented {
@@ -270,7 +270,7 @@
         }
 
         private var searchScope: some View {
-            Text.shell("All time").font(.subheadline)
+            Text.shell("All time").font(Font.allo(.subheadline))
                 .accessibilityIdentifier("native.transactions.allTime")
         }
 

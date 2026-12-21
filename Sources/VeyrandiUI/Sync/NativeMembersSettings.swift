@@ -238,7 +238,7 @@
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text.shell(NativeSharingText.role(role))
                                     Text.shell(NativeSharingText.rights(role))
-                                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
                                 if current == role {

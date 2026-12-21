@@ -102,7 +102,7 @@ struct CashFlowLines {
                         }
                     }
                 }
-                .font(.caption2)
+                .font(Font.allo(.footnote))
                 .foregroundStyle(.secondary)
             }
             SurfaceWeekColumns(weeks: flow.weeks, text: text, showsLabels: labels)

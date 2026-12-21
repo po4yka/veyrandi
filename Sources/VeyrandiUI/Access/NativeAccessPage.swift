@@ -75,7 +75,7 @@
                                 Text.shell("Purchase")
                             }
                             if access.ownership == .familyShared {
-                                Text.shell("Shared by your family").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                Text.shell("Shared by your family").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                     }

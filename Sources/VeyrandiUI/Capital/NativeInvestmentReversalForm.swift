@@ -152,7 +152,7 @@
                 Task { await advance() }
             } label: {
                 confirmTitle
-                    .font(.headline.weight(.bold)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

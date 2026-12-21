@@ -41,9 +41,9 @@
             HStack(spacing: 12) {
                 PrototypeCategoryMark(category: record.category)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.body).lineLimit(1)
+                    Text(title).font(Font.allo(.body)).lineLimit(1)
                     if !detail.isEmpty {
-                        Text(detail).font(.footnote).modifier(PrototypeSecondaryInk()).lineLimit(1)
+                        Text(detail).font(Font.allo(.footnote)).modifier(PrototypeSecondaryInk()).lineLimit(1)
                     }
                 }
             }
@@ -58,7 +58,7 @@
 
         var body: some View {
             Text(PrototypeFigures.plain(record.amount, record.currency, signed: record.amount > 0, hidden: hidden))
-                .font(.body)
+                .font(Font.allo(.body))
                 .monospacedDigit()
                 .foregroundStyle(
                     record.kind == .income && !hidden && prominence != .increased ? Lumen.income : Color.primary
@@ -92,7 +92,7 @@
                 Spacer()
                 Text(totals).monospacedDigit()
             }
-            .font(.subheadline.weight(.medium))
+            .font(Font.allo(.subheadline, weight: .medium))
             .foregroundStyle(Lumen.secondaryInk)
         }
     }
@@ -111,7 +111,7 @@
                     order == .forward ? PrototypeWords.oldest : PrototypeWords.newest,
                     systemImage: order == .forward ? "arrow.up" : "arrow.down"
                 )
-                .font(.footnote.weight(.medium))
+                .font(Font.allo(.footnote, weight: .medium))
                 .foregroundStyle(Lumen.secondaryInk)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)

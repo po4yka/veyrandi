@@ -173,8 +173,8 @@
         private var inlineTitleMeasure: some View {
             VStack {
                 Text.shell(LocalizedStringKey(destination.titleKey))
-                    .font(.headline)
-                if let periodName { Text(verbatim: periodName).font(.subheadline) }
+                    .font(Font.allo(.body, weight: .medium))
+                if let periodName { Text(verbatim: periodName).font(Font.allo(.subheadline)) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .fixedSize()

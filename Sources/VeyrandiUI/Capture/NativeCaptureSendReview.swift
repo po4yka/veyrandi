@@ -39,7 +39,7 @@
                 if session.failure == .capture(.cloudCredentialChanged) {
                     NativeCaptureFailureText(failure: session.failure)
                 }
-                Text(sentence).font(.headline)
+                Text(sentence).font(Font.allo(.body, weight: .medium))
                     .accessibilityIdentifier("native.capture.send.sentence")
                 shareBar
             }
@@ -55,7 +55,7 @@
             }
             Section {
                 Text(verbatim: hidden ? NativeRecordLine.masked(envelope.payload) : envelope.payload)
-                    .font(.callout)
+                    .font(Font.allo(.subheadline))
                     .textSelection(.enabled)
                     .accessibilityIdentifier("native.capture.send.payload")
             } header: {
@@ -136,7 +136,7 @@
                     Text.shell("Counting sends this text to \(envelope.recipient.name) without a model run.")
                 }
             }
-            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
 
         private var cancel: some ToolbarContent {
@@ -181,7 +181,7 @@
                 .frame(height: 6)
                 .accessibilityHidden(true)
                 Text.shell("\(sent) of \(total) kinds of data are sent")
-                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }

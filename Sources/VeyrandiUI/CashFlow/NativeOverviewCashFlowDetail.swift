@@ -19,7 +19,7 @@
                             currency: snapshot.query.reportingCurrency,
                             time: NativeOverviewCashFlowTotals.time(snapshot, figures) != nil, locale: locale)
                     )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     VStack(spacing: 12) { NativeOverviewCashFlowTotals(snapshot: snapshot) }.lumenCard()
                     if let month = snapshot.month, !hidden {
                         NativeOverviewMonthChangeLine(snapshot: snapshot, month: month).lumenCard()

@@ -207,7 +207,7 @@
                             submission?.failure == .unknownOutcome
                                 ? "The save outcome is unknown. Retry the original command or check its outcome."
                                 : "Check the subscription fields and current source. Your entries remain available."
-                        ).font(.footnote)
+                        ).font(Font.allo(.footnote))
                     }
                     Button {
                         act()
@@ -217,7 +217,7 @@
                                 ? "Review changes"
                                 : submission?.failure == nil ? "Save tracking changes" : "Retry original save"
                         )
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette)).frame(
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette)).frame(
                             maxWidth: .infinity, minHeight: 44)
                     }.lumenPrimaryAction().disabled(
                         ledger.isSaving || ledger.isLoading || submission?.isSubmitting == true

@@ -29,7 +29,7 @@
             NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .workInsight)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("Work-time comparison")
-                    detail.font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    detail.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.planning.workComparison.detail")
                 }
             }

@@ -313,10 +313,10 @@ def cloudkit_container(root: Path) -> Finding:
 @rule("bundled-fonts")
 def bundled_fonts(root: Path) -> Finding:
     folder = root / "Sources/VeyrandiPresentation/Resources/Fonts"
-    expected = {f"Geist-{face}.ttf" for face in ("Regular", "Medium", "SemiBold", "Bold")} | {"OFL.txt"}
+    expected = {f"Allo-{face}.otf" for face in ("Regular", "Medium", "SemiBold", "Bold")} | {"OFL.txt"}
     found = {p.name for p in folder.iterdir()} if folder.is_dir() else set()
     return [] if found == expected else [
-        f"Sources/VeyrandiPresentation/Resources/Fonts: {sorted(found)}; keep the four Geist faces and OFL.txt "
+        f"Sources/VeyrandiPresentation/Resources/Fonts: {sorted(found)}; keep the four Allo faces and OFL.txt "
         "(docs/design/spec/02-native-foundation-and-identity.md)."]
 
 
@@ -642,7 +642,7 @@ GOOD = {
     "docs/architecture/module-contracts.md": "```mermaid\nflowchart TD\n    Application --> Core\n```\n",
     "Sources/VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift": 'containerIdentifier = "iCloud.dev.a"\n',
     "App/Veyrandi.entitlements": "<string>iCloud.dev.a</string>", "Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.a</string>",
-    **{f"Sources/VeyrandiPresentation/Resources/Fonts/Geist-{face}.ttf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
+    **{f"Sources/VeyrandiPresentation/Resources/Fonts/Allo-{face}.otf": "" for face in ("Regular", "Medium", "SemiBold", "Bold")},
     "Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt": "",
     "docs/design/spec/16-widgets.md": "| Widget | Families |\n| --- | --- |\n| Net worth | small, medium |\n",
     "Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall, .systemMedium])\n",

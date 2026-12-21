@@ -42,7 +42,7 @@ struct MacEntryForm: View {
                     }
                 }
             } header: {
-                Text(first ? LocalizedStringKey("Set up your account") : "New account").font(.title2.bold())
+                Text(first ? LocalizedStringKey("Set up your account") : "New account").font(Font.allo(.body, weight: .medium))
             }
             if !first {
                 Button("Cancel") { finish() }.keyboardShortcut(.cancelAction)

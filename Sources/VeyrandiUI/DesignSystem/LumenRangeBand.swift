@@ -20,7 +20,7 @@
                     Capsule().fill(Color.primary)
                         .frame(width: 3, height: 14).offset(x: CGFloat(mark) * scale - 1.5)
                     ForEach(Array(Set([low, mark, high])).sorted(), id: \.self) { value in
-                        Text(verbatim: String(value)).font(.caption).monospacedDigit()
+                        Text(verbatim: String(value)).font(Font.allo(.footnote)).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk).fixedSize()
                             .position(x: CGFloat(value) * scale, y: 16 + labelHeight / 2)
                     }

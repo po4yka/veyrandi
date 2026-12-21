@@ -32,7 +32,7 @@ struct MacHistoryReviewSection: View {
                         Text(date, format: .dateTime.day().month().hour().minute())
                     }
                 }
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(Font.allo(.subheadline)).foregroundStyle(.secondary)
             }
             switch content.state {
             case .approved, .partlyAdded, .added:
@@ -162,7 +162,7 @@ struct MacHistoryReviewSection: View {
                         MacMoneyText(money: money)
                     }
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(Font.allo(.footnote)).foregroundStyle(.secondary)
             }
             Spacer()
         }
@@ -208,7 +208,7 @@ private struct MacHistoryCapital: View {
                 MacFinancialDateText(day: snapshot.date)
                 Text(verbatim: snapshot.currency.code)
             }
-            .font(.subheadline).foregroundStyle(.secondary)
+            .font(Font.allo(.subheadline)).foregroundStyle(.secondary)
             if let assets = snapshot.assets {
                 LabeledContent("Assets") { MacMoneyText(money: assets) }
             }
@@ -239,7 +239,7 @@ private struct MacHistoryRow: View {
             details
             Spacer()
             if row.kind != "transfer" {
-                if row.categoryInferred { Text("Inferred").font(.footnote).foregroundStyle(.secondary) }
+                if row.categoryInferred { Text("Inferred").font(Font.allo(.footnote)).foregroundStyle(.secondary) }
                 Picker("Category", selection: category) {
                     Text("No category").tag("")
                     ForEach(categories.filter { $0.kinds.contains(row.kind) || $0.id == row.category }) {
@@ -273,17 +273,17 @@ private struct MacHistoryRow: View {
                 if row.includedByAgent { Text("Included by the agent") }
                 if row.state == .notAddable { Text("Cannot be added") }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(Font.allo(.footnote)).foregroundStyle(.secondary)
             if let opening = row.conflictingOpening {
                 HStack(spacing: 4) {
                     Text("Record date must precede the opening date")
                     MacFinancialDateText(day: opening)
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 .accessibilityElement(children: .combine)
             }
             if let quote = row.quote {
-                Text(verbatim: quote).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                Text(verbatim: quote).font(Font.allo(.footnote)).foregroundStyle(.secondary).lineLimit(2)
             }
         }
     }

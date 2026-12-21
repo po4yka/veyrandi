@@ -21,7 +21,7 @@
                     Text.shell("Space")
                 }
                 Text.shell("Changes this asset in every holding. Quantities, costs and prices stay unchanged.")
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.footnote)).fixedSize(horizontal: false, vertical: true)
             }
             snapshot(value.original, title: "Original asset details", prefix: "native.investment.asset.original")
             snapshot(
@@ -74,7 +74,7 @@
         }
         private func row(_ title: LocalizedStringKey, _ value: String?, id: String) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell(title).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text.shell(title).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let value {

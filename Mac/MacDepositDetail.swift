@@ -12,7 +12,7 @@ struct MacDepositDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Refundable deposit").font(.body.weight(.medium))
+            Text("Refundable deposit").font(Font.allo(.body, weight: .medium))
             if let state = NativeDeposit.stateIfAvailable(of: deposit, in: read.ledger) {
                 LabeledContent("Paid") { MacMoneyText(money: state.paid) }
                 LabeledContent("Returned") { MacMoneyText(money: state.returned) }

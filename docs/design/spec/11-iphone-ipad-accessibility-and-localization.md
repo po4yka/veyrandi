@@ -133,7 +133,7 @@ Russian (F-083); a new language enters with its translation.
   Japanese, Chinese, Thai, or Hindi:
   - `VeyrandiTypography.tracking` gives 0 for that script. Tracking breaks the
     joined letters of Arabic and adds space between CJK characters.
-  - Decide the digits of the Geist figures. Geist has no glyphs for Arabic-Indic or
+  - Decide the digits of the Allo figures. Allo has no glyphs for Arabic-Indic or
     other native digits, and the system can format numbers with them.
   - Each part that reads the language gets that language or a stated fallback: the
     capture parser, Vision text recognition, Speech, the language of AI answers,

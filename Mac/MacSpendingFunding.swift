@@ -30,7 +30,7 @@ struct MacSpendingFunding: View {
                     LabeledContent(releasing ? "Release" : "Reserve cash") {
                         LumenMoneyText(money: review.money, size: .row)
                     }
-                    Text("The account balances will stay the same.").font(.footnote)
+                    Text("The account balances will stay the same.").font(Font.allo(.footnote))
                     if releasing { Toggle("Confirm release of protected money", isOn: $confirmed) }
                     HStack {
                         Button("Edit") {

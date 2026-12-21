@@ -189,7 +189,7 @@
                     if source != .off {
                         Slider(value: $band, in: 0.04...0.2) { Text(verbatim: "Band width") }
                         Text(verbatim: "Band width \(Int((band * 100).rounded())) % of the bundle")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     Toggle(isOn: $flows) { Text(verbatim: "Loops") }
                     Button {
@@ -201,7 +201,7 @@
                     .disabled(meter.running)
                     if let result = meter.result {
                         Text(verbatim: LumenLabContent.text(result))
-                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("lumenLab.result")
                     }
                 }

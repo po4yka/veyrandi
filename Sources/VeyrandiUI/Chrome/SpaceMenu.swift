@@ -77,7 +77,7 @@
                         SpaceMonogram(space: state.space, fill: .neutral)
                     }
                     Text(verbatim: state.space.name).foregroundStyle(.primary)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.up.chevron.down").font(Font.allo(.footnote)).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
             }

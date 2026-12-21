@@ -93,7 +93,7 @@
                     Label {
                         VStack(alignment: .leading) {
                             Text.shell(LocalizedStringKey(service.name))
-                            Text.shell(service.kind.label).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Text.shell(service.kind.label).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     } icon: {
                         Image(systemName: service.symbol)
