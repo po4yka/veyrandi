@@ -18,7 +18,7 @@
                         Text.shell("Unavailable account").tag(Optional(selection)).disabled(true)
                     }
                     ForEach(units, id: \.id) { unit in
-                        Text(verbatim: unitLabel(unit))
+                        Text(verbatim: menuLabel(unitLabel(unit)))
                             .tag(Optional(ScopedReference<AccountUnit>(spaceID: unit.metadata.spaceID, id: unit.id)))
                     }
                 } label: {
@@ -42,6 +42,10 @@
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
+        }
+
+        private func menuLabel(_ label: String) -> String {
+            label.count > 56 ? "\(label.prefix(28))…\(label.suffix(25))" : label
         }
 
         private var value: some View {

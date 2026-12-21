@@ -714,6 +714,11 @@ Hidden native account rows and destination context SHALL show the saved account 
 - **THEN** each row keeps its own account and invalid references cannot select another account
 - **AND** currency is not duplicated by the hidden row caption
 
+#### Scenario: A long account name keeps its currency in the account menu
+- **WHEN** a person opens the account menu of a record and the name with its currency has more than 56 characters
+- **THEN** the menu shortens the middle of the name and shows its start, its end and the currency
+- **AND** the selected account row shows the full name and the currency
+
 ### Requirement: Correction editors preserve their exact retained intent
 Account correction and record payee/note editors SHALL resolve their original retained reviewed command through the authoritative executor before Discard, Keep editing or Review current source clears it. They SHALL retain raw fields and exact command/basis when cancellation or receipt lookup is blocked. A new review after confirmed abandonment SHALL use a fresh operation identity; an accepted original receipt SHALL reconcile as Saved instead of being discarded.
 
