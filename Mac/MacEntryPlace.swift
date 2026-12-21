@@ -3,6 +3,7 @@ import MapKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacEntryPlace: View {
     let book: LedgerBook

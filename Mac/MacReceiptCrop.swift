@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct MacReceiptCrop: View {
     let image: CGImage

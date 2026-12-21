@@ -45,9 +45,9 @@ public enum VeyrandiTypography {
         }
     }
 
-    static let faceNames = ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"]
+    nonisolated static let faceNames = ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"]
 
-    static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
+    nonisolated static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
 
     private final class BundleToken {}
 
@@ -73,7 +73,7 @@ public enum VeyrandiTypography {
 
     nonisolated static func presentationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
 
-    static func register(names: [String], in bundle: Bundle?) -> Set<String> {
+    nonisolated static func register(names: [String], in bundle: Bundle?) -> Set<String> {
         guard let bundle else { return [] }
         var available: Set<String> = []
         for name in names {
@@ -124,7 +124,7 @@ public enum VeyrandiTypography {
         return .custom(display.name, size: display.size, relativeTo: style.textStyle)
     }
 
-    static func face(for weight: Font.Weight) -> String {
+    nonisolated static func face(for weight: Font.Weight) -> String {
         switch weight {
         case .ultraLight, .thin, .light, .regular: "Allo-Regular"
         case .medium: "Allo-Medium"
@@ -133,7 +133,7 @@ public enum VeyrandiTypography {
         }
     }
 
-    static func baseSize(of textStyle: Font.TextStyle) -> CGFloat {
+    nonisolated static func baseSize(of textStyle: Font.TextStyle) -> CGFloat {
         switch textStyle {
         case .largeTitle: 34
         case .title: 28
@@ -149,7 +149,7 @@ public enum VeyrandiTypography {
         }
     }
 
-    public static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+    public nonisolated static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         let name = face(for: weight)
         guard availableFaces.contains(name) else { return .system(textStyle, weight: weight) }
         return .custom(name, size: baseSize(of: textStyle), relativeTo: textStyle)
@@ -157,8 +157,7 @@ public enum VeyrandiTypography {
 }
 
 extension Font {
-    @MainActor
-    public static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+    public nonisolated static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         VeyrandiTypography.allo(textStyle, weight: weight)
     }
 }

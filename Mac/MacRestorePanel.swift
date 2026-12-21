@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacRestorePanel: View {
     let ledger: MacLedger

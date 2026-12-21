@@ -1,4 +1,5 @@
 public import SwiftUI
+import VeyrandiPresentation
 
 public struct ThinkingOrbStatusRow: View {
     private let state: ThinkingOrbState

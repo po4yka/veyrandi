@@ -31,7 +31,7 @@ public struct DifferenceCard: View {
                     onIntent(.openDetail)
                 } label: {
                     HStack {
-                        Text("Cash flow", bundle: .module).font(VeyrandiTypography.font(Font.allo(.body, weight: .medium)))
+                        Text("Cash flow", bundle: .module).font(Font.allo(.body, weight: .medium))
                         Spacer()
                         Image(systemName: "chevron.forward").foregroundStyle(.tertiary).accessibilityHidden(true)
                     }
@@ -48,7 +48,7 @@ public struct DifferenceCard: View {
                     } icon: {
                         content.image(action.glyph)
                     }
-                    .font(VeyrandiTypography.font(Font.allo(.body, weight: .medium)))
+                    .font(Font.allo(.body, weight: .medium))
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
