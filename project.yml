@@ -276,6 +276,7 @@ targets:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) VEYRANDI_WIDGET"
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgets
+        APPLICATION_EXTENSION_API_ONLY: "YES"
         PRODUCT_NAME: VeyrandiWidgets
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
@@ -300,6 +301,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.share
+        APPLICATION_EXTENSION_API_ONLY: "YES"
         PRODUCT_NAME: VeyrandiShare
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
