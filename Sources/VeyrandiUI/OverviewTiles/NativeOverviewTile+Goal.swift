@@ -5,6 +5,12 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct GoalActionSurface: ViewModifier {
+        let asRow: Bool
+        @ViewBuilder func body(content: Content) -> some View {
+            if asRow { content } else { content.lumenCard(padding: 16) }
+        }
+    }
     extension NativeOverviewTile {
         var firstGoalAction: some View {
             Group {

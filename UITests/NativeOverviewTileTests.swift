@@ -61,7 +61,7 @@ extension NativeOverviewTests {
 
     private func launchWeekTiles(unit: String) -> XCUIApplication {
         let app = launchShell(
-            ShellLaunch.english + [
+            ShellLaunch.english + ShellLaunch.fullOverview + [
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
             ])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
