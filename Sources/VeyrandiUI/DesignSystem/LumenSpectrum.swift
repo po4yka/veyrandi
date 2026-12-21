@@ -47,17 +47,8 @@
             let vector = LumenSpectrumFigure.vector(layout: layout)
             let paint = LumenSpectrumPaint(
                 figure: LumenSpectrumFigure(layout: layout, vector: vector, colors: colors), kit: kit, state: state,
-                focus: focus, settled: layout.opening == 1)
-            ZStack {
-                Canvas { context, _ in paint.drawGlow(in: &context) }
-                Canvas { context, _ in paint.drawThreads(in: &context) }
-                    .lumenHeroBand(across: layout.finish / layout.width)
-                LumenHeroClock(enabled: state == .shares) { time in
-                    Canvas(rendersAsynchronously: true) { @Sendable context, _ in
-                        if let time { paint.drawLight(at: time, in: &context) }
-                    }
-                }
-            }
+                focus: focus)
+            Canvas { context, _ in paint.drawThreads(in: &context) }
         }
     }
 

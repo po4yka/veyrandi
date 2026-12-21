@@ -197,6 +197,26 @@ A graphic mark on the open page, on a card, or on the open page over the hero li
 - **WHEN** a category color, the card color, or an aurora limit is changed so that one mark is below 3 to 1
 - **THEN** the contrast check fails and names the pair
 
+
+### Requirement: Thread charts in one ink color
+
+The thread charts outside the hero of the Overview root SHALL draw their threads in the ink color of the chart at a low opacity, with no mood gradient, no glow, no blur, and no moving light. The budget chart SHALL show the part over the limit in the overspend color, and the word "Over" SHALL stay as the cue with no color. The category flow of Analytics SHALL show a category color on the head of each branch and on its face line only. The goal mark SHALL keep its tint with no glow. With hidden amounts the marks SHALL keep their hidden forms, and each mark SHALL keep the contrast of the graphic marks above in light and dark appearance and with Increase Contrast.
+
+#### Scenario: Budget within the limit
+
+- **WHEN** the budget chart shows spending within the limit
+- **THEN** every thread is the ink color of the chart, and no part of the chart has the overspend color or a glow
+
+#### Scenario: Budget over the limit
+
+- **WHEN** the budget chart shows spending over the limit
+- **THEN** only the threads below the baseline, the baseline over them, and their curve have the overspend color
+
+#### Scenario: Analytics category flow
+
+- **WHEN** the category flow shows three categories in dark appearance
+- **THEN** the threads and the bodies are the ink color, each branch head has its category color, and no light moves across the threads
+
 ### Requirement: Increase Contrast on the light
 
 With Increase Contrast, text SHALL keep a contrast of 7 to 1 or more on each surface, also on the open page above the aurora. The aurora SHALL weaken as much as this floor needs, down to no aurora.

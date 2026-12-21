@@ -92,7 +92,6 @@ struct LumenReserveTests {
         #expect(abs(reserve.trackEnd(Self.count - 1) - 30 * 0.5 / 24) < 1e-9)
         let ends = (0..<Self.count).map(reserve.trackEnd)
         #expect(zip(ends, ends.dropFirst()).allSatisfy { $0 > $1 })
-        #expect(abs(reserve.pace - 1) < 1e-9)
         #expect(LumenReserve(limit: 1200, days: 0, spent: [40]).trackEnd(3) == 0)
     }
 
@@ -109,7 +108,6 @@ struct LumenReserveTests {
         #expect(inside.count == 13)
         let ends = (0..<Self.count).map(reserve.trackEnd)
         #expect(zip(ends, ends.dropFirst()).allSatisfy { $0 >= $1 })
-        #expect(abs(reserve.pace - 100.0 / 120) < 1e-9)
         #expect(LumenReserve(limit: 1200, days: 10, spent: [50], even: [1, 2]).evenAmount(at: 5) == 600)
     }
 

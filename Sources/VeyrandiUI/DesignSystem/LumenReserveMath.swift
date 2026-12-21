@@ -12,12 +12,6 @@ struct LumenReserve: Equatable, Sendable {
     var isOver: Bool { hasData && total > limit }
     var fraction: Double { days > 0 ? min(Double(elapsed) / Double(days), 1) : 0 }
 
-    var pace: Double {
-        let due = evenAmount(at: Double(elapsed))
-        guard hasData, due > 0 else { return 0 }
-        return total / due
-    }
-
     func lit(spent amount: Double) -> Int {
         guard limit > 0, amount < limit else { return 0 }
         guard amount > 0 else { return LumenHeroThreads.count }

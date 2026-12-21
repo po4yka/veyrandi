@@ -144,6 +144,11 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   and the token gate holds the contrast of the name on it.
 - The net worth history has a neutral fill of the ink color with no glow. Only
   its current period and end dot have the tint (2026-12-21).
+- The budget chart of Planning and the category flow of Analytics have threads
+  of the ink color with no mood gradient, no glow, no blur, and no moving
+  light. The budget chart colors only the part over the limit; the category
+  flow colors only the head and the face line of each category
+  (2026-12-21).
 - Category colors keep the existing assets: one category, one color.
 
 ## Typography
@@ -563,17 +568,14 @@ is 108 pt high at the default text size. Spending over the limit adds one row
 for each thread below the baseline and one more; eight threads show there at
 most. A track has the ink of a thread with no light of `LumenThreadPaint`. The
 trace at the end of a spent thread is 36 pt long, lifts by 1.2 of the pitch,
-and fades from 95 % to nothing; a thread that ends less than 36 pt before
+and fades from the spent value to nothing; a thread that ends less than 36 pt before
 today has a shorter trace with a smaller lift. The exact curve is 1 pt, or
 2 pt with Increase Contrast: the ink at 55 % above the baseline, and the
 overspend color at 80 % below it. Above the threads of an overspend the
 baseline has the overspend color at 1.5 pt, or at 2.5 pt with Increase
-Contrast. In dark appearance the glow of the
-lit threads is at 55 %; Increase Contrast has no glow. The running light of a
-lit thread has the second mood color with 40 % of the ink, and the light of a
-thread below the baseline has the overspend color with 50 % of the ink. The
-speed of the loop comes from the spending to date as a part of the even pace
-to date (`LumenHeroThreads.speed(pace:)`). With a selected day the part after
+Contrast. A spent thread is the ink at 75 %, or at 100 % with Increase Contrast, and a
+track is the ink at its dim value. The mark has no glow, no mood gradient, and
+no running light (2026-12-21). With a selected day the part after
 that day is at 30 %, or at 45 % with Increase Contrast, and a 5 pt dot marks
 the exact total of the day on the curve. A scrub starts after a press of
 0.25 s. The [reserve record](lumen-elements-reserve.md#part-9-the-reserve-in-the-app-2026-11-30)
@@ -581,7 +583,7 @@ has the form and its differences from the lab.
 
 By widget: `LumenReserve`, `LumenReserveFlow`, `LumenReserveLook`,
 `LumenReserveScene`, `LumenReserveMark` (the reserve of the main budget block
-of Planning; it uses the hero kit); `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
+of Planning; it uses the ink of the chart); `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
 hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,

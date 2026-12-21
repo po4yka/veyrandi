@@ -79,7 +79,7 @@
             #expect(selected.pixels != full.pixels)
         }
 
-        @Test func spectrumInterpolatesEveryThreadAndStopsLightAtRest() throws {
+        @Test func spectrumInterpolatesEveryThread() throws {
             let vector = LumenSpectrumFigure.vector(layout: layout)
             var half = vector - .zero
             half.scale(by: 0.5)
@@ -88,19 +88,6 @@
             let figure = LumenSpectrumFigure(layout: layout, vector: vector, colors: [.red, .blue, .green])
             #expect(figure.lines.count == LumenSpectrumShares.count)
             #expect(figure.lines.first == layout.fan(0))
-            func light(_ time: Double, plain: Bool = false) throws -> PresentationRender {
-                let kit = LumenThreadPaint(tint: .blue, dark: true, plain: plain, line: 1.4)
-                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: 1, settled: true)
-                return try PresentationRender(
-                    Canvas { context, _ in paint.drawLight(at: time, in: &context) }
-                        .frame(width: layout.width, height: layout.height))
-            }
-            let moving = try light(LumenSpectrumLayout.cycle * 0.48)
-            let idle = try light(LumenSpectrumLayout.cycle * 0.95)
-            let contrast = try light(LumenSpectrumLayout.cycle * 0.48, plain: true)
-            #expect(moving.pixels.contains { $0 > 0 })
-            #expect(idle.pixels.allSatisfy { $0 == 0 })
-            #expect(contrast.pixels == idle.pixels)
         }
 
         @Test func increasedContrastOutlinesOnlyTheSelectedSpectrumGroup() throws {
@@ -109,7 +96,7 @@
                 colors: [.red, .green, .blue])
             let kit = LumenThreadPaint(ink: .black, tint: .blue, dark: false, plain: true, line: 1.4)
             func image(_ focus: Int?) throws -> PresentationRender {
-                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: focus, settled: true)
+                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: focus)
                 return try PresentationRender(
                     Canvas { context, _ in paint.drawThreads(in: &context) }
                         .frame(width: layout.width, height: layout.height))

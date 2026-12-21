@@ -7,8 +7,6 @@ public struct LumenSpectrumMark: View {
     let focus: Int?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scene
     @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
     public init(layout: LumenSpectrumLayout, colors: [Color], state: LumenSpectrumState, focus: Int?) {
@@ -24,15 +22,8 @@ public struct LumenSpectrumMark: View {
             dark: scheme == .dark, plain: contrast == .increased, line: min(line, LumenSpectrumLayout.pitch - 0.5))
         let figure = LumenSpectrumFigure(
             layout: layout, vector: LumenSpectrumFigure.vector(layout: layout), colors: colors)
-        let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: state, focus: focus, settled: true)
-        ZStack {
-            Canvas { context, _ in paint.drawGlow(in: &context) }
-            Canvas { context, _ in paint.drawThreads(in: &context) }
-            if !reduceMotion && scene == .active && state == .shares && contrast != .increased && focus != nil {
-                TimelineView(.animation(minimumInterval: 1.0 / 30)) { tick in
-                    Canvas { context, _ in paint.drawLight(at: tick.date.timeIntervalSinceReferenceDate, in: &context) }
-                }
-            }
-        }.accessibilityHidden(true)
+        let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: state, focus: focus)
+        Canvas { context, _ in paint.drawThreads(in: &context) }
+            .accessibilityHidden(true)
     }
 }
