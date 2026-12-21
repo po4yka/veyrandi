@@ -214,7 +214,9 @@
         var body: some View {
             VStack(spacing: 6) {
                 Text(verbatim: initial)
-                    .font(Font.allo(.footnote, weight: isToday ? .medium : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                    .font(Font.allo(.footnote, weight: isToday ? .medium : .regular)).lineLimit(1).minimumScaleFactor(
+                        0.8
+                    )
                     .foregroundStyle(isToday ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
                 bar
                 number

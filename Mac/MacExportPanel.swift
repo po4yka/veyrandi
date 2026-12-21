@@ -123,7 +123,8 @@ struct MacExportPanel: View {
             Section("Recovery code") {
                 Text("Save the recovery code separately. The backup cannot be opened without it.")
                 Text(verbatim: backup.recoveryCode.displayText)
-                    .font(Font.allo(.body).monospacedDigit()).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.body).monospacedDigit()).textSelection(.enabled).fixedSize(
+                        horizontal: false, vertical: true)
                 Toggle("I have kept the recovery code", isOn: $keptCode)
                 Button("Continue") { Task { await session.confirmRecoveryCode(backup.recoveryCode) } }
                     .disabled(!keptCode)

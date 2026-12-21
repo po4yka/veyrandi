@@ -302,7 +302,8 @@
 
         private var hero: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "Difference · 1–24 Sep").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: "Difference · 1–24 Sep").font(Font.allo(.subheadline)).foregroundStyle(
+                    Lumen.secondaryInk)
                 LumenMoneyText(money: Self.money(amount), size: .hero, signed: true)
                 LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                 Text(verbatim: "You earned 3 410,00 € and spent an estimated 1 430,97 €.")

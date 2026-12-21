@@ -348,7 +348,8 @@
                     Text(verbatim: Localizer(locale: locale).money(left))
                         .font(Font.allo(.footnote)).monospacedDigit()
                 }
-                NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(Font.allo(.footnote))
+                NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(
+                    Font.allo(.footnote))
             }
         }
     }

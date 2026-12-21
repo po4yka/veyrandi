@@ -52,13 +52,15 @@
                         if leadsWithNumber {
                             LumenTripCountdown(phrase: "\(days) days to start", value: days)
                         } else {
-                            Text.shell("\(days) days to start").font(Font.allo(.body, weight: .medium)).contentTransition(roll(days))
+                            Text.shell("\(days) days to start").font(Font.allo(.body, weight: .medium))
+                                .contentTransition(roll(days))
                         }
                     case .inProgress(let day, let count):
                         if leadsWithNumber {
                             LumenTripCountdown(phrase: "Day \(day) of \(count)", value: day)
                         } else {
-                            Text.shell("Day \(day) of \(count)").font(Font.allo(.body, weight: .medium)).contentTransition(roll(day))
+                            Text.shell("Day \(day) of \(count)").font(Font.allo(.body, weight: .medium))
+                                .contentTransition(roll(day))
                         }
                     case .ended: Text.shell("View trip or event").font(Font.allo(.body, weight: .medium))
                     }

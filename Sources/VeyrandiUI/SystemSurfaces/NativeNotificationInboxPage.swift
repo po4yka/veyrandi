@@ -69,7 +69,8 @@
                             .foregroundStyle(Lumen.secondaryInk)
                     }
                     if hidden {
-                        Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(
+                            Lumen.secondaryInk)
                     } else {
                         Text(verbatim: entry.body).font(Font.allo(.subheadline))
                     }

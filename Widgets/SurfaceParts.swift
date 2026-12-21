@@ -214,7 +214,8 @@ struct SurfaceHero: View {
             .widgetAccentable()
             .privacySensitive(page.isSensitive)
         } else {
-            Text(verbatim: page.text("Not available")).font(Font.allo(.body, weight: .medium)).foregroundStyle(.secondary)
+            Text(verbatim: page.text("Not available")).font(Font.allo(.body, weight: .medium)).foregroundStyle(
+                .secondary)
         }
     }
 }

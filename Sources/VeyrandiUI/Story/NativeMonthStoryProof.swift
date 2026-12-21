@@ -142,7 +142,8 @@
                                 .frame(height: 56 * drawingRatio(spending(week), of: largest))
                         }
                         .frame(width: 16, height: 56)
-                        Text(verbatim: String(week.firstDay)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: String(week.firstDay)).font(Font.allo(.footnote)).foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                 }
             }

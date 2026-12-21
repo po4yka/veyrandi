@@ -136,7 +136,9 @@ struct MacBookSyncView: View {
         if let codes {
             LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(Font.allo(.body).monospacedDigit()) }
                 .accessibilityIdentifier("mac.sync.kitCode")
-            LabeledContent("Copy check") { Text(verbatim: codes.copyCheck.text).font(Font.allo(.body).monospacedDigit()) }
+            LabeledContent("Copy check") {
+                Text(verbatim: codes.copyCheck.text).font(Font.allo(.body).monospacedDigit())
+            }
         }
         if ledger.care?.question != nil {
             Text("This is the kit of the copy of this device. It is not the answer to the question on this device.")

@@ -99,7 +99,8 @@
                 .width(min: 180, ideal: 320)
                 if showsAccount {
                     TableColumn(PrototypeWords.account, value: \.account) { record in
-                        Text(record.account).font(Font.allo(.subheadline)).modifier(PrototypeSecondaryInk()).lineLimit(1)
+                        Text(record.account).font(Font.allo(.subheadline)).modifier(PrototypeSecondaryInk()).lineLimit(
+                            1)
                     }
                     .width(min: 90, ideal: 150, max: 220)
                 }

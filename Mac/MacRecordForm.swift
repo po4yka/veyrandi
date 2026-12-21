@@ -136,7 +136,8 @@ struct MacRecordForm: View {
             DatePicker("Date", selection: date(draft), displayedComponents: .date)
             openingNotice(draft, source: source)
         } header: {
-            Text(draft.original == nil ? LocalizedStringKey("Add record") : "Edit record").font(Font.allo(.body, weight: .medium))
+            Text(draft.original == nil ? LocalizedStringKey("Add record") : "Edit record").font(
+                Font.allo(.body, weight: .medium))
         }
     }
 

@@ -138,7 +138,9 @@
         @ViewBuilder private var reviewFooter: some View {
             if !hidden, !editingTemplateInput, submission?.saved != true, submission?.pending == nil {
                 VStack(alignment: .leading) {
-                    if let hint = templateHint { Text.shell(hint).font(Font.allo(.footnote)).foregroundStyle(Color.primary) }
+                    if let hint = templateHint {
+                        Text.shell(hint).font(Font.allo(.footnote)).foregroundStyle(Color.primary)
+                    }
                     reviewButton
                 }.padding()
             }

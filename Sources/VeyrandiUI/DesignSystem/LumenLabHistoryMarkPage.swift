@@ -94,7 +94,8 @@
 
             var body: some View {
                 HStack(spacing: 10) {
-                    Text(verbatim: title).font(Font.allo(.body, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: title).font(Font.allo(.body, weight: .medium)).fixedSize(
+                        horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward")
                         .font(Font.allo(.footnote, weight: .medium)).foregroundStyle(Lumen.secondaryInk)

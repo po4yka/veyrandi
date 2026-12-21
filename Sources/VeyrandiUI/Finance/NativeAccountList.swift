@@ -41,7 +41,8 @@
                                     HStack {
                                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
                                         Image(systemName: "chevron.forward")
-                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
+                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                                            .accessibilityHidden(
                                                 true)
                                     }
                                     .frame(minHeight: 44).contentShape(Rectangle())

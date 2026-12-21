@@ -88,7 +88,8 @@
                     }
                     if recorder.transcript.isEmpty {
                         Text.shell("Ask about this scope")
-                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.center)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(
+                                .center)
                     } else {
                         Text(live).frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("native.analysis.voice.live")

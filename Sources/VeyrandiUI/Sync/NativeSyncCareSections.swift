@@ -205,7 +205,8 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: device.name)
-                Text(verbatim: device.syncID.text).font(Font.allo(.footnote).monospacedDigit()).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: device.syncID.text).font(Font.allo(.footnote).monospacedDigit()).foregroundStyle(
+                    Lumen.secondaryInk)
             }
         }
     }

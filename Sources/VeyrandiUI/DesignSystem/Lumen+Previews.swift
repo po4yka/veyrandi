@@ -14,7 +14,8 @@
                 LumenBackdrop(mood: mood, animated: true)
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Difference · Sep 1–24").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: "Difference · Sep 1–24").font(Font.allo(.subheadline)).foregroundStyle(
+                            Lumen.secondaryInk)
                         LumenMoneyText(money: money(amount), size: .hero, signed: true)
                         LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                     }

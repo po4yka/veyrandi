@@ -54,13 +54,15 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                let countLabel = Text.shell("\(count) records").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                let countLabel = Text.shell("\(count) records").font(Font.allo(.footnote)).foregroundStyle(
+                    Lumen.secondaryInk)
                 if hidden || countOnly {
                     countLabel
                 } else {
                     let time = life
                     let byCurrency = time == nil && totals.lines.count > 1
-                    let title = Text.shell(byCurrency ? "Difference by currency" : "Difference").font(Font.allo(.subheadline))
+                    let title = Text.shell(byCurrency ? "Difference by currency" : "Difference").font(
+                        Font.allo(.subheadline))
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline) {
                             title.fixedSize()

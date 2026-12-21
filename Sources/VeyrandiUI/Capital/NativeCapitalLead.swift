@@ -79,12 +79,16 @@
                 VStack(alignment: .leading, spacing: 4) {
                     LumenMoneyText(money: partial.netWorth, size: .hero, estimated: partial.estimates.netWorth)
                         .accessibilityIdentifier("native.capital.netWorth")
-                    Text.shell("Known amounts only").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
-                        .accessibilityIdentifier("native.capital.partial")
+                    Text.shell("Known amounts only").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel
+                    )
+                    .accessibilityIdentifier("native.capital.partial")
                 }
             } else {
-                Text(verbatim: "—").font(Font.allo(.largeTitle, weight: .medium)).accessibilityLabel(Text.shell("Unavailable"))
-                    .accessibilityIdentifier("native.capital.netWorth")
+                Text(verbatim: "—").font(Font.allo(.largeTitle, weight: .medium)).accessibilityLabel(
+                    Text.shell("Unavailable")
+                )
+                .accessibilityIdentifier("native.capital.netWorth")
             }
         }
 

@@ -136,8 +136,10 @@ private struct MacBudgetEnvelopes: View {
             } else {
                 ForEach(figures, id: \.ruleID) { item in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(verbatim: item.name).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("budgetEnvelopeName")
+                        Text(verbatim: item.name).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                            .isHeader
+                        )
+                        .accessibilityIdentifier("budgetEnvelopeName")
                         LabeledContent("Limit") { LumenMoneyText(money: item.capacity, size: .row) }
                         LabeledContent("Spending") {
                             LumenMoneyText(money: item.spent, size: .row, estimated: item.isEstimated)

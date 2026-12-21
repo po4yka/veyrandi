@@ -129,8 +129,10 @@
                 Button {
                     Task { await prepare() }
                 } label: {
-                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).foregroundStyle(
+                        ShellTint.ink(for: palette)
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction().disabled(!input.canReview || source == nil)
                 .accessibilityIdentifier("native.rules.review").padding()

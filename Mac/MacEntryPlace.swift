@@ -76,7 +76,8 @@ struct MacEntryPlace: View {
                         ProgressView().controlSize(.small)
                         Button("Cancel search") { clear() }
                     } else {
-                        Text("Search sends the place name to Apple Maps.").font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                        Text("Search sends the place name to Apple Maps.").font(Font.allo(.footnote)).foregroundStyle(
+                            .secondary)
                     }
                 }
                 if let message { Text(message).foregroundStyle(.secondary) }

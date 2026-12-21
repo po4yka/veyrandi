@@ -50,8 +50,10 @@ struct MacGoalContributions: View {
 
     private func history(_ item: NativeGoalContributions.Entry) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year()).font(Font.allo(.body, weight: .medium))
-                .accessibilityAddTraits(.isHeader)
+            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year()).font(
+                Font.allo(.body, weight: .medium)
+            )
+            .accessibilityAddTraits(.isHeader)
             LabeledContent("Contribution") {
                 LumenMoneyText(money: item.allocation.assignment.money, size: .row).accessibilityIdentifier(
                     "goalContribution")

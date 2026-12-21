@@ -150,7 +150,9 @@
             NavigationLink(value: route) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: name)
-                    if archived { Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk) }
+                    if archived {
+                        Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    }
                 }
             }
         }

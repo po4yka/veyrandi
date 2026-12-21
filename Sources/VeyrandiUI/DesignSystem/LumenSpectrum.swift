@@ -202,7 +202,8 @@
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: part.name).font(Font.allo(.subheadline)).lineLimit(1)
                         Text(verbatim: part.detail)
-                            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk).fittedFigure()
+                            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            .fittedFigure()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .opacity(focus == nil || focus == index ? 1 : (contrast == .increased ? 0.45 : 0.4))

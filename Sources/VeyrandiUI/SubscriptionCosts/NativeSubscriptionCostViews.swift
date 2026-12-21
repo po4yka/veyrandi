@@ -98,7 +98,8 @@
                 EmptyView()
             case .failure:
                 Section {
-                    Text.shell("Unavailable").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Unavailable").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 }
