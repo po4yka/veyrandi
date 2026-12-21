@@ -168,7 +168,7 @@
                 .accessibilityLabel(Text.shell(title))
                 .focused(focused, equals: id).accessibilityIdentifier(id)
             } label: {
-                Text.shell(title)
+                Text.shell(title).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
