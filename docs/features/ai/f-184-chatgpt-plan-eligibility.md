@@ -1,6 +1,6 @@
 # F-184 — ChatGPT plan eligibility and connection
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Implemented without a live account check (change `connect-chatgpt-plan`). Eligibility: owner decision 2026-12-21 in [ChatGPT plan access](../../ai/chatgpt-plan.md).
 
 ## Purpose
 
@@ -21,4 +21,4 @@ Let an eligible user connect a ChatGPT plan through an approved application rout
 
 ## Dependencies and decisions
 
-Needs F-076, F-089, F-160, and F-185. Native iOS callback support, commercial access, registration ownership, and release eligibility need confirmation. Open-source registration evidence does not establish approval for every paid or remotely hosted app. No API key, private application token, or browser cookie substitutes for registration.
+Needs F-076, F-089, F-160, and F-185. The app uses the published plan-use path with the documented loopback callback: its source is public and it runs locally (owner decision 2026-12-21). A paid feature for this route or a server between the device and OpenAI needs an access request first. No API key, private application token, or browser cookie substitutes for registration.
