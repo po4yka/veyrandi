@@ -101,7 +101,6 @@ struct SystemSurfaceHost: ViewModifier {
             .onChange(of: session.preferences) {
                 SystemSurfacePreferenceStore.persist(session.preferences, namespace: input.namespace)
             }
-            .onChange(of: session.preferences.tripLiveActivity) { publish() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
                     activations += 1
