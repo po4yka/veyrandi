@@ -1969,6 +1969,20 @@ When hidden mode or the app lock comes on, the app SHALL remove the system surfa
 - **THEN** the app removes the snapshot and requests a reload of all widget timelines
 - **AND** the next render of the widget shows its name, the lock symbol, and Locked
 
+### Requirement: Trip Live Activity by choice
+
+The app SHALL start the trip Live Activity only when the person turns on Trip on Lock Screen in Settings. The setting SHALL be off in a new install. Turning it off SHALL end a running trip Live Activity.
+
+#### Scenario: Setting off
+
+- **WHEN** a trip is in progress and Trip on Lock Screen is off
+- **THEN** the app starts no Live Activity
+
+#### Scenario: Setting turned off
+
+- **WHEN** the person turns off Trip on Lock Screen while the trip Live Activity runs
+- **THEN** the app ends the Live Activity
+
 ### Requirement: Generic Live Activity content
 
 The trip Live Activity SHALL show generic content in all render contexts. It MAY show days, counts, and dates. It SHALL omit names, amounts, and financial marks, and SHALL provide no detailed-output preference.

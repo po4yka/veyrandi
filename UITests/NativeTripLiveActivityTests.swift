@@ -10,6 +10,7 @@ final class NativeTripLiveActivityTests: XCTestCase {
         XCUIDevice.shared.press(.home)
         unlockIfNeeded()
         let app = launchPreparedShell(.shellFixture, ShellLaunch.english)
+        turnOnTripActivity(in: app)
         createTripForToday(in: app)
 
         let island = activity(containing: "Day 1")
@@ -70,6 +71,19 @@ final class NativeTripLiveActivityTests: XCTestCase {
         for leak in [tripName, "900", "0.00", "planned"] {
             XCTAssertFalse(output.contains(leak), "The system surface must not show \(leak).")
         }
+    }
+
+    private func turnOnTripActivity(in app: XCUIApplication) {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
+        let toggle = app.shellElement("native.settings.tripLiveActivity")
+        for _ in 0..<4 { guard !toggle.waitForExistence(timeout: 5) else { break }; app.swipeUp() }
+        XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout), "Settings must offer Trip on Lock Screen.")
+        for _ in 0..<4 { guard !toggle.isHittable else { break }; app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "0", "Trip on Lock Screen must start off.")
+        setShellSwitch(toggle, to: "1")
+        returnToSettingsRoot(in: app)
+        closeShellSheet(in: app)
     }
 
     private func choosePalette(_ name: String, in app: XCUIApplication) {

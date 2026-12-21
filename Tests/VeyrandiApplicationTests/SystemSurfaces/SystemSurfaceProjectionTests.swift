@@ -130,9 +130,14 @@ struct SystemSurfaceProjectionTests {
 
     @Test func reminderChoicesSurviveTheStoredFormat() throws {
         let value = SystemSurfacePreferences(
-            upcomingReminders: true, renewalReminders: true, monthlyReview: true, upcomingLeadDays: 3, upcomingHour: 18)
+            upcomingReminders: true, renewalReminders: true, monthlyReview: true, tripLiveActivity: true,
+            upcomingLeadDays: 3, upcomingHour: 18)
         let stored = try JSONEncoder().encode(value)
         #expect(try JSONDecoder().decode(SystemSurfacePreferences.self, from: stored) == value)
+    }
+
+    @Test func theTripLiveActivityIsOffInANewInstall() {
+        #expect(!SystemSurfacePreferences.fresh.tripLiveActivity)
     }
 
     @Test func reminderIdentifiersAreSafeAndStable() throws {

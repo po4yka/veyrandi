@@ -42,13 +42,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit."
+            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit. The text read from a receipt goes to an AI provider only on a cloud route that you choose."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления."
+            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит поставщику ИИ, только если вы выбрали облачный маршрут."
           }
         }
       }
@@ -76,13 +76,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place."
+            "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place. The Places map can show where you are."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Apple Maps получает ваше положение, чтобы назвать текущее место."
+            "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Apple Maps получает ваше положение, чтобы назвать текущее место. Карта мест может показать, где вы находитесь."
           }
         }
       }
@@ -93,13 +93,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voice entry listens while you record. Audio stays on this device and is not stored."
+            "value" : "Voice entry listens while you record. Audio stays on this device and is not stored. The text of your speech goes to an AI provider only on a cloud route that you choose."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется."
+            "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется. Текст вашей речи уходит поставщику ИИ, только если вы выбрали облачный маршрут."
           }
         }
       }

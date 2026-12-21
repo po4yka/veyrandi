@@ -83,6 +83,17 @@ dependency only for a concrete need, with a license review and a pinned
 resolution. Track protected-resource descriptions, entitlements, collected
 data, and required-reason APIs together. `PrivacyInfo.xcprivacy` must describe
 actual use and stay valid; it is not a substitute for a data policy or consent.
+The manifest and the App Privacy answers count data as collected only when the
+developer or a third-party service keeps it beyond the request: the cloud AI
+provider that the person selects gets the financial context and the text
+(linked to the provider account), the ChatGPT plan sign-in sends OpenAI a
+stable host identifier of the install (a device ID, linked), and Apple Maps
+gets the position to name a place (not linked). Members of a shared book are
+not third parties. Data
+in the person's own iCloud is encrypted on the device, and the developer cannot
+read it, so it is not collected. CloudKit user records and the e-mail or phone
+lookup of a share invitation are Apple's processing, not a collection by the
+app. `tools/tests/test_privacy_manifest.py` pins this list.
 [Apple: Privacy manifests](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk).
 
 ## Signing without paid membership

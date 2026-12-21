@@ -2446,6 +2446,23 @@
         }
       }
     },
+    "The day of a trip in progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day of a trip in progress"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День текущей поездки"
+          }
+        }
+      }
+    },
     "The example book has no backup." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2661,6 +2678,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чтобы создать, откройте «Ещё»."
+          }
+        }
+      }
+    },
+    "Trip on Lock Screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip on Lock Screen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поездка на экране блокировки"
           }
         }
       }

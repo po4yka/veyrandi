@@ -10,9 +10,9 @@ enum SystemSurfaceLiveActivity {
     }
 
     @concurrent
-    static func apply(_ trip: Trip?, now: Date, timeZone: TimeZone, foreground: Bool) async {
+    static func apply(_ trip: Trip?, allowed: Bool, now: Date, timeZone: TimeZone, foreground: Bool) async {
         let running = Activity<TripActivityAttributes>.activities
-        let enabled = ActivityAuthorizationInfo().areActivitiesEnabled
+        let enabled = allowed && ActivityAuthorizationInfo().areActivitiesEnabled
         for activity in running
         where !enabled || activity.attributes.tripID != trip?.tripID || activity.attributes.spaceID != trip?.spaceID {
             await activity.end(nil, dismissalPolicy: .immediate)
