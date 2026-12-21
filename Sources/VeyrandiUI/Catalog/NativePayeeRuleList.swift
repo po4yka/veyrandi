@@ -34,7 +34,7 @@
                                 if !value.metadata.state.isActive { Text.shell("Archived") }
                             }
                             Spacer()
-                            Image(systemName: "chevron.forward").font(.caption).accessibilityHidden(true)
+                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
                         }.frame(minHeight: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityIdentifier(
                         "native.payees.item.\(value.id.rawValue.uuidString)")
@@ -58,7 +58,7 @@
                         HStack {
                             NativeRuleCommandContent(value: value)
                             Spacer()
-                            Image(systemName: "chevron.forward").font(.caption).accessibilityHidden(true)
+                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
                         }.frame(minHeight: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityIdentifier(
                         "native.rules.item.\(value.id.rawValue.uuidString)")

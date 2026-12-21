@@ -158,7 +158,7 @@
                 },
                 caption: text.localized("Next 12 months") + " · " + text.localized("planned")
             ) {
-                if let peak = plan.peak { Text(verbatim: text.peak(peak)).font(.subheadline) }
+                if let peak = plan.peak { Text(verbatim: text.peak(peak)).font(Font.allo(.subheadline)) }
             }
         }
 
@@ -168,7 +168,7 @@
                 caption: text.monthTitle(selected.start) + " · " + text.charges(selected.charges.count)
             ) {
                 if let largest = selected.largestCharge {
-                    Text(verbatim: text.largestCharge(largest)).font(.subheadline)
+                    Text(verbatim: text.largestCharge(largest)).font(Font.allo(.subheadline))
                 }
             }
         }
@@ -181,7 +181,7 @@
                 label: Text.shell(label), money: row.total, time: time(row.total),
                 caption: parts.joined(separator: " · ")
             ) {
-                if let share = text.shareOfTotal(row) { Text(verbatim: share).font(.subheadline) }
+                if let share = text.shareOfTotal(row) { Text(verbatim: share).font(Font.allo(.subheadline)) }
             }
         }
     }

@@ -22,13 +22,14 @@ struct NativeCaptureSummaryText {
             return connective(result)
         }
         var result = connective(countPhrase(text) + ": ")
+        let figureFont = Font.allo(.body).monospacedDigit()
         let names = summary.entries.map { entry in
             let name = hidden ? String(entry.name.map { $0.isNumber ? "•" : $0 }) : entry.name
             var span = AttributedString(name.isEmpty ? text("No description") : name)
             if let amount = entry.amount {
                 span.append(AttributedString(" "))
                 var figure = AttributedString(text.money(amount))
-                figure.font = .body.monospacedDigit()
+                figure.font = figureFont
                 span.append(figure)
             }
             span.foregroundColor = .primary

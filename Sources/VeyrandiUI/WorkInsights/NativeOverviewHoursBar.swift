@@ -16,7 +16,7 @@
                         Spacer()
                         Text.shell("Paid hours: \(paidHours)").multilineTextAlignment(.trailing)
                     }
-                    .font(.caption).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityElement(children: .combine)

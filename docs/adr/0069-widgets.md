@@ -44,7 +44,7 @@ the decisions here. Each entry names the file that holds the code.
 ### System surfaces
 
 - `AddEntryControl` is the only interactive surface. It opens entry in the host app, which fills in the current space. It writes nothing. (`Widgets/AddEntryControl.swift`)
-- Reading a product font first registers the bundled Geist faces in the widget process. A face that is not available falls back to the system font. (`Widgets/Shared/SystemSurfaceFigure.swift`)
+- Reading a product font first registers the bundled Allo faces in the widget process. A face that is not available falls back to the system font. (`Widgets/Shared/SystemSurfaceFigure.swift`)
 - Only the host app writes the snapshot. Extensions and intents never write it. (`Widgets/Shared/SystemSurfaceSnapshotReader.swift`)
 - `containerURL()` returns nil when the build has no App Group entitlement, for example an unsigned build. (`Widgets/Shared/SystemSurfaceSnapshotReader.swift`)
 - A month with no spending in a category is an answer, not missing data. `Sentence.nothing` marks it. (`Widgets/Shared/SystemSurfaceSnippetView.swift`)

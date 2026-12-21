@@ -38,7 +38,7 @@
                                 Text(verbatim: text.name(link.occurrence.name))
                             }
                             Text(verbatim: text.date(link.occurrence.dueDate))
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             if link.payment.coverage != nil {
                                 Button {
                                     Task { await unlink(link) }

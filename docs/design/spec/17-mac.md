@@ -133,7 +133,7 @@ The layers of section 9 apply, with its iPad rules for a window: one neutral pag
 
 ## Typography
 
-The typefaces, the text roles, and the Lumen values of section 2 and of the Lumen foundation apply. Geist figures keep their sizes.
+The typefaces, the text roles, and the Lumen values of section 2 and of the Lumen foundation apply. Allo figures keep their sizes.
 
 **Owner decision (2026-12-15):** system text uses the semantic text styles at the sizes that macOS gives them. A row title and the row figure use Body. The account and the date of a row and a day header use Subheadline. The second line of a row uses Footnote.
 

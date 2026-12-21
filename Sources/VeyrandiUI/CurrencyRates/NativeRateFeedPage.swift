@@ -56,7 +56,8 @@
                     VStack(alignment: .leading) {
                         Text.shell(feed.map { LocalizedStringKey($0.provenance) } ?? "Off")
                         if let feed {
-                            Text(verbatim: feed.currency.code).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            Text(verbatim: feed.currency.code).font(Font.allo(.footnote)).foregroundStyle(
+                                Lumen.secondaryInk)
                         }
                     }
                     Spacer()
@@ -102,7 +103,7 @@
             } footer: {
                 if let url = state.feed.attributionURL {
                     Link(destination: url) { Text.shell("Source: European Central Bank") }
-                        .font(.footnote)
+                        .font(Font.allo(.footnote))
                         .accessibilityIdentifier("native.settings.rateFeed.attribution")
                 }
             }

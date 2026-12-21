@@ -212,7 +212,8 @@
 
         private func failureNote(_ failure: NativeLedgerSession.Failure) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text.shell(failure == .conflict ? "Review changed" : "Could not save").font(.headline)
+                Text.shell(failure == .conflict ? "Review changed" : "Could not save").font(
+                    Font.allo(.body, weight: .medium))
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."

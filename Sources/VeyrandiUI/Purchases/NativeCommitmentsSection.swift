@@ -48,11 +48,11 @@
                     let rule = commitment.effectiveRule(at: ledger.now()) ?? commitment.rule
                     describe(rule).accessibilityLabel(describe(rule, spoken: true))
                 }
-                if commitment.effectiveRule(at: ledger.now()) == nil { Text.shell("Paused").font(.footnote) }
+                if commitment.effectiveRule(at: ledger.now()) == nil { Text.shell("Paused").font(Font.allo(.footnote)) }
                 capStatus(commitment)
                 if let pending = commitment.pending, pending.effectiveAt > ledger.now() {
                     HStack {
-                        Text.shell("Change on \(text.instant(pending.effectiveAt))").font(.footnote)
+                        Text.shell("Change on \(text.instant(pending.effectiveAt))").font(Font.allo(.footnote))
                         Spacer()
                         Button {
                             Task { await session.update { $0.cancelPending(commitment.id) } }
@@ -121,7 +121,7 @@
                         title: "Source records")
                 } label: {
                     let amount = capAmount(over, hours: capTime(status)?.over, as: .cost)
-                    Text.shell("Over by \(amount.shown)").font(.subheadline.weight(.medium))
+                    Text.shell("Over by \(amount.shown)").font(Font.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityLabel(Text.shell("Over by \(amount.spoken)"))
                 }
@@ -136,19 +136,19 @@
                 } else if let left = status.left {
                     let time = capTime(status)
                     let shown = capAmount(left, hours: time?.left, as: .level)
-                    Text.shell("\(shown.shown) left").font(.footnote)
+                    Text.shell("\(shown.shown) left").font(Font.allo(.footnote))
                         .accessibilityLabel(Text.shell("\(shown.spoken) left"))
                     if let over = status.forecastOver {
                         let amount = capAmount(over, hours: time?.forecastOver, as: .cost)
-                        Text.shell("Forecast over by \(amount.shown)").font(.footnote)
+                        Text.shell("Forecast over by \(amount.shown)").font(Font.allo(.footnote))
                             .accessibilityLabel(Text.shell("Forecast over by \(amount.spoken)"))
                     } else if case .missingRate(let rate)? = status.forecast {
-                        NativeCheckGapText.forecast(rate, text).font(.footnote)
+                        NativeCheckGapText.forecast(rate, text).font(Font.allo(.footnote))
                     }
                 } else if case .missingRate(let rate) = status.spent {
-                    NativeCheckGapText.spent(rate, text).font(.footnote)
+                    NativeCheckGapText.spent(rate, text).font(Font.allo(.footnote))
                 } else if case .currencySettingsUnavailable = status.spent {
-                    NativeCheckGapText.text(.currencySettingsUnavailable, text).font(.footnote)
+                    NativeCheckGapText.text(.currencySettingsUnavailable, text).font(Font.allo(.footnote))
                 }
             }
         }

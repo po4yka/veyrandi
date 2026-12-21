@@ -16,7 +16,7 @@
                 if let session, let status = session.status {
                     controls(session, status: status)
                     Text.shell(LocalizedStringKey(status.authorization.labelKey))
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.settings.notificationAuthorization")
                     if let schedule = status.schedule.labelKey {
                         Text.shell(LocalizedStringKey(schedule))

@@ -52,7 +52,8 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Text.shell("Net worth history").font(.headline).accessibilityAddTraits(.isHeader)
+                Text.shell("Net worth history").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                    .isHeader)
                 switch history.form {
                 case .line: line
                 case .comparison: NativeNetWorthComparison(history: history)
@@ -90,7 +91,7 @@
                 selection: $selection)
             if history.hasGap(in: range) {
                 Text.shell("A missing snapshot breaks the line. No change is inferred across it.")
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
 

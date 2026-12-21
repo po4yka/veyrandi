@@ -99,7 +99,7 @@
         private func keyEntry<Swatch: View>(swatch: Swatch, key: LocalizedStringKey) -> some View {
             HStack(spacing: 5) {
                 swatch.frame(width: 14, height: 8)
-                Text.shell(key).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell(key).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
     }

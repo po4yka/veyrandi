@@ -83,12 +83,13 @@
                         TimelineView(.periodic(from: started, by: 1)) { context in
                             let seconds = Duration.seconds(context.date.timeIntervalSince(started).rounded(.down))
                             Text(seconds, format: .time(pattern: .minuteSecond))
-                                .font(.caption).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     if recorder.transcript.isEmpty {
                         Text.shell("Ask about this scope")
-                            .font(.callout).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.center)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(
+                                .center)
                     } else {
                         Text(live).frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("native.analysis.voice.live")
@@ -132,7 +133,7 @@
                     } label: {
                         Text.shell("Record again")
                     }
-                    .font(.body)
+                    .font(Font.allo(.body))
                     .textCase(nil)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("native.analysis.voice.again")

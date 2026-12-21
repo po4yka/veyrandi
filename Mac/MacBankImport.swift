@@ -25,7 +25,7 @@ struct MacBankImport: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Import a bank file").font(.body.weight(.medium))
+                Text("Import a bank file").font(Font.allo(.body, weight: .medium))
                 if let book = ledger.books.first(where: { $0.spaceID == session.ledger.spaceID }) {
                     Text(verbatim: book.name).foregroundStyle(.secondary)
                 }

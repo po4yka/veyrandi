@@ -86,9 +86,9 @@
                 } label: {
                     if textSize.isAccessibilitySize {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: value).font(.body.weight(.medium)).fixedSize(
+                            Text(verbatim: value).font(Font.allo(.body, weight: .medium)).fixedSize(
                                 horizontal: false, vertical: true)
-                            Image(systemName: "chevron.down").font(.footnote)
+                            Image(systemName: "chevron.down").font(Font.allo(.footnote))
                         }
                         .frame(minHeight: 44)
                     } else {
@@ -134,19 +134,19 @@
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: item.name)
-                        .font(.title2.weight(selected ? .bold : .regular))
+                        .font(Font.allo(.body, weight: selected ? .medium : .regular))
                         .foregroundStyle(selected ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Lumen.secondaryInk))
                         .opacity(
                             selected || item.id < selection || contrast == .increased
                                 ? 1 : max(1 - 0.22 * Double(item.id - selection - 1), 0.3))
                     if selected {
-                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                        Image(systemName: "chevron.down").font(Font.allo(.footnote, weight: .medium))
                             .foregroundStyle(Color.primary)
                     }
                 }
                 if hasCaptions, captioned {
                     Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
-                        .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .lineLimit(1).fixedSize()

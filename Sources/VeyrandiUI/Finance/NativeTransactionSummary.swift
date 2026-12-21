@@ -54,13 +54,15 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                let countLabel = Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                let countLabel = Text.shell("\(count) records").font(Font.allo(.footnote)).foregroundStyle(
+                    Lumen.secondaryInk)
                 if hidden || countOnly {
                     countLabel
                 } else {
                     let time = life
                     let byCurrency = time == nil && totals.lines.count > 1
-                    let title = Text.shell(byCurrency ? "Difference by currency" : "Difference").font(.subheadline)
+                    let title = Text.shell(byCurrency ? "Difference by currency" : "Difference").font(
+                        Font.allo(.subheadline))
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline) {
                             title.fixedSize()
@@ -96,7 +98,7 @@
                     part("Income", text: time.income.shown, stacked: textSize.isAccessibilitySize)
                     part("Expense", text: time.expense.shown, stacked: textSize.isAccessibilitySize)
                 }
-                .font(.footnote).lineLimit(1)
+                .font(Font.allo(.footnote)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -122,7 +124,7 @@
                 part("Income", text: localizer.money(line.income, signed: false), stacked: stacked)
                 part("Expense", text: localizer.money(line.expense, signed: false), stacked: stacked)
             }
-            .font(.footnote).lineLimit(1)
+            .font(Font.allo(.footnote)).lineLimit(1)
         }
 
         @ViewBuilder
@@ -239,7 +241,7 @@
                     total(alignment: .leading)
                 }
             }
-            .font(.footnote.weight(.semibold))
+            .font(Font.allo(.footnote, weight: .medium))
             .foregroundStyle(Lumen.secondaryInk)
             .textCase(nil)
             .accessibilityElement(children: .combine)

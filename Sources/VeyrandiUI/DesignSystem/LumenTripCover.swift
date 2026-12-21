@@ -83,7 +83,7 @@
             Text(
                 LumenPhrase.styled(
                     phrase, value: value.formatted(.number.grouping(.never).locale(locale)), locale: locale,
-                    base: LumenPhrase.attributes(.subheadline.weight(.medium), Lumen.secondaryInk),
+                    base: LumenPhrase.attributes(Font.allo(.subheadline, weight: .medium), Lumen.secondaryInk),
                     lead: LumenPhrase.attributes(
                         Lumen.figureFont(34, weight: .semibold, relativeTo: .title), .primary))
             )

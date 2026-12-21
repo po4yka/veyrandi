@@ -56,7 +56,7 @@
                 } icon: {
                     Image(systemName: "exclamationmark.triangle")
                 }
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.entry.duplicate")
                 .id(match.id)
             }
@@ -103,7 +103,7 @@
                         entry.updateInput { $0.category = selected ? nil : reference }
                     } label: {
                         Text(verbatim: category.name)
-                            .font(.subheadline)
+                            .font(Font.allo(.subheadline))
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background {
@@ -157,7 +157,7 @@
                 let reference = event.content.classifications.first?.category,
                 let category = book.catalog.categories.first(where: { $0.id == reference.id })
             {
-                Text(verbatim: category.name).font(.subheadline)
+                Text(verbatim: category.name).font(Font.allo(.subheadline))
             }
             if let fee = receipt.fee {
                 HStack {
@@ -165,7 +165,7 @@
                     Text(verbatim: Localizer(locale: locale).money(fee))
                         .monospacedDigit().accessibilityIdentifier("native.entry.saved.fee")
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
             }
             if let credit = receipt.credit {
                 account(credit.accountUnit, book: book)
@@ -177,7 +177,7 @@
             if let unit = book.units.first(where: { $0.id == ref.id }),
                 let account = book.accounts.first(where: { $0.id == unit.account.id })
             {
-                Text(verbatim: account.name).font(.subheadline)
+                Text(verbatim: account.name).font(Font.allo(.subheadline))
             }
         }
 
@@ -187,7 +187,7 @@
                 Text(verbatim: formatted)
                     .font(Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle)).fixedSize()
                 Text(verbatim: formatted)
-                    .font(.body).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.body)).monospacedDigit().fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(.primary)
             .accessibilityIdentifier(identifier)

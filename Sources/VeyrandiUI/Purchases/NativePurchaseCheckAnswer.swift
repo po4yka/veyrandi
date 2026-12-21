@@ -12,7 +12,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                sentence.font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                sentence.font(Font.allo(.body, weight: .medium)).fixedSize(horizontal: false, vertical: true)
                 if !hidden, check.answer == .gap(.noBudget), let setBudget {
                     Button(action: setBudget) { Text.shell("Set a budget") }
                         .buttonStyle(.borderless)

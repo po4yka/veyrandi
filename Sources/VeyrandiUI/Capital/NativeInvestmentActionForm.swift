@@ -97,7 +97,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(retained ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

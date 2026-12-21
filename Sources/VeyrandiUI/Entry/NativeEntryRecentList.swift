@@ -112,7 +112,7 @@
                         Text(date, format: .dateTime.month(.abbreviated).day())
                     }
                 }
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
 

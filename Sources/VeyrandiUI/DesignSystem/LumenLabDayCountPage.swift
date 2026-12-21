@@ -53,8 +53,8 @@
 
             private func stubTile(_ title: String, _ figure: String, _ caption: String) -> some View {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(verbatim: title).font(.body.weight(.medium)).frame(minHeight: 44)
-                    Text(verbatim: caption).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: title).font(Font.allo(.body, weight: .medium)).frame(minHeight: 44)
+                    Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     Text(verbatim: figure).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
                     Spacer(minLength: 4)
                 }
@@ -65,7 +65,7 @@
 
             private var accounts: some View {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(verbatim: "Accounts").font(.body.weight(.medium)).frame(minHeight: 44)
+                    Text(verbatim: "Accounts").font(Font.allo(.body, weight: .medium)).frame(minHeight: 44)
                     ForEach(["Main card", "Savings"], id: \.self) { name in
                         HStack {
                             Text(verbatim: name)
@@ -87,17 +87,17 @@
                 Button {
                 } label: {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(verbatim: "Life time").font(.body.weight(.medium)).frame(minHeight: 44)
+                        Text(verbatim: "Life time").font(Font.allo(.body, weight: .medium)).frame(minHeight: 44)
                         HStack(alignment: .firstTextBaseline) {
                             Text(verbatim: "\(sample.low) to \(sample.high) years")
                                 .font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
                             Spacer()
-                            Text(verbatim: "\(sample.figure) days").font(.body).monospacedDigit()
+                            Text(verbatim: "\(sample.figure) days").font(Font.allo(.body)).monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
                         }
                         LumenLabDayCountBand(low: sample.low, median: sample.median, high: sample.high)
                             .frame(height: 28)
-                        Text(verbatim: "Group range, calculated \(sample.calculated)").font(.footnote)
+                        Text(verbatim: "Group range, calculated \(sample.calculated)").font(Font.allo(.footnote))
                             .foregroundStyle(Lumen.secondaryInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@
                         Capsule().fill(Color.primary)
                             .frame(width: 3, height: 14).offset(x: CGFloat(median) * scale - 1.5)
                         ForEach([low, median, high], id: \.self) { year in
-                            Text(verbatim: String(year)).font(.caption2).monospacedDigit()
+                            Text(verbatim: String(year)).font(Font.allo(.footnote)).monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
                                 .position(x: CGFloat(year) * scale, y: 22)
                         }

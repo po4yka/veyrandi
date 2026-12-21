@@ -107,7 +107,7 @@
                     Button {
                         open(.currency)
                     } label: {
-                        Text(verbatim: currency.code).font(.subheadline.weight(.medium)).fixedSize()
+                        Text(verbatim: currency.code).font(Font.allo(.subheadline, weight: .medium)).fixedSize()
                             .contentTransition(.opacity)
                             .animation(reduceMotion || hidden ? nil : Motion.settle(Motion.fast), value: currency)
                     }
@@ -136,12 +136,12 @@
         private func amountDisplay(_ display: String, identifier: String, stacked: Bool) -> some View {
             ViewThatFits(in: .horizontal) {
                 styledAmount(display, identifier: identifier).fixedSize().allowsHitTesting(false)
-                Text(verbatim: display).font(.body).fixedSize().allowsHitTesting(false)
+                Text(verbatim: display).font(Font.allo(.body)).fixedSize().allowsHitTesting(false)
                 ScrollView(.horizontal) {
                     Button {
                         focusedField = identifier
                     } label: {
-                        Text(verbatim: display).font(.body).fixedSize()
+                        Text(verbatim: display).font(Font.allo(.body)).fixedSize()
                     }
                     .buttonStyle(.plain)
                 }
@@ -168,7 +168,7 @@
             return HStack(spacing: 8) {
                 layout {
                     HStack {
-                        Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell(title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         if currencyAbove { Spacer(); currencyLabel(currency, keyPath: \.amountText) }
                     }
                     field.frame(minHeight: 44)
@@ -247,7 +247,7 @@
                     inputValue == nil
                         ? "Check the amount for the selected currency." : "Enter an amount greater than zero."
                 )
-                .font(.footnote).foregroundStyle(Color.primary)
+                .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                 .accessibilityIdentifier("native.entry.amount.error")
             }
         }

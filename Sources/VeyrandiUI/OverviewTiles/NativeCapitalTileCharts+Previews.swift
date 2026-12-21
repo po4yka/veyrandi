@@ -50,7 +50,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(verbatim: title).font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
                 content.frame(height: 100)
             }
             .lumenCard(padding: 16)

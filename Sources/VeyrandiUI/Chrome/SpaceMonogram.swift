@@ -14,7 +14,7 @@
 
         var body: some View {
             Text(verbatim: space.monogram)
-                .font(.subheadline.weight(.bold))
+                .font(Font.allo(.subheadline, weight: .medium))
                 .foregroundStyle(fill == .tint ? ink : Color.primary)
                 .frame(width: diameter, height: diameter)
                 .background(discStyle, in: Circle())

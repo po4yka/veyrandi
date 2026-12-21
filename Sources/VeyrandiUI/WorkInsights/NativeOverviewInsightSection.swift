@@ -27,7 +27,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 if showsTitle {
-                    Text.shell("Insight").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text.shell("Insight").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                 }
                 if content?.value?.workInsight != nil {
                     workCard(state)
@@ -70,7 +70,7 @@
                             .fixedSize(horizontal: false, vertical: true)
                             if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
                         }
-                        .font(.subheadline.weight(.medium))
+                        .font(Font.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk)
                         NativeOverviewWorkValues(state: state)
                         openRow
@@ -89,7 +89,7 @@
 
         private var openRow: some View {
             Text.shell("Open the insight")
-                .font(.body.weight(.medium))
+                .font(Font.allo(.body, weight: .medium))
                 .foregroundStyle(contrast == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -112,7 +112,7 @@
                 if let scope { shell.askAbout(scope) }
             } label: {
                 Text.shell("Ask about this")
-                    .font(.body.weight(.medium))
+                    .font(Font.allo(.body, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(.rect)
@@ -215,7 +215,7 @@
                 LumenPhrase.styled(
                     gross ? "\(shown) of your gross pay" : "\(shown) of your net pay", value: shown, locale: locale,
                     base: LumenPhrase.attributes(.body, OverviewColors.secondaryLabel),
-                    lead: LumenPhrase.attributes(.body.weight(.semibold).monospacedDigit(), .primary))
+                    lead: LumenPhrase.attributes(Font.allo(.body, weight: .medium).monospacedDigit(), .primary))
             )
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(

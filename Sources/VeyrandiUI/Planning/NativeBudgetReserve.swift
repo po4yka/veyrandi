@@ -168,7 +168,7 @@
                 Text.shell("Today").foregroundStyle(Color.primary)
                 date(pace.period.end).opacity(fraction <= 0.7 ? 1 : 0)
             }
-            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityHidden(true)
         }
 
@@ -228,7 +228,7 @@
                             }
                         })?.first?.text)
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
                 .accessibilityHidden(true)
             }
         }

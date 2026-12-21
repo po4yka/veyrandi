@@ -140,10 +140,10 @@
         private func kitContent(_ made: NativeSyncRemovalKit) -> some View {
             Group {
                 Section {
-                    Text(verbatim: made.kit.text).font(.body.monospaced()).textSelection(.enabled)
+                    Text(verbatim: made.kit.text).font(Font.allo(.body).monospacedDigit()).textSelection(.enabled)
                         .accessibilityIdentifier("native.sync.removal.kit")
                     LabeledContent {
-                        Text(verbatim: made.kitCode.text).font(.body.monospaced())
+                        Text(verbatim: made.kitCode.text).font(Font.allo(.body).monospacedDigit())
                     } label: {
                         Text.shell("Kit code")
                     }
@@ -167,7 +167,7 @@
             Group {
                 Section {
                     LabeledContent {
-                        Text(verbatim: result.kitCode.text).font(.body.monospaced())
+                        Text(verbatim: result.kitCode.text).font(Font.allo(.body).monospacedDigit())
                     } label: {
                         Text.shell("Kit code")
                     }
@@ -215,7 +215,7 @@
                     if list.notInOther.contains(device.id) { Text.shell("Not in the other copy") }
                     if list.newHere.contains(device.id) { Text.shell("New in this copy") }
                 }
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

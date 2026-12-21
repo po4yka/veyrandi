@@ -23,7 +23,7 @@ final class NativeBudgetTests: XCTestCase {
         await replaceSoftwareBudgetInput(limitField, with: "150", previous: "0", in: app)
         await completeNativeBudgetInput(limitField, raw: "150", in: app, numeric: true)
         XCTAssertEqual(app.textFields["native.budget.limit"].value as? String, "150")
-        app.shellElement("native.budget.cycle").tap(); app.buttons["Weeks"].tap()
+        app.shellElement("native.budget.cycle").tap(); app.buttons["1 week"].tap()
         attachRolloverState(app, name: "Before budget interval increment")
         let increment = app.buttons["native.budget.interval-Increment"]
         let incrementReady = await waitForNativeAction(increment, in: app)
@@ -65,9 +65,7 @@ final class NativeBudgetTests: XCTestCase {
         XCTAssertTrue(revealLazyRow(row, in: app))
         XCTAssertTrue(row.label.contains("Fortnight")); row.tap()
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€150.00"].firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["Signed rollover"].exists)
-        assertFortnightSchedule(app)
+        assertTerms(app, limit: "150.00")
         app.buttons["native.budget.edit"].tap()
         let limit = app.textFields["native.budget.limit"]
         XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
@@ -82,8 +80,7 @@ final class NativeBudgetTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
-        XCTAssertTrue(app.staticTexts["€200.00"].firstMatch.waitForExistence(timeout: shellTimeout))
-        assertFortnightSchedule(app)
+        assertTerms(app, limit: "200.00")
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native anchored budget after correction and relaunch EN"
         screenshot.lifetime = .keepAlways; add(screenshot)
@@ -128,9 +125,18 @@ final class NativeBudgetTests: XCTestCase {
         add(screen)
     }
 
+    private func assertTerms(_ app: XCUIApplication, limit: String) {
+        let row = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Limit, ", limit)
+        ).firstMatch
+        XCTAssertTrue(revealLazyRow(row, in: app), "The budget terms must state the limit \(limit).")
+        assertFortnightSchedule(app)
+        XCTAssertTrue(revealLazyRow(app.staticTexts["Signed rollover"], in: app))
+    }
+
     private func assertFortnightSchedule(_ app: XCUIApplication) {
         let schedule = app.shellElement("native.budget.schedule")
-        XCTAssertTrue(schedule.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(schedule, in: app))
         let description = schedule.label + " " + (schedule.value as? String ?? "")
         XCTAssertTrue(description.contains("2 weeks"), "Accepted schedule readout: \(description)")
         let readout = XCTAttachment(string: description)

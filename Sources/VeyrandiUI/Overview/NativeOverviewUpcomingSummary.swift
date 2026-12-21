@@ -41,7 +41,7 @@
                             if let scope { Text.shell(scope) }
                         }
                     }
-                    .font(.caption)
+                    .font(Font.allo(.footnote))
                     .foregroundStyle(OverviewColors.secondaryLabel)
                     if let lifeTime {
                         LumenMoneyText(money: nil, size: size, estimated: true, time: lifeTime)

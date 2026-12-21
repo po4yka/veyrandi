@@ -7,15 +7,15 @@
     struct NativePlanningLeadBlock: View {
         let lead: NativePlanningLead
         let plan: BudgetPlan?
+        let openScope: (BudgetPlan) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @State private var scope = false
 
         var body: some View {
             NativeBudgetLeadCard(lead: lead, name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale)) {
-                if plan != nil {
+                if let plan {
                     Button {
-                        scope = true
+                        openScope(plan)
                     } label: {
                         Label {
                             Text.shell("Budget scope")
@@ -33,8 +33,12 @@
             } extra: {
                 EmptyView()
             }
-            .sheet(isPresented: $scope) { if let plan { NativeBudgetScopeSheet(plan: plan) } }
         }
+    }
+
+    struct NativeBudgetScopeRoute: Identifiable {
+        let plan: BudgetPlan
+        var id: EntityID<Budget> { plan.budget.id }
     }
 
     enum NativeBudgetLeadName {

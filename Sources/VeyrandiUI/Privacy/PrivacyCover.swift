@@ -24,7 +24,7 @@
     struct PrivacyCover: View {
         var body: some View {
             Text(verbatim: AppIdentity.name)
-                .font(.title.weight(.semibold))
+                .font(Font.allo(.body, weight: .medium))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { Color(uiColor: .systemBackground).ignoresSafeArea() }
                 .accessibilityIdentifier("shell.privacy.cover")

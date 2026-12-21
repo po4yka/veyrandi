@@ -119,7 +119,7 @@ private struct MacPreferences: View {
                     Toggle("Show the current book in widgets", isOn: $widgets)
                     if widgets {
                         Text("Widgets can show names and amounts on the desktop. Hide amounts to mask them.")
-                            .foregroundStyle(.secondary).font(.footnote)
+                            .foregroundStyle(.secondary).font(Font.allo(.footnote))
                     }
                 }
                 Button("Currencies and rates", action: rates)
@@ -130,7 +130,7 @@ private struct MacPreferences: View {
                     Toggle("Show app sections in Spotlight", isOn: $spotlight)
                     Toggle("Allow Shortcuts to use the open book", isOn: $shortcuts)
                     Text("Shortcuts can read names and amounts and prepare drafts. You save them in Veyrandi.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 }
                 Button("Agent access", action: agents)
             }

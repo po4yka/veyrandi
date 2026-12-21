@@ -182,7 +182,7 @@
                     Menu {
                         ForEach(book.spaces, id: \.self) { Button($0) {} }
                     } label: {
-                        Text(book.space).font(.body.weight(.medium)).foregroundStyle(.primary)
+                        Text(book.space).font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
                     }
                     .menuStyle(.button)
                     .buttonStyle(.plain)

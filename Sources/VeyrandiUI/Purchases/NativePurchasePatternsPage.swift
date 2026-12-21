@@ -50,7 +50,7 @@
                         NativeOverviewSourceRecords(eventIDs: Set(lead.records), title: "Answered purchases")
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            label(lead.key).font(.headline)
+                            label(lead.key).font(Font.allo(.body, weight: .medium))
                             Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
                                 .foregroundStyle(Lumen.secondaryInk)
                         }

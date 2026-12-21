@@ -60,17 +60,17 @@
                         .accessibilityIdentifier("native.sync.kitCode")
                 }
                 Text(verbatim: kit.text)
-                    .font(.body.monospaced())
+                    .font(Font.allo(.body).monospacedDigit())
                     .accessibilityIdentifier("native.sync.kit")
                 if let codes {
                     LabeledContent {
-                        Text(verbatim: codes.kitCode.text).font(.body.monospaced())
+                        Text(verbatim: codes.kitCode.text).font(Font.allo(.body).monospacedDigit())
                     } label: {
                         Text.shell("Kit code")
                     }
                     .accessibilityIdentifier("native.sync.kitCodeText")
                     LabeledContent {
-                        Text(verbatim: codes.copyCheck.text).font(.body.monospaced())
+                        Text(verbatim: codes.copyCheck.text).font(Font.allo(.body).monospacedDigit())
                     } label: {
                         Text.shell("Copy check")
                     }
@@ -167,7 +167,7 @@
                 TextField(text: $text, axis: .vertical) {
                     Text.shell("Recovery kit").foregroundStyle(Lumen.secondaryInk)
                 }
-                .font(.body.monospaced())
+                .font(Font.allo(.body).monospacedDigit())
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("native.sync.joinText")
                 if DataScannerViewController.isSupported {

@@ -100,7 +100,7 @@ struct MacSubscriptionForm: View {
     }
 
     @ViewBuilder private func summary(_ value: NativeSubscriptionPrepared) -> some View {
-        Text(verbatim: value.plan.subscription.name).font(.body.weight(.medium))
+        Text(verbatim: value.plan.subscription.name).font(Font.allo(.body, weight: .medium))
         MacSubscriptionCosts(value: value)
         ForEach(input?.schedulePreview(locale: locale, at: Date()) ?? []) { point in
             LabeledContent {

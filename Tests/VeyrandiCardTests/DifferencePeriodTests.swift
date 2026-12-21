@@ -81,7 +81,7 @@ struct DifferencePeriodTests {
     @MainActor
     func lineBreaks() throws {
         _ = VeyrandiTypography.font(.summary)
-        let sentence = CTFontCreateWithName("Geist-SemiBold" as CFString, 22, nil)
+        let sentence = CTFontCreateWithName("Allo-SemiBold" as CFString, 22, nil)
         let caption = CTFontCreateUIFontForLanguage(.system, 15, nil) ?? sentence
         for locale in [Fixture.english, Fixture.russian] {
             let phases: [DifferenceSummary.Phase] = [.failed, try noRecords(), .loaded(try Fixture.referenceTotals())]

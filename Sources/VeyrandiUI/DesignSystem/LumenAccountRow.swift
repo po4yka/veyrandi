@@ -36,13 +36,13 @@
 
         private var identity: some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name).font(.body.weight(.medium)).foregroundStyle(.primary)
+                Text(verbatim: name).font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
                     .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 4) { captions(separated: true) }
                     VStack(alignment: .leading, spacing: 2) { captions(separated: false) }
                 }
-                .font(.caption)
+                .font(Font.allo(.footnote))
                 .foregroundStyle(Lumen.secondaryInk)
             }
         }

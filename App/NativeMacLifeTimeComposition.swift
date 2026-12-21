@@ -97,7 +97,7 @@ private struct MacLifeRange: View {
                     }
                 }
                 Text("The range describes a population. Individual lifetimes vary.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(Font.allo(.footnote)).foregroundStyle(.secondary)
             }
         }
     }
@@ -259,7 +259,7 @@ private struct MacLifeTableForm: View {
             if let url = URL(string: table.terms.termsURL), url.scheme == "https" {
                 Link(table.terms.terms, destination: url)
             }
-        }.font(.footnote)
+        }.font(Font.allo(.footnote))
     }
 
     private func follow() {

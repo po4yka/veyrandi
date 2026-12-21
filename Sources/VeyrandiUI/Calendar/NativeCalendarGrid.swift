@@ -65,15 +65,15 @@
                                 NativeFinancialDay.display(day.date) ?? now,
                                 format: .dateTime.weekday(.abbreviated).day().month(.abbreviated)
                             )
-                            .font(.subheadline.weight(isSelected || isToday ? .medium : .regular))
+                            .font(Font.allo(.subheadline, weight: isSelected || isToday ? .medium : .regular))
                             Spacer(minLength: 0)
                             if isSelected { Image(systemName: "checkmark") }
                         }
-                        if isToday { Text.shell("Today").font(.footnote).foregroundStyle(.tint) }
+                        if isToday { Text.shell("Today").font(Font.allo(.footnote)).foregroundStyle(.tint) }
                         if !hidden, money != nil {
-                            Text(verbatim: amountText).font(.footnote.monospacedDigit()).fittedFigure()
+                            Text(verbatim: amountText).font(Font.allo(.footnote).monospacedDigit()).fittedFigure()
                         } else if !day.eventIDs.isEmpty {
-                            Text.shell("\(day.eventIDs.count) records").font(.footnote)
+                            Text.shell("\(day.eventIDs.count) records").font(Font.allo(.footnote))
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -85,7 +85,7 @@
                     ) { _ in
                         ViewThatFits(in: .horizontal) {
                             if !hidden, money != nil {
-                                Text(verbatim: amountText).font(.caption.monospacedDigit()).fixedSize()
+                                Text(verbatim: amountText).font(Font.allo(.footnote).monospacedDigit()).fixedSize()
                             }
                             Circle().fill(Color.primary).frame(width: 5, height: 5)
                                 .opacity(day.eventIDs.isEmpty ? 0 : 1)

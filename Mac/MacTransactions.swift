@@ -294,7 +294,7 @@ extension MacTransactions {
             ) {
                 sort = [KeyPathComparator(\MacTransaction.date, order: newest ? .forward : .reverse)]
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
             .controlSize(.small)
             .frame(height: 28)
             .padding(.leading, recordHeaderWidth)

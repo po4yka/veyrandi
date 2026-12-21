@@ -205,7 +205,7 @@
                     .opacity(closed ? 0 : 1)
                     .animation(nil, value: closed)
             }
-            .font(.body.weight(.medium))
+            .font(Font.allo(.body, weight: .medium))
         }
     }
 #endif

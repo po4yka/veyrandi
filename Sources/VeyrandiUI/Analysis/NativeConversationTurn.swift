@@ -63,7 +63,7 @@
                     }
                     if record.mayStillCharge {
                         Text.shell("The provider may still charge for work already done.")
-                            .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge")
+                            .font(Font.allo(.footnote)).accessibilityIdentifier("native.analysis.mayCharge")
                     }
                     if record.chargeUnknown, record.prepared.model.provider == .openRouter {
                         Text.shell(
@@ -72,7 +72,7 @@
                             usage.
                             """
                         )
-                        .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge.approximate")
+                        .font(Font.allo(.footnote)).accessibilityIdentifier("native.analysis.mayCharge.approximate")
                     }
                 }
             }
@@ -96,7 +96,7 @@
                             ? "This answer used an earlier scope."
                             : "Records changed after this answer. It keeps its original values."
                     )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
                     if let askAgain {
                         Button(action: askAgain) { Text.shell("Ask again") }

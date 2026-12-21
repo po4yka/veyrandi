@@ -22,7 +22,7 @@
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: wait.name)
-                                    status(wait).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                    status(wait).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
                                 amount(wait.price)
@@ -35,7 +35,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text.shell("Purchase decisions")
                             if pending > 0 {
-                                Text.shell("Wallet payments to review: \(pending)").font(.caption)
+                                Text.shell("Wallet payments to review: \(pending)").font(Font.allo(.footnote))
                             }
                         }
                     }

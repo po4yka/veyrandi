@@ -24,7 +24,7 @@ struct MacPlacesMap: View {
                 if showing {
                     Button("Fit all places") { reset() }
                 } else {
-                    Text("Apple Maps receives the map area.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Apple Maps receives the map area.").font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 }
             }
             if showing {

@@ -88,7 +88,7 @@
             .accessibilityIdentifier("native.plan.status.complete")
             if let check, !check.canComplete {
                 Text.shell("Completion needs each required cost done and each required stage paid or waived.")
-                    .font(.footnote)
+                    .font(Font.allo(.footnote))
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.status.blocked")
             }

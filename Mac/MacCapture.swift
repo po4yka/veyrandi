@@ -104,8 +104,8 @@ struct MacCapture: View {
             } else if let image {
                 MacReceiptCrop(image: image, crop: $crop)
             } else if file == nil {
-                Text("Type or paste transactions").font(.body.weight(.medium))
-                TextEditor(text: $text).font(.body).accessibilityIdentifier("captureText")
+                Text("Type or paste transactions").font(Font.allo(.body, weight: .medium))
+                TextEditor(text: $text).font(Font.allo(.body)).accessibilityIdentifier("captureText")
                     .border(.separator)
                 if text.count > NativeCaptureInput.textLimit { Text("Use up to 600 characters.") }
             } else {

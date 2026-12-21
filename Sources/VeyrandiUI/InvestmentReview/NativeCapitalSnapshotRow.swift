@@ -35,9 +35,9 @@
                     }
                 }
                 origin
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 if stale {
-                    Text.shell("Later records changed this figure.").font(.footnote)
+                    Text.shell("Later records changed this figure.").font(Font.allo(.footnote))
                 }
             }
             .accessibilityElement(children: .combine)

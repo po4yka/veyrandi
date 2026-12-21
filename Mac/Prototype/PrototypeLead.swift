@@ -36,7 +36,7 @@
         @ViewBuilder private var summary: some View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(PrototypeWords.period(to: PrototypePeriod.today))
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 if let main = totals.first {
                     Text(
                         PrototypeFigures.styled(
@@ -59,9 +59,9 @@
 
         private func part(_ label: String, _ amount: Decimal, _ currency: String, color: Color) -> some View {
             VStack(alignment: .leading, spacing: 0) {
-                Text(label).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(label).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 Text(PrototypeFigures.plain(amount, currency, signed: false, hidden: hidden))
-                    .font(.subheadline.weight(.medium)).monospacedDigit()
+                    .font(Font.allo(.subheadline, weight: .medium)).monospacedDigit()
                     .foregroundStyle(hidden ? Color.primary : color)
             }
         }
@@ -107,7 +107,7 @@
                         Text(readout).monospacedDigit().contentTransition(.identity).padding(.vertical, 4)
                     }
                 }
-                .font(.footnote)
+                .font(Font.allo(.footnote))
                 .foregroundStyle(Lumen.secondaryInk)
                 chart.frame(height: 100).padding(.top, 4)
             }
@@ -177,7 +177,7 @@
                 AxisValueLabel(anchor: .top) {
                     if let day = value.as(Int.self) {
                         Text(verbatim: "\(day)")
-                            .font(.footnote.weight(day == PrototypePeriod.today ? .medium : .regular))
+                            .font(Font.allo(.footnote, weight: day == PrototypePeriod.today ? .medium : .regular))
                             .foregroundStyle(day == PrototypePeriod.today ? PrototypeLook.tint : Lumen.secondaryInk)
                             .padding(.top, 8)
                     }
@@ -195,7 +195,7 @@
                                 .currency(code: PrototypeLook.bookCurrency).precision(.fractionLength(0))
                                     .locale(PrototypeLook.locale))
                         )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }

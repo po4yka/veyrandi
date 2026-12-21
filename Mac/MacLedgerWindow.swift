@@ -225,7 +225,7 @@ extension MacLedgerWindow {
             if covered {
                 VStack(spacing: 16) {
                     Label("Veyrandi", systemImage: "eye.slash")
-                        .font(.title)
+                        .font(Font.allo(.body, weight: .medium))
                     if active && hidden {
                         Button("Show book") {
                             Task {

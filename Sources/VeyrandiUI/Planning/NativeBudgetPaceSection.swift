@@ -222,7 +222,7 @@
                         verbatim: Localizer(locale: locale)(
                             "Total \(total)")
                     )
-                    .font(.caption).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityElement(children: .ignore)

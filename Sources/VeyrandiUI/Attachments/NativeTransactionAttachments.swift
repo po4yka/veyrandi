@@ -222,7 +222,7 @@
                         verbatim: ByteCountFormatter.string(
                             fromByteCount: Int64(item.attachment.descriptor.byteCount), countStyle: .file)
                     )
-                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .task(id: item.id) {

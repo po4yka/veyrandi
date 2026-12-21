@@ -54,7 +54,7 @@
         private func text(_ suggestion: NativeAskAISuggestion, say: Localizer) -> AttributedString {
             var text = AttributedString(NativeAskAISuggestionText.question(suggestion, hidden: hidden, say: say))
             for part in NativeAskAISuggestionText.emphasis(suggestion, hidden: hidden, say: say) {
-                if let range = text.range(of: part) { text[range].font = .body.weight(.semibold) }
+                if let range = text.range(of: part) { text[range].font = Font.allo(.body, weight: .medium) }
             }
             return text
         }

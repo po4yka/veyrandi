@@ -41,7 +41,8 @@
                                     HStack {
                                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
                                         Image(systemName: "chevron.forward")
-                                            .font(.caption).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
+                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                                            .accessibilityHidden(
                                                 true)
                                     }
                                     .frame(minHeight: 44).contentShape(Rectangle())
@@ -113,7 +114,7 @@
                     }
                 }
             }
-            .font(.body)
+            .font(Font.allo(.body))
             .accessibilityElement(children: .combine)
         }
 
@@ -121,11 +122,11 @@
             VStack(alignment: .leading) {
                 if showsName { Text(verbatim: rowName) } else { Text.shell("Balance") }
                 if !hidden, showsName {
-                    Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
+                    Text(verbatim: unit.currency.code).font(Font.allo(.footnote)).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }
                 if account?.inclusion.inTotals == false {
-                    Text.shell("Not in totals").font(.caption).foregroundStyle(
+                    Text.shell("Not in totals").font(Font.allo(.footnote)).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }
             }

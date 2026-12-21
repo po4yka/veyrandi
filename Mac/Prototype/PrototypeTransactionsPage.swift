@@ -99,14 +99,15 @@
                 .width(min: 180, ideal: 320)
                 if showsAccount {
                     TableColumn(PrototypeWords.account, value: \.account) { record in
-                        Text(record.account).font(.subheadline).modifier(PrototypeSecondaryInk()).lineLimit(1)
+                        Text(record.account).font(Font.allo(.subheadline)).modifier(PrototypeSecondaryInk()).lineLimit(
+                            1)
                     }
                     .width(min: 90, ideal: 150, max: 220)
                 }
                 if showsDate {
                     TableColumn(PrototypeWords.date, value: \.day) { record in
                         Text(record.day.formatted(.dateTime.month(.abbreviated).day()))
-                            .font(.subheadline).modifier(PrototypeSecondaryInk())
+                            .font(Font.allo(.subheadline)).modifier(PrototypeSecondaryInk())
                     }
                     .width(70)
                 }

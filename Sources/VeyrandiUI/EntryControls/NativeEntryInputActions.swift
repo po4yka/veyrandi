@@ -20,7 +20,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 if saveUnavailable, let reason {
                     Text.shell(reason)
-                        .font(.footnote)
+                        .font(Font.allo(.footnote))
                         .foregroundStyle(Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("native.entry.saveReason")
@@ -44,7 +44,7 @@
                 }
                 Button(action: save) {
                     Text.shell(retrying ? "Retry" : (editing ? "Save changes" : "Save"))
-                        .font(.headline.weight(.bold))
+                        .font(Font.allo(.body, weight: .medium))
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }

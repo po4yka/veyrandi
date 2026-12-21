@@ -92,7 +92,8 @@
                 }
             } footer: {
                 if let url = source.attributionURL {
-                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(.footnote)
+                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(
+                        Font.allo(.footnote))
                 }
             }
         }
@@ -241,7 +242,7 @@
                     VStack(alignment: .leading, spacing: 4) {
                         NativeIncomeFactText(fact: item.fact, table: item.table)
                         Text(verbatim: "\(item.table.source.localizedPublisher), \(item.table.year)")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         Button {
                             Task { await session.retain(item.fact, from: item.table) }
                         } label: {

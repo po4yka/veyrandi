@@ -53,7 +53,7 @@
             if entry.categoryNeedsReview {
                 VStack(alignment: .leading, spacing: 8) {
                     conflictMessage
-                        .font(.body.weight(.medium))
+                        .font(Font.allo(.body, weight: .medium))
                         .padding(.leading, 12)
                         .overlay(alignment: .leading) {
                             Capsule().fill(Lumen.warning).frame(width: 3)
@@ -65,7 +65,7 @@
                         HStack(spacing: 8) { repairActions }.fixedSize(horizontal: true, vertical: false)
                         VStack(alignment: .leading, spacing: 4) { repairActions }
                     }
-                    .font(.subheadline)
+                    .font(Font.allo(.subheadline))
                     .buttonStyle(.actionCapsule)
                 }
                 .lumenRowID("native.entry.category.conflict")
@@ -91,7 +91,7 @@
                     Text.shell(
                         "The original category is archived. Keep it for this record or choose an active category."
                     )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.entry.category.archived")
                 }
             }
