@@ -15,10 +15,10 @@
             let descriptor = model(days).makeChartDescriptor()
             let dates = try #require(descriptor.xAxis as? AXCategoricalDataAxisDescriptor)
             #expect(dates.categoryOrder == ["September 1, 2026", "September 2, 2026", "September 3, 2026"])
-            #expect(descriptor.series.map(\.name) == ["Expense", "Income"])
+            #expect(descriptor.series.map(\.name) == ["Spent", "Income"])
             #expect(descriptor.series.allSatisfy { !$0.isContinuous && $0.dataPoints.count == 3 })
             #expect(descriptor.series.flatMap(\.dataPoints).allSatisfy { $0.yValue?.__number == 0 })
-            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, 0.00 euros")
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Spent, 0.00 euros")
             #expect(descriptor.yAxis?.range == 0...1)
             #expect(descriptor.yAxis?.valueDescriptionProvider(0) == "0.00 euros")
             #expect(descriptor.summary?.contains("EUR") == true)
@@ -34,8 +34,8 @@
             let descriptor = model(days).makeChartDescriptor()
             #expect(descriptor.series[0].dataPoints.map { $0.yValue?.__number } == [752.5, -12.34, 0.01])
             #expect(descriptor.series[1].dataPoints.map { $0.yValue?.__number } == [3410, 0, 0])
-            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, 752.50 euros")
-            #expect(descriptor.series[0].dataPoints[1].label == "September 2, 2026, Expense, −12.34 euros")
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Spent, 752.50 euros")
+            #expect(descriptor.series[0].dataPoints[1].label == "September 2, 2026, Spent, −12.34 euros")
             #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, 3,410.00 euros")
             #expect(descriptor.yAxis?.range == -12.34...3410)
             #expect(descriptor.yAxis?.valueDescriptionProvider(750) == "EUR")
@@ -72,7 +72,7 @@
             let money = try Money("12.34", currency: currency)
             let expected = OverviewPresentation.spoken(money, estimated: true, locale: russianLocale)
             #expect(descriptor.title == "Расходы по дням")
-            #expect(descriptor.series[0].dataPoints[0].label == "1 сентября 2026 г., Расход, " + expected)
+            #expect(descriptor.series[0].dataPoints[0].label == "1 сентября 2026 г., Потрачено, " + expected)
             #expect(descriptor.yAxis?.valueDescriptionProvider(12.34) == expected)
             #expect(descriptor.yAxis?.title.contains(currency.code) == true)
         }
@@ -83,7 +83,7 @@
             let descriptor = model(days).makeChartDescriptor()
             let expense = OverviewPresentation.spoken(
                 try Money("7.12", currency: .eur), estimated: true, locale: englishLocale)
-            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, " + expense)
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Spent, " + expense)
             #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, 45.00 euros")
         }
 
@@ -97,7 +97,7 @@
             let descriptor = model([converted]).makeChartDescriptor()
             let income = OverviewPresentation.spoken(
                 try Money("45", currency: .eur), estimated: true, locale: englishLocale)
-            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Expense, 7.12 euros")
+            #expect(descriptor.series[0].dataPoints[0].label == "September 1, 2026, Spent, 7.12 euros")
             #expect(descriptor.series[1].dataPoints[0].label == "September 1, 2026, Income, " + income)
         }
 
@@ -121,7 +121,7 @@
             let replacement = model(try [day(2, spending: "12")])
             replacement.updateChartDescriptor(original)
             #expect(original.series[0].dataPoints.count == 1)
-            #expect(original.series[0].dataPoints[0].label == "September 2, 2026, Expense, 12.00 euros")
+            #expect(original.series[0].dataPoints[0].label == "September 2, 2026, Spent, 12.00 euros")
             #expect(original.yAxis?.valueDescriptionProvider(752.5) == "EUR")
             let hidden = model(try [day(1, spending: "752.50")], hidden: true)
             hidden.updateChartDescriptor(original)
@@ -131,7 +131,7 @@
             #expect(original.summary == "Amounts are hidden")
             #expect(hidden.summary == "Amounts are hidden")
             replacement.updateChartDescriptor(original)
-            #expect(original.series[0].dataPoints[0].label == "September 2, 2026, Expense, 12.00 euros")
+            #expect(original.series[0].dataPoints[0].label == "September 2, 2026, Spent, 12.00 euros")
             #expect(original.yAxis?.valueDescriptionProvider(12) == "12.00 euros")
         }
 
@@ -141,8 +141,8 @@
             let imported: Set = [days[0].date]
             let english = model(days, imported: imported).makeChartDescriptor()
             #expect(
-                english.series[0].dataPoints[0].label == "September 1, 2026, Expense, 40.00 euros, imported history")
-            #expect(english.series[0].dataPoints[1].label == "September 2, 2026, Expense, 12.00 euros")
+                english.series[0].dataPoints[0].label == "September 1, 2026, Spent, 40.00 euros, imported history")
+            #expect(english.series[0].dataPoints[1].label == "September 2, 2026, Spent, 12.00 euros")
             let russian = model(days, locale: russianLocale, imported: imported).makeChartDescriptor()
             #expect(russian.series[0].dataPoints[0].label?.hasSuffix(", импортированная история") == true)
             #expect(model(days, hidden: true, imported: imported).makeChartDescriptor().series.isEmpty)
