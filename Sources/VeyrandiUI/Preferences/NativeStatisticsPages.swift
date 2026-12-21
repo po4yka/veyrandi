@@ -59,7 +59,7 @@
                 if let pending {
                     Text.shell(
                         """
-                        Once a day, Veyrandi asks \(pending.source.host) for its published income table. The office \
+                        Once a day, Veyrandi asks \(pending.source.host) for its published income table. The source \
                         sees your IP address, the app and system version and the time. Your income and records are \
                         not sent.
                         """)
@@ -122,7 +122,7 @@
                 .accessibilityIdentifier("native.statistics.\(source.rawValue).year")
             }
             if session.readFailures.contains(source) {
-                Text.shell("The office could not be reached. The last table stays in use.")
+                Text.shell("The source could not be reached. The last table stays in use.")
                     .accessibilityIdentifier("native.statistics.\(source.rawValue).failure")
             }
             Button {

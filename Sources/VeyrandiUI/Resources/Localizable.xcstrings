@@ -41171,19 +41171,19 @@
         }
       }
     },
-    "Once a day, Veyrandi asks %@ for its published income table. The office sees your IP address, the app and system version and the time. Your income and records are not sent." : {
+    "Once a day, Veyrandi asks %@ for its published income table. The source sees your IP address, the app and system version and the time. Your income and records are not sent." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once a day, Veyrandi asks %@ for its published income table. The office sees your IP address, the app and system version and the time. Your income and records are not sent."
+            "value" : "Once a day, Veyrandi asks %@ for its published income table. The source sees your IP address, the app and system version and the time. Your income and records are not sent."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раз в день Veyrandi запрашивает у %@ опубликованную таблицу доходов. Служба видит ваш IP-адрес, версию приложения и системы и время. Ваш доход и операции не отправляются."
+            "value" : "Раз в день Veyrandi запрашивает у %@ опубликованную таблицу доходов. Источник видит ваш IP-адрес, версию приложения и системы и время. Ваш доход и операции не отправляются."
           }
         }
       }
@@ -59386,19 +59386,19 @@
         }
       }
     },
-    "The office could not be reached. The last table stays in use." : {
+    "The source could not be reached. The last table stays in use." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The office could not be reached. The last table stays in use."
+            "value" : "The source could not be reached. The last table stays in use."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось связаться со службой статистики. Используется последняя таблица."
+            "value" : "Не удалось связаться с источником. Используется последняя таблица."
           }
         }
       }
