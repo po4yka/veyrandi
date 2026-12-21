@@ -30,9 +30,15 @@ completed model request. [Quickstart](https://developers.openai.com/siwc/quickst
 The published plan-use path covers open-source and locally hosted applications.
 Commercial identity sign-in is a limited trial for selected partners; paid or
 remotely hosted plan-use applications must request access. The implementation
-article also describes selected private applications. These descriptions are
-access boundaries, not approval for Veyrandi's eventual distribution or
-business model. [Plan-use overview](https://developers.openai.com/siwc/token-sharing-open-source),
+article also describes selected private applications.
+
+**Owner decision (2026-12-21):** Veyrandi uses the published plan-use path in
+its App Store distribution. Its source code is public
+(<https://github.com/po4yka/veyrandi>, PolyForm Noncommercial License 1.0.0).
+The app runs locally: it has no server of its own, and each plan request goes
+from the device directly to OpenAI. The app is free and sells no AI access. If
+Veyrandi adds a paid feature for this route or a server between the device and
+OpenAI, request access before that release. [Plan-use overview](https://developers.openai.com/siwc/token-sharing-open-source),
 [client access](https://developers.openai.com/siwc/request-client-id),
 [implementation article](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt).
 
