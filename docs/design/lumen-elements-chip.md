@@ -4,7 +4,7 @@ Status: a dated design record. It is not a rule. Parts 1 to 7 are the history of
 
 ## State (2026-11-30)
 
-- **In the app:** the round bead with the open trail of light, the flat forms for Increase Contrast and Reduce Transparency, the mirror for a right-to-left layout, the cast on a chip change, the name at the sentence size, and the colon before an amount in English. [Part 8](#part-8-the-chip-in-the-app-2026-11-29) has each point.
+- **In the app:** the round bead in a neutral capsule (the open trail of light went on 2026-12-21, [section 4](spec/04-modular-dashboard.md#summary-sentence-card)), the flat forms for Increase Contrast and Reduce Transparency, the mirror for a right-to-left layout, the cast on a chip change, the name at the sentence size, and the colon before an amount in English. [Part 8](#part-8-the-chip-in-the-app-2026-11-29) has each point.
 - **Open, owner:** the owner rejected the glass bead of [7.2](#72-the-glass-bead) and has not yet said if the solid disc that replaced it agrees with the style of the app. The owner has not seen the chip on a device in motion.
 - **Open, not built:** the light that fills the capsule while the hero is held, the continue rule of an interrupted cast, and a response to the device tilt (the chip reads the `lumenLight` environment value, and nothing sets it).
 - **Removed from the code:** `SummaryChipTreatment` and its environment value, `lumenGemBoost`, the gem paint functions of `LumenGemPaint` (the file keeps only `lumenLight`), the typography styles `summaryChip` and `summaryCardChip`, and the lab files `LumenLabChip.swift`, `LumenLabChipSentence.swift`, `LumenLabChipGlass.swift`, and `LumenLabChipMotion.swift`. The parts below name them as they were.

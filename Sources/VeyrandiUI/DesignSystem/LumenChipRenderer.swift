@@ -50,13 +50,13 @@ struct ChipRenderer: TextRenderer {
             let union = runs.dropFirst().reduce(first.typographicBounds.rect) { $0.union($1.typographicBounds.rect) }
             let plan = LumenChipPlan(
                 glyph: glyph.typographicBounds.rect, runs: union, baseline: glyph.typographicBounds.origin.y,
-                light: light, unit: unit, open: paint.open)
+                light: light, unit: unit)
             let span = line.reduce(plan.length) { reach, run in
                 let box = run.typographicBounds.rect
                 let far = plan.direction > 0 ? box.maxX : box.minX
                 return max(reach, (far - plan.center.x) * plan.direction)
             }
-            paint.ground(plan, span: span, in: context)
+            paint.ground(plan, in: context)
             for run in line where run[ChipGlyphMark.self] == nil {
                 let chip = run[ChipMark.self] != nil
                 let after = (run.typographicBounds.rect.midX - plan.center.x) * plan.direction > 0

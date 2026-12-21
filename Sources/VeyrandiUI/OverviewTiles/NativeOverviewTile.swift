@@ -44,7 +44,7 @@
                     content.allowsHitTesting(false)
                 }
             }
-            .lumenCard(padding: 16, hue: hue)
+            .lumenCard(padding: 16)
             .lumenTileMotion(pressed: pressed, hue: hue)
         }
 

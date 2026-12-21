@@ -126,7 +126,7 @@
             let opening = LumenAgendaOpening(fold: fold, top: LumenAgendaFold.weekHeight)
             let increased = contrast == .increased
             let ink = increased ? 0.3 : (scheme == .light ? 0.10 : 0.20)
-            LumenVeilFill()
+            RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous).fill(Lumen.card)
                 .overlay { LumenVeilEdge() }
                 .overlay { opening.stroke(Color.primary.opacity(ink), lineWidth: increased ? 3 : 2) }
                 .overlay { opening.blendMode(.destinationOut) }

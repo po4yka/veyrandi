@@ -27,11 +27,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 if showsTitle {
-                    HStack(spacing: 10) {
-                        LumenBadge(symbol: "lightbulb")
-                        Text.shell("Insight").font(.title3.weight(.semibold))
-                    }
-                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                    Text.shell("Insight").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 }
                 if content?.value?.workInsight != nil {
                     workCard(state)

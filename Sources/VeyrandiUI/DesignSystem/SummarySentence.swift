@@ -98,7 +98,7 @@ private struct SummarySentenceText: View {
     var body: some View {
         if let chip = entry.chip {
             let paint = paint(chip)
-            let capsule = capsule(chip, open: paint.open)
+            let capsule = capsule(chip)
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
                     paragraph(capsule).textRenderer(
@@ -136,21 +136,21 @@ private struct SummarySentenceText: View {
         motion.calm = dimFlashing
         var night = environment
         night.colorScheme = .dark
-        let (body, neutral) =
+        let body =
             switch chip.style.tone {
-            case .category(let color): (color, false)
-            case .label: (Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), true)
+            case .category(let color): color
+            case .label: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle)
             }
         return LumenChipPaint(
             form: form, dark: colorScheme == .dark, body: body, lit: Color(body.resolve(in: night)),
-            neutral: neutral, pixel: 1 / displayScale, cast: motion)
+            pixel: 1 / displayScale, cast: motion)
     }
 
-    private func capsule(_ chip: SummaryChip, open: Bool) -> Text {
+    private func capsule(_ chip: SummaryChip) -> Text {
         let mark = ChipRenderer.mark(chip.style.glyph)
         let gap = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.gap * unit)
         let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
-        let edge = Text(verbatim: open ? "" : "\u{00A0}").kerning(LumenChipPlan.edge * unit)
+        let edge = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.edge * unit)
         return Text("\(mark)\(gap)\(name)\(edge)").tracking(0).customAttribute(ChipMark())
     }
 

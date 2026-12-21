@@ -14,56 +14,61 @@ paths:
 # surface-layers Specification
 
 ## Purpose
-This capability defines the three surface layers of a screen: the light behind the page, the translucent veil for content, and Liquid Glass for controls and floating elements. It states where each layer appears, the contrast that text keeps on it, and its behavior with the system accessibility settings.
+This capability defines the surface layers of a screen on iPhone and iPad: the neutral page, the opaque card for content, and Liquid Glass for controls and floating elements. It also defines the light, which is in the hero zone of the Overview root only. It states where each layer appears, the contrast that text keeps on it, and its behavior with the system accessibility settings.
 
 ## Requirements
 
-### Requirement: Veil content surface
+### Requirement: Opaque content surface
 
-On a root screen, a content card and a list section SHALL use the veil: a translucent surface through which the aurora behind the page is visible. A veil SHALL have no shadow. A veil SHALL NOT contain a second veil.
+A content card and a list section SHALL have the opaque card color, with the edge line of the design system. The surface SHALL NOT show the light through it, SHALL NOT have a color wash of its subject, SHALL have no shadow, and SHALL NOT contain a second card surface.
 
-#### Scenario: Aurora shows through a card
+#### Scenario: Card below the hero light
 
-- **WHEN** an Overview card is above the aurora in light or dark appearance
-- **THEN** the color of the aurora behind the card changes the color of the card surface
+- **WHEN** an Overview card is at a place where the hero light is behind the page, in light or dark appearance
+- **THEN** the card surface is the card color, and the light does not change it
 
 #### Scenario: Root list section
 
 - **WHEN** the Transactions, Planning, Capital, or Analytics root shows a list section
-- **THEN** the section surface is the veil and not an opaque system row background
+- **THEN** the section surface is the opaque card color with the edge line
+
+#### Scenario: Tile of a subject with a color
+
+- **WHEN** an Overview tile shows a category, the net worth, or the liabilities
+- **THEN** the tile surface is the card color with no wash of the color of the subject
 
 #### Scenario: No shadow
 
-- **WHEN** a veil is shown in light appearance
+- **WHEN** a card is shown in light appearance
 - **THEN** no shadow is drawn around it
 
-### Requirement: Text contrast on the veil
+### Requirement: Text contrast on the card
 
-Text on a veil SHALL keep a contrast of 4.5 to 1 or more against the veil over each mix of the aurora colors at their full limits, in light and dark appearance. This floor SHALL apply to the secondary ink, the palette tint, and the status text colors.
+Text on a card SHALL keep a contrast of 4.5 to 1 or more against the opaque card color, in light and dark appearance. This floor SHALL apply to the secondary ink, the palette tint, and the status text colors.
 
-#### Scenario: Each mood and appearance
+#### Scenario: Each appearance
 
-- **WHEN** the contrast of each of these text colors is calculated on the veil over each mix of the surplus, deficit, and neutral moods, in light and dark appearance
+- **WHEN** the contrast of each of these text colors is calculated on the card color in light and dark appearance
 - **THEN** the lowest value is 4.5 to 1 or more
 
 #### Scenario: A value below the floor
 
-- **WHEN** a veil opacity, an aurora limit, or a text color is changed so that one pair is below 4.5 to 1
+- **WHEN** the card color or a text color is changed so that one pair is below 4.5 to 1
 - **THEN** the contrast check fails and names the pair
 
-### Requirement: Opaque veil with accessibility settings
+### Requirement: Card with accessibility settings
 
-With Reduce Transparency or Increase Contrast, a veil SHALL be the opaque card color, so that the aurora does not show through it.
+With Reduce Transparency, a card SHALL be the same opaque card color. With Increase Contrast, a card SHALL be the opaque card color of Increase Contrast, with its plain edge.
 
 #### Scenario: Reduce Transparency
 
-- **WHEN** Reduce Transparency is on and a card is above the aurora
-- **THEN** the card surface is the opaque card color in each place
+- **WHEN** Reduce Transparency is on
+- **THEN** each card surface is the opaque card color
 
 #### Scenario: Increase Contrast
 
-- **WHEN** Increase Contrast is on and a card is above the aurora
-- **THEN** the card surface is the opaque card color of Increase Contrast, with its plain edge
+- **WHEN** Increase Contrast is on
+- **THEN** each card surface is the opaque card color of Increase Contrast, with its plain edge
 
 ### Requirement: Liquid Glass on floating elements
 
@@ -110,34 +115,39 @@ A card, a list row, a chart, and an amount SHALL NOT use Liquid Glass. View code
 - **WHEN** the lint check runs on the current view code after this change
 - **THEN** it reports no surface finding
 
-### Requirement: Light and veil on a pushed page
+### Requirement: Neutral page outside the Overview hero
 
-A pushed page SHALL show the neutral light behind its content, and its cards, form sections, and list sections SHALL use the veil. The Settings cover SHALL follow the same rule as a pushed page. A pushed page SHALL NOT show the mood of the month.
+Each root other than the Overview root, each pushed page, and the Settings cover SHALL show the neutral page color with no light. Their cards, form sections, and list sections SHALL have the opaque card color. The state of a root, such as a budget that is over or a negative net worth, SHALL show in its figure and its chart and SHALL NOT change the page.
+
+#### Scenario: Another root
+
+- **WHEN** the person opens the Transactions, Planning, Capital, or Analytics root
+- **THEN** the page is the neutral page color with no light, in light and dark appearance
+
+#### Scenario: Budget over its limit
+
+- **WHEN** the Planning root shows a budget that is over its limit
+- **THEN** the page is the same neutral page as with a budget in its limit
 
 #### Scenario: Detail page
 
 - **WHEN** the person opens a transaction, an account, a budget, or a goal from a root
-- **THEN** the page shows the neutral light, and each section surface is the veil
-
-#### Scenario: Form on a pushed page
-
-- **WHEN** a pushed page shows a form or a list
-- **THEN** each section has the same veil as a list section of a root
+- **THEN** the page is the neutral page with no light, and each section surface is the opaque card color
 
 #### Scenario: Settings cover
 
 - **WHEN** the person opens Settings
-- **THEN** the cover shows the neutral light, and its sections use the veil
+- **THEN** the cover is the neutral page with no light
 
 ### Requirement: Sheet surfaces
 
-A sheet SHALL keep the system sheet background and SHALL show no light. In dark appearance, a translucent layer of the page color MAY cover the ground of a sheet where its text needs the contrast. Its form and list sections SHALL use the veil. A sheet SHALL have at most one Liquid Glass element: one primary action with the system glass button style, docked at the bottom. An edge bar in a sheet SHALL be that one action.
+A sheet SHALL keep the system sheet background and SHALL show no light. In dark appearance, a translucent layer of the page color MAY cover the ground of a sheet where its text needs the contrast. Its form and list sections SHALL have the card surface of the design system. A sheet SHALL have at most one Liquid Glass element: one primary action with the system glass button style, docked at the bottom. An edge bar in a sheet SHALL be that one action.
 
 #### Scenario: Sheet with a form
 
 - **WHEN** a sheet shows a form
 - **THEN** the sheet background is the system sheet background with no aurora
-- **AND** each form section surface is the veil
+- **AND** each form section surface is the card surface
 
 #### Scenario: One glass action
 
@@ -170,11 +180,11 @@ A custom Liquid Glass element with one line of content SHALL be a capsule. With 
 
 ### Requirement: Graphic contrast on the layers
 
-A graphic mark on the open page, on a card, or on a veil over the aurora SHALL keep a contrast of 3 to 1 or more, in light and dark appearance. The marks are the chart ink, the neutral chart color, each category color, the track, and the category tile mix. Text on the open page and on a card SHALL keep 4.5 to 1 or more, as text on a veil does. A mark that is below its floor SHALL get a new color; the floor SHALL NOT be lowered.
+A graphic mark on the open page, on a card, or on the open page over the hero light SHALL keep a contrast of 3 to 1 or more, in light and dark appearance. The marks are the chart ink, the neutral chart color, each category color, the track, and the category tile mix. Text on the open page and on a card SHALL keep 4.5 to 1 or more. A mark that is below its floor SHALL get a new color; the floor SHALL NOT be lowered.
 
 #### Scenario: Each mark and mood
 
-- **WHEN** the contrast of each graphic mark is calculated on the open page, on a card, and on the veil over each mix of the surplus, deficit, and neutral moods, in light and dark appearance
+- **WHEN** the contrast of each graphic mark is calculated on the open page, on a card, and on the open page over each mix of the surplus, deficit, and neutral moods, in light and dark appearance
 - **THEN** the lowest value is 3 to 1 or more
 
 #### Scenario: Text on the open page
@@ -184,7 +194,7 @@ A graphic mark on the open page, on a card, or on a veil over the aurora SHALL k
 
 #### Scenario: A mark below the floor
 
-- **WHEN** a category color, a veil opacity, or an aurora limit is changed so that one mark is below 3 to 1
+- **WHEN** a category color, the card color, or an aurora limit is changed so that one mark is below 3 to 1
 - **THEN** the contrast check fails and names the pair
 
 ### Requirement: Increase Contrast on the light
@@ -201,35 +211,34 @@ With Increase Contrast, text SHALL keep a contrast of 7 to 1 or more on each sur
 - **WHEN** the aurora strength for Increase Contrast is raised so that one text pair is below 7 to 1
 - **THEN** the contrast check fails and names the pair
 
-### Requirement: Charts on the veil
+### Requirement: Charts on the card
 
-A chart SHALL stay on its veil. A gap between chart marks SHALL be transparent and SHALL NOT be filled with a surface color. The category tile mix and the track contrast SHALL be calculated from the opaque card color.
+A chart SHALL stay on its card. A gap between chart marks SHALL be transparent and SHALL NOT be filled with a second surface color. The category tile mix and the track contrast SHALL be calculated from the opaque card color.
 
 #### Scenario: Split column
 
-- **WHEN** a column of Over time is split into category parts on a veil above the aurora
-- **THEN** the veil shows through each gap between the parts
+- **WHEN** a column of Over time is split into category parts on a card
+- **THEN** the card shows through each gap between the parts
 
 #### Scenario: Tile mix
 
-- **WHEN** a category tile color is calculated for a card on a veil
-- **THEN** the mix uses the opaque card color and not the translucent veil color
+- **WHEN** a category tile color is calculated for a card
+- **THEN** the mix uses the opaque card color
 
 ### Requirement: Surfaces in an iPad window
 
-An iPad window SHALL show one light that does not break between its columns. The navigation sidebar SHALL be system glass, and its rows SHALL have no veil. The list column and the detail pane SHALL put content on the veil. A popover SHALL stay a system popover.
+An iPad window SHALL show one neutral page behind its columns. The navigation sidebar SHALL be system glass, and its rows SHALL have no card surface. The list column and the detail pane SHALL put content on the card surface. A popover SHALL stay a system popover.
 
 #### Scenario: Two columns
 
 - **WHEN** an iPad window shows a list column and a detail pane
-- **THEN** one aurora continues behind both columns, and no column draws an aurora of its own
-- **AND** the content of both columns is on the veil
+- **THEN** the neutral page is behind both columns, and no column draws a light
 - **AND** the system glass of the split view behind the list column stays, also where it makes a soft edge at the column divider
 
 #### Scenario: Navigation sidebar
 
 - **WHEN** the navigation sidebar is shown
-- **THEN** its rows have no veil and the sidebar surface is the system glass
+- **THEN** its rows have no card surface and the sidebar surface is the system glass
 
 #### Scenario: Popover
 
@@ -238,49 +247,49 @@ An iPad window SHALL show one light that does not break between its columns. The
 
 ### Requirement: Layers in dark appearance
 
-Dark appearance SHALL have the same three layers as light appearance: the aurora behind the page, the veil for content, and Liquid Glass for controls and floating elements.
+Dark appearance SHALL have the same layers as light appearance: the neutral page, the opaque card for content, Liquid Glass for controls and floating elements, and the light in the hero zone of the Overview root only.
 
 #### Scenario: Root in dark appearance
 
-- **WHEN** a root is shown in dark appearance
-- **THEN** the aurora shows behind the page, and the cards and list sections use the veil
+- **WHEN** the Transactions root is shown in dark appearance
+- **THEN** the page is the dark page color with no aurora, and the list sections have the dark card color
 
 ### Requirement: Whole-screen states on the open page
 
-An empty state or an error that replaces the content of a whole screen SHALL sit on the open page with no veil. An empty state of one block SHALL stay inside the veil of that block.
+An empty state or an error that replaces the content of a whole screen SHALL sit on the open page with no card surface. An empty state of one block SHALL stay inside the card of that block.
 
 #### Scenario: Empty root
 
 - **WHEN** a root has no record to show and shows its empty state in place of the content
-- **THEN** the empty state is on the open page above the light, with no card surface
+- **THEN** the empty state is on the open page, with no card surface
 
 #### Scenario: Empty block
 
 - **WHEN** one card of a page has nothing to show and the other cards have content
-- **THEN** the empty message is inside the veil of that card
+- **THEN** the empty message is inside that card
 
 ### Requirement: Tilt response of the light optics
 
-While the light of the Overview root moves, a tilt of the device SHALL shift the page light by a small distance, SHALL lean the sheen of each card rim to the side of the tilt, and SHALL move one wide band of the color of the curtain across the front of each card. With no tilt a card SHALL have no band. The way the person holds the device SHALL become the neutral position in some seconds. The directions of a tilt SHALL be those of the interface in each orientation of it.
+While the light of the Overview root moves, a tilt of the device SHALL shift the light of the hero zone by a small distance. A card SHALL NOT change with a tilt. The way the person holds the device SHALL become the neutral position in some seconds. The directions of a tilt SHALL be those of the interface in each orientation of it.
 
 #### Scenario: Tilt to a side
 
 - **WHEN** the person tilts the device to a side while the Overview root is shown with the light optics
-- **THEN** the page light shifts by 16 points at most, and a band of light moves across each card
+- **THEN** the light of the hero zone shifts by 16 points at most, and no card changes
 
 #### Scenario: Device held still
 
 - **WHEN** the person holds the device still at an angle for some seconds
-- **THEN** the light returns to its place, and the cards show no band
+- **THEN** the light returns to its place
 
 #### Scenario: Landscape orientation
 
 - **WHEN** the interface is in a landscape orientation with the light optics, and the person tilts the device to the right side of the screen
-- **THEN** the page light and the band of each card move as they do for a tilt to the right side in the portrait orientation
+- **THEN** the light of the hero zone moves as it does for a tilt to the right side in the portrait orientation
 
 ### Requirement: Touch response of the light optics
 
-A press on a card of the Overview root with the light optics SHALL send one ring of light from the point of the press through the page light and the cards, which fades in about two seconds. The ring SHALL start when the finger has stayed on the card for about a tenth of a second with no move. A scroll that starts on a card SHALL NOT send a ring, and the press SHALL keep the action of the card. The response SHALL add no haptic.
+A press on a card of the Overview root with the light optics SHALL send one ring of light from the point of the press through the light of the hero zone, which fades in about two seconds. The ring SHALL NOT show in a card or below the hero zone. The ring SHALL start when the finger has stayed on the card for about a tenth of a second with no move. A scroll that starts on a card SHALL NOT send a ring, and the press SHALL keep the action of the card. The response SHALL add no haptic.
 
 #### Scenario: Press on a card
 
@@ -332,7 +341,7 @@ The values of the device motion sensor SHALL be used only to draw the light. The
 
 ### Requirement: Light optics on the Overview root
 
-In a compact width, the Overview root SHALL draw its page light as an aurora in the colors of the mood of the month: a soft glow that fills the sky, and bands with a clear lower edge and a fine ray texture, with no single streaks. In light appearance the page SHALL be a little darker than the page color, and the part of a band above its lower edge SHALL be brighter than white on a display with the range. In dark appearance the aurora SHALL be a tint only.
+In a compact width, the Overview root SHALL draw the light of its hero zone as an aurora in the colors of the mood of the month: a soft glow that fills the sky, and bands with a clear lower edge and a fine ray texture, with no single streaks. In light appearance the part of a band above its lower edge SHALL be brighter than white on a display with the range. In dark appearance the aurora SHALL be a tint only.
 
 #### Scenario: Light appearance with the range
 
@@ -354,32 +363,32 @@ In a compact width, the Overview root SHALL draw its page light as an aurora in 
 - **WHEN** the month changes from a surplus to a deficit
 - **THEN** the colors of the curtain change to the deficit colors in a cross-fade
 
-### Requirement: Optical veil on the Overview root
+### Requirement: Light in the hero zone of the Overview root only
 
-A card on the Overview root SHALL show the light as a slab of frosted glass: its edge SHALL bend the light that is behind the card, and its top edge SHALL take the light of the curtain, which fades with the depth in the card. The optical veil SHALL have no shadow, SHALL NOT be Liquid Glass, and SHALL NOT contain a second veil.
+The Overview root SHALL show the light behind its hero zone only: the light SHALL be at its full strength behind the lead of the page, SHALL fade to the neutral page below the lead, and SHALL NOT be visible in the lower part of the screen. While the person scrolls the lead away, the light SHALL fade out, and the scrolled page SHALL be the neutral page. No other screen SHALL show the light.
 
-#### Scenario: Card below the curtain
+#### Scenario: Top of the Overview root
 
-- **WHEN** a card on the Overview root is below the lower edge of the curtain
-- **THEN** the top of the card shows a tint in the color of the curtain that fades down the card
+- **WHEN** the Overview root is shown at the top of its scroll
+- **THEN** the light of the mood is behind the hero figure, and the page below the lead is the neutral page color
 
-#### Scenario: Card scrolls under the curtain
+#### Scenario: Scrolled Overview root
 
-- **WHEN** the person scrolls a card under the curtain
-- **THEN** the edge of the card shows the light behind it, moved by the bend of the edge
+- **WHEN** the person scrolls the Overview root until the lead is off the screen
+- **THEN** the page shows no light
 
-#### Scenario: No shadow
+#### Scenario: Back to the top
 
-- **WHEN** an optical veil is shown in light appearance
-- **THEN** no shadow is drawn around it
+- **WHEN** the person scrolls back to the top
+- **THEN** the light shows again behind the hero zone
 
-### Requirement: Text contrast on the optical veil
+### Requirement: Text contrast on the hero light
 
-Text on the Overview root SHALL keep a contrast of 4.5 to 1 or more on the page under the curtain and on the optical veil, for the secondary ink, the palette tint, and the status text colors, in each mood and in light and dark appearance. The limits of the light SHALL come from a calculation with those text colors. In light appearance the color that is brighter than white SHALL be lighter than the page behind it, also when a display shows it as white.
+Text on the open page of the Overview root SHALL keep a contrast of 4.5 to 1 or more over the light of the hero zone, for the secondary ink, the palette tint, and the status text colors, in each mood and in light and dark appearance. The limits of the light SHALL come from a calculation with those text colors. In light appearance the color that is brighter than white SHALL be lighter than the page behind it, also when a display shows it as white.
 
 #### Scenario: Each mood and appearance
 
-- **WHEN** the contrast of each text color is calculated on the page and on the optical veil with the light at its limit, for the surplus, deficit, and neutral moods, in light and dark appearance
+- **WHEN** the contrast of each text color is calculated on the page with the light at its limit, for the surplus, deficit, and neutral moods, in light and dark appearance
 - **THEN** the lowest value is 4.5 to 1 or more
 
 #### Scenario: Bright color against the page
@@ -389,7 +398,7 @@ Text on the Overview root SHALL keep a contrast of 4.5 to 1 or more on the page 
 
 ### Requirement: Light optics follow the settings of the light
 
-The curtain on the Overview root SHALL move only while the root is on screen, the scene is active, no sheet is above it, Reduce Motion is off, Low Power Mode is off, and the thermal state is below serious, and it SHALL continue from the same frame after a stop. With Reduce Transparency or Increase Contrast, the Overview root SHALL show the opaque card and the calm aurora that each other screen shows with that setting.
+The curtain on the Overview root SHALL move only while the root is on screen, the scene is active, no sheet is above it, Reduce Motion is off, Low Power Mode is off, and the thermal state is below serious, and it SHALL continue from the same frame after a stop. With Reduce Transparency or Increase Contrast, the Overview root SHALL show the calm aurora of that setting in its hero zone, in place of the curtain.
 
 #### Scenario: Reduce Motion
 
@@ -404,63 +413,53 @@ The curtain on the Overview root SHALL move only while the root is on screen, th
 #### Scenario: Reduce Transparency
 
 - **WHEN** Reduce Transparency is on and the Overview root is shown
-- **THEN** each card is the opaque card color, and the page shows the calm aurora of that setting
+- **THEN** the hero zone shows the calm aurora of that setting, with no curtain
 
 #### Scenario: Increase Contrast
 
 - **WHEN** Increase Contrast is on and the Overview root is shown
-- **THEN** each card is the opaque card of Increase Contrast with its plain edge
+- **THEN** each card is the opaque card of Increase Contrast with its plain edge, and the hero zone shows the aurora at the strength of that setting
 
 #### Scenario: Serious thermal state
 
 - **WHEN** the thermal state of the device is serious and the Overview root is shown
-- **THEN** the curtain and the light in each card are still, and they move again when the thermal state goes below serious
+- **THEN** the curtain is still, and it moves again when the thermal state goes below serious
 
 ### Requirement: Light optics stay in place during a scroll
 
-While the person scrolls the Overview root, the curtain SHALL stay in place on the screen, and the speed of the scroll SHALL NOT move it or change its form. A card SHALL change with its position under the curtain only.
+While the person scrolls the Overview root, the curtain SHALL stay in place on the screen, and the speed of the scroll SHALL NOT move it or change its form. The scroll SHALL change only the strength of the light, which goes to none while the lead scrolls away.
 
 #### Scenario: Scroll
 
 - **WHEN** the person scrolls the Overview root up and down
 - **THEN** the folds of the curtain do not move to a side, and they are where they are with no scroll
 
-#### Scenario: Card under the curtain
-
-- **WHEN** a card moves under the curtain during a scroll
-- **THEN** the light in the card follows the position of the card, with no change from the speed of the scroll
-
 ### Requirement: Light optics stay on the Overview root
 
-The light optics SHALL apply to the Overview root in a compact width only. A pushed page, each other root, a sheet, and the Overview root in a regular width SHALL keep the aurora and the veil that they have without the light optics.
+The light optics SHALL apply to the Overview root in a compact width only. The Overview root in a regular width SHALL show the calm aurora of the mood in its hero zone. A pushed page, each other root, and a sheet SHALL show no light.
 
 #### Scenario: Push from the Overview root
 
 - **WHEN** the person opens a detail page from the Overview root
-- **THEN** the detail page shows the neutral aurora and the veil, with no curtain and no optical veil
+- **THEN** the detail page is the neutral page, with no curtain and no aurora
 
 #### Scenario: Sheet from the Overview root
 
 - **WHEN** the person opens a sheet from the Overview root
-- **THEN** a card in the sheet has the sheet surface, with no optical veil
+- **THEN** a card in the sheet has the card surface of the sheet, and a hold on it sends no ring
 
 #### Scenario: Regular width
 
 - **WHEN** the Overview root is shown in a regular width, as on an iPad at its full size
-- **THEN** it shows the aurora of the mood and the veil, with no curtain and no optical veil
-
-#### Scenario: Another root
-
-- **WHEN** the person opens the Transactions root
-- **THEN** it shows the neutral aurora and the veil
+- **THEN** its hero zone shows the aurora of the mood, with no curtain
 
 ### Requirement: Page light stops in a hot device
 
-The loop of the page light SHALL stop on each screen while the thermal state of the device is serious or critical. The light SHALL stay visible and still in that state, and it SHALL continue from the same frame when the thermal state goes below serious.
+The loop of the light of the Overview root SHALL stop while the thermal state of the device is serious or critical. The light SHALL stay visible and still in that state, and it SHALL continue from the same frame when the thermal state goes below serious.
 
 #### Scenario: Serious thermal state
 
-- **WHEN** the thermal state of the device becomes serious while a screen with the page light is shown
+- **WHEN** the thermal state of the device becomes serious while the Overview root is shown
 - **THEN** the light stays visible and still, and no new frame is drawn for it
 
 #### Scenario: Device cools

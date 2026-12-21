@@ -177,11 +177,8 @@ struct AmountsHiddenEnvironmentTests {
         }
 
         @Test func chipContrastAndMotionRenderDistinctFrames() throws {
-            func chip(
-                _ form: LumenChipPaint.Form, neutral: Bool = false, cast: LumenChipCast = .rest
-            ) throws -> Data {
-                let paint = LumenChipPaint(
-                    form: form, dark: false, body: .blue, lit: .cyan, neutral: neutral, pixel: 1, cast: cast)
+            func chip(_ form: LumenChipPaint.Form, cast: LumenChipCast = .rest) throws -> Data {
+                let paint = LumenChipPaint(form: form, dark: false, body: .blue, lit: .cyan, pixel: 1, cast: cast)
                 let mark = Text(verbatim: "T").customAttribute(ChipGlyphMark())
                 let name = Text("\(mark) Transit").customAttribute(ChipMark())
                 let sentence = Text("Most spent on \(name).").font(.system(size: 20))
@@ -189,10 +186,9 @@ struct AmountsHiddenEnvironmentTests {
                 return try pixels(sentence, locale: english)
             }
             let lit = try chip(.lit)
-            let neutral = try chip(.lit, neutral: true)
             let flat = try chip(.flat)
             let outlined = try chip(.outlined)
-            #expect(Set([lit, neutral, flat, outlined]).count == 4)
+            #expect(Set([lit, flat, outlined]).count == 3)
             let arriving = try chip(.lit, cast: .init(role: .arriving, ease: 0.5))
             let leaving = try chip(.lit, cast: .init(role: .leaving, ease: 0.5))
             #expect(Set([lit, arriving, leaving]).count == 3)

@@ -11,26 +11,18 @@
 
     private struct LumenCardModifier: ViewModifier {
         var padding: CGFloat
-        var hue: Color?
         @Environment(\.lumenOpticsLight) private var optics
         @Environment(\.isPresented) private var isPresented
 
         func body(content: Content) -> some View {
-            let pane = optics.flatMap { $0.presented == isPresented ? $0 : nil }
             content
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .geometryGroup()
-                .background {
-                    if let pane {
-                        LumenOpticsSurface(light: pane)
-                    } else {
-                        LumenVeilFill(hue: hue)
-                    }
-                }
-                .overlay { LumenVeilEdge(lit: pane == nil) }
+                .background(Lumen.card, in: .rect(cornerRadius: Lumen.cardRadius, style: .continuous))
+                .overlay { LumenVeilEdge() }
                 .contentShape(.rect(cornerRadius: Lumen.cardRadius))
-                .modifier(LumenOpticsTouch(pane: pane))
+                .modifier(LumenOpticsTouch(pane: optics.flatMap { $0.presented == isPresented ? $0 : nil }))
         }
     }
 
@@ -140,8 +132,8 @@
             buttonStyle(.glassProminent)
         }
 
-        func lumenCard(padding: CGFloat = Lumen.cardPadding, hue: Color? = nil) -> some View {
-            modifier(LumenCardModifier(padding: padding, hue: hue))
+        func lumenCard(padding: CGFloat = Lumen.cardPadding) -> some View {
+            modifier(LumenCardModifier(padding: padding))
         }
 
         func lumenEntrance() -> some View {
@@ -166,13 +158,10 @@
 
     struct LumenCardHeader: View {
         let title: LocalizedStringKey
-        var symbol: String?
         var showsChevron = true
-        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             HStack(spacing: 10) {
-                if let symbol, !textSize.isAccessibilitySize { LumenBadge(symbol: symbol) }
                 Text(title, bundle: .module)
                     .font(.headline)
                     .foregroundStyle(.primary)
@@ -187,27 +176,6 @@
             }
             .frame(minHeight: 44)
             .contentShape(.rect)
-        }
-
-    }
-
-    struct LumenBadge: View {
-        let symbol: String
-        var hue: Color?
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.colorSchemeContrast) private var contrast
-        @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 30
-
-        var body: some View {
-            let tint = hue ?? Color(ShellTint.assetName(for: palette), bundle: .presentation)
-            Image(systemName: symbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(tint)
-                .frame(width: side, height: side)
-                .background(
-                    tint.opacity(contrast == .increased ? 0.26 : 0.16), in: .circle
-                )
-                .accessibilityHidden(true)
         }
     }
 #endif

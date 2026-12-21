@@ -12,51 +12,27 @@ struct LumenChipPaint {
     }
 
     enum Ground: Sendable {
-        case trail, neutral, flat
+        case neutral, flat
     }
 
     let form: Form
     let dark: Bool
     let body: Color
     let lit: Color
-    let neutral: Bool
     let pixel: CGFloat
     var cast = LumenChipCast.rest
 
-    var fill: Ground { form != .lit ? .flat : neutral ? .neutral : .trail }
-    var open: Bool { fill == .trail }
-    static let trail = (light: 0.71, dark: 0.44)
+    var fill: Ground { form == .lit ? .neutral : .flat }
     static let flat = (light: 0.2, dark: 0.14)
 
-    private var trailPeak: Double { dark ? Self.trail.dark : Self.trail.light }
     private var flatMix: Double { dark ? Self.flat.dark : Self.flat.light }
 
-    func ground(_ plan: LumenChipPlan, span: CGFloat, in context: GraphicsContext) {
+    func ground(_ plan: LumenChipPlan, in context: GraphicsContext) {
         let capsule = Path(roundedRect: plan.capsule, cornerRadius: plan.capsule.height / 2, style: .continuous)
-        switch fill {
-        case .flat: return flat(capsule, in: context)
-        case .neutral:
-            var faded = context
-            faded.opacity = cast.plain
-            return faded.fill(capsule, with: .style(.fill.tertiary))
-        case .trail: break
-        }
-        var clipped = context
-        clipped.clip(to: capsule)
-        if cast.role == .arriving { clipped.clip(to: Path(ellipseIn: plan.bead), options: .inverse) }
-        let front = cast.front(span: span)
-        let reach = cast.role == .arriving ? min(max(front / plan.length, 0.02), 1) : 1
-        let stops = (0...16).map { step -> Gradient.Stop in
-            let place = Double(step) / 16
-            let level = level(place, reach: reach, length: plan.length, front: front)
-            return .init(color: lit.opacity(trailPeak * level), location: place)
-        }
-        clipped.fill(
-            capsule,
-            with: .linearGradient(
-                Gradient(stops: stops), startPoint: CGPoint(x: plan.bead.midX, y: plan.capsule.midY),
-                endPoint: CGPoint(x: plan.trail, y: plan.capsule.midY)))
-        if cast.role == .arriving, !cast.calm { crest(plan, lit: lit, front: front, in: clipped) }
+        guard fill == .neutral else { return flat(capsule, in: context) }
+        var faded = context
+        faded.opacity = cast.plain
+        faded.fill(capsule, with: .style(.fill.tertiary))
     }
 
     private func flat(_ capsule: Path, in context: GraphicsContext) {
@@ -67,31 +43,6 @@ struct LumenChipPaint {
         var inner = faded
         inner.clip(to: capsule)
         inner.stroke(capsule, with: .color(body), lineWidth: 2)
-    }
-
-    private func level(_ place: Double, reach: Double, length: CGFloat, front: CGFloat) -> Double {
-        let inside = place / reach
-        let rest = inside < 0.5 ? 1 - 0.58 * inside / 0.5 : 0.42 * max(0, 1 - (inside - 0.5) / 0.5)
-        switch cast.role {
-        case .rest: return rest
-        case .arriving: return place <= reach ? rest * min(Double(front) / 24, 1) : 0
-        case .leaving:
-            let gate = Double((CGFloat(place) * length - front) / LumenChipCast.soft)
-            return rest * min(max(gate, 0), 1)
-        }
-    }
-
-    private func crest(_ plan: LumenChipPlan, lit: Color, front: CGFloat, in context: GraphicsContext) {
-        guard front < plan.length + 14 else { return }
-        let place = plan.bead.midX + plan.direction * front
-        let tone = lit.mix(with: .white, by: 0.55)
-        let band = CGRect(x: place - 9, y: plan.capsule.minY, width: 18, height: plan.capsule.height)
-        let clear = tone.opacity(0)
-        context.fill(
-            Path(band),
-            with: .linearGradient(
-                Gradient(colors: [clear, tone.opacity((dark ? 0.3 : 0.85) * (1 - cast.flow)), clear]),
-                startPoint: CGPoint(x: band.minX, y: band.midY), endPoint: CGPoint(x: band.maxX, y: band.midY)))
     }
 }
 

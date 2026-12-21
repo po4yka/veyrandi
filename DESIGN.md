@@ -45,13 +45,13 @@ extends life (2026-11-27).
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
 | Palette | Four muted palettes from one recipe: Slate (default), Sage, Stone, and Graphite; the tint keeps one hue in light and dark appearance and meets the text floor (2026-10-13) |
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks interactive controls, the current period of a trend line, and context covers; each color cue has a non-color cue (2026-10-05, 2026-10-13) |
-| Surfaces | Light, translucent, and uncluttered in the whole app: the light behind the page, a translucent veil for content, and Liquid Glass for controls and each element that floats; glass is not a content surface (2026-11-22, section 9) |
+| Surfaces | Light and uncluttered in the whole app: a neutral page, opaque cards and list sections for content, and Liquid Glass for controls and each element that floats; the light is in the hero zone of the Overview root only; glass is not a content surface (2026-11-22, 2026-12-21, section 9) |
 | Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06); system text uses Footnote, Subheadline, and Body in Regular or Medium, with label and secondary label colors (2026-11-15, section 2) |
 | Interface metrics | Spacing scale 4–32 pt with 20 and 28; 12 pt label gap, 28 pt section gap, 12/20 pt row padding, 24/28 pt icons, 44 pt buttons; custom views only (2026-11-15, section 9); a Lumen card keeps its own padding, gap, and radii (2026-11-22, section 9) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces, except the light of the Lumen foundation behind a screen and the Lumen marks that section 9 names (2026-11-16, 2026-11-22); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
+| Gradients | None in app surfaces, except the light of the Lumen foundation in the hero zone of the Overview root and the Lumen marks that section 9 names (2026-11-16, 2026-11-22, 2026-12-21); launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Add opens the amount at once; each other way of entry is in the same form; no "Saved" screen ([section 6](docs/design/spec/06-entry-editing-and-review.md), 2026-12-16) |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -87,7 +87,8 @@ The lead of a root screen holds the large title, the period control, the hero
 figure, the summary sentence where section 4 allows one, and the chart. It is the
 first block in the Customize order. The owner accepted restrained sticker accents
 on 2026-10-08; since 2026-11-29 the sticker is on the trip cover only, and the chip
-of a summary sentence is a round bead with a trail of light (sections 4 and 9).
+of a summary sentence is a round bead in a neutral capsule (sections 4 and 9; the
+trail of light went on 2026-12-21).
 Slate is the default palette since 2026-10-13. The daily Over time
 chart with income dots replaced the income marker proposal on 2026-10-11
 (section 5).
@@ -123,6 +124,22 @@ force until that part is built and accepted. The
 the direction, [section 9](docs/design/spec/09-visual-system.md#stage-boundary)
 owns the stages, and the
 [light optics research](docs/design/light-optics-research.md) holds the audit.
+
+**Owner decision (2026-12-21, light in the hero only):** the light is in the
+hero zone of the Overview root only. Each other root, each pushed page, and
+each list has the neutral page. A card and a list section have the opaque card
+color, with no light in them and no color wash. This decision replaces the
+light on each screen and the translucent veil of 2026-11-22, and the optical
+veil of 2026-11-28; the curtain of the light optics and its responses to a
+tilt and to a touch stay in the hero zone. The same decision removes three
+marks that add color with no meaning: the color gradient and the glow of the
+net worth history, the round symbol badge in the header of an Overview card
+and section, and the trail of light of a summary chip.
+[Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
+owns the rules. Where an older paragraph of this baseline or of a section
+names the light behind each screen or the veil, this decision is the current
+rule. The Mac app keeps its light and veil until a change for the Mac replaces
+them.
 
 **Owner decision (2026-12-14, Mac):** the Mac app has its own interface. It does
 not show the iPhone and iPad screens in a window: its windows, navigation, forms,

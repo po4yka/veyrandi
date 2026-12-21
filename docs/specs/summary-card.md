@@ -414,29 +414,29 @@ The Difference card SHALL render the meaning-changing Estimate caption run in se
 - **THEN** its existing label-colored hero remains unchanged
 - **AND** the caption keeps its existing secondary role and status wording
 
-### Requirement: Chip mark and light
+### Requirement: Chip mark
 
-A category chip SHALL show its glyph in the on-identity color on a round bead, a solid disc of the category color with a thin rim of light and no tilt, and a trail of light of the category that starts at the bead and is clear at the trailing end of the name. A chip of the Uncategorized category, an account, or a trip SHALL show a neutral bead in a closed capsule with the neutral fill. In a right-to-left layout the bead SHALL be at the right end and the light SHALL go to the left.
+A chip SHALL show its glyph in the on-identity color on a round bead with a thin rim of light and no tilt, in a closed capsule with the neutral fill. The bead SHALL be a solid disc of the category color for a category chip, and a neutral disc for a chip of the Uncategorized category, an account, or a trip. The bead SHALL be the only part of a chip with the category color: a chip SHALL have no trail of light. In a right-to-left layout the bead SHALL be at the right end.
 
 #### Scenario: Category chip
 
 - **WHEN** a summary sentence names the category Housing in light or dark appearance
 - **THEN** the chip shows the house glyph on a round bead of the Housing color
-- **AND** the light of the Housing color starts at the bead and is clear after the name
+- **AND** the capsule has the neutral fill and ends after the name
 
 #### Scenario: Punctuation after a category chip
 
 - **WHEN** a colon or a full stop follows a category chip
-- **THEN** the mark is flush to the last letter of the name, and the light ends after it
+- **THEN** the mark follows the capsule, and the capsule ends after the name
 
 #### Scenario: Right-to-left sentence
 
 - **WHEN** an Arabic sentence names a category
-- **THEN** the bead is at the right end of the chip and the light goes to the left, below the name
+- **THEN** the bead is at the right end of the chip, and the capsule goes to the left, below the name
 
 ### Requirement: Chip forms for accessibility settings
 
-With Increase Contrast or Reduce Transparency, each chip SHALL show no trail of light and no rim on the bead. The bead SHALL be a flat disc of the chip color of that mode, and the capsule SHALL be a closed opaque fill. The chip color SHALL be the category color for a category chip and the color of the Uncategorized category for a chip of the Uncategorized category, an account, or a trip. With Increase Contrast the capsule SHALL also have a line of 1 pt in the chip color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
+With Increase Contrast or Reduce Transparency, each chip SHALL show no rim on the bead. The bead SHALL be a flat disc of the chip color of that mode, and the capsule SHALL be a closed opaque fill. The chip color SHALL be the category color for a category chip and the color of the Uncategorized category for a chip of the Uncategorized category, an account, or a trip. With Increase Contrast the capsule SHALL also have a line of 1 pt in the chip color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
 
 #### Scenario: Increase Contrast
 
@@ -446,7 +446,7 @@ With Increase Contrast or Reduce Transparency, each chip SHALL show no trail of 
 #### Scenario: Reduce Transparency
 
 - **WHEN** Reduce Transparency is on and a sentence names Housing
-- **THEN** the chip shows a flat disc in a closed opaque capsule with no line and no trail of light
+- **THEN** the chip shows a flat disc in a closed opaque capsule with no line
 
 #### Scenario: Reduce Transparency with an account chip
 

@@ -20,7 +20,7 @@
                     }
                     .padding(.bottom, 12)
                     VStack(alignment: .leading, spacing: 10) {
-                        LumenCardHeader(title: "Accounts", symbol: "wallet.bifold")
+                        LumenCardHeader(title: "Accounts")
                         LumenMoneyText(money: money("13801.50"), size: .card)
                         LumenPlaceholder(width: 180)
                     }
