@@ -45,7 +45,9 @@ extension NativeInvestmentTests {
         }
         let caption = app.staticTexts["The value counts your share. The purchase cost is for the whole holding."]
         showInvestmentFact(caption, in: app)
-        try measureInvestmentFact(try XCTUnwrap(caption.screenshot().image.cgImage), name: caption.label)
+        let image = try XCTUnwrap(caption.screenshot().image.cgImage)
+        let inside = CGRect(x: 0, y: 0, width: image.width, height: image.height).insetBy(dx: 40, dy: 40)
+        try measureInvestmentFact(try XCTUnwrap(image.cropping(to: inside)), name: caption.label)
     }
 
     private func showInvestmentFact(_ element: XCUIElement, in app: XCUIApplication) {

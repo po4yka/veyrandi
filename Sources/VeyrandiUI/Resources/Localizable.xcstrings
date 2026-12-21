@@ -790,19 +790,19 @@
         }
       }
     },
-    "Decimal places in quantity" : {
+    "Decimal places" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decimal places in quantity"
+            "value" : "Decimal places"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знаков после запятой в количестве"
+            "value" : "Знаков после запятой"
           }
         }
       }
@@ -34428,23 +34428,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Связанный расход"
-          }
-        }
-      }
-    },
-    "Linked position account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linked position account"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Связанный счёт позиции"
           }
         }
       }

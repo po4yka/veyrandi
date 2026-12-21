@@ -37,7 +37,7 @@
                     Text(verbatim: asset.asset.definition.quantityPrecision.formatted(.number.locale(locale)))
                         .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Decimal places in quantity")
+                    Text.shell("Decimal places")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".precision")
                 LabeledContent {

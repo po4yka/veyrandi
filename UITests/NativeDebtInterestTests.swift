@@ -189,7 +189,7 @@ final class NativeDebtInterestTests: XCTestCase {
 
     private func assertValue(_ identifier: String, includes amount: String, in app: XCUIApplication) {
         let value = app.shellElement(identifier)
-        reveal(value, in: app)
+        lifeReveal(value, in: app)
         XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(amount))
     }
 

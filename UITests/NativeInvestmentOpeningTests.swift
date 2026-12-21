@@ -49,6 +49,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
 
     private func verifyOpeningCorrection(arguments: [String], inspectInput: Bool = false) async {
         let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
+        let share = inspectInput ? "100" : "50"
         let app = launchPreparedShell(
             inspectInput ? NativeTestBook.investmentCash : .investmentCash.holding("Correctable holding"), store: store,
             arguments)
@@ -66,7 +67,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         guard positionHoldingControl("native.investment.opening.quantity", in: app) else { return }
         XCTAssertEqual(quantity.value as? String, "10")
         guard positionHoldingControl("native.investment.opening.ownership", in: app) else { return }
-        XCTAssertEqual(app.textFields["native.investment.opening.ownership"].value as? String, "50")
+        XCTAssertEqual(app.textFields["native.investment.opening.ownership"].value as? String, share)
         guard positionHoldingControl("native.investment.opening.cost", in: app) else { return }
         XCTAssertEqual(app.textFields["native.investment.opening.cost"].value as? String, "100")
         await replace("12", field: "native.investment.opening.quantity", in: app, inspectInput: inspectInput)
@@ -93,7 +94,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         done.tap()
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
-        assertValue("native.investment.currentOwnership", includes: "50%", in: app)
+        assertValue("native.investment.currentOwnership", includes: share + "%", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.overview, in: app).tap(); assertCash(in: app)
         openHolding(in: app)
@@ -263,7 +264,6 @@ extension NativeInvestmentOpeningTests {
         guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
         setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", in: app)
-        await setHalfShare(in: app)
         let save = app.buttons["native.investment.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return false }

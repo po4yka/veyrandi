@@ -17,7 +17,7 @@
             LabeledContent {
                 Text(verbatim: linkedAccountName).foregroundStyle(Color.primary)
             } label: {
-                Text.shell("Linked position account")
+                Text.shell("Linked account")
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.linkedAccount")
             Toggle(

@@ -146,7 +146,7 @@
                         LabeledContent {
                             Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text.shell("Decimal places in quantity")
+                            Text.shell("Decimal places")
                         }
                     }
                     .accessibilityIdentifier("native.investment.precision")
