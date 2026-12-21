@@ -65,8 +65,8 @@
                         let touched = index(at: tap.location.x, in: reserve)
                         select(touched == selection ? nil : touched)
                     }
+                    .exclusively(before: scrub(reserve))
                 )
-                .simultaneousGesture(scrub(reserve))
                 .nativeScrubHaptic(selection)
                 if !textSize.isAccessibilitySize, pace.today != nil {
                     NativeBudgetReserveAxis(pace: pace, fraction: reserve.fraction)
@@ -132,7 +132,7 @@
         }
 
         private func scrub(_ reserve: LumenReserve) -> some Gesture {
-            LongPressGesture(minimumDuration: 0.25, maximumDistance: 22)
+            LongPressGesture(minimumDuration: 0.25)
                 .sequenced(before: DragGesture(minimumDistance: 0))
                 .updating($dragging) { value, active, _ in
                     if case .second(true, _) = value { active = true }

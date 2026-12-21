@@ -2507,12 +2507,17 @@ The Planning root SHALL give the state of its main budget to the light behind th
 - **THEN** the light of the Planning root is the deficit light
 
 ### Requirement: A person selects one day of the reserve
-The reserve SHALL let a person select one day from the first day to today: with a tap on the day, with a press and a drag, and with the adjustable action of assistive technology. For a selected day the main figure SHALL show the amount that remained, or the amount over the limit, after that day, with its date. One line SHALL show the spending of that day, and the part of the mark after the day SHALL be dim.
+The reserve SHALL let a person select one day from the first day to today: with a tap on the day, with a press and a drag, and with the adjustable action of assistive technology. For a selected day the main figure SHALL show the amount that remained, or the amount over the limit, after that day, with its date. One line SHALL show the spending of that day, and the part of the mark after the day SHALL be dim. A drag that starts on the reserve with no press first SHALL scroll the page and SHALL select no day.
 
 #### Scenario: A tap selects a day
 - **WHEN** a person taps a day before today on the reserve
 - **THEN** the main figure shows the amount that remained after that day with its date
 - **AND** a second tap on the same day shows the values of today again
+
+#### Scenario: A drag scrolls the page
+- **WHEN** a person drags up from the reserve without a press first
+- **THEN** Planning scrolls with the finger
+- **AND** the main figure keeps the values of today
 
 #### Scenario: The adjustable action
 - **WHEN** assistive technology decrements the reserve
