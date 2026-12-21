@@ -2,9 +2,9 @@
 
 This file holds section 8 of the [Veyrandi design](../../../DESIGN.md) router.
 
-A context such as a trip, move, or renovation has its own page. Show name, dates,
-space, budget, actual cost, linked operations, category breakdown, reports, and
-supported insights. Show planned or projected costs separately from actual costs.
+A trip or event has its own page. A relocation, a repair, and other plans are
+spending plans and have no such page. Show name, dates, space, budget, actual cost,
+linked operations, category breakdown, reports, and supported insights. Show planned or projected costs separately from actual costs.
 **Design default:** a clear summary precedes detail; Add and Link existing records
 are distinct visible actions. Add sits in the trailing toolbar and opens entry with
 a removable context chip. A toolbar menu holds Link existing records and Close trip;
