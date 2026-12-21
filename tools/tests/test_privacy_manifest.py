@@ -20,6 +20,7 @@ class PrivacyManifestTests(unittest.TestCase):
             {
                 "NSPrivacyCollectedDataTypeOtherUserContent": True,
                 "NSPrivacyCollectedDataTypeOtherFinancialInfo": True,
+                "NSPrivacyCollectedDataTypeDeviceID": True,
                 "NSPrivacyCollectedDataTypePreciseLocation": False,
             },
         )
