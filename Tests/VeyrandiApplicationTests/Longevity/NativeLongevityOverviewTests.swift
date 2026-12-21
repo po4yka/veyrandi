@@ -13,8 +13,8 @@ struct NativeLongevityOverviewTests {
         let added = NativeLongevityOverview.withFirstEstimate(defaults, available: true, offered: false)
         #expect(
             kinds(added) == [
-                "cashFlow", "week", "topSpending", "netWorth", "liabilities", "assets", "goals", "dayCount",
-                "accounts", "upcomingPayments", "categories", "context", "insights",
+                "cashFlow", "week", "netWorth", "liabilities", "assets", "goals", "dayCount", "accounts",
+                "upcomingPayments",
             ])
     }
 

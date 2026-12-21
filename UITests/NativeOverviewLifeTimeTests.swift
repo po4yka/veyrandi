@@ -3,7 +3,7 @@ import XCTest
 extension NativeOverviewTests {
     func testOverviewAmountsFollowTheLifeTimeUnitAndHide() {
         let app = launchShell(
-            ShellLaunch.english + [
+            ShellLaunch.english + ShellLaunch.fullOverview + [
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
             ])
         let mode = app.segmentedControls["native.overview.mode"]
@@ -16,9 +16,10 @@ extension NativeOverviewTests {
         let next = app.staticTexts["native.overview.tile.liabilities.next"]
         revealOnRoot(next, in: app)
         assertTime(next.label, "next payment")
-        let toGo = app.descendants(matching: .any).matching(identifier: "native.overview.tile.goals.toGo").firstMatch
-        revealOnRoot(toGo, in: app)
-        assertTime(toGo.label, "goal to go")
+        let goalFigure = app.descendants(matching: .any).matching(identifier: "native.overview.tile.goals.amount")
+            .firstMatch
+        revealOnRoot(goalFigure, in: app)
+        assertTime(goalFigure.label, "goal funded")
         let category = app.buttons.matching(
             NSPredicate(format: "label MATCHES %@", ".*%, [0-9][0-9.,]* (minutes?|hours?|days?)")
         ).firstMatch
@@ -59,7 +60,6 @@ extension NativeOverviewTests {
             .firstMatch
         revealOnRoot(funded, in: app)
         XCTAssertEqual(funded.label, "Amounts are hidden")
-        XCTAssertFalse(toGo.exists, "Hidden amounts must hide the goal to go.")
         XCTAssertFalse(next.exists, "Hidden amounts must hide the next payment line.")
     }
 

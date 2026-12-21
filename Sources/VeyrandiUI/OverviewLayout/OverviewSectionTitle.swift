@@ -56,6 +56,8 @@
             }
         }
 
+        var isFactRow: Bool { [.netWorth, .liabilities, .assets, .goals].contains(self) }
+
         var isOverviewTile: Bool {
             NativeLongevityOverview.tiles.contains(self)
         }

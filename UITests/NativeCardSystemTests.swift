@@ -287,7 +287,8 @@ final class NativeCardSystemTests: XCTestCase {
         let driver = try ShellSystemAppearance()
         defer { driver.restore() }
         try driver.set(appearance)
-        let app = launchShell(language + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            language + ShellLaunch.fullOverview + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
 
         let category = app.buttons["native.categories.recordLink.0"]

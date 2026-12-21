@@ -67,7 +67,9 @@ final class NativeChartTests: XCTestCase {
     }
 
     func testWorkInsightDetailShowsTheHoursBar() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let insight = app.buttons["native.overview.insight.open"]
         revealNativeOverview(insight, in: app)
