@@ -467,3 +467,7 @@ The owner decided two rules for a new record ([section 6](spec/06-entry-editing-
 The line above Save names the cause only when the field with the problem is out of
 view. On Transactions, where the saved record is already in the list, the undo
 banner shows Undo with no record row.
+
+## 2026-12-21
+
+The owner compared three grounds on the real screens in the Simulator, in light and dark appearance: the current light on each screen, the light in the hero zone of the Overview root only, and no light. The comparison is the DEBUG launch argument `-lumen-ground-study`. The owner selected the light in the hero zone of the Overview root only: each other root, each pushed page, and each list has a neutral page, and a card has the opaque card color with no wash. This selection is not built. It replaces the decision of 2026-11-22 that each screen shows the light; DESIGN.md section 1, [section 9](spec/09-visual-system.md#surfaces-glass-and-light), and the [Lumen foundation](overview-visual-foundation.md) change in the commit that builds it. Open until then: the optical veil and its responses on the Overview root, and where the Planning and Capital roots show the state that their page color showed.
