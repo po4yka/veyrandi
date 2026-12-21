@@ -1,5 +1,3 @@
-import Foundation
-
 public enum NativeNameMask {
     public static let mark: Character = "•"
 
