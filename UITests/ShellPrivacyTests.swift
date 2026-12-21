@@ -66,7 +66,8 @@ final class ShellPrivacyTests: XCTestCase {
             expected.append(("native.repeating.new", "New repeating payment or income"))
             expected.append(("native.budget.cash.new", "New cash budget"))
             expected.append(("native.planning.more.purchase", "New purchase"))
-            expected.append(("native.planning.more.expense", "New expense or event"))
+            expected.append(("native.planning.more.expense", "New planned expense"))
+            expected.append(("native.planning.more.trip", "New trip or event"))
         }
         if root == .analytics {
             expected.append(("shell.more.categories", "Categories report"))

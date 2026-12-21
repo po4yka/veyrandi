@@ -7,7 +7,7 @@
         var title: LocalizedStringKey {
             if route.original != nil { return "Edit plan" }
             if route.copy != nil, kind != .purchase { return "New plan" }
-            return kind == .purchase ? "New purchase" : "New expense or event"
+            return kind == .purchase ? "New purchase" : "New planned expense"
         }
 
         var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
