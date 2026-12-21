@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativeTripCreationTests: XCTestCase {
-    func testPlanningMoreCreatesATripThatShowsInTripsAndEvents() {
+    func testATripFromPlanningKeepsItsEditsAfterARelaunch() {
         let app = launchPreparedShell(.shellFixture, ShellLaunch.english)
         openTripForm(in: app)
         XCTAssertTrue(app.shellElement("native.overview.trip.currency").label.contains("EUR"))
@@ -16,11 +16,21 @@ final class NativeTripCreationTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
         XCTAssertTrue(app.shellElement("native.overview.trip.editor").waitForNonExistence(timeout: shellTimeout))
 
-        selectShellRoot(.analytics, in: app)
-        let trips = app.buttons["native.analytics.trips"].firstMatch
-        showCoreControl(trips, in: app); trips.tap()
-        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Harbour concert")).firstMatch
-        XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout), "The new trip must show in Trips and events.")
+        openTrip("Harbour concert", in: app)
+        app.buttons["native.overview.trip.edit"].tap()
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Harbour concert")
+        XCTAssertEqual(budget.value as? String, "120")
+        name.tap(); name.typeText(" two")
+        app.buttons["native.overview.trip.name.done"].tap()
+        let edited = name.value as? String ?? ""
+        XCTAssertTrue(edited.contains(" two"), edited)
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
+        XCTAssertTrue(app.navigationBars[edited].waitForExistence(timeout: shellTimeout))
+
+        app.terminate(); app.launch()
+        openTrip(edited, in: app)
+        XCTAssertTrue(app.navigationBars[edited].waitForExistence(timeout: shellTimeout))
     }
 
     func testAnUnchangedTripFormClosesAndAChangedFormAsks() {
@@ -39,6 +49,16 @@ final class NativeTripCreationTests: XCTestCase {
         XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout), "A changed form must ask.")
         keep.tap()
         XCTAssertEqual(name.value as? String, "Draft")
+    }
+
+    private func openTrip(_ name: String, in app: XCUIApplication) {
+        selectShellRoot(.analytics, in: app)
+        let trips = app.buttons["native.analytics.trips"].firstMatch
+        showCoreControl(trips, in: app); trips.tap()
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout), "The trip must show in Trips and events.")
+        trip.tap()
+        XCTAssertTrue(app.buttons["native.overview.trip.edit"].waitForExistence(timeout: shellTimeout))
     }
 
     private func openTripForm(in app: XCUIApplication) {
