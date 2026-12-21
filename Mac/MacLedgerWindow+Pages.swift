@@ -91,15 +91,6 @@ extension MacLedgerWindow {
 }
 
 extension MacLedgerWindow {
-    var mood: LumenMood {
-        guard !amountsHidden, let report, report.request.basis == ledger.read?.basis,
-            page == .overview || page == .capital
-        else { return .neutral }
-        let value = page == .capital ? report.snapshot.capital.netWorth : report.difference
-        guard let value else { return .neutral }
-        return value.isNegative ? .deficit : .surplus
-    }
-
     private var showRecords: MacShowRecords {
         .init { ids, scope in
             query = .init()
@@ -288,7 +279,7 @@ extension MacLedgerWindow {
                     .accessibilityIdentifier("bookPicker")
             }
             if ledger.books.count == 1, let book = ledger.books.first {
-                Text(verbatim: book.name).font(.subheadline).foregroundStyle(.secondary)
+                Text(verbatim: book.name).font(Font.allo(.subheadline)).foregroundStyle(.secondary)
             }
             Label("Overview", systemImage: "square.grid.2x2").tag(MacPage.overview)
             Label("Transactions", systemImage: "list.bullet.rectangle").tag(MacPage.transactions)

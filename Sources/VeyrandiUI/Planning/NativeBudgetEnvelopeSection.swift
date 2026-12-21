@@ -51,7 +51,7 @@
             VStack(alignment: .leading, spacing: 4) {
                 limitRow(envelope)
                 if let reason = reasons[envelope.ruleID] {
-                    Text(verbatim: reason).font(.footnote)
+                    Text(verbatim: reason).font(Font.allo(.footnote))
                         .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                         .accessibilityIdentifier(Self.rowID(envelope.categoryID) + ".reason")
                 }

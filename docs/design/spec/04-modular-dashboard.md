@@ -173,13 +173,13 @@ see Surface below.
   **€400.00** limit through 24 Sep, with **6 days** left."
   **Owner decision (2026-10-07):** when two categories share the largest amount, the
   sentence names both in the label color and shows no chip.
-- Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
+- Type: Allo SemiBold in the Title 2 text style (22 points at the default size),
   with a line height of 1.2. An amount in a sentence uses the sentence size and
   weight, with its currency at the same size. The hero figure style applies to a
   standalone figure only. All data spans use the label color, income
   included. The chart and the rows below the sentence carry the positive color.
   **Owner decision (2026-11-29):** the name in a chip uses the size and the weight
-  of the sentence. This replaces Geist Medium at 0.86 of the sentence size.
+  of the sentence. This replaces Allo Medium at 0.86 of the sentence size.
   **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
   Title 3 text style (20 points).
 - Period chip (owner decision 2026-11-27): in the life-time unit, the Overview lead

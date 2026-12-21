@@ -69,7 +69,7 @@ struct BudgetAccessoryView: View {
             } icon: {
                 Image(systemName: "chart.pie")
             }
-            .font(.headline)
+            .font(VeyrandiTypography.allo(.body, weight: .medium))
             if let amountLine {
                 Text(verbatim: amountLine).privacySensitive(page.isSensitive)
                 if facts.isOver {

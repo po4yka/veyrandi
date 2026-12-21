@@ -13,7 +13,7 @@
             if !hidden {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Draft, not checked")
-                        .font(.caption.weight(.semibold)).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote, weight: .medium)).foregroundStyle(Lumen.secondaryInk)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .overlay(Capsule().strokeBorder(.secondary.opacity(0.5)))
                         .accessibilityIdentifier("native.analysis.provisional.draft")
@@ -23,7 +23,7 @@
                             .accessibilityIdentifier("native.analysis.provisional.\(index)")
                     }
                     Text.shell("Amounts show after the check.")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.analysis.provisional.note")
                 }
                 .padding(.bottom, 4)
@@ -71,7 +71,7 @@
                     )
                     .accessibilityIdentifier("native.analysis.progress")
                     if session.attempt > 1 {
-                        Text.shell("Attempt \(session.attempt)").font(.footnote)
+                        Text.shell("Attempt \(session.attempt)").font(Font.allo(.footnote))
                             .accessibilityIdentifier("native.analysis.attempt")
                     }
                 }

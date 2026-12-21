@@ -100,11 +100,11 @@
                             OverviewAmount(money: value.value)
                         }
                         Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : value.source)
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         if value == current {
-                            Text.shell("Current valuation").font(.footnote.weight(.semibold))
+                            Text.shell("Current valuation").font(Font.allo(.footnote, weight: .medium))
                         } else if position.replaced(value) {
-                            Text.shell("Replaced by a correction").font(.footnote.weight(.semibold))
+                            Text.shell("Replaced by a correction").font(Font.allo(.footnote, weight: .medium))
                         }
                     }
                     .accessibilityElement(children: .combine)

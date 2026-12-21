@@ -27,7 +27,7 @@ struct MacAttachments: View {
     var body: some View {
         if visible {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Attachments").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                Text("Attachments").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                 if let store = ledger.attachments {
                     content(store)
                 } else {
@@ -64,7 +64,7 @@ struct MacAttachments: View {
             if let failure { Text(message(failure)) }
             Button("Add document", systemImage: "paperclip") { importing = true }
                 .disabled(!ledger.canSave).accessibilityIdentifier("addAttachment")
-            Text("Photo or PDF up to 10 MB").foregroundStyle(.secondary).font(.footnote)
+            Text("Photo or PDF up to 10 MB").foregroundStyle(.secondary).font(Font.allo(.footnote))
         }
         .disabled(loading)
         .task(id: ledger.attachmentRevision) { await reload(store) }

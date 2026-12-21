@@ -225,7 +225,7 @@ extension MacLedgerWindow {
             if covered {
                 VStack(spacing: 16) {
                     Label("Veyrandi", systemImage: "eye.slash")
-                        .font(.title)
+                        .font(Font.allo(.body, weight: .medium))
                     if active && hidden {
                         Button("Show book") {
                             Task {
@@ -335,7 +335,7 @@ extension MacLedgerWindow {
                             details(book)
                                 .frame(width: MacSidebarLayout.inspectorWidth)
                                 .frame(maxHeight: .infinity)
-                                .background { MacLight().ignoresSafeArea() }
+                                .background { Lumen.page.ignoresSafeArea() }
                         }
                     }
                 }

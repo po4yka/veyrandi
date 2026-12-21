@@ -28,7 +28,7 @@
                 default: EmptyView()
                 }
             }
-            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
 
         @ViewBuilder private var allowance: some View {

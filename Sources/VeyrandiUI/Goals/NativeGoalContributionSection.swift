@@ -91,22 +91,22 @@
                     ).monospacedDigit()
                 }
                 Text(verbatim: sourceName(entry.allocation.assignment.source, book: book))
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 if entry.allocation.assignment.protected {
-                    Text.shell("Protected").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Protected").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 ForEach(entry.releases, id: \.id) { use in
-                    Text(verbatim: releaseText(use)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: releaseText(use)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 if entry.isReversed {
-                    Text.shell("Reversed").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Reversed").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 } else if entry.remaining != entry.allocation.assignment.money {
                     let left = time(entry.remaining, on: ledger.financialDay(referenceDate))
                     let shownLeft = left?.shown ?? shown(entry.remaining)
                     let spokenLeft = left?.spoken ?? shown(entry.remaining)
                     Text(verbatim: String(localized: "\(shownLeft) remains", locale: locale))
                         .accessibilityLabel(Text(verbatim: String(localized: "\(spokenLeft) remains", locale: locale)))
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

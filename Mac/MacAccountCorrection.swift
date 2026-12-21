@@ -76,7 +76,7 @@ struct MacAccountHistory: View {
     var body: some View {
         if !records.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("History").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                Text("History").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("reconciliationHistory")
                 ForEach(records.reversed(), id: \.id) { record in
                     DisclosureGroup {

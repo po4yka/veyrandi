@@ -26,7 +26,7 @@
                     Text.shell("Schedule incomplete").foregroundStyle(Lumen.secondaryInk)
                 }
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.schedule.preview")
         }

@@ -145,7 +145,9 @@
             } label: {
                 Text.shell(label)
             }
-            if !positive(text.wrappedValue, currency) { Text.shell("Enter a positive amount.").font(.footnote) }
+            if !positive(text.wrappedValue, currency) {
+                Text.shell("Enter a positive amount.").font(Font.allo(.footnote))
+            }
         }
 
         private func picker(
@@ -244,7 +246,7 @@
             let debit = transfer.correlation.source.amount
             let credit = transfer.correlation.destination.amount
             return VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Source").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text.shell("Source").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 Text(verbatim: label(source))
                 Text(verbatim: Localizer(locale: locale).money(debit))
                     .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
@@ -252,11 +254,11 @@
                     let rate = basis.rate.canonicalString.replacingOccurrences(
                         of: ".", with: locale.decimalSeparator ?? ".")
                     Text(verbatim: "1 \(basis.pair.source.code) ≈\u{00A0}\(rate) \(basis.pair.destination.code)")
-                        .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 }
                 NativeEntryTransferThread(from: debit.currency.code, to: credit.currency.code)
                     .padding(.vertical, 4)
-                Text.shell("Destination account").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text.shell("Destination account").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 Text(verbatim: label(destination))
                 Text(verbatim: Localizer(locale: locale).money(credit))
                     .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))

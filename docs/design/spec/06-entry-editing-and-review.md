@@ -161,7 +161,7 @@ Income, Spent, and Difference under the result line. It follows period, filters,
 and search, and it uses the labels and inclusion rules of the Cash flow block.
 Keep one Search action at rest. For a single day with one currency and a single
 nonzero side, show the record count and signed day total together. Keep the
-full breakdown in speech. Retain the tiles for multiple currencies, transfers
+full breakdown in speech. Retain the rows for multiple currencies, transfers
 with no cash flow, mixed flows and time comparisons.
 When the person selects a different month, remove the day and date range. Keep
 the other filters. Label an unrestricted search "All time". Qualify income and

@@ -29,7 +29,7 @@
                     }
                     if figure.percent != nil { bar(figure) }
                     Text(verbatim: Self.amounts(figure, locale: locale))
-                        .font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: spoken(figure)))

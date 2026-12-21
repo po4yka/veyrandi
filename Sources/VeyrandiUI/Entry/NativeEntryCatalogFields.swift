@@ -49,7 +49,7 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(hidden.contains(.tags) && tags.wrappedValue.isEmpty ? "Reports" : "Tags and reports")
                     if !expanded {
-                        Text(verbatim: summary(book)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: summary(book)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .lineLimit(2)
                     }
                 }

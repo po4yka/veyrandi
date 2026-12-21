@@ -233,7 +233,7 @@
                         Text(verbatim: deletion.spaceName)
                     }
                 }
-                .font(.headline)
+                .font(Font.allo(.body, weight: .medium))
                 iCloud(deletion)
                 if !deletion.localSyncRemoved {
                     Text.shell("The sync key of this space is not removed yet.")

@@ -34,7 +34,7 @@
 
         private var actionTitle: some View {
             Text.shell("Add")
-                .font(.headline.weight(.bold))
+                .font(Font.allo(.body, weight: .medium))
                 .foregroundStyle(ink)
         }
 

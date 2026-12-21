@@ -26,7 +26,7 @@
                 if session.runCount > 0, let openRuns {
                     Button(action: openRuns) {
                         Text.shell("Analysis runs · \(session.runCount)")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .frame(minHeight: 44, alignment: .leading)
                     }
                     .accessibilityIdentifier("native.analysis.runs")

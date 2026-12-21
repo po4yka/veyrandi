@@ -89,7 +89,7 @@
             ScrollView {
                 if let contents {
                     Text(verbatim: contents)
-                        .font(.caption.monospaced()).textSelection(.enabled)
+                        .font(Font.allo(.footnote).monospacedDigit()).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding()
                 } else if failed {
                     Text.shell("The file could not be read.")

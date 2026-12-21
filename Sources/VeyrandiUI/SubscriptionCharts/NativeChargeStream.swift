@@ -139,7 +139,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: row.name).font(.subheadline)
+                Text(verbatim: row.name).font(Font.allo(.subheadline))
                 chart.frame(height: height)
             }
             .accessibilityElement(children: .ignore)
@@ -213,13 +213,14 @@
             PointMark(x: .value("Price change", day), y: .value("Level", NativeChargeStreamShape.changeLevel))
                 .symbol {
                     Image(systemName: mark.direction == .increase ? "arrow.up" : "arrow.down")
-                        .font(.caption2.weight(.bold)).foregroundStyle(colors.ink)
+                        .font(Font.allo(.caption2, weight: .medium)).foregroundStyle(colors.ink)
                 }
                 .annotation(
                     position: late ? .leading : .trailing, alignment: .center, spacing: 2,
                     overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                 ) {
-                    Text(verbatim: priceText(mark)).font(.caption2).monospacedDigit().foregroundStyle(colors.ink)
+                    Text(verbatim: priceText(mark)).font(Font.allo(.caption2)).monospacedDigit().foregroundStyle(
+                        colors.ink)
                 }
         }
     }

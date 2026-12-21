@@ -11,12 +11,12 @@ public enum VeyrandiTypography {
 
         fileprivate var display: (name: String, size: CGFloat, tracking: CGFloat)? {
             switch self {
-            case .heroLead: ("Geist-Bold", 48, -0.03)
-            case .hero: ("Geist-Bold", 34, -0.02)
-            case .heroLeadSymbol: ("Geist-Medium", 28, 0)
-            case .heroSymbol: ("Geist-Medium", 20, 0)
-            case .summary: ("Geist-SemiBold", 22, -0.012)
-            case .summaryCard: ("Geist-SemiBold", 20, -0.012)
+            case .heroLead: ("Allo-Bold", 48, -0.03)
+            case .hero: ("Allo-Bold", 34, -0.02)
+            case .heroLeadSymbol: ("Allo-Medium", 28, 0)
+            case .heroSymbol: ("Allo-Medium", 20, 0)
+            case .summary: ("Allo-SemiBold", 22, -0.012)
+            case .summaryCard: ("Allo-SemiBold", 20, -0.012)
             case .title, .headline, .body, .callout, .caption, .cardCaption, .stateWordLead, .stateWord: nil
             }
         }
@@ -45,9 +45,9 @@ public enum VeyrandiTypography {
         }
     }
 
-    static let faceNames = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"]
+    nonisolated static let faceNames = ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"]
 
-    static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
+    nonisolated static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
 
     private final class BundleToken {}
 
@@ -73,11 +73,11 @@ public enum VeyrandiTypography {
 
     nonisolated static func presentationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
 
-    static func register(names: [String], in bundle: Bundle?) -> Set<String> {
+    nonisolated static func register(names: [String], in bundle: Bundle?) -> Set<String> {
         guard let bundle else { return [] }
         var available: Set<String> = []
         for name in names {
-            guard let url = bundle.url(forResource: name, withExtension: "ttf") else { continue }
+            guard let url = bundle.url(forResource: name, withExtension: "otf") else { continue }
             var error: Unmanaged<CFError>?
             let registered = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
             let failure = error?.takeRetainedValue()
@@ -118,11 +118,38 @@ public enum VeyrandiTypography {
     }
 
     public static func font(_ style: Style) -> Font {
-        let system = Font.system(style.textStyle, weight: style.systemWeight)
         guard let display = style.display, availableFaces.contains(display.name) else {
-            return system
+            return allo(style.textStyle, weight: style.systemWeight)
         }
         return .custom(display.name, size: display.size, relativeTo: style.textStyle)
+    }
+
+    nonisolated static func face(for weight: Font.Weight) -> String {
+        switch weight {
+        case .ultraLight, .thin, .light, .regular: "Allo-Regular"
+        case .medium: "Allo-Medium"
+        case .semibold: "Allo-SemiBold"
+        default: "Allo-Bold"
+        }
+    }
+
+    private nonisolated static let baseSizes: [Font.TextStyle: CGFloat] = [
+        .largeTitle: 34, .title: 28, .title2: 22, .title3: 20, .headline: 17, .body: 17,
+        .callout: 16, .subheadline: 15, .footnote: 13, .caption: 12, .caption2: 11,
+    ]
+
+    nonisolated static func baseSize(of textStyle: Font.TextStyle) -> CGFloat { baseSizes[textStyle] ?? 17 }
+
+    public nonisolated static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        let name = face(for: weight)
+        guard availableFaces.contains(name) else { return .system(textStyle, weight: weight) }
+        return .custom(name, size: baseSize(of: textStyle), relativeTo: textStyle)
+    }
+}
+
+extension Font {
+    public nonisolated static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        VeyrandiTypography.allo(textStyle, weight: weight)
     }
 }
 

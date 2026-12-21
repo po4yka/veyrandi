@@ -34,7 +34,7 @@
                 } label: {
                     Text.shell("Quantity unit")
                 }
-                Text.shell("This changes opening facts. It does not record a trade.").font(.footnote)
+                Text.shell("This changes opening facts. It does not record a trade.").font(Font.allo(.footnote))
             }
             Section {
                 facts(
@@ -47,7 +47,7 @@
                 facts(
                     value.review.opening, currency: value.review.costCurrency, account: value.account,
                     prefix: "native.investment.opening.corrected")
-                Text.shell("Account balances stay unchanged.").font(.footnote)
+                Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
             } header: {
                 Text.shell("Corrected opening")
             }

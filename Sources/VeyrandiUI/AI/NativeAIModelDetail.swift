@@ -62,9 +62,9 @@
         @ViewBuilder private var price: some View {
             if let pricing = NativeAIPriceList.pricing(provider: provider, model: model.id, catalog: catalog) {
                 let prompt = "\(pricing.promptUSDPerToken)", completion = "\(pricing.completionUSDPerToken)"
-                Text.shell("Price per token: \(prompt) in, \(completion) out, US dollars").font(.footnote)
+                Text.shell("Price per token: \(prompt) in, \(completion) out, US dollars").font(Font.allo(.footnote))
             } else {
-                Text.shell("Price unknown").font(.footnote)
+                Text.shell("Price unknown").font(Font.allo(.footnote))
             }
         }
 

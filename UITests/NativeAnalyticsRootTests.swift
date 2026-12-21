@@ -17,7 +17,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
 
     @discardableResult
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        let bars = [app.buttons["native.overview.demo.startOwn"], app.tabBars.firstMatch]
+        let bars = [app.tabBars.firstMatch]
         func clear() -> Bool {
             guard element.exists, element.isHittable else { return false }
             let top = bars.filter { $0.exists && !$0.frame.isEmpty }.map(\.frame.minY).min() ?? .infinity

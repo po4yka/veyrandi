@@ -10,7 +10,7 @@
                     .listRowInsets(quickInsets)
                 previousAccount(destination: true)
                 if draft.source != nil, draft.source == draft.destination {
-                    Text.shell("Choose two different accounts.").font(.footnote)
+                    Text.shell("Choose two different accounts.").font(Font.allo(.footnote))
                         .accessibilityIdentifier("native.entry.sameAccount")
                 } else if !hidden, let source = unit(draft.source), let destination = unit(draft.destination) {
                     NativeEntryTransferThread(from: accountUnitLabel(source), to: accountUnitLabel(destination))
@@ -23,7 +23,7 @@
                 if crossCurrency {
                     amountField("Received amount", keyPath: \.receivedText, identifier: "native.entry.received")
                     if !hidden, let issue = entry.receivedIssue {
-                        Text.shell(message(issue)).font(.footnote).foregroundStyle(Color.primary)
+                        Text.shell(message(issue)).font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.entry.received.error")
                     }
                     if !hidden, let amounts = parsedAmounts, let rate = amounts.rate, let received = amounts.received {

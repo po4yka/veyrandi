@@ -53,9 +53,9 @@
         private var copiedFacts: some View {
             ForEach(Array(review.destinations.enumerated()), id: \.element.book.spaceID) { index, destination in
                 if hidden {
-                    Text("Local space \(index + 1)", bundle: .module).font(.headline)
+                    Text("Local space \(index + 1)", bundle: .module).font(Font.allo(.body, weight: .medium))
                 } else {
-                    Text(verbatim: destination.book.name).font(.headline)
+                    Text(verbatim: destination.book.name).font(Font.allo(.body, weight: .medium))
                 }
                 if let snapshot = review.archive.books.first(where: {
                     $0.source.basis.spaceID == destination.sourceSpaceID
@@ -148,7 +148,7 @@
                     case .accepted(let receipt):
                         VStack(alignment: .leading) {
                             Text.shell("Restore saved")
-                            Text(verbatim: receipt.operationID.uuidString).font(.caption)
+                            Text(verbatim: receipt.operationID.uuidString).font(Font.allo(.footnote))
                             ForEach(receipt.destinations, id: \.book.spaceID) {
                                 Text(
                                     verbatim: hidden ? Localizer(locale: locale)("Local space") : $0.book.name)
@@ -157,7 +157,7 @@
                     case .deleted(let receipt):
                         VStack(alignment: .leading) {
                             Text.shell("Restored space removed")
-                            Text(verbatim: receipt.operationID.uuidString).font(.caption)
+                            Text(verbatim: receipt.operationID.uuidString).font(Font.allo(.footnote))
                         }
                     }
                 }

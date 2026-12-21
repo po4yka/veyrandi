@@ -32,7 +32,7 @@ struct MacMenuSummary: View {
             }
         }
         .padding().frame(width: 320)
-        .background { MacLight() }
+        .background { Lumen.page }
         .onDisappear { report = nil }
         .task { await ledger.open() }
     }
@@ -66,7 +66,7 @@ struct MacMenuSummary: View {
 
     private func figures(_ request: MacReport.Request, read: FinancialEngineRead, now: Date) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(now, format: .dateTime.month(.wide).year()).font(.body.weight(.medium))
+            Text(now, format: .dateTime.month(.wide).year()).font(Font.allo(.body, weight: .medium))
             if let report, report.request == request {
                 MacCashSummary(report: report)
             } else if failed {

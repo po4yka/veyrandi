@@ -57,7 +57,7 @@ struct MacPaymentDetail: View {
                 ForEach(occurrence.payments, id: \.event) { payment in
                     VStack(alignment: .leading, spacing: 12) {
                         Text(occurrence.isIncome ? LocalizedStringKey("Received") : "Paid")
-                            .font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                            .font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                         MacFinancialDateText(day: payment.date)
                         LumenMoneyText(money: payment.amount, size: .row, signed: occurrence.isIncome)
                         if payment.coverage != nil {
@@ -99,7 +99,7 @@ struct MacPaymentDetail: View {
 
     @ViewBuilder private func editor(_ choice: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title(choice)).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text(title(choice)).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             Group {
                 if choice == .link { records }
                 if choice == .unlink || choice == .link { Text("The original record stays in the book.") }

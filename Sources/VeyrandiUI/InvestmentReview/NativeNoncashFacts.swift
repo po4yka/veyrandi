@@ -56,7 +56,7 @@
                     Text.shell("Source")
                 }
             }
-            Text.shell("Account balances stay unchanged.").font(.footnote)
+            Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
         }
     }
 #endif

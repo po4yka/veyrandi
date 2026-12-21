@@ -163,13 +163,13 @@
         var body: some View {
             HStack(spacing: 10) {
                 Text(title, bundle: .module)
-                    .font(.headline)
+                    .font(Font.allo(.body, weight: .medium))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if showsChevron {
                     Image(systemName: "chevron.forward")
-                        .font(.footnote.weight(.semibold))
+                        .font(Font.allo(.footnote, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }

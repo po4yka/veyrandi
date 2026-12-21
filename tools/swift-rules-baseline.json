@@ -118,16 +118,11 @@
     "Widgets": 1
   },
   "system-text-style": {
-    "App": 1,
-    "Mac": 9,
-    "Sources/VeyrandiUI": 216,
-    "Widgets": 27
+    "Sources/VeyrandiUI": 3,
+    "Widgets": 2
   },
   "system-text-weight": {
-    "App": 1,
-    "Mac": 3,
-    "Sources/VeyrandiUI": 96,
-    "Widgets": 19
+    "Sources/VeyrandiUI": 1
   },
   "tap-gesture": {
     "Sources/VeyrandiUI": 2

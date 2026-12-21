@@ -18,7 +18,7 @@
         var body: some View {
             if hidden && !showsLabel {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell(label).font(.subheadline).accessibilityHidden(true)
+                    Text.shell(label).font(Font.allo(.subheadline)).accessibilityHidden(true)
                     field
                 }
             } else {

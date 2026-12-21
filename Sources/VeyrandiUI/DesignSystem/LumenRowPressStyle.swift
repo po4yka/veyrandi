@@ -30,7 +30,7 @@
 
         var body: some View {
             Text(verbatim: text)
-                .font(.caption.weight(.semibold))
+                .font(Font.allo(.footnote, weight: .medium))
                 .foregroundStyle(near ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(

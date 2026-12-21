@@ -164,7 +164,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

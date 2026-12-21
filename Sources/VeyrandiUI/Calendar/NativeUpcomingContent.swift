@@ -94,7 +94,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 if !text.hidden {
                     Text.shell(item.isIncome ? "Next income" : "Next payment")
-                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
@@ -118,9 +118,9 @@
 
         private var identity: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: text.name(item)).font(.body.weight(.medium))
+                Text(verbatim: text.name(item)).font(Font.allo(.body, weight: .medium))
                 Text(verbatim: text.date(item.date))
-                    .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
             }
         }
 
@@ -133,7 +133,7 @@
                     LumenMoneyText(
                         money: money, size: .card, signed: item.isIncome, estimated: item.isEstimate, time: time)
                 } else {
-                    Text(verbatim: text.amount(item)).font(.body)
+                    Text(verbatim: text.amount(item)).font(Font.allo(.body))
                 }
             }
         }
@@ -183,19 +183,19 @@
 
         private var name: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: text.name(item)).font(.subheadline)
+                Text(verbatim: text.name(item)).font(Font.allo(.subheadline))
                 if let detail = text.detail(item, today: today) {
-                    Text(verbatim: detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
 
         private func value(_ alignment: HorizontalAlignment) -> some View {
             VStack(alignment: alignment, spacing: 4) {
-                if !text.hidden { Text(verbatim: text.amount(item)).font(.subheadline.weight(.medium)) }
+                if !text.hidden { Text(verbatim: text.amount(item)).font(Font.allo(.subheadline, weight: .medium)) }
                 Text(verbatim: text.shortDate(item.date)).foregroundStyle(Lumen.secondaryInk)
             }
-            .font(.footnote).monospacedDigit()
+            .font(Font.allo(.footnote)).monospacedDigit()
         }
     }
 #endif

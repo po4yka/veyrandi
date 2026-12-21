@@ -25,7 +25,7 @@ struct MacSpendingSummary: View {
                     field("Assigned", totals.assigned)
                     field("Still to pay", totals.stillToPay)
                 }
-                if totals.partial { Text("Partial totals").font(.footnote) }
+                if totals.partial { Text("Partial totals").font(Font.allo(.footnote)) }
             } else if failed {
                 Text("Check the plan amounts and exchange rates.").foregroundStyle(.secondary)
             }
@@ -42,7 +42,7 @@ struct MacSpendingSummary: View {
 
     private func field(_ title: LocalizedStringKey, _ amount: Money) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.footnote).foregroundStyle(.secondary)
+            Text(title).font(Font.allo(.footnote)).foregroundStyle(.secondary)
             LumenMoneyText(money: amount, size: .row, estimated: totals?.partial == true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }

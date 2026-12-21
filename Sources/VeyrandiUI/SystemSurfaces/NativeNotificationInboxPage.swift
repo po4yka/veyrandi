@@ -56,22 +56,23 @@
         var body: some View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.subheadline.weight(.semibold))
+                    .font(Font.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .frame(width: 32, height: 32)
                     .background(.quaternary, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: entry.title).font(.subheadline.weight(.semibold))
+                        Text(verbatim: entry.title).font(Font.allo(.subheadline, weight: .medium))
                         Spacer(minLength: 8)
-                        Text(entry.date, format: .relative(presentation: .named)).font(.footnote)
+                        Text(entry.date, format: .relative(presentation: .named)).font(Font.allo(.footnote))
                             .foregroundStyle(Lumen.secondaryInk)
                     }
                     if hidden {
-                        Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(
+                            Lumen.secondaryInk)
                     } else {
-                        Text(verbatim: entry.body).font(.subheadline)
+                        Text(verbatim: entry.body).font(Font.allo(.subheadline))
                     }
                 }
             }

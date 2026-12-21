@@ -125,7 +125,7 @@
                     }
                 }
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 } else {
                     if categories.isEmpty {
                         Text.shell("No spending in this period").foregroundStyle(Lumen.secondaryInk)
@@ -168,7 +168,7 @@
                             Circle().fill(OverviewColors.category(selected)).frame(width: 8, height: 8)
                                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                             Text(verbatim: selected.displayName(locale))
-                                .font(.subheadline.weight(.semibold))
+                                .font(Font.allo(.subheadline, weight: .medium))
                                 .fixedSize(horizontal: false, vertical: true)
                             if !textSize.isAccessibilitySize { percent(selected) }
                         }
@@ -179,8 +179,10 @@
                     .transition(.opacity)
                     .accessibilityHidden(true)
                 } else {
-                    Text.shell("Share of recorded expense").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                        .transition(.opacity)
+                    Text.shell("Share of recorded expense").font(Font.allo(.subheadline)).foregroundStyle(
+                        Lumen.secondaryInk
+                    )
+                    .transition(.opacity)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
@@ -191,7 +193,7 @@
     extension NativeOverviewCategoryBreakdown {
         private func percent(_ category: NativeOverviewCategory) -> some View {
             Text(verbatim: OverviewPresentation.percentage(category.percent, locale: locale))
-                .font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 .fixedSize()
                 .contentTransition(.numericText())
         }
@@ -237,7 +239,7 @@
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
                     figures {
-                        Text(verbatim: name).font(.body.weight(.medium)).foregroundStyle(.primary)
+                        Text(verbatim: name).font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                         if !large { Spacer(minLength: 8) }
                         figure(category)
@@ -255,13 +257,13 @@
                             Text(verbatim: large ? percent : widestPercent)
                                 .hidden()
                                 .overlay(alignment: .trailing) { Text(verbatim: percent).fixedSize() }
-                                .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                                 .fixedSize()
                         }
                     }
                 }
                 if !large {
-                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk)
                 }
             }
@@ -309,7 +311,7 @@
                     Text(verbatim: "\(name) \(percent)").lineLimit(1).fixedSize()
                     Color.clear.frame(width: 0)
                 }
-                .font(.caption.weight(.semibold))
+                .font(Font.allo(.footnote, weight: .medium))
                 .foregroundStyle(Color("OverviewOnIdentity", bundle: .presentation))
                 .padding(.horizontal, 8)
                 .frame(width: width, alignment: .leading)

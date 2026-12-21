@@ -66,9 +66,10 @@
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
                         VStack(alignment: .leading) {
                             Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
-                            NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(
-                                OverviewColors.secondaryLabel)
-                            if trip.isClosed { Text.shell("Closed").font(.caption) }
+                            NativeOverviewDateRange(period: trip.definition.dates).font(Font.allo(.footnote))
+                                .foregroundStyle(
+                                    OverviewColors.secondaryLabel)
+                            if trip.isClosed { Text.shell("Closed").font(Font.allo(.footnote)) }
                         }
                     }
                 }

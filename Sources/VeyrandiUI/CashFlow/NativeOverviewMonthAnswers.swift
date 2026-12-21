@@ -74,7 +74,7 @@
         var body: some View {
             if month.change == nil && !month.isIncomplete {
                 Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
-                    .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
+                    .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(Text(verbatim: spoken))
@@ -89,17 +89,18 @@
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
-                            .font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
+                            .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
                         if let top = month.categories.first,
                             let line = NativeOverviewMonthText.largest(
                                 top, estimated: month.estimates.change, locale: locale, spoken: false)
                         {
-                            Text(verbatim: line).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            Text(verbatim: line).font(Font.allo(.subheadline)).foregroundStyle(
+                                OverviewColors.secondaryLabel)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -177,7 +178,7 @@
                 OverviewAmount(money: OverviewPresentation.money(row.change), signed: true, estimated: estimated)
             } label: {
                 Text(verbatim: row.name ?? Localizer(locale: locale)("No category"))
-                Text(verbatim: values(row)).font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(verbatim: values(row)).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }
             if let current = snapshot.categories.first(where: { $0.categoryID == row.categoryID && !$0.isOther }) {
                 NavigationLink(
@@ -240,7 +241,7 @@
                             Text.shell(over ? "Over in the budget: \(name)" : "Left in the budget: \(name)")
                         }
                     }
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     if let figure {
                         LumenMoneyText(money: figure.money, size: .card, estimated: figure.isEstimated)
                             .foregroundStyle(
@@ -248,11 +249,11 @@
                     }
                     if let end = NativeFinancialDay.display(lead.pace.period.end) {
                         Text.shell("Until \(end.formatted(.dateTime.day().month().locale(locale)))")
-                            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -272,7 +273,8 @@
         @ViewBuilder private var noBudget: some View {
             if writable {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text.shell("Left this month").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Left this month").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                     Spacer(minLength: 4)
                     Button {
                         creating = true
@@ -289,7 +291,7 @@
                     }
                 }
             } else {
-                Text.shell("No budget").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell("No budget").font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.overview.left.none")
             }
         }

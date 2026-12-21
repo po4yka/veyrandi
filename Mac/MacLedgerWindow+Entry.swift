@@ -30,7 +30,7 @@ extension MacLedgerWindow {
             Button("Duplicate") { begin(.duplicate(selected)) }.disabled(!canEdit)
             if selected.metadata.state.isActive && !selected.isEditableInEntryForm {
                 Text(MacTransaction.formLimit(of: selected))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(Font.allo(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("editUnavailableReason")
             }
@@ -120,7 +120,7 @@ extension MacLedgerWindow {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { MacLight(mood: mood).ignoresSafeArea() }
+        .background { Lumen.page.ignoresSafeArea() }
     }
 }
 

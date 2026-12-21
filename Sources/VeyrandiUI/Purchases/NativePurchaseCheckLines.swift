@@ -122,7 +122,7 @@
                 VStack(alignment: .trailing) {
                     Text.shell("\(NativeOverviewInputText.number(value.months, locale: locale)) months of saving")
                     Text.shell("At \(text.money(value.perMonth)) a month, the last 3 months")
-                        .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -134,7 +134,7 @@
                 VStack(alignment: .trailing) {
                     Text.shell("\(value.goal): \(value.days) days later")
                     Text.shell("At \(text.money(value.perDay)) a day")
-                        .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             case .unavailable(let reason): gap(reason)
             }

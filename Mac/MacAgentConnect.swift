@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct MacAgentConnect: View {
     let issued: NativePersonalAPIIssued
 
     var body: some View {
         Text("This token shows only now.")
-        Text(verbatim: issued.token).font(.body.monospaced()).textSelection(.enabled)
+        Text(verbatim: issued.token).font(Font.allo(.body).monospacedDigit()).textSelection(.enabled)
             .accessibilityIdentifier("agentToken")
         if let script = Bundle.main.url(forResource: "connect-agent", withExtension: "sh") {
             Text("Paste the token when Terminal asks for it.")
@@ -35,7 +36,7 @@ struct MacCopyCommand: View {
             .accessibilityInputLabels([Text("Copy"), Text("Copy the command for \(client)")])
         } label: {
             Text(verbatim: client)
-            Text(verbatim: text).font(.footnote.monospaced()).textSelection(.enabled)
+            Text(verbatim: text).font(Font.allo(.footnote).monospacedDigit()).textSelection(.enabled)
                 .accessibilityIdentifier(identifier)
         }
     }

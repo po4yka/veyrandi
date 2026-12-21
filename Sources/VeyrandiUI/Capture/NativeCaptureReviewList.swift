@@ -70,7 +70,7 @@
         private var header: some View {
             Section {
                 Text(summary)
-                    .font(.subheadline)
+                    .font(Font.allo(.subheadline))
                     .accessibilityIdentifier("native.capture.summary")
                 if session.savedCount > 0 {
                     Group {
@@ -81,7 +81,7 @@
                             Text.shell("Saved \(session.savedPlanCount) planned payments")
                         }
                     }
-                    .font(.footnote).monospacedDigit()
+                    .font(Font.allo(.footnote)).monospacedDigit()
                     .accessibilityIdentifier("native.capture.saved.partial")
                 }
                 NativeCaptureSaveNotes(session: session)

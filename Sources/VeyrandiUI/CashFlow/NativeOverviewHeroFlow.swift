@@ -90,7 +90,7 @@
 
         private func name(_ side: LumenHeroSide) -> some View {
             Text(side == .income ? "Income" : "Spent", bundle: .module)
-                .font(.subheadline.weight(.medium)).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Lumen.secondaryInk)
         }
 
         private func flowAmounts(_ flow: NativeOverviewHeroTotals) -> some View {
@@ -136,7 +136,7 @@
 
         private func dayText(_ day: (day: Int, days: Int)) -> some View {
             Text("Day \(day.day) of \(day.days)", bundle: .module)
-                .font(.caption.weight(.medium))
+                .font(Font.allo(.footnote, weight: .medium))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(Lumen.secondaryInk)

@@ -67,7 +67,7 @@
             } icon: {
                 Image(systemName: NativeSubscriptionStateText.symbol(state)).accessibilityHidden(true)
             }
-            .font(.subheadline)
+            .font(Font.allo(.subheadline))
             .foregroundStyle(Lumen.secondaryInk)
             .accessibilityIdentifier("native.subscription.state")
         }
@@ -163,13 +163,13 @@
                     Text(verbatim: "–")
                     NativePlanAmount(value: high)
                 }
-                .font(.title.weight(.semibold))
+                .font(Font.allo(.body, weight: .medium))
                 .accessibilityIdentifier("native.subscription.hero")
             } else if let target = charge.target {
-                NativePlanAmount(value: target).font(.title.weight(.semibold))
+                NativePlanAmount(value: target).font(Font.allo(.body, weight: .medium))
                     .accessibilityIdentifier("native.subscription.hero")
             } else {
-                Text.shell("Charge amount is unknown").font(.title3)
+                Text.shell("Charge amount is unknown").font(Font.allo(.body, weight: .medium))
             }
         }
 
@@ -261,7 +261,7 @@
                                     verbatim: NativeSubscriptionStateText.word(
                                         NativeSubscriptionStatus.state(plan, on: today), locale: locale)
                                 )
-                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                         .accessibilityIdentifier(

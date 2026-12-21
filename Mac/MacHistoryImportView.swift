@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacHistoryImportView: View {
     let ledger: MacLedger
@@ -57,7 +58,8 @@ struct MacHistoryImportView: View {
             .accessibilityInputLabels([Text("Copy"), Text("Copy the request")])
         } label: {
             Text("Request for the agent")
-            Text(verbatim: text).font(.footnote).textSelection(.enabled).accessibilityIdentifier("historyRequest")
+            Text(verbatim: text).font(Font.allo(.footnote)).textSelection(.enabled).accessibilityIdentifier(
+                "historyRequest")
         }
     }
 

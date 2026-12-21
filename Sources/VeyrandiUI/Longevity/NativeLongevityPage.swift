@@ -195,8 +195,8 @@
             let figure = text.dayCount(days)
             let range = text.countRange(count)
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: figure.shown).font(.body.weight(.medium)).monospacedDigit()
-                Text(verbatim: range).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: figure.shown).font(Font.allo(.body, weight: .medium)).monospacedDigit()
+                Text(verbatim: range).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: figure.spoken + ". " + range))

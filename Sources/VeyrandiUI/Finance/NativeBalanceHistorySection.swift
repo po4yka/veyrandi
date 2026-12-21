@@ -76,7 +76,7 @@
                     verbatim: NativeBalanceHistoryText.caption(
                         history, hidden: hidden || timePlot != nil, locale: locale)
                 )
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 NativeTrendLineChart(
                     points: shown.points, title: Localizer(locale: locale)("Balance history"),
                     axisDays: [history.points.first?.day, history.points.last?.day].compactMap { $0 },
@@ -115,7 +115,7 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell(title)
                     Text(verbatim: NativeNetWorthHistoryText.date(row.day, locale: locale))
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                 OverviewAmount(

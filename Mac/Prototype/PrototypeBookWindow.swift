@@ -33,7 +33,7 @@
                     book: $book, selection: $selection, search: search, hidden: amountsHidden, editing: editing,
                     onEdit: beginEdit, onTrash: askTrash
                 )
-                .background { MacLight().ignoresSafeArea() }
+                .background { Lumen.page.ignoresSafeArea() }
                 .navigationTitle(PrototypeWords.title)
                 .navigationSubtitle(PrototypeWords.subtitle)
                 .toolbar { toolbar }
@@ -182,7 +182,7 @@
                     Menu {
                         ForEach(book.spaces, id: \.self) { Button($0) {} }
                     } label: {
-                        Text(book.space).font(.body.weight(.medium)).foregroundStyle(.primary)
+                        Text(book.space).font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
                     }
                     .menuStyle(.button)
                     .buttonStyle(.plain)

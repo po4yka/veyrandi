@@ -77,14 +77,15 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.displayName).foregroundStyle(Color.primary)
                     if model.displayName != model.id {
-                        Text(verbatim: model.id).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: model.id).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     if model.requiresRetention {
-                        Text.shell("Keeps data for 30 days").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Keeps data for 30 days").font(Font.allo(.footnote)).foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                     if let prompt = model.promptPriceUSD, let completion = model.completionPriceUSD {
                         Text.shell("Price per token: \(prompt) in, \(completion) out, US dollars")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 Spacer()

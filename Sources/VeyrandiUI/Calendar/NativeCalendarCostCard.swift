@@ -68,7 +68,7 @@
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Localizer(locale: locale)("Subscriptions in \(monthName)"))
-                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                         OverviewAmount(
                             money: cost.isComplete ? cost.total : nil, prominent: true, time: costTime?.total
                         )
@@ -106,7 +106,7 @@
             NativePlannedAmountRow {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: hidden ? numbers.subscription(row.subscriptionID, locale: locale) : row.name)
-                    Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: rowDetail(row)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             } amount: {
                 OverviewAmount(money: row.amount, time: time(row))
@@ -183,14 +183,14 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Next 12 months").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Next 12 months").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     OverviewAmount(money: plan.isComplete ? plan.total : nil, time: forecast)
                         .accessibilityIdentifier("native.calendar.forecast.total")
-                    Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: text.caption(plan)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 } else if plan.isComplete {
                     NativeSubscriptionPlanReadout(
                         plan: plan, mode: .month, month: month, subscription: nil, today: today)
@@ -200,7 +200,7 @@
                         summary: text.summary(plan, mode: .month))
                 } else {
                     Text.shell("Some planned charges have no price. The plot and the total need every price.")
-                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .accessibilityElement(children: .contain)

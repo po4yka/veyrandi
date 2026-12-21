@@ -37,7 +37,7 @@
             .accessibilityIdentifier("native.budget.horizon")
             if repeats {
                 Text.shell("The last period can end after this date.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }

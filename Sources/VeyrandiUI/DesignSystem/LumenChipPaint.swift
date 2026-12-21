@@ -32,7 +32,7 @@ struct LumenChipPaint {
         guard fill == .neutral else { return flat(capsule, in: context) }
         var faded = context
         faded.opacity = cast.plain
-        faded.fill(capsule, with: .style(.fill.tertiary))
+        faded.fill(capsule, with: .style(.fill))
     }
 
     private func flat(_ capsule: Path, in context: GraphicsContext) {

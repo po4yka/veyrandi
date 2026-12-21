@@ -116,8 +116,8 @@ of the day, Show operations, and Clear selection. List rows make the same select
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
   the start of the current period.
   **Owner decision (2026-11-29):** the hem, the mark of the net worth history, is
-  this trend line with one exception. In dark appearance its earlier periods take
-  the bright color of the light, so the hem is the brightest part of the mark. On
+  this trend line: its earlier periods are neutral in light and in dark
+  appearance (owner decision 2026-12-21). The hem is still at rest. On
   the hem the lit part of the selected ray is the dotted guide of the selection
   marker. The [hem record](../lumen-elements-hem.md) has the form.
 - **Owner decision (2026-11-29):** the spectrum is the hero mark of the Analytics

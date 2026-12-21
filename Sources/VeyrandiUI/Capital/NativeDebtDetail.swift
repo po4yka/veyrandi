@@ -278,12 +278,14 @@
                     }
                 }
                 if case .waiver = value.settlement.kind {
-                    Text.shell("Waived").font(.subheadline).foregroundStyle(Color.primary)
+                    Text.shell("Waived").font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                 }
-                if !hidden, let reason = value.reason { Text(verbatim: reason).font(.subheadline) }
+                if !hidden, let reason = value.reason { Text(verbatim: reason).font(Font.allo(.subheadline)) }
                 if reversed {
-                    Text.shell("Reversed").font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
-                    if !hidden, let reason = value.reversalReason { Text(verbatim: reason).font(.subheadline) }
+                    Text.shell("Reversed").font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
+                    if !hidden, let reason = value.reversalReason {
+                        Text(verbatim: reason).font(Font.allo(.subheadline))
+                    }
                 }
             }
             .accessibilityElement(children: .combine)

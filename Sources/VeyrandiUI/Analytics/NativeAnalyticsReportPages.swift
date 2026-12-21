@@ -86,7 +86,7 @@
                 if let report = session.report {
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         NativeAnalyticsReportNotice(report: report)
                         if report.holdsImported { NativeImportedHistoryLine() }
                         let block = NativeAnalyticsHours.of(report, figures)?.texts(
@@ -177,7 +177,7 @@
                         figure("Income", row.income, estimated: row.estimate.income, time: time?[0])
                     }
                 }
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
     }
@@ -206,7 +206,7 @@
                             comparison.second, comparison.secondTotal, estimated: comparison.estimates.current,
                             time: hours?.current.text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
-                            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     } header: {
                         Text.shell("Week over week").foregroundStyle(Lumen.secondaryInk)
                     }
@@ -277,7 +277,7 @@
             } label: {
                 Text(verbatim: row.name ?? localizer("Uncategorized"))
                 Text(verbatim: shown.joined(separator: " → "))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityLabel(Text(verbatim: spoken.joined(separator: " → ")))
             }
         }

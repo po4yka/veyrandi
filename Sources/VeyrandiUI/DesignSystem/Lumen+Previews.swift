@@ -14,7 +14,8 @@
                 LumenBackdrop(mood: mood, animated: true)
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Difference · Sep 1–24").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: "Difference · Sep 1–24").font(Font.allo(.subheadline)).foregroundStyle(
+                            Lumen.secondaryInk)
                         LumenMoneyText(money: money(amount), size: .hero, signed: true)
                         LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                     }
@@ -67,8 +68,8 @@
 
         private func tile(_ title: String, amount: String) -> some View {
             VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: title).font(.headline)
-                Text(verbatim: "21–24 Sep").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: title).font(Font.allo(.body, weight: .medium))
+                Text(verbatim: "21–24 Sep").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 Text(verbatim: amount).font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title))
             }
             .lumenCard()
@@ -127,7 +128,7 @@
                                 VStack(spacing: 8) {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(verbatim: "Record deleted")
-                                        Text(verbatim: "Rent, 1 May").font(.footnote)
+                                        Text(verbatim: "Rent, 1 May").font(Font.allo(.footnote))
                                             .foregroundStyle(Lumen.secondaryInk)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)

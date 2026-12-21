@@ -10,7 +10,7 @@ struct MacCashFlow: View {
     @Environment(\.amountsHidden) private var hidden
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Cash flow").font(.body.weight(.medium))
+            Text("Cash flow").font(Font.allo(.body, weight: .medium))
             if report.future {
                 Text("This month hasn’t started yet.").foregroundStyle(.secondary)
             } else if !hidden && report.snapshot.days.allSatisfy({ $0.eventIDs.isEmpty }) {
@@ -28,7 +28,7 @@ struct MacCashFlow: View {
                     MacCashChart(series: MacCashSeries(report), showRecords: showRecords, ledger: ledger)
                 }
             }
-        }.frame(maxWidth: .infinity, alignment: .leading).macVeil()
+        }.frame(maxWidth: .infinity, alignment: .leading).macCard()
     }
 }
 

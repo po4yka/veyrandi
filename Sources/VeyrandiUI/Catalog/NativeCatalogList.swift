@@ -97,7 +97,7 @@
                     Spacer()
                     if archived { Text.shell("Archived") }
                 }
-                Image(systemName: "chevron.forward").font(.caption).accessibilityHidden(true)
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }

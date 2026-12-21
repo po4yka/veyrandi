@@ -85,7 +85,7 @@ final class HemSnapshotTests: XCTestCase {
                 Text(verbatim: state.name).font(.footnote).foregroundStyle(.secondary)
                 LumenHem(
                     snapshots: state.snapshots, first: state.first, selection: .constant(state.selection),
-                    hidden: state.hidden, loops: false)
+                    hidden: state.hidden)
             }
         }
         .frame(width: 335, alignment: .leading)

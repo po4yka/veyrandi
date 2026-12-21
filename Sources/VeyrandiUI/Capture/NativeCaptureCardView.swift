@@ -37,7 +37,7 @@
                     } icon: {
                         Image(systemName: "exclamationmark.circle")
                     }
-                    .font(.footnote)
+                    .font(Font.allo(.footnote))
                 }
                 if let duplicate = session.duplicate(of: card) { duplicateBlock(duplicate) }
                 actions
@@ -63,7 +63,7 @@
                             Text.shell("Planned").foregroundStyle(Lumen.secondaryInk)
                         }
                     }
-                    .font(.subheadline)
+                    .font(Font.allo(.subheadline))
                 }
             }
             .disabled(money == nil || session.needsDecision(card) || session.busy)
@@ -87,7 +87,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.capture.keepBoth.\(card.id.uuidString)")
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
         }
 
         private var actions: some View {
@@ -222,13 +222,13 @@
     private extension NativeCaptureCardView {
         var sourceExcerpt: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(quote).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                Text(quote).font(Font.allo(.footnote)).fixedSize(horizontal: false, vertical: true)
                 if let context, context != card.item.quote {
                     Button {
                         withAnimation(reduceMotion ? nil : Motion.settle()) { showingSource.toggle() }
                     } label: {
                         Text.shell(showingSource ? "Hide source" : "Show in source")
-                            .font(.subheadline).frame(minHeight: 44)
+                            .font(Font.allo(.subheadline)).frame(minHeight: 44)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("native.capture.sourceExcerpt")

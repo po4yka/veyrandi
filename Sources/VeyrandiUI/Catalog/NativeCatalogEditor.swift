@@ -127,7 +127,7 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.catalog.archiveAction")
                     Text.shell("Archived items keep their history and are not offered for new records.")
-                        .font(.footnote).foregroundStyle(Color.primary)
+                        .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                 }
 
             }
@@ -138,7 +138,9 @@
         @ViewBuilder private var reviewFooter: some View {
             if !hidden, !editingTemplateInput, submission?.saved != true, submission?.pending == nil {
                 VStack(alignment: .leading) {
-                    if let hint = templateHint { Text.shell(hint).font(.footnote).foregroundStyle(Color.primary) }
+                    if let hint = templateHint {
+                        Text.shell(hint).font(Font.allo(.footnote)).foregroundStyle(Color.primary)
+                    }
                     reviewButton
                 }.padding()
             }
@@ -165,7 +167,7 @@
             Button {
                 Task { await save() }
             } label: {
-                Text.shell("Save").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                Text.shell("Save").font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

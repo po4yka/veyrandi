@@ -35,7 +35,7 @@ struct MacAnalysisHistory: View {
                             VStack(alignment: .leading) {
                                 Text(verbatim: record.prepared.request.conversation.question).lineLimit(2)
                                 Text(record.prepared.capturedAt, format: .dateTime.day().month().year().hour().minute())
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(Font.allo(.footnote)).foregroundStyle(.secondary)
                             }
                         }.buttonStyle(.plain)
                         Spacer()
@@ -85,7 +85,7 @@ struct MacAnalysisAnswer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(verbatim: record.prepared.request.conversation.question)
-                .font(.body.weight(.medium)).frame(maxWidth: .infinity, alignment: .trailing)
+                .font(Font.allo(.body, weight: .medium)).frame(maxWidth: .infinity, alignment: .trailing)
             if record.prepared.staleness(basis: basis) != .current {
                 Label("Records have changed since this answer.", systemImage: "clock.arrow.circlepath")
             }

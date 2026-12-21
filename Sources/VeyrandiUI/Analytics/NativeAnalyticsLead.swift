@@ -56,16 +56,16 @@
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Spent").font(.body.weight(.medium))
+                    Text.shell("Spent").font(Font.allo(.body, weight: .medium))
                     Text(
                         verbatim: NativeAnalyticsText.caption(
                             status: scope.status(today: today), covered: report.covered, locale: locale)
                     )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.analytics.caption")
                     Group {
                         if report.expense == nil, !hidden {
-                            Text.shell("Incomplete").font(.body.weight(.medium))
+                            Text.shell("Incomplete").font(Font.allo(.body, weight: .medium))
                         } else {
                             LumenMoneyText(
                                 money: OverviewPresentation.money(report.expense),
@@ -76,7 +76,7 @@
                     .accessibilityIdentifier("native.analytics.expense")
                     if lead.holdsImportedHistory, !published.includesImported {
                         Text.shell("Without imported history")
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.analytics.withoutImportedHistory")
                     }
                     if report.holdsImported { NativeImportedHistoryLine() }
@@ -130,7 +130,7 @@
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("native.analytics.spectrum")
                 if state == .hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.analytics.spectrum.caption")
                 }
             }

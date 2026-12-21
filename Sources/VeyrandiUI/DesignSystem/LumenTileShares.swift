@@ -73,7 +73,7 @@
                     }
                 }
             }
-            .font(.caption).monospacedDigit()
+            .font(Font.allo(.footnote)).monospacedDigit()
         }
     }
 
@@ -124,11 +124,11 @@
         @ViewBuilder private func names(_ rank: LumenTileRank) -> some View {
             let lead = rank.id == ranks.first?.id
             let name = Text(verbatim: rank.name)
-                .fontWeight(lead ? .semibold : .regular)
+                .fontWeight(lead ? .medium : .regular)
                 .foregroundStyle(lead ? Color.primary : OverviewColors.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
             let percent = Text(verbatim: rank.percent)
-                .fontWeight(lead ? .semibold : .regular)
+                .fontWeight(lead ? .medium : .regular)
                 .foregroundStyle(lead ? Color.primary : OverviewColors.secondaryLabel)
             Group {
                 if textSize.isAccessibilitySize {
@@ -144,7 +144,7 @@
                     }
                 }
             }
-            .font(.caption).monospacedDigit()
+            .font(Font.allo(.footnote)).monospacedDigit()
         }
 
         private func bar(_ rank: LumenTileRank) -> some View {

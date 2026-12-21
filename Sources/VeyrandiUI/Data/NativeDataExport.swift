@@ -241,7 +241,7 @@
                 Text.shell(delivery.prepared.payload.requiresReadableReview ? "File scope" : "Backup scope")
                     .accessibilityIdentifier("native.data.backup.scope")
                 Text(verbatim: delivery.prepared.suggestedFilename)
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.footnote)).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native.data.export.filename")
                 ForEach(delivery.prepared.archive.books, id: \.source.basis.spaceID) { book in
                     if hidden {

@@ -18,7 +18,7 @@
                 Section {
                     ForEach(Array(ChartKitPreviewFixture.tracks.enumerated()), id: \.offset) { _, track in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: track.name).font(.caption)
+                            Text(verbatim: track.name).font(Font.allo(.caption))
                             NativeShareTrack(fraction: track.fraction)
                         }
                     }

@@ -21,7 +21,8 @@
 
         var body: some View {
             if preferences.value(Bool.self, forKey: insight.openedKey(spaceID: spaceID)) != true {
-                Text.shell("New").font(.footnote.weight(.semibold)).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell("New").font(Font.allo(.footnote, weight: .medium)).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             }
         }
     }

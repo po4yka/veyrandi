@@ -190,30 +190,3 @@ package struct LumenHemLayout: Equatable, Sendable {
         }
     }
 }
-
-package enum LumenHemLight {
-    static let cycle = 5.0
-    static let travel = 0.8
-    package static let window = 0.28
-    static let fullRate = 0.05
-
-    package static func turn(time: Double) -> Double {
-        (max(time, 0) / cycle).truncatingRemainder(dividingBy: 1)
-    }
-
-    package static func front(turn: Double) -> Double {
-        min(max(turn / travel, 0), 1) * (1 + window)
-    }
-
-    static func rate(_ nets: [Double]) -> Double? {
-        guard nets.count > 1, let first = nets.first, let last = nets.last else { return nil }
-        let scale = max(abs(first), abs(last))
-        guard scale > 0 else { return 0 }
-        return (last - first) / scale / Double(nets.count - 1)
-    }
-
-    static func speed(_ nets: [Double]) -> Double {
-        guard let rate = rate(nets) else { return 0 }
-        return 0.5 + 1.5 * min(abs(rate) / fullRate, 1)
-    }
-}

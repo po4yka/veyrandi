@@ -37,7 +37,7 @@ struct MacInstallmentFields: View {
             }
             TextField("Total fees", text: $draft.fees).accessibilityIdentifier("purchaseFees")
             TextField("Total interest", text: $draft.interest).accessibilityIdentifier("purchaseInterest")
-            Text("Enter zero if there are no fees or interest.").font(.footnote).foregroundStyle(.secondary)
+            Text("Enter zero if there are no fees or interest.").font(Font.allo(.footnote)).foregroundStyle(.secondary)
         }
     }
 }

@@ -67,7 +67,7 @@ struct MacWorkResult: View {
                 Text(verbatim: estimate ? "≈\u{00A0}" + label : label)
                     .monospacedDigit().accessibilityIdentifier("workHours")
             }
-            .font(.body.weight(.medium))
+            .font(Font.allo(.body, weight: .medium))
             if ledger.isPersonalBook {
                 display.share(hours: result.workHours, day: request.today)
             }
@@ -79,7 +79,7 @@ struct MacWorkResult: View {
                 MacFinancialDateText(day: input.period.start)
                 Text(verbatim: "–")
                 MacFinancialDateText(day: input.period.end)
-            }.font(.subheadline).foregroundStyle(.secondary)
+            }.font(Font.allo(.subheadline)).foregroundStyle(.secondary)
         } else {
             Text("Check the cost, pay, hours and exchange rates.").foregroundStyle(.secondary)
         }

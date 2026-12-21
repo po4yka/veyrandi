@@ -45,7 +45,7 @@ struct MacCapital: View {
                 }
                 Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
                     .disabled(hidden).accessibilityIdentifier("capitalGrowth")
-            }.macVeil()
+            }.macCard()
         }
     }
 
@@ -74,7 +74,7 @@ struct MacCapital: View {
                 }
                 .scrollContentBackground(.hidden)
                 .alternatingRowBackgrounds(.disabled)
-                .macVeil(padding: 8)
+                .macCard(padding: 8)
             } else {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }
@@ -88,7 +88,7 @@ struct MacCapital: View {
 
     @ViewBuilder private var accountHeader: some View {
         HStack {
-            Text("Accounts").font(.body.weight(.medium))
+            Text("Accounts").font(Font.allo(.body, weight: .medium))
             Spacer()
             if !archived.isEmpty {
                 Menu("Restore account") {
@@ -136,7 +136,7 @@ struct MacAccountDetail: View {
     var body: some View {
         MacInspectorContent {
             Section {
-                Text(verbatim: account.name).font(.body.weight(.medium))
+                Text(verbatim: account.name).font(Font.allo(.body, weight: .medium))
                 Text(MacEntryForm.label(account.type))
                 LabeledContent("Currency", value: unit.currency.code)
                 if let read = ledger.read,
@@ -232,7 +232,7 @@ private struct MacAccountReconciliation: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Reconcile account").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text("Reconcile account").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             DatePicker("Date", selection: $date, displayedComponents: .date)
                 .disabled(review != nil)
             if let review {

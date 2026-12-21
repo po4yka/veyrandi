@@ -8,7 +8,7 @@
     extension NativeGoalForm {
         var nameField: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Name").font(.subheadline).accessibilityHidden(true)
+                Text.shell("Name").font(Font.allo(.subheadline)).accessibilityHidden(true)
                 TextField(text: nameText, prompt: Text(verbatim: "")) { Text.shell("Name") }
                     .focused($focused, equals: "native.goal.name")
                     .accessibilityLabel(Text.shell("Name"))
@@ -24,7 +24,7 @@
                         value == nil
                             ? "Check the amount for the selected currency." : "Enter an amount greater than zero."
                     )
-                    .font(.footnote)
+                    .font(Font.allo(.footnote))
                 }
             }
         }

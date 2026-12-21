@@ -84,7 +84,7 @@
         var body: some View {
             if let failure = commit.failure {
                 Section {
-                    Text.shell("Could not save").fontWeight(.semibold)
+                    Text.shell("Could not save").fontWeight(.medium)
                     switch failure {
                     case .conflict:
                         Text.shell("The records changed. Close this review and check the current records.")

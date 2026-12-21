@@ -11,7 +11,7 @@
             Button(action: open) {
                 HStack(spacing: 8) {
                     label.foregroundStyle(Color.primary)
-                    Image(systemName: "chevron.forward").font(.subheadline.weight(.medium))
+                    Image(systemName: "chevron.forward").font(Font.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Color.primary).accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())

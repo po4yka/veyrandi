@@ -12,7 +12,8 @@
                 Text.shell("Retained evidence cannot resume a file or execute a financial change.")
                 ForEach(Array(records.enumerated()), id: \.offset) { _, record in
                     Section {
-                        Text(verbatim: record.identity.artifactID.uuidString).font(.footnote.monospaced())
+                        Text(verbatim: record.identity.artifactID.uuidString).font(
+                            Font.allo(.footnote).monospacedDigit())
                         LabeledContent {
                             Text(record.identity.capturedAt, style: .date).foregroundStyle(Lumen.secondaryInk)
                         } label: {
@@ -35,7 +36,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         var body: some View {
-            Text(verbatim: source.basis.spaceID.rawValue.uuidString).font(.caption.monospaced())
+            Text(verbatim: source.basis.spaceID.rawValue.uuidString).font(Font.allo(.footnote).monospacedDigit())
             ForEach(source.ledger.openings, id: \.id) { opening in
                 VStack(alignment: .leading, spacing: 8) {
                     name(opening.accountUnit)
@@ -96,7 +97,7 @@
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("SHA-256 checksum")
-                    Text(verbatim: output.checksum).font(.footnote.monospaced()).textSelection(.enabled)
+                    Text(verbatim: output.checksum).font(Font.allo(.footnote).monospacedDigit()).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)

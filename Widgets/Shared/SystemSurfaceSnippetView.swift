@@ -30,7 +30,8 @@ struct SystemSurfaceSnippetView: View {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(SystemSurfaceColor.tint(snapshot?.palette ?? .slate))
                     .frame(width: 24, height: 24)
-                Text(verbatim: "Veyrandi").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text(verbatim: "Veyrandi").font(SystemSurfaceFigure.text(.footnote, weight: .medium)).foregroundStyle(
+                    .secondary)
             }
             answer.body
         }
@@ -80,29 +81,30 @@ struct SystemSurfaceSnippetAnswer {
             } icon: {
                 Image(systemName: "lock.fill")
             }
-            .font(.title2.weight(.semibold))
-            Text(verbatim: text("Open to unlock")).font(.footnote).foregroundStyle(.secondary)
+            .font(SystemSurfaceFigure.text(.body, weight: .medium))
+            Text(verbatim: text("Open to unlock")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(.secondary)
         } else if case .due(let title, let answer) = kind, content != nil {
             dueView(answer, title: title)
         } else if let content, let hero = hero(content) {
             if let count = hero.count {
-                Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)).lineLimit(1)
+                Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Allo-Bold", size: 34)).lineLimit(1)
                     .minimumScaleFactor(0.7)
             } else if !isHidden, hero.amount == nil {
-                Text(verbatim: text("Not available")).font(.title2.weight(.semibold))
+                Text(verbatim: text("Not available")).font(SystemSurfaceFigure.text(.body, weight: .medium))
             } else {
                 SystemSurfaceFigure(
                     isHidden ? nil : hero.amount, currencyCode: content.reportingCurrency, text: text,
                     precision: .exact, size: 34)
             }
             Text(verbatim: isHidden ? text("Amounts are hidden") : hero.caption)
-                .font(.footnote)
+                .font(SystemSurfaceFigure.text(.footnote))
                 .foregroundStyle(.secondary)
         } else if let content, let sentence = sentence(content) {
             sentenceView(sentence)
         } else {
-            Text(verbatim: text("No data yet")).font(.title3.weight(.semibold))
-            Text(verbatim: text("Open Veyrandi to update")).font(.footnote).foregroundStyle(.secondary)
+            Text(verbatim: text("No data yet")).font(SystemSurfaceFigure.text(.body, weight: .medium))
+            Text(verbatim: text("Open Veyrandi to update")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(
+                .secondary)
         }
     }
 
@@ -186,14 +188,14 @@ struct SystemSurfaceSnippetAnswer {
         let value = isHidden ? nil : sentence.amount.map { text.money($0, precision: .exact) }
         if sentence.nothing, let category = sentence.category {
             Text(verbatim: text("You spent nothing on \(category) this month."))
-                .font(SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22))
+                .font(SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22))
         } else if let value {
             Text(sentenceText(value: value, category: sentence.category, refundsExceed: sentence.refundsExceed))
         } else {
             Text(verbatim: sentence.category ?? text("Expense"))
-                .font(SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22))
+                .font(SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22))
             Text(verbatim: isHidden ? text("Amounts are hidden") : text("Not available"))
-                .font(.footnote)
+                .font(SystemSurfaceFigure.text(.footnote))
                 .foregroundStyle(.secondary)
         }
     }
@@ -203,12 +205,14 @@ struct SystemSurfaceSnippetAnswer {
         case .payment(let item):
             Text(dueSentence(item))
             if isHidden {
-                Text(verbatim: text("Amounts are hidden")).font(.footnote).foregroundStyle(.secondary)
+                Text(verbatim: text("Amounts are hidden")).font(SystemSurfaceFigure.text(.footnote)).foregroundStyle(
+                    .secondary)
             }
         case .needsUpdate:
             Text(verbatim: text("Open to view"))
         case .noneDue:
-            Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(.title3.weight(.semibold))
+            Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(
+                SystemSurfaceFigure.text(.body, weight: .medium))
         }
     }
 
@@ -223,9 +227,9 @@ struct SystemSurfaceSnippetAnswer {
             case (nil, nil): text("\(item.title) is due on \(date).")
             }
         var sentence = AttributedString(plain)
-        sentence.font = SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22)
+        sentence.font = SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22)
         if let range = sentence.range(of: date) {
-            sentence[range].font = SystemSurfaceFigure.font(face: "Geist-Medium", size: 19)
+            sentence[range].font = SystemSurfaceFigure.font(face: "Allo-Medium", size: 19)
             sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
         }
         return sentence
@@ -256,9 +260,9 @@ extension SystemSurfaceSnippetAnswer {
             : category.map { text("You spent \(value) on \($0) this month.") }
                 ?? text("You spent \(value) this month.")
         var sentence = AttributedString(plain)
-        sentence.font = SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22)
+        sentence.font = SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22)
         if let category, let range = sentence.range(of: category) {
-            sentence[range].font = SystemSurfaceFigure.font(face: "Geist-Medium", size: 19)
+            sentence[range].font = SystemSurfaceFigure.font(face: "Allo-Medium", size: 19)
             sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
         }
         return sentence

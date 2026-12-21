@@ -14,19 +14,20 @@ their rules, and the [stage boundary](09-visual-system.md#stage-boundary). Follo
 [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/).
 
-**Owner decision (2026-10-06):** **Geist** is the display typeface for hero figures
-and summary sentences (section 4). Rows, forms, block titles, captions, chart
-labels, and other content use the system font with semantic text styles. Bundle
-the Regular, Medium, SemiBold, and Bold faces of Geist locally with the original
-OFL 1.1 license; see the [font resource notice](../../typography.md). Use Dynamic
-Type for both faces. `VeyrandiTypography.font` gives the system content styles and
-the card caption and state word styles. It also gives the Geist display styles
-`heroLead`, `hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, and `summaryCard`.
-Native navigation, system-owned controls, and SF Symbols retain system typography
+**Owner decision (2026-12-21):** **Allo** is the one typeface of the app: hero
+figures, summary sentences, rows, forms, block titles, captions, and chart labels.
+It replaces the Geist display face and the system font for content (the 2026-10-06
+split). Bundle the Regular, Medium, SemiBold, and Bold faces of Allo locally with
+the original OFL 1.1 license; see the [font resource notice](../../typography.md).
+Use Dynamic Type: every style is a custom font that scales with a native text
+style. `Font.allo(_:weight:)` and `VeyrandiTypography.font` are the only ways to
+make text; a view does not use `.font(.custom(...))`. Display styles `heroLead`,
+`hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, and `summaryCard` keep their sizes.
+Native navigation bars, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
 font coverage.
 
-**Owner decision (2026-11-15):** system text starts from a small, fixed set. Add a
+**Owner decision (2026-11-15):** text starts from a small, fixed set. Add a
 style or a weight only when a screen needs it, and record the reason.
 
 | Role | Text style | Size / leading at the default Dynamic Type size |
@@ -36,12 +37,12 @@ style or a weight only when a screen needs it, and record the reason.
 | Large: primary reading text, form values | Body | 17 / 22 pt |
 
 - Weights: Regular, and Medium for emphasis. Do not use Semibold, Bold, or Heavy
-  for system text.
+  for text outside the display styles. Caption styles (Caption, Caption 2) map to Footnote; chart axis labels keep Caption.
 - Colors: two text roles only. Default text uses the label color (`.primary`).
   Subtle text uses the secondary label color (`.secondary`). Section 9 owns the
   color tokens; do not use a literal text color such as `#000000` or `#666666`.
-- All three styles scale with Dynamic Type (section 11). Do not use a fixed size.
-- Exceptions that stay: the Geist display styles above, the native large title and
+- All three styles are set in Allo and scale with Dynamic Type (section 11). Do not use a fixed size.
+- Exceptions that stay: the Allo display styles above, the native large title and
   other navigation typography, the compact tile figure (semibold, owner decision
   2026-10-12), and chart axis labels in Caption (section 5).
 - **Owner decision (2026-11-22, Lumen wins):** a Lumen card title and a Lumen scope
@@ -52,12 +53,9 @@ style or a weight only when a screen needs it, and record the reason.
   Headline as a block title, are recorded debt. Move a view to the set when a
   change touches it.
 
-**Design default:** Geist has no glyph for the narrow no-break space
-(U+202F) and none for the lari sign (₾). A test renders a hero figure and a percent
-in Russian and in GEL. It checks that the fallback font supplies both glyphs without
-a change of line height or a visible gap.
+**Design default:** Allo has the narrow no-break space (U+202F), the lari sign (₾), and Cyrillic (checked on 2026-12-21). A test renders a hero figure and a percent in Russian and in GEL. It checks line height and the absence of a visible gap.
 **Design default:** emphasize a main amount with size and weight. The amount at the
-top of the record page is a Geist Semibold figure of 22 pt that scales with Title 2;
+top of the record page is a Allo Semibold figure of 22 pt that scales with Title 2;
 it is not a hero figure. In all cases,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
@@ -66,7 +64,7 @@ it does not judge the person's worth or present an estimate as certainty.
 **Design default:** a hero figure is the Overview difference or the amount
 Left of the budget. It is also the figure at the top of an account, trip, or net worth page,
 or a report total. It
-shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-12):**
+shows its digits in Allo Bold with tabular figures. **Owner decision (2026-10-12):**
 a compact Overview tile figure is not a hero figure. It uses the system font,
 semibold, with tabular figures, so that the tiles do not compete with the lead hero.
 The currency symbol or code of a hero figure is
@@ -94,7 +92,7 @@ point values and their tracking below stay for each screen that does not yet sho
 the light. "Lead sheet" in this section now
 means the lead of such a screen (section 9).
 
-**Design default (2026-11-03):** Geist tracking is set per size, in em, so that it
+**Design default (2026-11-03):** Allo tracking is set per size, in em, so that it
 scales with the font and Dynamic Type: -0.03 em for the 48 pt lead hero, -0.02 em for
 the 34 pt card hero and the 34 and 36 pt widget heroes, and -0.012 em for the summary
 sentence. The sign, the currency, and a summary chip keep 0. `VeyrandiTypography` uses these
