@@ -9,11 +9,12 @@
         let kind: DashboardBlockKind
         let snapshot: NativeOverviewSnapshot
         let addGoal: () -> Void
+        var asRow = false
         @Environment(\.amountsHidden) var hidden
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) var dynamicTypeSize
-        @Environment(\.nativePalette) private var palette
+        @Environment(\.nativePalette) var palette
         @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.layoutDirection) var layoutDirection
         @Figures var figures
@@ -23,6 +24,8 @@
         var body: some View {
             if kind == .goals, goal == nil {
                 firstGoalAction
+            } else if asRow {
+                factRow
             } else {
                 linkedTile
             }
@@ -52,7 +55,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 scopeCaption
                 if let emptySentence {
-                    Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell(emptySentence).font(Font.allo(.body)).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LumenMoneyText(
@@ -79,11 +82,11 @@
             .frame(maxHeight: .infinity, alignment: .top)
         }
 
-        @ViewBuilder private var scopeCaption: some View {
+        @ViewBuilder var scopeCaption: some View {
             Group {
                 switch kind {
                 case .week, .topSpending:
-                    Text(verbatim: OverviewPresentation.period(weekPeriod, locale: locale))
+                    Text(verbatim: weekRange)
                 case .netWorth:
                     if let date = NativeFinancialDay.display(snapshot.query.period.start) {
                         Text.shell("Change in \(date.formatted(.dateTime.locale(locale).month(.abbreviated).year()))")
@@ -96,10 +99,10 @@
                 default: Text.shell("Overview")
                 }
             }
-            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
         }
 
-        private var weekPeriod: FinancialDateRange {
+        var weekPeriod: FinancialDateRange {
             let period = snapshot.week.period
             guard snapshot.query.today >= period.start else { return period }
             return FinancialDateRange.ifValid(start: period.start, end: min(period.end, snapshot.query.today)) ?? period
@@ -130,7 +133,7 @@
                         verbatim: category.name
                             ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
                     )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
@@ -143,21 +146,7 @@
                 if let change = snapshot.capital.liabilityChange {
                     liabilityChange(change)
                 }
-                if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost, estimated: false)
-                    let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
-                    let day = date.formatted(.dateTime.locale(locale).day().month())
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
-                            .accessibilityHidden(true)
-                        Text.shell("Next payment \(amount) on \(day)")
-                            .foregroundStyle(OverviewColors.secondaryLabel)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityLabel(Text.shell("Next payment \(time?.spoken ?? amount) on \(day)"))
-                            .accessibilityIdentifier("native.overview.tile.liabilities.next")
-                    }
-                    .font(.caption)
-                }
+                nextPayment
             default: EmptyView()
             }
         }
@@ -167,7 +156,7 @@
             case .week, .topSpending, .netWorth, .liabilities, .goals: EmptyView()
             case .assets where snapshot.capital.assets.contains { $0.compactPercent == nil }:
                 Text.shell("Shares are not shown: a value is unavailable.")
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             case .assets:
                 VStack(alignment: .leading, spacing: 4) {
@@ -180,13 +169,13 @@
                 }
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
-                    Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
+                    Text(date, format: .dateTime.day().month()).font(Font.allo(.footnote)).foregroundStyle(
                         OverviewColors.secondaryLabel)
                 }
             }
         }
 
-        private var route: ShellRoute {
+        var route: ShellRoute {
             switch kind {
             case .week: ledger.spaceID.overviewRoute(.days(.week))
             case .topSpending: ledger.spaceID.overviewRoute(.categories(.week))
@@ -215,7 +204,7 @@
 
         var weekChangeTime: (hours: ExactRational, shown: String, spoken: String)? { weekTimes?.change }
 
-        private var amountTime: (shown: String, spoken: String)? {
+        var amountTime: (shown: String, spoken: String)? {
             switch kind {
             case .week: weekTime
             case .topSpending: topSpendingTime
@@ -248,7 +237,7 @@
             return time.text
         }
 
-        private var emptySentence: LocalizedStringKey? {
+        var emptySentence: LocalizedStringKey? {
             switch kind {
             case .netWorth: snapshot.capital.comparisonGap?.message
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
@@ -272,7 +261,7 @@
             if kind == .goals, !hidden {
                 let percent = snapshot.firstGoal?.compactPercent
                 let text = Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                let percentLabel = text.font(.subheadline.weight(.semibold)).monospacedDigit()
+                let percentLabel = text.font(Font.allo(.subheadline, weight: .medium)).monospacedDigit()
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .lastTextBaseline, spacing: 8) {
                         goalCaption.fixedSize()
@@ -293,7 +282,7 @@
                 : Localizer(locale: locale)(String.LocalizationValue(kind.overviewKey))
         }
 
-        private var estimated: Bool {
+        var estimated: Bool {
             switch kind {
             case .week: snapshot.week.estimates.current
             case .topSpending: topSpending?.category.isEstimated == true
@@ -305,7 +294,7 @@
             }
         }
 
-        private var nextDebtPayment: NativeDebtPaymentStep? {
+        var nextDebtPayment: NativeDebtPaymentStep? {
             guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
             return NativeDebtPaymentTimeline.nextIfAvailable(of: plans, read: read, cutoff: snapshot.query.today)
         }
@@ -329,7 +318,7 @@
                 } else {
                     OverviewAmount(money: money, signed: true, estimated: estimated)
                 }
-                Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell(label).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -367,7 +356,7 @@
                         .accessibilityLabel(Text(verbatim: sentence(spoken) + tail))
                         .accessibilityIdentifier("native.overview.tile.liabilities.change")
                 }
-                .font(.caption)
+                .font(Font.allo(.footnote))
             }
         }
     }

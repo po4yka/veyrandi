@@ -124,7 +124,7 @@
         private var title: Text {
             if input.corrects != nil { return Text.shell("Correct valuation") }
             if input.source != nil { return Text.shell("Edit") }
-            return input.direction == .asset ? Text.shell("New asset") : Text.shell("New liability")
+            return Text.shell("New asset")
         }
 
         private var editor: some View {
@@ -144,7 +144,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(retained ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -158,7 +158,7 @@
             Section {
                 TextField(text: $input.name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.noncash.name")
-                labeled("Ownership percent", text: $ownershipText, id: "native.noncash.ownership")
+                labeled("Your share, percent", text: $ownershipText, id: "native.noncash.ownership")
                 labeled("Freshness, days", text: $freshnessText, id: "native.noncash.freshness", integer: true)
                 Toggle(isOn: $input.included) { Text.shell("Include in net worth") }
                     .accessibilityIdentifier("native.noncash.included")

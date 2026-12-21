@@ -228,14 +228,14 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 
 ### Requirement: More menu
 
-The More menu of every root SHALL list Hide amounts or Show amounts as its first item. The other items SHALL be the commands of that root that create or manage content. A read-only space SHALL show no command that changes the book. Choosing an item SHALL close the menu and act at once.
+The More menu of every root SHALL list Hide amounts or Show amounts as its first item. The other items SHALL be the commands of that root that create or manage content. A read-only space SHALL show no command that changes the book. The menu SHALL NOT repeat a page that the root itself shows or links to: Accounts and Portfolio review on Capital, Plans and Purchase decisions on Planning. Choosing an item SHALL close the menu and act at once.
 
 #### Scenario: Commands of each root
 
 - **WHEN** the More menu opens on Transactions, Planning, or Capital in a writable space
 - **THEN** Transactions lists Select, Filters, Import a bank file, Export records, Calendar, and Trash
 - **AND** Planning lists its budget, cash budget, subscription, repeating payment, goal, purchase, and expense commands
-- **AND** Capital lists New investment holding, New asset, New debt, New liability, Save snapshot, Growth scenario, Add account, and Reorder accounts
+- **AND** Capital lists New investment holding, New asset, New debt, Save snapshot, Growth scenario, Add account, and Reorder accounts
 
 #### Scenario: First item on every root
 
@@ -695,7 +695,7 @@ The Reports list SHALL open a story of the last complete month and of the curren
 
 ### Requirement: Root header ownership preserves app content
 
-Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode the tab container SHALL show one example notice with the start-own-data command in its bottom accessory, on each root. No root SHALL render the notice in its scroll content. The notice SHALL remain available independently of period row visibility. While the software keyboard covers the tab container, the notice MAY be covered, and it SHALL be available again when the keyboard closes. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
+Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode the Overview root SHALL show one example notice with the start-own-data command as the first item of its scroll content, and Settings SHALL show the same notice as its first row. No other root and no bottom accessory of the tab container SHALL show the notice. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
 
 #### Scenario: Personal roots without an example banner
 
@@ -708,15 +708,16 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 #### Scenario: Example roots keep their exit
 
 - **WHEN** the isolated example is open on each accepted root
-- **THEN** one example notice is shown in the bottom accessory of the tab container
-- **AND** the root content holds no example notice
+- **THEN** the Overview root shows one example notice at the top of its content
+- **AND** each other root shows no example notice
 - **AND** the notice retains the start-own-data command
+- **AND** Settings shows the same notice and command
 
-#### Scenario: Transactions Search keeps the example banner
+#### Scenario: Transactions Search in the example
 
 - **WHEN** Search is presented on Transactions in the isolated example
 - **THEN** the period row is absent
-- **AND** the example notice and its exit are available while the software keyboard is closed
+- **AND** no example notice covers the results
 - **AND** closing Search restores exactly one period row
 
 #### Scenario: Native List host keeps the visible space context
@@ -1000,7 +1001,7 @@ The lists of Transactions, Planning, and Capital SHALL NOT show create or manage
 #### Scenario: Transactions top
 
 - **WHEN** Transactions is shown with records and Search is off
-- **THEN** the first rows after the period row are the summary tiles and the records
+- **THEN** the first rows after the period row are the summary rows and the records
 
 #### Scenario: Select mode
 
@@ -1246,9 +1247,9 @@ While the period row is completely out of the visible content of Overview, Trans
 - **THEN** the period row is hidden
 - **AND** the navigation bar shows no period subtitle
 
-### Requirement: Transactions summary tiles
+### Requirement: Transactions summary rows
 
-Below the period and day line, Transactions SHALL count all matching records including transfers. Show one tile per currency with the signed net result as the largest figure, income and expense. A single day with one currency and only one nonzero side MAY use the signed day total instead. Keep the full spoken breakdown and the full tile for time comparisons. Hide the tiles when amounts are hidden.
+Below the period and day line, Transactions SHALL count all matching records including transfers. Show one row per currency on the open page, with no card: the signed net result as the largest figure, then income and expense. Rows of two or more currencies SHALL stand one below the other with a divider between them. A single day with one currency and only one nonzero side MAY use the signed day total instead. Keep the full spoken breakdown and the full row for time comparisons. Hide the rows when amounts are hidden.
 
 #### Scenario: One day of spending
 
@@ -1259,7 +1260,7 @@ Below the period and day line, Transactions SHALL count all matching records inc
 #### Scenario: Zero income
 
 - **WHEN** a currency has expense and no income across multiple days in the selected month
-- **THEN** its tile shows an income of zero
+- **THEN** its row shows an income of zero
 
 #### Scenario: VoiceOver reads the summary
 
@@ -1269,25 +1270,26 @@ Below the period and day line, Transactions SHALL count all matching records inc
 #### Scenario: Two currencies
 
 - **WHEN** the selected month has records in EUR and in GEL
-- **THEN** Transactions shows one EUR tile and one GEL tile
-- **AND** each tile shows its net result, its income, and its expense
+- **THEN** Transactions shows one EUR row and one GEL row, one below the other
+- **AND** each row shows its net result, its income, and its expense
+- **AND** no row has a card surface
 
 #### Scenario: Currency with only transfers
 
 - **WHEN** the selected month has an expense in EUR and one transfer between two GEL accounts
-- **THEN** Transactions shows one EUR tile and one GEL tile
-- **AND** the GEL tile shows a net result of zero, an income of zero, and an expense of zero
+- **THEN** Transactions shows one EUR row and one GEL row
+- **AND** the GEL row shows a net result of zero, an income of zero, and an expense of zero
 
 #### Scenario: Accessibility text size
 
 - **WHEN** the text size is an accessibility size
-- **THEN** the tiles stand one below the other
+- **THEN** each row shows its figure above its income and expense
 - **AND** no figure is truncated
 
 #### Scenario: Hidden amounts
 
 - **WHEN** amounts are hidden
-- **THEN** Transactions shows no summary tile
+- **THEN** Transactions shows no summary row
 - **AND** it still shows the record count
 
 #### Scenario: Empty month

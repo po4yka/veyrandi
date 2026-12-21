@@ -7,27 +7,19 @@
 
     struct NativeAccountList<Lead: View, Supplementary: View>: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        let root: RootDestination
-        private let onRoot: Bool
-        private let referenceDay: FinancialDate?
         private let lead: Lead
         private let supplementary: Supplementary
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
-        @State private var addingAccount = false
 
-        init(
-            root: RootDestination, onRoot: Bool = false, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
-            @ViewBuilder supplementary: () -> Supplementary
-        ) {
-            self.root = root; self.onRoot = onRoot; referenceDay = cutoff
+        init(@ViewBuilder lead: () -> Lead, @ViewBuilder supplementary: () -> Supplementary) {
             self.lead = lead(); self.supplementary = supplementary()
         }
 
         var body: some View {
-            let cutoff = referenceDay ?? ledger.financialDay(referenceDate)
+            let cutoff = ledger.financialDay(referenceDate)
             List {
-                if root == .capital { NativeRootHeader() }
+                NativeRootHeader()
                 Group {
                     lead
                     Section {
@@ -36,12 +28,13 @@
                                 Button {
                                     shell.open(
                                         .accountUnit(
-                                            root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
+                                            root: .capital, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
                                 } label: {
                                     HStack {
                                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
                                         Image(systemName: "chevron.forward")
-                                            .font(.caption).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
+                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                                            .accessibilityHidden(
                                                 true)
                                     }
                                     .frame(minHeight: 44).contentShape(Rectangle())
@@ -56,34 +49,10 @@
                         NativeBalanceDate(cutoff: cutoff)
                     }
                     supplementary
-                    if root != .capital { accountCommands }
                 }
-                .lumenListRows(onRoot)
+                .lumenListRows(true)
             }
             .accessibilityIdentifier("native.accounts")
-            .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
-            }
-        }
-
-        private var accountCommands: some View {
-            Section {
-                Button {
-                    addingAccount = true
-                } label: {
-                    Text.shell("Add account")
-                }
-                .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
-                if (ledger.book?.accounts.count ?? 0) > 1 { NativeAccountReorderButton() }
-            }
-        }
-    }
-
-    extension NativeAccountList where Lead == EmptyView {
-        init(
-            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder supplementary: () -> Supplementary
-        ) {
-            self.init(root: root, cutoff: cutoff, lead: { EmptyView() }, supplementary: supplementary)
         }
     }
 
@@ -113,7 +82,7 @@
                     }
                 }
             }
-            .font(.body)
+            .font(Font.allo(.body))
             .accessibilityElement(children: .combine)
         }
 
@@ -121,11 +90,11 @@
             VStack(alignment: .leading) {
                 if showsName { Text(verbatim: rowName) } else { Text.shell("Balance") }
                 if !hidden, showsName {
-                    Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
+                    Text(verbatim: unit.currency.code).font(Font.allo(.footnote)).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }
                 if account?.inclusion.inTotals == false {
-                    Text.shell("Not in totals").font(.caption).foregroundStyle(
+                    Text.shell("Not in totals").font(Font.allo(.footnote)).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }
             }

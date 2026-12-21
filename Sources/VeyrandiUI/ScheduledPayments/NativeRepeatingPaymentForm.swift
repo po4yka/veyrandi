@@ -136,7 +136,7 @@
             } header: {
                 Text.shell(
                     direction.formTitle(editing: original != nil, seeded: seed != nil, once: frequency == .never)
-                ).font(.body.weight(.medium)).foregroundStyle(Color.primary)
+                ).font(Font.allo(.body, weight: .medium)).foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
                 if invalid {
                     Text.shell(failureKey).foregroundStyle(Color("OverviewNegative", bundle: .presentation))

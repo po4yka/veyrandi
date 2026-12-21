@@ -9,7 +9,7 @@
         var body: some View {
             if let key = Self.message(for: status) {
                 Text(LocalizedStringKey(key), bundle: Bundle.veyrandiUI)
-                    .font(.body)
+                    .font(Font.allo(.body))
                     .foregroundStyle(Lumen.secondaryInk)
             }
         }

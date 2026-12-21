@@ -36,7 +36,7 @@ struct MacDebtChange: View {
 
     var body: some View {
         Section(action.title) {
-            Text(verbatim: plan.debt.definition.name).font(.body.weight(.medium))
+            Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
             Text(verbatim: currency.code)
             if case .reverse(let id) = action {
                 if let old = plan.settlements.first(where: { $0.settlement.id == id }) {

@@ -26,7 +26,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : "Save holding")
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
             }
             .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity)
             .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
@@ -68,7 +68,7 @@
                 LabeledContent {
                     Text(verbatim: pending.holding.costCurrency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Cost currency")
+                    Text.shell("Currency")
                 }
                 LabeledContent {
                     Text(
@@ -78,7 +78,7 @@
                                 .number.locale(locale).precision(.fractionLength(0...38)))
                     ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Position quantity")
+                    Text.shell("Quantity")
                 }
                 LabeledContent {
                     Text(
@@ -87,7 +87,7 @@
                             : Localizer(locale: locale).ownershipPercent(pending.holding.position.basis.ownership)
                     ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Ownership")
+                    Text.shell("Your share")
                 }
                 LabeledContent {
                     if hidden {
@@ -95,10 +95,24 @@
                     } else if let cost = pending.holding.position.basis.cost {
                         Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
                     } else {
-                        Text.shell("Unknown cost basis")
+                        Text.shell("Purchase cost unknown")
                     }
                 } label: {
-                    Text.shell("Full position cost basis")
+                    Text.shell("Paid for the whole holding")
+                }
+                acceptedPrice(pending)
+            }
+        }
+        @ViewBuilder private func acceptedPrice(_ pending: NativeInvestmentPrepared) -> some View {
+            if let price = pending.asset.quotes.first?.basis.unitPrice {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(price))
+                    }
+                } label: {
+                    Text.shell("Current price of one unit")
                 }
             }
         }

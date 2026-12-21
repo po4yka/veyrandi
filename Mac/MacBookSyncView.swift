@@ -44,7 +44,7 @@ struct MacBookSyncView: View {
                     MacSyncCareView(care: care, status: ledger.status, message: message)
                 }
             } header: {
-                Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
+                Label("iCloud sync", systemImage: "icloud").font(Font.allo(.body, weight: .medium))
             }
             .disabled(ledger.changingBook && revealed == nil)
             if ledger.changingBook { ProgressView() }
@@ -132,11 +132,13 @@ struct MacBookSyncView: View {
                 .padding(16).background(.white).frame(maxWidth: .infinity)
         }
         Text("Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.")
-        Text(verbatim: kit.text).font(.body.monospaced()).accessibilityIdentifier("mac.sync.kit")
+        Text(verbatim: kit.text).font(Font.allo(.body).monospacedDigit()).accessibilityIdentifier("mac.sync.kit")
         if let codes {
-            LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(.body.monospaced()) }
+            LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(Font.allo(.body).monospacedDigit()) }
                 .accessibilityIdentifier("mac.sync.kitCode")
-            LabeledContent("Copy check") { Text(verbatim: codes.copyCheck.text).font(.body.monospaced()) }
+            LabeledContent("Copy check") {
+                Text(verbatim: codes.copyCheck.text).font(Font.allo(.body).monospacedDigit())
+            }
         }
         if ledger.care?.question != nil {
             Text("This is the kit of the copy of this device. It is not the answer to the question on this device.")

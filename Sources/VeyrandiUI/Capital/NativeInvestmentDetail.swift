@@ -113,7 +113,7 @@
             Section {
                 identityFacts(source, asset: asset)
                 number(
-                    "Position quantity", evaluation?.holding.value?.quantity,
+                    "Quantity", evaluation?.holding.value?.quantity,
                     id: "native.investment.currentQuantity")
                 LabeledContent {
                     if hidden {
@@ -124,22 +124,25 @@
                         ).foregroundStyle(Color.primary)
                     }
                 } label: {
-                    Text.shell("Ownership")
+                    Text.shell("Your share")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(
                     "native.investment.currentOwnership")
                 capitalAmount(
-                    "Full position cost basis", evaluation?.holding.value?.currentBasis,
+                    "Paid for the whole holding", evaluation?.holding.value?.currentBasis,
                     id: "native.investment.currentCost",
-                    missing: evaluation?.holding.value == nil ? "Unavailable" : "Unknown cost basis")
+                    missing: evaluation?.holding.value == nil ? "Unavailable" : "Purchase cost unknown")
                 money(
-                    "Owned market value", evaluation?.valuation?.value?.originalValue,
+                    "Value of your share", evaluation?.valuation?.value?.originalValue,
                     id: "native.investment.currentValue")
+                if let gain = NativeInvestmentCalculation.gain(evaluation) {
+                    NativeDebtAmountRow("Gain or loss", exact: gain, id: "native.investment.gain")
+                }
                 if let date = NativeFinancialDay.display(source.position.basis.asOf) {
                     LabeledContent {
                         Text(date, style: .date).foregroundStyle(Color.primary)
                     } label: {
-                        Text.shell("Position date")
+                        Text.shell("Held since")
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.positionDate")
                 }
@@ -164,7 +167,7 @@
                 LabeledContent {
                     Text(verbatim: source.costCurrency.code).foregroundStyle(Color.primary)
                 } label: {
-                    Text.shell("Cost currency")
+                    Text.shell("Currency")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.costCurrency")
             }
@@ -177,7 +180,7 @@
                     Text.shell("No selected price")
                 }
                 if needsPrice {
-                    Text.shell("A current price is needed for valuation.").font(.footnote).foregroundStyle(
+                    Text.shell("A current price is needed for valuation.").font(Font.allo(.footnote)).foregroundStyle(
                         Color.primary)
                 }
                 Button {
@@ -188,8 +191,10 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
                     "native.investment.price.new")
-                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(.footnote)
-                    .foregroundStyle(Color.primary)
+                Text.shell("The value counts your share. The purchase cost is for the whole holding.").font(
+                    Font.allo(.footnote)
+                )
+                .foregroundStyle(Color.primary)
             }
         }
 

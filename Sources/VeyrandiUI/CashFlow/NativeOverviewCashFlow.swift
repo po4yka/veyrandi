@@ -151,7 +151,7 @@
 
         private func selectionActions(_ day: FinancialDate) -> some View {
             let count = Text.shell("\(snapshot.days.first { $0.date == day }?.eventIDs.count ?? 0) records")
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             let buttons = Group {
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day))) {
                     Text.shell("Show operations")
@@ -186,7 +186,7 @@
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
                     if let date = NativeFinancialDay.display(day.date) {
                         Text(date, format: .dateTime.weekday(.wide).day().month())
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                            .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(tint)
                     }
                     figure(
                         LumenMoneyText(
@@ -198,7 +198,7 @@
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text.shell("Daily average").font(.subheadline.weight(.semibold))
+                        Text.shell("Daily average").font(Font.allo(.subheadline, weight: .medium))
                             .foregroundStyle(OverviewColors.secondaryLabel)
                         figure(restingAverage)
                     }
@@ -209,7 +209,7 @@
                         coveredPeriod, currency: snapshot.query.reportingCurrency, time: readoutFigureTime != nil,
                         locale: locale)
                 )
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityIdentifier("native.overview.scope")
             }
         }
@@ -342,7 +342,7 @@
 
         private var modeCaption: some View {
             Text.shell(mode == .flow ? "Income and expense" : "Daily expense")
-                .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel).fixedSize()
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel).fixedSize()
         }
 
         func modeChoice(

@@ -192,29 +192,6 @@ struct LumenHemMathTests {
         }
     }
 
-    @Test("The light goes one time from the oldest snapshot to the newest and then rests")
-    func light() {
-        let turns = stride(from: 0.0, through: 20, by: 0.1).map(LumenHemLight.turn)
-        #expect(turns.allSatisfy { $0 >= 0 && $0 < 1 })
-        #expect(LumenHemLight.turn(time: -1) == 0)
-        #expect(LumenHemLight.front(turn: 0) == 0)
-        #expect(Self.near(LumenHemLight.front(turn: LumenHemLight.travel), 1 + LumenHemLight.window))
-        #expect(LumenHemLight.front(turn: 0.99) == LumenHemLight.front(turn: LumenHemLight.travel))
-        #expect(LumenHemLight.front(turn: 0.2) < LumenHemLight.front(turn: 0.4))
-    }
-
-    @Test("The speed of the light stays between half and twice the base speed")
-    func speeds() {
-        #expect(LumenHemLight.speed([]) == 0)
-        #expect(LumenHemLight.speed([21000]) == 0)
-        #expect(LumenHemLight.speed([100, 100, 100]) == 0.5)
-        #expect(LumenHemLight.speed([100, 200]) == 2)
-        let slow = LumenHemLight.speed([12000, 12100, 12200, 12300])
-        let fast = LumenHemLight.speed([12000, 12500, 13100, 13800])
-        #expect(slow > 0.5 && slow < fast && fast <= 2)
-        #expect(LumenHemLight.speed([-900, -400]) == LumenHemLight.speed([900, 400]))
-    }
-
     @Test("The net worth of a snapshot is its assets less its liabilities")
     func net() {
         #expect(LumenHemSnapshot(assets: 4000, liabilities: 9000).net == -5000)

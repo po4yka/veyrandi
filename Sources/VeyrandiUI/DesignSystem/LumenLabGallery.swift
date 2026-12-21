@@ -189,7 +189,7 @@
                     if source != .off {
                         Slider(value: $band, in: 0.04...0.2) { Text(verbatim: "Band width") }
                         Text(verbatim: "Band width \(Int((band * 100).rounded())) % of the bundle")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     Toggle(isOn: $flows) { Text(verbatim: "Loops") }
                     Button {
@@ -201,7 +201,7 @@
                     .disabled(meter.running)
                     if let result = meter.result {
                         Text(verbatim: LumenLabContent.text(result))
-                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("lumenLab.result")
                     }
                 }
@@ -250,8 +250,7 @@
                 VStack(alignment: .leading, spacing: 24) {
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
                     LumenReserveMark(
-                        reserve: LumenReserve(limit: 1200, days: 30, spent: [40, 95, 130, 210, 260, 330, 432]),
-                        mood: .surplus)
+                        reserve: LumenReserve(limit: 1200, days: 30, spent: [40, 95, 130, 210, 260, 330, 432]))
                     LumenSpectrum(
                         parts: LumenLabSpectrumHero.parts(.sample, palette: palette, locale: locale), state: .shares
                     ) { _ in }

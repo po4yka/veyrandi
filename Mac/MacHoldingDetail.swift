@@ -15,7 +15,7 @@ struct MacHoldingDetail: View {
     var body: some View {
         let data = asset.asset.definition
         Section {
-            Text(verbatim: data.name).font(.body.weight(.medium))
+            Text(verbatim: data.name).font(Font.allo(.body, weight: .medium))
             if let symbol = data.symbol { Text(verbatim: symbol) }
             if let day = MacFinancialDateText.localDay(Date()),
                 let current = NativeInvestmentCalculation.value(

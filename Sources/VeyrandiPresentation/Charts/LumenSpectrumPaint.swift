@@ -106,16 +106,14 @@ package struct LumenSpectrumPaint: Sendable {
     let kit: LumenThreadPaint
     let state: LumenSpectrumState
     let focus: Int?
-    let settled: Bool
 
     package init(
-        figure: LumenSpectrumFigure, kit: LumenThreadPaint, state: LumenSpectrumState, focus: Int?, settled: Bool
+        figure: LumenSpectrumFigure, kit: LumenThreadPaint, state: LumenSpectrumState, focus: Int?
     ) {
         self.figure = figure
         self.kit = kit
         self.state = state
         self.focus = focus
-        self.settled = settled
     }
 
     private var layout: LumenSpectrumLayout { figure.layout }
@@ -128,24 +126,12 @@ package struct LumenSpectrumPaint: Sendable {
     }
 
     private func shading(_ group: Int, _ range: (start: Double, end: Double)) -> GraphicsContext.Shading {
-        let color = figure.tints[layout.first(group)]
+        let color = kit.ink
         let scale = strength(group)
         return .linearGradient(
             Gradient(colors: [color.opacity(range.start * scale), color.opacity(range.end * scale)]),
             startPoint: CGPoint(x: layout.face(layout.center(group)), y: 0),
             endPoint: CGPoint(x: layout.finish, y: 0))
-    }
-
-    package func drawGlow(in context: inout GraphicsContext) {
-        guard lit, kit.dark, !kit.plain else { return }
-        context.addFilter(.blur(radius: LumenThreadPaint.glowBlur))
-        for group in layout.shown {
-            var threads = figure.threads(group, edge: true)
-            threads.addPath(figure.threads(group, edge: false))
-            context.stroke(
-                threads, with: .color(figure.tints[layout.first(group)].opacity(0.3 * strength(group))),
-                style: StrokeStyle(lineWidth: kit.glowWeight, lineCap: .round, lineJoin: .round))
-        }
     }
 
     package func drawThreads(in context: inout GraphicsContext) {
@@ -187,27 +173,22 @@ package struct LumenSpectrumPaint: Sendable {
     }
 
     private func drawGroup(_ group: Int, in context: inout GraphicsContext) {
-        let color = figure.tints[layout.first(group)].opacity(strength(group))
+        let tint = figure.tints[layout.first(group)].opacity(strength(group))
         let head = Path(roundedRect: figure.head(group), cornerRadius: LumenSpectrumLayout.head / 2)
         if kit.plain {
-            context.fill(figure.body(group), with: .color(color))
-            context.stroke(figure.threads(group, edge: true), with: .color(color), style: kit.style())
+            let ink = kit.ink.opacity(strength(group))
+            context.fill(figure.body(group), with: .color(ink.opacity(Self.body)))
+            context.stroke(figure.threads(group, edge: true), with: .color(ink), style: kit.style())
             if focus == group, strength(group) == 1 {
                 context.stroke(figure.body(group), with: .color(kit.ink), lineWidth: 1)
                 context.stroke(head, with: .color(kit.ink), lineWidth: 1)
             }
         } else {
-            context.fill(figure.body(group), with: .color(color.opacity(Self.body)))
+            context.fill(figure.body(group), with: .color(kit.ink.opacity(Self.body * strength(group))))
             context.stroke(figure.threads(group, edge: false), with: shading(group, Self.inner), style: kit.style())
             context.stroke(figure.threads(group, edge: true), with: shading(group, Self.edge), style: kit.style())
         }
-        if kit.dark, !kit.plain, strength(group) == 1 {
-            var glow = context
-            glow.addFilter(.shadow(color: color.opacity(0.7), radius: LumenSpectrumLayout.head))
-            glow.fill(head, with: .color(color))
-        } else {
-            context.fill(head, with: .color(color))
-        }
+        context.fill(head, with: .color(tint))
     }
 
     private func drawFringe(in context: inout GraphicsContext) {
@@ -227,41 +208,5 @@ package struct LumenSpectrumPaint: Sendable {
             CGPoint(x: layout.enter(layout.bottom), y: layout.bottom),
         ])
         context.stroke(rim, with: .color(.white.opacity(kit.dark ? 0.5 : 0.9)), lineWidth: 1)
-    }
-}
-
-extension LumenSpectrumPaint {
-    package func drawLight(at time: Double, in context: inout GraphicsContext) {
-        guard lit, settled, !kit.plain else { return }
-        let turn =
-            (time / LumenSpectrumLayout.cycle).truncatingRemainder(dividingBy: 1) / LumenSpectrumLayout.travel
-        guard turn < 1 else { return }
-        if kit.dark { drawFront(nil, turn: turn, in: &context) }
-        for group in layout.shown where strength(group) == 1 { drawFront(group, turn: turn, in: &context) }
-    }
-
-    private func drawFront(_ group: Int?, turn: Double, in context: inout GraphicsContext) {
-        let thread = group.map { layout.first($0) + layout.counts[$0] / 2 } ?? LumenSpectrumShares.count / 2
-        let track = figure.track(thread)
-        let front = (turn * 1.25 - 0.1) * track.total
-        let tail = front - 0.25 * track.total
-        guard front > 0, tail < track.total else { return }
-        let rise = min(max(turn / 0.125, 0), 1)
-        let tint = group.map { figure.tints[layout.first($0)] } ?? .white
-        let color = group != nil && kit.dark ? tint.mix(with: .white, by: 0.6) : tint
-        let values: (body: Double, lines: Double) = group == nil ? (0.18, 0.6) : (0.3, 0.85)
-        func light(_ value: Double) -> GraphicsContext.Shading {
-            let shade = color.opacity(value * rise)
-            let stops: [Gradient.Stop] = [
-                .init(color: shade.opacity(0), location: 0), .init(color: shade, location: 0.75),
-                .init(color: shade.opacity(0), location: 1),
-            ]
-            return .linearGradient(
-                Gradient(stops: stops), startPoint: track.place(tail), endPoint: track.place(front))
-        }
-        var lines = group.map { figure.threads($0, edge: true) } ?? figure.leads
-        if let group { lines.addPath(figure.threads(group, edge: false)) }
-        context.fill(group.map { figure.body($0) } ?? figure.block, with: light(values.body))
-        context.stroke(lines, with: light(values.lines), style: kit.style())
     }
 }

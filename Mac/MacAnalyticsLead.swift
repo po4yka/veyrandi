@@ -33,12 +33,12 @@ struct MacAnalyticsLead: View {
                 }
                 if report.holdsImported { Label("Includes imported history", systemImage: "tray.and.arrow.down") }
             }
-        }.macVeil()
+        }.macCard()
     }
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Cash flow").font(.body.weight(.medium))
+            Text("Cash flow").font(Font.allo(.body, weight: .medium))
             Text("Spending").foregroundStyle(.secondary)
             LumenMoneyText(
                 money: report.expense?.quantizedMoney?.money, currency: currency, estimated: report.estimate.expense
@@ -181,7 +181,7 @@ private struct MacAnalyticsSpectrum: View {
                     if shares, let percent = group.compactPercent {
                         Text(percent.decimalValue / 100, format: .percent)
                     }
-                }.font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
             .accessibilityElement(children: .combine)

@@ -72,7 +72,7 @@
                         if fields.priceVaries {
                             field("Lowest", text: $fields.lowest, id: "native.subscription.lowest", money: true)
                             field("Highest", text: $fields.highest, id: "native.subscription.highest", money: true)
-                            Text.shell("Renewals show the charge amount as an estimate.").font(.footnote)
+                            Text.shell("Renewals show the charge amount as an estimate.").font(Font.allo(.footnote))
                                 .foregroundStyle(Lumen.secondaryInk)
                         }
                     }
@@ -98,7 +98,7 @@
                     NativeScheduleLine(points: fields.schedulePreview(locale: locale, at: now))
                 }
                 if fields.original != nil {
-                    Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(
+                    Text.shell("Earlier dated terms remain in history.").font(Font.allo(.footnote)).foregroundStyle(
                         Lumen.secondaryInk)
                 }
             } header: {
@@ -215,7 +215,7 @@
                     date("Access ends", path: \.accessEnd, id: "native.subscription.access.end")
                 }
                 Text.shell("Use this for a free trial or for time paid in advance. It adds no payment.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
         private func date(

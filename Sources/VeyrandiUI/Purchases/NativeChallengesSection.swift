@@ -36,9 +36,9 @@
 
         private func row(_ challenge: NativeSpendingChallenge) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: challenge.name).font(.headline)
+                Text(verbatim: challenge.name).font(Font.allo(.body, weight: .medium))
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) {
                     NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                     days(challenge, book: read.ledger, today: today)
@@ -63,7 +63,7 @@
                 let avoided = states.filter { $0.state == .avoided }.count
                 let consumed = states.filter { $0.state == .consumed }.count
                 Text.shell("Days without spending: \(avoided). Days with spending: \(consumed).")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -98,26 +98,26 @@
                 today: today)
             switch status {
             case .over(let spent, let records)?:
-                Text.shell("Over · records: \(records.count)").font(.subheadline)
+                Text.shell("Over · records: \(records.count)").font(Font.allo(.subheadline))
                 if !hidden {
                     let spent = amount(spent, over: true)
-                    Text.shell("Spent \(spent.shown)").font(.footnote)
+                    Text.shell("Spent \(spent.shown)").font(Font.allo(.footnote))
                         .accessibilityLabel(Text.shell("Spent \(spent.spoken)"))
                 }
             case .unknown(let drafts, _)?:
-                Text.shell("Unknown · drafts to review: \(drafts)").font(.subheadline)
+                Text.shell("Unknown · drafts to review: \(drafts)").font(Font.allo(.subheadline))
             case .onTrack(let left)?:
                 if hidden {
-                    Text.shell("On track").font(.subheadline)
+                    Text.shell("On track").font(Font.allo(.subheadline))
                 } else {
                     let left = amount(left, over: false)
-                    Text.shell("On track · \(left.shown) left").font(.subheadline)
+                    Text.shell("On track · \(left.shown) left").font(Font.allo(.subheadline))
                         .accessibilityLabel(Text.shell("On track · \(left.spoken) left"))
                 }
             case .unavailable(.missingRate(let rate))?:
-                NativeCheckGapText.spent(rate, text).font(.subheadline)
+                NativeCheckGapText.spent(rate, text).font(Font.allo(.subheadline))
             case .unavailable(let gap)?:
-                NativeCheckGapText.text(gap, text).font(.subheadline)
+                NativeCheckGapText.text(gap, text).font(Font.allo(.subheadline))
             case nil:
                 Text.shell("Unavailable")
             }

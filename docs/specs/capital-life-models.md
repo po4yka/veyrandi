@@ -1588,6 +1588,28 @@ localized money boundary with explicit original currency. Hidden presentation
 SHALL mask retained money and direction facts; active replacement typing may
 show only that field's typed digits.
 
+The New debt form SHALL ask for a name, an amount, a date and who owes. It SHALL
+start with a debt that the person owes, in the reporting currency, with no
+interest. All other terms SHALL be in one closed row, More details. The row SHALL
+open by itself when the debt already has such a term or has no currency. A debt
+SHALL be the only record of money that the person owes; no form creates a
+separate liability.
+
+Debt detail SHALL have the name of the debt as its title. It SHALL show who owes
+and the amount left to repay before the planned payments, and SHALL show the
+repayments section only when a repayment exists. The repayment form SHALL show
+the amount left to repay today, and the accrued interest of a debt with
+interest. Cancel of an unchanged new debt or new
+repayment SHALL close the form with no question.
+
+#### Scenario: Debt to a friend
+- **WHEN** a person opens New debt, enters a name and an amount, and saves
+- **THEN** the debt is owed by the person, has no interest, uses the reporting currency and today, and moves no cash
+
+#### Scenario: More planned payments
+- **WHEN** a debt has more than six planned payments
+- **THEN** the detail shows the first six and a control that shows the others
+
 #### Scenario: Hidden retained repayment
 - **WHEN** a retained repayment form or debt detail is opened while amounts are hidden
 - **THEN** raw stored monetary values, principal/interest/fee totals and direction facts are masked in visible and accessible content, while its explicit available commands remain usable
@@ -1664,7 +1686,7 @@ The native boundary SHALL record a stock split, a quantity correction and a rece
 
 ### Requirement: Noncash positions and dated valuations
 
-A noncash asset or liability SHALL state dated manual valuations with a source, an ownership share, a freshness limit, an inclusion choice and an optional identity of the same economic position. A new valuation SHALL keep every earlier valuation and move no cash. Net worth SHALL count a position from its first valuation, keep a stale value and mark it stale, skip an excluded position, count one economic position once, and become incomplete when two values of one economic position conflict.
+A noncash position is an asset. It SHALL state dated manual valuations with a source, an ownership share, a freshness limit, an inclusion choice and an optional identity of the same economic position. A new valuation SHALL keep every earlier valuation and move no cash. Net worth SHALL count a position from its first valuation, keep a stale value and mark it stale, skip an excluded position, count one economic position once, and become incomplete when two values of one economic position conflict.
 
 #### Scenario: One economic position counts once
 
@@ -1687,6 +1709,28 @@ Allocation targets SHALL be saved as one command, SHALL NOT total more than 100 
 
 - **WHEN** a held asset has no price
 - **THEN** the total, weights and adjustments are unavailable and the page names the next step
+
+#### Scenario: No targets
+
+- **WHEN** each holding has a price and no holding has a target
+- **THEN** the page says that no holding has a target share and shows no target total
+
+### Requirement: New holding and its gain
+
+The New holding form SHALL ask for a name, a kind, a currency, a quantity, an optional current price of one unit, an optional purchase cost and a date. The currency SHALL start as the reporting currency and the share of the person SHALL start as 100 percent. The symbol, the quantity unit, the decimal places, the share, the linked account and the inclusion choice SHALL be in one closed row, More details. A price that the person enters SHALL become the selected price of the holding in the same command. Cancel of an unchanged form SHALL close it with no question.
+
+Holding detail SHALL show the gain or loss: the value of the share of the person minus the same share of the purchase cost. The gain or loss SHALL count only the units that the person still holds. It SHALL show no gain or loss when no unit is left, or when the price or the cost is unknown.
+
+#### Scenario: Gain of an owned share
+
+- **GIVEN** a holding of 10 units with a share of 50 percent, a purchase cost of 100 EUR and a price of 15 EUR
+- **WHEN** its detail opens
+- **THEN** the value of the share is 75 EUR and the gain is 25 EUR
+
+#### Scenario: Unknown purchase cost
+
+- **WHEN** a holding has a price and no purchase cost
+- **THEN** the detail shows its value and no gain or loss
 
 ### Requirement: Linked principal bill settlement actuals
 A bill received settlement SHALL accept a repayment actual whose movements are all positive, or a debtPrincipal component whose movements net to zero and include a positive movement. For a share that links a receivable Debt with a linked position account, the claim limit of the balanced shape MUST be the amount on that linked side. Without a linked account the limit MUST be the sum of the positive movements. Other shapes MUST fail with an invalid-value error.

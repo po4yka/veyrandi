@@ -66,7 +66,7 @@ struct MacPlanForm: View {
                             end: $draft.plan.end)
                     }
                 } header: {
-                    Text(kind.title).font(.body.weight(.medium))
+                    Text(kind.title).font(Font.allo(.body, weight: .medium))
                 }
                 .disabled(review != nil)
                 if review != nil {

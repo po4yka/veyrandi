@@ -20,15 +20,15 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Summary sentence and block content | [Section 4](04-modular-dashboard.md) |
 | Chart language | [Section 5](05-cash-flow-and-chart-language.md) |
 | Entry fields, record types, and review | [Section 6](06-entry-editing-and-review.md) |
-| The light and its moods, the veil, Liquid Glass, the accessibility settings of the layers | [Section 9](09-visual-system.md#surfaces-glass-and-light), [Lumen foundation](../overview-visual-foundation.md) |
+| The page, the card, Liquid Glass, the accessibility settings of the layers | [Section 9](09-visual-system.md#surfaces-glass-and-light), [Lumen foundation](../overview-visual-foundation.md) |
 | Motion tokens and the frequency gate | [Section 10](10-motion-and-feedback.md) |
 | Accessibility and localization | [Section 11](11-iphone-ipad-accessibility-and-localization.md) |
 | Settings scopes, hidden amounts | [Section 12](12-setup-spaces-and-privacy.md) |
 | States and recovery | [Section 13](13-state-and-recovery-design.md) |
 
-- A shared element has one implementation that both apps use: the amount text, a chart mark, a category mark, a color, a font, the light, and the veil. The Mac app does not draw its own copy of one of them.
+- A shared element has one implementation that both apps use: the amount text, a chart mark, a category mark, a color, a font, the page color, and the card with its edge line. The Mac app does not draw its own copy of one of them.
 - The same thing has the same English name and the same Russian name in both apps. A command that iPad names Add, Search, or Settings has that name on the Mac. A menu item that macOS supplies, such as New Window or Undo, keeps the name and the case of the system.
-- A page of the Mac app shows the mood of the light that the same page shows on iPhone.
+- **Owner decision (2026-12-21):** a page of the Mac app is the neutral page with no light, and it shows no mood. The state of a page is in its figure and its chart.
 
 ## What is different
 
@@ -45,7 +45,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 | Period | The period row below the large title | A period control in the toolbar |
 | Space | The avatar | The header of the sidebar |
 | Windows | One scene on iPhone; scenes on iPad | Several windows. Each window has its own selection and its own draft |
-| Light optics | A tilt and a touch change the light on the Overview root | None. The light and the veil have no response to input |
+| Light optics | A tilt and a touch change the light on the Overview root | None. The Mac app has no light |
 | Haptics | [Section 10](10-motion-and-feedback.md#haptics) | None |
 | Text size | Dynamic Type | The text size setting of macOS |
 | Control size | 44 pt touch targets | The standard control sizes of macOS |
@@ -58,7 +58,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 - **Content area.** It shows the page of the selected sidebar item: a page of blocks, or a table.
 - **Inspector.** It shows the detail of the one selected record or item. The person opens and closes it. **Owner decision (2026-12-16):** the inspector closes when nothing is selected, and the window keeps its width. This replaces the open, empty inspector. **Design defaults:** the content area takes the free width. The next selection opens the inspector again, unless the person closed it. The inspector stays open while it holds the entry form of Add or an edit.
 
-**Owner decision (2026-12-16):** Planning is one page with sections. The three planning menus of the Mac app (Spending plans, Purchase decisions, and Life tools) become sections of that page and open no window or sheet of their own. Life tools are not in the first version, so the first version has no section for them. The order of the page follows [section 3](03-information-architecture.md).
+**Owner decision (2026-12-16):** Planning is one page with sections. The three planning menus of the Mac app (Spending plans, Purchase decisions, and Life tools) become sections of that page and open no window or sheet of their own. Life tools are in the first version (owner decision 2026-12-21). The order of the page follows [section 3](03-information-architecture.md).
 
 Each window keeps its own sidebar selection, table selection, sort order, search, period, and draft. The windows of a book show the same accepted data. A window restores its sidebar selection, its period, and its column layout after the app starts again.
 
@@ -125,15 +125,15 @@ Add on ⌘N replaces the current New Window on ⌘N and New expense on ⇧⌘N o
 
 ## Surfaces
 
-The three layers of section 9 apply, with its iPad rules for a window: one light that does not break between the columns, system glass for the sidebar, and the veil for the content.
+The layers of section 9 apply, with its iPad rules for a window: one neutral page that does not break between the columns, system glass for the sidebar, and the opaque card for the content. The Mac app shows no light: it has no hero zone with the light of the Overview root (owner decision 2026-12-21, which replaces the light and the veil of the Mac app).
 
-- The inspector is content: it has veil sections and no glass of its own.
-- **Owner decision (2026-12-15):** a table is one veil section that fills the content area inside the page margin, and its rows have no surface of their own.
-- The Mac app draws the light and the veil with the design system code that the iPhone app uses. A Mac view sets no opacity, material, blur, or gradient of its own for a surface.
+- The inspector is content: it has card sections and no glass of its own.
+- **Owner decision (2026-12-15):** a table is one card section that fills the content area inside the page margin, and its rows have no surface of their own.
+- The Mac app draws the page and the card with the color tokens and the edge line that the iPhone app uses. A Mac view sets no opacity, material, blur, or gradient of its own for a surface.
 
 ## Typography
 
-The typefaces, the text roles, and the Lumen values of section 2 and of the Lumen foundation apply. Geist figures keep their sizes.
+The typefaces, the text roles, and the Lumen values of section 2 and of the Lumen foundation apply. Allo figures keep their sizes.
 
 **Owner decision (2026-12-15):** system text uses the semantic text styles at the sizes that macOS gives them. A row title and the row figure use Body. The account and the date of a row and a day header use Subheadline. The second line of a row uses Footnote.
 

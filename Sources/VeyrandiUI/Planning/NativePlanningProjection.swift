@@ -82,8 +82,7 @@
                 .monospacedDigit()
                 let reserve = LumenReserve(pace: pace)
                 if reserve.hasData {
-                    LumenReserveMark(reserve: reserve, mood: LumenHeroMood(pace: pace))
-                        .environment(\.lumenReserveStill, true)
+                    LumenReserveMark(reserve: reserve)
                 }
             }
             .accessibilityElement(children: .ignore)

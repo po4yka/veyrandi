@@ -18,7 +18,7 @@
                         .tag(Optional(account.id.rawValue.uuidString))
                 }
             } label: {
-                Text.shell("Linked position account")
+                Text.shell("Linked account")
             }
             .accessibilityIdentifier("native.investment.account")
             Toggle(isOn: $input.included) { Text.shell("Include in net worth") }

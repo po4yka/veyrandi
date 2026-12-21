@@ -167,9 +167,7 @@ enum NativeOverviewCapitalSources {
                 continue
             }
             values[position.id] = owned
-            let liability = definition.direction == .liability
-            let converted = try convert(owned, context: context)
-            let signed = try converted.map { try liability ? $0.scaled(by: .one.negated()) : $0 }
+            let signed = try convert(owned, context: context)
             var identity = "noncash:\(position.id.rawValue)"
             var value = signed
             if let named = definition.economicIdentity {
@@ -183,9 +181,8 @@ enum NativeOverviewCapitalSources {
             rows.append(
                 .init(
                     id: identity, name: definition.name, route: .noncash(position.id), signed: value,
-                    assumedLiability: liability,
                     isConverted: position.valuation(asOf: context.cutoff)?.value.currency != context.reportingCurrency,
-                    gap: converted == nil ? .rate : nil,
+                    gap: signed == nil ? .rate : nil,
                     currency: position.valuation(asOf: context.cutoff)?.value.currency))
         }
         return values

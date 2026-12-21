@@ -21,7 +21,8 @@
 
             private func normalized(_ value: String) -> String {
                 value.replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: "—", with: "-")
-                    .replacingOccurrences(of: "–", with: "-").lowercased().filter { !$0.isWhitespace }
+                    .replacingOccurrences(of: "–", with: "-").replacingOccurrences(of: "{", with: "€")
+                    .lowercased().filter { !$0.isWhitespace }
             }
         }
 

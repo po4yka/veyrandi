@@ -33,7 +33,7 @@ struct MacWeekDays: View {
                                     .fill(ink).frame(height: 66 * abs(value) / scale)
                                     .offset(y: 66 * (high - max(value, 0)) / scale)
                             }
-                        Text(day.date.day, format: .number).font(.footnote)
+                        Text(day.date.day, format: .number).font(Font.allo(.footnote))
                     }.frame(maxWidth: .infinity).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -252,7 +252,7 @@ struct MacPositionList: View {
     var body: some View {
         let items = liabilities ? capital.liabilities : capital.assets
         VStack(alignment: .leading, spacing: 12) {
-            Text(liabilities ? LocalizedStringKey("Liabilities") : "Assets").font(.body.weight(.medium))
+            Text(liabilities ? LocalizedStringKey("Liabilities") : "Assets").font(Font.allo(.body, weight: .medium))
             MacFinancialDateText(day: capital.asOf)
             LumenMoneyText(
                 money: liabilities ? capital.liabilityTotal : capital.assetTotal,
@@ -304,7 +304,7 @@ struct MacUpcomingBlock: View {
         }
         .sheet(isPresented: $expanded) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Upcoming payments").font(.body.weight(.medium))
+                Text("Upcoming payments").font(Font.allo(.body, weight: .medium))
                 MacPeriodText(period: report.upcomingPeriod)
                 List(report.snapshot.upcoming, id: \.id) { item in row(item) }
                 Button("Close") { expanded = false }.keyboardShortcut(.cancelAction)
@@ -325,7 +325,7 @@ struct MacUpcomingBlock: View {
                 }
                 Spacer()
                 LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated)
-                Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(.secondary)
             }.contentShape(.rect)
         }.buttonStyle(.plain)
     }

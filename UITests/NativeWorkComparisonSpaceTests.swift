@@ -6,7 +6,7 @@ final class NativeWorkComparisonSpaceTests: XCTestCase {
 
     func testAnEmptySpaceGroupsBothRowsAndAMissingCostOpensTheInputs() async {
         let store = UUID().uuidString
-        let app = launchPreparedShell(.shellFixture, store: store, ShellLaunch.english)
+        let app = launchPreparedShell(.shellFixture, store: store, ShellLaunch.english + ShellLaunch.fullOverview)
         await createSpace(in: app)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons["native.planning.workComparison"]

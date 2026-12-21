@@ -19,7 +19,7 @@
                     ForEach(grants) { grant in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: grant.name)
-                            Text.shell(state(grant)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Text.shell(state(grant)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         .swipeActions {
                             if grant.revokedAt == nil {
@@ -167,7 +167,7 @@
         @ViewBuilder private var tokenForm: some View {
             if let issued {
                 Section {
-                    Text(verbatim: issued.token).font(.body.monospaced()).textSelection(.enabled)
+                    Text(verbatim: issued.token).font(Font.allo(.body).monospacedDigit()).textSelection(.enabled)
                         .accessibilityIdentifier("native.api.token")
                     Button {
                         UIPasteboard.general.setItems(

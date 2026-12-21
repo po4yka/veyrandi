@@ -47,17 +47,8 @@
             let vector = LumenSpectrumFigure.vector(layout: layout)
             let paint = LumenSpectrumPaint(
                 figure: LumenSpectrumFigure(layout: layout, vector: vector, colors: colors), kit: kit, state: state,
-                focus: focus, settled: layout.opening == 1)
-            ZStack {
-                Canvas { context, _ in paint.drawGlow(in: &context) }
-                Canvas { context, _ in paint.drawThreads(in: &context) }
-                    .lumenHeroBand(across: layout.finish / layout.width)
-                LumenHeroClock(enabled: state == .shares) { time in
-                    Canvas(rendersAsynchronously: true) { @Sendable context, _ in
-                        if let time { paint.drawLight(at: time, in: &context) }
-                    }
-                }
-            }
+                focus: focus)
+            Canvas { context, _ in paint.drawThreads(in: &context) }
         }
     }
 
@@ -209,9 +200,10 @@
             } else {
                 button(part, index: index) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: part.name).font(.subheadline).lineLimit(1)
+                        Text(verbatim: part.name).font(Font.allo(.subheadline)).lineLimit(1)
                         Text(verbatim: part.detail)
-                            .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk).fittedFigure()
+                            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            .fittedFigure()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .opacity(focus == nil || focus == index ? 1 : (contrast == .increased ? 0.45 : 0.4))
@@ -239,9 +231,9 @@
                 ForEach(Array(parts.enumerated()), id: \.element.key) { index, part in
                     button(part, index: index) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: part.name).font(.subheadline)
+                            Text(verbatim: part.name).font(Font.allo(.subheadline))
                             Text(verbatim: part.detail)
-                                .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             if state == .shares, total > 0 {
                                 if waiting {
                                     Capsule().fill(Lumen.secondaryInk.opacity(0.3))

@@ -19,7 +19,7 @@ public struct LumenCalendarNumber: View {
 
     public var body: some View {
         Text(date.day, format: .number)
-            .font(.footnote.weight(enabled ? .medium : .regular).monospacedDigit())
+            .font(Font.allo(.footnote, weight: enabled ? .medium : .regular).monospacedDigit())
             .foregroundStyle(
                 today ? onTint : selected ? Color.primary : Lumen.secondaryInk
             )
@@ -49,7 +49,7 @@ public struct LumenCalendarPayments: View {
                 .overlay { Circle().strokeBorder(.primary.opacity(0.16), lineWidth: 0.5) }
                 if day.items.count > 1 {
                     Text(verbatim: "+\(day.items.count - 1)")
-                        .font(.footnote.monospacedDigit())
+                        .font(Font.allo(.footnote).monospacedDigit())
                         .foregroundStyle(Lumen.secondaryInk)
                         .fittedFigure()
                 }

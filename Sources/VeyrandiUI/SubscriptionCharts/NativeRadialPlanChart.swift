@@ -114,7 +114,7 @@
                 let amounts = NativeRadialPlanText.ringAmounts(largest: largest)
                 ForEach(Array(amounts.enumerated()), id: \.offset) { index, amount in
                     Text(verbatim: NativeRadialPlanText.ringText(amount, currency: currency, locale: locale))
-                        .font(.caption2).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.caption2)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                         .padding(.horizontal, 4).background(.background.opacity(0.7), in: Capsule())
                         .position(x: layout.center.x, y: layout.center.y - layout.plotRadius * CGFloat(index + 1) / 3)
                         .accessibilityHidden(true)
@@ -172,14 +172,14 @@
         @ViewBuilder private var mark: some View {
             switch item.mark {
             case .month(let text):
-                Text(verbatim: text).font(.caption).fontWeight(selected ? .semibold : .regular)
+                Text(verbatim: text).font(Font.allo(.caption)).fontWeight(selected ? .medium : .regular)
                     .foregroundStyle(
                         selected ? AnyShapeStyle(colors.ink) : AnyShapeStyle(OverviewColors.secondaryLabel)
                     )
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(selected ? track : Color.clear, in: Capsule())
             case .initial(let text):
-                Text(verbatim: text).font(.caption.weight(.semibold))
+                Text(verbatim: text).font(Font.allo(.caption, weight: .medium))
                     .foregroundStyle(
                         selected ? AnyShapeStyle(BackgroundStyle()) : AnyShapeStyle(OverviewColors.secondaryLabel)
                     )

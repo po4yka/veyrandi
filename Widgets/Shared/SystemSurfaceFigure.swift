@@ -39,8 +39,8 @@ struct SystemSurfaceFigure: View {
     }
 
     private var attributed: AttributedString {
-        let digits = Self.font(face: "Geist-Bold", size: size)
-        let symbol = Self.font(face: "Geist-Medium", size: size * 0.58)
+        let digits = Self.font(face: "Allo-Bold", size: size)
+        let symbol = Self.font(face: "Allo-Medium", size: size * 0.58)
         var result = AttributedString()
         if isEstimated { result += Self.piece("≈\u{00A0}", font: symbol, color: .secondary) }
         for run in runs {
@@ -60,6 +60,11 @@ struct SystemSurfaceFigure: View {
     static func font(face: String, size: CGFloat) -> Font {
         _ = VeyrandiTypography.font(.hero)
         return .custom(face, size: size, relativeTo: .largeTitle)
+    }
+
+    @MainActor
+    static func text(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        VeyrandiTypography.allo(style, weight: weight)
     }
 }
 

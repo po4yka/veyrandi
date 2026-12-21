@@ -17,7 +17,7 @@
             Section {
                 NavigationLink(value: ShellRoute.analytics(.weekOverWeek)) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text.shell("Week over week").font(.headline)
+                        Text.shell("Week over week").font(Font.allo(.body, weight: .medium))
                         if hidden {
                             Text.shell("Amounts are hidden")
                         } else {
@@ -38,7 +38,7 @@
                                             money, estimated: largest.estimates.change, locale: locale, signed: true)
                                     )
                                 Text(verbatim: "\(name) \(change.shown)")
-                                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                                     .accessibilityLabel(Text(verbatim: "\(name) \(change.spoken)"))
                             }
                         }
@@ -113,7 +113,8 @@
                         Text.shell("Subscriptions a year")
                         NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
                     }
-                    Text.shell("Next 12 months").font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Next 12 months").font(Font.allo(.footnote)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("native.analytics.subscriptions")
@@ -167,7 +168,7 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell(title)
                     if let detail {
-                        Text(verbatim: detail).font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
             }

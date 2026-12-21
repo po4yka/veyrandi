@@ -7,13 +7,14 @@ clear question, title, data scope, and route to detail. Content determines its
 height and suitable width. Users select blocks and order; the app selects layout.
 At larger text sizes, compact blocks can become full-width rows.
 
-**Design default:** the initial arrangement starts with cash flow and the six
-compact tiles (Week, Top spending, Net worth, Liabilities, Assets, and the first
-goal). Accounts, upcoming payments, category breakdown, an active context, and
-personal insights follow in that order. Show a useful empty state where input is
-missing. Optional investment,
-subscription, and other blocks are available through customization. Their lack of
-data must not become a fabricated financial result.
+**Design default (2026-12-21):** the initial arrangement starts with cash flow,
+then Week, then one card of four rows (Net worth, Liabilities, Assets, and the first
+goal), then Accounts and Upcoming payments. Top spending, Categories, Context, and
+Insights are not in the initial arrangement; Customize offers each of them under Add
+blocks. A person who already saved an arrangement keeps it. Show a useful empty state
+where input is missing. Optional investment, subscription, and other blocks are
+available through customization. Their lack of data must not become a fabricated
+financial result.
 
 | Block | Main result | Presentation | Follows the period control |
 | --- | --- | --- | --- |
@@ -27,12 +28,15 @@ data must not become a fabricated financial result.
 | Plans | Budget or goal position | Optional progress and next action | No: the period of the budget or goal |
 | Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks | Yes: the last week of the selected period |
 | Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend | Yes: the same week as Week |
-| Net worth | This month's change, split into Difference and Valuation change | Compact tile: monthly change columns | Yes: the change in the selected month |
-| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
-| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
-| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, the goal mark ([section 5](05-cash-flow-and-chart-language.md)) with what is left and the percent, and the next contribution | No: the goal has its own dates |
+| Net worth | This month's change | Row of the facts card: the change, the month | Yes: the change in the selected month |
+| Liabilities | What is owed, its change since the first snapshot, and the next payment | Row of the facts card: the amount owed, the change in words, the next payment | No: as of today |
+| Assets | What is owned | Row of the facts card: the total | No: as of today |
+| Goal | The progress of the first goal | Row of the facts card: the saved amount and the percent; with no goal, the action New goal | No: the goal has its own dates |
 
-**Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
+**Owner request (2026-10-11), changed in part by the decision of 2026-12-21 below:**
+Net worth, Liabilities, Assets, and the goal are rows of one card, and only Week and
+Top spending are tiles with a chart. The rest of this paragraph states the tiles of
+2026-10-11. Compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
 Week shows the expense of the week with today and compares it with the same days
 of last week. Top spending shows this week's spending as a ring of category
@@ -45,6 +49,28 @@ header with a symbol, the title, and a chevron opens the detail. At larger text
 sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
 accessible label lists every category.
+
+**Owner decision (2026-12-21, density and form):** the Overview root has a shorter
+initial arrangement, and its blocks differ by form. Three SwiftUI
+variants were compared on the real screen: a shorter list of tile cards, one card of rows with the
+chart card kept, and the same rows on the open page with no Week
+([decision log](../decision-log.md)). The card of rows is the recommended variant and
+is implemented; the owner's choice is open. The form
+follows the content, as in [section 9](09-visual-system.md#surfaces-glass-and-light),
+"Fewer surfaces":
+
+- A block with a chart keeps its card: Cash flow, Week, and Top spending. A tile shows
+  a short scope line only where its scope differs from the page period, and the line
+  leaves out the year that the period control already states (Week: "Sep 21 – 24").
+- Net worth, Liabilities, Assets, and the first goal are facts with one figure each.
+  Next to each other they are the rows of one card. A row has the title, one
+  secondary line only where it carries a value (the month of the change, the change
+  since the first snapshot with the next payment, the percent of the goal), the figure,
+  and a chevron. A row has no date line and no chart, and it opens the same detail as
+  the tile did. The figure of a row uses the row size; the large figure stays on the
+  hero and on the chart cards.
+- An arrangement that a person saved keeps its order and visibility, and its four
+  fact blocks show as the rows in the same card when they stand together.
 
 **Owner decision (2026-10-14, tile scope):** the Overview follows its one period
 control, and the last column of the block table states which blocks follow it. Week
@@ -173,13 +199,13 @@ see Surface below.
   **€400.00** limit through 24 Sep, with **6 days** left."
   **Owner decision (2026-10-07):** when two categories share the largest amount, the
   sentence names both in the label color and shows no chip.
-- Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
+- Type: Allo SemiBold in the Title 2 text style (22 points at the default size),
   with a line height of 1.2. An amount in a sentence uses the sentence size and
   weight, with its currency at the same size. The hero figure style applies to a
   standalone figure only. All data spans use the label color, income
   included. The chart and the rows below the sentence carry the positive color.
   **Owner decision (2026-11-29):** the name in a chip uses the size and the weight
-  of the sentence. This replaces Geist Medium at 0.86 of the sentence size.
+  of the sentence. This replaces Allo Medium at 0.86 of the sentence size.
   **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
   Title 3 text style (20 points).
 - Period chip (owner decision 2026-11-27): in the life-time unit, the Overview lead

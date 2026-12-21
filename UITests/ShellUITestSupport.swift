@@ -7,6 +7,12 @@ enum ShellLaunch {
 
     static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
 
+    static let fullOverview = [
+        "-native-test-overview-blocks",
+        "cashFlow,week,topSpending,netWorth,liabilities,assets,goals,accounts,upcomingPayments,"
+            + "categories,context,insights",
+    ]
+
     static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
     static let rightToLeftDoubleLength = [

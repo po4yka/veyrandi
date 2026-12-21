@@ -84,10 +84,14 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
-                NavigationLink(value: ShellRoute.accounts(root: .overview, spaceID: ledger.spaceID.rawValue)) {
+                Button {
+                    shell.selection = .capital
+                } label: {
                     OverviewSectionTitle(key: "Accounts")
                 }
-                NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("native.overview.accounts.open")
+                NativeBalanceDate(cutoff: snapshot.query.today).font(Font.allo(.footnote))
                 if let book = ledger.book {
                     let groups = groups(book)
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -111,7 +115,7 @@
         private func groupHeader(_ type: AccountType) -> some View {
             HStack(spacing: 10) {
                 Text.shell(LocalizedStringKey(type.rawValue.capitalized))
-                    .font(.footnote.weight(.semibold))
+                    .font(Font.allo(.footnote, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityAddTraits(.isHeader)
                 Rectangle().fill(.separator).frame(height: 1).accessibilityHidden(true)
@@ -133,14 +137,14 @@
             Button(action: onAddAccount) {
                 HStack(spacing: 12) {
                     Image(systemName: "plus")
-                        .font(.footnote.weight(.bold))
+                        .font(Font.allo(.footnote, weight: .medium))
                         .frame(width: markSide, height: markSide)
                         .overlay {
                             RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.85, style: .continuous)
                                 .strokeBorder(.tint, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
                         .accessibilityHidden(true)
-                    Text.shell("Add account").font(.body.weight(.medium))
+                    Text.shell("Add account").font(Font.allo(.body, weight: .medium))
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(.tint)

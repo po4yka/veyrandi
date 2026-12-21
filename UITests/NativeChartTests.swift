@@ -67,7 +67,9 @@ final class NativeChartTests: XCTestCase {
     }
 
     func testWorkInsightDetailShowsTheHoursBar() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let insight = app.buttons["native.overview.insight.open"]
         revealNativeOverview(insight, in: app)
@@ -444,7 +446,7 @@ extension NativeChartTests {
         attach(app, "Budget detail limit, life time", hierarchy: true)
         XCTAssertFalse(limit.label.contains("€"), limit.label)
         XCTAssertTrue(limit.label.contains("hour"), limit.label)
-        let spending = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Spending"))
+        let spending = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Spent, "))
             .firstMatch
         for _ in 0..<8 { guard !spending.exists || !spending.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(spending.waitForExistence(timeout: shellTimeout))

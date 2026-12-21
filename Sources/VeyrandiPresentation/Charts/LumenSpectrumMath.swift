@@ -116,8 +116,6 @@ public struct LumenSpectrumLayout: Equatable, Sendable {
     static let gap = 14.0
     public static let limit = 520.0
     static let touch = 22.0
-    static let cycle = 6.4
-    static let travel = 0.8
 
     package var opening = 1.0
     package var viewportHeight: Double?

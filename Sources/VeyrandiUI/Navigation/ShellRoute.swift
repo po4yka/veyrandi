@@ -38,7 +38,6 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case trash(root: RootDestination, spaceID: UUID)
     case trashedRecord(root: RootDestination, spaceID: UUID, groupID: UUID)
 
-    case accounts(root: RootDestination, spaceID: UUID)
     case budget(root: RootDestination, spaceID: UUID, budgetID: UUID)
     case budgetDays(root: RootDestination, spaceID: UUID, budgetID: UUID, periodID: UUID)
     case goal(root: RootDestination, spaceID: UUID, goalID: UUID)
@@ -73,7 +72,6 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .calendar(root, _): root
         case let .trash(root, _): root
         case let .trashedRecord(root, _, _): root
-        case let .accounts(root, _): root
         case let .budget(root, _, _): root
         case let .budgetDays(root, _, _, _): root
         case let .goal(root, _, _): root

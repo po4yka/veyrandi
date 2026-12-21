@@ -15,7 +15,10 @@
         let locale: Locale
         @State var input: NativeInvestmentInput
         @State var quantityText = ""
-        @State var ownershipText = ""
+        @State var ownershipText = "100"
+        @State var priceText = ""
+        @State var moreDetails = false
+        let untouched: NativeInvestmentInput
         @State var costText = ""
         @State var knownCost = false
         @State var pending: NativeInvestmentPrepared?
@@ -26,10 +29,14 @@
         @State var askDiscard = false
         @State var typed: Field?
         @FocusState var focused: Field?
-        enum Field: Hashable { case name, symbol, unitName, quantity, ownership, cost }
+        enum Field: Hashable { case name, symbol, unitName, quantity, ownership, cost, price }
 
         init(input: NativeInvestmentInput, locale: Locale) {
-            _input = State(initialValue: input); self.locale = locale
+            _input = State(initialValue: input); untouched = input; self.locale = locale
+        }
+        private var changed: Bool {
+            pending != nil || input != untouched || knownCost || ownershipText != "100"
+                || [quantityText, costText, priceText].contains { !$0.isEmpty }
         }
         var body: some View {
             NavigationStack {
@@ -40,7 +47,7 @@
                         if !saved {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button {
-                                    askDiscard = true
+                                    if changed { askDiscard = true } else { dismiss() }
                                 } label: {
                                     Text.shell("Cancel")
                                 }.disabled(busy || unknown)
@@ -49,7 +56,7 @@
                         }
                     }
             }
-            .interactiveDismissDisabled(!saved)
+            .interactiveDismissDisabled(!saved && (changed || busy || unknown))
             .onChange(of: focused) { _, _ in typed = nil }
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed = nil
@@ -71,6 +78,7 @@
                 LumenForm {
                     identitySection
                     openingSection
+                    detailsSection
                     failureState
                 }
                 .disabled(busy)
@@ -92,25 +100,64 @@
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.investment.currency")
                 } label: {
-                    Text.shell("Cost currency")
+                    Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.investment.currency")
                 field(
-                    "Position quantity", text: $quantityText, field: .quantity, id: "native.investment.quantity"
+                    "Quantity", text: $quantityText, field: .quantity, id: "native.investment.quantity"
                 )
                 field(
-                    "Ownership percent", text: $ownershipText, field: .ownership,
-                    id: "native.investment.ownership")
-                Toggle(isOn: $knownCost) { Text.shell("Cost basis is known") }.accessibilityIdentifier(
+                    "Current price of one unit · optional", text: $priceText, field: .price,
+                    id: "native.investment.openingPrice")
+                Toggle(isOn: $knownCost) { Text.shell("I know what I paid") }.accessibilityIdentifier(
                     "native.investment.knownCost")
                 if knownCost {
                     field(
-                        "Full position cost basis", text: $costText, field: .cost, id: "native.investment.cost")
+                        "Paid for the whole holding", text: $costText, field: .cost, id: "native.investment.cost")
                 }
-                DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Position date") }
+                DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.investment.date")
-                NativeInvestmentLinkFields(input: $input)
-                Text.shell("Saving a holding does not change account cash.").font(.footnote)
+            } footer: {
+                Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
+                    .foregroundStyle(Lumen.secondaryInk)
+            }
+            .disabled(busy || pending != nil)
+        }
+    }
+
+    extension NativeInvestmentForm {
+        var detailsSection: some View {
+            Section {
+                DisclosureGroup(isExpanded: $moreDetails) {
+                    TextField(text: $input.symbol) {
+                        Text.shell("Symbol (optional)").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .focused($focused, equals: .symbol).id(Field.symbol)
+                    LabeledContent {
+                        TextField(text: $input.unitName) {
+                            Text.shell("Quantity unit").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .multilineTextAlignment(.trailing).focused($focused, equals: .unitName)
+                        .accessibilityLabel(Text.shell("Quantity unit"))
+                        .accessibilityIdentifier("native.investment.unitName").id(Field.unitName)
+                    } label: {
+                        Text.shell("Quantity unit")
+                    }
+                    Stepper(value: $input.quantityPrecision, in: 0...38) {
+                        LabeledContent {
+                            Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
+                        } label: {
+                            Text.shell("Decimal places")
+                        }
+                    }
+                    .accessibilityIdentifier("native.investment.precision")
+                    field(
+                        "Your share, percent", text: $ownershipText, field: .ownership,
+                        id: "native.investment.ownership")
+                    NativeInvestmentLinkFields(input: $input)
+                } label: {
+                    Text.shell("More details").accessibilityIdentifier("native.investment.moreDetails")
+                }
             }
             .disabled(busy || pending != nil)
         }
@@ -121,14 +168,6 @@
                     $focused, equals: .name
                 )
                 .accessibilityIdentifier("native.investment.name").id(Field.name)
-                TextField(text: $input.symbol) { Text.shell("Symbol (optional)").foregroundStyle(Lumen.secondaryInk) }
-                    .focused(
-                        $focused, equals: .symbol
-                    ).id(Field.symbol)
-                TextField(text: $input.unitName) { Text.shell("Quantity unit").foregroundStyle(Lumen.secondaryInk) }
-                    .focused(
-                        $focused, equals: .unitName
-                    ).accessibilityIdentifier("native.investment.unitName").id(Field.unitName)
                 Picker(selection: $input.kind) {
                     Text.shell("Shares").tag(AssetKind.share)
                     Text.shell("Fund").tag(AssetKind.fund)
@@ -141,14 +180,6 @@
                     Text.shell("Asset kind")
                 }
                 .accessibilityIdentifier("native.investment.kind")
-                Stepper(value: $input.quantityPrecision, in: 0...38) {
-                    LabeledContent {
-                        Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Quantity precision")
-                    }
-                }
-                .accessibilityIdentifier("native.investment.precision")
             }
             .disabled(busy || pending != nil)
         }
@@ -182,7 +213,16 @@
             } else {
                 cost = nil
             }
-            return NativeInvestmentOpening.value(quantity: quantity, ownershipPercent: ownership, cost: cost)
+            var price: Money?
+            if !priceText.isEmpty {
+                guard
+                    let amount = NativeLocalizedDecimalInput.value(
+                        priceText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
+                else { return nil }
+                price = Money(amount, currency: currency)
+            }
+            return NativeInvestmentOpening.value(
+                quantity: quantity, ownershipPercent: ownership, cost: cost, price: price)
         }
         var currency: Binding<String?> {
             .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
@@ -203,7 +243,7 @@
                 TextField(text: binding) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: field)
+                .keyboardType(.decimalPad).autocorrectionDisabled().focused($focused, equals: field)
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             }.id(field)

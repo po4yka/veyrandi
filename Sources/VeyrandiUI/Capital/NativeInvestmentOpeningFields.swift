@@ -12,19 +12,19 @@
                 Picker(selection: currency) {
                     NativeCurrencyOptions(identifier: "native.investment.opening.currency")
                 } label: {
-                    Text.shell("Cost currency")
+                    Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.investment.opening.currency")
-                field("Position quantity", text: $quantityText, id: "native.investment.opening.quantity")
-                field("Ownership percent", text: $ownershipText, id: "native.investment.opening.ownership")
-                Toggle(isOn: $knownCost) { Text.shell("Cost basis is known") }
+                field("Quantity", text: $quantityText, id: "native.investment.opening.quantity")
+                field("Your share, percent", text: $ownershipText, id: "native.investment.opening.ownership")
+                Toggle(isOn: $knownCost) { Text.shell("I know what I paid") }
                     .accessibilityIdentifier("native.investment.opening.knownCost")
                 if knownCost {
-                    field("Full position cost basis", text: $costText, id: "native.investment.opening.cost")
+                    field("Paid for the whole holding", text: $costText, id: "native.investment.opening.cost")
                 }
-                DatePicker(selection: openingDate, displayedComponents: .date) { Text.shell("Position date") }
+                DatePicker(selection: openingDate, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.investment.opening.date")
-                Text.shell("Trades must be after the position date.").font(.footnote)
+                Text.shell("Trades must be after this date.").font(Font.allo(.footnote))
                 Picker(selection: $input.costPolicy) {
                     Text.shell("FIFO").tag(CostBasisPolicy.fifo)
                     Text.shell("Average cost").tag(CostBasisPolicy.average)
@@ -43,7 +43,7 @@
                     Text.shell("Account")
                 }
                 .accessibilityIdentifier("native.investment.opening.account")
-                Text.shell("This changes opening facts. It does not record a trade.").font(.footnote)
+                Text.shell("This changes opening facts. It does not record a trade.").font(Font.allo(.footnote))
             }
             .disabled(busy)
         }

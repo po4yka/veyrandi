@@ -60,15 +60,15 @@
                 Text(verbatim: name)
                 if !row.isOnce {
                     Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let next = row.next {
                     Text(verbatim: "\(text.date(next.dueDate)) · \(text.amount(next))")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(Text(verbatim: "\(text.date(next.dueDate)), \(text.spoken(next))"))
                 }
                 if let word = stateWord {
-                    Text(verbatim: word).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: word).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

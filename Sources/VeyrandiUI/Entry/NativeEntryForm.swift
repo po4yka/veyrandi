@@ -199,7 +199,7 @@
                 Group {
                     if !hidden || entry.inputMode == .amountFirst {
                         NativeBookDestination(spaceID: entry.spaceID, context: .entry)
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     } else {
                         NativeBookDestination(spaceID: entry.spaceID, context: .name)
                     }
@@ -228,7 +228,7 @@
             previousAccount()
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             transferDestination
         }

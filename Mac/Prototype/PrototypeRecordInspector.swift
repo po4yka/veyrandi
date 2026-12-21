@@ -30,7 +30,7 @@
                 }
             }
             .scrollContentBackground(.hidden)
-            .background { MacLight().ignoresSafeArea() }
+            .background { Lumen.page.ignoresSafeArea() }
         }
 
         @ViewBuilder private var summary: some View {
@@ -38,13 +38,14 @@
             let totals = Dictionary(grouping: records, by: \.currency)
                 .mapValues { $0.reduce(Decimal.zero) { $0 + $1.amount } }
             VStack(alignment: .leading, spacing: 8) {
-                Text(PrototypeWords.records(records.count)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(PrototypeWords.records(records.count)).font(Font.allo(.footnote)).foregroundStyle(
+                    Lumen.secondaryInk)
                 ForEach(totals.keys.sorted(), id: \.self) { currency in
                     Text(PrototypeFigures.styled(totals[currency] ?? 0, currency, size: 26, hidden: hidden))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .macVeil()
+            .macCard()
             Button(PrototypeWords.moveToTrash, role: .destructive, action: onTrash)
         }
 
@@ -52,18 +53,19 @@
             HStack(alignment: .top, spacing: 12) {
                 PrototypeCategoryMark(category: record.category, size: 44)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(record.payee.isEmpty ? record.kind.title : record.payee).font(.body.weight(.medium))
+                    Text(record.payee.isEmpty ? record.kind.title : record.payee).font(
+                        Font.allo(.body, weight: .medium))
                     Text(
                         verbatim:
                             "\(record.account) · \(record.day.formatted(.dateTime.year().month(.abbreviated).day()))"
                     )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     Text(PrototypeFigures.styled(record.amount, record.currency, size: 26, hidden: hidden))
                         .padding(.top, 8)
                 }
                 Spacer(minLength: 0)
             }
-            .macVeil()
+            .macCard()
             VStack(spacing: 0) {
                 row(PrototypeWords.category, record.category.isEmpty ? PrototypeWords.none : record.category)
                 Divider()
@@ -73,7 +75,7 @@
                 Divider()
                 row(PrototypeWords.note, record.note.isEmpty ? PrototypeWords.noNote : record.note)
             }
-            .macVeil(padding: 4)
+            .macCard(padding: 4)
             HStack {
                 Button(PrototypeWords.moveToTrash, role: .destructive, action: onTrash)
                 Spacer()
@@ -131,7 +133,7 @@
                 Divider()
                 DatePicker(PrototypeWords.date, selection: record.day, displayedComponents: .date)
             }
-            .macVeil()
+            .macCard()
             .onAppear { amountFocused = true }
             HStack {
                 Button(PrototypeWords.cancel, action: onCancel).keyboardShortcut(.cancelAction)
@@ -154,7 +156,7 @@
                     Button {
                         selection = item
                     } label: {
-                        Text(item).font(.subheadline).lineLimit(1).frame(maxWidth: .infinity)
+                        Text(item).font(Font.allo(.subheadline)).lineLimit(1).frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .background(
                                 chosen ? PrototypeLook.tint.opacity(0.28) : Color.primary.opacity(0.08), in: .capsule

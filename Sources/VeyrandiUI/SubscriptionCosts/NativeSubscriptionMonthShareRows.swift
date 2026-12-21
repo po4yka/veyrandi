@@ -34,7 +34,7 @@
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: text.shareTitle(row, month: month))
-                        Text(verbatim: text.shareDetail(row)).font(.caption).monospacedDigit()
+                        Text(verbatim: text.shareDetail(row)).font(Font.allo(.footnote)).monospacedDigit()
                             .foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }

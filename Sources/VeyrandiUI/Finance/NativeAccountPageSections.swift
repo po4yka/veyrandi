@@ -150,18 +150,4 @@
             }
         }
     }
-
-    struct NativeAccountReorderButton: View {
-        @State private var reordering = false
-
-        var body: some View {
-            Button {
-                reordering = true
-            } label: {
-                Text.shell("Reorder accounts")
-            }
-            .accessibilityIdentifier("native.accounts.reorder").nativeWriteControl()
-            .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
-        }
-    }
 #endif

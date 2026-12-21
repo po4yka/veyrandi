@@ -14,18 +14,6 @@
         }
     }
 
-    extension LumenHeroMood {
-        init(pace: NativeBudgetPace) {
-            if pace.isOver {
-                self = .deficit
-            } else if case .ahead = pace.even?.status {
-                self = .neutral
-            } else {
-                self = .surplus
-            }
-        }
-    }
-
     struct NativeBudgetReserve: View {
         let pace: NativeBudgetPace
         @Binding var selection: Int?
@@ -51,7 +39,7 @@
             let reserve = reserve
             VStack(alignment: .leading, spacing: 8) {
                 LumenReserveMark(
-                    reserve: reserve, mood: LumenHeroMood(pace: pace), cut: day == nil ? nil : selection,
+                    reserve: reserve, cut: day == nil ? nil : selection,
                     afterSave: ledger?.justSaved == true
                 )
                 .onGeometryChange(for: CGFloat.self) {
@@ -180,7 +168,7 @@
                 Text.shell("Today").foregroundStyle(Color.primary)
                 date(pace.period.end).opacity(fraction <= 0.7 ? 1 : 0)
             }
-            .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityHidden(true)
         }
 
@@ -240,7 +228,7 @@
                             }
                         })?.first?.text)
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
                 .accessibilityHidden(true)
             }
         }

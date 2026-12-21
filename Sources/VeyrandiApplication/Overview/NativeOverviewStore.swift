@@ -41,8 +41,7 @@ public struct NativeOverviewState: Hashable, Sendable {
 
     public static var defaultBlocks: [DashboardBlock] {
         let kinds: [DashboardBlockKind] = [
-            .cashFlow, .week, .topSpending, .netWorth, .liabilities, .assets, .goals, .accounts,
-            .upcomingPayments, .categories, .context, .insights,
+            .cashFlow, .week, .netWorth, .liabilities, .assets, .goals, .accounts, .upcomingPayments,
         ]
         return kinds.map { .init(kind: $0) }
     }

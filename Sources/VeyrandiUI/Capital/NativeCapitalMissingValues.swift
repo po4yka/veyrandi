@@ -28,7 +28,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(capital.missing, id: \.self) { item in
                     VStack(alignment: .leading, spacing: 8) {
-                        cause(item).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                        cause(item).font(Font.allo(.subheadline)).fixedSize(horizontal: false, vertical: true)
                         action(item)
                     }
                     .accessibilityElement(children: .contain)

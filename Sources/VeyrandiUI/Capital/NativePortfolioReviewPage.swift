@@ -81,6 +81,9 @@
                     .accessibilityIdentifier("native.portfolio.state.prices")
             case .zeroTotal: Text.shell("The portfolio value is zero, so it has no weights.")
             case .incompleteTargets where hidden: EmptyView()
+            case .incompleteTargets where review.targetTotal.isZero:
+                Text.shell("No holding has a target share.")
+                    .accessibilityIdentifier("native.portfolio.state.targets")
             case .incompleteTargets:
                 let total = NativePortfolioText.percent(review.targetTotal, locale: locale)
                 Text.shell("Targets total \(total). Estimates need the whole portfolio.")
@@ -102,7 +105,7 @@
                         } label: {
                             Text.shell("Adjustment")
                         }
-                        .font(.subheadline)
+                        .font(Font.allo(.subheadline))
                     }
                 }
             }
@@ -120,7 +123,7 @@
             } label: {
                 Text.shell(key)
             }
-            .font(.subheadline)
+            .font(Font.allo(.subheadline))
         }
     }
 
@@ -201,7 +204,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(pending != nil ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

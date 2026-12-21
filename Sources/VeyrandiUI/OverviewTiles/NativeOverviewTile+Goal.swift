@@ -5,6 +5,12 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct GoalActionSurface: ViewModifier {
+        let asRow: Bool
+        @ViewBuilder func body(content: Content) -> some View {
+            if asRow { content } else { content.lumenCard(padding: 16) }
+        }
+    }
     extension NativeOverviewTile {
         var firstGoalAction: some View {
             Group {
@@ -49,10 +55,10 @@
                 } icon: {
                     Image(systemName: "checkmark").foregroundStyle(Lumen.income)
                 }
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("To go").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                     OverviewAmount(
                         money: OverviewPresentation.money(completeGoal?.value?.needed),
@@ -92,7 +98,7 @@
                 : Localizer(locale: locale)(
                     "of \(time?.spoken ?? OverviewPresentation.spoken(money, estimated: false, locale: locale))")
             return sentence.fixedSize(horizontal: false, vertical: true)
-                .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.body)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))
         }
     }

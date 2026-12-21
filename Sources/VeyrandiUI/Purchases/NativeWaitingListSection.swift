@@ -69,7 +69,7 @@
                         Spacer()
                         amount(wait.price)
                     }
-                    status(wait).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    status(wait).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .accessibilityIdentifier("native.purchases.wait.\(wait.id.uuidString)")

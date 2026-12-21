@@ -34,7 +34,7 @@
                         Text(
                             verbatim: text.date(plan.dueDate) + " · " + text.status(plan.status, income: plan.isIncome)
                         )
-                        .font(.caption)
+                        .font(Font.allo(.footnote))
                         .foregroundStyle(
                             Color("ShellSecondaryLabel", bundle: Bundle.presentation))
                     }
@@ -90,7 +90,7 @@
                         Button {
                             remove(search)
                         } label: {
-                            Image(systemName: "xmark").font(.caption.weight(.semibold))
+                            Image(systemName: "xmark").font(Font.allo(.footnote, weight: .medium))
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(Rectangle())
                         }

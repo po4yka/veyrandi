@@ -24,6 +24,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeRootNotice) private var notice
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.locale) private var locale
@@ -74,6 +75,9 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let notice {
+                        notice.accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
+                    }
                     leadSheet
                     page
                 }
@@ -158,15 +162,11 @@
                     ForEach(sectionStarts, id: \.element.kind) { index, block in
                         if block.kind.isOverviewTile {
                             let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
-                            NativeOverviewTileLayout(
-                                minimumWidth: minimumTileWidth, maximumColumns: isRegularWidth ? 3 : .max,
-                                singleColumn: textSize.isAccessibilitySize
-                            ) {
-                                ForEach(run, id: \.kind) { tile in
-                                    NativeOverviewTile(kind: tile.kind, snapshot: snapshot) { addingGoal = true }
-                                        .lumenEntrance()
-                                }
-                            }
+                            NativeOverviewTileRun(
+                                run: run, snapshot: snapshot, minimumWidth: minimumTileWidth,
+                                maximumColumns: isRegularWidth ? 3 : .max,
+                                singleColumn: textSize.isAccessibilitySize, addGoal: { addingGoal = true }
+                            )
                             .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
                         } else {
                             blockCell(block.kind, snapshot: snapshot, lead: false)
@@ -261,7 +261,8 @@
             if current.categories.count > 1 { kinds.append(.categories) }
             if !simple || content?.value?.trips.isEmpty == false { kinds.append(.context) }
             if !simple || content?.value?.workInsight != nil { kinds.append(.insights) }
-            return kinds.map { DashboardBlock(kind: $0) }
+            let offered = Set(NativeOverviewState.defaultBlocks.map(\.kind))
+            return kinds.filter(offered.contains).map { DashboardBlock(kind: $0) }
         }
 
         fileprivate var leadBlock: DashboardBlock? {

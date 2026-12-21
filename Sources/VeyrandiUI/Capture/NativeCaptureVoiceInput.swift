@@ -159,12 +159,13 @@
                         TimelineView(.periodic(from: started, by: 1)) { context in
                             let seconds = Duration.seconds(context.date.timeIntervalSince(started).rounded(.down))
                             Text(seconds, format: .time(pattern: .minuteSecond))
-                                .font(.caption).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     if recorder.transcript.isEmpty {
                         Text.shell("Say what you paid, when, and how much")
-                            .font(.callout).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.center)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(
+                                .center)
                     } else {
                         Text(live).frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("native.capture.voice.live")
@@ -204,7 +205,7 @@
                     } label: {
                         Text.shell("Record again")
                     }
-                    .font(.body)
+                    .font(Font.allo(.body))
                     .textCase(nil)
                     .frame(minHeight: 44)
                     .disabled(session.busy)

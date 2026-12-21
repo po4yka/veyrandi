@@ -5,7 +5,6 @@
 
     struct ShellRouteView: View {
         let route: ShellRoute
-        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
 
         var body: some View {
             if let width = route.readableWidth {
@@ -30,10 +29,6 @@
                 NativeTransactionDetail(spaceID: spaceID, eventID: eventID)
             case let .trash(_, spaceID): NativeTrashList(spaceID: spaceID, context: .root)
             case let .trashedRecord(_, spaceID, groupID): NativeTrashDetail(spaceID: spaceID, groupID: groupID)
-            case let .accounts(root, _):
-                NativeAccountList(root: root, cutoff: root == .overview ? snapshots?.snapshot?.query.today : nil) {
-                    EmptyView()
-                }
             case let .budget(root, _, budgetID): NativeBudgetRoutePage(budgetID: .init(budgetID), root: root)
             case let .budgetDays(_, _, budgetID, periodID):
                 NativeBudgetPaceDaysPage(budgetID: .init(budgetID), periodID: .init(periodID))

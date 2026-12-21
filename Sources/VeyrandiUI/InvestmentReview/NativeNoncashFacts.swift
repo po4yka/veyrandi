@@ -18,12 +18,12 @@
 
         var body: some View {
             Text(verbatim: NativeNameMask.name(value.definition.name, hidden: hidden))
-            Text.shell(value.definition.direction == .asset ? "Asset" : "Liability")
+            Text.shell("Asset")
             LabeledContent {
                 Text(verbatim: NativePortfolioText.percent(value.definition.ownership, locale: locale))
                     .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
             } label: {
-                Text.shell("Ownership")
+                Text.shell("Your share")
             }
             if let latest = shown {
                 if let corrected {
@@ -56,7 +56,7 @@
                     Text.shell("Source")
                 }
             }
-            Text.shell("Account balances stay unchanged.").font(.footnote)
+            Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
         }
     }
 #endif

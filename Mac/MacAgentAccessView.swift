@@ -3,6 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct MacAgentAccessView: View {
     let ledger: MacLedger
@@ -33,7 +34,7 @@ struct MacAgentAccessView: View {
                     newGrant
                 }
             } header: {
-                Label("Agent access", systemImage: "terminal").font(.title2.bold())
+                Label("Agent access", systemImage: "terminal").font(Font.allo(.body, weight: .medium))
             }
             if issued == nil {
                 Section { lockedAccessToggle }

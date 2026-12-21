@@ -38,16 +38,6 @@ enum LumenTiltAngle {
     }
 }
 
-enum LumenOpticsReach {
-    static let margin = 40.0
-    static let lead = 240.0
-
-    static func draws(_ size: CGSize, in viewport: CGRect?, margin: Double = LumenOpticsReach.margin) -> Bool {
-        guard let viewport else { return true }
-        return viewport.insetBy(dx: 0, dy: -margin).intersects(CGRect(origin: .zero, size: size))
-    }
-}
-
 enum LumenOpticsProfile {
     struct Query: Equatable, Sendable {
         var time: Float

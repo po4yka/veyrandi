@@ -20,7 +20,7 @@
                     } label: {
                         Text.shell(title)
                     }
-                    Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())

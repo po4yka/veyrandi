@@ -4,6 +4,13 @@ public struct InvestmentEvaluation: Hashable, Sendable {
     public let holding: FinancialCalculationResult<AssetHolding>
     public let cost: FinancialCalculationResult<CostBasisHistory>
     public let valuation: FinancialCalculationResult<AssetValuation>?
+
+    public func gain() throws -> ExactQuantity? {
+        guard let value = valuation?.value?.originalValue, let position = holding.value,
+            position.quantity.isPositive, let cost = position.currentBasis, cost.unit == value.unit
+        else { return nil }
+        return try value.subtracting(cost.scaled(by: .init(position.ownership)))
+    }
 }
 
 public enum InvestmentEngine {

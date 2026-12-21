@@ -52,7 +52,7 @@ private struct MacPlanLinkEditor: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(verbatim: plan.name).font(.body.weight(.medium))
+            Text(verbatim: plan.name).font(Font.allo(.body, weight: .medium))
             if hidden {
                 Text("Show amounts to edit this record.")
             } else if !current {

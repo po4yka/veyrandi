@@ -2,13 +2,13 @@ import Foundation
 import VeyrandiPresentation
 
 enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
-    case geist, lucide, thinkingOrbs
+    case allo, lucide, thinkingOrbs
 
     var id: String { rawValue }
 
     var name: String {
         switch self {
-        case .geist: "Geist"
+        case .allo: "Allo"
         case .lucide: "Lucide"
         case .thinkingOrbs: "Thinking Orbs"
         }
@@ -16,7 +16,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
 
     private var resource: String {
         switch self {
-        case .geist: "OFL"
+        case .allo: "OFL"
         case .lucide: "Lucide-LICENSE"
         case .thinkingOrbs: "ThinkingOrbs-LICENSE"
         }
@@ -175,7 +175,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                         Text.shell("This license could not be opened.")
                     }
                 }
-                .font(.footnote).frame(maxWidth: .infinity, alignment: .leading).padding()
+                .font(Font.allo(.footnote)).frame(maxWidth: .infinity, alignment: .leading).padding()
             }
             .lumenPage()
             .navigationTitle(Text(verbatim: license.name)).toolbarTitleDisplayMode(.inline)

@@ -8,12 +8,12 @@ import VeyrandiCore
 struct WidgetResourceTests {
     private final class BundleToken {}
 
-    @Test func widgetRegistersItsOwnGeistFaces() throws {
+    @Test func widgetRegistersItsOwnAlloFaces() throws {
         let bundle = Bundle(for: BundleToken.self)
         #expect(Bundle.presentation == bundle)
-        _ = SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)
-        for name in ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"] {
-            #expect(bundle.url(forResource: name, withExtension: "ttf") != nil)
+        _ = SystemSurfaceFigure.font(face: "Allo-Bold", size: 34)
+        for name in ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"] {
+            #expect(bundle.url(forResource: name, withExtension: "otf") != nil)
             #expect(VeyrandiTypography.availableFaces.contains(name))
             let font = CTFontCreateWithName(name as CFString, 17, nil)
             #expect(CTFontCopyPostScriptName(font) as String == name)

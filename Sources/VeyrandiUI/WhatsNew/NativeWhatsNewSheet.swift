@@ -18,8 +18,8 @@
                     HStack(alignment: .top, spacing: 14) {
                         Image(systemName: note.symbol).font(.title3).frame(width: 32).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text.shell(LocalizedStringKey(note.titleKey)).font(.headline)
-                            Text.shell(LocalizedStringKey(note.detailKey)).font(.subheadline)
+                            Text.shell(LocalizedStringKey(note.titleKey)).font(Font.allo(.body, weight: .medium))
+                            Text.shell(LocalizedStringKey(note.detailKey)).font(Font.allo(.subheadline))
                                 .foregroundStyle(Lumen.secondaryInk)
                         }
                     }

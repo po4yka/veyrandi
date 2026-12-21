@@ -21,7 +21,7 @@
                     Text.shell("Space")
                 }
                 Text.shell("Changes this asset in every holding. Quantities, costs and prices stay unchanged.")
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.footnote)).fixedSize(horizontal: false, vertical: true)
             }
             snapshot(value.original, title: "Original asset details", prefix: "native.investment.asset.original")
             snapshot(
@@ -37,7 +37,7 @@
                     Text(verbatim: asset.asset.definition.quantityPrecision.formatted(.number.locale(locale)))
                         .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
-                    Text.shell("Quantity precision")
+                    Text.shell("Decimal places")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".precision")
                 LabeledContent {
@@ -74,7 +74,7 @@
         }
         private func row(_ title: LocalizedStringKey, _ value: String?, id: String) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell(title).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text.shell(title).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let value {

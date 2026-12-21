@@ -28,11 +28,11 @@
                     LabeledContent {
                         Text(date, style: .date).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Position date")
+                        Text.shell("Held since")
                     }
                 }
-                Text.shell("Trades must be after the position date.").font(.footnote)
-                Text.shell("This records a local trade. It does not instruct a broker.").font(.footnote)
+                Text.shell("Trades must be after this date.").font(Font.allo(.footnote))
+                Text.shell("This records a local trade. It does not instruct a broker.").font(Font.allo(.footnote))
             }
             .disabled(busy)
         }

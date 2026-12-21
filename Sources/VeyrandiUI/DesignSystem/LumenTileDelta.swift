@@ -43,7 +43,7 @@
 
         var body: some View {
             Image(systemName: change.symbol)
-                .font(.caption2.weight(.bold))
+                .font(Font.allo(.footnote, weight: .medium))
                 .foregroundStyle(change.color)
                 .accessibilityHidden(true)
         }
@@ -58,7 +58,7 @@
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 LumenTileChangeGlyph(change: change)
                 Text(verbatim: value)
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .font(Font.allo(.subheadline, weight: .medium)).monospacedDigit()
                     .foregroundStyle(change.tone == .neutral ? Color.primary : change.color)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityLabel(Text(verbatim: spoken))

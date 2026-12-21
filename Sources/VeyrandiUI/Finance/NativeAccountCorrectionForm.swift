@@ -107,7 +107,7 @@
                 } label: {
                     Text.shell("Account type")
                 }
-                Text.shell("An account with financial history keeps its type.").font(.footnote)
+                Text.shell("An account with financial history keeps its type.").font(Font.allo(.footnote))
                 LabeledContent {
                     Text(verbatim: source.opening.amount.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {

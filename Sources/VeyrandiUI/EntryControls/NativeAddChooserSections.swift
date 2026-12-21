@@ -47,7 +47,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text.shell("Import a bank file")
-                NativeBookDestination(spaceID: spaceID, context: .file).font(.subheadline)
+                NativeBookDestination(spaceID: spaceID, context: .file).font(Font.allo(.subheadline))
             }
         }
     }

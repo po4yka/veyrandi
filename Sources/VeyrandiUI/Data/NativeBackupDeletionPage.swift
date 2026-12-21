@@ -34,7 +34,7 @@
                     } label: {
                         VStack(alignment: .leading) {
                             Text(backup.createdAt, format: .dateTime.year().month().day().hour().minute())
-                            Text(verbatim: backup.url.lastPathComponent).font(.footnote)
+                            Text(verbatim: backup.url.lastPathComponent).font(Font.allo(.footnote))
                                 .foregroundStyle(Lumen.secondaryInk)
                         }
                     }

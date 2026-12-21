@@ -30,7 +30,7 @@ owns the scope and platform gates.
   of its header, or in its caption when a total takes that edge. A small widget
   keeps a compact space identifier in its header and the period or as-of date in
   its caption. These fields remain visible at larger text sizes.
-- Figure: the hero figure style of section 2, in Geist Bold. It is 34 points on a
+- Figure: the hero figure style of section 2, in Allo Bold. It is 34 points on a
   small widget and 36 points on a medium or large widget (the exception to the sizes
   of section 2). The currency is 0.58 of the digit size, in the caption color, on
   the

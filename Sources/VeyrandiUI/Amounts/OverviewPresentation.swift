@@ -110,7 +110,7 @@
                     Text.shell("Unavailable")
                 }
             }
-            .font(prominent ? .title.bold() : .body)
+            .font(Font.allo(.body, weight: prominent ? .medium : .regular))
             .foregroundStyle(.primary)
             .monospacedDigit()
             .accessibilityLabel(Text(verbatim: spoken))

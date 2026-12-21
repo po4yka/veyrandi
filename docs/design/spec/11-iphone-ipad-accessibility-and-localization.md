@@ -40,8 +40,9 @@ check confirms them.
   A column is at least 380 pt wide (456 pt at xxL), so a 13-inch iPad in landscape
   shows two columns, like an 11-inch iPad. When a column is so narrow that an amount
   wraps, the layout uses fewer columns.
-- Dashboard order and tiles: the six compact tiles form one 3 × 2 strip across the
-  page. A tile is at least 180 pt wide. The other blocks flow row by row in the
+- Dashboard order and tiles: the chart tiles (Week and Top spending) share one strip
+  across the page, and the four fact blocks (Net worth, Liabilities, Assets, and the
+  goal) are the rows of one card with the width of the page. A tile is at least 180 pt wide. The other blocks flow row by row in the
   Customize order, not down each column. At xxL a tile is at least 440 pt wide.
   Tiles then show two across on a 13-inch iPad and one column on an 11-inch iPad.
   xxL is not an accessibility size. This does not change the rule that accessibility
@@ -133,7 +134,7 @@ Russian (F-083); a new language enters with its translation.
   Japanese, Chinese, Thai, or Hindi:
   - `VeyrandiTypography.tracking` gives 0 for that script. Tracking breaks the
     joined letters of Arabic and adds space between CJK characters.
-  - Decide the digits of the Geist figures. Geist has no glyphs for Arabic-Indic or
+  - Decide the digits of the Allo figures. Allo has no glyphs for Arabic-Indic or
     other native digits, and the system can format numbers with them.
   - Each part that reads the language gets that language or a stated fallback: the
     capture parser, Vision text recognition, Speech, the language of AI answers,

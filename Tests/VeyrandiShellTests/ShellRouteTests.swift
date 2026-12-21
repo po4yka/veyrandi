@@ -20,7 +20,6 @@ enum ShellRouteFixtures {
             (.transactionEvent(root: .transactions, spaceID: space, eventID: entity), .transactions),
             (.trash(root: .transactions, spaceID: space), .transactions),
             (.trashedRecord(root: .transactions, spaceID: space, groupID: entity), .transactions),
-            (.accounts(root: .overview, spaceID: space), .overview),
             (.budget(root: .planning, spaceID: space, budgetID: entity), .planning),
             (.budget(root: .overview, spaceID: space, budgetID: entity), .overview),
             (.goal(root: .planning, spaceID: space, goalID: entity), .planning),

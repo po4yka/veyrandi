@@ -40,7 +40,7 @@
                         money: OverviewPresentation.money(share),
                         estimated: OverviewPresentation.wasRounded(share))
                 } label: {
-                    Text.shell(position.definition.direction == .asset ? "Owned value" : "Owed amount")
+                    Text.shell("Owned value")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.noncash.value")
                 if position.isStaleIfKnown(asOf: day) {
@@ -60,7 +60,7 @@
             Section {
                 Button {
                     route = .init(
-                        input: .init(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position),
+                        input: .init(spaceID: ledger.spaceID, cutoff: day, source: position),
                         addsValue: true)
                 } label: {
                     Text.shell("Add valuation")
@@ -68,7 +68,7 @@
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.noncash.addValuation").nativeWriteControl()
                 Button {
                     route = .init(
-                        input: .init(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position),
+                        input: .init(spaceID: ledger.spaceID, cutoff: day, source: position),
                         addsValue: false)
                 } label: {
                     Text.shell("Edit")
@@ -79,7 +79,7 @@
 
         private func correct(_ value: NoncashValuation, of position: NoncashPosition) {
             guard let day = ledger.financialDay(referenceDate) else { return }
-            var input = NativeNoncashInput(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position)
+            var input = NativeNoncashInput(spaceID: ledger.spaceID, cutoff: day, source: position)
             input.corrects = value
             route = .init(input: input, addsValue: true)
         }
@@ -100,11 +100,11 @@
                             OverviewAmount(money: value.value)
                         }
                         Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : value.source)
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         if value == current {
-                            Text.shell("Current valuation").font(.footnote.weight(.semibold))
+                            Text.shell("Current valuation").font(Font.allo(.footnote, weight: .medium))
                         } else if position.replaced(value) {
-                            Text.shell("Replaced by a correction").font(.footnote.weight(.semibold))
+                            Text.shell("Replaced by a correction").font(Font.allo(.footnote, weight: .medium))
                         }
                     }
                     .accessibilityElement(children: .combine)

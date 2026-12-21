@@ -16,7 +16,7 @@ struct MacCapitalSheet: View {
 
     var body: some View {
         ZStack {
-            MacLight()
+            Lumen.page
             if let session = ledger.session, session.spaceID == edit.source.ledger.spaceID {
                 MacCapitalEditor(review: MacCapitalReview(edit: edit, ledger: ledger, session: session)) { saved in
                     selection.saved = saved
@@ -196,8 +196,8 @@ private struct MacCapitalEditor: View {
             MacReverseTrade(review: review, asset: asset, source: plan, trade: trade)
         case .investment, .metadata, .price:
             MacInvestmentForm(review: review)
-        case .noncash(let direction, let source, let correction):
-            MacNoncashForm(review: review, direction: direction, source: source, correction: correction)
+        case .noncash(let source, let correction):
+            MacNoncashForm(review: review, source: source, correction: correction)
         case .archive(let item):
             MacNoncashArchive(review: review, item: item)
         }

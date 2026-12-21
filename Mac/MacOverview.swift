@@ -306,15 +306,15 @@ struct MacBlock<Content: View>: View {
                 if let action {
                     Button(action: action) {
                         HStack {
-                            Text(title); Image(systemName: "chevron.forward").font(.footnote)
+                            Text(title); Image(systemName: "chevron.forward").font(Font.allo(.footnote))
                         }
                     }.buttonStyle(.plain)
                 } else {
                     Text(title)
                 }
-            }.font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            }.font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             content
-        }.frame(maxWidth: .infinity, alignment: .leading).macVeil()
+        }.frame(maxWidth: .infinity, alignment: .leading).macCard()
     }
 }
 

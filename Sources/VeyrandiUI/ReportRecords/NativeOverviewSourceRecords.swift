@@ -77,7 +77,8 @@
                 if !amountsHidden, let titleChip { NativeTitleChip(chip: titleChip) }
                 if let report, let reportCategory {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale)).font(.subheadline)
+                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale)).font(
+                            Font.allo(.subheadline))
                         if !amountsHidden {
                             NativeAnalyticsReportNotice(report: report, category: reportCategory)
                             LumenMoneyText(

@@ -12,7 +12,7 @@ paths:
 ## Purpose
 The hem is the mark of the net worth history on the Capital root and on the net worth page of Overview. This specification states what the hem shows for each snapshot, its line, its range, its selection, its motion, its hidden form, its accessibility, and what the Capital lead and the light of the Capital root do with it.
 
-The two apps use the same snapshot conversion, scale, rays, gaps and line. The Mac uses the pointer, a table and the keyboard for selection. The touch, light motion and root behavior below apply to iPhone and iPad. See [Mac interface](mac-interface.md) for desktop interaction.
+The two apps use the same snapshot conversion, scale, rays, gaps and line. The Mac uses the pointer, a table and the keyboard for selection. The touch and root behavior below apply to iPhone and iPad. See [Mac interface](mac-interface.md) for desktop interaction.
 
 ## Requirements
 
@@ -79,21 +79,12 @@ A tap or a drag after a press SHALL select the nearest complete snapshot. The se
 
 ### Requirement: Motion of the hem
 
-At rest, one light SHALL run along the hem from the oldest snapshot of the range to the newest, one time in each cycle, and then rest. Its speed SHALL follow the rate of change of the net worth in the range, from half of the base speed to two times. The rays and the line SHALL NOT move.
+At rest the hem SHALL NOT move: it has no loop and no running light. The hem SHALL move only on a change of range and on a selection. The speed of a scroll SHALL NOT move the hem. On the Capital root the lead SHALL fall back as it leaves the top of the screen.
 
-#### Scenario: Faster change
+#### Scenario: At rest
 
-- **WHEN** the net worth of one range changes faster than the net worth of a second range
-- **THEN** the light of the first range is not slower
-
-### Requirement: Stop conditions of the hem loop
-
-The loop of the hem SHALL stop off screen, in an inactive scene, with Reduce Motion, with Low Power Mode, and in a serious thermal state. The speed of a scroll SHALL NOT move the hem. On the Capital root the lead SHALL fall back as it leaves the top of the screen.
-
-#### Scenario: Reduce Motion
-
-- **WHEN** Reduce Motion is on
-- **THEN** the hem shows with no running light
+- **WHEN** the hem is on screen and the person does not touch it
+- **THEN** two captures at different times are the same
 
 ### Requirement: Hidden amounts on the hem
 

@@ -4,7 +4,7 @@ import XCTest
 final class NativeAskFromCardsTests: XCTestCase {
     private func launch() -> XCUIApplication {
         launchShell(
-            ShellLaunch.english + [
+            ShellLaunch.english + ShellLaunch.fullOverview + [
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-analysis", "ready",
             ])
     }

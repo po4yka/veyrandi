@@ -110,7 +110,7 @@
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Assign proposed amounts" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -137,7 +137,7 @@
                             Text(
                                 verbatim: NativePlanningOwnerLabel.text(
                                     line.source.target.name, kind: .budget, hidden: hidden, locale: inputLocale))
-                            amount(line.requested).font(.caption)
+                            amount(line.requested).font(Font.allo(.footnote))
                         }
                     }
                     .accessibilityIdentifier(

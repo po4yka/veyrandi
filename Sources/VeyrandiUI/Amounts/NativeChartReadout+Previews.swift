@@ -21,7 +21,7 @@
                         estimated: true,
                         caption: "1 to 24 September"
                     ) {
-                        Text(verbatim: "Planned 400.00 for the month").font(.caption)
+                        Text(verbatim: "Planned 400.00 for the month").font(Font.allo(.caption))
                     }
                     NativeChartReadout(
                         label: Text(verbatim: "Change since August"), money: ChartReadoutPreviewFixture.change,

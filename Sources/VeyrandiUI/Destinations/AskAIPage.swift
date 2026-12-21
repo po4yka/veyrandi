@@ -159,7 +159,7 @@
                     if cardScope == nil { scopeSection }
                     if session.threadRestarted {
                         Text.shell("New thread. The records, scope or route changed.")
-                            .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
+                            .font(Font.allo(.footnote)).accessibilityIdentifier("native.analysis.threadRestarted")
                     }
                     turns(session)
                     if session.isRunning { AskAIRunningSection(session: session) }
@@ -210,7 +210,7 @@
                         Text(verbatim: "·").accessibilityHidden(true)
                         Text.shell("Accounts: \(units.count)")
                     }
-                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)

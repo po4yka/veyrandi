@@ -342,13 +342,14 @@
             VStack(alignment: .leading) {
                 Text.shell(release ? "Release reserved cash" : "Use reserved cash")
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.caption)
+                    Text.shell("Amounts are hidden").font(Font.allo(.footnote))
                 } else {
                     let left = remaining(allocation) ?? allocation.assignment.money
                     Text(verbatim: Localizer(locale: locale).money(left))
-                        .font(.caption).monospacedDigit()
+                        .font(Font.allo(.footnote)).monospacedDigit()
                 }
-                NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
+                NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(
+                    Font.allo(.footnote))
             }
         }
     }

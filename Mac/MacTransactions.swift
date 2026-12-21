@@ -294,7 +294,7 @@ extension MacTransactions {
             ) {
                 sort = [KeyPathComparator(\MacTransaction.date, order: newest ? .forward : .reverse)]
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
             .controlSize(.small)
             .frame(height: 28)
             .padding(.leading, recordHeaderWidth)
@@ -348,7 +348,7 @@ extension MacTransactions {
                 sort = [KeyPathComparator(\MacTransaction.date, order: .reverse)]
             }
         }
-        .macVeil(padding: 8)
+        .macCard(padding: 8)
         .modifier(MacTableCommands(read: read, selection: $selection, editable: editable, edit: edit))
     }
 }

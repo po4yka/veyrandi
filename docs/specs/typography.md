@@ -18,20 +18,20 @@ text scaling, readable content, and operation without a network connection.
 
 ## Requirements
 
-### Requirement: Local Geist content
+### Requirement: Local Allo content
 
-Hero figures and summary sentences SHALL use locally bundled Geist: a hero figure uses Geist Bold, and a summary sentence uses Geist SemiBold. Other product content, including the shell titles, toolbar labels, and messages, SHALL use the system font with semantic text styles. Regular, Medium, SemiBold, and Bold SHALL be available without a network request. The original license SHALL ship with the font resources.
+All product content SHALL use locally bundled Allo: a hero figure uses Allo Bold, a summary sentence uses Allo SemiBold, and other content uses Allo Regular or Medium through semantic text styles. Native navigation bars, system-owned controls, and SF Symbols keep system typography. Regular, Medium, SemiBold, and Bold SHALL be available without a network request. The original license SHALL ship with the font resources.
 
 #### Scenario: Open the app offline
 
 - **WHEN** the app opens without a network connection
 - **THEN** the destination titles and toolbar labels use the system font
-- **AND** all four Geist weights and the original license are bundled
+- **AND** all four Allo weights and the original license are bundled
 
 #### Scenario: Display text
 
 - **WHEN** a hero figure or a summary sentence is composed
-- **THEN** it uses the matching Geist face from the installed resources
+- **THEN** it uses the matching Allo face from the installed resources
 - **AND** the face scales with its native text style
 
 ### Requirement: Semantic text scaling
@@ -46,7 +46,7 @@ Every product text style SHALL scale with its native semantic text style and kee
 #### Scenario: Cyrillic content
 
 - **WHEN** a hero figure or a summary sentence contains Cyrillic text
-- **THEN** the bundled Geist font supplies its Cyrillic glyphs
+- **THEN** the bundled Allo font supplies its Cyrillic glyphs
 
 #### Scenario: Repeated presentation
 
@@ -57,8 +57,8 @@ Every product text style SHALL scale with its native semantic text style and kee
 The product SHALL register every bundled font face, and a face that is already registered SHALL count as available. It SHALL NOT stop at the first face that fails to register. A missing resource bundle SHALL leave the system font in use and SHALL NOT end the process.
 
 #### Scenario: Face registered by another component
-- **WHEN** one Geist face is already registered in the process
-- **THEN** registration still makes all four faces available and display styles use Geist
+- **WHEN** one Allo face is already registered in the process
+- **THEN** registration still makes all four faces available and display styles use Allo
 
 #### Scenario: Missing resource bundle
 - **WHEN** the UI resource bundle is absent from the host

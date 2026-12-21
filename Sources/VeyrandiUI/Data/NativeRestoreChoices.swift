@@ -89,7 +89,7 @@ struct NativeRestoreSelection {
                     Text.shell(
                         "The current records of \(title) stay on this device as \(recoveryName(title))."
                     )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

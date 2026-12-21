@@ -113,7 +113,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review" : "Save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -215,6 +215,17 @@
         }
     }
 
+    struct NativeDebtFieldPrompt: View {
+        let hidden: Bool
+
+        var body: some View {
+            Group {
+                if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: "0") }
+            }
+            .foregroundStyle(Lumen.secondaryInk)
+        }
+    }
+
     struct NativeDebtMoneyField: View {
         @Environment(\.amountsHidden) private var hidden
         let title: LocalizedStringKey
@@ -231,8 +242,9 @@
                             guard !hidden || focused.wrappedValue == id else { return }
                             text = value
                         })
-                ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                ) { NativeDebtFieldPrompt(hidden: hidden) }
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).foregroundStyle(Color.primary)
+                .accessibilityLabel(Text.shell(title))
                 .focused(focused, equals: id).accessibilityIdentifier(id)
             } label: {
                 Text.shell(title)

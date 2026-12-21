@@ -29,7 +29,7 @@
                     headline(figure)
                     if let setAside = amount(standing.setAside), let spent = amount(standing.spent) {
                         Text.shell("Set aside \(setAside), spent \(spent)")
-                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                             .accessibilityIdentifier("native.budget.cash.standing.detail")
                     }
                 } else if standing.missingRates.isEmpty {
@@ -60,7 +60,7 @@
                         .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
                 }
                 Text(verbatim: text?.shown ?? Localizer(locale: locale)("Unavailable"))
-                    .font(.body.weight(.medium)).monospacedDigit()
+                    .font(Font.allo(.body, weight: .medium)).monospacedDigit()
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: text?.spoken ?? Localizer(locale: locale)("Unavailable")))
@@ -84,7 +84,7 @@
                     Text.shell("\(money) not counted")
                 }
             }
-            .font(.subheadline).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+            .font(Font.allo(.subheadline)).monospacedDigit().fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.budget.cash.standing.other.\(row.money.currency.code)")
         }
@@ -93,7 +93,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 let codes = ListFormatter.localizedString(byJoining: standing.missingRates.map(\.code))
                 Text.shell("No rate for \(codes). Add a rate to count this money.")
-                    .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native.budget.cash.standing.missingRates")
                 Button {

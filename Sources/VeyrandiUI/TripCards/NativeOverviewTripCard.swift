@@ -48,11 +48,11 @@
                         LumenTripTrack(fraction: Self.fraction(share), today: progress, over: share > 1)
                     }
                     if projection?.isEstimated == true {
-                        Text.shell("Estimate").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Estimate").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     if projection?.uncountedEventIDs.isEmpty == false {
                         Text.shell("Records dated after today or excluded from reports are not counted.")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -65,7 +65,7 @@
                     } label: {
                         Text.shell("Linked records").foregroundStyle(Lumen.secondaryInk)
                     }
-                    .font(.caption)
+                    .font(Font.allo(.footnote))
                 }
             }
             .padding(16)
@@ -107,8 +107,10 @@
                                 .lineLimit(1).fixedSize()
                         }
                     }
-                    Text.shell("spent of \(planned) planned").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text.shell("spent of \(planned) planned").font(Font.allo(.subheadline)).foregroundStyle(
+                        Lumen.secondaryInk
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .accessibilityElement(children: .ignore)

@@ -99,11 +99,11 @@
                         Text.shell("Account")
                     }
                 }
-                original("Principal", prepared.review.settlement.settlement.amounts.principal)
+                original("Repayment", prepared.review.settlement.settlement.amounts.principal)
                 original("Interest", prepared.review.settlement.settlement.amounts.interest)
                 original("Fee", prepared.review.settlement.settlement.amounts.fees)
                 quantity(
-                    "Remaining principal", prepared.projection.after.principal,
+                    "Left to repay", prepared.projection.after.principal,
                     id: "native.debt.payment.review.remaining")
                 quantity(
                     "Overpayment credit", prepared.projection.after.overpayment, id: "native.debt.payment.review.credit"
@@ -141,11 +141,11 @@
                     } else {
                         Text.shell(
                             prepared.review.source.debt.definition.direction == .owed
-                                ? "Money I owe" : "Money owed to me"
+                                ? "Money I owe" : "Owed to me"
                         ).foregroundStyle(Color.primary)
                     }
                 } label: {
-                    Text.shell("Direction")
+                    Text.shell("Who owes")
                 }
             }
         }

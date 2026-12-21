@@ -31,7 +31,7 @@
                     Text.shell("Cost policy")
                 }
                 selectedLotFacts
-                Text.shell("This records a local trade. It does not instruct a broker.").font(.footnote)
+                Text.shell("This records a local trade. It does not instruct a broker.").font(Font.allo(.footnote))
             }
         }
         private var identityFacts: some View {
@@ -95,8 +95,8 @@
                     "Position quantity after trade", value.projection.after.holding.value?.quantity,
                     id: "native.investment.trade.review.afterQuantity")
                 quantityMoney(
-                    "Full position cost basis", value.projection.after.holding.value?.currentBasis,
-                    id: "native.investment.trade.review.afterCost", missing: "Unknown cost basis")
+                    "Paid for the whole holding", value.projection.after.holding.value?.currentBasis,
+                    id: "native.investment.trade.review.afterCost", missing: "Purchase cost unknown")
                 if value.review.trade.terms.side == .sell {
                     quantityMoney(
                         "Realized gain", value.projection.disposal?.realizedGain,

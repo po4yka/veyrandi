@@ -1,7 +1,5 @@
 public import Foundation
 
-public enum NoncashDirection: String, Hashable, Sendable, CaseIterable { case asset, liability }
-
 public struct NoncashValuation: Hashable, Sendable, Identifiable {
     public let id: UUID
     public let date: FinancialDate
@@ -23,7 +21,6 @@ public struct NoncashDefinition: Hashable, Sendable {
     public static let defaultFreshnessDays = 365
     public static let freshnessRange = 0...36_500
     public let name: String
-    public let direction: NoncashDirection
     public let ownership: ExactDecimal
     public let freshnessDays: Int
     public let includedInNetWorth: Bool
@@ -31,7 +28,7 @@ public struct NoncashDefinition: Hashable, Sendable {
     public let note: String?
 
     public init(
-        name: String, direction: NoncashDirection, ownership: ExactDecimal = .one,
+        name: String, ownership: ExactDecimal = .one,
         freshnessDays: Int = defaultFreshnessDays,
         includedInNetWorth: Bool = true, economicIdentity: String? = nil, note: String? = nil
     ) throws {
@@ -41,7 +38,7 @@ public struct NoncashDefinition: Hashable, Sendable {
             throw DomainValidationError.outOfRange("noncash position")
         }
         if let economicIdentity { try DomainValidation.name(economicIdentity) }
-        self.name = name; self.direction = direction; self.ownership = ownership
+        self.name = name; self.ownership = ownership
         self.freshnessDays = freshnessDays; self.includedInNetWorth = includedInNetWorth
         self.economicIdentity = economicIdentity; self.note = note
     }

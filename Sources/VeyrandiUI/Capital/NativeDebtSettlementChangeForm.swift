@@ -48,8 +48,8 @@
 
         var body: some View {
             NativeDebtReviewSheet(
-                title: isWaiver ? "Waive amount" : "Reverse settlement",
-                saved: isWaiver ? "Waiver saved" : "Settlement reversed", identifier: identifier,
+                title: isWaiver ? "Waive amount" : "Reverse repayment",
+                saved: isWaiver ? "Waiver saved" : "Repayment reversed", identifier: identifier,
                 canReview: canReview, prepare: prepare,
                 command: { .init(command: $0.command, expectedBasis: $0.expectedBasis) }, refusal: refusal,
                 onDiscard: {
@@ -61,7 +61,8 @@
             Section {
                 if isWaiver {
                     NativeDebtMoneyField(
-                        title: "Principal", text: $principalText, id: "\(identifier).principal", focused: $focused)
+                        title: "Amount to waive", text: $principalText, id: "\(identifier).principal", focused: $focused
+                    )
                     NativeDebtMoneyField(
                         title: "Interest", text: $interestText, id: "\(identifier).interest", focused: $focused)
                     NativeDebtMoneyField(title: "Fee", text: $feesText, id: "\(identifier).fees", focused: $focused)
@@ -80,7 +81,7 @@
         private func reviewFacts(_ prepared: NativeDebtSettlementChangePrepared) -> some View {
             Section {
                 let amounts = prepared.projection.settlement.settlement.amounts
-                NativeDebtAmountRow("Principal", amounts.principal)
+                NativeDebtAmountRow(isWaiver ? "Amount to waive" : "Repayment", amounts.principal)
                 NativeDebtAmountRow("Interest", amounts.interest)
                 NativeDebtAmountRow("Fee", amounts.fees)
                 LabeledContent {
@@ -89,7 +90,7 @@
                     Text.shell("Reason")
                 }
                 NativeDebtAmountRow(
-                    "Remaining principal", exact: prepared.projection.after.principal,
+                    "Left to repay", exact: prepared.projection.after.principal,
                     id: "\(identifier).review.remaining")
                 NativeDebtAmountRow("Accrued interest", exact: prepared.projection.after.interest)
                 NativeDebtAmountRow("Debt fees", exact: prepared.projection.after.fees)

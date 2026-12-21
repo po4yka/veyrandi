@@ -56,7 +56,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.name).foregroundStyle(Color.primary)
                         Text(verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit)
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer(minLength: 8)
                     price.fixedSize()
@@ -83,13 +83,13 @@
         @ViewBuilder private var price: some View {
             if let price = item.unitPrice {
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Amounts are hidden").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 } else {
                     Text(verbatim: Localizer(locale: locale).money(price)).monospacedDigit()
                         .foregroundStyle(Color.primary)
                 }
             } else {
-                Text.shell("Price unknown").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text.shell("Price unknown").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -106,7 +106,7 @@
                 ForEach(list.checkouts.reversed()) { checkout in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: NativeLifeFormat.day(checkout.date))
-                        state(checkout.state).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        state(checkout.state).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)
                     NativeLifeMoneyRow(

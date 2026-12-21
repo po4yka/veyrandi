@@ -30,7 +30,7 @@
                     }
                 }
             }
-            .font(.subheadline)
+            .font(Font.allo(.subheadline))
             .accessibilityElement(children: .combine)
         }
 

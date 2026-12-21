@@ -17,60 +17,18 @@
         }
     }
 
-    private struct LumenHemWindow: View {
-        let scene: LumenHemScene
-        let front: Double
-
-        private static let light = Gradient(stops: [
-            .init(color: .clear, location: 0), .init(color: .white, location: 0.7), .init(color: .clear, location: 1),
-        ])
-
-        var body: some View {
-            GeometryReader { geometry in
-                let layout = scene.layout(geometry.size)
-                let shown = layout.complete.filter { $0.index >= scene.first }
-                let from = shown.first.map { layout.place($0.index) } ?? 0
-                let span = (shown.last.map { layout.place($0.index) } ?? 0) - from
-                let size = span * LumenHemLight.window
-                LinearGradient(gradient: Self.light, startPoint: .leading, endPoint: .trailing)
-                    .frame(width: max(size, 1))
-                    .position(x: from + span * front - size / 2, y: geometry.size.height / 2)
-            }
-            .environment(\.layoutDirection, .leftToRight)
-        }
-    }
-
-    private struct LumenHemRun: View {
-        let scene: LumenHemScene
-
-        var body: some View {
-            let speed = scene.speed
-            LumenHeroClock(speed: speed, enabled: speed > 0 && !scene.hidden) { time in
-                if let time {
-                    LumenHemLayer(scene: scene, part: .hot).equatable()
-                        .mask {
-                            LumenHemWindow(
-                                scene: scene, front: LumenHemLight.front(turn: LumenHemLight.turn(time: time)))
-                        }
-                }
-            }
-            .allowsHitTesting(false)
-        }
-    }
-
     struct LumenHem: View {
         let snapshots: [LumenHemSnapshot?]
         var first = 0
         var recent = 0
         @Binding var selection: Int?
         var hidden = false
-        var loops = true
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             LumenHemStage(
                 snapshots: snapshots, first: first, recent: recent, fraction: first == 0 ? 0 : 1,
-                selection: $selection, hidden: hidden, loops: loops
+                selection: $selection, hidden: hidden
             )
             .animation(reduceMotion || hidden ? nil : Motion.settle(LumenHeroMotion.fill), value: first == 0)
         }
@@ -106,7 +64,6 @@
 
         @Binding var selection: Int?
         let hidden: Bool
-        let loops: Bool
         @GestureState private var hold: CGPoint?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
@@ -136,7 +93,6 @@
             let dim = contrast == .increased ? 0.6 : NativeChartStyle.dimOpacity + 0.1
             ZStack {
                 sheet(scene.resting).opacity(shown == nil ? 1 : dim)
-                if loops, !scene.moving { LumenHemRun(scene: scene.resting).opacity(shown == nil ? 1 : 0) }
                 LumenHemLayer(scene: scene, part: .line).equatable()
                 marker(scene)
             }

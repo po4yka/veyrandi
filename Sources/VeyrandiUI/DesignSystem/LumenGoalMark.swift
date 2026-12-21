@@ -12,7 +12,6 @@
         static let body = 0.24
         static let inner = (start: 0.3, end: 0.65)
         static let edge = (start: 0.55, end: 1.0)
-        static let glow = 0.3
         static let out = 0.22
 
         let thread: LumenThreadPaint
@@ -23,27 +22,11 @@
         var lit: Color { colors[1] }
         var out: Color { thread.ink.opacity(thread.plain ? thread.dim : Self.out) }
         var guide: Color { thread.ink.opacity(NativeChartStyle.guideOpacity) }
-        var glows: Bool { thread.dark && !thread.plain }
 
         func weight(pitch: CGFloat) -> CGFloat { min(thread.weight(), pitch - 0.9) }
 
         func fill(_ shape: Path, in context: inout GraphicsContext) {
-            if glows {
-                var light = context
-                light.addFilter(.shadow(color: lit.opacity(0.7), radius: Self.head * 2))
-                light.fill(shape, with: .color(lit))
-            } else {
-                context.fill(shape, with: .color(lit))
-            }
-        }
-
-        func glow(_ threads: Path, in context: inout GraphicsContext) {
-            guard glows else { return }
-            var light = context
-            light.addFilter(.blur(radius: LumenThreadPaint.glowBlur))
-            light.stroke(
-                threads, with: .color(lit.opacity(Self.glow)),
-                style: StrokeStyle(lineWidth: thread.glowWeight, lineJoin: .round))
+            context.fill(shape, with: .color(lit))
         }
     }
 
@@ -111,7 +94,6 @@
                     return .linearGradient(
                         Gradient(colors: colors), startPoint: CGPoint(x: start, y: 0), endPoint: front)
                 }
-                paint.glow(bundle(0...last, from: 0, to: lit), in: &context)
                 if !paint.thread.plain {
                     context.fill(body(to: lit), with: along((LumenGoalPaint.body / 2, LumenGoalPaint.body)))
                 }

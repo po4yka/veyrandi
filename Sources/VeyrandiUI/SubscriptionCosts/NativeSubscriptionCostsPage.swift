@@ -209,11 +209,13 @@
             VStack(alignment: .leading, spacing: 16) {
                 header.padding(.horizontal, Self.inset)
                 if hidden {
-                    Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        .padding(.horizontal, Self.inset)
+                    Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel
+                    )
+                    .padding(.horizontal, Self.inset)
                 } else if !plan.isComplete {
                     Text.shell("Some planned charges have no price. The plot and the total need every price.")
-                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         .padding(.horizontal, Self.inset)
                 } else if plan.hasPlottedCharges {
                     chart
@@ -226,20 +228,23 @@
         @ViewBuilder private var header: some View {
             if plan.isComplete && !plan.hasPlottedCharges {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: emptyHeadline).font(.title3.bold())
-                    Text(verbatim: text.range(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(verbatim: emptyHeadline).font(Font.allo(.body, weight: .medium))
+                    Text(verbatim: text.range(plan)).font(Font.allo(.footnote)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Next 12 months").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Next 12 months").font(Font.allo(.subheadline)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                     NativeSubscriptionCostAmount(
                         money: plan.isComplete ? plan.total : nil, today: data.today, prominent: true
                     )
                     .accessibilityIdentifier("native.chart.subscriptionPlan.total")
-                    Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(verbatim: text.caption(plan)).font(Font.allo(.footnote)).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                     if let end = plan.endsOn {
                         Text(verbatim: text.planEnds(end, cancelled: plan.cancelled))
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
             }
@@ -258,7 +263,7 @@
                 VStack(alignment: .leading, spacing: 16) {
                     if mode == .subscription, plan.radial != .available {
                         Text.shell("A radial plot needs at least three subscriptions.")
-                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                             .padding(.horizontal, Self.inset)
                     } else {
                         NativeSubscriptionPlanReadout(

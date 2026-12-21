@@ -47,7 +47,7 @@
                         .accessibilityIdentifier("native.chart.priceHistory.plot")
                     if !shape.planned.isEmpty {
                         Text.shell("Solid: recorded. Dashed: planned.")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityIdentifier("native.chart.priceHistory.legend")
                     }
                 }
@@ -72,7 +72,7 @@
                             position: .top, alignment: .leading, spacing: 2,
                             overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                         ) {
-                            annotation(mark).font(.caption2)
+                            annotation(mark).font(Font.allo(.footnote))
                                 .foregroundStyle(OverviewColors.secondaryLabel).monospacedDigit()
                         }
                         .accessibilityLabel(Text(verbatim: fullDay(mark.step.start)))

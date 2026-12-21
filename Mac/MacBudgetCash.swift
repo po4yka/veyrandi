@@ -127,7 +127,7 @@ struct MacBudgetCash: View {
 
     @ViewBuilder private func editor(_ choice: Action) -> some View {
         Group {
-            Text(LocalizedStringKey(choice.rawValue)).font(.body.weight(.medium))
+            Text(LocalizedStringKey(choice.rawValue)).font(Font.allo(.body, weight: .medium))
             TextField("Amount", text: $amount).accessibilityIdentifier("cashAmount")
             switch choice {
             case .reserve: sourcePicker

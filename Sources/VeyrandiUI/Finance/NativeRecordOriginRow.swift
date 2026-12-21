@@ -41,7 +41,7 @@
             .accessibilityIdentifier("native.transaction.origin.source")
             if let quote = imported.quote, !hidden {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Source text").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Source text").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     Text(verbatim: quote)
                 }
                 .accessibilityElement(children: .combine)

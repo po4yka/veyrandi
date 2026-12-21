@@ -66,18 +66,18 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.name)
                         if hidden {
-                            Text.shell("Amounts are hidden").font(.footnote)
+                            Text.shell("Amounts are hidden").font(Font.allo(.footnote))
                         } else {
                             Text(verbatim: Localizer(locale: locale).money(item.latest))
-                                .font(.footnote).monospacedDigit()
+                                .font(Font.allo(.footnote)).monospacedDigit()
                         }
                         Text(
                             item.dates.compactMap(NativeFinancialDay.display).map {
                                 $0.formatted(.dateTime.locale(locale).day().month())
                             }, format: .list(type: .and)
                         )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                        if item.candidate.uncertain { Text.shell("The price varied.").font(.footnote) }
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        if item.candidate.uncertain { Text.shell("The price varied.").font(Font.allo(.footnote)) }
                     }
                 }
                 .accessibilityIdentifier("native.subscription.found.\(item.name)")
@@ -88,7 +88,7 @@
                     Text.shell("Not a subscription")
                 }
                 .buttonStyle(.borderless)
-                .font(.footnote)
+                .font(Font.allo(.footnote))
             }
         }
 

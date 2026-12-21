@@ -75,11 +75,6 @@
             #expect(Self.color(Lumen.veil, Self.traits(style, increased: true))[3] == 1)
         }
 
-        @Test func reduceTransparencyMakesTheSurfaceOpaque() {
-            #expect(Lumen.surface(reduceTransparency: true) == Lumen.card)
-            #expect(Lumen.surface(reduceTransparency: false) == Lumen.veil)
-        }
-
         @Test(arguments: moods, styles)
         func opticalCardKeepsTheTextFloor(mood: LumenMood, style: UIUserInterfaceStyle) {
             let traits = Self.traits(style, increased: false)

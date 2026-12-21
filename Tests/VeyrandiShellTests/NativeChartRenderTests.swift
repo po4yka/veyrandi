@@ -36,25 +36,13 @@
             #expect(covered.pixels.contains { $0 != 0 })
         }
 
-        @Test func movingHistoryHasLightOnlyOnVisibleThreads() throws {
+        @Test func movingHistoryRestsWithNoSelection() {
             let thread = LumenThreadPaint(tint: .blue, dark: true, plain: false, line: 1.4)
             let scene = LumenHemScene(
                 snapshots: history, paint: .init(thread: thread, neutral: .gray, scale: 2),
                 first: 1, selection: 4, hidden: false, from: 0, part: 0.5)
             #expect(scene.moving)
-            #expect(scene.speed > 0)
             #expect(scene.resting.selection == nil)
-            func hot(_ value: LumenHemScene) throws -> PresentationRender {
-                try PresentationRender(
-                    Canvas { context, size in value.draw(.hot, in: &context, size: size) }.frame(
-                        width: 360, height: 160))
-            }
-            let glow = try hot(scene)
-            var hidden = scene
-            hidden.hidden = true
-            let covered = try hot(hidden)
-            #expect(glow.pixels.contains { $0 > 0 })
-            #expect(covered.pixels.allSatisfy { $0 == 0 })
         }
 
         private var layout: LumenSpectrumLayout {
@@ -79,7 +67,7 @@
             #expect(selected.pixels != full.pixels)
         }
 
-        @Test func spectrumInterpolatesEveryThreadAndStopsLightAtRest() throws {
+        @Test func spectrumInterpolatesEveryThread() throws {
             let vector = LumenSpectrumFigure.vector(layout: layout)
             var half = vector - .zero
             half.scale(by: 0.5)
@@ -88,19 +76,6 @@
             let figure = LumenSpectrumFigure(layout: layout, vector: vector, colors: [.red, .blue, .green])
             #expect(figure.lines.count == LumenSpectrumShares.count)
             #expect(figure.lines.first == layout.fan(0))
-            func light(_ time: Double, plain: Bool = false) throws -> PresentationRender {
-                let kit = LumenThreadPaint(tint: .blue, dark: true, plain: plain, line: 1.4)
-                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: 1, settled: true)
-                return try PresentationRender(
-                    Canvas { context, _ in paint.drawLight(at: time, in: &context) }
-                        .frame(width: layout.width, height: layout.height))
-            }
-            let moving = try light(LumenSpectrumLayout.cycle * 0.48)
-            let idle = try light(LumenSpectrumLayout.cycle * 0.95)
-            let contrast = try light(LumenSpectrumLayout.cycle * 0.48, plain: true)
-            #expect(moving.pixels.contains { $0 > 0 })
-            #expect(idle.pixels.allSatisfy { $0 == 0 })
-            #expect(contrast.pixels == idle.pixels)
         }
 
         @Test func increasedContrastOutlinesOnlyTheSelectedSpectrumGroup() throws {
@@ -109,7 +84,7 @@
                 colors: [.red, .green, .blue])
             let kit = LumenThreadPaint(ink: .black, tint: .blue, dark: false, plain: true, line: 1.4)
             func image(_ focus: Int?) throws -> PresentationRender {
-                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: focus, settled: true)
+                let paint = LumenSpectrumPaint(figure: figure, kit: kit, state: .shares, focus: focus)
                 return try PresentationRender(
                     Canvas { context, _ in paint.drawThreads(in: &context) }
                         .frame(width: layout.width, height: layout.height))

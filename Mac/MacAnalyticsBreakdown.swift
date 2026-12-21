@@ -25,7 +25,7 @@ struct MacAnalyticsBreakdown: View {
             case .weeks: readable { weeks }
             case .places: readable { places }
             }
-        }.macVeil()
+        }.macCard()
     }
 
     private var picker: some View {

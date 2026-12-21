@@ -20,7 +20,7 @@
                 } icon: {
                     Image(systemName: "location.slash")
                 }
-                .font(.footnote)
+                .font(Font.allo(.footnote))
                 .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.record.location.off")
             } else {
@@ -41,7 +41,7 @@
                 .accessibilityIdentifier("native.record.location.current")
                 if failed {
                     Text.shell("The current place is not available. Search for the place.")
-                        .font(.footnote)
+                        .font(Font.allo(.footnote))
                         .foregroundStyle(Lumen.secondaryInk)
                 }
             }
@@ -84,7 +84,7 @@
                                 Text.shell("No map position")
                             }
                         }
-                        .font(.footnote)
+                        .font(Font.allo(.footnote))
                         .foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer(minLength: 8)

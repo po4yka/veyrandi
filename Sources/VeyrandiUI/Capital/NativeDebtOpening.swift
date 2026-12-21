@@ -31,14 +31,14 @@
                         }
                         .frame(height: 6)
                         .accessibilityHidden(true)
-                        NativeDebtAmountRow("Principal", principal)
+                        NativeDebtAmountRow("Debt amount", principal)
                         NativeDebtAmountRow("Opening fees", fees)
                         if input.policy?.accrual == .datedTerms {
                             if !input.hasRateHistory, let rate = input.annualRate {
                                 NativeDebtRateRow(rate: rate)
                             }
                         } else {
-                            Text.shell("Interest-free").foregroundStyle(Lumen.secondaryInk)
+                            Text.shell("No interest").foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 }

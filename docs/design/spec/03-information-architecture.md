@@ -99,14 +99,13 @@ only. The owner selected this header in a SwiftUI comparison on the Simulator:
   keeps the switch in a row of its own below the title.
 - The switch is not in the large title row. That place was built and observed on
   iOS 27.0: assistive technology cannot reach a control there.
-- The example notice and its exit are in the bottom accessory of the tab bar, one
-  for the five roots, and no root holds the notice in its content. The notice is
-  one line; its text stops at the largest standard size, as the text of the tab
-  bar does. When the name and the exit do not fit, the notice is one control that
-  opens the exit. The keyboard of Search can cover the notice; it shows again when
-  the keyboard closes.
-  This replaces the rule of 2026-11-23 that the example banner stays in the root
-  content.
+- **Owner decision (2026-12-21):** the example notice and its exit are the first
+  item of the Overview root and the first row of Settings. No other root shows
+  the notice, and the tab bar has no bottom accessory for it: there it covered
+  the content of each root. The notice is one line; its text stops at the
+  largest standard size. When the name and the exit do not fit, the notice is
+  one control that opens the exit. This replaces the rule that the notice is in
+  the bottom accessory of the tab bar.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

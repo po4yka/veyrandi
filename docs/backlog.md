@@ -30,16 +30,16 @@ Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in
 - **AND** a missing root action or duplicate Search trigger fails validation
 - **AND** an interrupted creation or test still cleans up each exact job-owned device
 
-### Requirement: Check: Summary chip text uses Geist Medium
+### Requirement: Check: Summary chip text uses Allo Medium
 
 Target spec: typography
 
-Summary chip text SHALL use locally bundled Geist Medium.
+Summary chip text SHALL use locally bundled Allo Medium.
 
 #### Scenario: Summary chip text
 
 - **WHEN** a summary sentence shows a chip
-- **THEN** the chip text uses Geist Medium and scales with its native text style
+- **THEN** the chip text uses Allo Medium and scales with its native text style
 
 ### Open tasks
 - Run the installed-app regression for the smaller-iPad toolbar on an 11-inch iPad and an iPad mini. Check native chrome, the largest Russian text, and Search activation and Cancel on both supported runtimes. More sits beside the avatar at regular width, Context and Add stay at the trailing edge, and the native search field is in the navigation drawer.
@@ -118,7 +118,7 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 ### Open tasks
 - Measure the light and the veil in a large Mac window: text contrast over a table and the frame time while a table scrolls.
 - List for each catalog feature whether the Mac app has it, and get the owner to confirm the list.
-- Move the motion tokens into VeyrandiPresentation. The color sets, Geist, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
+- Move the motion tokens into VeyrandiPresentation. The color sets, Allo, VeyrandiTypography, the Lumen values, the amount text, the category mark, the light, and the veil are in it.
 - Verify the shared book session in both apps. The Mac keeps DomainTimeZone for the day of a record. The desktop UI tests and PersonalBookRoundTripTests must pass.
 - Run the complete iOS snapshot comparison after the move of the light and the veil to VeyrandiPresentation; it must show no difference.
 - Check the menu, keyboard shortcuts and disabled commands with a read-only space and two book windows.
@@ -1479,27 +1479,11 @@ The detail of a cost SHALL show the reflection question when the cost is more th
 - **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
 - **THEN** the cost detail shows its work time and no question
 
-### Requirement: No Life tools in the first version
-
-Target spec: mac-interface
-
-The apps SHALL show no entry to Life tools: shopping lists, weekends, jobs, habits, and owned items. The work-time comparison SHALL use the pay that the person enters and SHALL offer no job. This also removes the parts of other specs that open Life tools.
-
-#### Scenario: Planning in the Mac app
-
-- **WHEN** the person opens the tools of Planning
-- **THEN** no command opens Life tools
-
-#### Scenario: Earning basis
-
-- **WHEN** the person sets an earning basis
-- **THEN** the form asks for the pay and its hours and offers no job
-
 ### Requirement: One Planning page in the Mac app
 
 Target spec: mac-interface
 
-Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL have no section in the first version. This changes the requirement that the Tools menu opens them.
+Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL be a section of the same page. This changes the requirement that the Tools menu opens them.
 
 #### Scenario: Find a spending plan
 

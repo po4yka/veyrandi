@@ -25,11 +25,14 @@
         @State var failed = false
         @State var unknown = false
         @State var askDiscard = false
+        @State var openingDate: FinancialDate
+        @State var moreDetails = false
         @State var typed: Set<String> = []
         @FocusState var focused: String?
 
         init(input: NativeDebtRepaymentInput, locale: Locale) {
             self.locale = locale; _input = State(initialValue: input)
+            _openingDate = State(initialValue: input.date)
         }
         var body: some View {
             NavigationStack {
@@ -54,7 +57,7 @@
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
-                                askDiscard = true
+                                if changed { askDiscard = true } else { dismiss() }
                             } label: {
                                 Text.shell("Cancel")
                             }.disabled(busy || unknown)
@@ -73,7 +76,8 @@
                     }
                 }
             }
-            .interactiveDismissDisabled(!saved)
+            .interactiveDismissDisabled(!saved && (changed || busy || unknown))
+            .onAppear { if input.unit == nil, availableUnits.count == 1 { input.unit = reference(availableUnits[0]) } }
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed.removeAll()
             }
@@ -116,7 +120,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review repayment" : "Save repayment")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -140,11 +144,26 @@
                     Text.shell("Account")
                 }
                 .accessibilityIdentifier("native.debt.payment.account")
-                amount("Principal", text: $principal, id: "native.debt.payment.principal")
-                amount("Interest", text: $interest, id: "native.debt.payment.interest")
-                amount("Fee", text: $fees, id: "native.debt.payment.fees")
+                NativeDebtAmountRow(
+                    "Left to repay", exact: remaining?.principal, id: "native.debt.payment.remaining")
+                if chargesInterest {
+                    NativeDebtAmountRow(
+                        "Accrued interest", exact: remaining?.interest, id: "native.debt.payment.accrued")
+                }
+                amount("Repayment", text: $principal, id: "native.debt.payment.principal")
                 DatePicker(selection: date, displayedComponents: .date) { Text.shell("Date") }
-                Text.shell("This records a local repayment. It does not instruct a lender.").font(.footnote)
+                if chargesInterest {
+                    interestAndFee
+                } else {
+                    DisclosureGroup(isExpanded: $moreDetails) {
+                        interestAndFee
+                    } label: {
+                        Text.shell("More details").accessibilityIdentifier("native.debt.payment.moreDetails")
+                    }
+                }
+            } footer: {
+                Text.shell("The app only records this repayment. It does not send money.").font(Font.allo(.footnote))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
             .disabled(busy)
         }
@@ -157,11 +176,33 @@
                             guard !hidden || focused == id else { return }; text.wrappedValue = value; typed.insert(id)
                         }
                     )
-                ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
+                ) { NativeDebtFieldPrompt(hidden: hidden) }
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).foregroundStyle(Color.primary)
+                .accessibilityLabel(Text.shell(title)).focused($focused, equals: id).accessibilityIdentifier(id)
             } label: {
                 Text.shell(title)
             }
+        }
+    }
+
+    extension NativeDebtRepaymentForm {
+        @ViewBuilder var interestAndFee: some View {
+            amount("Interest", text: $interest, id: "native.debt.payment.interest")
+            amount("Fee", text: $fees, id: "native.debt.payment.fees")
+        }
+        var chargesInterest: Bool {
+            input.source.policy.accrual == .datedTerms
+        }
+        var remaining: DebtPosition? {
+            guard let read = ledger.financialRead else { return nil }
+            return NativeDebtPositionRead.value(for: input.source, read: read, cutoff: openingDate)
+        }
+        var changed: Bool {
+            prepared != nil || !principal.isEmpty || interest != "0" || fees != "0" || input.date != openingDate
+                || (input.unit != nil && availableUnits.count != 1)
+        }
+        func reference(_ unit: AccountUnit) -> ScopedReference<AccountUnit> {
+            .init(spaceID: unit.metadata.spaceID, id: unit.id)
         }
         var unit: Binding<String?> {
             .init(

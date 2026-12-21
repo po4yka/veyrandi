@@ -13,37 +13,6 @@
             return values
         }
 
-        private static func fill(hue: Color? = nil) throws -> PresentationRender {
-            try PresentationRender(LumenVeilFill(hue: hue).frame(width: side, height: side))
-        }
-
-        @Test(arguments: [ColorScheme.light, .dark])
-        func theVeilIsTranslucentAndReduceTransparencyGivesTheOpaqueCard(scheme: ColorScheme) {
-            let values = Self.environment(scheme)
-            #expect(Lumen.surface(reduceTransparency: false).resolve(in: values).opacity < 1)
-            #expect(Lumen.surface(reduceTransparency: true).resolve(in: values).opacity == 1)
-        }
-
-        @Test func theVeilRendersTranslucent() throws {
-            let center = Int(Self.side) / 2
-            #expect(try Self.fill().alpha(column: center, row: center) < 255)
-        }
-
-        @Test func aHueTintsTheVeil() throws {
-            let corner = Int(Self.side) / 4
-            let tinted = try Self.fill(hue: .red).color(column: corner, row: corner)
-            #expect(try tinted != Self.fill().color(column: corner, row: corner))
-        }
-
-        @Test func theVeilModifierPadsTheContentWithTheCardPadding() throws {
-            let render = try PresentationRender(Color.clear.frame(width: 10, height: 10).lumenVeil())
-            #expect(render.width == 10 + 2 * Int(Lumen.cardPadding))
-            #expect(render.height == 10 + 2 * Int(Lumen.cardPadding))
-            #expect(render.alpha(column: render.width / 2, row: render.height / 2) > 0)
-            let tighter = try PresentationRender(Color.clear.frame(width: 10, height: 10).lumenVeil(padding: 4))
-            #expect(tighter.width == 18)
-        }
-
         @Test(arguments: [ColorScheme.light, .dark])
         func eachCategoryHasItsOwnOpaqueColor(scheme: ColorScheme) {
             let values = Self.environment(scheme)

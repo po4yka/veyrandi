@@ -21,7 +21,7 @@
                     Section {
                         if hidden || session.filter.period != report.covered {
                             Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                                .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         NativeAnalyticsReportNotice(report: report, showsShares: true)
                         if report.holdsImported { NativeImportedHistoryLine() }

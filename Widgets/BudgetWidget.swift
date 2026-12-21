@@ -207,9 +207,9 @@ struct BudgetEnvelopeRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(verbatim: envelope.name).font(.footnote.weight(.medium)).lineLimit(1)
+            Text(verbatim: envelope.name).font(VeyrandiTypography.allo(.footnote, weight: .medium)).lineLimit(1)
             Spacer(minLength: 4)
-            status.font(.footnote.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+            status.font(VeyrandiTypography.allo(.footnote, weight: .medium)).monospacedDigit().lineLimit(1).fixedSize()
                 .privacySensitive(page.isSensitive)
         }
         .frame(minHeight: 34)

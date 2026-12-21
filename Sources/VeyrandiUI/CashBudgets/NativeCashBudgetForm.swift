@@ -123,7 +123,7 @@
             LumenForm {
                 Section {
                     Text.shell("A cash budget sets money aside for one category before you spend it.")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
                     Picker(selection: currency) {
@@ -155,7 +155,7 @@
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -199,7 +199,7 @@
                     .accessibilityIdentifier("native.budget.cash.anchor")
                 DatePicker(selection: $horizonDate, displayedComponents: .date) { Text.shell("Repeat until") }
                     .accessibilityIdentifier("native.budget.cash.horizon")
-                Text.shell("No money moves between accounts.").font(.footnote).foregroundStyle(
+                Text.shell("No money moves between accounts.").font(Font.allo(.footnote)).foregroundStyle(
                     Lumen.secondaryInk)
             }
         }

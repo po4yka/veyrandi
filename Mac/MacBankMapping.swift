@@ -90,7 +90,7 @@ struct MacBankMapping: View {
         }
         if session.settings.otherDateOrder != nil {
             Label("Check the date order. More than one format fits.", systemImage: "exclamationmark.triangle")
-                .font(.footnote)
+                .font(Font.allo(.footnote))
         }
         Picker("Decimal separator", selection: $session.settings.decimalSeparator) {
             Text(verbatim: ".").tag(".")
