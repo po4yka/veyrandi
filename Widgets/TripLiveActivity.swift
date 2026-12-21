@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 import WidgetKit
 
 struct TripLiveActivity: Widget {

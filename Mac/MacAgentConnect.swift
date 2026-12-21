@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct MacAgentConnect: View {
     let issued: NativePersonalAPIIssued

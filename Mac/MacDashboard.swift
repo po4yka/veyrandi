@@ -2,6 +2,7 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 extension MacLedger {
     func loadDashboard() async {

@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 
 struct MacSyncRemovalSheet: View {
     @Bindable var care: NativeSyncCare

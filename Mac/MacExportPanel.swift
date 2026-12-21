@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 
 struct MacExportPanel: View {
     let session: NativeDataExportSession

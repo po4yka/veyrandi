@@ -1,6 +1,7 @@
 import SwiftUI
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct MacAgentReviewView: View {
     @Environment(\.locale) private var locale

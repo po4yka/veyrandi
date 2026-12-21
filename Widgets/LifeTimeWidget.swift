@@ -1,6 +1,7 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPresentation
 import WidgetKit
 
 struct LifeTimeWidget: Widget {

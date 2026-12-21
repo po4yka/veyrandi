@@ -3,6 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct MacAgentAccessView: View {
     let ledger: MacLedger
