@@ -61,6 +61,11 @@ struct SystemSurfaceFigure: View {
         _ = VeyrandiTypography.font(.hero)
         return .custom(face, size: size, relativeTo: .largeTitle)
     }
+
+    @MainActor
+    static func text(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        VeyrandiTypography.allo(style, weight: weight)
+    }
 }
 
 @MainActor

@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 import WidgetKit
 
 extension SystemSurfaceAmount {
@@ -43,7 +42,7 @@ struct SurfaceWeekColumns: View {
                     column(week)
                     if showsLabels {
                         Text(verbatim: text("\(week.dates.start.day)–\(week.dates.end.day)"))
-                            .font(Font.allo(.caption2))
+                            .font(VeyrandiTypography.allo(.caption2))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)

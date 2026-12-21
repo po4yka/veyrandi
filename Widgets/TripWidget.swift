@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiPresentation
 import WidgetKit
 
 struct TripWidget: Widget {
@@ -62,11 +61,12 @@ struct TripView: View {
                 HStack(alignment: .top) {
                     TripCover(size: 40)
                     Spacer()
-                    Text(verbatim: page.spaceInitial).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                    Text(verbatim: page.spaceInitial).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(
+                        .secondary)
                 }
                 Spacer(minLength: 0)
                 hero(trip)
-                Text(verbatim: trip.name).font(Font.allo(.footnote, weight: .medium)).lineLimit(1)
+                Text(verbatim: trip.name).font(VeyrandiTypography.allo(.footnote, weight: .medium)).lineLimit(1)
                 SurfaceCaption(text: text, facts: [text.range(trip.dates)], updated: page.updated, isCompact: true)
             } else {
                 SurfaceHeader(block: .trip, text: text, trailing: page.space)
@@ -76,7 +76,7 @@ struct TripView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         hero(trip)
                         Text(verbatim: text("\(trip.name) · \(text.range(trip.dates))"))
-                            .font(Font.allo(.footnote, weight: .medium))
+                            .font(VeyrandiTypography.allo(.footnote, weight: .medium))
                             .lineLimit(1)
                     }
                 }
@@ -120,7 +120,8 @@ struct TripView: View {
             .privacySensitive(page.isSensitive)
         if let fraction = spentFraction(trip) {
             HStack(spacing: 6) {
-                Text(verbatim: text("Spent of planned")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
+                Text(verbatim: text("Spent of planned")).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(
+                    .secondary)
                 SurfaceBar(fraction: fraction, isOver: fraction > 1).frame(width: 120)
             }
             .privacySensitive(page.isSensitive)

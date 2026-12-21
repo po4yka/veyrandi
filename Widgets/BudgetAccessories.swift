@@ -1,7 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPresentation
 import WidgetKit
 
 struct BudgetAccessoryView: View {
@@ -70,7 +69,7 @@ struct BudgetAccessoryView: View {
             } icon: {
                 Image(systemName: "chart.pie")
             }
-            .font(Font.allo(.body, weight: .medium))
+            .font(VeyrandiTypography.allo(.body, weight: .medium))
             if let amountLine {
                 Text(verbatim: amountLine).privacySensitive(page.isSensitive)
                 if facts.isOver {

@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiPresentation
 import WidgetKit
 
 struct TripLiveActivity: Widget {
@@ -10,8 +9,8 @@ struct TripLiveActivity: Widget {
             HStack(spacing: 10) {
                 TripCover(size: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: model.title).font(Font.allo(.body, weight: .medium))
-                    Text(verbatim: model.dayOrStatus).font(Font.allo(.subheadline))
+                    Text(verbatim: model.title).font(VeyrandiTypography.allo(.body, weight: .medium))
+                    Text(verbatim: model.dayOrStatus).font(VeyrandiTypography.allo(.subheadline))
                 }
             }
             .padding(16)
@@ -26,7 +25,9 @@ struct TripLiveActivity: Widget {
                     TripCover(size: 36).environment(\.surfacePalette, context.state.palette)
                 }
                 DynamicIslandExpandedRegion(.center) { Text(verbatim: model.title) }
-                DynamicIslandExpandedRegion(.trailing) { Text(verbatim: model.dayOrStatus).font(Font.allo(.footnote)) }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(verbatim: model.dayOrStatus).font(VeyrandiTypography.allo(.footnote))
+                }
             } compactLeading: {
                 suitcase(model)
             } compactTrailing: {
@@ -34,7 +35,7 @@ struct TripLiveActivity: Widget {
                     Image(systemName: "clock.arrow.circlepath")
                         .accessibilityLabel(Text(verbatim: model.dayOrStatus))
                 } else {
-                    Text(verbatim: model.dayShort).font(Font.allo(.footnote, weight: .medium))
+                    Text(verbatim: model.dayShort).font(VeyrandiTypography.allo(.footnote, weight: .medium))
                 }
             } minimal: {
                 suitcase(model)
