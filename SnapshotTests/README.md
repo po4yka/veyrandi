@@ -54,8 +54,8 @@ test. Profile names accept ASCII letters, digits, dots, underscores, and hyphens
 and start with a letter or digit. Tests select the directory; the runner verifies
 the environment that the name represents.
 
-Xcode 27 is the toolchain for both local and hosted validation. Keep iOS 26.5
-and iOS 27 runtime baselines in separate profiles. An iOS version label alone does not identify a runtime build. Compare
+Xcode 27 is the toolchain for both local and hosted validation. Keep iOS 26.5,
+iOS 27.0, and iOS 27.2 runtime baselines in separate profiles. An iOS version label alone does not identify a runtime build. Compare
 only within the same profile. Do not select the newest installed runtime or
 relax image precision to accommodate an environment change. Point-Free warns
 that reference and comparison need the same Simulator environment. See the

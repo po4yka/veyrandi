@@ -231,7 +231,7 @@ class MetadataInspectionTests(unittest.TestCase):
             identity = module.current_identity()
         self.assertEqual(identity["sdk"]["xcode"], "27B52")
         self.assertEqual(identity["sdk"]["sdk"], "27.2")
-        self.assertEqual(identity["sdk"]["runtime"], "24A434")
+        self.assertEqual(identity["sdk"]["runtime"], "24B8117")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
         self.assertIn("Build version 27B52", setup)
         self.assertIn('--show-sdk-version)\" = \"27.2\"', setup)
@@ -440,7 +440,7 @@ class CacheGuardTests(unittest.TestCase):
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": subprocess.check_output(
                              ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "host": "b" * 64,
-                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24B8117", "arch": "arm64"}}
 
     def command(self, action, identity=None, base=None, extra=()):
         path = self.root / "identity.json"
@@ -738,7 +738,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
             }
         self.master.write_bytes(plistlib.dumps(self.configuration))
 
-    def configure(self, lane="snapshot", profile="xcode27.1-ios27.0", output=None, artifacts=None):
+    def configure(self, lane="snapshot", profile="xcode27.2-ios27.2", output=None, artifacts=None):
         arguments = ["python3", str(ROOT / "tools/ci-ios.py"), "configure-run", "--master", str(self.master),
                      "--output", str(self.output if output is None else output),
                      "--artifacts", str(self.artifacts if artifacts is None else artifacts), "--lane", lane]
@@ -758,7 +758,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
                 continue
             env = target["EnvironmentVariables"]
             env.update(SNAPSHOT_ARTIFACTS=str(self.artifacts), VEYRANDI_RECORD_SNAPSHOTS="0",
-                       VEYRANDI_SNAPSHOT_PROFILE="xcode27.1-ios27.0")
+                       VEYRANDI_SNAPSHOT_PROFILE="xcode27.2-ios27.2")
             target["TestHostPath"] = str(self.products) + "/Debug-iphonesimulator/Host.app"
             target["DependentProductPaths"] = [str(self.products) + "/Debug-iphonesimulator/Rules.xctest"]
             target["TestingEnvironmentVariables"]["DYLD_FRAMEWORK_PATH"] = str(self.products) + "/Debug-iphonesimulator"
@@ -812,14 +812,14 @@ class SimulatorOwnershipTests(unittest.TestCase):
             "a=sys.argv[1:]\n"
             "with open(os.environ['CI_CONTROL_CALLS'],'a') as f: f.write(json.dumps(a)+'\\n')\n"
             "if a[:3]==['simctl','list','runtimes']:\n"
-            " print(json.dumps({'runtimes':[{'identifier':'com.apple.CoreSimulator.SimRuntime.iOS-27-0',"
-            "'version':'27.0','buildversion':os.environ.get('CI_CONTROL_BUILD','24A434'),'isAvailable':True,"
+            " print(json.dumps({'runtimes':[{'identifier':'com.apple.CoreSimulator.SimRuntime.iOS-27-2',"
+            "'version':'27.2','buildversion':os.environ.get('CI_CONTROL_BUILD','24B8117'),'isAvailable':True,"
             "'supportedDeviceTypes':[{'identifier':os.environ.get('CI_CONTROL_DEVICE_TYPE','com.apple.CoreSimulator.SimDeviceType.iPhone-17')}]}]}))\n"
             "elif a[:3]==['simctl','list','devices']:\n"
             " state=pathlib.Path(os.environ['CI_CONTROL_DEVICE_STATE'])\n"
             " entries=[{'udid':'foreign-device','name':'Veyrandi CI foreign','state':'Booted'}]\n"
             " if state.exists(): entries.append(json.loads(state.read_text()))\n"
-            " print(json.dumps({'devices':{'com.apple.CoreSimulator.SimRuntime.iOS-27-0':entries}}))\n"
+            " print(json.dumps({'devices':{'com.apple.CoreSimulator.SimRuntime.iOS-27-2':entries}}))\n"
             "elif a[:2]==['simctl','create']:\n"
             " pathlib.Path(os.environ['CI_CONTROL_DEVICE_STATE']).write_text(json.dumps({'udid':os.environ['CI_CONTROL_DEVICE'],"
             "'name':a[2],'state':'Shutdown','deviceTypeIdentifier':a[3]}))\n"
@@ -843,7 +843,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
                                 CI_CONTROL_STATE=str(self.root / "appearance"))
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": "a" * 40, "host": "b" * 64,
-                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24B8117", "arch": "arm64"}}
         spec = importlib.util.spec_from_file_location("controlled_ci_ios", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
@@ -1983,7 +1983,7 @@ class ExecutionSelectionTests(unittest.TestCase):
         self.module.ROOT = self.root
         identity = {"repository": "po4yka/veyrandi", "repository_id": "10", "run_id": "20",
                     "attempt": "2", "commit": "a" * 40, "host": "b" * 64,
-                    "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
+                    "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24B8117", "arch": "arm64"}}
         cache = self.root / "cache"
         products = cache / "Products"
         products.mkdir(parents=True)
