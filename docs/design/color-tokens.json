@@ -322,10 +322,6 @@
     "dark": 0.22
   },
   "chipLight": {
-    "trail": {
-      "light": 0.71,
-      "dark": 0.44
-    },
     "flat": {
       "light": 0.2,
       "dark": 0.14

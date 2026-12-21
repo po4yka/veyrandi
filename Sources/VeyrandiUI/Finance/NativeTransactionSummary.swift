@@ -108,7 +108,7 @@
                 .font(.footnote).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 16, hue: time.difference.hours.isNegative ? Lumen.overspend : Lumen.income)
+            .lumenCard(padding: 16)
         }
 
         private func tile(_ line: NativeTransactionTotals.Line, sideBySide: Bool) -> some View {
@@ -127,7 +127,7 @@
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 12, hue: line.difference.amount.decimalValue < 0 ? Lumen.overspend : Lumen.income)
+            .lumenCard(padding: 12)
         }
 
         private func parts(_ line: NativeTransactionTotals.Line, stacked: Bool) -> some View {

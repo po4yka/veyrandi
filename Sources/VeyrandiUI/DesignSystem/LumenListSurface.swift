@@ -24,7 +24,6 @@
         let radius: CGFloat
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         private static let overlap: CGFloat = 48
 
@@ -32,7 +31,7 @@
             let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
             let light = colorScheme == .light
             ZStack {
-                shape.fill(Lumen.surface(reduceTransparency: reduceTransparency))
+                shape.fill(Lumen.card)
                 if contrast == .increased {
                     shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
                 } else {

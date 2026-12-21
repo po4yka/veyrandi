@@ -103,14 +103,14 @@ the graph there first, then run `python3 tools/verify-project.py --write`.
 The deployment targets are iOS 27.0 and macOS 26.0. Gate only APIs that are
 newer than these targets. Use the native Mac scheme
 and desktop test command in [testing.md](docs/testing.md#mac-ledger) for Mac UI changes.
-Screens are light, translucent, and uncluttered. Use the three surface layers of
-`DESIGN.md` section 9: the light behind the page, the veil for content, and
-Liquid Glass for controls and each element that floats.
-The next stage, light optics (owner decision 2026-11-28), is built on the
-Overview root in a compact width: a curtain of light and a veil that refracts
-it, with responses to a tilt and to a touch. Each other screen keeps the
-current light and veil; build each other part only from its accepted stage. The
-veil stays a content surface that is not Liquid Glass.
+Screens are light and uncluttered. Use the surface layers of `DESIGN.md`
+section 9 (owner decision 2026-12-21): a neutral page, opaque cards and list
+sections for content, and Liquid Glass for controls and each element that
+floats. The light is in the hero zone of the Overview root only: in a compact
+width it is the curtain of the light optics, with responses to a tilt and to a
+touch. No other screen shows the light, and no card shows it or a color wash.
+A content surface is not Liquid Glass. The Mac app keeps its light and veil
+until a change for the Mac replaces them.
 
 Change unreleased schemas and stored formats directly, with no legacy decoder,
 adapter, or fallback. Use fresh development/test stores; this does not

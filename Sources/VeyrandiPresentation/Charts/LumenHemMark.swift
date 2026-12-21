@@ -34,12 +34,7 @@
             let thread = LumenThreadPaint(
                 ink: ink, tint: tint,
                 dark: scheme == .dark, plain: contrast == .increased, line: line)
-            let mood = LumenHemLight.mood(net: snapshots.last { $0 != nil }??.net)
-            let paint = LumenHemPaint(
-                thread: thread,
-                neutral: scheme == .dark
-                    ? thread.bright(thread.arc(mood)) : neutral,
-                scale: scale)
+            let paint = LumenHemPaint(thread: thread, neutral: neutral, scale: scale)
             let scene = LumenHemScene(
                 snapshots: snapshots, paint: paint, first: 0, selection: hidden ? nil : selection, hidden: hidden)
             let mirrored = direction == .rightToLeft

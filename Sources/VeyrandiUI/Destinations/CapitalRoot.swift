@@ -72,12 +72,7 @@
             .modifier(
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)
             )
-            .rootChrome(
-                for: .capital,
-                mood: LumenHemLight.mood(
-                    net: hidden ? nil : snapshot?.capital.netWorth?.amount.doubleApproximation
-                )
-            )
+            .rootChrome(for: .capital)
             .environment(\.capitalMenu, menu)
             .sheet(isPresented: $growth) {
                 if let reporting = currency?.value?.reportingCurrency {

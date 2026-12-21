@@ -323,10 +323,7 @@
 
         private func card(_ title: String, symbol: String, @ViewBuilder content: () -> some View) -> some View {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    LumenBadge(symbol: symbol)
-                    Text(verbatim: title).font(.body.weight(.medium))
-                }
+                Label(title, systemImage: symbol).font(.body.weight(.medium))
                 content()
             }
             .lumenOpticsCard()

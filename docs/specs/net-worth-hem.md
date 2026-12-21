@@ -18,18 +18,18 @@ The two apps use the same snapshot conversion, scale, rays, gaps and line. The M
 
 ### Requirement: The hem shows the net worth history
 
-With three or more complete snapshots, the net worth history SHALL show the hem. Each snapshot of the selected range SHALL have one vertical. On one scale, the length above the zero line SHALL be the assets and the length below the zero line SHALL be the liabilities. The part between the zero line and the net worth SHALL be lit in the colors of the mood of that value. With fewer than three complete snapshots the two-point comparison SHALL show.
+With three or more complete snapshots, the net worth history SHALL show the hem. Each snapshot of the selected range SHALL have one vertical. On one scale, the length above the zero line SHALL be the assets and the length below the zero line SHALL be the liabilities. The part between the zero line and the net worth SHALL be a neutral fill of the ink color, which is stronger at the net worth, with no color of a mood and no glow. With fewer than three complete snapshots the two-point comparison SHALL show.
 
 #### Scenario: Positive net worth
 
 - **WHEN** a snapshot has assets of 34600 and liabilities of 6500
-- **THEN** the lit part goes from the zero line up to 28100 in the surplus colors
+- **THEN** the filled part goes from the zero line up to 28100 in the neutral ink
 - **AND** a part with no light of the length of 6500 shows above it and below the zero line
 
 #### Scenario: Negative net worth
 
 - **WHEN** a snapshot has assets of 4400 and liabilities of 7900
-- **THEN** the lit part hangs from the zero line down to -3500 in the deficit colors
+- **THEN** the filled part hangs from the zero line down to -3500 in the same neutral ink
 
 #### Scenario: Net worth with unknown sides
 
@@ -44,7 +44,7 @@ With three or more complete snapshots, the net worth history SHALL show the hem.
 
 ### Requirement: The net worth line is the trend line
 
-The net worth line SHALL follow the trend-line rule: the current period has the palette tint, a heavier stroke, and an end dot. In light appearance the earlier periods SHALL be neutral. In dark appearance the earlier periods SHALL take the bright color of the light. A snapshot with no net worth SHALL break the line and the light, and SHALL have a dashed vertical.
+The net worth line SHALL follow the trend-line rule: the current period has the palette tint, a heavier stroke, and an end dot. The earlier periods SHALL be neutral in light and dark appearance. The current period and its end dot SHALL be the only parts of the hem with a color. A snapshot with no net worth SHALL break the line and the light, and SHALL have a dashed vertical.
 
 #### Scenario: Incomplete snapshot
 
@@ -115,9 +115,9 @@ The hem SHALL be one accessibility element with the label of the chart. Its valu
 
 ### Requirement: The Capital lead has no balance bar
 
-The Capital lead SHALL NOT show the balance bar. The light behind the Capital root SHALL take the surplus mood for a net worth of zero or more and the deficit mood for a negative net worth.
+The Capital lead SHALL NOT show the balance bar. The Capital root SHALL have the neutral page with no light, and the sign of the net worth SHALL show in the figure and in the hem only.
 
 #### Scenario: Negative net worth on the Capital root
 
 - **WHEN** the net worth is negative and amounts are not hidden
-- **THEN** the light of the Capital root has the deficit mood
+- **THEN** the page of the Capital root is the neutral page, and the hem hangs below the zero line

@@ -6,22 +6,9 @@
     struct OverviewSectionTitle: View {
         let key: String
         var showsChevron = true
-        @Environment(\.dynamicTypeSize) private var textSize
-
-        private var symbol: String? {
-            switch key {
-            case "Accounts": "wallet.bifold"
-            case "Categories": "chart.pie"
-            case "Upcoming": "calendar"
-            case "Trips and events": "suitcase.rolling"
-            case "Insight": "lightbulb"
-            default: nil
-            }
-        }
 
         var body: some View {
             HStack(spacing: 10) {
-                if let symbol, !textSize.isAccessibilitySize { LumenBadge(symbol: symbol) }
                 Text.shell(LocalizedStringKey(key)).font(.title3.weight(.semibold)).foregroundStyle(Color.primary)
                 if showsChevron {
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -63,23 +50,6 @@
             case .topSpending: "topSpending"
             case .netWorth: "netWorth"
             default: String(describing: self)
-            }
-        }
-
-        var overviewSymbol: String {
-            switch self {
-            case .week: "chart.bar"
-            case .topSpending: "chart.pie"
-            case .netWorth: "chart.bar.xaxis"
-            case .liabilities, .debt: "creditcard"
-            case .assets, .capital: "building.columns"
-            case .goals: "flag"
-            case .accounts: "wallet.bifold"
-            case .upcomingPayments: "calendar"
-            case .context: "suitcase.rolling"
-            case .insights: "lightbulb"
-            case .dayCount: "ruler"
-            default: "square.grid.2x2"
             }
         }
 

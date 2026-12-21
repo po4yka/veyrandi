@@ -31,7 +31,7 @@
                     Button {
                         onIntent(.openDetail)
                     } label: {
-                        LumenCardHeader(title: "Cash flow", symbol: "arrow.left.arrow.right")
+                        LumenCardHeader(title: "Cash flow")
                     }
                     .buttonStyle(.plain)
                 }

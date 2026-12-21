@@ -215,12 +215,8 @@ struct LumenHemMathTests {
         #expect(LumenHemLight.speed([-900, -400]) == LumenHemLight.speed([900, 400]))
     }
 
-    @Test("The mood of Capital reads the sign of the net worth")
-    func mood() {
-        #expect(LumenHemLight.mood(net: nil) == .neutral)
-        #expect(LumenHemLight.mood(net: 0) == .surplus)
-        #expect(LumenHemLight.mood(net: 12) == .surplus)
-        #expect(LumenHemLight.mood(net: -1) == .deficit)
+    @Test("The net worth of a snapshot is its assets less its liabilities")
+    func net() {
         #expect(LumenHemSnapshot(assets: 4000, liabilities: 9000).net == -5000)
     }
 

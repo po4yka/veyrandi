@@ -30,7 +30,7 @@
                 .foregroundStyle(scheme == .dark ? Color.primary : Lumen.tint(palette))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .lumenCard(padding: 12, hue: Lumen.tint(palette))
+                .lumenCard(padding: 12)
             }
             .buttonStyle(.lumenPress)
             .accessibilityElement(children: .ignore)

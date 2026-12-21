@@ -23,7 +23,7 @@
                     Text.shell("No savings goals").frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .lumenCard(padding: 16, hue: hue)
+            .lumenCard(padding: 16)
         }
 
         var goal: NativeOverviewGoal? {

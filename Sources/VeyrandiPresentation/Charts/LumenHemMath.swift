@@ -216,9 +216,4 @@ package enum LumenHemLight {
         guard let rate = rate(nets) else { return 0 }
         return 0.5 + 1.5 * min(abs(rate) / fullRate, 1)
     }
-
-    package static func mood(net: Double?) -> LumenMood {
-        guard let net else { return .neutral }
-        return net < 0 ? .deficit : .surplus
-    }
 }

@@ -12,14 +12,11 @@ package struct LumenHemPaint: Equatable, Sendable {
     }
 
     var weight: CGFloat { thread.weight() }
-    var emits: Bool { thread.dark && !thread.plain }
     var guide: Color { thread.ink.opacity(NativeChartStyle.guideOpacity) }
     var owed: Color { thread.ink.opacity(thread.dim) }
     var track: Color {
         thread.ink.opacity(thread.plain ? 0.3 : NativeChartStyle.trackOpacity(thread.dark ? .dark : .light))
     }
-
-    func arc(_ value: Double) -> [Color] { thread.arc(LumenHemLight.mood(net: value)) }
 }
 
 package enum LumenHemPart: Sendable {
@@ -106,7 +103,6 @@ package struct LumenHemScene: Equatable, Sendable {
 
     private func drawSheet(_ layout: LumenHemLayout, in context: inout GraphicsContext) {
         let threads = layout.threads
-        if paint.emits { drawGlow(threads, layout, in: &context) }
         for thread in threads { drawThread(thread, layout, hot: false, in: &context) }
         var above = Path()
         var under = Path()
@@ -138,45 +134,23 @@ package struct LumenHemScene: Equatable, Sendable {
             gaps, with: .color(paint.guide), style: StrokeStyle(lineWidth: 1, dash: NativeChartStyle.dash))
     }
 
-    private func drawGlow(
-        _ threads: [LumenHemThread], _ layout: LumenHemLayout, in context: inout GraphicsContext
-    ) {
-        var glow = context
-        glow.addFilter(.blur(radius: LumenThreadPaint.glowBlur))
-        for rising in [true, false] {
-            var light = Path()
-            for thread in threads where (thread.value >= 0) == rising {
-                let tip = layout.level(thread.value)
-                light.addPath(rule(thread.place, tip + (layout.zero - tip) * 0.5, tip))
-            }
-            glow.stroke(
-                light, with: .color(paint.arc(rising ? 1 : -1)[1].opacity(0.34)), lineWidth: paint.thread.glowWeight
-            )
-        }
-    }
-
     private func drawThread(
         _ thread: LumenHemThread, _ layout: LumenHemLayout, hot: Bool, in context: inout GraphicsContext
     ) {
         let foot = CGPoint(x: thread.place, y: layout.zero)
         let tip = CGPoint(x: thread.place, y: layout.level(thread.value))
         guard abs(tip.y - foot.y) > 0.5 else { return }
-        let arc = paint.arc(thread.value)
         let (dark, plain) = (paint.thread.dark, paint.thread.plain)
         let fold = plain ? max(thread.fold, 0.6) : dark ? thread.fold : 0.4 + 0.6 * thread.fold
-        let bright = paint.thread.bright(arc)
-        let light: Gradient
-        if hot {
-            let shade = bright.opacity(max(fold, 0.75))
-            light = Gradient(stops: [
-                .init(color: shade.opacity(0), location: 0.15), .init(color: shade, location: 1),
+        let ink = paint.thread.ink
+        let top = plain ? 0.7 : 0.32
+        let light =
+            hot
+            ? Gradient(stops: [
+                .init(color: ink.opacity(0), location: 0.15),
+                .init(color: ink.opacity((plain ? 0.2 : top) * max(fold, 0.75)), location: 1),
             ])
-        } else {
-            light = Gradient(stops: [
-                .init(color: arc[0].opacity(fold * (plain ? 0.7 : 0.6)), location: 0),
-                .init(color: arc[1].opacity(fold), location: 0.78), .init(color: bright.opacity(fold), location: 1),
-            ])
-        }
+            : Gradient(colors: [ink.opacity(top * 0.35 * fold), ink.opacity(top * fold)])
         let fine = min(paint.weight - 0.4, layout.step * 0.55)
         let width = (thread.ray == nil ? fine : min(paint.weight, layout.step * 0.9)) + (hot ? (dark ? 1 : 1.2) : 0)
         context.stroke(
@@ -186,13 +160,6 @@ package struct LumenHemScene: Equatable, Sendable {
 
     private func drawHot(_ layout: LumenHemLayout, in context: inout GraphicsContext) {
         for thread in layout.threads { drawThread(thread, layout, hot: true, in: &context) }
-        guard paint.emits, let head = head(layout) else { return }
-        var glow = context
-        glow.addFilter(.blur(radius: NativeChartStyle.endDotDiameter))
-        let side = NativeChartStyle.endDotDiameter * 2.4
-        glow.fill(
-            Path(ellipseIn: CGRect(x: head.x - side / 2, y: head.y - side / 2, width: side, height: side)),
-            with: .color(paint.thread.tint))
     }
 
     private func head(_ layout: LumenHemLayout) -> CGPoint? {
@@ -229,13 +196,7 @@ package struct LumenHemScene: Equatable, Sendable {
         }
         let side = NativeChartStyle.endDotDiameter
         let dot = Path(ellipseIn: CGRect(x: head.x - side / 2, y: head.y - side / 2, width: side, height: side))
-        if paint.emits {
-            var glow = context
-            glow.addFilter(.shadow(color: paint.thread.tint.opacity(0.7), radius: side))
-            glow.fill(dot, with: .color(paint.thread.tint))
-        } else {
-            context.fill(dot, with: .color(paint.thread.tint))
-        }
+        context.fill(dot, with: .color(paint.thread.tint))
     }
 }
 
@@ -256,7 +217,7 @@ extension LumenHemScene {
         context.stroke(owed, with: .color(paint.thread.ink.opacity(0.6)), style: style)
         let period = NativeChartStyle.guideDash.reduce(0, +)
         context.stroke(
-            rule(place, layout.level(snapshot.net), layout.zero), with: .color(paint.arc(snapshot.net)[1]),
+            rule(place, layout.level(snapshot.net), layout.zero), with: .color(paint.thread.ink),
             style: StrokeStyle(lineWidth: max(paint.weight + 0.6, 2), lineCap: .round, dash: [0.01, period]))
     }
 }

@@ -319,12 +319,25 @@ in the night: a deep dark page with the aurora on it and the same three layers.
 optics: a quieter light, and a veil that refracts the light and responds to
 tilt, touch, and scroll. The Overview root in a compact width has it, with the
 responses to a tilt and to a touch (stage 3 of the [stage boundary](#stage-boundary)).
-A screen has three layers:
+**Owner decision (2026-12-21, light in the hero only):** the light is in the
+hero zone of the Overview root only, and content sits on opaque cards on a
+neutral page. The owner compared the three grounds on the real screens
+([decision log](../decision-log.md)). In light appearance the light behind
+each screen read as a pastel gradient with no meaning, and each root had a wash
+of another color. This decision replaces the light on each screen and the
+translucent veil of 2026-11-22, and the optical veil of 2026-11-28. Where a
+bullet or a stage below names the veil, read it as the card: the opaque card
+color with the edge line. Where it names the light behind a screen other than
+the Overview root, the neutral page replaces it. The Mac app keeps its light
+and veil until a change for the Mac replaces them
+([section 17](17-mac.md)).
+A screen has these layers:
 
 | Layer | What it is | Where |
 | --- | --- | --- |
-| Light | The aurora of the Lumen foundation. It stays in place while its page scrolls, and it moves with its page in a transition (section 10) | Behind each root and each pushed page. The Overview root uses the mood of the month; each other screen uses the neutral mood |
-| Veil | A translucent content surface: the card color at a part of its opacity, with the lit edge, so that the light shows through. It is not Liquid Glass. A list section has the same lit edge as a card (owner decision 2026-11-22) | Cards, grouped blocks, and list sections |
+| Page | The neutral page color of the Lumen foundation, with no gradient | Behind each root, each pushed page, and the Settings cover |
+| Light | The aurora of the Lumen foundation, in the mood of the month. It is at full strength behind the lead, fades to the page below the lead, and fades out while the lead scrolls away. It stays in place while its page scrolls | Behind the hero zone of the Overview root only |
+| Card | An opaque content surface: the card color with the edge line. It shows no light and has no color wash. It is not Liquid Glass | Cards, grouped blocks, and list sections |
 | Glass | System Liquid Glass: the system bars, the glass button styles, and `glassEffect` | Each element that floats above content, and each control that is not a row: bars, the sidebar, toolbar items, the period control, the space chip, filter chips, banners, and floating actions |
 
 - **Glass is not a content surface.** A card, a row, a chart, and an amount use the
@@ -345,10 +358,10 @@ A screen has three layers:
   In dark appearance, the Add sheet puts the page color at 70 percent over that
   glass (`lumenSheetGround()`), because the plain glass is a mid gray there and its text is
   below 4.5:1. The tint of a `UIGlassEffect` has no effect on a sheet.
-- **Sheets and covers.** **Owner decision (2026-11-22):** a sheet shows no light. While a sheet is open, the light of the page below stays visible and its loop stops (owner decision 2026-11-23, section 10).
-  Its form sections and list sections have the veil with the lit edge, as on a
-  root. The full-screen Settings cover counts as a page: it has the neutral light
-  and the veil.
+- **Sheets and covers.** **Owner decision (2026-11-22):** a sheet shows no light. While a sheet is open above the Overview root, the light of the hero zone stays visible and its loop stops (owner decision 2026-11-23, section 10).
+  Its form sections and list sections have the card surface, as on a
+  root. The full-screen Settings cover counts as a page: it has the neutral page
+  and the card surface.
 - **Edge bars and the space name.** **Owner decision (2026-11-22):** an edge bar
   is its own glass element, inset from the edges, like the undo banners. In a
   sheet, an edge bar becomes the one glass action. The space name has no element
@@ -358,10 +371,9 @@ A screen has three layers:
   with the Lumen row radius (`Lumen.rowRadius`). Its padding comes from the
   spacing scale of this section. Glass elements that are adjacent share one
   container. The card of the Places report has another radius today.
-- **iPad.** **Owner decision (2026-11-22):** a window has one light. It does not
-  break between the columns. The navigation sidebar is system glass above the
-  light, and its rows have no veil. The list column and the detail pane use the
-  veil. A popover stays a system popover. **Owner decision (2026-11-27):** the
+- **iPad.** A window has one neutral page behind its columns (2026-12-21). The
+  navigation sidebar is system glass, and its rows have no card surface. The
+  list column and the detail pane use the card surface. A popover stays a system popover. **Owner decision (2026-11-27):** the
   system glass that `NavigationSplitView` puts behind the list column stays. It
   lightens the one light behind that column and makes a soft edge at the column
   divider; do not replace the native split view to remove it.
@@ -381,18 +393,19 @@ A screen has three layers:
   column (iPad, above). The rows of the navigation sidebar have no veil.
   **Design default:** a veil has no shadow, because a shadow shows through a
   translucent fill.
-- **Contrast.** Text and marks on a veil meet the floors above over each aurora
-  color at its full limit, in light and dark appearance. A test checks each pair,
-  as `LumenAuroraContrastTests` does for the page. The veil opacity is the
-  `veilAlpha` token of the token source. Set its value in SwiftUI previews and
-  the Simulator together with that test.
-- **Accessibility settings.** With Reduce Transparency or Increase Contrast, the
-  veil is the opaque card color. System glass follows the system. The aurora
-  follows the Lumen foundation, within the 7:1 rule of the gate above.
-- **Color.** Neutral first stays in force. The veil and the glass add no color:
+- **Contrast.** Text and marks on a card meet the floors above on the opaque
+  card color, and text and marks on the open page of the Overview root meet them
+  over each aurora color at its full limit, in light and dark appearance.
+  `LumenAuroraContrastTests` checks each pair. The `veilAlpha` token of the
+  token source is the opacity of the Mac veil only.
+- **Accessibility settings.** With Increase Contrast, a card has the card color
+  of that setting and a plain edge. System glass follows the system. The aurora
+  of the hero zone follows the Lumen foundation, within the 7:1 rule of the gate
+  above.
+- **Color.** Neutral first stays in force. The card and the glass add no color:
   the glass stays neutral, and only the one prominent action has tinted
-  glass. **Exception (owner decision 2026-11-22, Lumen wins):** a tile can have
-  the wash of the [Lumen foundation](../overview-visual-foundation.md#palette).
+  glass. A tile has no wash of the color of its subject (2026-12-21; this
+  replaces the exception of 2026-11-22).
 - **One source.** Only `Sources/VeyrandiUI/DesignSystem` draws the light and the
   veil. A screen sets no opacity, material, blur, or gradient of its own for a
   surface. The
@@ -407,7 +420,10 @@ A screen has three layers:
 
 #### Stage boundary
 
-The three layers came in two stages.
+The owner decision of 2026-12-21 (above) is the current state: the neutral
+page, the opaque card, and the light in the hero zone of the Overview root.
+The stages below are the history of the three layers that it replaced. The
+glass of each stage stays as built.
 
 - **Stage 1, built (2026-11-22):** the five root screens show the light, the
   veil, and glass. The example-data band of a root sits on the open page. On the
@@ -433,7 +449,10 @@ The three layers came in two stages.
   - The contrast of text next to the glass action in a docked strip, over
     scrolled content, is not measured.
   - The one light of an iPad window is checked on the 11-inch iPad only.
-- **Stage 3, in work (owner decision 2026-11-28):** light optics. The light
+- **Stage 3, stopped at the hero zone (2026-12-21):** light optics. The curtain
+  of the Overview root stays, in the hero zone only, with its responses to a
+  tilt and to a touch. The optical veil for a card is removed, and steps 3 and
+  6 of the order below are not planned. The text of the stage as it was: The light
   becomes a curtain with folds, and the veil reads the light through optics
   and responds to tilt, touch, and scroll. The
   [Lumen foundation](../overview-visual-foundation.md#light-optics) is the one
@@ -471,9 +490,9 @@ The restrained sticker is the decorative treatment of a trip cover. Use a small
 solid tile, a keyline, and a tilt of 6 degrees. The shadow is 3 pt offset, 6 pt
 blur, and 28% black in the UI (prototype values). Adapt the keyline to dark
 surfaces. **Owner decision (2026-11-29):** the chip of a summary sentence is not a
-sticker. It is a round bead with a trail of light and no tilt, keyline, or shadow
-([section 4](04-modular-dashboard.md#summary-sentence-card), Chip). The light of
-the chip is a gradient in content; it is a Lumen value, as the tile wash is.
+sticker. It is a round bead with no tilt, keyline, or shadow
+([section 4](04-modular-dashboard.md#summary-sentence-card), Chip). Since
+2026-12-21 the chip has a neutral capsule with no trail of light.
 Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated

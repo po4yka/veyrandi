@@ -13,6 +13,14 @@ surfaces that it names. The gradient is not decoration: it encodes the state
 of the month. On 2026-11-28 the owner set the next direction,
 [light optics](#light-optics); the Overview root in a compact width has it.
 
+**Owner decision (2026-12-21, light in the hero only):** on iPhone and iPad
+the light is in the hero zone of the Overview root only. Each other screen has
+the neutral page, and a card is the opaque card color with no wash.
+[DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light) owns
+the rule. Where a paragraph below names the light behind another screen, the
+veil of a card or a list, or the optical veil, that part is not current on
+iPhone and iPad; the Mac app keeps the light and the veil.
+
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
 that shows the light. This covers the hero and card type, the card padding, gap,
@@ -127,14 +135,15 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`;
   life `#6A35C8`, `#A03A9E`, `#9097AD`.
   The light values are the pastel forms.
-- A tile can carry a wash of the color of its subject (`lumenCard(hue:)`):
-  the top category, income green for Net worth, warning for Liabilities, the
-  tint for the others. The wash adds no meaning that the title does not give.
-  Increase Contrast removes it.
-- The chip of a summary sentence carries a trail of light of its category
-  (DESIGN.md section 4, Chip). The light uses the dark appearance value of the
-  category color in the two appearances. Its peak values are `chipLight` of the
-  token source, and the token gate holds the contrast of the name on it.
+- A tile has no wash of the color of its subject (2026-12-21). The pressed
+  state of a tile keeps a short flash of that color.
+- The chip of a summary sentence has a neutral capsule, and its bead is its one
+  colored part (2026-12-21; DESIGN.md section 4, Chip). With Reduce Transparency
+  or Increase Contrast the capsule mixes the dark appearance value of the
+  category color into the card color at `chipLight.flat` of the token source,
+  and the token gate holds the contrast of the name on it.
+- The net worth history has a neutral fill of the ink color with no glow. Only
+  its current period and end dot have the tint (2026-12-21).
 - Category colors keep the existing assets: one category, one color.
 
 ## Typography
@@ -154,11 +163,10 @@ text set of [section 2](spec/02-native-foundation-and-identity.md).
 ## Depth and material
 
 - [DESIGN.md section 9](spec/09-visual-system.md#surfaces-glass-and-light)
-  owns the rules of the veil and the glass: where each is, no shadow, and
-  the opaque veil with Reduce Transparency and Increase Contrast.
-- The veil opacity is `veilAlpha` in `color-tokens.json`: 40 % in light mode
-  and 35 % in dark mode (owner decision 2026-11-22; text keeps 4.5:1 down to
-  30 % in light mode).
+  owns the rules of the card and the glass: where each is, and no shadow.
+- The veil of the Mac app has the opacity `veilAlpha` in `color-tokens.json`:
+  40 % in light mode and 35 % in dark mode (owner decision 2026-11-22; text
+  keeps 4.5:1 down to 30 % in light mode). A card on iPhone and iPad is opaque.
 - The lit edge gives the depth in the two modes.
 - Reduce Transparency and Increase Contrast lower the aurora to 40 %. The
   value for Increase Contrast is `LumenBackdrop.increasedContrast`. It can
@@ -267,11 +275,14 @@ VoiceOver reads the spoken amount form
 
 ## Light optics
 
-Status (2026-11-29): the Overview root in a compact width has the page light
-and the optical veil, with the values that the owner selected, and the responses to a tilt and to a touch. Not built: the light
-optics on each other root, on a pushed page, in a sheet, and in a regular
-width. Until a part is built, the values of the other sections of this brief
-stay in force for it.
+Status (2026-12-21): the Overview root in a compact width has the curtain in
+its hero zone, with the values that the owner selected, and the responses to a
+tilt and to a touch. A mask fades the curtain to the neutral page below the
+lead (`LumenHeroLight`), and the curtain fades out while the lead scrolls
+away. The optical veil is removed: a card is opaque, and a hold on a card sends
+its ring through the curtain only. The light optics on each other root, on a
+pushed page, in a sheet, and in a regular width are not planned. The text
+below about the optical veil is the record of the stage of 2026-11-29.
 [Section 9](spec/09-visual-system.md#stage-boundary) owns the stages. The
 [light optics research](light-optics-research.md) holds the audit, the
 measured values, and the verdict for each technique.
@@ -460,12 +471,11 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 
 | Modifier | Use |
 | --- | --- |
-| `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop` | The light: the aurora behind a root |
-| `lumenPage()` | The page color and the neutral light behind a pushed page or the Settings cover. In a sheet it shows no light and no page color: the page finds the presentation of its view controller, so a page that a sheet also shows needs no second modifier |
-| `LumenForm`, `LumenList` | A form or a list on the veil: the sections use `lumenListRows`, and the container uses `lumenPage()`. Use them for each form and list of a pushed page, the Settings cover, and a sheet |
-| `lumenSplitPage(scroll:)` | One neutral light behind the iPad split view follows the record list. The detail pane scrolls independently. |
+| `LumenRootBackdrop` (in `rootChrome`), `LumenBackdrop`, `LumenHeroLight` | The page color behind a root, and the light in the hero zone of the Overview root |
+| `lumenPage()` | The page color behind a pushed page, the Settings cover, or an iPad split view, with no light. In a sheet it shows no page color: the page finds the presentation of its view controller, so a page that a sheet also shows needs no second modifier |
+| `LumenForm`, `LumenList` | A form or a list on the card surface: the sections use `lumenListRows`, and the container uses `lumenPage()`. Use them for each form and list of a pushed page, the Settings cover, and a sheet |
 | `lumenSheet()` | A sheet with no light, for a list that states its rows itself: it removes the opaque background of a form or a list |
-| `lumenCard(padding:hue:)` | A veil card with the lit edge; `hue` adds the wash |
+| `lumenCard(padding:)` | An opaque card with the edge line |
 | `lumenListRows(_:separate:)` | The sections of a list on the veil, one veil for each section; `separate` gives each row its own veil in a sidebar column. A section header, a section footer, and the value of each `LabeledContent` get the secondary ink |
 | `lumenListRow(_:separate:)` with `LumenRowPlace` | One row on its part of the section veil, for a long list of records |
 | `lumenSwipeRow` | A row with swipe actions on its part of the section veil |
@@ -482,7 +492,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 
 Other components: `Lumen` (tokens), `LumenMood`, `LumenScroll`,
 `LumenPressStyle`, `LumenMoneyText`, `LumenHeroCurrent`, `LumenHeroThreads`,
-`LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`.
+`LumenCardHeader`, `LumenPlaceholder`.
 
 The hero kit. The hero mark of a root uses these types and adds no thread
 stroke, loop, band, or hand-off of its own. The current (`LumenHeroFlow.swift`)

@@ -4,7 +4,6 @@ struct LumenChipPlan: Sendable, Equatable {
     static let capHeight: CGFloat = 0.70
     static let inset: CGFloat = 0.2
     static let beadSide: CGFloat = 0.78
-    static let tail: CGFloat = 2.75
     static let gap: CGFloat = -0.1455
     static let edge: CGFloat = 0.0636
     static let glyphFit: CGFloat = 0.47
@@ -20,11 +19,10 @@ struct LumenChipPlan: Sendable, Equatable {
     var step: CGFloat { capsule.height / 8 }
     var center: CGPoint { CGPoint(x: bead.midX, y: bead.midY) }
     var side: CGFloat { bead.width }
-    var trail: CGFloat { direction > 0 ? capsule.maxX : capsule.minX }
-    var length: CGFloat { max(abs(trail - bead.midX), 1) }
+    var length: CGFloat { max(abs((direction > 0 ? capsule.maxX : capsule.minX) - bead.midX), 1) }
     var glyphScale: CGFloat { side * Self.glyphFit / (unit * Self.glyphInk) }
 
-    init(glyph: CGRect, runs: CGRect, baseline: CGFloat, light: CGVector, unit: CGFloat, open: Bool) {
+    init(glyph: CGRect, runs: CGRect, baseline: CGFloat, light: CGVector, unit: CGFloat) {
         let cap = unit * Self.capHeight
         let height = cap + 2 * unit * Self.inset
         let top = baseline - cap - unit * Self.inset
@@ -32,7 +30,7 @@ struct LumenChipPlan: Sendable, Equatable {
         let side = height * Self.beadSide
         let start = direction > 0 ? min(glyph.minX, runs.minX) : max(glyph.maxX, runs.maxX)
         let origin = start + direction * height / 2
-        let end = (direction > 0 ? runs.maxX : runs.minX) + (open ? direction * Self.tail * height / 8 : 0)
+        let end = (direction > 0 ? runs.maxX : runs.minX)
         self.direction = direction
         self.unit = unit
         self.light = CGVector(dx: light.dx * direction, dy: light.dy)

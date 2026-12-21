@@ -193,12 +193,11 @@ see Surface below.
   reflection, colored edge, or inner light: the owner rejected the glass form of
   the lab (2026-11-29). The owner has not confirmed the solid disc yet
   ([chip record](../lumen-elements-chip.md#state-2026-11-30)).
-  A trail of light of the category starts at the bead, has the shape of the capsule,
-  and is clear at the trailing end, so the chip has no trailing edge. A mark after
-  the chip, such as a colon, is flush to the last letter of the name. The chip of
-  another entity has a neutral bead in a closed capsule with the neutral fill. The
+  **Owner decision (2026-12-21):** the chip has no trail of light. Each chip is
+  a closed capsule with the neutral fill, and the bead is the one colored part
+  of a category chip. The chip of another entity has a neutral bead. The
   chip text uses the label color. In a right-to-left layout the bead is at the
-  right end and the light goes to the left. With Increase Contrast or Reduce
+  right end. With Increase Contrast or Reduce
   Transparency the bead of each chip has no rim and the capsule is a closed opaque
   fill; Increase Contrast adds a line of 1 pt in the color of the bead. The one unit of
   each inner space is one eighth of the capsule height: one unit from the bead to

@@ -6,7 +6,31 @@
     @MainActor @Observable
     final class LumenScroll {
         var value = 0.0
+        var away = false
         static let range = 200.0
+    }
+
+    struct LumenHeroLight: ViewModifier {
+        let scroll: LumenScroll
+
+        private static let full = 330.0
+        private static let fade = 170.0
+
+        func body(content: Content) -> some View {
+            content
+                .mask {
+                    GeometryReader { proxy in
+                        VStack(spacing: 0) {
+                            Color.black.frame(height: min(Self.full, proxy.size.height * 0.4))
+                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                                .frame(height: min(Self.fade, proxy.size.height * 0.2))
+                            Color.clear
+                        }
+                    }
+                    .ignoresSafeArea()
+                }
+                .opacity(1 - scroll.value)
+        }
     }
 
     @MainActor @Observable
@@ -16,7 +40,6 @@
 
     struct LumenBackdrop: View {
         let mood: LumenMood
-        var scrolled = 0.0
         var animated = false
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
@@ -29,6 +52,7 @@
         private static let seed = CGPoint(x: .random(in: 0...64), y: .random(in: 0...64))
         private static let period = 14400.0
         static let crown = 1.0
+        static let reach = 420.0
         static let base = 0.7
         nonisolated static let dark = 0.75
         nonisolated static let darkNeutral = 0.4
@@ -45,11 +69,10 @@
             GeometryReader { proxy in
                 ZStack {
                     let top = proxy.safeAreaInsets.top
-                    let reach = 420 - 240 * scrolled
                     LumenClockSource(clock: clock, paused: paused) { date in
                         LumenLightField(
                             mood: mood, seed: Self.seed, time: reduceMotion ? 0 : Self.time(loop.time(at: date)),
-                            top: top, reach: reach, crown: Self.crown * strength, base: Self.base * strength)
+                            top: top, reach: Self.reach, crown: Self.crown * strength, base: Self.base * strength)
                     }
                     .id(mood)
                     .transition(.opacity)
@@ -79,9 +102,7 @@
 
     struct LumenPageBackdrop: ViewModifier {
         let mood: LumenMood
-        var fadesIn = false
         var optics = false
-        var splitScroll: LumenScroll?
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -95,7 +116,6 @@
         @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @State private var hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
-        @Environment(\.lumenLightBehind) private var lightBehind
 
         private var moves: Bool {
             #if DEBUG
@@ -110,42 +130,34 @@
 
         func body(content: Content) -> some View {
             let animated = moves
+            let lights = animated && !scroll.away
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
-            if lightBehind {
-                content.environment(\.lumenOpticsLight, nil)
-                    .scrollContentBackground(.hidden)
-                    .containerBackground(.clear, for: .navigation)
-                    .containerBackground(.clear, for: .navigationSplitView)
-            } else if optics {
+            if optics {
                 let page = LumenOpticsPage(
-                    mood: mood, isActive: usesOptics, isShown: inSheet == false, animated: animated,
-                    lowPower: lowPower)
-                lit(content.modifier(page), animated: animated, plain: !usesOptics)
+                    mood: mood, isActive: usesOptics, isShown: inSheet == false, animated: lights,
+                    lowPower: lowPower, scroll: scroll)
+                grounded(content.modifier(page), animated: animated, lights: lights, lit: !usesOptics)
             } else {
-                lit(content.environment(\.lumenOpticsLight, nil), animated: animated, plain: true)
+                grounded(content.environment(\.lumenOpticsLight, nil), animated: animated, lights: false, lit: false)
             }
         }
 
-        private func lit(_ content: some View, animated: Bool, plain: Bool) -> some View {
+        private func grounded(_ content: some View, animated: Bool, lights: Bool, lit: Bool) -> some View {
             content
                 .environment(\.lumenCover, cover)
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        if inSheet == false, plain {
-                            Lumen.page.ignoresSafeArea()
-                            Light(mood: mood, animated: animated, scroll: splitScroll ?? scroll)
-                                .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
-                                .animation(Motion.settle(Motion.reduced), value: onScreen)
+                        if inSheet == false { Lumen.page.ignoresSafeArea() }
+                        if inSheet == false, lit {
+                            LumenBackdrop(mood: mood, animated: lights).modifier(LumenHeroLight(scroll: scroll))
                         }
+                        LumenClockSource(clock: clock, paused: !animated) { _ in Color.clear }
                         LumenCoverProbe(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
-                        if !plain {
-                            LumenClockSource(clock: clock, paused: !animated) { _ in Color.clear }
-                        }
                     }
                     .accessibilityHidden(true)
                 }
-                .lumenScrollSource(splitScroll == nil ? scroll : nil)
+                .lumenScrollSource(optics ? scroll : nil)
                 .onAppear {
                     onScreen = true
                     hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
@@ -165,16 +177,6 @@
                 ) { _ in
                     hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
                 }
-        }
-
-        private struct Light: View {
-            let mood: LumenMood
-            let animated: Bool
-            let scroll: LumenScroll
-
-            var body: some View {
-                LumenBackdrop(mood: mood, scrolled: scroll.value, animated: animated)
-            }
         }
     }
 
@@ -241,18 +243,12 @@
     }
 
     extension EnvironmentValues {
-        @Entry var lumenLightBehind = false
         @Entry var lumenCover: LumenCover?
     }
 
     extension View {
-        func lumenPage(scroll: LumenScroll? = nil) -> some View {
-            modifier(LumenPageBackdrop(mood: .neutral, fadesIn: true, splitScroll: scroll))
-        }
-
-        func lumenSplitPage(scroll: LumenScroll) -> some View {
-            environment(\.lumenLightBehind, true)
-                .modifier(LumenPageBackdrop(mood: .neutral, splitScroll: scroll))
+        func lumenPage() -> some View {
+            modifier(LumenPageBackdrop(mood: .neutral))
         }
 
         @ViewBuilder
@@ -262,6 +258,7 @@
                     min(max((geometry.contentOffset.y + geometry.contentInsets.top) / LumenScroll.range, 0), 1)
                 } action: { _, value in
                     scroll.value = value
+                    if scroll.away != (value >= 1) { scroll.away = value >= 1 }
                 }
             } else {
                 self

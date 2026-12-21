@@ -17,6 +17,7 @@
         let isShown: Bool
         let animated: Bool
         let lowPower: Bool
+        let scroll: LumenScroll
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.displayScale) private var displayScale
@@ -37,9 +38,9 @@
                 .background {
                     if let light, isShown {
                         ZStack {
-                            Color(light.page).ignoresSafeArea()
                             LumenOpticsBackdrop(light: light).id(mood).transition(.opacity).zIndex(1)
                         }
+                        .modifier(LumenHeroLight(scroll: scroll))
                         .animation(hidden ? nil : reduceMotion ? Motion.fade : Motion.lumen, value: mood)
                         .environment(\.lumenOpticsResponses, responses)
                         .allowedDynamicRange(light.bright == nil ? nil : .constrainedHigh)

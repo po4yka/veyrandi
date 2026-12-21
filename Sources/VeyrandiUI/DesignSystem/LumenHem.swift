@@ -125,12 +125,7 @@
             let thread = LumenThreadPaint(
                 ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), dark: colorScheme == .dark,
                 plain: contrast == .increased, line: line)
-            let mood = LumenHemLight.mood(net: snapshots.last { $0 != nil }??.net)
-            return LumenHemPaint(
-                thread: thread,
-                neutral: colorScheme == .dark
-                    ? thread.bright(thread.arc(mood)) : OverviewColors(palette: palette).neutral,
-                scale: scale)
+            return LumenHemPaint(thread: thread, neutral: OverviewColors(palette: palette).neutral, scale: scale)
         }
 
         var body: some View {

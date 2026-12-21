@@ -5,23 +5,12 @@
     import VeyrandiCore
 
     extension NativeOverviewTile {
-        @ViewBuilder var heading: some View {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
-                    Text(verbatim: title).font(.subheadline.weight(.semibold)).fixedSize()
-                    Spacer(minLength: 0)
-                    chevron
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        LumenBadge(symbol: kind.overviewSymbol, hue: hue)
-                        Spacer(minLength: 0)
-                        chevron
-                    }
-                    Text(verbatim: title).font(.subheadline.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        var heading: some View {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: title).font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                chevron
             }
         }
 

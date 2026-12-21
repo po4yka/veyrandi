@@ -88,7 +88,7 @@
             .safeAreaInset(edge: .bottom) {
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }
-            .rootChrome(for: .planning, mood: lead.map { LumenHeroMood(pace: $0.pace).lumen } ?? .neutral)
+            .rootChrome(for: .planning)
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in

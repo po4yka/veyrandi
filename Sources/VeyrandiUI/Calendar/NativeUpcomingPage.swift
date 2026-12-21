@@ -14,7 +14,6 @@
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var occurrence: NativeOccurrenceRoute?
-        @State private var listScroll = LumenScroll()
 
         var body: some View {
             Group {
@@ -22,7 +21,7 @@
                     let agenda = NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
                 {
                     NativeUpcomingAgenda(
-                        agenda: agenda, initialDay: initialDay, weekStart: weekStart, listScroll: listScroll,
+                        agenda: agenda, initialDay: initialDay, weekStart: weekStart,
                         text: NativePlannedText(
                             locale: locale, hidden: hidden, figures: figures, today: today,
                             numbers: NativePlanNumbers(hidden ? book.planning : nil)), open: open
@@ -32,7 +31,7 @@
                     Text.shell("The report could not be calculated. Check its source and period.").padding()
                 }
             }
-            .lumenPage(scroll: listScroll)
+            .lumenPage()
             .navigationTitle(Text.shell("Upcoming"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,7 +54,6 @@
         let agenda: NativePlannedAgenda
         let initialDay: FinancialDate?
         let weekStart: FinancialDate?
-        let listScroll: LumenScroll
         let text: NativePlannedText
         let open: (NativePlannedItem) -> Void
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -98,7 +96,6 @@
                             }
                             .padding(.bottom, 20)
                         }
-                        .lumenScrollSource(listScroll)
                     } else {
                         scrollingAgenda(reader: reader, viewport: bounds.size)
                     }
@@ -124,7 +121,6 @@
                     .padding(.top, travel)
                     .frame(minHeight: visible + travel, alignment: .top)
             }
-            .lumenScrollSource(listScroll)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, value in

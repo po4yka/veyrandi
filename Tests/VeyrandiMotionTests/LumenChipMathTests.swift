@@ -7,10 +7,10 @@ import Testing
 struct LumenChipMathTests {
     private let rest = CGVector(dx: 0.26, dy: 0.97)
 
-    private func plan(unit: CGFloat = 22, mirrored: Bool = false, open: Bool = true) -> LumenChipPlan {
+    private func plan(unit: CGFloat = 22, mirrored: Bool = false) -> LumenChipPlan {
         let glyph = CGRect(x: mirrored ? 178 : 100, y: 0, width: 22, height: 26)
         let runs = CGRect(x: 100, y: 0, width: 100, height: 26)
-        return LumenChipPlan(glyph: glyph, runs: runs, baseline: 20, light: rest, unit: unit, open: open)
+        return LumenChipPlan(glyph: glyph, runs: runs, baseline: 20, light: rest, unit: unit)
     }
 
     @Test("The capsule is the cap height with 0.2 em above and below it", arguments: [17.0, 22, 40])
@@ -29,12 +29,10 @@ struct LumenChipMathTests {
         #expect(space >= plan.step * 0.85 && space <= plan.step)
     }
 
-    @Test("An open chip has a light that ends 2.75 units after the name")
-    func openTail() {
-        let open = plan()
-        let closed = plan(open: false)
-        #expect(closed.trail == 200)
-        #expect(abs(open.trail - (200 + 2.75 * open.step)) < 0.0001)
+    @Test("The capsule ends at the end of the name")
+    func capsuleEnd() {
+        #expect(plan().capsule.maxX == 200)
+        #expect(plan(mirrored: true).capsule.minX == 100)
     }
 
     @Test("A right-to-left run order mirrors the bead, the light, and the end")
@@ -44,7 +42,6 @@ struct LumenChipMathTests {
         #expect(abs(plan.center.x - (200 - plan.capsule.height / 2)) < 0.0001)
         #expect(plan.light.dx == -0.26)
         #expect(plan.light.dy == 0.97)
-        #expect(abs(plan.trail - (100 - 2.75 * plan.step)) < 0.0001)
         #expect(plan.capsule.maxX == 200)
     }
 
@@ -54,7 +51,6 @@ struct LumenChipMathTests {
             .deletingLastPathComponent().appending(path: "docs/design/color-tokens.json")
         let root = try JSONSerialization.jsonObject(with: Data(contentsOf: source)) as? [String: Any]
         let chip = try #require(root?["chipLight"] as? [String: [String: Double]])
-        #expect(chip["trail"] == ["light": LumenChipPaint.trail.light, "dark": LumenChipPaint.trail.dark])
         #expect(chip["flat"] == ["light": LumenChipPaint.flat.light, "dark": LumenChipPaint.flat.dark])
     }
 
@@ -66,20 +62,14 @@ struct LumenChipMathTests {
         #expect(LumenChipPaint.Form.select(increasedContrast: true, reduceTransparency: true) == .outlined)
     }
 
-    @Test("A neutral chip has the neutral fill only in the lit form, and only a category chip is open")
+    @Test("The chip has the neutral fill only in the lit form")
     func fillSelection() {
-        func paint(_ form: LumenChipPaint.Form, neutral: Bool) -> LumenChipPaint {
-            LumenChipPaint(form: form, dark: false, body: .gray, lit: .gray, neutral: neutral, pixel: 1)
+        func paint(_ form: LumenChipPaint.Form) -> LumenChipPaint {
+            LumenChipPaint(form: form, dark: false, body: .gray, lit: .gray, pixel: 1)
         }
-        #expect(paint(.lit, neutral: false).fill == .trail)
-        #expect(paint(.lit, neutral: true).fill == .neutral)
-        for form in [LumenChipPaint.Form.flat, .outlined] {
-            #expect(paint(form, neutral: false).fill == .flat)
-            #expect(paint(form, neutral: true).fill == .flat)
-        }
-        #expect(paint(.lit, neutral: false).open)
-        #expect(!paint(.lit, neutral: true).open)
-        #expect(!paint(.flat, neutral: false).open)
+        #expect(paint(.lit).fill == .neutral)
+        #expect(paint(.flat).fill == .flat)
+        #expect(paint(.outlined).fill == .flat)
     }
 
     @Test("The first frame of a cast is equal to the chip at rest")
