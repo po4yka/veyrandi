@@ -72,6 +72,7 @@
         let linkableUnits: [(unit: AccountUnit, name: String)]
         let settled: Bool
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
 
         @State private var replacement = NativeRetainedNameInput()
         @State private var editedField: String?
@@ -147,7 +148,12 @@
         private func field(
             _ title: LocalizedStringKey, prompt: LocalizedStringKey = "Optional", text: Binding<String>, id: String
         ) -> some View {
-            LabeledContent {
+            let stacked = textSize.isAccessibilitySize
+            let layout =
+                stacked
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            return layout {
+                Text.shell(title).layoutPriority(1)
                 TextField(
                     text: Binding(
                         get: {
@@ -164,11 +170,11 @@
                             }
                         })
                 ) { Text.shell(hidden ? "Amounts are hidden" : prompt).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).foregroundStyle(Color.primary)
+                .keyboardType(.decimalPad).multilineTextAlignment(stacked ? .leading : .trailing).foregroundStyle(
+                    Color.primary
+                )
                 .accessibilityLabel(Text.shell(title))
                 .focused(focused, equals: id).accessibilityIdentifier(id)
-            } label: {
-                Text.shell(title).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
