@@ -21,6 +21,7 @@
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
         @State private var lead: NativePlanningLead?
+        @State private var scope: NativeBudgetScopeRoute?
         @State private var leadPending = true
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
@@ -48,6 +49,9 @@
                 }
             }
             .planningAgendaSheets($agenda)
+            .sheet(item: $scope) { route in
+                NativeBudgetScopeSheet(plan: budgets.first { $0.budget.id == route.id } ?? route.plan)
+            }
         }
 
         private var upcoming: NativePlannedAgenda? {
@@ -220,7 +224,7 @@
         private var budgetsBlock: some View {
             Section {
                 if let lead, let plan = budgets.first(where: { $0.budget.id == lead.budgetID }) {
-                    NativePlanningLeadBlock(lead: lead, plan: plan)
+                    NativePlanningLeadBlock(lead: lead, plan: plan) { scope = .init(plan: $0) }
                 } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
                 }

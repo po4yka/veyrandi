@@ -82,7 +82,7 @@
                 NativeBudgetLeadPreviewHost {
                     switch variant {
                     case .specified:
-                        NativePlanningLeadBlock(lead: built.lead, plan: built.plan)
+                        NativePlanningLeadBlock(lead: built.lead, plan: built.plan) { _ in }
                     case .reference:
                         NativeBudgetLeadCard(lead: built.lead, name: "Food") {
                             Button {
