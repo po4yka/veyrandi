@@ -215,7 +215,7 @@
                 LumenPhrase.styled(
                     gross ? "\(shown) of your gross pay" : "\(shown) of your net pay", value: shown, locale: locale,
                     base: LumenPhrase.attributes(.body, OverviewColors.secondaryLabel),
-                    lead: LumenPhrase.attributes(.body.weight(.semibold).monospacedDigit(), .primary))
+                    lead: LumenPhrase.attributes(Font.allo(.body, weight: .medium).monospacedDigit(), .primary))
             )
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(
