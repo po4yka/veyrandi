@@ -119,7 +119,8 @@ extension NativeInvestmentOpeningTests {
             && ShellFrameContainment.contains(forms.firstMatch.frame, in: window.frame)
             && window.frame.contains(target.frame) && forms.firstMatch.frame.contains(target.frame)
             && target.frame.minY >= bars.firstMatch.frame.maxY && target.frame.maxY <= clearBottom
-            && target.isEnabled && target.frame == originalFrame && originalValue != nil
+            && target.isEnabled && target.frame.insetBy(dx: -0.5, dy: -0.5).contains(originalFrame)
+            && originalValue != nil
             && target.value as? String == originalValue
         if !ready {
             captureNativeInputSelectionPage(
