@@ -10,8 +10,7 @@ struct NativeOverviewContentTests {
         let state = try NativeOverviewState(scope: scope)
         #expect(
             state.blocks.map { String(describing: $0.kind) } == [
-                "cashFlow", "week", "topSpending", "netWorth", "liabilities", "assets", "goals", "accounts",
-                "upcomingPayments", "categories", "context", "insights",
+                "cashFlow", "week", "netWorth", "liabilities", "assets", "goals", "accounts", "upcomingPayments",
             ])
         #expect(state.cashFlowMode == .overTime)
         let work = try NativeOverviewWorkInsight(
