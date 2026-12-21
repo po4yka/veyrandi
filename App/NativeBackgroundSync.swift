@@ -12,6 +12,7 @@ import VeyrandiUI
 @MainActor
 enum NativeBackgroundSync {
     nonisolated static let refreshIdentifier = "dev.po4yka.veyrandi.sync"
+    nonisolated static let pushBudget = Duration.seconds(25)
 
     @concurrent nonisolated static func scheduleRefresh() async {
         guard await isLive() else { return }
@@ -53,6 +54,10 @@ enum NativeBackgroundSync {
         var changed = false
         var failed = false
         for book in books where selected.contains(book.spaceID) {
+            guard !Task.isCancelled else {
+                failed = true
+                break
+            }
             let result = await syncBook(book, base: base)
             changed = changed || result.changed
             failed = failed || result.failed
