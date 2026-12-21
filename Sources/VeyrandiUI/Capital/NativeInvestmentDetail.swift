@@ -177,7 +177,7 @@
                     Text.shell("No selected price")
                 }
                 if needsPrice {
-                    Text.shell("A current price is needed for valuation.").font(.footnote).foregroundStyle(
+                    Text.shell("A current price is needed for valuation.").font(Font.allo(.footnote)).foregroundStyle(
                         Color.primary)
                 }
                 Button {
@@ -188,7 +188,7 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
                     "native.investment.price.new")
-                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(.footnote)
+                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(Font.allo(.footnote))
                     .foregroundStyle(Color.primary)
             }
         }

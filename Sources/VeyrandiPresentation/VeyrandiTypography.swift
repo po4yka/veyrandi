@@ -11,12 +11,12 @@ public enum VeyrandiTypography {
 
         fileprivate var display: (name: String, size: CGFloat, tracking: CGFloat)? {
             switch self {
-            case .heroLead: ("Geist-Bold", 48, -0.03)
-            case .hero: ("Geist-Bold", 34, -0.02)
-            case .heroLeadSymbol: ("Geist-Medium", 28, 0)
-            case .heroSymbol: ("Geist-Medium", 20, 0)
-            case .summary: ("Geist-SemiBold", 22, -0.012)
-            case .summaryCard: ("Geist-SemiBold", 20, -0.012)
+            case .heroLead: ("Allo-Bold", 48, -0.03)
+            case .hero: ("Allo-Bold", 34, -0.02)
+            case .heroLeadSymbol: ("Allo-Medium", 28, 0)
+            case .heroSymbol: ("Allo-Medium", 20, 0)
+            case .summary: ("Allo-SemiBold", 22, -0.012)
+            case .summaryCard: ("Allo-SemiBold", 20, -0.012)
             case .title, .headline, .body, .callout, .caption, .cardCaption, .stateWordLead, .stateWord: nil
             }
         }
@@ -45,7 +45,7 @@ public enum VeyrandiTypography {
         }
     }
 
-    static let faceNames = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"]
+    static let faceNames = ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"]
 
     static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
 
@@ -77,7 +77,7 @@ public enum VeyrandiTypography {
         guard let bundle else { return [] }
         var available: Set<String> = []
         for name in names {
-            guard let url = bundle.url(forResource: name, withExtension: "ttf") else { continue }
+            guard let url = bundle.url(forResource: name, withExtension: "otf") else { continue }
             var error: Unmanaged<CFError>?
             let registered = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
             let failure = error?.takeRetainedValue()
@@ -118,11 +118,48 @@ public enum VeyrandiTypography {
     }
 
     public static func font(_ style: Style) -> Font {
-        let system = Font.system(style.textStyle, weight: style.systemWeight)
         guard let display = style.display, availableFaces.contains(display.name) else {
-            return system
+            return allo(style.textStyle, weight: style.systemWeight)
         }
         return .custom(display.name, size: display.size, relativeTo: style.textStyle)
+    }
+
+    static func face(for weight: Font.Weight) -> String {
+        switch weight {
+        case .ultraLight, .thin, .light, .regular: "Allo-Regular"
+        case .medium: "Allo-Medium"
+        case .semibold: "Allo-SemiBold"
+        default: "Allo-Bold"
+        }
+    }
+
+    static func baseSize(of textStyle: Font.TextStyle) -> CGFloat {
+        switch textStyle {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline, .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        default: 17
+        }
+    }
+
+    public static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        let name = face(for: weight)
+        guard availableFaces.contains(name) else { return .system(textStyle, weight: weight) }
+        return .custom(name, size: baseSize(of: textStyle), relativeTo: textStyle)
+    }
+}
+
+extension Font {
+    @MainActor
+    public static func allo(_ textStyle: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        VeyrandiTypography.allo(textStyle, weight: weight)
     }
 }
 

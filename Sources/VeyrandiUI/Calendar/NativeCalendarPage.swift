@@ -121,7 +121,7 @@
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
                     VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("Expense").font(.subheadline)
+                        Text.shell("Expense").font(Font.allo(.subheadline))
                         LumenMoneyText(
                             money: OverviewPresentation.money(model.spending), currency: input?.currency,
                             estimated: model.estimated,
@@ -180,7 +180,7 @@
                             NativePlannedText.pendingCaption(
                                 onlyIncome: planned.groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
                         )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
@@ -209,7 +209,7 @@
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
                 if let total = text.total(data.wholeMonth, sum: .hours(data.hours.month, income: data.hours.income)) {
-                    Text(verbatim: total).font(.title.bold()).monospacedDigit()
+                    Text(verbatim: total).font(Font.allo(.body, weight: .medium)).monospacedDigit()
                         .accessibilityLabel(
                             Text(
                                 verbatim: text.spokenTotal(
@@ -235,8 +235,8 @@
             _ title: LocalizedStringKey, _ day: NativePlannedDay, sum: NativePlannedSum, text: NativePlannedText
         ) -> some View {
             VStack(alignment: .leading, spacing: 1) {
-                Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                Text(verbatim: text.figure(day, sum: sum)).font(.subheadline.weight(.semibold))
+                Text.shell(title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: text.figure(day, sum: sum)).font(Font.allo(.subheadline, weight: .medium))
             }
         }
 
@@ -341,7 +341,7 @@
                 .accessibilityIdentifier("native.calendar.previous")
                 Spacer()
                 if let date = month.displayDate(in: .current) {
-                    Text(date, format: .dateTime.month(.wide).year()).font(.headline)
+                    Text(date, format: .dateTime.month(.wide).year()).font(Font.allo(.body, weight: .medium))
                         .accessibilityAddTraits(.isHeader)
                 }
                 Spacer()

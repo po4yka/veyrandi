@@ -162,7 +162,7 @@
             LumenForm {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("Account name").font(.subheadline).accessibilityHidden(true)
+                        Text.shell("Account name").font(Font.allo(.subheadline)).accessibilityHidden(true)
                         TextField(text: $name, prompt: Text(verbatim: "")) { Text.shell("Account name") }
                             .focused($focus, equals: .account)
                             .accessibilityLabel(Text.shell("Account name"))
@@ -178,7 +178,7 @@
                     }
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
                     VStack(alignment: .leading, spacing: 8) {
-                        balanceLabel.font(.subheadline).accessibilityHidden(true)
+                        balanceLabel.font(Font.allo(.subheadline)).accessibilityHidden(true)
                         TextField(text: $opening, prompt: Text(verbatim: "0")) { balanceLabel }
                             .keyboardType(.numbersAndPunctuation)
                             .focused($focus, equals: .opening)
@@ -258,11 +258,11 @@
         ) -> some View {
             VStack(spacing: 8) {
                 if !enabled, let reason {
-                    Text.shell(reason).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(reason).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("\(identifier).reason")
                 }
                 Button(action: action) {
-                    Text.shell(key).font(.headline.weight(.bold))
+                    Text.shell(key).font(Font.allo(.body, weight: .medium))
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }

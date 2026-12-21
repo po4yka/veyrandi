@@ -39,7 +39,7 @@
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell(title)
                             if !expanded {
-                                Text(verbatim: summary).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                Text(verbatim: summary).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                     .lineLimit(2)
                             }
                         }

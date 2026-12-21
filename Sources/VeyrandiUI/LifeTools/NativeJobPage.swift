@@ -92,7 +92,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NativeWorkText.pay(terms, hidden: hidden, locale: locale))
                             Text.shell("From \(NativeLifeFormat.day(terms.starts))")
-                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         .frame(minHeight: 44, alignment: .leading)
                     }
@@ -119,7 +119,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NativeWorkText.span(shift.details))
                             if !shift.corrections.isEmpty {
-                                Text.shell("Corrected").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                Text.shell("Corrected").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                         .frame(minHeight: 44, alignment: .leading)
@@ -253,7 +253,7 @@
                         .accessibilityIdentifier("native.life.hours.value")
                     if !hidden, let rate = NativeWorkText.rate(net, locale: locale) {
                         Text.shell("At \(rate) net pay an hour")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .accessibilityElement(children: .combine)

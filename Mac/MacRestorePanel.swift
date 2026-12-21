@@ -79,7 +79,7 @@ struct MacRestorePanel: View {
                     } label: {
                         HStack {
                             if operation == pending { Image(systemName: "checkmark") }
-                            Text(verbatim: operation.uuidString).font(.footnote.monospaced())
+                            Text(verbatim: operation.uuidString).font(Font.allo(.footnote).monospacedDigit())
                         }
                     }.disabled(!session.canResume(operationID: operation))
                 }
@@ -91,7 +91,7 @@ struct MacRestorePanel: View {
         Section("Review private copies") {
             Text(review.archive.capturedAt, format: .dateTime.year().month().day().hour().minute())
             ForEach(review.destinations, id: \.book.spaceID) { destination in
-                Text(verbatim: destination.book.name).font(.body.weight(.medium))
+                Text(verbatim: destination.book.name).font(Font.allo(.body, weight: .medium))
                 if let snapshot = review.archive.books.first(where: {
                     $0.source.basis.spaceID == destination.sourceSpaceID
                 }) {

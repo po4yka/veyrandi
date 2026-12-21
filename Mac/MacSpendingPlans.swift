@@ -28,7 +28,7 @@ struct MacSpendingPlans: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Spending plans").font(.body.weight(.medium))
+                Text("Spending plans").font(Font.allo(.body, weight: .medium))
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
@@ -82,7 +82,7 @@ struct MacSpendingPlans: View {
             if let plan = items.first(where: { $0.id == selection }) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(verbatim: plan.name).font(.body.weight(.medium))
+                        Text(verbatim: plan.name).font(Font.allo(.body, weight: .medium))
                         if let note = plan.note { Text(verbatim: note) }
                         MacSpendingFigures(
                             plan: plan, read: read, request: request, canSave: ledger.canSave, paying: $paying

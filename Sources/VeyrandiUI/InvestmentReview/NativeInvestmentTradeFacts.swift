@@ -31,7 +31,7 @@
                     Text.shell("Cost policy")
                 }
                 selectedLotFacts
-                Text.shell("This records a local trade. It does not instruct a broker.").font(.footnote)
+                Text.shell("This records a local trade. It does not instruct a broker.").font(Font.allo(.footnote))
             }
         }
         private var identityFacts: some View {

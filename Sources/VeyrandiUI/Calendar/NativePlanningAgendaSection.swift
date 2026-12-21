@@ -72,7 +72,7 @@
                     } label: {
                         HStack(spacing: 4) {
                             Text.shell("Upcoming")
-                            Image(systemName: "chevron.forward").font(.footnote.weight(.medium))
+                            Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                                 .accessibilityHidden(true)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -88,7 +88,7 @@
                             NativePlannedText.pendingCaption(
                                 onlyIncome: groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
                         )
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(
                         groups: groups, showsSingleTotal: false, today: today, focus: $focusedDay
@@ -114,7 +114,7 @@
         }
 
         private func controls(agenda: NativePlannedAgenda, week: NativeCalendarWeek) -> some View {
-            let range = Text(verbatim: text.weekRange(week)).font(.subheadline.weight(.semibold))
+            let range = Text(verbatim: text.weekRange(week)).font(Font.allo(.subheadline, weight: .medium))
                 .accessibilityIdentifier("native.planning.agenda.range")
             let steppers = HStack(spacing: 12) {
                 stepper("chevron.backward", "Previous week", id: "previous", step: -1)
@@ -147,9 +147,9 @@
             } label: {
                 HStack(spacing: 4) {
                     Text.shell("Expand").fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
+                    Image(systemName: "chevron.down").font(Font.allo(.footnote)).accessibilityHidden(true)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(Font.allo(.subheadline, weight: .medium))
                 .frame(minHeight: 44)
                 .contentShape(.rect)
             }

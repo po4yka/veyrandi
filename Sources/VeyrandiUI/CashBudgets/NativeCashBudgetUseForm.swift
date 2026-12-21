@@ -131,7 +131,7 @@
                     outstanding
                     periodTerms
                     Text.shell(isRelease ? "Released funding" : "Consumed funding")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
@@ -146,7 +146,7 @@
                             ? (isRelease ? "Release reserved cash" : "Match recorded spending")
                             : "Retry original save"
                     )
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -225,7 +225,7 @@
                     "Total funding shortage", captured?.funding?.shortage, identifier: "native.budget.cash.use.shortage"
                 )
                 Text.shell("Includes all cash reservations in this space.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
         func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {

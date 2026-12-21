@@ -40,7 +40,7 @@
                                 record.prepared.capturedAt,
                                 format: .dateTime.year().month().day().hour().minute().second()
                             )
-                            .font(.caption).foregroundStyle(Color.primary)
+                            .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                             .accessibilityIdentifier(
                                 "native.analysis.history.capturedAt.\(record.prepared.request.run.id.rawValue)")
                         }
@@ -149,7 +149,7 @@
                                 .lineLimit(2)
                                 let until = item.until.formatted(.dateTime.day().month().year().locale(locale))
                                 Text.shell("Deleted for good after \(until)")
-                                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("native.analysis.trash.run.\(id.rawValue)")
@@ -196,9 +196,9 @@
                                     the evidence.
                                     """
                             )
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
-                        Text.shell("No key and no unchecked text.").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("No key and no unchecked text.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     if let text = NativeAnalysisExport.text(record, hidden: hidden, locale: locale) {
                         ShareLink(item: text) { Text.shell("Export") }

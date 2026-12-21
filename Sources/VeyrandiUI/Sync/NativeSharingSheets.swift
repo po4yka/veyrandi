@@ -58,11 +58,11 @@
             }
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: session.bookName).font(.headline)
+                    Text(verbatim: session.bookName).font(Font.allo(.body, weight: .medium))
                     Text.shell(NativeSharingText.role(role))
-                    Text.shell(NativeSharingText.rights(role)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(NativeSharingText.rights(role)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     Text.shell("Expires \(expiry, format: .dateTime.day().month().year())")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 Button {
                     Task { await session.invite(contact: contact, role: role) }
@@ -146,13 +146,13 @@
         ) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: link.bookName).font(.headline)
+                    Text(verbatim: link.bookName).font(Font.allo(.body, weight: .medium))
                     if let owner = preview.ownerName { Text.shell("Invited by \(owner)") }
                     Text.shell(NativeSharingText.role(preview.role))
-                    Text.shell(NativeSharingText.rights(preview.role)).font(.footnote).foregroundStyle(
+                    Text.shell(NativeSharingText.rights(preview.role)).font(Font.allo(.footnote)).foregroundStyle(
                         Lumen.secondaryInk)
                     Text.shell("Expires \(link.expiresAt, format: .dateTime.day().month().year())")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             } footer: {
                 Text.shell("Your other spaces stay private.")

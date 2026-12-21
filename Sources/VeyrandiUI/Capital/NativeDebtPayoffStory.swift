@@ -138,9 +138,9 @@
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "creditcard").font(.system(size: glyph)).foregroundStyle(.primary)
                     .accessibilityHidden(true)
-                title().font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                title().font(Font.allo(.largeTitle, weight: .medium)).accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.debt.story.title")
-                caption().font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                caption().font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
             .lumenCard(padding: 16)

@@ -63,7 +63,7 @@
                             Task { await save() }
                         } label: {
                             Text.shell(check?.differenceIfAvailable?.isZero ?? true ? "Done" : "Record adjustment")
-                                .font(.body.weight(.medium)).frame(maxWidth: .infinity, minHeight: 44)
+                                .font(Font.allo(.body, weight: .medium)).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .lumenPrimaryAction()
                         .disabled((check?.differenceIfAvailable == nil && pending == nil) || ledger.isSaving)
@@ -142,7 +142,7 @@
                         .font(Lumen.figureFont(26, weight: .semibold, relativeTo: .title2))
                         .fittedFigure()
                         .accessibilityIdentifier("native.account.reconcile.difference")
-                    Text.shell("Difference").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Difference").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .frame(maxWidth: .infinity)
             } footer: {

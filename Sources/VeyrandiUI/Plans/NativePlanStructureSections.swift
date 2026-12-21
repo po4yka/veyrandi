@@ -73,7 +73,7 @@
                         case .allPaid: Text.shell("All paid")
                         }
                     }
-                    .font(.headline)
+                    .font(Font.allo(.body, weight: .medium))
                     .accessibilityIdentifier("native.plan.next")
                 }
             }

@@ -216,7 +216,7 @@
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell("A record changed on two devices")
                             Text(conflict.committedAt, format: .dateTime.day().month().hour().minute())
-                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .accessibilityIdentifier("native.sync.conflict")

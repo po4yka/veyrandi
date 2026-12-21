@@ -139,7 +139,7 @@
                         Text.shell("Unavailable")
                     }
                 }
-                .font(.subheadline).monospacedDigit()
+                .font(Font.allo(.subheadline)).monospacedDigit()
                 .foregroundStyle(
                     row.isOver && !hidden
                         ? Lumen.overspend : Lumen.secondaryInk)

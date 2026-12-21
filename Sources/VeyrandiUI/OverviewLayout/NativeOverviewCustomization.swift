@@ -193,7 +193,7 @@
             } label: {
                 HStack(spacing: 4) {
                     name.foregroundStyle(Color.primary)
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote)
+                    Image(systemName: "chevron.up.chevron.down").font(Font.allo(.footnote))
                 }
                 .frame(minHeight: 44)
             }

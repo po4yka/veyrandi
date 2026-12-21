@@ -192,7 +192,7 @@ struct MacChangeReview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title).font(.body.weight(.medium))
+            Text(title).font(Font.allo(.body, weight: .medium))
             if review.command == .change { choices }
             if let action { changes(action) }
             if unavailable || ledger.read?.basis != review.read.basis {

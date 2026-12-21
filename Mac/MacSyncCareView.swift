@@ -98,7 +98,7 @@ struct MacSyncCareView: View {
 
     @ViewBuilder private func otherCopy(_ copy: NativeSyncOtherCopy) -> some View {
         Text(MacSyncCareText.otherCopy)
-        LabeledContent("Copy check") { Text(verbatim: copy.copyCheck.text).font(.body.monospaced()) }
+        LabeledContent("Copy check") { Text(verbatim: copy.copyCheck.text).font(Font.allo(.body).monospacedDigit()) }
             .accessibilityIdentifier("mac.sync.otherCopy")
         if care.joining.contains(copy) {
             Text("Selected for the removal")
@@ -186,7 +186,7 @@ struct MacSyncDeviceLabel: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
             Text(verbatim: device.name)
-            Text(verbatim: device.syncID.text).font(.footnote.monospaced()).foregroundStyle(.secondary)
+            Text(verbatim: device.syncID.text).font(Font.allo(.footnote).monospacedDigit()).foregroundStyle(.secondary)
         }
     }
 }

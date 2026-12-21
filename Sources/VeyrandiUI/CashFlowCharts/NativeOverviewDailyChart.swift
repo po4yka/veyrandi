@@ -155,7 +155,7 @@
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
                             Text(date, format: .dateTime.day())
-                                .fontWeight(isToday ? .semibold : .regular)
+                                .fontWeight(isToday ? .medium : .regular)
                                 .foregroundStyle(isToday ? tint : OverviewColors.secondaryLabel)
                         }
                     }

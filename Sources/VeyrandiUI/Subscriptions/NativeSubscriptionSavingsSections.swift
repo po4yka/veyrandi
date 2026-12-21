@@ -96,22 +96,22 @@
         private func exposure(_ group: SubscriptionExposure) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 if let id = group.account, let account = accounts.first(where: { $0.id == id }) {
-                    Text(verbatim: account.name).font(.headline)
+                    Text(verbatim: account.name).font(Font.allo(.body, weight: .medium))
                 } else {
-                    Text.shell("No paying account").font(.headline)
+                    Text.shell("No paying account").font(Font.allo(.body, weight: .medium))
                 }
-                Text.shell("\(group.lines.count) subscriptions").font(.footnote)
+                Text.shell("\(group.lines.count) subscriptions").font(Font.allo(.footnote))
                 if !hidden {
                     ForEach(group.monthlyTotals, id: \.currency.code) { total in
                         HStack(spacing: 4) {
                             price(total)
                             Text.shell("each month")
                         }
-                        .font(.subheadline)
+                        .font(Font.allo(.subheadline))
                     }
                 }
                 if group.unpriced > 0 {
-                    Text.shell("\(group.unpriced) without a price are left out.").font(.footnote)
+                    Text.shell("\(group.unpriced) without a price are left out.").font(Font.allo(.footnote))
                 }
             }
             .accessibilityElement(children: .combine)

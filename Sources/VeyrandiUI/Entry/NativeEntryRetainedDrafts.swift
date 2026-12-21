@@ -103,7 +103,7 @@
                     } icon: {
                         Image(systemName: source.symbol)
                     }
-                    .font(.caption).foregroundStyle(Lumen.secondaryInk).labelStyle(.titleAndIcon)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk).labelStyle(.titleAndIcon)
                     .accessibilityIdentifier("native.entry.draft.source")
                 }
             }

@@ -285,7 +285,7 @@
         var identitySection: some View {
             Section {
                 Text.shell("A budget limits what you spend in each period.")
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")

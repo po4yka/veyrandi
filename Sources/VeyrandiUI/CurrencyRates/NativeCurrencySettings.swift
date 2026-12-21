@@ -157,7 +157,7 @@
                         Text(day, format: .dateTime.year().month().day())
                     }
                 }
-                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }
@@ -175,7 +175,7 @@
                     VStack(alignment: .leading, spacing: 6) {
                         NativeManualRateSummary(basis: fact.basis)
                         Text.shell(value.activeRates.contains(fact.basis) ? "Active" : "Replaced")
-                            .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }

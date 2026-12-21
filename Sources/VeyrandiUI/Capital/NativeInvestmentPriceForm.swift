@@ -99,7 +99,7 @@
                     }
                     DatePicker(selection: dated, displayedComponents: .date) { Text.shell("Price date") }
                         .accessibilityIdentifier("native.investment.price.date")
-                    Text.shell("Saving a price does not change quantity or account cash.").font(.footnote)
+                    Text.shell("Saving a price does not change quantity or account cash.").font(Font.allo(.footnote))
                 }
                 .disabled(busy)
                 if failed { Text.shell("Changes were not saved") }
@@ -108,7 +108,7 @@
                 Button {
                     prepare()
                 } label: {
-                    Text.shell("Review price").font(.headline.weight(.bold)).foregroundStyle(
+                    Text.shell("Review price").font(Font.allo(.body, weight: .medium)).foregroundStyle(
                         ShellTint.ink(for: palette))
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
@@ -122,7 +122,7 @@
                         ? Localizer(locale: locale)("Investment holding") : pending.owner.asset.definition.name
                 )
                 NativeInvestmentPriceComparison(prepared: pending, locale: locale)
-                Text.shell("Saving a price does not change quantity or account cash.").font(.footnote)
+                Text.shell("Saving a price does not change quantity or account cash.").font(Font.allo(.footnote))
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
                 if !unknown {
                     Button {
@@ -136,7 +136,7 @@
                 Button {
                     Task { await save(pending) }
                 } label: {
-                    Text.shell(unknown ? "Check save status" : "Save price").font(.headline.weight(.bold))
+                    Text.shell(unknown ? "Check save status" : "Save price").font(Font.allo(.body, weight: .medium))
                         .foregroundStyle(ShellTint.ink(for: palette))
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()

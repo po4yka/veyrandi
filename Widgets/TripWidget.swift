@@ -61,11 +61,11 @@ struct TripView: View {
                 HStack(alignment: .top) {
                     TripCover(size: 40)
                     Spacer()
-                    Text(verbatim: page.spaceInitial).font(.footnote).foregroundStyle(.secondary)
+                    Text(verbatim: page.spaceInitial).font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
                 hero(trip)
-                Text(verbatim: trip.name).font(.footnote.weight(.semibold)).lineLimit(1)
+                Text(verbatim: trip.name).font(Font.allo(.footnote, weight: .medium)).lineLimit(1)
                 SurfaceCaption(text: text, facts: [text.range(trip.dates)], updated: page.updated, isCompact: true)
             } else {
                 SurfaceHeader(block: .trip, text: text, trailing: page.space)
@@ -75,7 +75,7 @@ struct TripView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         hero(trip)
                         Text(verbatim: text("\(trip.name) · \(text.range(trip.dates))"))
-                            .font(.footnote.weight(.semibold))
+                            .font(Font.allo(.footnote, weight: .medium))
                             .lineLimit(1)
                     }
                 }
@@ -96,7 +96,7 @@ struct TripView: View {
             guard !run.isEmpty else { return }
             var piece = AttributedString(run)
             piece.font = SystemSurfaceFigure.font(
-                face: runIsDigit ? "Geist-Bold" : "Geist-Medium", size: runIsDigit ? size : size * 0.58)
+                face: runIsDigit ? "Allo-Bold" : "Allo-Medium", size: runIsDigit ? size : size * 0.58)
             if !runIsDigit { piece.foregroundColor = .secondary }
             phrase += piece
             run = ""
@@ -119,7 +119,7 @@ struct TripView: View {
             .privacySensitive(page.isSensitive)
         if let fraction = spentFraction(trip) {
             HStack(spacing: 6) {
-                Text(verbatim: text("Spent of planned")).font(.caption2).foregroundStyle(.secondary)
+                Text(verbatim: text("Spent of planned")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 SurfaceBar(fraction: fraction, isOver: fraction > 1).frame(width: 120)
             }
             .privacySensitive(page.isSensitive)

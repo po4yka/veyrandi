@@ -90,7 +90,7 @@ struct MacCapitalTrend: View {
         }
         if data.hasGap(in: chart.range) {
             Text("A missing snapshot breaks the line. No change is inferred across it.")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(Font.allo(.subheadline)).foregroundStyle(.secondary)
         }
         if data.offersRecentRange || chart.chartDate != nil {
             HStack {
@@ -193,7 +193,7 @@ private struct MacCapitalHistory: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Net worth history").font(.body.weight(.medium))
+            Text("Net worth history").font(Font.allo(.body, weight: .medium))
             Table(hidden ? [] : Array(history.rows.reversed()), selection: $selection) {
                 TableColumn("Date") { row in MacFinancialDateText(day: row.date) }
                 TableColumn("Assets") { row in

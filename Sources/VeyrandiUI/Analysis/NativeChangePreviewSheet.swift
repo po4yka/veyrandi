@@ -80,7 +80,7 @@
         }
 
         private func actionLabel(_ text: Text) -> some View {
-            text.font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+            text.font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
 
@@ -235,7 +235,7 @@
                     }
                 }
             }
-            .font(.footnote)
+            .font(Font.allo(.footnote))
             .accessibilityIdentifier("\(identifier).result")
         }
     }

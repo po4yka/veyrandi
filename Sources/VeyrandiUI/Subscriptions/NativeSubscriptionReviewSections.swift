@@ -37,9 +37,9 @@
                 if points.isEmpty { Text.shell("Nothing to decide in the next 60 days.") }
                 ForEach(Array(points.enumerated()), id: \.offset) { _, point in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: point.name).font(.headline)
-                        sentence(point).font(.subheadline)
-                        Text.shell("Decide by \(text.day(point.decideBy))").font(.footnote).foregroundStyle(
+                        Text(verbatim: point.name).font(Font.allo(.body, weight: .medium))
+                        sentence(point).font(Font.allo(.subheadline))
+                        Text.shell("Decide by \(text.day(point.decideBy))").font(Font.allo(.footnote)).foregroundStyle(
                             Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)
@@ -86,10 +86,10 @@
                 Section {
                     ForEach(Array(checks.enumerated()), id: \.offset) { _, check in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: check.name).font(.headline)
+                            Text(verbatim: check.name).font(Font.allo(.body, weight: .medium))
                             Text.shell("Expected on \(text.day(check.slot))")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            result(check.result).font(.subheadline)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                            result(check.result).font(Font.allo(.subheadline))
                         }
                         .accessibilityElement(children: .combine)
                     }

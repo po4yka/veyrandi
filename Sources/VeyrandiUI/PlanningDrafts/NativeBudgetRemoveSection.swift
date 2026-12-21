@@ -76,7 +76,7 @@
 
         @ViewBuilder private func failure(_ problem: Problem) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text.shell(title(problem)).font(.headline)
+                Text.shell(title(problem)).font(Font.allo(.body, weight: .medium))
                 Text.shell(message(problem))
             }
             .accessibilityElement(children: .combine)

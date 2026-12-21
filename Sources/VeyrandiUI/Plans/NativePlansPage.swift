@@ -269,7 +269,7 @@
                     Text.shell("\(summary.count) plans")
                 }
             }
-            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
 
         @ViewBuilder private func drafts(_ summary: NativePlanPortfolio) -> some View {
@@ -311,7 +311,7 @@
                             details(plan)
                         }
                     }
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
             }

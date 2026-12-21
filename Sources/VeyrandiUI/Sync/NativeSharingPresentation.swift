@@ -207,7 +207,7 @@
                     }
                     .accessibilityIdentifier("native.syncBanner.details")
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .lumenFloating(.block)
                 .accessibilityElement(children: .combine)
@@ -268,7 +268,7 @@
                         message
                         if waiting > 0, !access.canWrite {
                             Text.shell("Changes not delivered: \(waiting)")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityIdentifier("native.access.waiting")
                         }
                     }
@@ -278,7 +278,7 @@
                             .accessibilityIdentifier("native.access.acknowledge")
                     }
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)

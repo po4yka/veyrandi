@@ -27,7 +27,7 @@
                     }
                 }
             }
-            .font(.subheadline)
+            .font(Font.allo(.subheadline))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.overview.dayLegend")
         }

@@ -53,7 +53,7 @@
                     } label: {
                         HStack(spacing: 8) {
                             title
-                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(.rect)
@@ -70,7 +70,7 @@
         }
 
         private var title: some View {
-            Text(verbatim: name).font(.headline).foregroundStyle(Color.primary)
+            Text(verbatim: name).font(Font.allo(.body, weight: .medium)).foregroundStyle(Color.primary)
                 .accessibilityAddTraits(.isHeader)
         }
 
@@ -135,7 +135,7 @@
                             Text(date, format: .dateTime.day().month().locale(locale))
                         }
                     }
-                    .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let figure {
                     LumenMoneyText(money: figure.money, size: .hero, estimated: figure.isEstimated, time: time)
@@ -170,7 +170,7 @@
                         }
                     }
                 }
-                .font(.subheadline).monospacedDigit()
+                .font(Font.allo(.subheadline)).monospacedDigit()
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.planning.lead.evenPace")
             }

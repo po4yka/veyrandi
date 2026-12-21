@@ -19,7 +19,7 @@ struct MacAskAI: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Ask AI").font(.body.weight(.medium))
+                Text("Ask AI").font(Font.allo(.body, weight: .medium))
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }.padding()

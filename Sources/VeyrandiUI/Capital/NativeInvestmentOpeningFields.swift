@@ -24,7 +24,7 @@
                 }
                 DatePicker(selection: openingDate, displayedComponents: .date) { Text.shell("Position date") }
                     .accessibilityIdentifier("native.investment.opening.date")
-                Text.shell("Trades must be after the position date.").font(.footnote)
+                Text.shell("Trades must be after the position date.").font(Font.allo(.footnote))
                 Picker(selection: $input.costPolicy) {
                     Text.shell("FIFO").tag(CostBasisPolicy.fifo)
                     Text.shell("Average cost").tag(CostBasisPolicy.average)
@@ -43,7 +43,7 @@
                     Text.shell("Account")
                 }
                 .accessibilityIdentifier("native.investment.opening.account")
-                Text.shell("This changes opening facts. It does not record a trade.").font(.footnote)
+                Text.shell("This changes opening facts. It does not record a trade.").font(Font.allo(.footnote))
             }
             .disabled(busy)
         }

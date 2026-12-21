@@ -129,7 +129,7 @@
                     sourcePicker
                     amountField
                     Text.shell("No money moves between accounts.")
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
@@ -140,7 +140,7 @@
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

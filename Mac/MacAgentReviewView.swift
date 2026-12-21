@@ -46,12 +46,12 @@ struct MacAgentReviewView: View {
 
     @ViewBuilder private func rows(_ proposal: NativeAgentProposal) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: proposal.reason).font(.headline)
+            Text(verbatim: proposal.reason).font(Font.allo(.body, weight: .medium))
             HStack(spacing: 6) {
                 Text(verbatim: proposal.agent)
                 Text(proposal.createdAt, format: .dateTime.day().month().hour().minute())
             }
-            .font(.callout).foregroundStyle(.secondary)
+            .font(Font.allo(.subheadline)).foregroundStyle(.secondary)
         }
         if proposal.state == .waiting, let read = ledger.read, proposal.book == read.ledger.spaceID.rawValue {
             MacWaitingReview(proposal: proposal, read: read) { review in
@@ -134,7 +134,7 @@ struct MacAgentReviewView: View {
 
     private func record(_ state: LocalizedStringKey, _ record: NativeAgentReviewRecord) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(state).font(.callout).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
+            Text(state).font(Font.allo(.subheadline)).foregroundStyle(.secondary).frame(width: 110, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 if let note = record.note { Text(verbatim: note) } else { Text("Record") }
                 HStack(spacing: 6) {
@@ -145,14 +145,14 @@ struct MacAgentReviewView: View {
                     }
                     if record.excluded { Text("Excluded from reports") }
                 }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(Font.allo(.footnote)).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 ForEach(Array(record.amounts.enumerated()), id: \.offset) { _, amount in
                     HStack(spacing: 6) {
                         if let account = amount.account {
-                            Text(verbatim: account).font(.callout).foregroundStyle(.secondary)
+                            Text(verbatim: account).font(Font.allo(.subheadline)).foregroundStyle(.secondary)
                         }
                         MacMoneyText(money: amount.money)
                     }
@@ -167,7 +167,7 @@ struct MacAgentReviewView: View {
         VStack(alignment: .trailing, spacing: 2) {
             ForEach(fields, id: \.path) { field in
                 Text(verbatim: "\(field.path): \(field.before ?? "—") → \(field.after ?? "—")")
-                    .font(.callout.monospaced())
+                    .font(Font.allo(.subheadline).monospacedDigit())
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

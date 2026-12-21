@@ -33,7 +33,7 @@
                 .accessibilityIdentifier("native.investment.reversal.review.action")
                 number("Quantity before", value.quantityBefore, id: "native.investment.reversal.review.quantityBefore")
                 number("Quantity after", value.quantityAfter, id: "native.investment.reversal.review.quantityAfter")
-                Text.shell("The action stays in history without an effect.").font(.footnote)
+                Text.shell("The action stays in history without an effect.").font(Font.allo(.footnote))
             }
             if !units.isEmpty {
                 Section {
@@ -47,7 +47,7 @@
                         .accessibilityIdentifier(
                             "native.investment.reversal.review.balance." + unit.id.rawValue.uuidString)
                     }
-                    Text.shell("The cash record of the distribution moves to Trash.").font(.footnote)
+                    Text.shell("The cash record of the distribution moves to Trash.").font(Font.allo(.footnote))
                 } header: {
                     Text.shell("Account balances")
                 }

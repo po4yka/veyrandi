@@ -39,8 +39,8 @@ struct SystemSurfaceFigure: View {
     }
 
     private var attributed: AttributedString {
-        let digits = Self.font(face: "Geist-Bold", size: size)
-        let symbol = Self.font(face: "Geist-Medium", size: size * 0.58)
+        let digits = Self.font(face: "Allo-Bold", size: size)
+        let symbol = Self.font(face: "Allo-Medium", size: size * 0.58)
         var result = AttributedString()
         if isEstimated { result += Self.piece("≈\u{00A0}", font: symbol, color: .secondary) }
         for run in runs {

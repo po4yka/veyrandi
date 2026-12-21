@@ -11,7 +11,7 @@ struct MacEntryRecovery: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text("Check the previous save").font(.body.weight(.medium))
+            Text("Check the previous save").font(Font.allo(.body, weight: .medium))
             Text(entry.preparedAt, format: .dateTime.day().month().year().hour().minute())
             ScrollView {
                 LazyVStack(spacing: 8) {

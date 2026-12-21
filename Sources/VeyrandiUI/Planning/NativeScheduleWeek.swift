@@ -40,7 +40,7 @@
                                 Text(day.day, format: .number).monospacedDigit().fontWeight(
                                     day == selected ? .medium : .regular)
                             }
-                            .font(.footnote)
+                            .font(Font.allo(.footnote))
                             .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
                             .background {
                                 if day == selected {

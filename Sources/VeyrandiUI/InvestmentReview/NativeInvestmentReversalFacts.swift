@@ -37,7 +37,7 @@
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.investment.reversal.review.balance." + unit.id.rawValue.uuidString)
                 }
-                Text.shell("The trade leaves the holding and its cash record moves to Trash.").font(.footnote)
+                Text.shell("The trade leaves the holding and its cash record moves to Trash.").font(Font.allo(.footnote))
             } header: {
                 Text.shell("Account balances")
             }

@@ -42,7 +42,7 @@ struct SurfaceWeekColumns: View {
                     column(week)
                     if showsLabels {
                         Text(verbatim: text("\(week.dates.start.day)–\(week.dates.end.day)"))
-                            .font(.caption2)
+                            .font(Font.allo(.caption2))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)

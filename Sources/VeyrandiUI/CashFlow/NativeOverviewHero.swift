@@ -45,7 +45,7 @@
                         } icon: {
                             content.image(action.glyph)
                         }
-                        .font(.headline)
+                        .font(Font.allo(.body, weight: .medium))
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.capsule)
@@ -194,7 +194,7 @@
             } else {
                 HStack {
                     content.captionText
-                    Image(systemName: "chevron.forward").font(.caption.weight(.medium)).accessibilityHidden(true)
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium)).accessibilityHidden(true)
                 }
             }
         }
@@ -238,7 +238,7 @@
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let glyph = Self.attentionGlyph(content.state) {
                         Image(systemName: glyph)
-                            .font(.title2.weight(.semibold))
+                            .font(Font.allo(.body, weight: .medium))
                             .foregroundStyle(Lumen.warning)
                             .accessibilityHidden(true)
                     }

@@ -132,7 +132,7 @@
 
         private func caption(_ label: String, below slot: Int, in context: inout GraphicsContext) {
             let text = context.resolve(
-                Text(verbatim: label).font(.caption2.weight(.semibold)).monospacedDigit()
+                Text(verbatim: label).font(Font.allo(.footnote, weight: .medium)).monospacedDigit()
                     .foregroundStyle(paint.ink.opacity(max(strength(slot), 0.5))))
             let half = text.measure(in: size).width / 2
             let center = min(max(middle(slot), half), max(size.width - half, half))

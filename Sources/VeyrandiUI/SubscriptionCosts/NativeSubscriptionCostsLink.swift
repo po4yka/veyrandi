@@ -10,7 +10,7 @@
             NavigationLink(value: ShellRoute.subscriptionCosts(root: root, spaceID: ledger.spaceID.rawValue)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("Subscription costs")
-                    Text.shell("Next 12 months").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Next 12 months").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("native.subscription.costs")

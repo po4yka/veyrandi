@@ -108,10 +108,10 @@
                 Image(systemName: "calendar").font(.system(size: glyph)).foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 if let date = month.displayDate(in: .current) {
-                    Text(date, format: .dateTime.month(.wide).year()).font(.largeTitle.bold())
+                    Text(date, format: .dateTime.month(.wide).year()).font(Font.allo(.largeTitle, weight: .medium))
                         .accessibilityAddTraits(.isHeader)
                 }
-                caption.font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                caption.font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
             .lumenCard(padding: 16)

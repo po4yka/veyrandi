@@ -45,7 +45,7 @@ struct NetWorthView: View {
                 )
                 .privacySensitive(page.isSensitive)
                 if page.family == .systemMedium, worth.value?.isEstimated == true {
-                    Text(verbatim: text("Estimate")).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: text("Estimate")).font(Font.allo(.footnote)).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

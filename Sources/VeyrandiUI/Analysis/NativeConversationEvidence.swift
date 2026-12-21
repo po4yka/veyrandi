@@ -40,7 +40,7 @@ struct NativeAnalysisMoneyText {
                 Text(verbatim: String(number)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 name
             }
-            .lineLimit(1).font(.footnote)
+            .lineLimit(1).font(Font.allo(.footnote))
         }
 
         @ViewBuilder private var name: some View {
@@ -145,7 +145,7 @@ struct NativeAnalysisMoneyText {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("native.analysis.evidence.record.\(event.id.rawValue.uuidString)")
             } else {
-                Text.shell("Some records changed after this request.").font(.footnote)
+                Text.shell("Some records changed after this request.").font(Font.allo(.footnote))
             }
         }
     }

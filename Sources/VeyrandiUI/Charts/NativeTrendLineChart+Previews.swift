@@ -90,9 +90,9 @@
                             shown.flatMap { $0.day.chartDate } ?? Date(timeIntervalSinceReferenceDate: 0),
                             format: .dateTime.day().month().year()
                         )
-                        .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                         Text(verbatim: hidden ? "Amounts are hidden" : shown?.spoken ?? "")
-                            .font(.title3.weight(.semibold)).monospacedDigit()
+                            .font(Font.allo(.body, weight: .medium)).monospacedDigit()
                     }
                     NativeTrendLineChart(
                         points: points, selection: $selection, title: "Balance history", showsMarks: true,

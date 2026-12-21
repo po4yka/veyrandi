@@ -4,7 +4,7 @@
     struct NativeImportedHistoryLine: View {
         var body: some View {
             Text.shell("Includes imported history")
-                .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityIdentifier("native.analytics.withImportedHistory")
         }
     }

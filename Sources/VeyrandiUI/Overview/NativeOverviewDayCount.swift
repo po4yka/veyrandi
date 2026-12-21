@@ -21,7 +21,7 @@
                     NativeLongevityPage(session: longevity)
                 } label: {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text.shell("Life-time estimate").font(.body.weight(.medium)).frame(minHeight: 44)
+                        Text.shell("Life-time estimate").font(Font.allo(.body, weight: .medium)).frame(minHeight: 44)
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .firstTextBaseline) {
                                 rangeText(range)
@@ -34,7 +34,7 @@
                             }
                         }
                         LumenRangeBand(low: count.lowYears, mark: count.medianYears, high: count.highYears)
-                        Text(verbatim: caption).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -57,7 +57,7 @@
         }
 
         private func countText(_ value: String) -> some View {
-            Text(verbatim: value).font(.body).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+            Text(verbatim: value).font(Font.allo(.body)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
         }
     }
 

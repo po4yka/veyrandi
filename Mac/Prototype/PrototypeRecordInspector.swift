@@ -38,7 +38,7 @@
             let totals = Dictionary(grouping: records, by: \.currency)
                 .mapValues { $0.reduce(Decimal.zero) { $0 + $1.amount } }
             VStack(alignment: .leading, spacing: 8) {
-                Text(PrototypeWords.records(records.count)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(PrototypeWords.records(records.count)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 ForEach(totals.keys.sorted(), id: \.self) { currency in
                     Text(PrototypeFigures.styled(totals[currency] ?? 0, currency, size: 26, hidden: hidden))
                 }
@@ -52,12 +52,12 @@
             HStack(alignment: .top, spacing: 12) {
                 PrototypeCategoryMark(category: record.category, size: 44)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(record.payee.isEmpty ? record.kind.title : record.payee).font(.body.weight(.medium))
+                    Text(record.payee.isEmpty ? record.kind.title : record.payee).font(Font.allo(.body, weight: .medium))
                     Text(
                         verbatim:
                             "\(record.account) · \(record.day.formatted(.dateTime.year().month(.abbreviated).day()))"
                     )
-                    .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     Text(PrototypeFigures.styled(record.amount, record.currency, size: 26, hidden: hidden))
                         .padding(.top, 8)
                 }
@@ -154,7 +154,7 @@
                     Button {
                         selection = item
                     } label: {
-                        Text(item).font(.subheadline).lineLimit(1).frame(maxWidth: .infinity)
+                        Text(item).font(Font.allo(.subheadline)).lineLimit(1).frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .background(
                                 chosen ? PrototypeLook.tint.opacity(0.28) : Color.primary.opacity(0.08), in: .capsule

@@ -12,7 +12,7 @@ and module settings. [project.yml](../../project.yml) owns app composition and
 Xcode test targets. The iPhone and iPad app starts in [App/](../../App/).
 The Mac app starts in [Mac/](../../Mac/) and owns its desktop views. Both apps use
 the shared financial modules in [Sources/](../../Sources/). `VeyrandiPresentation`
-holds the identity elements that both apps link: the color tokens, the Geist fonts,
+holds the identity elements that both apps link: the color tokens, the Allo fonts,
 the amount text, the category mark, the light, and the veil. The Mac views get the
 look of the iPhone app from it with no import of `VeyrandiUI`. The module also holds the book session,
 record entry, money input, and the transaction query. Both apps use the same

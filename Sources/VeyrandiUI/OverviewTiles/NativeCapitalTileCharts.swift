@@ -108,7 +108,7 @@
                         NativeFinancialDay.display(month.date) ?? .distantPast,
                         format: .dateTime.month(.narrow)
                     )
-                    .font(month.isCurrent ? .caption2.weight(.bold) : .caption2)
+                    .font(Font.allo(.caption2, weight: month.isCurrent ? .medium : .regular))
                     .foregroundStyle(month.isCurrent ? Color.primary : OverviewColors.secondaryLabel)
                     .frame(maxWidth: .infinity)
                 }

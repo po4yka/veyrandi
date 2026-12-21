@@ -24,7 +24,7 @@
                         VStack(alignment: .leading) {
                             Text.shell("Review unfinished changes")
                             Text(review.preparedAt, format: .dateTime.year().month().day().hour().minute())
-                                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }.accessibilityIdentifier("native.review.\(review.operationID.uuidString)")
                 }

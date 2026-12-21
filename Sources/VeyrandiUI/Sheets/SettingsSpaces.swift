@@ -116,7 +116,7 @@
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 8) {
                         if trimmed.isEmpty {
-                            Text.shell("Enter a name.").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         Button {
                             Task { await submit() }

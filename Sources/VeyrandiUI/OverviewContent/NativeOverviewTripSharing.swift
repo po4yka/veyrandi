@@ -33,7 +33,7 @@
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(verbatim: "≈\u{00A0}" + Localizer(locale: locale).money(value.converted))
                                 if let day = value.rateDate.flatMap(NativeFinancialDay.display) {
-                                    Text(day, format: .dateTime.day().month().year()).font(.caption)
+                                    Text(day, format: .dateTime.day().month().year()).font(Font.allo(.footnote))
                                 }
                             }
                         } else {

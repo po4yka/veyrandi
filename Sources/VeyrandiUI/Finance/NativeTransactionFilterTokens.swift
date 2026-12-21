@@ -56,7 +56,7 @@
                 guard let next = NativeMonthStep.stepIfAvailable(range, by: months) else { return }
                 query.start = next.start; query.end = next.end
             } label: {
-                Image(systemName: symbol).font(.caption.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
+                Image(systemName: symbol).font(Font.allo(.footnote, weight: .medium)).frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(Text.shell(label))
             .accessibilityIdentifier("native.transactions.month." + identifier)
@@ -78,7 +78,7 @@
                 Button {
                     query.remove(filter)
                 } label: {
-                    Image(systemName: "xmark").font(.caption2.weight(.semibold))
+                    Image(systemName: "xmark").font(Font.allo(.footnote, weight: .medium))
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel(Text.shell("Remove filter \(label)"))

@@ -74,7 +74,7 @@ class SourceRangeTests(unittest.TestCase):
     def test_presentation_source_and_resources_select_both_apps(self):
         previous = self.commit_file("docs/guide.md")
         for name in ("Sources/VeyrandiPresentation/VeyrandiTypography.swift",
-                     "Sources/VeyrandiPresentation/Resources/Fonts/Geist-Regular.ttf"):
+                     "Sources/VeyrandiPresentation/Resources/Fonts/Allo-Regular.otf"):
             with self.subTest(path=name):
                 current = self.commit_file(name)
                 for inputs in (ci.MAC_BUILD_INPUTS, ci.IOS_BUILD_INPUTS):
