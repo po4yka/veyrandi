@@ -1688,7 +1688,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
         expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
-                    "native": 3000, "finalize": 600, "record": 1200}
+                    "native": 3000, "finalize": 600, "record": 4500}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
             identity = pathlib.Path(directory) / "identity.json"; identity.write_text("{}")

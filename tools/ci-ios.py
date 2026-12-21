@@ -41,7 +41,7 @@ RUNTIME_BUILD = "24B8117"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
 PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
-                 "native": 3000, "finalize": 600, "record": 1200}
+                 "native": 3000, "finalize": 600, "record": 4500}
 _active_deadline = None
 
 

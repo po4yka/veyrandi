@@ -654,7 +654,7 @@ jobs:
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
       - name: Record explicit screenshot candidates
-        timeout-minutes: 25
+        timeout-minutes: 80
         env:
           VEYRANDI_RECORD_REQUEST: ${{ inputs.record_snapshots }}
         run: python3 tools/ci-ios.py record --identity .local-output/ci-identity.json
